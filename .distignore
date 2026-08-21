@@ -1,0 +1,15 @@
+# Files that must not ship in the WordPress.org package or the release ZIP.
+
+/.git
+/.github
+/.wordpress-org
+/.idea
+/.vscode
+/node_modules
+/svn-repository
+
+.gitignore
+.gitattributes
+.distignore
+.DS_Store
+Thumbs.db
