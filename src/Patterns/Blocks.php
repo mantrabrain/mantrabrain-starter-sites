@@ -1,0 +1,489 @@
+<?php
+/**
+ * Writes native block markup, the way the block editor saves it.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Patterns;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Blocks class.
+ */
+final class Blocks {
+
+	/**
+	 * A block with its delimiters.
+	 *
+	 * @param string      $name  Without "core/".
+	 * @param array       $attrs
+	 * @param string|null $html  Null for blocks that save nothing.
+	 * @return string
+	 */
+	public static function block( $name, $attrs = array(), $html = null ) {
+		$attrs = $attrs ? serialize_block_attributes( $attrs ) . ' ' : '';
+
+		if ( null === $html ) {
+			return "<!-- wp:$name $attrs/-->\n\n";
+		}
+
+		return "<!-- wp:$name $attrs-->\n$html\n<!-- /wp:$name -->\n\n";
+	}
+
+	/**
+	 * Inline style and classes that belong to the "style" attribute.
+	 *
+	 * @param array $style
+	 * @return array css, classes.
+	 */
+	private static function style( $style ) {
+		$css     = array();
+		$classes = array();
+
+		foreach ( array( 'padding', 'margin' ) as $box ) {
+			foreach ( isset( $style['spacing'][ $box ] ) ? $style['spacing'][ $box ] : array() as $side => $value ) {
+				$css[] = "$box-$side:$value";
+			}
+		}
+
+		if ( isset( $style['border'] ) ) {
+			foreach ( array( 'radius', 'width', 'color', 'style' ) as $prop ) {
+				if ( isset( $style['border'][ $prop ] ) ) {
+					$css[] = "border-$prop:" . $style['border'][ $prop ];
+				}
+			}
+			foreach ( array( 'top', 'bottom' ) as $side ) {
+				foreach ( isset( $style['border'][ $side ] ) ? $style['border'][ $side ] : array() as $prop => $value ) {
+					$css[] = "border-$side-$prop:$value";
+				}
+			}
+			if ( isset( $style['border']['color'] ) ) {
+				$classes[] = 'has-border-color';
+			}
+		}
+
+		if ( isset( $style['color']['text'] ) ) {
+			$css[]     = 'color:' . $style['color']['text'];
+			$classes[] = 'has-text-color';
+		}
+		if ( isset( $style['color']['background'] ) ) {
+			$css[]     = 'background-color:' . $style['color']['background'];
+			$classes[] = 'has-background';
+		}
+		if ( isset( $style['elements']['link'] ) ) {
+			$classes[] = 'has-link-color';
+		}
+		if ( isset( $style['dimensions']['minHeight'] ) ) {
+			$css[] = 'min-height:' . $style['dimensions']['minHeight'];
+		}
+
+		$type = array(
+			'fontSize'      => 'font-size',
+			'fontStyle'     => 'font-style',
+			'fontWeight'    => 'font-weight',
+			'letterSpacing' => 'letter-spacing',
+			'lineHeight'    => 'line-height',
+			'textTransform' => 'text-transform',
+		);
+		foreach ( $type as $name => $prop ) {
+			if ( isset( $style['typography'][ $name ] ) ) {
+				$css[] = "$prop:" . $style['typography'][ $name ];
+			}
+		}
+
+		return array( implode( ';', $css ), $classes );
+	}
+
+	/**
+	 * class="…" style="…".
+	 *
+	 * @param array  $classes
+	 * @param string $css
+	 * @return string
+	 */
+	private static function html_attrs( $classes, $css ) {
+		$classes = array_filter( array_unique( $classes ) );
+
+		return ( $classes ? ' class="' . esc_attr( implode( ' ', $classes ) ) . '"' : '' ) . ( $css ? ' style="' . esc_attr( $css ) . '"' : '' );
+	}
+
+	/**
+	 * Classes for align and className.
+	 *
+	 * @param array $attrs
+	 * @return array
+	 */
+	private static function common( $attrs ) {
+		return array(
+			isset( $attrs['align'] ) ? 'align' . $attrs['align'] : '',
+			isset( $attrs['className'] ) ? $attrs['className'] : '',
+		);
+	}
+
+	/**
+	 * Text that people or an AI wrote: only simple inline marks may stay.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function text( $text ) {
+		$text = wp_kses(
+			(string) $text,
+			array(
+				'strong' => array(),
+				'em'     => array(),
+				'br'     => array(),
+				'a'      => array( 'href' => true ),
+			)
+		);
+
+		return str_replace( array( "\r\n", "\n" ), '<br>', trim( $text ) );
+	}
+
+	/**
+	 * @param string $inner
+	 * @param array  $attrs
+	 * @return string
+	 */
+	public static function group( $inner, $attrs = array() ) {
+		$tag                   = isset( $attrs['tagName'] ) ? $attrs['tagName'] : 'div';
+		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+		$classes               = array_merge( array( 'wp-block-group' ), self::common( $attrs ), $classes );
+
+		if ( ! isset( $attrs['layout'] ) ) {
+			$attrs['layout'] = array( 'type' => 'default' );
+		}
+
+		return self::block( 'group', $attrs, "<$tag" . self::html_attrs( $classes, $css ) . '>' . trim( $inner ) . "</$tag>" );
+	}
+
+	/**
+	 * Things next to each other, that wrap when there is no room.
+	 *
+	 * @param string $inner
+	 * @param string $justify left, center, right or space-between.
+	 * @param array  $attrs
+	 * @return string
+	 */
+	public static function row( $inner, $justify = 'left', $attrs = array() ) {
+		$attrs['layout'] = array(
+			'type'           => 'flex',
+			'flexWrap'       => isset( $attrs['nowrap'] ) ? 'nowrap' : 'wrap',
+			'justifyContent' => $justify,
+		);
+		if ( isset( $attrs['vertical'] ) ) {
+			$attrs['layout']['verticalAlignment'] = $attrs['vertical'];
+		}
+		unset( $attrs['nowrap'], $attrs['vertical'] );
+
+		return self::group( $inner, $attrs );
+	}
+
+	/**
+	 * @param string[] $columns Content of each column, or array( content, attributes ).
+	 * @param array    $attrs   "vertical" puts the columns in the middle.
+	 * @return string
+	 */
+	public static function columns( $columns, $attrs = array() ) {
+		$vertical = isset( $attrs['vertical'] ) ? $attrs['vertical'] : '';
+		unset( $attrs['vertical'] );
+
+		if ( $vertical ) {
+			$attrs['verticalAlignment'] = $vertical;
+		}
+
+		$inner = '';
+
+		foreach ( $columns as $column ) {
+			list( $content, $own ) = is_array( $column ) ? $column : array( $column, array() );
+
+			if ( $vertical ) {
+				$own['verticalAlignment'] = $vertical;
+			}
+
+			list( $css, $classes ) = self::style( isset( $own['style'] ) ? $own['style'] : array() );
+
+			if ( isset( $own['width'] ) ) {
+				$css .= ( $css ? ';' : '' ) . 'flex-basis:' . $own['width'];
+			}
+
+			$classes = array_merge( array( 'wp-block-column', $vertical ? "is-vertically-aligned-$vertical" : '' ), self::common( $own ), $classes );
+			$inner  .= self::block( 'column', $own, '<div' . self::html_attrs( $classes, $css ) . '>' . trim( $content ) . '</div>' );
+		}
+
+		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+		$classes               = array_merge( array( 'wp-block-columns', $vertical ? "are-vertically-aligned-$vertical" : '' ), self::common( $attrs ), $classes );
+
+		return self::block( 'columns', $attrs, '<div' . self::html_attrs( $classes, $css ) . '>' . trim( $inner ) . '</div>' );
+	}
+
+	/**
+	 * Boxes in rows of so many.
+	 *
+	 * @param string[] $items
+	 * @param int      $per_row
+	 * @param array    $attrs For each row.
+	 * @return string
+	 */
+	public static function grid( $items, $per_row, $attrs = array() ) {
+		$html = '';
+		$rows = array_chunk( array_values( $items ), $per_row );
+
+		foreach ( $rows as $i => $row ) {
+			while ( count( $row ) < $per_row && count( $rows ) > 1 ) {
+				$row[] = '';
+			}
+
+			$own = $attrs;
+
+			if ( $i ) {
+				$own['style']['spacing']['margin']['top'] = 'var(--bk-gap,2em)';
+			}
+
+			$html .= self::columns( $row, $own );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * @param string $text
+	 * @param int    $level
+	 * @param array  $attrs "center" puts the text in the middle.
+	 * @return string
+	 */
+	public static function heading( $text, $level = 2, $attrs = array() ) {
+		$text = self::text( $text );
+
+		if ( '' === $text ) {
+			return '';
+		}
+
+		$center = ! empty( $attrs['center'] );
+		unset( $attrs['center'] );
+
+		if ( $center ) {
+			$attrs['textAlign'] = 'center';
+		}
+		if ( 2 !== $level ) {
+			$attrs['level'] = $level;
+		}
+
+		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+		$classes               = array_merge( array( 'wp-block-heading', $center ? 'has-text-align-center' : '' ), self::common( $attrs ), $classes );
+
+		return self::block( 'heading', $attrs, "<h$level" . self::html_attrs( $classes, $css ) . ">$text</h$level>" );
+	}
+
+	/**
+	 * @param string $text
+	 * @param array  $attrs "center" puts the text in the middle.
+	 * @return string
+	 */
+	public static function paragraph( $text, $attrs = array() ) {
+		$text = self::text( $text );
+
+		if ( '' === $text ) {
+			return '';
+		}
+
+		$center = ! empty( $attrs['center'] );
+		unset( $attrs['center'] );
+
+		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+		$classes               = array_merge( array( $center ? 'has-text-align-center' : '', isset( $attrs['className'] ) ? $attrs['className'] : '' ), $classes );
+
+		if ( $center ) {
+			$attrs['align'] = 'center';
+		}
+
+		return self::block( 'paragraph', $attrs, '<p' . self::html_attrs( $classes, $css ) . ">$text</p>" );
+	}
+
+	/**
+	 * @param string[] $items
+	 * @param array    $attrs
+	 * @return string
+	 */
+	public static function items( $items, $attrs = array() ) {
+		$html = '';
+
+		foreach ( $items as $item ) {
+			$html .= self::block( 'list-item', array(), '<li>' . self::text( $item ) . '</li>' );
+		}
+
+		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+
+		return $html ? self::block( 'list', $attrs, '<ul' . self::html_attrs( array_merge( array( 'wp-block-list' ), self::common( $attrs ), $classes ), $css ) . '>' . trim( $html ) . '</ul>' ) : '';
+	}
+
+	/**
+	 * One button.
+	 *
+	 * @param string $text
+	 * @param string $url
+	 * @param array  $style
+	 * @return string
+	 */
+	public static function button( $text, $url, $style ) {
+		$text = wp_strip_all_tags( (string) $text );
+
+		if ( '' === trim( $text ) ) {
+			return '';
+		}
+
+		list( $css, $classes ) = self::style( $style );
+		$classes               = array_merge( array( 'wp-block-button__link' ), $classes, array( isset( $style['typography']['fontSize'] ) ? 'has-custom-font-size' : '', 'wp-element-button' ) );
+		$url                   = esc_url( $url ? $url : '#' );
+
+		return self::block( 'button', array( 'style' => $style ), '<div class="wp-block-button"><a' . self::html_attrs( $classes, '' ) . " href=\"$url\"" . ( $css ? ' style="' . esc_attr( $css ) . '"' : '' ) . '>' . $text . '</a></div>' );
+	}
+
+	/**
+	 * @param string $inner Buttons.
+	 * @param bool   $center
+	 * @param string $top   Space above.
+	 * @return string
+	 */
+	public static function buttons( $inner, $center = false, $top = '32px' ) {
+		if ( '' === $inner ) {
+			return '';
+		}
+
+		$attrs = array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => $top ) ) ) );
+
+		if ( $center ) {
+			$attrs['layout'] = array(
+				'type'           => 'flex',
+				'justifyContent' => 'center',
+			);
+		}
+
+		return self::block( 'buttons', $attrs, '<div class="wp-block-buttons" style="margin-top:' . esc_attr( $top ) . '">' . trim( $inner ) . '</div>' );
+	}
+
+	/**
+	 * @param array  $photo  url, alt, id.
+	 * @param string $ratio  For example "4/3".
+	 * @param string $radius
+	 * @return string
+	 */
+	public static function image( $photo, $ratio = '', $radius = 'var(--bk-radius,14px)' ) {
+		if ( empty( $photo['url'] ) ) {
+			return '';
+		}
+
+		$attrs = array();
+		$css   = array();
+
+		if ( ! empty( $photo['id'] ) ) {
+			$attrs['id'] = (int) $photo['id'];
+		}
+		if ( $ratio ) {
+			$attrs['aspectRatio'] = $ratio;
+			$attrs['scale']       = 'cover';
+		}
+
+		$attrs['sizeSlug']        = 'large';
+		$attrs['linkDestination'] = 'none';
+
+		if ( $radius ) {
+			$attrs['style'] = array( 'border' => array( 'radius' => $radius ) );
+			$css[]          = "border-radius:$radius";
+		}
+		if ( $ratio ) {
+			$css[] = "aspect-ratio:$ratio";
+			$css[] = 'object-fit:cover';
+		}
+
+		return self::block(
+			'image',
+			$attrs,
+			'<figure class="wp-block-image size-large' . ( $radius ? ' has-custom-border' : '' ) . '"><img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( ! empty( $photo['id'] ) ? ' class="wp-image-' . (int) $photo['id'] . '"' : '' ) . ( $css ? ' style="' . esc_attr( implode( ';', $css ) ) . '"' : '' ) . '/></figure>'
+		);
+	}
+
+	/**
+	 * Content on a photo.
+	 *
+	 * @param array  $photo
+	 * @param string $inner
+	 * @param array  $attrs overlay, dim, height, align, width, radius, padding.
+	 * @return string
+	 */
+	public static function cover( $photo, $inner, $attrs ) {
+		$own = array( 'url' => esc_url_raw( $photo['url'] ) );
+
+		if ( ! empty( $photo['id'] ) ) {
+			$own['id'] = (int) $photo['id'];
+		}
+
+		$own['dimRatio']           = $attrs['dim'];
+		$own['customOverlayColor'] = $attrs['overlay'];
+		$own['isUserOverlayColor'] = true;
+		$own['minHeight']          = $attrs['height'];
+		$own['isDark']             = true;
+		$style                     = array();
+
+		if ( isset( $attrs['align'] ) ) {
+			$own['align'] = $attrs['align'];
+		}
+		if ( isset( $attrs['className'] ) ) {
+			$own['className'] = $attrs['className'];
+		}
+		if ( isset( $attrs['padding'] ) ) {
+			$style['spacing']['padding'] = $attrs['padding'];
+		}
+		if ( isset( $attrs['radius'] ) ) {
+			$style['border']['radius'] = $attrs['radius'];
+		}
+		if ( $style ) {
+			$own['style'] = $style;
+		}
+
+		$own['layout'] = array( 'type' => 'constrained' );
+
+		if ( isset( $attrs['width'] ) ) {
+			$own['layout']['contentSize'] = $attrs['width'];
+		}
+
+		// Dark is the default and is not written down.
+		unset( $own['isDark'] );
+
+		list( $css, $classes ) = self::style( $style );
+		$classes               = array_merge( array( 'wp-block-cover' ), self::common( $own ), $classes );
+		$css                  .= ( $css ? ';' : '' ) . 'min-height:' . $attrs['height'] . 'px';
+
+		return self::block(
+			'cover',
+			$own,
+			'<div' . self::html_attrs( $classes, $css ) . '><img class="wp-block-cover__image-background' . ( ! empty( $photo['id'] ) ? ' wp-image-' . (int) $photo['id'] : '' ) . '" alt="" src="' . esc_url( $photo['url'] ) . '" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-' . $attrs['dim'] . ' has-background-dim" style="background-color:' . esc_attr( $attrs['overlay'] ) . '"></span><div class="wp-block-cover__inner-container">' . trim( $inner ) . '</div></div>'
+		);
+	}
+
+	/**
+	 * A question that opens its answer.
+	 *
+	 * @param string $question
+	 * @param string $inner
+	 * @param array  $style
+	 * @return string
+	 */
+	public static function details( $question, $inner, $style ) {
+		list( $css, $classes ) = self::style( $style );
+
+		return self::block( 'details', array( 'style' => $style ), '<details' . self::html_attrs( array_merge( array( 'wp-block-details' ), $classes ), $css ) . '><summary>' . self::text( $question ) . '</summary>' . trim( $inner ) . '</details>' );
+	}
+
+	/**
+	 * A shortcode of another plugin.
+	 *
+	 * @param string $shortcode
+	 * @return string
+	 */
+	public static function shortcode( $shortcode ) {
+		return self::block( 'shortcode', array(), $shortcode );
+	}
+}

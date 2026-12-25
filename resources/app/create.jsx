@@ -1,0 +1,375 @@
+/* Three easy steps to a website: what, who, look. The preview shows the own site while people type. */
+import { useState, useEffect, useRef } from '@wordpress/element';
+import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, sectionBySlug, studioSections } from './core.js';
+import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } from './ui.jsx';
+import { useStarter } from './starter.jsx';
+import { Ways } from './screens.jsx';
+
+const Frame = ( { children, step, steps, onBack, next, side } ) => (
+	<div className="bk-create">
+		<div className="bk-create__main">
+			<header>
+				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+				<ol className="bk-crumbs">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
+			</header>
+			<div className="bk-create__body">{ children }</div>
+			<footer>{ onBack && <Button icon="arrow-left" onClick={ onBack }>{ __( 'Back', 'blocklify-ai' ) }</Button> }{ next }</footer>
+		</div>
+		<div className="bk-create__side">{ side }</div>
+	</div>
+);
+
+/* Preview of a design with the facts and the look of the user, changed without loading it again. */
+const LivePreview = ( { kit, facts, look } ) => {
+	const frame = useRef();
+	const box = useRef();
+	const [ scale, setScale ] = useState( 0.5 );
+	const [ ready, setReady ] = useState( '' );
+	const apply = () => {
+		const doc = frame.current?.contentDocument;
+		if ( ! doc || ! doc.body ) {
+			return;
+		}
+		doc.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
+			const name = el.dataset.bkFact;
+			el.textContent = facts[ name ] || ( name === 'name' ? facts.name : '' ) || boot.fact_labels[ name ] || '';
+		} );
+		const name = facts.name || boot.fact_labels.name;
+		doc.querySelectorAll( '.site-title a, .site-title, .wp-block-site-title a, .logo-text a' ).forEach( ( el ) => {
+			if ( ! el.children.length ) {
+				el.textContent = name;
+			}
+		} );
+		const css = boot.looks.find( ( l ) => l.id === look )?.css;
+		let style = doc.getElementById( 'bk-look' );
+		if ( css ) {
+			if ( ! style ) {
+				style = doc.createElement( 'style' );
+				style.id = 'bk-look';
+				doc.head.append( style );
+			}
+			style.textContent = css;
+		}
+	};
+	useEffect( apply, [ facts, look, ready ] );
+	useEffect( () => {
+		const size = new ResizeObserver( () => box.current && setScale( Math.min( 1, box.current.offsetWidth / 1280 ) ) );
+		size.observe( box.current );
+		return () => size.disconnect();
+	}, [] );
+	return (
+		<div className="bk-live" ref={ box } aria-busy={ ready !== kit }>
+			<iframe key={ kit } ref={ frame } src={ previewUrl( 'starter:' + kit ) } title={ __( 'Preview of your website', 'blocklify-ai' ) } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
+				frame.current.contentDocument?.addEventListener( 'click', ( e ) => e.preventDefault(), true );
+				apply();
+				setReady( kit );
+			} } />
+			{ ready !== kit && <span className="bk-live__wait"><Spinner size={ 26 } /></span> }
+		</div>
+	);
+};
+
+const Swatch = ( { look, on, pick } ) => {
+	const c = look.styles.colors;
+	const font = boot.fonts.find( ( f ) => f.id === look.styles.font_heading );
+	return (
+		<label className={ cx( 'bk-look', on && 'is-on' ) } style={ { background: c.base, color: c.ink, borderRadius: Math.min( 14, look.styles.radius + 4 ) } }>
+			<input type="radio" name="bk-look" checked={ on } onChange={ pick } />
+			<b style={ { fontFamily: font?.stack, fontWeight: look.styles.heading_weight } }>{ look.title }</b>
+			<span>{ [ c.primary, c.dark, c.soft, c.line ].map( ( x, i ) => <i key={ i } style={ { background: x } } /> ) }</span>
+			<em style={ { background: c.primary, color: c[ 'on-primary' ], borderRadius: Math.min( 20, look.styles.button_radius ) } }>{ __( 'Button', 'blocklify-ai' ) }</em>
+		</label>
+	);
+};
+export const Looks = ( { value, onPick } ) => <div className="bk-looks" role="radiogroup" aria-label={ __( 'Look', 'blocklify-ai' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
+
+/* Fonts of the looks, for their names in the list. */
+export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).map( ( f ) => `@font-face{font-family:"BK ${ f.title }";src:url("${ f.file }") format("woff2");font-weight:100 900;font-display:swap}` ).join( '' ) }</style>;
+
+export const FactFields = ( { facts, onChange, only } ) => {
+	const set = ( name ) => ( v ) => onChange( { ...facts, [ name ]: v } );
+	const fields = {
+		name: { label: __( 'Name of the business', 'blocklify-ai' ), autoComplete: 'organization' },
+		tagline: { label: __( 'What you do, in a few words', 'blocklify-ai' ), placeholder: __( 'Bread and cakes from Patan', 'blocklify-ai' ) },
+		phone: { label: __( 'Phone', 'blocklify-ai' ), type: 'tel', autoComplete: 'tel' },
+		email: { label: __( 'Email for visitors', 'blocklify-ai' ), type: 'email', autoComplete: 'email' },
+		address: { label: __( 'Address', 'blocklify-ai' ), long: true, rows: 2 },
+		hours: { label: __( 'Opening hours', 'blocklify-ai' ), long: true, rows: 2, placeholder: __( 'Monday to Friday, 9 to 17', 'blocklify-ai' ) },
+		shop: { label: __( 'Address of your shop page', 'blocklify-ai' ), type: 'url', placeholder: 'https://' },
+	};
+	return ( only || Object.keys( fields ) ).map( ( name ) => <Text key={ name } { ...fields[ name ] } value={ facts[ name ] || '' } onChange={ set( name ) } /> );
+};
+
+export const Create = ( { args } ) => {
+	const [ way, preset ] = [ args[ 0 ], args[ 1 ] && decodeURIComponent( args[ 1 ] ) ];
+	if ( way === 'design' ) {
+		return <FromDesign preset={ preset } />;
+	}
+	if ( way === 'ai' && boot.can.ai ) {
+		return <FromAi />;
+	}
+	return (
+		<div className="bk-create is-choice">
+			<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+			<Logo />
+			<h1>{ __( 'How do you want to begin?', 'blocklify-ai' ) }</h1>
+			<Ways />
+			<EmptyStart />
+		</div>
+	);
+};
+
+const EmptyStart = () => {
+	const [ busy, setBusy ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	return <>
+		<Button kind="ghost" busy={ busy } onClick={ async () => {
+			setBusy( true );
+			try {
+				const { site } = await api( 'POST', '/sites', { facts: boot.facts, styles: boot.styles } );
+				go( 'studio/' + site.id );
+			} catch ( e ) {
+				setError( e.message );
+				setBusy( false );
+			}
+		} }>{ __( 'Or begin with an empty page', 'blocklify-ai' ) }</Button>
+		{ error && <Notice kind="error">{ error }</Notice> }
+	</>;
+};
+
+const steps = [ __( 'What', 'blocklify-ai' ), __( 'Who', 'blocklify-ai' ), __( 'Look', 'blocklify-ai' ) ];
+
+const FromDesign = ( { preset } ) => {
+	const [ { list, error: loadError } ] = useStarter();
+	const kits = ( list || [] ).filter( ( s ) => s.kind === 'kit' && ! s.locked );
+	const [ kit, setKit ] = useState( preset || 'any:business' );
+	const [ step, setStep ] = useState( preset ? 1 : 0 );
+	const [ facts, setFacts ] = useState( boot.facts );
+	const [ look, setLook ] = useState( '' );
+	const [ state, setState ] = useState( {} );
+	const chosen = kits.find( ( k ) => k.id === kit );
+
+	const make = async () => {
+		setState( { busy: true } );
+		try {
+			const { site } = await api( 'POST', '/sites', { kit, facts, styles: look ? boot.looks.find( ( l ) => l.id === look ).styles : null } );
+			update( { sites: [ { id: site.id, title: site.title, status: 'draft', pages: site.pages.length, live: 0, updated: site.updated, colors: [ site.styles.colors.primary ] }, ...store.sites ] } );
+			go( 'studio/' + site.id );
+		} catch ( e ) {
+			setState( { error: e.message } );
+		}
+	};
+
+	return (
+		<Frame
+			steps={ steps }
+			step={ step }
+			onBack={ step ? () => setStep( step - 1 ) : null }
+			next={ step < 2
+				? <Button kind="primary" iconEnd="arrow-right" onClick={ () => setStep( step + 1 ) } disabled={ ! list && ! preset }>{ __( 'Next', 'blocklify-ai' ) }</Button>
+				: <Button kind="primary" iconEnd="arrow-right" busy={ state.busy } onClick={ make }>{ __( 'Open my website', 'blocklify-ai' ) }</Button> }
+			side={ <LivePreview kit={ kit } facts={ facts } look={ look } /> }
+		>
+			<FontFaces />
+			{ step === 0 && <>
+				<h1>{ __( 'What is your website about?', 'blocklify-ai' ) }</h1>
+				<p>{ __( 'Take the one that comes closest. Every page, text and photo can be changed.', 'blocklify-ai' ) }</p>
+				{ loadError && <Notice kind="warning">{ loadError }</Notice> }
+				<div className="bk-kinds" role="radiogroup" aria-label={ __( 'Kind of website', 'blocklify-ai' ) }>
+					{ ! list && [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-kind is-skeleton" /> ) }
+					{ kits.map( ( k ) => (
+						<label key={ k.id } className={ cx( 'bk-kind', kit === k.id && 'is-on' ) }>
+							<input type="radio" name="bk-kind" checked={ kit === k.id } onChange={ () => setKit( k.id ) } />
+							<strong>{ k.title }</strong><span>{ k.description }</span>
+						</label>
+					) ) }
+				</div>
+			</> }
+			{ step === 1 && <>
+				<h1>{ __( 'Who are you?', 'blocklify-ai' ) }</h1>
+				<p>{ __( 'You write this once, and it stands everywhere on your site. Leave empty what you do not want to show.', 'blocklify-ai' ) }</p>
+				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name', 'tagline', 'phone', 'email', 'address', 'hours' ] } />
+			</> }
+			{ step === 2 && <>
+				<h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1>
+				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'blocklify-ai' ) }</p>
+				<Looks value={ look } onPick={ ( l ) => setLook( l.id ) } />
+				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'blocklify-ai' ), chosen.pages.join( ', ' ) ) }</p> }
+				{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			</> }
+		</Frame>
+	);
+};
+
+const aiSteps = [ __( 'Describe', 'blocklify-ai' ), __( 'Plan', 'blocklify-ai' ), __( 'Look', 'blocklify-ai' ), __( 'Write', 'blocklify-ai' ) ];
+
+const FromAi = () => {
+	const { ai } = useStore();
+	const [ step, setStep ] = useState( 0 );
+	const [ scope, setScope ] = useState( 'site' );
+	const [ facts, setFacts ] = useState( boot.facts );
+	const [ brief, setBrief ] = useState( { about: '', audience: '', goal: '', tone: 'friendly and clear', language: '', extra: '' } );
+	const [ plan, setPlan ] = useState( null );
+	const [ look, setLook ] = useState( '' );
+	const [ state, setState ] = useState( {} );
+	const [ pages, setPages ] = useState( {} );
+	const stop = useRef( false );
+	const ask = { ...brief, name: facts.name };
+	useEffect( () => () => {
+		stop.current = true;
+	}, [] );
+
+	if ( ! ai.ready ) {
+		return (
+			<div className="bk-create is-choice">
+				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+				<Icon name="sparkles" size={ 30 } />
+				<h1>{ __( 'The AI needs a provider first', 'blocklify-ai' ) }</h1>
+				<p>{ __( 'Blocklify AI works with your own account at an AI service, so that you decide what it costs. Until one is set up, there are no AI texts here, and no pretended ones either.', 'blocklify-ai' ) }</p>
+				<div className="bk-row">
+					{ boot.can.manage ? <Button kind="primary" href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask an administrator of this site to set one up.', 'blocklify-ai' ) }</Notice> }
+					<Button href="#/new/design">{ __( 'Start with a design instead', 'blocklify-ai' ) }</Button>
+				</div>
+			</div>
+		);
+	}
+
+	const makePlan = async () => {
+		setState( { busy: true } );
+		try {
+			const data = await api( 'POST', '/ai/plan', { brief: ask, scope } );
+			setPlan( data.plan );
+			setLook( data.plan.look );
+			! facts.tagline && setFacts( { ...facts, tagline: data.plan.tagline } );
+			update( { ai: { ...store.ai, usage: data.usage } } );
+			setState( {} );
+			setStep( 1 );
+		} catch ( e ) {
+			setState( { error: e.message } );
+		}
+	};
+
+	/* One page after the other, so that a failure costs one page and not all of them. */
+	const write = async () => {
+		setStep( 3 );
+		setState( { busy: true } );
+		stop.current = false;
+		const made = { ...pages };
+		for ( const page of plan.pages ) {
+			if ( made[ page.id ]?.sections ) {
+				continue;
+			}
+			if ( stop.current ) {
+				return;
+			}
+			made[ page.id ] = { busy: true };
+			setPages( { ...made } );
+			try {
+				const data = await api( 'POST', '/ai/page', { brief: ask, page: page.id, pages: plan.pages } );
+				made[ page.id ] = data.page;
+				update( { ai: { ...store.ai, usage: data.usage } } );
+			} catch ( e ) {
+				made[ page.id ] = { error: e.message };
+				setPages( { ...made } );
+				setState( { error: e.message } );
+				return;
+			}
+			setPages( { ...made } );
+		}
+		try {
+			const text = Object.entries( ask ).filter( ( [ , v ] ) => v ).map( ( [ k, v ] ) => k + ': ' + v ).join( '\n' );
+			const { site } = await api( 'POST', '/sites', { source: 'ai', scope, title: facts.name, facts, brief: text, styles: boot.looks.find( ( l ) => l.id === look )?.styles, pages: plan.pages.map( ( p ) => made[ p.id ] ) } );
+			go( 'studio/' + site.id );
+		} catch ( e ) {
+			setState( { error: e.message } );
+		}
+	};
+
+	const set = ( name ) => ( v ) => setBrief( { ...brief, [ name ]: v } );
+	const editPage = ( i, change ) => {
+		const list = plan.pages.map( ( p, n ) => ( n === i ? { ...p, ...change } : p ) );
+		setPlan( { ...plan, pages: list } );
+		setPages( ( old ) => ( { ...old, [ plan.pages[ i ].id ]: undefined } ) );
+	};
+	const move = ( i, by ) => {
+		const list = [ ...plan.pages ];
+		list.splice( i + by, 0, ...list.splice( i, 1 ) );
+		setPlan( { ...plan, pages: list } );
+	};
+	const next = [
+		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ brief.about.trim().length < 15 || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'blocklify-ai' ) }</Button>,
+		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'blocklify-ai' ) }</Button>,
+		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'blocklify-ai' ), plan.pages.length ) : '' }</Button>,
+		state.error && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ __( 'Try again', 'blocklify-ai' ) }</Button>,
+	][ step ];
+
+	return (
+		<Frame steps={ aiSteps } step={ step } onBack={ step && ! ( step === 3 && ! state.error ) ? () => {
+			setState( {} );
+			setStep( step - 1 );
+		} : null } next={ next } side={ step === 2 ? <LivePreview kit="any:business" facts={ facts } look={ look } /> : (
+			<div className="bk-aside">
+				<h2>{ [ __( 'The more real, the better', 'blocklify-ai' ), __( 'This is your plan', 'blocklify-ai' ), '', __( 'What you get', 'blocklify-ai' ) ][ step ] }</h2>
+				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'blocklify-ai' ) }</p><p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'blocklify-ai' ), ai.label ) }</p></> }
+				{ step === 1 && <p>{ __( 'Rename pages, take some out, or change their sections. Each page is written for exactly this plan.', 'blocklify-ai' ) }</p> }
+				{ step === 3 && <p>{ __( 'Normal WordPress pages that you can change in the studio by clicking. Where the AI did not know something, such as a price, it left a gap in [brackets] for you.', 'blocklify-ai' ) }</p> }
+			</div>
+		) }>
+			<FontFaces />
+			{ step === 0 && <>
+				<h1>{ __( 'Tell me about your business', 'blocklify-ai' ) }</h1>
+				<Choice label={ __( 'What do you need?', 'blocklify-ai' ) } value={ scope } onChange={ setScope } options={ [ [ 'site', __( 'A whole website', 'blocklify-ai' ) ], [ 'page', __( 'One landing page', 'blocklify-ai' ) ] ] } />
+				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name' ] } />
+				<Text long rows={ 6 } label={ __( 'What do you do?', 'blocklify-ai' ) } value={ brief.about } onChange={ set( 'about' ) } maxLength={ 2000 } placeholder={ __( 'We bake bread and birthday cakes in a small shop. Everything is made in the morning. People can order cakes two days ahead …', 'blocklify-ai' ) } />
+				<Text label={ __( 'For whom?', 'blocklify-ai' ) } value={ brief.audience } onChange={ set( 'audience' ) } placeholder={ __( 'Families nearby, and offices that order for meetings', 'blocklify-ai' ) } />
+				<Text label={ __( 'What should visitors do?', 'blocklify-ai' ) } value={ brief.goal } onChange={ set( 'goal' ) } placeholder={ __( 'Call us or come by', 'blocklify-ai' ) } />
+				<details className="bk-more"><summary>{ __( 'Phone, address and tone', 'blocklify-ai' ) }</summary>
+					<FactFields facts={ facts } onChange={ setFacts } only={ [ 'phone', 'email', 'address', 'hours' ] } />
+					<Text label={ __( 'How should it sound?', 'blocklify-ai' ) } value={ brief.tone } onChange={ set( 'tone' ) } />
+					<Text label={ __( 'Language', 'blocklify-ai' ) } value={ brief.language } onChange={ set( 'language' ) } placeholder={ store.settings.ai_language || __( 'The one you write in', 'blocklify-ai' ) } />
+				</details>
+			</> }
+			{ step === 1 && plan && <>
+				<h1>{ __( 'Does this fit?', 'blocklify-ai' ) }</h1>
+				<ol className="bk-plan">
+					{ plan.pages.map( ( p, i ) => (
+						<li key={ p.id }>
+							<div className="bk-plan__head">
+								<input type="text" value={ p.title } aria-label={ __( 'Name of the page', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { title: e.target.value } ) } />
+								<Button kind="ghost" small icon="arrow-up" label={ __( 'Move up', 'blocklify-ai' ) } disabled={ i < 2 } onClick={ () => move( i, -1 ) } />
+								<Button kind="ghost" small icon="arrow-down" label={ __( 'Move down', 'blocklify-ai' ) } disabled={ ! i || i === plan.pages.length - 1 } onClick={ () => move( i, 1 ) } />
+								<Button kind="ghost" small icon="trash-2" label={ sprintf( __( 'Remove %s', 'blocklify-ai' ), p.title ) } disabled={ ! i } onClick={ () => setPlan( { ...plan, pages: plan.pages.filter( ( x ) => x !== p ) } ) } />
+							</div>
+							<textarea rows={ 2 } value={ p.purpose } aria-label={ __( 'What the page is for', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { purpose: e.target.value } ) } />
+							<ul className="bk-chips">
+								{ p.sections.map( ( s ) => <li key={ s }>{ sectionBySlug[ s ]?.title || s }<button type="button" aria-label={ sprintf( __( 'Remove %s', 'blocklify-ai' ), sectionBySlug[ s ]?.title || s ) } onClick={ () => editPage( i, { sections: p.sections.filter( ( x ) => x !== s ) } ) }><Icon name="x" size={ 13 } /></button></li> ) }
+								<li className="is-add"><select value="" aria-label={ __( 'Add a section', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { sections: [ ...p.sections, e.target.value ] } ) }>
+									<option value="">{ __( '+ Section', 'blocklify-ai' ) }</option>
+									{ boot.categories.map( ( c ) => {
+										const list = studioSections.filter( ( s ) => s.category === c.slug && ! p.sections.includes( s.slug ) );
+										return list.length ? <optgroup key={ c.slug } label={ c.title }>{ list.map( ( s ) => <option key={ s.slug } value={ s.slug }>{ s.title }</option> ) }</optgroup> : null;
+									} ) }
+								</select></li>
+							</ul>
+						</li>
+					) ) }
+				</ol>
+				{ scope === 'site' && plan.pages.length < 10 && <Button icon="plus" onClick={ () => setPlan( { ...plan, pages: [ ...plan.pages, { id: 'page-' + Math.random().toString( 36 ).slice( 2, 7 ), title: __( 'New page', 'blocklify-ai' ), purpose: '', sections: [ 'hero-plain', 'about-columns' ] } ] } ) }>{ __( 'Add a page', 'blocklify-ai' ) }</Button> }
+			</> }
+			{ step === 2 && <><h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1><p>{ __( 'The AI has chosen one. Take another if you like it better; the preview shows a sample text.', 'blocklify-ai' ) }</p><Looks value={ look } onPick={ ( l ) => setLook( l.id ) } /></> }
+			{ step === 3 && plan && <>
+				<h1 aria-live="polite">{ state.error ? __( 'One page did not work', 'blocklify-ai' ) : __( 'Writing your pages', 'blocklify-ai' ) }</h1>
+				<ol className="bk-steps">
+					{ plan.pages.map( ( p ) => {
+						const s = pages[ p.id ];
+						return <li key={ p.id } className={ s?.sections ? 'is-done' : s?.error ? 'is-failed' : s?.busy ? 'is-running' : 'is-waiting' }>{ s?.sections ? <Icon name="check" /> : s?.error ? <Icon name="triangle-alert" /> : s?.busy ? <Spinner /> : <i /> }{ p.title }</li>;
+					} ) }
+				</ol>
+				<p className="bk-muted">{ __( 'Keep this page open. A page can take up to a minute.', 'blocklify-ai' ) }</p>
+			</> }
+			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+		</Frame>
+	);
+};
+
+export { Mini, Toggle };

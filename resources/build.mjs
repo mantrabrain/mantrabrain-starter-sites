@@ -1,0 +1,49 @@
+/* Builds assets/app.js and assets/editor.js. Names stay readable, so that translations of __() are found in them. */
+import { build, context } from 'esbuild';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link
+	ellipsis file-text globe history house image info laptop layers layout-grid layout-template link list loader-circle lock
+	monitor moon palette pencil phone plus redo-2 refresh-cw rocket search settings shield-check smartphone sparkles
+	sun tablet trash-2 triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag grip-vertical`.split( /\s+/ );
+
+const list = icons.map( ( name ) => {
+	const svg = readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' );
+	return `\t'${ name }': '${ svg.replace( /<!--[\s\S]*?-->/g, '' ).replace( /<svg[\s\S]*?>|<\/svg>/g, '' ).replace( /\s+/g, ' ' ).replace( /> </g, '><' ).trim() }',`;
+} );
+writeFileSync( new URL( './app/icons.js', import.meta.url ), `/* Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev). */\nexport default {\n${ list.join( '\n' ) }\n};\n` );
+
+const globals = {
+	name: 'wp-globals',
+	setup( b ) {
+		b.onResolve( { filter: /^@wordpress\// }, ( a ) => ( { path: a.path, namespace: 'wp' } ) );
+		b.onLoad( { filter: /.*/, namespace: 'wp' }, ( a ) => ( {
+			contents: `module.exports = window.wp[ '${ a.path.replace( '@wordpress/', '' ).replace( /-(\w)/g, ( m, c ) => c.toUpperCase() ) }' ];`,
+		} ) );
+	},
+};
+
+const options = {
+	entryPoints: { app: 'resources/app/index.jsx', editor: 'resources/app/editor.jsx' },
+	outdir: 'assets',
+	bundle: true,
+	format: 'iife',
+	target: 'es2019',
+	charset: 'utf8',
+	jsx: 'transform',
+	jsxFactory: 'h',
+	jsxFragment: 'Fragment',
+	inject: [ 'resources/app/jsx.js' ],
+	minifySyntax: true,
+	minifyWhitespace: true,
+	legalComments: 'none',
+	banner: { js: '/* Blocklify AI. Source: resources/app in https://github.com/mantrabrain/mantrabrain-starter-sites */' },
+	plugins: [ globals ],
+	logLevel: 'info',
+};
+
+if ( process.argv.includes( '--watch' ) ) {
+	await ( await context( options ) ).watch();
+} else {
+	await build( options );
+}

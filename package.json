@@ -1,0 +1,13 @@
+{
+  "name": "blocklify-ai",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node resources/build.mjs",
+    "watch": "node resources/build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lucide-static": "^0.468.0"
+  }
+}

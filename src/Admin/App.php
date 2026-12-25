@@ -1,0 +1,265 @@
+<?php
+/**
+ * The screens in the admin area: one app with its own address for each screen.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Admin;
+
+use Blocklify\Ai\Providers;
+use Blocklify\Ai\Usage;
+use Blocklify\Ai\Writer;
+use Blocklify\Builder\Photos;
+use Blocklify\Builder\Sites;
+use Blocklify\Core\Access;
+use Blocklify\Core\History;
+use Blocklify\Core\Settings;
+use Blocklify\Design\Styles;
+use Blocklify\Import\Job;
+use Blocklify\Patterns\Fields;
+use Blocklify\Patterns\Library;
+use Blocklify\Themes\Registry;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * App class.
+ */
+final class App {
+
+	const SLUG = 'blocklify-ai';
+	const OLD  = 'starter-sites';
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_init', array( __CLASS__, 'welcome' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( BLOCKLIFY_AI_FILE ), array( __CLASS__, 'links' ) );
+	}
+
+	/**
+	 * Menu entry, and the entry under Appearance that themes have linked to since version 1.
+	 */
+	public static function menu() {
+		if ( ! Access::build() ) {
+			return;
+		}
+
+		add_menu_page( 'Blocklify AI', 'Blocklify AI', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
+
+		if ( Access::import() && apply_filters( 'mantrabrain_show_demo_importer_page', true ) ) {
+			add_theme_page( __( 'Starter Sites', 'blocklify-ai' ), __( 'Starter Sites', 'blocklify-ai' ), 'switch_themes', self::OLD, array( __CLASS__, 'screen' ) );
+		}
+	}
+
+	/**
+	 * @return string
+	 */
+	private static function icon() {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M3 2h8a3 3 0 0 1 3 3v2h1a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1.500 2.500v4h6A1 1 0 0 0 11.500 7.500V5.500a1 1 0 0 0-1-1zm0 6.500v4.500h10a1 1 0 0 0 1-1V10.500a1 1 0 0 0-1-1h-1.200A3 3 0 0 1 11 11z"/></svg>';
+
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An icon.
+	}
+
+	/**
+	 * Open the app once after the plugin was activated by hand.
+	 */
+	public static function welcome() {
+		if ( ! get_transient( 'blocklify_ai_welcome' ) ) {
+			return;
+		}
+
+		delete_transient( 'blocklify_ai_welcome' );
+
+		// phpcs:ignore WordPress.Security.NonceVerification -- Only looks where the user is.
+		if ( wp_doing_ajax() || isset( $_GET['activate-multi'] ) || is_network_admin() || ! Access::build() || 'plugins.php' !== $GLOBALS['pagenow'] ) {
+			return;
+		}
+
+		wp_safe_redirect( blocklify_ai_url() );
+		exit;
+	}
+
+	/**
+	 * @param string[] $links
+	 * @return string[]
+	 */
+	public static function links( $links ) {
+		if ( Access::build() ) {
+			array_unshift( $links, '<a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'Open', 'blocklify-ai' ) . '</a>' );
+		}
+		if ( Access::manage() ) {
+			$links[] = '<a href="' . esc_url( blocklify_ai_url( 'settings' ) ) . '">' . esc_html__( 'Settings', 'blocklify-ai' ) . '</a>';
+		}
+
+		return $links;
+	}
+
+	/**
+	 * The place the app fills.
+	 */
+	public static function screen() {
+		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify AI needs JavaScript. Switch it on in your browser and reload this page.', 'blocklify-ai' ) . '</p></noscript></div>';
+	}
+
+	/**
+	 * @param string $hook
+	 */
+	public static function enqueue( $hook ) {
+		$is_old = 'appearance_page_' . self::OLD === $hook;
+
+		if ( 'toplevel_page_' . self::SLUG !== $hook && ! $is_old ) {
+			return;
+		}
+
+		// Notices of other plugins would stand in the middle of the app.
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
+
+		wp_enqueue_media();
+		wp_enqueue_style( 'blocklify-ai', plugins_url( 'assets/app.css', BLOCKLIFY_AI_FILE ), array(), self::version( 'assets/app.css' ) );
+		wp_enqueue_script( 'blocklify-ai', plugins_url( 'assets/app.js', BLOCKLIFY_AI_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch' ), self::version( 'assets/app.js' ), true );
+		wp_set_script_translations( 'blocklify-ai', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+
+		$data          = self::data();
+		$data['route'] = $is_old ? 'sites' : '';
+		wp_add_inline_script( 'blocklify-ai', 'window.blocklifyAi=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+	}
+
+	/**
+	 * @param string $file
+	 * @return string
+	 */
+	public static function version( $file ) {
+		return BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . $file );
+	}
+
+	/**
+	 * What the AI part of the screens has to know. No keys.
+	 *
+	 * @return array
+	 */
+	public static function ai() {
+		$active = Providers::active();
+
+		return array(
+			'ready'     => (bool) $active,
+			'label'     => $active ? $active->label() : '',
+			'model'     => $active ? Providers::model( $active ) : '',
+			'usage'     => Usage::get(),
+			'actions'   => Writer::text_actions(),
+			'providers' => Access::manage() ? Providers::for_screen() : array(),
+		);
+	}
+
+	/**
+	 * @return array[]
+	 */
+	public static function history() {
+		return array_map(
+			static function ( $item ) {
+				$user          = get_userdata( $item['user'] );
+				$item['user']  = $user ? $user->display_name : '';
+				$item['pages'] = array_values(
+					array_filter(
+						array_map(
+							static function ( $id ) {
+								return get_post( $id ) ? array( 'title' => get_the_title( $id ), 'edit' => get_edit_post_link( $id, 'raw' ), 'url' => get_permalink( $id ) ) : null;
+							},
+							array_slice( (array) $item['pages'], 0, 12 )
+						)
+					)
+				);
+
+				return $item;
+			},
+			History::all()
+		);
+	}
+
+	/**
+	 * Everything the app starts with.
+	 *
+	 * @return array
+	 */
+	public static function data() {
+		$theme = wp_get_theme();
+		$looks = array();
+
+		foreach ( Styles::looks() as $id => $look ) {
+			$styles  = Styles::clean( $look['styles'] );
+			$looks[] = array( 'id' => $id, 'title' => $look['title'], 'styles' => $styles, 'css' => Styles::css( $styles ) );
+		}
+
+		$fonts = array();
+		foreach ( Styles::fonts() as $id => $font ) {
+			$fonts[] = array( 'id' => $id, 'title' => $font[0], 'stack' => $font[2], 'file' => $font[1] ? plugins_url( 'assets/fonts/' . $font[1] . '.woff2', BLOCKLIFY_AI_FILE ) : '' );
+		}
+
+		$categories = array();
+		foreach ( Library::categories() as $slug => $category ) {
+			$categories[] = array( 'slug' => $slug, 'title' => $category[0], 'text' => $category[1] );
+		}
+
+		$roles = array();
+		foreach ( wp_roles()->roles as $slug => $role ) {
+			if ( ! empty( $role['capabilities']['edit_pages'] ) ) {
+				$roles[] = array( 'slug' => $slug, 'name' => translate_user_role( $role['name'] ) );
+			}
+		}
+
+		$known = Registry::current();
+
+		return array(
+			'version'     => BLOCKLIFY_AI_VERSION,
+			'wp'          => get_bloginfo( 'version' ),
+			'can'         => array(
+				'import' => Access::import(),
+				'manage' => Access::manage(),
+				'ai'     => Access::ai(),
+				'plugins' => current_user_can( 'install_plugins' ),
+				'upload' => current_user_can( 'upload_files' ),
+			),
+			'user'        => wp_get_current_user()->display_name,
+			'theme'       => array(
+				'name'  => $theme->get( 'Name' ),
+				'slug'  => get_stylesheet(),
+				'known' => (bool) $known,
+				'block' => wp_is_block_theme(),
+			),
+			'urls'        => array(
+				'home'       => home_url( '/' ),
+				'admin'      => admin_url(),
+				'app'        => blocklify_ai_url(),
+				'connectors' => admin_url( 'options-connectors.php' ),
+				'help'       => 'https://wordpress.org/support/plugin/mantrabrain-starter-sites/',
+				'assets'     => plugins_url( 'assets/', BLOCKLIFY_AI_FILE ),
+				'preview'    => home_url( '/' ),
+			),
+			'nonce'       => wp_create_nonce( 'blocklify_preview' ),
+			'settings'    => Access::manage() ? Settings::all() : array( 'admin_theme' => Settings::get( 'admin_theme' ) ),
+			'admin_theme' => Settings::get( 'admin_theme' ),
+			'page_status' => Settings::get( 'page_status' ),
+			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'clean' => Settings::get( 'import_clean' ) ),
+			'ai'          => self::ai(),
+			'sites'       => array_values( Sites::all() ),
+			'history'     => Access::import() ? self::history() : array(),
+			'job'         => Job::status(),
+			'facts'       => Sites::default_facts(),
+			'fact_labels' => Library::fact_labels(),
+			'looks'       => $looks,
+			'fonts'       => $fonts,
+			'styles'      => Styles::get(),
+			'sections'    => Library::for_screen(),
+			'categories'  => $categories,
+			'labels'      => Fields::labels(),
+			'photos'      => Photos::for_screen(),
+			'roles'       => $roles,
+			'visibility'  => version_compare( get_bloginfo( 'version' ), '7.0', '>=' ),
+		);
+	}
+}

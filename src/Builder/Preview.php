@@ -1,0 +1,467 @@
+<?php
+/**
+ * Shows a page of the studio inside the active theme, with its real header, menu and footer, without saving anything.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Builder;
+
+use Blocklify\Core\Access;
+use Blocklify\Patterns\Library;
+use Blocklify\Themes\Registry;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Preview class.
+ */
+final class Preview {
+
+	const POST_ID = 2147483000;
+	const MENU_ID = 2147483001;
+
+	/**
+	 * @var array|null
+	 */
+	private static $site = null;
+
+	/**
+	 * @var array|null
+	 */
+	private static $page = null;
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		// phpcs:ignore WordPress.Security.NonceVerification -- Checked in start().
+		if ( ! is_admin() && isset( $_GET['blocklify_preview'] ) ) {
+			add_action( 'wp_loaded', array( __CLASS__, 'start' ) );
+		}
+	}
+
+	/**
+	 * Address of a preview.
+	 *
+	 * @param string $id   Website of the studio, or starter:… for a kit.
+	 * @param string $page
+	 * @param array  $args
+	 * @return string
+	 */
+	public static function url( $id, $page = '', $args = array() ) {
+		return add_query_arg(
+			array_merge(
+				array(
+					'blocklify_preview' => rawurlencode( $id ),
+					'bk_page'           => $page,
+					'bk_nonce'          => wp_create_nonce( 'blocklify_preview' ),
+				),
+				$args
+			),
+			home_url( '/' )
+		);
+	}
+
+	/**
+	 * @return bool
+	 */
+	public static function is_on() {
+		return null !== self::$site;
+	}
+
+	/**
+	 * Read what to show and prepare the page.
+	 */
+	public static function start() {
+		$nonce = isset( $_GET['bk_nonce'] ) ? sanitize_key( $_GET['bk_nonce'] ) : '';
+
+		if ( ! Access::build() || ! wp_verify_nonce( $nonce, 'blocklify_preview' ) ) {
+			wp_die( esc_html__( 'This preview has expired. Reload the studio.', 'blocklify-ai' ), '', array( 'response' => 403 ) );
+		}
+
+		$id = isset( $_GET['blocklify_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['blocklify_preview'] ) ) : '';
+
+		if ( 0 === strpos( $id, 'starter:' ) ) {
+			$kit  = Registry::site( substr( $id, 8 ) );
+			$site = $kit && 'kit' === $kit['kind'] ? Sites::from_kit( $kit, array( 'name' => get_bloginfo( 'name' ) ) ) : null;
+		} else {
+			$site = Sites::get( $id );
+		}
+
+		if ( ! $site ) {
+			wp_die( esc_html__( 'This website is not here any more.', 'blocklify-ai' ), '', array( 'response' => 404 ) );
+		}
+
+		$want = isset( $_GET['bk_page'] ) ? sanitize_key( $_GET['bk_page'] ) : '';
+		$page = $site['pages'][0];
+
+		foreach ( $site['pages'] as $row ) {
+			if ( $row['id'] === $want || ( ! $want && $row['home'] ) ) {
+				$page = $row;
+				break;
+			}
+		}
+
+		self::$site = $site;
+		self::$page = $page;
+
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+
+		$post = self::post();
+		wp_cache_set( self::POST_ID, $post, 'posts' );
+		add_action(
+			'shutdown',
+			static function () {
+				wp_cache_delete( self::POST_ID, 'posts' );
+			}
+		);
+
+		add_filter( 'show_admin_bar', '__return_false' );
+		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
+		add_filter( 'should_load_block_assets_on_demand', '__return_false' );
+		add_filter( 'redirect_canonical', '__return_false' );
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		add_action( 'parse_query', array( __CLASS__, 'query' ) );
+		add_filter( 'posts_pre_query', array( __CLASS__, 'posts' ), 10, 2 );
+		add_filter( 'blocklify_ai_current_styles', array( __CLASS__, 'styles' ) );
+		add_filter( 'theme_mod_nav_menu_locations', array( __CLASS__, 'locations' ) );
+		add_filter( 'wp_get_nav_menu_object', array( __CLASS__, 'menu' ), 10, 2 );
+		add_filter( 'wp_get_nav_menu_items', array( __CLASS__, 'menu_items' ), 10, 2 );
+		add_filter( 'render_block_data', array( __CLASS__, 'navigation' ), 10, 2 );
+		add_filter( 'pre_option_blogname', array( __CLASS__, 'name' ) );
+		add_filter( 'pre_option_blogdescription', array( __CLASS__, 'tagline' ) );
+		add_filter( 'pre_option_show_on_front', array( __CLASS__, 'show_on_front' ) );
+		add_filter( 'pre_option_page_on_front', array( __CLASS__, 'page_on_front' ) );
+		add_filter( 'pre_option_page_for_posts', '__return_zero' );
+	}
+
+	/**
+	 * Only the main query shows the page.
+	 *
+	 * @param \WP_Query $query
+	 */
+	public static function query( $query ) {
+		if ( ! $query->is_main_query() ) {
+			return;
+		}
+
+		$query->init_query_flags();
+		$query->is_page           = true;
+		$query->is_singular       = true;
+		$query->queried_object    = self::post();
+		$query->queried_object_id = self::POST_ID;
+		$query->set( 'page_id', self::POST_ID );
+	}
+
+	/**
+	 * @param array|null $posts
+	 * @param \WP_Query  $query
+	 * @return array|null
+	 */
+	public static function posts( $posts, $query ) {
+		if ( ! $query->is_main_query() ) {
+			return $posts;
+		}
+
+		$query->found_posts   = 1;
+		$query->max_num_pages = 1;
+
+		return array( self::post() );
+	}
+
+	/**
+	 * A page that is not in the database.
+	 *
+	 * @return \WP_Post
+	 */
+	private static function post() {
+		static $post = null;
+
+		if ( null === $post ) {
+			$now  = current_time( 'mysql' );
+			$post = new \WP_Post(
+				(object) array(
+					'ID'                => self::POST_ID,
+					'post_author'       => get_current_user_id(),
+					'post_date'         => $now,
+					'post_date_gmt'     => $now,
+					'post_modified'     => $now,
+					'post_modified_gmt' => $now,
+					'post_title'        => self::$page['title'],
+					'post_name'         => self::$page['slug'],
+					'post_content'      => '',
+					'post_status'       => 'publish',
+					'post_type'         => 'page',
+					'comment_status'    => 'closed',
+					'ping_status'       => 'closed',
+					'filter'            => 'raw',
+				)
+			);
+		}
+
+		return $post;
+	}
+
+	/**
+	 * @return array
+	 */
+	public static function styles() {
+		return array_merge( self::$site['styles'], array( 'whole_site' => ! empty( self::$site['styles']['whole_site'] ) ) );
+	}
+
+	/**
+	 * @return string|false
+	 */
+	public static function name() {
+		return esc_html( Sites::facts( self::$site )['name'] );
+	}
+
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	public static function tagline( $value ) {
+		return '' !== self::$site['facts']['tagline'] ? esc_html( self::$site['facts']['tagline'] ) : $value;
+	}
+
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	public static function show_on_front( $value ) {
+		return self::$page['home'] ? 'page' : $value;
+	}
+
+	/**
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	public static function page_on_front( $value ) {
+		return self::$page['home'] ? self::POST_ID : $value;
+	}
+
+	/*
+	 * Menu of the website, in the look of the theme.
+	 */
+
+	/**
+	 * @param mixed $locations
+	 * @return array
+	 */
+	public static function locations( $locations ) {
+		$locations = is_array( $locations ) ? $locations : array();
+		$spot      = Composer::menu_spot();
+
+		if ( $spot && 'site' === self::$site['scope'] ) {
+			$locations[ $spot ] = self::MENU_ID;
+		}
+
+		return $locations;
+	}
+
+	/**
+	 * @param mixed $object
+	 * @param mixed $menu
+	 * @return mixed
+	 */
+	public static function menu( $object, $menu ) {
+		if ( self::MENU_ID !== ( is_object( $menu ) ? (int) $menu->term_id : (int) $menu ) ) {
+			return $object;
+		}
+
+		return new \WP_Term(
+			(object) array(
+				'term_id'          => self::MENU_ID,
+				'name'             => self::$site['title'],
+				'slug'             => 'blocklify-preview',
+				'term_group'       => 0,
+				'term_taxonomy_id' => self::MENU_ID,
+				'taxonomy'         => 'nav_menu',
+				'description'      => '',
+				'parent'           => 0,
+				'count'            => count( self::$site['pages'] ),
+			)
+		);
+	}
+
+	/**
+	 * @param array  $items
+	 * @param object $menu
+	 * @return array
+	 */
+	public static function menu_items( $items, $menu ) {
+		if ( self::MENU_ID !== (int) $menu->term_id ) {
+			return $items;
+		}
+
+		$items = array();
+
+		foreach ( self::$site['pages'] as $i => $page ) {
+			if ( ! $page['menu'] ) {
+				continue;
+			}
+
+			$is_here = $page['id'] === self::$page['id'];
+			$items[] = new \WP_Post(
+				(object) array(
+					'ID'               => self::MENU_ID + 1 + $i,
+					'db_id'            => self::MENU_ID + 1 + $i,
+					'menu_item_parent' => '0',
+					'post_parent'      => 0,
+					'object_id'        => (string) ( $is_here ? self::POST_ID : self::MENU_ID + 1 + $i ),
+					'object'           => 'custom',
+					'type'             => 'custom',
+					'type_label'       => '',
+					'title'            => $page['title'],
+					'url'              => '#bk-page:' . $page['id'],
+					'target'           => '',
+					'attr_title'       => '',
+					'description'      => '',
+					'classes'          => array_filter( array( $is_here ? 'current-menu-item' : '' ) ),
+					'xfn'              => '',
+					'menu_order'       => $i + 1,
+					'post_type'        => 'nav_menu_item',
+					'post_status'      => 'publish',
+					'post_title'       => $page['title'],
+					'post_content'     => '',
+					'post_excerpt'     => '',
+					'filter'           => 'raw',
+				)
+			);
+		}
+
+		return $items;
+	}
+
+	/**
+	 * The menu of a block theme, when its header shows the newest menu.
+	 *
+	 * @param array $block
+	 * @param array $source
+	 * @return array
+	 */
+	public static function navigation( $block, $source ) {
+		if ( 'core/navigation' !== $block['blockName'] || ! empty( $block['attrs']['ref'] ) || 'site' !== self::$site['scope'] || ! empty( $source['innerBlocks'] ) ) {
+			return $block;
+		}
+
+		$block['innerBlocks']  = array();
+		$block['innerContent'] = array();
+
+		foreach ( self::$site['pages'] as $page ) {
+			if ( $page['menu'] ) {
+				$block['innerBlocks'][]  = array(
+					'blockName'    => 'core/navigation-link',
+					'attrs'        => array(
+						'label' => $page['title'],
+						'url'   => '#bk-page:' . $page['id'],
+						'kind'  => 'custom',
+					),
+					'innerBlocks'  => array(),
+					'innerHTML'    => '',
+					'innerContent' => array(),
+				);
+				$block['innerContent'][] = null;
+			}
+		}
+
+		return $block;
+	}
+
+	/*
+	 * Sections.
+	 */
+
+	/**
+	 * Links between the pages; the studio opens the page in place of a link.
+	 *
+	 * @param array $site
+	 * @return string[]
+	 */
+	private static function links( $site ) {
+		$links = array();
+
+		foreach ( $site['pages'] as $page ) {
+			$links[ $page['id'] ]   = '#bk-page:' . $page['id'];
+			$links[ $page['slug'] ] = '#bk-page:' . $page['id'];
+		}
+
+		return $links;
+	}
+
+	/**
+	 * One section, with the marks the studio needs.
+	 *
+	 * @param array $site
+	 * @param array $item
+	 * @param bool  $mark
+	 * @return string
+	 */
+	public static function section( $site, $item, $mark = true ) {
+		$design         = $item['design'];
+		$hidden         = isset( $design['hide'] ) ? $design['hide'] : array();
+		$design['hide'] = array();
+
+		$html = Library::render(
+			$item['section'],
+			$item['data'],
+			$design,
+			array(
+				'facts'  => Sites::facts( $site ),
+				'links'  => self::links( $site ),
+				'styles' => $site['styles'],
+				'mark'   => $mark,
+			)
+		);
+
+		return '<div class="bk-slot" data-bk-section="' . esc_attr( $item['id'] ) . '" data-bk-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . '</div>';
+	}
+
+	/**
+	 * The page.
+	 *
+	 * @return string
+	 */
+	public static function content() {
+		$html = '';
+
+		foreach ( self::$page['sections'] as $item ) {
+			$html .= self::section( self::$site, $item );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Sections for the studio, after a change.
+	 *
+	 * @param array   $site
+	 * @param array[] $items
+	 * @return array html by id, css.
+	 */
+	public static function parts( $site, $items ) {
+		$html = array();
+
+		foreach ( $items as $item ) {
+			$html[ $item['id'] ] = self::section( $site, $item );
+		}
+
+		$css = function_exists( 'wp_style_engine_get_stylesheet_from_context' ) ? wp_style_engine_get_stylesheet_from_context( 'block-supports', array( 'prettify' => false ) ) : '';
+
+		// Older versions of WordPress only count the names of layouts, and would start again with 1.
+		$tag = 'wp-container-r' . wp_rand( 1000, 999999 ) . '-';
+
+		foreach ( $html as $id => $part ) {
+			$html[ $id ] = str_replace( 'wp-container-', $tag, $part );
+		}
+
+		return array(
+			'html' => $html,
+			'css'  => str_replace( 'wp-container-', $tag, $css ),
+		);
+	}
+}

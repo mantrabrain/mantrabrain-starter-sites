@@ -1,0 +1,230 @@
+/* Home, my websites, history, help. */
+import { useState } from '@wordpress/element';
+import { __, sprintf, boot, api, update, useStore, go, previewUrl, ago, typeNames } from './core.js';
+import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, toast } from './ui.jsx';
+import { undoRecord } from './job.jsx';
+
+const SiteCard = ( { site, large } ) => {
+	const [ ask, setAsk ] = useState( false );
+	const copy = async () => {
+		try {
+			update( await api( 'POST', `/sites/${ site.id }/copy` ) );
+			toast( __( 'Copy made.', 'blocklify-ai' ) );
+		} catch ( e ) {
+			toast( e.message, { kind: 'error' } );
+		}
+	};
+	return (
+		<article className={ 'bk-site' + ( large ? ' is-large' : '' ) }>
+			<a className="bk-site__view" href={ '#/studio/' + site.id } aria-label={ sprintf( __( 'Open %s in the studio', 'blocklify-ai' ), site.title ) }>
+				<Mini src={ previewUrl( site.id ) } title={ site.title } />
+			</a>
+			<div className="bk-site__text">
+				<div>
+					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a></h3>
+					<p>
+						<Badge kind={ site.status === 'live' ? 'good' : 'plain' }>{ site.status === 'live' ? __( 'Launched', 'blocklify-ai' ) : __( 'Not launched', 'blocklify-ai' ) }</Badge>
+						{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'blocklify-ai' ), site.pages, ago( site.updated ) ) }
+					</p>
+				</div>
+				<Menu label={ sprintf( __( 'More for %s', 'blocklify-ai' ), site.title ) } items={ [
+					{ icon: 'pencil', label: __( 'Open in the studio', 'blocklify-ai' ), href: '#/studio/' + site.id },
+					{ icon: 'eye', label: __( 'Preview in a new tab', 'blocklify-ai' ), href: previewUrl( site.id ), blank: true },
+					{ icon: 'copy', label: __( 'Make a copy', 'blocklify-ai' ), run: copy },
+					{ icon: 'trash-2', label: __( 'Delete', 'blocklify-ai' ), danger: true, run: () => setAsk( true ) },
+				] } />
+			</div>
+			{ ask && (
+				<Confirm title={ sprintf( __( 'Delete "%s"?', 'blocklify-ai' ), site.title ) } yes={ __( 'Delete', 'blocklify-ai' ) } danger onClose={ () => setAsk( false ) } onYes={ async () => {
+					update( await api( 'DELETE', '/sites/' + site.id ) );
+					toast( __( 'Deleted.', 'blocklify-ai' ) );
+				} }>
+					<p>{ site.live ? __( 'It goes away here in the studio. The pages it has launched stay on your site.', 'blocklify-ai' ) : __( 'It was not launched, so nothing of it is left afterwards.', 'blocklify-ai' ) }</p>
+				</Confirm>
+			) }
+		</article>
+	);
+};
+
+export const Ways = () => {
+	const { ai } = useStore();
+	const ways = [
+		[ 'layout-template', __( 'Start with a design', 'blocklify-ai' ), __( 'Choose your kind of business, write your name, and see your site at once.', 'blocklify-ai' ), '#/new/design' ],
+		boot.can.ai && [ 'sparkles', __( 'Let the AI write it', 'blocklify-ai' ), ai.ready ? __( 'Describe your business. You get a plan first, and change what you like.', 'blocklify-ai' ) : __( 'Describe your business and get pages with your own texts. Needs an AI provider.', 'blocklify-ai' ), '#/new/ai' ],
+		boot.can.import && [ 'layout-grid', __( 'Import a theme demo', 'blocklify-ai' ), sprintf( /* translators: %s: name of a theme */ __( 'Get the whole demo of %s, with all its content and settings.', 'blocklify-ai' ), boot.theme.name ), '#/sites' ],
+	].filter( Boolean );
+	return (
+		<ul className="bk-ways">
+			{ ways.map( ( [ icon, title, text, href ] ) => (
+				<li key={ href }><a href={ href }>
+					<Icon name={ icon } size={ 22 } />
+					<strong>{ title }</strong>
+					<span>{ text }</span>
+				</a></li>
+			) ) }
+		</ul>
+	);
+};
+
+export const Home = () => {
+	const { sites, history, ai } = useStore();
+	const [ last, ...others ] = sites;
+	return (
+		<main className="bk-page">
+			<header className="bk-page__head">
+				<div>
+					<h1>{ last ? __( 'Go on where you stopped', 'blocklify-ai' ) : __( 'Let’s make your website', 'blocklify-ai' ) }</h1>
+					<p>{ last ? __( 'Nothing on your live site changes until you press Launch.', 'blocklify-ai' ) : __( 'Three short steps, then you write directly on the page. Your live site stays as it is until you press Launch.', 'blocklify-ai' ) }</p>
+				</div>
+				{ last && <Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
+			</header>
+
+			{ last ? (
+				<div className="bk-home">
+					<SiteCard site={ last } large />
+					<aside>
+						<h2>{ __( 'Your site', 'blocklify-ai' ) }</h2>
+						<dl className="bk-facts">
+							<div><dt>{ __( 'Theme', 'blocklify-ai' ) }</dt><dd>{ boot.theme.name }</dd></div>
+							<div><dt>{ __( 'AI', 'blocklify-ai' ) }</dt><dd>{ ai.ready ? sprintf( /* translators: %d: number */ __( 'Ready, %d requests this month', 'blocklify-ai' ), ai.usage.requests ) : boot.can.manage ? <a href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</a> : __( 'Not set up', 'blocklify-ai' ) }</dd></div>
+							{ history[ 0 ] && <div><dt>{ __( 'Last change', 'blocklify-ai' ) }</dt><dd><a href="#/history">{ history[ 0 ].title }</a>, { ago( history[ 0 ].started ) }</dd></div> }
+						</dl>
+						{ others.length > 0 && <>
+							<h2>{ __( 'Other websites', 'blocklify-ai' ) }</h2>
+							<ul className="bk-list">
+								{ others.slice( 0, 4 ).map( ( s ) => <li key={ s.id }><a href={ '#/studio/' + s.id }><i style={ { background: s.colors[ 0 ] } } />{ s.title }</a><span>{ ago( s.updated ) }</span></li> ) }
+							</ul>
+						</> }
+					</aside>
+				</div>
+			) : <Ways /> }
+
+			{ last && <section><h2>{ __( 'Begin something new', 'blocklify-ai' ) }</h2><Ways /></section> }
+		</main>
+	);
+};
+
+export const Websites = () => {
+	const { sites } = useStore();
+	return (
+		<main className="bk-page">
+			<header className="bk-page__head">
+				<div><h1>{ __( 'My websites', 'blocklify-ai' ) }</h1><p>{ __( 'Everything you work on in the studio. You can keep several versions and launch the one you like.', 'blocklify-ai' ) }</p></div>
+				<Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button>
+			</header>
+			{ sites.length ? <div className="bk-sites">{ sites.map( ( s ) => <SiteCard key={ s.id } site={ s } /> ) }</div> : (
+				<Empty icon="globe" title={ __( 'No website yet', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/new">{ __( 'Make the first one', 'blocklify-ai' ) }</Button> }>
+					{ __( 'It takes three steps: the kind of business, your name, and a look.', 'blocklify-ai' ) }
+				</Empty>
+			) }
+		</main>
+	);
+};
+
+const states = {
+	running: [ 'info', __( 'Running', 'blocklify-ai' ) ],
+	done: [ 'good', __( 'Done', 'blocklify-ai' ) ],
+	failed: [ 'bad', __( 'Stopped with an error', 'blocklify-ai' ) ],
+	cancelled: [ 'plain', __( 'Stopped by you', 'blocklify-ai' ) ],
+	undone: [ 'plain', __( 'Undone', 'blocklify-ai' ) ],
+	replaced: [ 'plain', __( 'Replaced', 'blocklify-ai' ) ],
+};
+const kinds = { import: __( 'Theme demo', 'blocklify-ai' ), kit: __( 'Launch', 'blocklify-ai' ), ai: __( 'Launch, written with AI', 'blocklify-ai' ) };
+export const countNames = {
+	page: __( 'Pages', 'blocklify-ai' ),
+	post: __( 'Posts', 'blocklify-ai' ),
+	product: __( 'Products', 'blocklify-ai' ),
+	attachment: __( 'Images', 'blocklify-ai' ),
+	nav_menu_item: __( 'Menu entries', 'blocklify-ai' ),
+	widgets: __( 'Widgets', 'blocklify-ai' ),
+	updated: __( 'Updated pages', 'blocklify-ai' ),
+	removed: __( 'Removed', 'blocklify-ai' ),
+	kept: __( 'Kept, because you changed them', 'blocklify-ai' ),
+	terms: __( 'Categories and tags', 'blocklify-ai' ),
+	term: __( 'Categories and tags', 'blocklify-ai' ),
+};
+export const Counts = ( { counts } ) => {
+	const list = Object.entries( counts || {} ).filter( ( [ , n ] ) => n > 0 );
+	return list.length ? <ul className="bk-counts">{ list.map( ( [ k, n ] ) => <li key={ k }><strong>{ n }</strong> { countNames[ k ] || k }</li> ) }</ul> : null;
+};
+
+export const History = () => {
+	const { history } = useStore();
+	const [ open, setOpen ] = useState( '' );
+	const [ ask, setAsk ] = useState( null );
+	const forget = async ( id ) => {
+		update( await api( 'DELETE', '/history', { id } ) );
+	};
+	return (
+		<main className="bk-page">
+			<header className="bk-page__head">
+				<div><h1>{ __( 'History', 'blocklify-ai' ) }</h1><p>{ __( 'Every import and every launch, with what it made. The newest can be taken back completely.', 'blocklify-ai' ) }</p></div>
+				{ history.length > 0 && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
+			</header>
+			{ ! history.length && <Empty icon="history" title={ __( 'Nothing has happened yet', 'blocklify-ai' ) }>{ __( 'When you import a demo or launch a website, you see it here and can undo it.', 'blocklify-ai' ) }</Empty> }
+			<ul className="bk-log">
+				{ history.map( ( item ) => {
+					const [ kind, state ] = states[ item.status ] || states.done;
+					const is = open === item.id;
+					return (
+						<li key={ item.id }>
+							<div className="bk-log__row">
+								<button type="button" aria-expanded={ is } onClick={ () => setOpen( is ? '' : item.id ) }>
+									<Icon name={ is ? 'chevron-down' : 'chevron-right' } />
+									<span><strong>{ item.title }</strong><small>{ kinds[ item.type ] || item.type }, { ago( item.started ) }{ item.user && ', ' + item.user }</small></span>
+								</button>
+								<Badge kind={ kind }>{ state }</Badge>
+								{ item.undo && item.status !== 'running' && <Button small icon="undo-2" onClick={ () => setAsk( item ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
+							</div>
+							{ is && (
+								<div className="bk-log__more">
+									<Counts counts={ item.counts } />
+									{ item.pages.length > 0 && <ul className="bk-list">{ item.pages.map( ( p ) => <li key={ p.edit }><a href={ p.url } target="_blank" rel="noreferrer">{ p.title }</a><a href={ p.edit }>{ __( 'Edit', 'blocklify-ai' ) }</a></li> ) }</ul> }
+									{ item.log.map( ( [ type, text ], i ) => <p key={ i } className={ 'bk-log__line is-' + type }>{ text }</p> ) }
+									{ ! item.log.length && ! item.pages.length && ! Object.keys( item.counts ).length && <p>{ __( 'There is nothing more to tell about this entry.', 'blocklify-ai' ) }</p> }
+									<Button small kind="ghost" icon="trash-2" onClick={ () => forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button>
+								</div>
+							) }
+						</li>
+					);
+				} ) }
+			</ul>
+			{ ask && ( ask.all ? (
+				<Confirm title={ __( 'Clear the list?', 'blocklify-ai' ) } yes={ __( 'Clear', 'blocklify-ai' ) } danger onClose={ () => setAsk( null ) } onYes={ () => forget( '' ) }>
+					<p>{ __( 'All content stays on your site. But you cannot undo these imports and launches here any more.', 'blocklify-ai' ) }</p>
+				</Confirm>
+			) : <UndoDialog item={ ask } onClose={ () => setAsk( null ) } /> ) }
+		</main>
+	);
+};
+
+export const UndoDialog = ( { item, onClose } ) => (
+	<Confirm title={ sprintf( __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
+		<p>{ __( 'The content it made is removed, and menus, front page and design go back to how they were before.', 'blocklify-ai' ) }</p>
+		<p>{ __( 'Pages and posts you have changed since then stay.', 'blocklify-ai' ) }</p>
+	</Confirm>
+);
+
+export const Help = () => {
+	const topics = [
+		[ __( 'How do I change a text?', 'blocklify-ai' ), __( 'Open the website in the studio and click the text. Write, then click somewhere else. It is saved by itself.', 'blocklify-ai' ) ],
+		[ __( 'What are the facts?', 'blocklify-ai' ), __( 'Name, phone, email, address and opening hours. You write them once. When you change one, it changes in every place on every page.', 'blocklify-ai' ) ],
+		[ __( 'Can visitors see what I am doing?', 'blocklify-ai' ), __( 'No. Visitors see it only after you press Launch and choose to publish.', 'blocklify-ai' ) ],
+		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it.', 'blocklify-ai' ) ],
+		[ __( 'Can I still use the block editor?', 'blocklify-ai' ), __( 'Yes. Every page is made of normal WordPress blocks. If you change a page there, the studio notices and does not overwrite it without asking.', 'blocklify-ai' ) ],
+		[ __( 'What if I remove this plugin?', 'blocklify-ai' ), __( 'Your pages stay, with their texts, photos, colours and layout. The title of the page may appear again, because your theme shows it.', 'blocklify-ai' ) ],
+		[ __( 'What does the AI know about me?', 'blocklify-ai' ), __( 'Only what you write for it and the texts of the website you work on. They go to the provider chosen in the settings, and only when you press an AI button.', 'blocklify-ai' ) ],
+	];
+	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ] ];
+	return (
+		<main className="bk-page is-narrow">
+			<header className="bk-page__head"><h1>{ __( 'Help', 'blocklify-ai' ) }</h1></header>
+			<div className="bk-help">{ topics.map( ( [ q, a ] ) => <details key={ q }><summary>{ q }</summary><p>{ a }</p></details> ) }</div>
+			<h2>{ __( 'Keys in the studio', 'blocklify-ai' ) }</h2>
+			<dl className="bk-keys">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl>
+			<p><Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button></p>
+		</main>
+	);
+};
+
+export { typeNames, go };

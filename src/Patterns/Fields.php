@@ -1,0 +1,111 @@
+<?php
+/**
+ * Short ways to write the fields of a section.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Patterns;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Fields class.
+ */
+final class Fields {
+
+	/**
+	 * Small line, title and text at the start of a section.
+	 */
+	public static function intro( $eyebrow, $title, $text = '' ) {
+		return array(
+			'eyebrow' => self::text( $eyebrow ),
+			'title'   => self::text( $title ),
+			'text'    => self::long( $text ),
+		);
+	}
+
+	/**
+	 * One button, or two.
+	 */
+	public static function buttons( $button, $url, $button2 = null, $url2 = '' ) {
+		$fields = array(
+			'button'     => self::text( $button ),
+			'button_url' => self::url( $url ),
+		);
+
+		if ( null !== $button2 ) {
+			$fields['button2']     = self::text( $button2 );
+			$fields['button2_url'] = self::url( $url2 );
+		}
+
+		return $fields;
+	}
+
+	public static function text( $default = '' ) {
+		return array( 'type' => 'text', 'default' => $default );
+	}
+
+	public static function long( $default = '' ) {
+		return array( 'type' => 'long', 'default' => $default );
+	}
+
+	public static function url( $default = '' ) {
+		return array( 'type' => 'url', 'default' => $default );
+	}
+
+	public static function photo( $default = '' ) {
+		return array( 'type' => 'photo', 'default' => $default );
+	}
+
+	/**
+	 * A list.
+	 *
+	 * @param array $fields
+	 * @param array $rows   Examples, in the order of the fields.
+	 * @param int   $max
+	 */
+	public static function items( $fields, $rows, $max = 12 ) {
+		$default = array();
+
+		foreach ( $rows as $row ) {
+			$default[] = array_combine( array_keys( $fields ), (array) $row );
+		}
+
+		return array( 'type' => 'items', 'fields' => $fields, 'default' => $default, 'max' => $max );
+	}
+
+	/**
+	 * Names of the fields, for the forms.
+	 *
+	 * @return string[]
+	 */
+	public static function labels() {
+		return array(
+			'eyebrow'     => __( 'Small line above the title', 'blocklify-ai' ),
+			'title'       => __( 'Title', 'blocklify-ai' ),
+			'text'        => __( 'Text', 'blocklify-ai' ),
+			'text2'       => __( 'More text', 'blocklify-ai' ),
+			'button'      => __( 'Button', 'blocklify-ai' ),
+			'button_url'  => __( 'Button goes to', 'blocklify-ai' ),
+			'button2'     => __( 'Second button', 'blocklify-ai' ),
+			'button2_url' => __( 'Second button goes to', 'blocklify-ai' ),
+			'photo'       => __( 'Photo', 'blocklify-ai' ),
+			'photo2'      => __( 'Second photo', 'blocklify-ai' ),
+			'items'       => __( 'Entries', 'blocklify-ai' ),
+			'name'        => __( 'Name', 'blocklify-ai' ),
+			'role'        => __( 'Role or place', 'blocklify-ai' ),
+			'price'       => __( 'Price', 'blocklify-ai' ),
+			'period'      => __( 'Next to the price', 'blocklify-ai' ),
+			'number'      => __( 'Number', 'blocklify-ai' ),
+			'label'       => __( 'Label', 'blocklify-ai' ),
+			'url'         => __( 'Goes to', 'blocklify-ai' ),
+			'form'        => __( 'Shortcode of a contact form', 'blocklify-ai' ),
+			'points'      => __( 'Included, one in each line', 'blocklify-ai' ),
+			'phone'       => __( 'Phone', 'blocklify-ai' ),
+			'email'       => __( 'Email', 'blocklify-ai' ),
+			'address'     => __( 'Address', 'blocklify-ai' ),
+			'hours'       => __( 'Opening hours', 'blocklify-ai' ),
+		);
+	}
+}

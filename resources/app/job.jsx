@@ -1,0 +1,146 @@
+/* Progress of an import, a launch or an undo. The server works in short steps; this asks for one after the other. */
+import { useEffect, useState } from '@wordpress/element';
+import { __, sprintf, api, update, useStore, store, go, refresh, boot } from './core.js';
+import { Button, Icon, Notice, Spinner, Confirm, toast } from './ui.jsx';
+import { Counts, UndoDialog } from './screens.jsx';
+
+let running = false;
+
+/* Only one loop, no matter how many parts of the screen look at the job. */
+export const drive = async () => {
+	if ( running ) {
+		return;
+	}
+	running = true;
+	let misses = 0;
+	while ( store.job && store.job.status === 'running' ) {
+		try {
+			update( await api( 'POST', '/job/advance' ) );
+			misses = 0;
+		} catch ( e ) {
+			// A short break in the connection is no reason to give up; the server goes on where it was.
+			if ( ++misses > 5 ) {
+				update( { job: { ...store.job, lost: e.message } } );
+				break;
+			}
+			await new Promise( ( r ) => setTimeout( r, 1500 * misses ) );
+		}
+	}
+	running = false;
+	if ( store.job && ! [ 'running' ].includes( store.job.status ) ) {
+		refresh().catch( () => {} );
+	}
+};
+
+export const startJob = async ( request ) => {
+	update( await request );
+	drive();
+};
+
+export const undoRecord = async ( record ) => {
+	await startJob( api( 'POST', '/undo', { record } ) );
+	go( 'job' );
+};
+
+export const JobView = ( { job, onDone } ) => {
+	const [ stop, setStop ] = useState( false );
+	const [ undo, setUndo ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	useEffect( () => {
+		drive();
+	}, [ job.id ] );
+	const resume = async () => {
+		setError( '' );
+		try {
+			if ( job.lost ) {
+				update( await api( 'GET', '/job' ) );
+				drive();
+			} else {
+				await startJob( api( 'POST', '/job/resume' ) );
+			}
+		} catch ( e ) {
+			setError( e.message );
+		}
+	};
+	const cancel = async () => {
+		update( await api( 'POST', '/job/cancel' ) );
+		refresh().catch( () => {} );
+		toast( __( 'Stopped. What was made so far can be undone in the history.', 'blocklify-ai' ) );
+	};
+	const isUndo = job.type === 'undo';
+	const done = job.status === 'done';
+	const current = job.steps.find( ( s ) => s.state === 'running' || s.state === 'failed' );
+	return (
+		<div className={ 'bk-job is-' + job.status }>
+			<h1 aria-live="polite">{ done
+				? isUndo ? __( 'Everything is back as it was', 'blocklify-ai' ) : __( 'Your site is ready', 'blocklify-ai' )
+				: job.status === 'failed' ? __( 'It stopped on the way', 'blocklify-ai' )
+					: job.status === 'cancelled' ? __( 'Stopped', 'blocklify-ai' )
+						: isUndo ? sprintf( __( 'Taking back "%s"', 'blocklify-ai' ), job.title ) : sprintf( __( 'Setting up "%s"', 'blocklify-ai' ), job.title ) }</h1>
+
+			{ ! done && job.status !== 'cancelled' && <>
+				<div className="bk-bar" role="progressbar" aria-valuenow={ job.progress } aria-valuemin="0" aria-valuemax="100" aria-label={ current ? current.label : '' }><i style={ { width: job.progress + '%' } } /></div>
+				<ol className="bk-steps">
+					{ job.steps.map( ( s ) => (
+						<li key={ s.name } className={ 'is-' + s.state }>
+							{ s.state === 'done' ? <Icon name="check" /> : s.state === 'running' ? <Spinner /> : s.state === 'failed' ? <Icon name="triangle-alert" /> : <i /> }
+							{ s.label }
+							{ s.state === 'running' && job.total > 1 && <small>{ sprintf( /* translators: 1: number done, 2: number of all */ __( '%1$d of %2$d', 'blocklify-ai' ), Math.min( job.done, job.total ), job.total ) }</small> }
+						</li>
+					) ) }
+				</ol>
+			</> }
+
+			{ job.status === 'running' && ! job.lost && <p className="bk-job__hint">{ __( 'You can close this page. The work goes on in the background and you find it here again.', 'blocklify-ai' ) }</p> }
+			{ job.lost && <Notice kind="warning" action={ <Button small onClick={ resume }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ job.lost }</Notice> }
+			{ job.error && <Notice kind="error">{ job.error }</Notice> }
+			{ error && <Notice kind="error">{ error }</Notice> }
+
+			{ done && <Counts counts={ job.counts } /> }
+			{ job.notes.length > 0 && ( done || job.status === 'failed' ) && (
+				<details className="bk-job__notes" open={ job.notes.length < 4 }>
+					<summary>{ sprintf( /* translators: %d: number */ __( 'Good to know (%d)', 'blocklify-ai' ), job.notes.length ) }</summary>
+					<ul>{ job.notes.map( ( n, i ) => <li key={ i }>{ n }</li> ) }</ul>
+				</details>
+			) }
+
+			<div className="bk-job__actions">
+				{ job.status === 'failed' && <Button kind="primary" icon="refresh-cw" onClick={ resume }>{ __( 'Continue', 'blocklify-ai' ) }</Button> }
+				{ ( job.status === 'failed' || job.status === 'running' ) && <Button onClick={ () => setStop( true ) }>{ __( 'Stop', 'blocklify-ai' ) }</Button> }
+				{ done && ! isUndo && <>
+					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button>
+					{ job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
+					{ job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
+					{ boot.can.import && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
+				</> }
+				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button kind="ghost" onClick={ onDone }>{ __( 'Back', 'blocklify-ai' ) }</Button> : <Button kind="ghost" href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
+			</div>
+			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ __( 'What was made so far stays, and you can undo it in the history.', 'blocklify-ai' ) }</p></Confirm> }
+			{ undo && <UndoDialog item={ { id: job.record, title: job.title } } onClose={ () => setUndo( false ) } /> }
+		</div>
+	);
+};
+
+export const JobScreen = () => {
+	const { job } = useStore();
+	useEffect( () => {
+		! job && go( '' );
+	}, [ job ] );
+	return job ? <main className="bk-page is-narrow"><JobView job={ job } /></main> : null;
+};
+
+/* A line on the other screens while something runs or waits for an answer. */
+export const JobBar = () => {
+	const { job } = useStore();
+	const on = job && [ 'running', 'failed' ].includes( job.status );
+	useEffect( () => {
+		on && job.status === 'running' && drive();
+	}, [ on ] );
+	return on ? (
+		<a className={ 'bk-jobbar is-' + job.status } href="#/job">
+			{ job.status === 'running' ? <Spinner /> : <Icon name="triangle-alert" /> }
+			<span>{ job.status === 'running' ? sprintf( /* translators: 1: name of a site, 2: percent */ __( '%1$s: %2$d%% done', 'blocklify-ai' ), job.title, job.progress ) : sprintf( __( '%s stopped on the way and waits for you.', 'blocklify-ai' ), job.title ) }</span>
+			<strong>{ __( 'Show', 'blocklify-ai' ) }</strong>
+		</a>
+	) : null;
+};

@@ -1,0 +1,352 @@
+/* Building blocks of the screens. */
+import { useState, useEffect, useRef, useId, createPortal } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import icons from './icons.js';
+import { useKey, boot, photoByName } from './core.js';
+
+const cx = ( ...names ) => names.filter( Boolean ).join( ' ' );
+
+export const Icon = ( { name, size = 18 } ) => (
+	<svg className="bk-icon" width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={ { __html: icons[ name ] || '' } } />
+);
+
+export const Spinner = ( { size = 18 } ) => <span className="bk-spin"><Icon name="loader-circle" size={ size } /></span>;
+
+export const Logo = () => (
+	<svg className="bk-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+		<rect width="28" height="28" rx="7" className="bk-logo__ground" />
+		<path d="M8 7h6.500a3.500 3.500 0 0 1 0 7H8zM8 14h8.500a3.500 3.500 0 0 1 0 7H8z" className="bk-logo__mark" />
+	</svg>
+);
+
+export const Button = ( { kind = 'plain', icon, busy, children, href, small, className, label, iconEnd, ...rest } ) => {
+	const props = {
+		className: cx( 'bk-btn', 'is-' + kind, small && 'is-small', ! children && 'is-icon', className ),
+		...( label ? { 'aria-label': label, title: label } : {} ),
+		...rest,
+	};
+	const inner = (
+		<>
+			{ busy ? <Spinner size={ small ? 15 : 17 } /> : icon && <Icon name={ icon } size={ small ? 15 : 17 } /> }
+			{ children && <span>{ children }</span> }
+			{ iconEnd && <Icon name={ iconEnd } size={ 16 } /> }
+		</>
+	);
+	return href ? <a href={ href } { ...props }>{ inner }</a> : <button type="button" { ...props } disabled={ rest.disabled || busy }>{ inner }</button>;
+};
+
+export const Notice = ( { kind = 'info', children, action, onClose } ) => (
+	<div className={ cx( 'bk-notice', 'is-' + kind ) } role={ kind === 'error' ? 'alert' : 'status' }>
+		<Icon name={ kind === 'error' || kind === 'warning' ? 'triangle-alert' : kind === 'success' ? 'check' : 'info' } />
+		<div className="bk-notice__text">{ children }</div>
+		{ action }
+		{ onClose && <Button small icon="x" kind="ghost" label={ __( 'Close', 'blocklify-ai' ) } onClick={ onClose } /> }
+	</div>
+);
+
+export const Empty = ( { icon, title, children, action } ) => (
+	<div className="bk-empty">
+		<Icon name={ icon } size={ 28 } />
+		<h2>{ title }</h2>
+		<p>{ children }</p>
+		{ action }
+	</div>
+);
+
+export const Badge = ( { kind = 'plain', children } ) => <span className={ 'bk-badge is-' + kind }>{ children }</span>;
+
+/* Form fields. */
+export const Field = ( { label, help, error, children, inline } ) => {
+	const id = useId();
+	return (
+		<div className={ cx( 'bk-field', inline && 'is-inline', error && 'has-error' ) }>
+			<label htmlFor={ id }>{ label }</label>
+			{ children( { id, 'aria-describedby': help || error ? id + 'h' : undefined, 'aria-invalid': error ? true : undefined } ) }
+			{ ( error || help ) && <p id={ id + 'h' } className={ error ? 'bk-field__error' : 'bk-field__help' }>{ error || help }</p> }
+		</div>
+	);
+};
+
+export const Text = ( { label, help, error, value, onChange, long, rows = 3, ...rest } ) => (
+	<Field label={ label } help={ help } error={ error }>
+		{ ( a ) => long
+			? <textarea { ...a } { ...rest } rows={ rows } value={ value } onChange={ ( e ) => onChange( e.target.value ) } />
+			: <input type="text" { ...a } { ...rest } value={ value } onChange={ ( e ) => onChange( e.target.value ) } /> }
+	</Field>
+);
+
+export const Select = ( { label, help, error, value, onChange, options, ...rest } ) => (
+	<Field label={ label } help={ help } error={ error }>
+		{ ( a ) => (
+			<select { ...a } { ...rest } value={ value } onChange={ ( e ) => onChange( e.target.value ) }>
+				{ options.map( ( [ v, name ] ) => <option key={ v } value={ v }>{ name }</option> ) }
+			</select>
+		) }
+	</Field>
+);
+
+export const Toggle = ( { label, help, checked, onChange, disabled } ) => {
+	const id = useId();
+	return (
+		<div className={ cx( 'bk-toggle', disabled && 'is-disabled' ) }>
+			<input type="checkbox" role="switch" id={ id } checked={ !! checked } disabled={ disabled } onChange={ ( e ) => onChange( e.target.checked ) } aria-describedby={ help ? id + 'h' : undefined } />
+			<div>
+				<label htmlFor={ id }>{ label }</label>
+				{ help && <p id={ id + 'h' }>{ help }</p> }
+			</div>
+		</div>
+	);
+};
+
+/* One of a few: looks like a row of buttons, works like radio buttons. */
+export const Choice = ( { label, value, onChange, options, hideLabel } ) => {
+	const name = useId();
+	return (
+		<fieldset className="bk-choice">
+			<legend className={ hideLabel ? 'screen-reader-text' : '' }>{ label }</legend>
+			<div>
+				{ options.map( ( [ v, text, icon ] ) => (
+					<label key={ v } className={ value === v ? 'is-on' : '' } title={ icon ? text : undefined }>
+						<input type="radio" name={ name } value={ v } checked={ value === v } onChange={ () => onChange( v ) } />
+						{ icon ? <><Icon name={ icon } size={ 16 } /><span className="screen-reader-text">{ text }</span></> : text }
+					</label>
+				) ) }
+			</div>
+		</fieldset>
+	);
+};
+
+export const Range = ( { label, value, onChange, min, max, step = 1, unit = '' } ) => (
+	<Field label={ label }>
+		{ ( a ) => (
+			<div className="bk-range">
+				<input type="range" { ...a } min={ min } max={ max } step={ step } value={ value } onChange={ ( e ) => onChange( Number( e.target.value ) ) } />
+				<output>{ value }{ unit }</output>
+			</div>
+		) }
+	</Field>
+);
+
+/* Dialog on the native element: focus, Escape and the backdrop come from the browser. */
+export const Dialog = ( { title, onClose, children, footer, wide, className, locked } ) => {
+	const ref = useRef();
+	const id = useId();
+	useEffect( () => {
+		const back = document.activeElement;
+		ref.current.showModal();
+		return () => back && back.isConnected && back.focus && back.focus();
+	}, [] );
+	return createPortal(
+		<dialog
+			ref={ ref }
+			className={ cx( 'bk-app bk-dialog', wide && 'is-wide', className ) }
+			data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }
+			aria-labelledby={ id }
+			onCancel={ ( e ) => {
+				e.preventDefault();
+				! locked && onClose();
+			} }
+			onMouseDown={ ( e ) => e.target === ref.current && ! locked && onClose() }
+		>
+			<div className="bk-dialog__box">
+				<header>
+					<h2 id={ id }>{ title }</h2>
+					{ ! locked && <Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ onClose } /> }
+				</header>
+				<div className="bk-dialog__body">{ children }</div>
+				{ footer && <footer>{ footer }</footer> }
+			</div>
+		</dialog>,
+		document.body
+	);
+};
+
+export const Confirm = ( { title, children, yes, danger, onYes, onClose } ) => {
+	const [ busy, setBusy ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	return (
+		<Dialog
+			title={ title }
+			onClose={ onClose }
+			className="is-confirm"
+			footer={ <>
+				<Button onClick={ onClose }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
+				<Button
+					kind={ danger ? 'danger' : 'primary' }
+					busy={ busy }
+					onClick={ async () => {
+						setBusy( true );
+						try {
+							await onYes();
+							onClose();
+						} catch ( e ) {
+							setError( e.message );
+							setBusy( false );
+						}
+					} }
+				>{ yes }</Button>
+			</> }
+		>
+			{ children }
+			{ error && <Notice kind="error">{ error }</Notice> }
+		</Dialog>
+	);
+};
+
+/* Short messages in the corner, with one action such as Undo. */
+let push = () => {};
+export const toast = ( text, options = {} ) => push( { text, id: Math.random(), ...options } );
+export const Toasts = () => {
+	const [ list, set ] = useState( [] );
+	push = ( item ) => {
+		set( ( l ) => [ ...l.slice( -2 ), item ] );
+		setTimeout( () => set( ( l ) => l.filter( ( x ) => x.id !== item.id ) ), item.action ? 9000 : 5000 );
+	};
+	return createPortal(
+		<div className="bk-app bk-toasts" aria-live="polite" data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }>
+			{ list.map( ( item ) => (
+				<div key={ item.id } className={ cx( 'bk-toast', item.kind && 'is-' + item.kind ) }>
+					<span>{ item.text }</span>
+					{ item.action && <button type="button" onClick={ () => {
+						item.action.run();
+						set( ( l ) => l.filter( ( x ) => x.id !== item.id ) );
+					} }>{ item.action.label }</button> }
+				</div>
+			) ) }
+		</div>,
+		document.body
+	);
+};
+
+/* Menu behind three dots. */
+export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
+	const [ open, setOpen ] = useState( false );
+	const ref = useRef();
+	useEffect( () => {
+		if ( ! open ) {
+			return;
+		}
+		const off = ( e ) => ! ref.current.contains( e.target ) && setOpen( false );
+		document.addEventListener( 'pointerdown', off );
+		ref.current.querySelector( '[role=menuitem]' )?.focus();
+		return () => document.removeEventListener( 'pointerdown', off );
+	}, [ open ] );
+	const keys = ( e ) => {
+		const all = [ ...ref.current.querySelectorAll( '[role=menuitem]' ) ];
+		const at = all.indexOf( document.activeElement );
+		if ( e.key === 'Escape' && open ) {
+			e.stopPropagation();
+			setOpen( false );
+			ref.current.querySelector( 'button' ).focus();
+		} else if ( e.key === 'ArrowDown' || e.key === 'ArrowUp' ) {
+			e.preventDefault();
+			all[ ( at + ( e.key === 'ArrowDown' ? 1 : all.length - 1 ) ) % all.length ]?.focus();
+		}
+	};
+	return (
+		<div className="bk-menu" ref={ ref } onKeyDown={ keys }>
+			<Button kind="ghost" icon={ icon } label={ label } aria-haspopup="menu" aria-expanded={ open } onClick={ () => setOpen( ! open ) } />
+			{ open && (
+				<div role="menu">
+					{ items.filter( Boolean ).map( ( item ) => {
+						const props = { role: 'menuitem', key: item.label, className: item.danger ? 'is-danger' : '', onClick: () => {
+							setOpen( false );
+							item.run && item.run();
+						} };
+						const inner = <><Icon name={ item.icon } size={ 16 } />{ item.label }</>;
+						return item.href ? <a { ...props } href={ item.href } target={ item.blank ? '_blank' : undefined } rel="noreferrer">{ inner }</a> : <button type="button" { ...props }>{ inner }</button>;
+					} ) }
+				</div>
+			) }
+		</div>
+	);
+};
+
+/* A real page, small: the preview itself in a scaled frame, loaded when it comes into view. */
+export const Mini = ( { src, title, width = 1280 } ) => {
+	const ref = useRef();
+	const [ seen, setSeen ] = useState( false );
+	const [ scale, setScale ] = useState( 0.25 );
+	const [ ready, setReady ] = useState( false );
+	useEffect( () => {
+		const size = new ResizeObserver( () => ref.current && setScale( ref.current.offsetWidth / width ) );
+		size.observe( ref.current );
+		const view = new IntersectionObserver( ( [ e ] ) => {
+			if ( e.isIntersecting ) {
+				setSeen( true );
+				view.disconnect();
+			}
+		}, { rootMargin: '200px' } );
+		view.observe( ref.current );
+		return () => {
+			size.disconnect();
+			view.disconnect();
+		};
+	}, [] );
+	return (
+		<div className={ cx( 'bk-mini', ready && 'is-ready' ) } ref={ ref }>
+			{ seen && <iframe src={ src } title={ title } tabIndex="-1" aria-hidden="true" loading="lazy" style={ { width, height: 100 / scale + '%', transform: `scale(${ scale })` } } onLoad={ () => setReady( true ) } /> }
+		</div>
+	);
+};
+
+/* Photos of the plugin and of the media library. */
+export const photoCache = {};
+export const usePhoto = ( value ) => {
+	const [ , set ] = useState( 0 );
+	const own = typeof value === 'number' && value > 0;
+	useEffect( () => {
+		if ( own && ! photoCache[ value ] && window.wp.media ) {
+			const item = window.wp.media.attachment( value );
+			item.fetch().then( () => {
+				const s = item.get( 'sizes' ) || {};
+				photoCache[ value ] = ( s.medium || s.full || {} ).url || item.get( 'url' );
+				set( ( n ) => n + 1 );
+			} );
+		}
+	}, [ value ] );
+	return own ? photoCache[ value ] : photoByName[ value ]?.url;
+};
+
+export const pickFromLibrary = ( onPick ) => {
+	const frame = window.wp.media( { title: __( 'Choose a photo', 'blocklify-ai' ), library: { type: 'image' }, multiple: false, button: { text: __( 'Use this photo', 'blocklify-ai' ) } } );
+	frame.on( 'select', () => {
+		const item = frame.state().get( 'selection' ).first().toJSON();
+		photoCache[ item.id ] = ( item.sizes?.medium || item.sizes?.full || item ).url;
+		onPick( item.id );
+	} );
+	frame.open();
+};
+
+export const PhotoPicker = ( { value, onPick, onClose } ) => {
+	const [ find, setFind ] = useState( '' );
+	const list = boot.photos.filter( ( p ) => ! find || ( p.name + ' ' + p.alt ).toLowerCase().includes( find.toLowerCase() ) );
+	return (
+		<Dialog title={ __( 'Change the photo', 'blocklify-ai' ) } onClose={ onClose } wide>
+			<div className="bk-pick__top">
+				{ boot.can.upload && <Button kind="primary" icon="upload" onClick={ () => {
+					onClose();
+					pickFromLibrary( onPick );
+				} }>{ __( 'Your own photo', 'blocklify-ai' ) }</Button> }
+				<input type="search" value={ find } placeholder={ __( 'Search these photos', 'blocklify-ai' ) } aria-label={ __( 'Search these photos', 'blocklify-ai' ) } onChange={ ( e ) => setFind( e.target.value ) } />
+				<Button icon="x" onClick={ () => {
+					onPick( '' );
+					onClose();
+				} }>{ __( 'No photo', 'blocklify-ai' ) }</Button>
+			</div>
+			<div className="bk-pick">
+				{ list.map( ( p ) => (
+					<button type="button" key={ p.name } className={ value === p.name ? 'is-on' : '' } aria-pressed={ value === p.name } onClick={ () => {
+						onPick( p.name );
+						onClose();
+					} }>
+						<img src={ p.url } alt={ p.alt } loading="lazy" />
+					</button>
+				) ) }
+			</div>
+			{ ! list.length && <p>{ __( 'No photo with this word. Your own photo is always better.', 'blocklify-ai' ) }</p> }
+		</Dialog>
+	);
+};
+
+export { cx, useKey };

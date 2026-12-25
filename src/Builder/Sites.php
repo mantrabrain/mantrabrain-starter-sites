@@ -1,0 +1,362 @@
+<?php
+/**
+ * The websites people work on in the studio. A website is one document: facts, styles, pages and their sections.
+ *
+ * Nothing in here touches the live site; that is what the launch does.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Builder;
+
+use Blocklify\Design\Styles;
+use Blocklify\Patterns\Library;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Sites class.
+ */
+final class Sites {
+
+	const INDEX = 'blocklify_ai_sites';
+	const ITEM  = 'blocklify_ai_site_';
+	const FACTS = array( 'name', 'tagline', 'phone', 'email', 'address', 'hours', 'shop' );
+
+	/**
+	 * Short entries, newest first.
+	 *
+	 * @return array[]
+	 */
+	public static function all() {
+		$list = get_option( self::INDEX );
+		$list = is_array( $list ) ? $list : array();
+
+		uasort(
+			$list,
+			static function ( $a, $b ) {
+				return $b['updated'] <=> $a['updated'];
+			}
+		);
+
+		return $list;
+	}
+
+	/**
+	 * @param string $id
+	 * @return array|null
+	 */
+	public static function get( $id ) {
+		$site = preg_match( '/^[a-z0-9]{6,20}$/', (string) $id ) ? get_option( self::ITEM . $id ) : null;
+
+		return is_array( $site ) ? $site : null;
+	}
+
+	/**
+	 * What is known about the business from WordPress itself.
+	 *
+	 * @return string[]
+	 */
+	public static function default_facts() {
+		$shop = '';
+
+		if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_page_permalink' ) ) {
+			$shop = wc_get_page_permalink( 'shop' );
+		} else {
+			$pages = get_option( 'ambikly_settings_pages' );
+			$shop  = is_array( $pages ) && ! empty( $pages['shop'] ) && is_numeric( $pages['shop'] ) ? get_permalink( (int) $pages['shop'] ) : '';
+		}
+
+		return array(
+			'name'    => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			'tagline' => wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES ),
+			'phone'   => '',
+			'email'   => '',
+			'address' => '',
+			'hours'   => '',
+			'shop'    => $shop ? $shop : '',
+		);
+	}
+
+	/**
+	 * @param mixed $input
+	 * @return string[]
+	 */
+	public static function clean_facts( $input ) {
+		$facts = array();
+
+		foreach ( self::FACTS as $name ) {
+			$value = is_array( $input ) && isset( $input[ $name ] ) && is_scalar( $input[ $name ] ) ? (string) $input[ $name ] : '';
+
+			if ( 'shop' === $name ) {
+				$facts[ $name ] = esc_url_raw( $value, array( 'http', 'https' ) );
+			} else {
+				$facts[ $name ] = mb_substr( in_array( $name, array( 'address', 'hours' ), true ) ? sanitize_textarea_field( $value ) : sanitize_text_field( $value ), 0, 300 );
+			}
+		}
+
+		return $facts;
+	}
+
+	/**
+	 * Facts as they stand in a text. A missing one shows nothing on the live site.
+	 *
+	 * @param array $site
+	 * @return string[]
+	 */
+	public static function facts( $site ) {
+		$facts = $site['facts'];
+
+		if ( '' === $facts['name'] ) {
+			$facts['name'] = $site['title'];
+		}
+
+		return $facts;
+	}
+
+	/**
+	 * Check a whole document. Unknown sections stay as they are stored, so that nothing is lost while a plugin is off.
+	 *
+	 * @param array $input
+	 * @param array $old   The stored document.
+	 * @return array
+	 */
+	public static function clean( $input, $old = array() ) {
+		$site = array(
+			'id'      => isset( $old['id'] ) ? $old['id'] : strtolower( wp_generate_password( 10, false ) ),
+			'rev'     => isset( $old['rev'] ) ? $old['rev'] : 0,
+			'title'   => sanitize_text_field( isset( $input['title'] ) ? $input['title'] : '' ),
+			'scope'   => isset( $input['scope'] ) && 'page' === $input['scope'] ? 'page' : 'site',
+			'type'    => sanitize_text_field( isset( $input['type'] ) ? $input['type'] : '' ),
+			'facts'   => self::clean_facts( isset( $input['facts'] ) ? $input['facts'] : array() ),
+			'styles'  => Styles::clean( isset( $input['styles'] ) ? $input['styles'] : array() ),
+			'pages'   => array(),
+			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
+			'record'  => isset( $old['record'] ) ? $old['record'] : '',
+			'source'  => isset( $old['source'] ) ? $old['source'] : ( isset( $input['source'] ) ? sanitize_text_field( $input['source'] ) : '' ),
+			'brief'   => sanitize_textarea_field( isset( $input['brief'] ) ? $input['brief'] : '' ),
+			'created' => isset( $old['created'] ) ? $old['created'] : time(),
+			'updated' => time(),
+			'user'    => isset( $old['user'] ) ? $old['user'] : get_current_user_id(),
+		);
+
+		if ( '' === $site['title'] ) {
+			$site['title'] = $site['facts']['name'] ? $site['facts']['name'] : __( 'My website', 'blocklify-ai' );
+		}
+
+		$before = array();
+		foreach ( isset( $old['pages'] ) ? $old['pages'] : array() as $page ) {
+			$before[ $page['id'] ] = $page;
+		}
+
+		$ids   = array();
+		$slugs = array();
+		$home  = false;
+
+		foreach ( array_slice( isset( $input['pages'] ) && is_array( $input['pages'] ) ? $input['pages'] : array(), 0, 60 ) as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$id    = self::clean_id( isset( $row['id'] ) ? $row['id'] : '', $ids );
+			$title = sanitize_text_field( isset( $row['title'] ) ? $row['title'] : '' );
+			$title = '' === $title ? __( 'New page', 'blocklify-ai' ) : $title;
+			$slug  = sanitize_title( ! empty( $row['slug'] ) ? $row['slug'] : $title );
+			$slug  = $slug ? $slug : $id;
+			for ( $i = 2, $base = $slug; isset( $slugs[ $slug ] ); $i++ ) {
+				$slug = $base . '-' . $i;
+			}
+			$slugs[ $slug ] = true;
+
+			$stored = isset( $before[ $id ] ) ? $before[ $id ] : array();
+			$page   = array(
+				'id'       => $id,
+				'title'    => $title,
+				'slug'     => $slug,
+				'home'     => ! $home && ! empty( $row['home'] ),
+				'menu'     => ! empty( $row['menu'] ),
+				'seo'      => array(
+					'title'       => mb_substr( sanitize_text_field( isset( $row['seo']['title'] ) ? $row['seo']['title'] : '' ), 0, 200 ),
+					'description' => mb_substr( sanitize_text_field( isset( $row['seo']['description'] ) ? $row['seo']['description'] : '' ), 0, 400 ),
+				),
+				'sections' => array(),
+				// Only the launch writes these.
+				'post_id'  => isset( $stored['post_id'] ) ? $stored['post_id'] : 0,
+				'hash'     => isset( $stored['hash'] ) ? $stored['hash'] : '',
+			);
+			$home   = $home || $page['home'];
+			$known  = array();
+
+			foreach ( array_slice( isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array(), 0, 40 ) as $item ) {
+				$slug    = isset( $item['section'] ) ? sanitize_key( $item['section'] ) : '';
+				$section = Library::get( $slug );
+
+				if ( ! $section ) {
+					foreach ( isset( $stored['sections'] ) ? $stored['sections'] : array() as $was ) {
+						if ( isset( $item['id'] ) && $was['id'] === $item['id'] ) {
+							$page['sections'][] = $was;
+						}
+					}
+					continue;
+				}
+
+				$page['sections'][] = array(
+					'id'      => self::clean_id( isset( $item['id'] ) ? $item['id'] : '', $known ),
+					'section' => $slug,
+					'data'    => Library::clean_data( isset( $item['data'] ) ? $item['data'] : array(), $section['fields'], ! isset( $item['data'] ) || ! empty( $item['fill'] ) ),
+					'design'  => Library::clean_design( isset( $item['design'] ) ? $item['design'] : array(), $section ),
+					'sample'  => ! empty( $item['sample'] ),
+				);
+			}
+
+			$site['pages'][] = $page;
+		}
+
+		if ( ! $site['pages'] ) {
+			$site['pages'][] = array( 'id' => 'home', 'title' => __( 'Home', 'blocklify-ai' ), 'slug' => 'home', 'home' => true, 'menu' => true, 'seo' => array( 'title' => '', 'description' => '' ), 'sections' => array(), 'post_id' => 0, 'hash' => '' );
+		} elseif ( ! $home && 'site' === $site['scope'] ) {
+			$site['pages'][0]['home'] = true;
+		}
+
+		return $site;
+	}
+
+	/**
+	 * @param mixed $id
+	 * @param array $used
+	 * @return string
+	 */
+	private static function clean_id( $id, &$used ) {
+		$id = is_string( $id ) ? substr( preg_replace( '/[^a-z0-9-]/', '', $id ), 0, 40 ) : '';
+
+		while ( '' === $id || isset( $used[ $id ] ) ) {
+			$id = strtolower( wp_generate_password( 8, false ) );
+		}
+		$used[ $id ] = true;
+
+		return $id;
+	}
+
+	/**
+	 * Start a website.
+	 *
+	 * @param array $input
+	 * @return array
+	 */
+	public static function create( $input ) {
+		$site = self::clean( $input );
+		self::write( $site );
+
+		return $site;
+	}
+
+	/**
+	 * Save changes from the studio.
+	 *
+	 * @param string $id
+	 * @param array  $input
+	 * @param int    $rev Revision the changes are based on.
+	 * @return array|\WP_Error
+	 */
+	public static function save( $id, $input, $rev ) {
+		$old = self::get( $id );
+
+		if ( ! $old ) {
+			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		}
+
+		if ( (int) $rev !== (int) $old['rev'] ) {
+			return new \WP_Error( 'conflict', __( 'This website was changed in another window.', 'blocklify-ai' ), array( 'status' => 409, 'rev' => $old['rev'] ) );
+		}
+
+		$site = self::clean( $input, $old );
+		$site['rev']++;
+		self::write( $site );
+
+		return $site;
+	}
+
+	/**
+	 * Store a document and its short entry.
+	 *
+	 * @param array $site
+	 */
+	public static function write( $site ) {
+		update_option( self::ITEM . $site['id'], $site, false );
+
+		$list                = self::all();
+		$live                = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) );
+		$list[ $site['id'] ] = array(
+			'id'      => $site['id'],
+			'title'   => $site['title'],
+			'scope'   => $site['scope'],
+			'type'    => $site['type'],
+			'status'  => $site['status'],
+			'pages'   => count( $site['pages'] ),
+			'live'    => count( $live ),
+			'posts'   => array_filter( array_column( $site['pages'], 'post_id', 'id' ) ),
+			'colors'  => array( $site['styles']['colors']['primary'], $site['styles']['colors']['ink'], $site['styles']['colors']['soft'] ),
+			'updated' => $site['updated'],
+			'record'  => $site['record'],
+		);
+		update_option( self::INDEX, $list, false );
+	}
+
+	/**
+	 * Remove a website from the studio. Launched pages stay.
+	 *
+	 * @param string $id
+	 */
+	public static function delete( $id ) {
+		$list = self::all();
+
+		if ( isset( $list[ $id ] ) ) {
+			unset( $list[ $id ] );
+			update_option( self::INDEX, $list, false );
+			delete_option( self::ITEM . $id );
+		}
+	}
+
+	/**
+	 * @param array $site
+	 * @return array
+	 */
+	public static function duplicate( $site ) {
+		/* translators: %s: name of a website */
+		$site['title'] = sprintf( __( '%s (copy)', 'blocklify-ai' ), $site['title'] );
+
+		return self::create( $site );
+	}
+
+	/**
+	 * Document made from a kit.
+	 *
+	 * @param array $kit    From the registry.
+	 * @param array $facts
+	 * @param array $styles Empty for those of the kit.
+	 * @return array Not stored yet.
+	 */
+	public static function from_kit( $kit, $facts = array(), $styles = array() ) {
+		$facts = self::clean_facts( $facts );
+
+		return self::clean(
+			array(
+				'title'  => $facts['name'] ? $facts['name'] : $kit['title'],
+				'scope'  => isset( $kit['scope'] ) ? $kit['scope'] : 'site',
+				'type'   => $kit['type'],
+				'source' => $kit['id'],
+				'facts'  => $facts,
+				'styles' => $styles ? $styles : $kit['styles'],
+				'pages'  => array_map(
+					static function ( $page ) {
+						foreach ( $page['sections'] as $i => $item ) {
+							$page['sections'][ $i ]['fill'] = true;
+						}
+						return $page;
+					},
+					$kit['pages']
+				),
+			)
+		);
+	}
+}

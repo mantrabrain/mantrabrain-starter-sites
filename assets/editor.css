@@ -1,0 +1,9 @@
+.bk-ed-list{display:grid;gap:12px;margin-top:16px}
+.bk-ed-list button{display:grid;gap:6px;padding:0;border:0;background:none;text-align:start;font:inherit;font-weight:500;color:inherit;cursor:pointer}
+.bk-ed-list img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid #ddd;border-radius:4px}
+.bk-ed-list button:hover img{border-color:currentColor}
+.bk-ed-list button:focus-visible{outline:2px solid var(--wp-admin-theme-color,#3858e9);outline-offset:3px}
+.bk-ed-list button[aria-busy=true]{opacity:.5}
+.bk-ed-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.bk-ed-note{color:#757575}
+.components-panel__body .bk-ed-list+.components-notice,.components-panel__body .components-button+.components-notice{margin:12px 0 0}

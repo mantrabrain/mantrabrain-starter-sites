@@ -1,0 +1,199 @@
+<?php
+/**
+ * Lets a page use the whole width between the header and the footer of the theme.
+ *
+ * Without the plugin WordPress falls back to the page template of the theme; the content stays as it is.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Builder;
+
+use Blocklify\Core\Settings;
+use Blocklify\Themes\Registry;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Canvas class.
+ */
+final class Canvas {
+
+	const TEMPLATE        = 'blocklify-canvas';
+	const SEO_TITLE       = '_blocklify_ai_seo_title';
+	const SEO_DESCRIPTION = '_blocklify_ai_seo_description';
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_filter( 'theme_page_templates', array( __CLASS__, 'add_template' ) );
+		add_filter( 'template_include', array( __CLASS__, 'template' ), 90 );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
+		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ), 5 );
+		add_action( 'wp_head', array( __CLASS__, 'description' ), 1 );
+	}
+
+	/**
+	 * Block themes take it as a template that can be edited like any other.
+	 */
+	public static function register() {
+		if ( ! function_exists( 'register_block_template' ) || ! wp_is_block_theme() ) {
+			return;
+		}
+
+		register_block_template(
+			'blocklify-ai//' . self::TEMPLATE,
+			array(
+				'title'       => __( 'Blocklify: whole width', 'blocklify-ai' ),
+				'description' => __( 'Header, the page without its title, footer.', 'blocklify-ai' ),
+				'post_types'  => array( 'page' ),
+				'content'     => '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' . "\n"
+					. '<!-- wp:group {"tagName":"main","style":{"spacing":{"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"default"}} --><main class="wp-block-group" style="margin-top:0;margin-bottom:0"><!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /--></main><!-- /wp:group -->' . "\n"
+					. '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->',
+			)
+		);
+	}
+
+	/**
+	 * @param string[] $templates
+	 * @return string[]
+	 */
+	public static function add_template( $templates ) {
+		if ( ! wp_is_block_theme() || ! function_exists( 'register_block_template' ) ) {
+			$templates[ self::TEMPLATE ] = __( 'Blocklify: whole width', 'blocklify-ai' );
+		}
+
+		return $templates;
+	}
+
+	/**
+	 * Give a new page the template.
+	 *
+	 * @param int $post_id
+	 */
+	public static function apply( $post_id ) {
+		if ( Settings::get( 'canvas_default' ) ) {
+			update_post_meta( $post_id, '_wp_page_template', self::TEMPLATE );
+		}
+	}
+
+	/**
+	 * @return bool
+	 */
+	public static function is_canvas() {
+		return ( is_page() && self::TEMPLATE === get_page_template_slug( get_queried_object_id() ) ) || Preview::is_on();
+	}
+
+	/**
+	 * @param string $template
+	 * @return string
+	 */
+	public static function template( $template ) {
+		if ( ! self::is_canvas() ) {
+			return $template;
+		}
+
+		// A registered template of a block theme does its own work.
+		if ( ! Preview::is_on() && wp_is_block_theme() && function_exists( 'register_block_template' ) ) {
+			return $template;
+		}
+
+		self::no_theme_title();
+
+		return BLOCKLIFY_AI_DIR . 'templates/canvas.php';
+	}
+
+	/**
+	 * A theme may print the title of the page in its header, where a template cannot leave it out.
+	 */
+	private static function no_theme_title() {
+		global $wp_filter;
+
+		$theme = Registry::current();
+
+		foreach ( isset( $theme['title_actions'] ) ? (array) $theme['title_actions'] : array() as $hook => $name ) {
+			if ( empty( $wp_filter[ $hook ] ) ) {
+				continue;
+			}
+
+			foreach ( $wp_filter[ $hook ]->callbacks as $priority => $list ) {
+				foreach ( $list as $item ) {
+					$function = is_array( $item['function'] ) ? $item['function'][1] : $item['function'];
+
+					if ( $function === $name ) {
+						remove_action( $hook, $item['function'], $priority );
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param string[] $classes
+	 * @return string[]
+	 */
+	public static function body_class( $classes ) {
+		if ( self::is_canvas() ) {
+			$classes[] = 'bk-canvas-page';
+		}
+
+		return $classes;
+	}
+
+	/**
+	 * The few rules the page needs.
+	 */
+	public static function enqueue() {
+		if ( ! self::is_canvas() ) {
+			return;
+		}
+
+		wp_register_style( 'blocklify-ai-canvas', false, array(), BLOCKLIFY_AI_VERSION );
+		wp_enqueue_style( 'blocklify-ai-canvas' );
+		wp_add_inline_style( 'blocklify-ai-canvas', self::css() );
+	}
+
+	/**
+	 * Themes put the content in a box; the canvas steps out of it, whatever the box looks like.
+	 *
+	 * @return string
+	 */
+	private static function css() {
+		$theme = Registry::current();
+		$title = isset( $theme['title_selector'] ) ? preg_replace( '/[^\w .#>-]/', '', $theme['title_selector'] ) : '';
+
+		return ( $title ? '.bk-canvas-page ' . $title . '{display:none}' : '' )
+			. '.bk-canvas-page{overflow-x:clip}'
+			. '.bk-canvas{box-sizing:border-box;clear:both;float:none;flex:none;width:100vw;max-width:none;margin:0 calc(50% - 50vw);padding:0}'
+			. '.bk-canvas-page .bk-section{margin-top:0;margin-bottom:0;box-sizing:border-box}'
+			. '.bk-canvas-page :has(.bk-canvas):not(body):not(#page):not(.site):not(.wp-site-blocks){padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}';
+	}
+
+	/**
+	 * @param string $title
+	 * @return string
+	 */
+	public static function title( $title ) {
+		$own = is_page() && ! Preview::is_on() ? get_post_meta( get_queried_object_id(), self::SEO_TITLE, true ) : '';
+
+		return $own ? esc_html( $own ) : $title;
+	}
+
+	/**
+	 * Description for search engines, when no SEO plugin writes one.
+	 */
+	public static function description() {
+		if ( ! is_page() || Preview::is_on() || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
+			return;
+		}
+
+		$text = get_post_meta( get_queried_object_id(), self::SEO_DESCRIPTION, true );
+
+		if ( $text ) {
+			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
+		}
+	}
+}

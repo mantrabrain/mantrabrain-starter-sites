@@ -1,0 +1,306 @@
+<?php
+/**
+ * Whole websites made of the sections of the plugin. They fit every theme.
+ *
+ * The texts are a start, not claims: prices, names, reviews and figures are marked as samples, and the studio asks for
+ * them before the launch.
+ *
+ * @package Blocklify
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$s = static function ( $section, $data = array(), $tone = '', $sample = false ) {
+	$item = array(
+		'section' => $section,
+		'data'    => $data,
+		'design'  => $tone ? array( 'tone' => $tone ) : array(),
+	);
+
+	return $sample ? $item + array( 'sample' => true ) : $item;
+};
+
+$page = static function ( $id, $title, $sections, $description = '', $menu = true ) {
+	return array(
+		'id'       => $id,
+		'title'    => $title,
+		'slug'     => $id,
+		'home'     => 'home' === $id,
+		'menu'     => $menu,
+		'seo'      => array( 'title' => '', 'description' => $description ),
+		'sections' => $sections,
+	);
+};
+
+$look = static function ( $name ) {
+	$looks = Blocklify\Design\Styles::looks();
+
+	return isset( $looks[ $name ] ) ? $looks[ $name ]['styles'] : array();
+};
+
+$items = static function ( $keys, $rows ) {
+	return array_map(
+		static function ( $row ) use ( $keys ) {
+			return array_combine( $keys, $row );
+		},
+		$rows
+	);
+};
+
+$service = array( 'title', 'text', 'photo', 'button', 'url' );
+$reason  = array( 'title', 'text' );
+$work    = array( 'photo', 'title', 'text', 'url' );
+$price   = array( 'title', 'text', 'price' );
+
+$kit = static function ( $title, $type, $description, $style, $photo, $pages, $more = array() ) use ( $look ) {
+	return array_merge(
+		array(
+			'title'       => $title,
+			'type'        => $type,
+			'description' => $description,
+			'screenshot'  => file_exists( BLOCKLIFY_AI_DIR . 'assets/kits/' . $photo . '.webp' ) ? plugins_url( 'assets/kits/' . $photo . '.webp', BLOCKLIFY_AI_FILE ) : '',
+			'styles'      => $look( $style ),
+			'pages'       => $pages,
+			'look'        => $style,
+		),
+		$more
+	);
+};
+
+return array(
+	'business'   => $kit(
+		__( 'Business and consulting', 'blocklify-ai' ),
+		'business',
+		__( 'For advisers, agencies and offices that win customers with trust.', 'blocklify-ai' ),
+		'clear',
+		'business',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-split', array( 'title' => 'Clear advice for decisions that matter', 'text' => 'We help small and mid-sized companies plan, decide and get things done, with one contact person from the first call to the last invoice.', 'button' => 'Book a first call', 'button_url' => 'page:contact', 'button2' => 'Our services', 'button2_url' => 'page:services', 'photo' => 'lounge' ) ),
+					$s( 'services-cards', array( 'eyebrow' => 'Services', 'title' => 'Where we can help', 'text' => '', 'items' => $items( $service, array( array( 'Strategy', 'Find out where you stand, where you want to go, and what to do first.', 'desk', 'More about strategy', 'page:services' ), array( 'Finance', 'Budgets and reports that you understand without a glossary.', 'flatlay', 'More about finance', 'page:services' ), array( 'Projects', 'We plan the work, keep an eye on dates and tell you early when something changes.', 'studio', 'More about projects', 'page:services' ) ) ) ) ),
+					$s( 'about-split', array( 'eyebrow' => 'About {name}', 'title' => 'You work with people, not with a department', 'text' => 'We are a small office on purpose. Whoever advises you also does the work, knows your numbers and picks up the phone.', 'text2' => '', 'button' => 'Meet us', 'button_url' => 'page:about', 'photo' => 'desk' ) ),
+					$s( 'features-steps', array( 'eyebrow' => 'How we work', 'title' => 'From first call to result' ) ),
+					$s( 'cta-banner', array( 'title' => 'What is on your desk right now?', 'text' => 'Tell us in a free first call. After half an hour you know whether we are the right people for it.', 'button' => 'Get in touch', 'button_url' => 'page:contact' ) ),
+				),
+				'Advice for small and mid-sized companies: strategy, finance and projects from one contact person.'
+			),
+			$page(
+				'services',
+				'Services',
+				array(
+					$s( 'hero-plain', array( 'title' => 'Services', 'text' => 'Three fields, one team. Choose a single topic or let us look after the whole.' ) ),
+					$s( 'services-list', array( 'eyebrow' => '', 'title' => '', 'items' => $items( $service, array( array( 'Strategy', 'Market, offer, prices: we look at your business from the outside and write down what we would do in your place.', '', '', '' ), array( 'Finance', 'Planning, reports and talks with your bank. You always know how much room you have.', '', '', '' ), array( 'Projects', 'From moving offices to new software: we lead the project until it runs.', '', '', '' ), array( 'Workshops', 'One day, one question, and a plan at the end that everybody has agreed on.', '', '', '' ) ) ) ) ),
+					$s( 'faq-split', array( 'button_url' => 'page:contact' ) ),
+				),
+				'What we do: strategy, finance, projects and workshops.'
+			),
+			$page(
+				'about',
+				'About',
+				array(
+					$s( 'hero-plain', array( 'title' => 'About us', 'text' => 'Who we are, and what you can expect when you work with us.' ) ),
+					$s( 'about-columns' ),
+					$s( 'team-cards', array(), '', true ),
+					$s( 'cta-split', array( 'title' => 'Come by for a coffee', 'text' => 'The best way to find out if we fit is to meet.', 'button' => 'Contact', 'button_url' => 'page:contact' ) ),
+				)
+			),
+			$page( 'contact', 'Contact', array( $s( 'contact-photo', array( 'title' => 'Talk to us', 'text' => 'We answer within one working day.', 'photo' => 'corner' ) ) ) ),
+		)
+	),
+	'restaurant' => $kit(
+		__( 'Restaurant and café', 'blocklify-ai' ),
+		'restaurant',
+		__( 'Menu, opening hours and the mood of your place.', 'blocklify-ai' ),
+		'kitchen',
+		'restaurant',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-cover', array( 'title' => 'Good food, no fuss', 'text' => 'Fresh plates, honest portions and a table that is yours for the evening.', 'button' => 'See the menu', 'button_url' => 'page:menu', 'button2' => 'Reserve a table', 'button2_url' => 'page:contact', 'photo' => 'table' ) ),
+					$s( 'about-photos', array( 'eyebrow' => 'Our kitchen', 'title' => 'We cook what is good today', 'text' => 'The menu is short and changes with what the market has. That way everything is fresh and nothing is ordinary.', 'photo' => 'curry', 'photo2' => 'buns' ), 'light' ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What guests come back for', 'items' => $items( $service, array( array( 'Lunch', 'Quick, warm and different every day.', 'plate', '', '' ), array( 'Dinner', 'Plates to share, and a drink to go with them.', 'spicy', '', '' ), array( 'Something sweet', 'Baked in the morning, gone by the evening.', 'fruit', '', '' ) ) ) ), 'soft' ),
+					$s( 'contact-photo', array( 'eyebrow' => 'Visit us', 'title' => 'Find us here', 'text' => '', 'button' => 'Reserve by email', 'photo' => 'plate' ), 'light' ),
+				),
+				'Fresh plates, a short menu and a table for the evening.'
+			),
+			$page(
+				'menu',
+				'Menu',
+				array(
+					$s( 'hero-plain', array( 'title' => 'Menu', 'text' => 'Ask us about allergies and about today\'s special.' ) ),
+					$s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Starters', 'items' => $items( $price, array( array( 'Soup of the day', 'With fresh bread', '$8' ), array( 'Steamed buns', 'Two pieces, pickled vegetables', '$9' ), array( 'Green salad', 'Herbs, seeds, lemon', '$7' ), array( 'Small plate', 'Three things to share', '$12' ) ) ) ), '', true ),
+					$s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Mains', 'items' => $items( $price, array( array( 'House curry', 'Coconut, lime, rice', '$16' ), array( 'Oven vegetables', 'Lentils and yoghurt', '$14' ), array( 'Catch of the day', 'Ask us what it is', '$21' ), array( 'Noodles', 'Hot, with peanuts', '$15' ) ) ) ), 'soft', true ),
+					$s( 'cta-banner', array( 'title' => 'Hungry?', 'text' => 'Call us or write, and we will keep a table for you.', 'button' => 'Reserve a table', 'button_url' => 'page:contact' ) ),
+				),
+				'Our menu: starters, mains and the special of the day.'
+			),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'How a few friends and one stove became this place.' ) ), $s( 'about-split', array( 'photo' => 'spicy', 'button' => '' ) ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'title' => 'Reserve or ask', 'text' => 'For groups of more than eight, please call us.' ) ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'Do I need a reservation?', 'On weekends it is a good idea. During the week there is usually a free table.' ), array( 'Do you have dishes without meat?', 'Yes, there are always several on the menu.' ), array( 'Can we come with children?', 'Of course. Tell us and we get a high chair ready.' ) ) ) ), 'soft' ) ) ),
+		)
+	),
+	'wellness'   => $kit(
+		__( 'Salon and wellness', 'blocklify-ai' ),
+		'wellness',
+		__( 'Treatments, prices and an easy way to book.', 'blocklify-ai' ),
+		'garden',
+		'wellness',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-split', array( 'title' => 'An hour that belongs to you', 'text' => 'Treatments in a quiet place, by people who take their time.', 'button' => 'Book a visit', 'button_url' => 'page:contact', 'button2' => 'Treatments and prices', 'button2_url' => 'page:prices', 'photo' => 'succulent' ) ),
+					$s( 'services-photos', array( 'eyebrow' => 'Treatments', 'title' => 'What would do you good?', 'items' => $items( $service, array( array( 'Hair', 'Cut, colour and care that suit you, not a magazine.', 'vases', 'Prices', 'page:prices' ), array( 'Skin', 'Gentle treatments with few, good ingredients.', 'pots', 'Prices', 'page:prices' ), array( 'Massage', 'For tired backs and busy heads.', 'corner', 'Prices', 'page:prices' ) ) ) ) ),
+					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'So that you can switch off', 'items' => $items( $reason, array( array( 'Enough time', 'We never book two guests at once.' ), array( 'Clear prices', 'What is on the list is what you pay.' ), array( 'Easy to change', 'Something came up? Tell us the day before, and it costs nothing.' ) ) ), 'photo' => 'pots' ) ),
+					$s( 'cta-banner', array( 'title' => 'When may we expect you?', 'text' => '', 'button' => 'Book a visit', 'button_url' => 'page:contact' ) ),
+				),
+				'Hair, skin and massage in a quiet place.'
+			),
+			$page( 'prices', 'Prices', array( $s( 'hero-plain', array( 'title' => 'Treatments and prices', 'text' => 'All prices include advice and a cup of tea.' ) ), $s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Hair', 'items' => $items( $price, array( array( 'Cut', '45 minutes', '$45' ), array( 'Cut and colour', '2 hours', '$110' ), array( 'Care', '30 minutes', '$30' ), array( 'Styling', 'For your special day', '$65' ) ) ) ), '', true ), $s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Skin and massage', 'items' => $items( $price, array( array( 'Facial', '60 minutes', '$70' ), array( 'Back massage', '30 minutes', '$40' ), array( 'Full massage', '60 minutes', '$75' ), array( 'Hands', '30 minutes', '$25' ) ) ) ), 'soft', true ) ) ),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About us', 'text' => 'A small salon with a lot of calm.' ) ), $s( 'about-split', array( 'photo' => 'corner', 'button' => '' ) ), $s( 'team-cards', array(), 'soft', true ) ) ),
+			$page( 'contact', 'Book', array( $s( 'contact-photo', array( 'eyebrow' => '', 'title' => 'Book a visit', 'text' => 'Call us or write, and tell us two or three times that suit you.', 'photo' => 'succulent' ) ) ) ),
+		)
+	),
+	'shop'       => $kit(
+		__( 'Shop with a story', 'blocklify-ai' ),
+		'store',
+		__( 'For makers and small shops. With WooCommerce or Ambikly your products appear in it.', 'blocklify-ai' ),
+		'studio',
+		'shop',
+		array(
+			$page(
+				'home',
+				'Home',
+				array_merge(
+					array( $s( 'hero-center', array( 'title' => 'Things you will still like in ten years', 'text' => 'Bowls, vases and small things for the home, made in small numbers.', 'button' => 'Go to the shop', 'button_url' => '{shop}', 'button2' => 'How we work', 'button2_url' => 'page:about', 'photo' => 'bowls' ) ) ),
+					class_exists( 'WooCommerce' ) ? array( $s( 'shop-new' ) ) : ( shortcode_exists( 'ambikly_shop' ) ? array( $s( 'shop-all' ) ) : array() ),
+					array(
+						$s( 'about-split', array( 'eyebrow' => 'Made by hand', 'title' => 'Each piece is a little different', 'text' => 'We work with clay, glaze and patience. Small marks of the hand are not a mistake; they are how you know it is real.', 'text2' => '', 'button' => 'Our story', 'button_url' => 'page:about', 'photo' => 'vases' ), 'soft' ),
+						$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'Good to know', 'items' => $items( $reason, array( array( 'Packed with care', 'In paper, not in plastic.' ), array( 'Sent within days', 'You get a message when the parcel is on its way.' ), array( 'Easy to return', 'Not what you expected? Send it back.' ) ) ) ), '', true ),
+						$s( 'cta-photo', array( 'title' => 'A present that is not a voucher', 'text' => 'We wrap it, add a card and send it for you.', 'button' => 'Write to us', 'button_url' => 'page:contact', 'photo' => 'flatlay' ) ),
+					)
+				),
+				'Bowls, vases and small things for the home, made in small numbers.'
+			),
+			$page( 'about', 'Our story', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'Who makes these things, and why.' ) ), $s( 'about-photos', array( 'photo' => 'studio', 'photo2' => 'pots' ) ), $s( 'features-steps', array( 'eyebrow' => 'How a piece is made', 'title' => 'Three steps, six weeks', 'items' => $items( $reason, array( array( 'Shape', 'Every piece begins on the wheel.' ), array( 'Dry and fire', 'It rests, then goes into the kiln for the first time.' ), array( 'Glaze', 'Colour comes last, and the fire has the final word.' ) ) ) ), '', true ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details' ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'How long does delivery take?', 'Write here how long a parcel takes, and to which countries you send.' ), array( 'Can I return something?', 'Write here how returns work in your shop.' ), array( 'Do you make pieces to order?', 'Say whether you do, and how long it takes.' ) ) ) ), 'soft', true ) ) ),
+		)
+	),
+	'portfolio'  => $kit(
+		__( 'Portfolio', 'blocklify-ai' ),
+		'portfolio',
+		__( 'For designers, architects and photographers: the work first, few words.', 'blocklify-ai' ),
+		'studio',
+		'portfolio',
+		array(
+			$page(
+				'home',
+				'Work',
+				array(
+					$s( 'hero-plain', array( 'eyebrow' => '{name}', 'title' => 'Quiet spaces, clear lines', 'text' => 'Design for homes, studios and small public places.' ), 'light' ),
+					$s( 'portfolio-grid', array( 'eyebrow' => '', 'title' => '' ), '', true ),
+					$s( 'portfolio-feature', array( 'photo' => 'skyline', 'button' => 'Ask about this project', 'button_url' => 'page:contact' ), '', true ),
+					$s( 'cta-split', array( 'title' => 'A project in mind?', 'text' => 'Send two sentences and a photo of the place. That is enough for a start.', 'button' => 'Write to me', 'button_url' => 'page:contact' ) ),
+				)
+			),
+			$page( 'about', 'About', array( $s( 'about-split', array( 'eyebrow' => 'About', 'title' => 'I like it simple', 'photo' => 'studio', 'button' => '' ) ), $s( 'services-list', array( 'eyebrow' => 'What I do', 'title' => '', 'items' => $items( $service, array( array( 'Design', 'From the first sketch to drawings a builder can work with.', '', '', '' ), array( 'Guidance on site', 'I come by, answer questions and see that it turns out as planned.', '', '', '' ), array( 'Advice', 'Two hours, your floor plan and a pencil.', '', '', '' ) ) ) ), 'soft' ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Write or call', 'text' => 'I read everything myself.' ) ) ) ),
+		)
+	),
+	'trades'     => $kit(
+		__( 'Trades and home services', 'blocklify-ai' ),
+		'trades',
+		__( 'For builders, painters, electricians and cleaners. The phone number is never far.', 'blocklify-ai' ),
+		'sunny',
+		'trades',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-split', array( 'title' => 'Done properly, and on the day we said', 'text' => 'Repairs, renovation and everything around the house, in your area.', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}', 'button2' => 'Ask for a price', 'button2_url' => 'page:contact', 'photo' => 'house' ) ),
+					$s( 'services-cards', array( 'eyebrow' => 'Services', 'title' => 'What we do', 'text' => '', 'items' => $items( $service, array( array( 'Repairs', 'Small jobs are welcome. We bring the tools and take the dust away.', '', '', '' ), array( 'Renovation', 'One room or the whole house, with a fixed plan and one contact person.', '', '', '' ), array( 'Maintenance', 'A regular visit, so that small things never become large ones.', '', '', '' ) ) ) ) ),
+					$s( 'features-steps', array( 'eyebrow' => 'How it works', 'title' => 'Three steps, no surprises', 'items' => $items( $reason, array( array( 'You call', 'Tell us what it is about. A photo helps.' ), array( 'We come and look', 'You get a price in writing before anything begins.' ), array( 'We do it', 'And leave the place as clean as we found it.' ) ) ) ) ),
+					$s( 'testimonials-cards', array(), '', true ),
+					$s( 'cta-banner', array( 'title' => 'Something broken?', 'text' => '{hours}', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}' ), 'dark' ),
+				),
+				'Repairs, renovation and maintenance around the house.'
+			),
+			$page( 'services', 'Services', array( $s( 'hero-plain', array( 'title' => 'Services', 'text' => 'If it is not on the list, just ask.' ) ), $s( 'services-list', array( 'eyebrow' => '', 'title' => '' ), '', true ), $s( 'faq-split', array(), '', true ) ) ),
+			$page( 'work', 'Our work', array( $s( 'hero-plain', array( 'title' => 'Our work', 'text' => 'A few houses we have been in.' ) ), $s( 'portfolio-grid', array( 'eyebrow' => '', 'title' => '' ), '', true ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-photo', array( 'eyebrow' => '', 'title' => 'Ask for a price', 'text' => 'Write what needs doing and where. We call you back.', 'photo' => 'house' ) ) ) ),
+		)
+	),
+	'school'     => $kit(
+		__( 'School and courses', 'blocklify-ai' ),
+		'education',
+		__( 'Courses, how lessons work, and answers for parents and students.', 'blocklify-ai' ),
+		'coast',
+		'school',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-split', array( 'title' => 'Learn it once, and learn it well', 'text' => 'Small groups, patient teachers and lessons that fit into a normal week.', 'button' => 'See the courses', 'button_url' => 'page:courses', 'button2' => 'Ask a question', 'button2_url' => 'page:contact', 'photo' => 'library' ) ),
+					$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'How we teach', 'items' => $items( $reason, array( array( 'Small groups', 'Everybody gets a turn, in every lesson.' ), array( 'Time for questions', 'Nobody has to pretend to have understood.' ), array( 'Steady progress', 'Short exercises between the lessons keep it fresh.' ) ) ) ) ),
+					$s( 'services-photos', array( 'eyebrow' => 'Courses', 'title' => 'Find your course', 'items' => $items( $service, array( array( 'For beginners', 'No knowledge needed. We begin at the very start.', 'classroom', 'More', 'page:courses' ), array( 'For those who go on', 'You know the basics and want to feel safe with them.', 'library', 'More', 'page:courses' ), array( 'One to one', 'Your topic, your pace, your time.', 'desk', 'More', 'page:courses' ) ) ) ), 'soft' ),
+					$s( 'cta-banner', array( 'title' => 'Not sure which course is right?', 'text' => 'Tell us what you know already, and we will say where to begin.', 'button' => 'Write to us', 'button_url' => 'page:contact' ) ),
+				),
+				'Courses in small groups, for beginners and for those who go on.'
+			),
+			$page( 'courses', 'Courses', array( $s( 'hero-plain', array( 'title' => 'Courses', 'text' => 'All courses begin with a free trial lesson.' ) ), $s( 'pricing-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '', 'items' => $items( array( 'title', 'price', 'period', 'text', 'points', 'button', 'url' ), array( array( 'Beginners', '$120', 'a course', 'Eight evenings', "Up to 10 people\nBook included\nTrial lesson", 'Join', 'page:contact' ), array( 'Next steps', '$150', 'a course', 'Ten evenings', "Up to 8 people\nBook included\nCertificate", 'Join', 'page:contact' ), array( 'One to one', '$35', 'an hour', 'When it suits you', "Your own topic\nOn site or online\nBook single hours", 'Ask', 'page:contact' ) ) ) ), '', true ), $s( 'faq-list', array(), 'soft', true ) ) ),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About the school', 'text' => 'Who teaches here, and what we believe in.' ) ), $s( 'about-split', array( 'photo' => 'classroom', 'button' => '' ) ), $s( 'team-cards', array(), 'soft', true ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'title' => 'Ask us', 'text' => 'By phone, by email or in person before a lesson.' ) ) ) ),
+		)
+	),
+	'travel'     => $kit(
+		__( 'Travel and tours', 'blocklify-ai' ),
+		'travel',
+		__( 'Large photos, tours and an answer to every question before the trip.', 'blocklify-ai' ),
+		'night',
+		'travel',
+		array(
+			$page(
+				'home',
+				'Home',
+				array(
+					$s( 'hero-cover', array( 'title' => 'Go where the road ends', 'text' => 'Guided walks and trips in small groups, planned by people who live here.', 'button' => 'See the tours', 'button_url' => 'page:tours', 'button2' => 'Ask us', 'button2_url' => 'page:contact', 'photo' => 'peak' ) ),
+					$s( 'services-photos', array( 'eyebrow' => 'Tours', 'title' => 'Three ways to begin', 'items' => $items( $service, array( array( 'Mountain walk', 'Long views, slow steps and a night under the stars.', 'ridge', 'More', 'page:tours' ), array( 'Waterfalls', 'A day through the forest, with a cold bath at the end.', 'waterfall', 'More', 'page:tours' ), array( 'Along the coast', 'Beaches, fishing villages and salt on the skin.', 'beach', 'More', 'page:tours' ) ) ) ), '', true ),
+					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'You walk, we take care of the rest', 'items' => $items( $reason, array( array( 'Small groups', 'You will know every name by the evening.' ), array( 'Local guides', 'They know the paths, the weather and the best tea.' ), array( 'Everything planned', 'Beds, meals and transport are arranged before you arrive.' ) ) ), 'photo' => 'hills' ) ),
+					$s( 'cta-photo', array( 'title' => 'Tell us how you like to travel', 'text' => 'We send you two or three ideas that fit.', 'button' => 'Write to us', 'button_url' => 'page:contact', 'photo' => 'ridge' ) ),
+				),
+				'Guided walks and trips in small groups.'
+			),
+			$page( 'tours', 'Tours', array( $s( 'hero-plain', array( 'title' => 'Tours', 'text' => 'All tours can be booked for a group of your own.' ) ), $s( 'pricing-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '', 'items' => $items( array( 'title', 'price', 'period', 'text', 'points', 'button', 'url' ), array( array( 'Waterfalls', '$90', 'per person', 'One day', "Guide\nLunch\nTransport", 'Ask for a date', 'page:contact' ), array( 'Mountain walk', '$480', 'per person', 'Five days', "Guide\nAll meals\nFour nights", 'Ask for a date', 'page:contact' ), array( 'Along the coast', '$350', 'per person', 'Three days', "Guide\nBreakfast\nTwo nights", 'Ask for a date', 'page:contact' ) ) ) ), '', true ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'How fit do I have to be?', 'Say here how far you walk in a day and how steep it is.' ), array( 'What do I have to bring?', 'List the most important things.' ), array( 'What if the weather is bad?', 'Say here when you change the route or the date.' ) ) ) ), 'soft', true ) ) ),
+			$page( 'about', 'About', array( $s( 'about-split', array( 'photo' => 'hills', 'button' => '' ) ), $s( 'team-cards', array( 'title' => 'Your guides' ), 'soft', true ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'title' => 'Plan your trip', 'text' => 'Tell us when, how many you are, and what you like.' ) ) ) ),
+		)
+	),
+	'landing'    => $kit(
+		__( 'One page for one offer', 'blocklify-ai' ),
+		'landing',
+		__( 'A single page for a campaign, a product or an event. Your other pages stay as they are.', 'blocklify-ai' ),
+		'plum',
+		'landing',
+		array(
+			$page(
+				'home',
+				'Offer',
+				array(
+					$s( 'hero-center', array( 'title' => 'One clear promise, in one sentence', 'text' => 'Then say for whom it is and what is better afterwards.', 'button' => 'I want that', 'button_url' => 'mailto:{email}', 'button2' => '', 'button2_url' => '', 'photo' => 'flatlay' ), '', true ),
+					$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'What you get', 'items' => $items( $reason, array( array( 'First benefit', 'Say what is easier, faster or nicer.' ), array( 'Second benefit', 'One sentence is enough.' ), array( 'Third benefit', 'Leave out what is only a feature.' ) ) ) ), '', true ),
+					$s( 'testimonials-large', array(), '', true ),
+					$s( 'faq-list', array(), '', true ),
+					$s( 'cta-banner', array( 'title' => 'Ready?', 'text' => 'Say again what happens after the click.', 'button' => 'I want that', 'button_url' => 'mailto:{email}' ), '', true ),
+				)
+			),
+		),
+		array( 'scope' => 'page' )
+	),
+);

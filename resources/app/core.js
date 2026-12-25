@@ -1,0 +1,165 @@
+/* Data, requests and small helpers that every screen uses. */
+import { useState, useEffect, useCallback, useRef } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import apiFetchModule from '@wordpress/api-fetch';
+
+const apiFetch = apiFetchModule.default || apiFetchModule;
+
+export const boot = window.blocklifyAi || {};
+
+/* A tiny store: the parts of the start data that change while the app is open. */
+const listeners = new Set();
+export const store = {
+	sites: boot.sites || [],
+	history: boot.history || [],
+	job: boot.job || null,
+	ai: boot.ai || {},
+	settings: boot.settings || {},
+	theme: boot.admin_theme || 'light',
+};
+export const update = ( part ) => {
+	Object.assign( store, part );
+	listeners.forEach( ( fn ) => fn( {} ) );
+};
+export const useStore = () => {
+	const [ , set ] = useState( {} );
+	useEffect( () => {
+		listeners.add( set );
+		return () => listeners.delete( set );
+	}, [] );
+	return store;
+};
+
+/* Requests. Errors always come back with a sentence for people. */
+export const api = async ( method, path, data, options = {} ) => {
+	try {
+		return await apiFetch( { path: '/blocklify-ai/v1' + path, method, data, ...options } );
+	} catch ( error ) {
+		if ( error && error.name === 'AbortError' ) {
+			throw error;
+		}
+		const code = error && error.code;
+		const lost = ! error || code === 'fetch_error' || error instanceof TypeError;
+		const text = lost
+			? __( 'The site did not answer. Check your connection and try again.', 'blocklify-ai' )
+			: code === 'invalid_json'
+				? __( 'The server stopped in the middle of the answer. Try again; if it happens again, the error log of the server says why.', 'blocklify-ai' )
+				: code === 'rest_cookie_invalid_nonce'
+					? __( 'You were signed out. Reload the page and sign in again.', 'blocklify-ai' )
+					: error.message || __( 'Something went wrong. Try again.', 'blocklify-ai' );
+		const nice = new Error( text );
+		nice.code = code;
+		nice.lost = lost || code === 'invalid_json';
+		nice.data = ( error && error.data ) || {};
+		throw nice;
+	}
+};
+
+export const refresh = async () => {
+	const data = await api( 'GET', '/boot' );
+	update( { sites: data.sites, history: data.history, job: data.job, ai: data.ai, settings: data.settings } );
+};
+
+/* Address of a screen: #/websites, #/studio/abc. */
+export const go = ( route ) => {
+	window.location.hash = '#/' + route;
+};
+export const useRoute = () => {
+	const read = () => window.location.hash.replace( /^#\/?/, '' ) || boot.route || '';
+	const [ route, set ] = useState( read );
+	useEffect( () => {
+		const on = () => {
+			set( read() );
+			window.scrollTo( 0, 0 );
+		};
+		window.addEventListener( 'hashchange', on );
+		return () => window.removeEventListener( 'hashchange', on );
+	}, [] );
+	return route.split( '/' );
+};
+
+/* Address of the preview of a website inside the active theme. */
+export const previewUrl = ( id, page = '' ) => {
+	const url = new URL( boot.urls.preview );
+	url.searchParams.set( 'blocklify_preview', id );
+	url.searchParams.set( 'bk_page', page );
+	url.searchParams.set( 'bk_nonce', boot.nonce );
+	return url.toString();
+};
+
+export const useLatest = ( value ) => {
+	const ref = useRef( value );
+	ref.current = value;
+	return ref;
+};
+
+export const useKey = ( test, fn ) => {
+	const latest = useLatest( fn );
+	useEffect( () => {
+		const on = ( e ) => test( e ) && latest.current( e );
+		document.addEventListener( 'keydown', on );
+		return () => document.removeEventListener( 'keydown', on );
+	}, [] );
+};
+
+export const useAsync = ( fn ) => {
+	const [ state, set ] = useState( { busy: false, error: '' } );
+	const alive = useRef( true );
+	useEffect( () => {
+		alive.current = true;
+		return () => {
+			alive.current = false;
+		};
+	}, [] );
+	const run = useCallback( async ( ...args ) => {
+		set( { busy: true, error: '' } );
+		try {
+			const result = await fn( ...args );
+			alive.current && set( { busy: false, error: '' } );
+			return result;
+		} catch ( e ) {
+			alive.current && set( { busy: false, error: e.message } );
+			return undefined;
+		}
+	}, [ fn ] );
+	return [ run, state, ( error ) => set( { busy: false, error } ) ];
+};
+
+export const uid = () => Math.random().toString( 36 ).slice( 2, 10 ).padEnd( 8, '0' );
+export const clone = ( value ) => JSON.parse( JSON.stringify( value ) );
+export const sectionBySlug = Object.fromEntries( ( boot.sections || [] ).map( ( s ) => [ s.slug, s ] ) );
+export const photoByName = Object.fromEntries( ( boot.photos || [] ).map( ( p ) => [ p.name, p ] ) );
+export const studioSections = ( boot.sections || [] ).filter( ( s ) => ! s.site_editor );
+
+/* Texts are stored as simple HTML; forms show plain lines. */
+export const toPlain = ( html ) => {
+	const box = document.createElement( 'template' );
+	box.innerHTML = String( html || '' ).replace( /<br\s*\/?>/g, '\n' );
+	return box.content.textContent;
+};
+export const toHtml = ( text ) => String( text || '' ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /\r?\n/g, '<br>' );
+
+export const ago = ( time ) => {
+	const s = Math.max( 0, Date.now() / 1000 - time );
+	if ( s < 60 ) {
+		return __( 'just now', 'blocklify-ai' );
+	}
+	const format = new Intl.RelativeTimeFormat( document.documentElement.lang || 'en', { numeric: 'auto' } );
+	const [ value, unit ] = s < 3600 ? [ s / 60, 'minute' ] : s < 86400 ? [ s / 3600, 'hour' ] : s < 2592000 ? [ s / 86400, 'day' ] : s < 31536000 ? [ s / 2592000, 'month' ] : [ s / 31536000, 'year' ];
+	return format.format( -Math.round( value ), unit );
+};
+
+export const typeNames = {
+	business: __( 'Business', 'blocklify-ai' ),
+	store: __( 'Shop', 'blocklify-ai' ),
+	restaurant: __( 'Food', 'blocklify-ai' ),
+	wellness: __( 'Wellness', 'blocklify-ai' ),
+	portfolio: __( 'Portfolio', 'blocklify-ai' ),
+	trades: __( 'Trades', 'blocklify-ai' ),
+	education: __( 'Education', 'blocklify-ai' ),
+	travel: __( 'Travel', 'blocklify-ai' ),
+	magazine: __( 'News and magazine', 'blocklify-ai' ),
+	landing: __( 'Landing page', 'blocklify-ai' ),
+};
+
+export { __, sprintf };

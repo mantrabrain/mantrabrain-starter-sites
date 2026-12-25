@@ -1,0 +1,536 @@
+<?php
+/**
+ * All sections: what they are for, which fields they have, and how they become native blocks.
+ *
+ * The studio, the AI generator and the pattern list of the block editor all use this one source.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Patterns;
+
+use Blocklify\Builder\Photos;
+use Blocklify\Core\Settings;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Library class.
+ */
+final class Library {
+
+	/**
+	 * Added by themes and plugins.
+	 *
+	 * @var array[]
+	 */
+	private static $added = array();
+
+	/**
+	 * Marks fields in the output, so that the studio can edit them in place.
+	 *
+	 * @var bool
+	 */
+	private static $marked = false;
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		add_action( 'init', array( __CLASS__, 'register_patterns' ), 20 );
+	}
+
+	/**
+	 * @param string $slug
+	 * @param array  $args
+	 * @return bool
+	 */
+	public static function add( $slug, $args ) {
+		$slug = sanitize_key( $slug );
+
+		if ( ! $slug || empty( $args['title'] ) || empty( $args['category'] ) || ! isset( $args['fields'], $args['render'] ) || ! is_callable( $args['render'] ) ) {
+			_doing_it_wrong( __METHOD__, 'A section needs a title, a category, fields and a render function.', '2.0.0' );
+
+			return false;
+		}
+
+		self::$added[ $slug ] = $args;
+
+		return true;
+	}
+
+	/**
+	 * What a section can do for the visitor. The names are what people look for, not names of patterns.
+	 *
+	 * @return array[] slug => label, question the section answers.
+	 */
+	public static function categories() {
+		return array(
+			'hero'         => array( __( 'Opening', 'blocklify-ai' ), __( 'Welcome visitors and say what you do', 'blocklify-ai' ) ),
+			'about'        => array( __( 'About', 'blocklify-ai' ), __( 'Tell your story', 'blocklify-ai' ) ),
+			'services'     => array( __( 'Services', 'blocklify-ai' ), __( 'Show what you offer', 'blocklify-ai' ) ),
+			'features'     => array( __( 'Reasons', 'blocklify-ai' ), __( 'Explain why you are a good choice', 'blocklify-ai' ) ),
+			'portfolio'    => array( __( 'Work', 'blocklify-ai' ), __( 'Show your work in photos', 'blocklify-ai' ) ),
+			'testimonials' => array( __( 'Reviews', 'blocklify-ai' ), __( 'Let customers speak', 'blocklify-ai' ) ),
+			'pricing'      => array( __( 'Prices', 'blocklify-ai' ), __( 'Say what it costs', 'blocklify-ai' ) ),
+			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
+			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest posts', 'blocklify-ai' ) ),
+			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
+			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
+			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
+			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
+			'headers'      => array( __( 'Headers', 'blocklify-ai' ), __( 'Top of the site, for block themes', 'blocklify-ai' ) ),
+			'footers'      => array( __( 'Footers', 'blocklify-ai' ), __( 'Bottom of the site', 'blocklify-ai' ) ),
+		);
+	}
+
+	/**
+	 * All sections that work on this site.
+	 *
+	 * @return array[]
+	 */
+	public static function all() {
+		static $own = null;
+
+		if ( null === $own ) {
+			$own = array();
+			foreach ( array( 'openings', 'content', 'proof', 'actions', 'shop', 'site' ) as $file ) {
+				$own = array_merge( $own, require __DIR__ . '/sections/' . $file . '.php' );
+			}
+		}
+
+		$all = array_merge( $own, self::$added );
+
+		foreach ( $all as $slug => $section ) {
+			if ( isset( $section['when'] ) && ! call_user_func( $section['when'] ) ) {
+				unset( $all[ $slug ] );
+			}
+		}
+
+		return (array) apply_filters( 'blocklify_ai_sections', $all );
+	}
+
+	/**
+	 * @param string $slug
+	 * @return array|null
+	 */
+	public static function get( $slug ) {
+		$all = self::all();
+
+		return isset( $all[ $slug ] ) ? $all[ $slug ] : null;
+	}
+
+	/*
+	 * Data.
+	 */
+
+	/**
+	 * Design of a section, checked.
+	 *
+	 * @param array $design
+	 * @param array $section
+	 * @return array
+	 */
+	public static function clean_design( $design, $section ) {
+		$design  = is_array( $design ) ? $design : array();
+		$choices = array(
+			'tone'  => array( 'light', 'soft', 'dark', 'brand' ),
+			'space' => array( 'normal', 'small', 'large' ),
+			'width' => array( 'normal', 'narrow', 'wide' ),
+		);
+		$clean   = array();
+
+		foreach ( $choices as $name => $values ) {
+			$default        = 'tone' === $name && isset( $section['tone'] ) ? $section['tone'] : $values[0];
+			$clean[ $name ] = isset( $design[ $name ] ) && in_array( $design[ $name ], $values, true ) ? $design[ $name ] : $default;
+		}
+
+		$clean['hide'] = array_values( array_intersect( array( 'mobile', 'tablet', 'desktop' ), isset( $design['hide'] ) ? (array) $design['hide'] : array() ) );
+
+		return $clean;
+	}
+
+	/**
+	 * Data of a section, checked: only known fields, only text, links and photos.
+	 *
+	 * @param array $data
+	 * @param array $fields
+	 * @param bool  $fill  Use the example text for what is missing.
+	 * @return array
+	 */
+	public static function clean_data( $data, $fields, $fill = false ) {
+		$data  = is_array( $data ) ? $data : array();
+		$clean = array();
+
+		foreach ( $fields as $name => $field ) {
+			$is_set = array_key_exists( $name, $data );
+			$value  = $is_set ? $data[ $name ] : ( $fill && isset( $field['default'] ) ? $field['default'] : null );
+
+			switch ( $field['type'] ) {
+				case 'items':
+					$items = array();
+					foreach ( array_slice( is_array( $value ) ? array_values( $value ) : array(), 0, isset( $field['max'] ) ? $field['max'] : 12 ) as $item ) {
+						$items[] = self::clean_data( $item, $field['fields'] );
+					}
+					$clean[ $name ] = $items;
+					break;
+
+				case 'photo':
+					$value          = is_array( $value ) && isset( $value['id'] ) ? $value['id'] : $value;
+					$clean[ $name ] = is_numeric( $value ) ? absint( $value ) : ( is_string( $value ) && isset( Photos::all()[ $value ] ) ? $value : '' );
+					break;
+
+				case 'url':
+					$clean[ $name ] = self::clean_url( $value );
+					break;
+
+				case 'choice':
+					$clean[ $name ] = in_array( $value, $field['choices'], true ) ? $value : $field['choices'][0];
+					break;
+
+				case 'shortcode':
+					$value          = trim( wp_strip_all_tags( is_string( $value ) ? $value : '' ) );
+					$clean[ $name ] = preg_match( '/^\[[^\[\]<>]+\]$/', $value ) ? $value : '';
+					break;
+
+				default:
+					$value          = is_scalar( $value ) ? Blocks::text( (string) $value ) : '';
+					$clean[ $name ] = mb_substr( $value, 0, 'long' === $field['type'] ? 2000 : 300 );
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * A link: an address, or page:… for a page of the same site.
+	 *
+	 * @param mixed $url
+	 * @return string
+	 */
+	private static function clean_url( $url ) {
+		$url = is_string( $url ) ? trim( $url ) : '';
+
+		if ( preg_match( '/^page:[a-z0-9-]+$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) ) {
+			return $url;
+		}
+
+		return esc_url_raw( $url, array( 'http', 'https', 'mailto', 'tel' ) );
+	}
+
+	/**
+	 * The examples of a section.
+	 *
+	 * @param array $section
+	 * @return array
+	 */
+	public static function example( $section ) {
+		return self::clean_data( array(), $section['fields'], true );
+	}
+
+	/**
+	 * Move the content of one section to another layout.
+	 *
+	 * @param array $data
+	 * @param array $from Section.
+	 * @param array $to   Section.
+	 * @return array
+	 */
+	public static function convert( $data, $from, $to ) {
+		$new  = array();
+		$used = array();
+
+		foreach ( $to['fields'] as $name => $field ) {
+			if ( isset( $data[ $name ], $from['fields'][ $name ] ) && $from['fields'][ $name ]['type'] === $field['type'] ) {
+				$new[ $name ] = $data[ $name ];
+				$used[]       = $name;
+			}
+		}
+
+		// What has no field with the same name goes to the examples of the new layout.
+		foreach ( $to['fields'] as $name => $field ) {
+			if ( ! isset( $new[ $name ] ) || ( 'items' === $field['type'] && ! $new[ $name ] ) || ( 'photo' === $field['type'] && ! $new[ $name ] ) ) {
+				$new[ $name ] = isset( $field['default'] ) ? $field['default'] : '';
+			} elseif ( 'items' === $field['type'] ) {
+				foreach ( $new[ $name ] as $i => $item ) {
+					foreach ( $field['fields'] as $key => $sub ) {
+						if ( 'photo' === $sub['type'] && empty( $item[ $key ] ) ) {
+							$examples                    = array_values( array_filter( array_column( isset( $field['default'] ) ? $field['default'] : array(), $key ) ) );
+							$new[ $name ][ $i ][ $key ] = $examples ? $examples[ $i % count( $examples ) ] : '';
+						}
+					}
+				}
+			}
+		}
+
+		return self::clean_data( $new, $to['fields'] );
+	}
+
+	/*
+	 * Output.
+	 */
+
+	/**
+	 * Native blocks of a section.
+	 *
+	 * @param string $slug
+	 * @param array  $data
+	 * @param array  $design
+	 * @param array  $context facts, links, styles, mark.
+	 * @return string Empty for an unknown section.
+	 */
+	public static function render( $slug, $data, $design = array(), $context = array() ) {
+		$section = self::get( $slug );
+
+		if ( ! $section ) {
+			return '';
+		}
+
+		self::$marked = ! empty( $context['mark'] );
+
+		$tone = new Tone( self::clean_design( $design, $section ), isset( $context['styles'] ) ? $context['styles'] : array() );
+		$data = self::prepare( self::clean_data( $data, $section['fields'] ), $section['fields'], $context );
+		$html = call_user_func( $section['render'], $data, $tone );
+
+		self::$marked = false;
+
+		return $html;
+	}
+
+	/**
+	 * Put in the facts, links and photos.
+	 *
+	 * @param array  $data
+	 * @param array  $fields
+	 * @param array  $context
+	 * @param string $path
+	 * @return array
+	 */
+	private static function prepare( $data, $fields, $context, $path = '' ) {
+		$facts = isset( $context['facts'] ) ? $context['facts'] : array();
+
+		foreach ( $fields as $name => $field ) {
+			$value = $data[ $name ];
+			$here  = $path . $name;
+
+			switch ( $field['type'] ) {
+				case 'items':
+					foreach ( $value as $i => $item ) {
+						$value[ $i ] = self::prepare( $item, $field['fields'], $context, $here . '.' . $i . '.' );
+					}
+					break;
+
+				case 'photo':
+					$value = Photos::get( $value );
+					if ( $value && self::$marked ) {
+						$value['url'] .= '#bk:' . $here;
+					}
+					break;
+
+				case 'url':
+					$value = self::link( self::facts( $value, $facts, true ), $context );
+					break;
+
+				case 'choice':
+				case 'shortcode':
+					break;
+
+				default:
+					$text  = self::facts( $value, $facts );
+					$value = self::$marked && '' !== $text ? '{{bk:' . $here . '}}' . $text . '{{/bk}}' : $text;
+			}
+
+			$data[ $name ] = $value;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Replace {phone} and the like. A line with a missing fact is left out, but the studio shows where it would stand.
+	 *
+	 * @param string $text
+	 * @param array  $facts
+	 * @param bool   $is_url
+	 * @return string
+	 */
+	public static function facts( $text, $facts, $is_url = false ) {
+		$missing = false;
+		$text    = preg_replace_callback(
+			'/\{([a-z_]+)\}/',
+			static function ( $m ) use ( $facts, $is_url, &$missing ) {
+				$name = $m[1];
+				$fact = isset( $facts[ $name ] ) ? (string) $facts[ $name ] : '';
+
+				if ( $is_url ) {
+					$missing = $missing || '' === $fact;
+
+					return 'phone' === $name ? preg_replace( '/[^\d+]/', '', $fact ) : $fact;
+				}
+
+				if ( '' === $fact ) {
+					$examples = self::fact_labels();
+
+					if ( ! self::$marked || ! isset( $examples[ $name ] ) ) {
+						$missing = true;
+
+						return '';
+					}
+
+					return '{{bm:' . $name . '}}' . esc_html( $examples[ $name ] ) . '{{/bf}}';
+				}
+
+				$fact = str_replace( "\n", '<br>', esc_html( str_replace( "\r", '', $fact ) ) );
+
+				return self::$marked ? '{{bf:' . $name . '}}' . $fact . '{{/bf}}' : $fact;
+			},
+			$text
+		);
+
+		return $missing ? '' : $text;
+	}
+
+	/**
+	 * What stands in the studio where a fact is still missing.
+	 *
+	 * @return string[]
+	 */
+	public static function fact_labels() {
+		return array(
+			'name'    => __( 'Your name', 'blocklify-ai' ),
+			'tagline' => __( 'What you do, in a few words', 'blocklify-ai' ),
+			'phone'   => __( 'Your phone number', 'blocklify-ai' ),
+			'email'   => __( 'Your email', 'blocklify-ai' ),
+			'address' => __( 'Your address', 'blocklify-ai' ),
+			'hours'   => __( 'Your opening hours', 'blocklify-ai' ),
+		);
+	}
+
+	/**
+	 * Lines of a long field, each with its own mark.
+	 *
+	 * @param string $value
+	 * @return string[]
+	 */
+	public static function lines( $value ) {
+		$path = preg_match( '/^\{\{bk:([a-z0-9_.]+)\}\}(.*)\{\{\/bk\}\}$/s', $value, $m ) ? $m[1] : '';
+		$out  = array();
+
+		foreach ( explode( '<br>', $path ? $m[2] : $value ) as $i => $line ) {
+			if ( '' !== trim( $line ) ) {
+				$out[] = $path ? '{{bk:' . $path . '.' . $i . '}}' . trim( $line ) . '{{/bk}}' : trim( $line );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * @param string $url
+	 * @param array  $context
+	 * @return string
+	 */
+	private static function link( $url, $context ) {
+		if ( 0 === strpos( $url, 'page:' ) ) {
+			$name = substr( $url, 5 );
+
+			return isset( $context['links'][ $name ] ) ? $context['links'][ $name ] : '#';
+		}
+
+		return $url;
+	}
+
+	/**
+	 * A text without tags, line by line.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function plain( $text ) {
+		return trim( html_entity_decode( wp_strip_all_tags( str_replace( '<br>', "\n", (string) $text ) ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
+	 * Turn the marks into elements, after the blocks were rendered.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function show_marks( $html ) {
+		$html = preg_replace(
+			array( '/\{\{bk:([a-z0-9_.]+)\}\}/', '/\{\{bf:([a-z]+)\}\}/', '/\{\{bm:([a-z]+)\}\}/' ),
+			array( '<span data-bk-field="$1">', '<span data-bk-fact="$1">', '<span data-bk-fact="$1" data-bk-missing>' ),
+			$html
+		);
+
+		return str_replace( array( '{{/bk}}', '{{/bf}}' ), '</span>', $html );
+	}
+
+	/**
+	 * For the studio.
+	 *
+	 * @return array[]
+	 */
+	public static function for_screen() {
+		$list = array();
+
+		foreach ( self::all() as $slug => $section ) {
+			$thumb  = 'assets/sections/' . $slug . '.webp';
+			$list[] = array(
+				'slug'        => $slug,
+				'title'       => $section['title'],
+				'category'    => $section['category'],
+				'description' => isset( $section['description'] ) ? $section['description'] : '',
+				'fields'      => $section['fields'],
+				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
+				'example'     => self::example( $section ),
+				'site_editor' => ! empty( $section['site_editor'] ),
+				'thumb'       => isset( $section['thumb'] ) ? $section['thumb'] : ( file_exists( BLOCKLIFY_AI_DIR . $thumb ) ? plugins_url( $thumb, BLOCKLIFY_AI_FILE ) : '' ),
+			);
+		}
+
+		return $list;
+	}
+
+	/**
+	 * The sections are also in the pattern list of the block editor.
+	 */
+	public static function register_patterns() {
+		if ( ! Settings::get( 'native_patterns' ) || ! ( is_admin() || self::is_rest() ) ) {
+			return;
+		}
+
+		foreach ( self::categories() as $slug => $category ) {
+			register_block_pattern_category( 'blocklify-' . $slug, array( 'label' => 'Blocklify: ' . $category[0], 'description' => $category[1] ) );
+		}
+
+		$facts = \Blocklify\Builder\Sites::default_facts();
+
+		foreach ( self::all() as $slug => $section ) {
+			$pattern = array(
+				'title'         => $section['title'],
+				'description'   => isset( $section['description'] ) ? $section['description'] : '',
+				'categories'    => array( 'blocklify-' . $section['category'] ),
+				'keywords'      => array( 'blocklify', $section['category'] ),
+				'viewportWidth' => 1300,
+				'content'       => self::render( $slug, self::example( $section ), array(), array( 'facts' => $facts ) ),
+			);
+
+			if ( ! empty( $section['site_editor'] ) ) {
+				$pattern['blockTypes'] = array( 'core/template-part/' . ( 'headers' === $section['category'] ? 'header' : 'footer' ) );
+			}
+
+			register_block_pattern( 'blocklify-ai/' . $slug, $pattern );
+		}
+	}
+
+	/**
+	 * Whether this is a request of the editor for the patterns.
+	 *
+	 * @return bool
+	 */
+	private static function is_rest() {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification -- Only compared.
+		return false !== strpos( ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '' ) . ( isset( $_GET['rest_route'] ) ? $_GET['rest_route'] : '' ), 'block-patterns' );
+	}
+}

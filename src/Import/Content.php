@@ -1,0 +1,235 @@
+<?php
+/**
+ * Knows which posts, images, menus and terms came from a starter site, and can remove them again.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Import;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Content class.
+ */
+final class Content {
+	/**
+	 * Id of the import in the history, on everything it made.
+	 */
+	const META = '_blocklify_ai_import';
+
+	/**
+	 * What a post looked like when the import ended. Another value now means that the owner changed it.
+	 */
+	const SEAL = '_blocklify_ai_seal';
+
+	/**
+	 * Import that is running in this request.
+	 *
+	 * @var string
+	 */
+	private static $record = '';
+
+	/**
+	 * Mark everything that is made from here on.
+	 *
+	 * @param string $record Id in the history.
+	 */
+	public static function track($record) {
+		self::$record = $record;
+
+		add_action('wp_insert_post', array(__CLASS__, 'post_made'), 10, 3);
+		add_action('add_attachment', array(__CLASS__, 'attachment_made'));
+		add_action('created_term', array(__CLASS__, 'term_made'));
+	}
+
+	/**
+	 * Stop marking.
+	 */
+	public static function untrack() {
+		remove_action('wp_insert_post', array(__CLASS__, 'post_made'), 10);
+		remove_action('add_attachment', array(__CLASS__, 'attachment_made'));
+		remove_action('created_term', array(__CLASS__, 'term_made'));
+	}
+
+	public static function post_made($post_id, $post, $update) {
+		if (!$update && 'revision' !== $post->post_type) {
+			update_post_meta($post_id, self::META, self::$record);
+		}
+	}
+
+	public static function attachment_made($post_id) {
+		update_post_meta($post_id, self::META, self::$record);
+	}
+
+	public static function term_made($term_id) {
+		update_term_meta($term_id, self::META, self::$record);
+	}
+
+	/**
+	 * What the post looks like.
+	 *
+	 * @param object $post
+	 * @return string
+	 */
+	private static function look($post) {
+		return md5($post->post_title . '|' . $post->post_content . '|' . $post->post_modified);
+	}
+
+	/**
+	 * Remember how the imported posts look, at the end of an import.
+	 *
+	 * @param string $record
+	 */
+	public static function seal($record) {
+		foreach (self::ids("p.post_type <> 'attachment'", 0, $record) as $id) {
+			$post = get_post($id);
+
+			if ($post && !get_post_meta($id, self::SEAL, true)) {
+				update_post_meta($id, self::SEAL, self::look($post));
+			}
+		}
+	}
+
+	/**
+	 * Imported posts.
+	 *
+	 * @param string $where A fixed condition, no user input.
+	 * @param int $limit 0 for all.
+	 * @param string $record Of one import only.
+	 * @return int[]
+	 */
+	public static function ids($where = '1=1', $limit = 0, $record = '') {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL, WordPress.DB.DirectDatabaseQuery -- $where is one of the fixed conditions in this class.
+		return array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT p.ID FROM $wpdb->posts p JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = %s AND (%s = '' OR m.meta_value = %s) WHERE $where ORDER BY p.ID" . ($limit ? ' LIMIT ' . (int) $limit : ''), self::META, $record, $record)));
+	}
+
+	/**
+	 * How much imported content is on this site.
+	 *
+	 * @return int
+	 */
+	public static function count() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(DISTINCT post_id) FROM $wpdb->postmeta WHERE meta_key = %s", self::META));
+	}
+
+	/**
+	 * Remove imported content, as much as fits in the time.
+	 *
+	 * Posts and pages the owner has changed since stay, and so do images still in use.
+	 *
+	 * @param float $until microtime at which to stop.
+	 * @param array $notes Counts: removed, kept.
+	 * @param string $record Of one import only.
+	 * @return bool Whether everything is done.
+	 */
+	public static function remove($until, &$notes, $record = '') {
+		$notes = array_merge(array('removed' => 0, 'kept' => 0), $notes);
+
+		// Posts first: whether an image is still in use depends on what is left.
+		foreach (array("p.post_type <> 'attachment'", "p.post_type = 'attachment'") as $where) {
+			while ($ids = self::ids($where, 20, $record)) {
+				foreach ($ids as $id) {
+					if (self::is_changed($id) || self::is_image_in_use($id)) {
+						// From now on it is the owner's.
+						delete_post_meta($id, self::META);
+						delete_post_meta($id, self::SEAL);
+						$notes['kept']++;
+					} else {
+						if (!wp_delete_post($id, true)) {
+							delete_post_meta($id, self::META);
+						}
+						$notes['removed']++;
+					}
+
+					if (microtime(true) > $until) {
+						return false;
+					}
+				}
+			}
+		}
+
+		self::remove_terms($record);
+
+		return true;
+	}
+
+	/**
+	 * @param int $id
+	 * @return bool
+	 */
+	private static function is_changed($id) {
+		$seal = get_post_meta($id, self::SEAL, true);
+		$post = get_post($id);
+
+		return $seal && $post && 'nav_menu_item' !== $post->post_type && self::look($post) !== $seal;
+	}
+
+	/**
+	 * Whether something that will stay shows this image.
+	 *
+	 * @param int $id
+	 * @return bool
+	 */
+	private static function is_image_in_use($id) {
+		global $wpdb;
+
+		$file = 'attachment' === get_post_type($id) ? get_post_meta($id, '_wp_attached_file', true) : '';
+
+		if (!$file) {
+			return false;
+		}
+
+		$like = '%' . $wpdb->esc_like(preg_replace('/\.[^.]+$/', '', $file)) . '%';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		return (bool) $wpdb->get_var($wpdb->prepare(
+			"SELECT p.ID FROM $wpdb->posts p LEFT JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' AND m.meta_value = %s
+			WHERE p.post_type NOT IN ('attachment', 'revision') AND p.post_status NOT IN ('trash', 'auto-draft') AND (p.post_content LIKE %s OR m.meta_id IS NOT NULL)
+			AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta t WHERE t.post_id = p.ID AND t.meta_key = %s) LIMIT 1",
+			(string) $id,
+			$like,
+			self::META
+		));
+		// phpcs:enable
+	}
+
+	/**
+	 * Remove the imported categories, tags and menus that nothing uses any more.
+	 *
+	 * @param string $record
+	 */
+	private static function remove_terms($record) {
+		global $wpdb;
+
+		// Children first, so that a parent is free when its turn comes.
+		$terms = $wpdb->get_results($wpdb->prepare("SELECT t.term_id, t.taxonomy FROM $wpdb->term_taxonomy t JOIN $wpdb->termmeta m ON m.term_id = t.term_id AND m.meta_key = %s AND (%s = '' OR m.meta_value = %s) ORDER BY t.parent DESC, t.term_id DESC", self::META, $record, $record)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		foreach ($terms as $term) {
+			$id = (int) $term->term_id;
+
+			if (!taxonomy_exists($term->taxonomy)) {
+				continue;
+			}
+
+			$objects = get_objects_in_term($id, $term->taxonomy);
+			$children = is_taxonomy_hierarchical($term->taxonomy) ? get_term_children($id, $term->taxonomy) : array();
+
+			if (('nav_menu' !== $term->taxonomy && $objects && !is_wp_error($objects)) || ($children && !is_wp_error($children)) || (int) get_option('default_' . $term->taxonomy) === $id) {
+				delete_term_meta($id, self::META);
+				continue;
+			}
+
+			if ('nav_menu' === $term->taxonomy) {
+				wp_delete_nav_menu($id);
+			} else {
+				wp_delete_term($id, $term->taxonomy);
+			}
+		}
+	}
+}

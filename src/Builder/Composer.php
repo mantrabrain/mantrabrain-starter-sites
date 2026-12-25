@@ -1,0 +1,589 @@
+<?php
+/**
+ * Turns the document of a website into real pages, a menu and a front page.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Builder;
+
+use Blocklify\Core\History;
+use Blocklify\Core\Settings;
+use Blocklify\Design\Styles;
+use Blocklify\Import\Backup;
+use Blocklify\Import\Content;
+use Blocklify\Patterns\Library;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Composer class.
+ */
+final class Composer {
+
+	const BEFORE = 'blocklify_ai_before_';
+
+	/**
+	 * Names of all photos of the plugin that the pages use.
+	 *
+	 * @param array[] $pages
+	 * @return string[]
+	 */
+	public static function photos( $pages ) {
+		$names = array();
+
+		foreach ( $pages as $page ) {
+			foreach ( $page['sections'] as $item ) {
+				$section = Library::get( $item['section'] );
+
+				if ( $section ) {
+					self::collect( isset( $item['data'] ) ? $item['data'] : array(), $section['fields'], $names );
+				}
+			}
+		}
+
+		return array_values( array_unique( $names ) );
+	}
+
+	/**
+	 * @param array    $data
+	 * @param array    $fields
+	 * @param string[] $names
+	 */
+	private static function collect( $data, $fields, &$names ) {
+		foreach ( $fields as $name => $field ) {
+			$value = isset( $data[ $name ] ) ? $data[ $name ] : '';
+
+			if ( 'photo' === $field['type'] && is_string( $value ) && '' !== $value ) {
+				$names[] = $value;
+			} elseif ( 'items' === $field['type'] && is_array( $value ) ) {
+				foreach ( $value as $item ) {
+					self::collect( $item, $field['fields'], $names );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Content of a page as native blocks.
+	 *
+	 * @param array $site  Document.
+	 * @param array $page
+	 * @param array $links page name => address.
+	 * @return string
+	 */
+	public static function content( $site, $page, $links ) {
+		$html = '';
+
+		foreach ( $page['sections'] as $item ) {
+			$html .= Library::render(
+				$item['section'],
+				$item['data'],
+				$item['design'],
+				array(
+					'facts'  => Sites::facts( $site ),
+					'links'  => $links,
+					'styles' => $site['styles'],
+				)
+			);
+		}
+
+		return trim( $html );
+	}
+
+	/**
+	 * Whether a launched page was changed in the block editor since.
+	 *
+	 * @param array $page
+	 * @return bool
+	 */
+	public static function is_changed( $page ) {
+		$post = $page['post_id'] ? get_post( $page['post_id'] ) : null;
+
+		return $post && 'trash' !== $post->post_status && $page['hash'] && md5( $post->post_content ) !== $page['hash'];
+	}
+
+	/**
+	 * @param array $page
+	 * @return bool
+	 */
+	public static function is_there( $page ) {
+		$post = $page['post_id'] ? get_post( $page['post_id'] ) : null;
+
+		return $post && 'page' === $post->post_type && 'trash' !== $post->post_status;
+	}
+
+	/**
+	 * What the launch will do, for the last look before it.
+	 *
+	 * @param array $site
+	 * @return array
+	 */
+	public static function plan( $site ) {
+		$pages = array();
+
+		foreach ( $site['pages'] as $page ) {
+			$there   = self::is_there( $page );
+			$pages[] = array(
+				'id'     => $page['id'],
+				'title'  => $page['title'],
+				'action' => ! $there ? 'new' : ( self::is_changed( $page ) ? 'changed' : 'update' ),
+				'edit'   => $there ? get_edit_post_link( $page['post_id'], 'raw' ) : '',
+				'url'    => $there ? get_permalink( $page['post_id'] ) : '',
+			);
+		}
+
+		$front = (int) get_option( 'page_on_front' );
+
+		return array(
+			'pages'       => $pages,
+			'can_front'   => current_user_can( 'manage_options' ),
+			'can_menu'    => current_user_can( 'edit_theme_options' ),
+			'can_publish' => current_user_can( 'publish_pages' ),
+			'front_now'   => 'page' === get_option( 'show_on_front' ) && $front ? get_the_title( $front ) : __( 'Your latest posts', 'blocklify-ai' ),
+			'menu_spot'   => self::menu_spot_label(),
+			'block_theme' => wp_is_block_theme(),
+			'menu_fixed'  => wp_is_block_theme() && self::has_fixed_navigation(),
+			'relaunch'    => 'live' === $site['status'],
+		);
+	}
+
+	/**
+	 * Step of the job: make or update the pages, then the menu and the front page.
+	 *
+	 * First all pages are made empty, so that every link between them has an address.
+	 *
+	 * @param array $job
+	 * @param float $until
+	 * @return bool|\WP_Error
+	 */
+	public static function make_pages( &$job, $until ) {
+		$args = $job['args'];
+		$site = Sites::get( isset( $args['project'] ) ? $args['project'] : '' );
+
+		if ( ! $site ) {
+			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ) );
+		}
+
+		$record       = $job['record'];
+		$status       = ! empty( $args['publish'] ) && user_can( $job['user'], 'publish_pages' ) ? 'publish' : 'draft';
+		$overwrite    = isset( $args['overwrite'] ) ? (array) $args['overwrite'] : array();
+		$job['total'] = 2 * count( $site['pages'] ) + 1;
+		$state        = array_merge( array( 'made' => 0, 'filled' => 0 ), $job['state'] );
+
+		if ( 0 === $state['made'] ) {
+			// Undo has to know the styles from before, and new pages need the new ones.
+			update_option( Styles::OPTION, $site['styles'], true );
+		}
+
+		for ( ; $state['made'] < count( $site['pages'] ); $state['made']++ ) {
+			$page = $site['pages'][ $state['made'] ];
+
+			if ( ! self::is_there( $page ) ) {
+				$id = wp_insert_post(
+					wp_slash(
+						array(
+							'post_type'   => 'page',
+							'post_title'  => $page['title'],
+							'post_name'   => $page['slug'],
+							'post_status' => 'draft',
+							'post_author' => $job['user'],
+						)
+					),
+					true
+				);
+
+				if ( is_wp_error( $id ) ) {
+					return $id;
+				}
+
+				// A draft has no address of its own yet; the slug makes sure the links are right from the start.
+				Canvas::apply( $id );
+				$site['pages'][ $state['made'] ]['post_id'] = $id;
+				$site['pages'][ $state['made'] ]['hash']    = '';
+				$job['counts']['page']                      = isset( $job['counts']['page'] ) ? $job['counts']['page'] + 1 : 1;
+				Sites::write( $site );
+			}
+
+			$job['done']  = $state['made'] + 1;
+			$job['state'] = array_merge( $state, array( 'made' => $state['made'] + 1 ) );
+
+			if ( microtime( true ) > $until ) {
+				return false;
+			}
+		}
+
+		$front = ! empty( $args['front'] ) && user_can( $job['user'], 'manage_options' );
+		$links = self::links( $site, $front, 'publish' === $status );
+
+		for ( ; $state['filled'] < count( $site['pages'] ); $state['filled']++ ) {
+			$i    = $state['filled'];
+			$page = $site['pages'][ $i ];
+			$post = get_post( $page['post_id'] );
+			$new  = '' === $page['hash'];
+
+			if ( ! $new && self::is_changed( $page ) && ! in_array( $page['id'], $overwrite, true ) ) {
+				/* translators: %s: title of a page */
+				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'blocklify-ai' ), $page['title'] );
+			} else {
+				if ( ! $new ) {
+					self::remember( $record, $post );
+				}
+
+				$content = self::content( $site, $page, $links );
+				$done    = wp_update_post(
+					wp_slash(
+						array(
+							'ID'           => $post->ID,
+							'post_title'   => $page['title'],
+							'post_name'    => $page['slug'],
+							'post_content' => $content,
+							// A page that is live already does not go back to a draft.
+							'post_status'  => 'publish' === $post->post_status ? 'publish' : $status,
+						)
+					),
+					true
+				);
+
+				if ( is_wp_error( $done ) ) {
+					return $done;
+				}
+
+				self::seo( $post->ID, $page['seo'], $new );
+				$site['pages'][ $i ]['hash'] = md5( get_post( $post->ID )->post_content );
+				$job['counts']['updated']    = isset( $job['counts']['updated'] ) ? $job['counts']['updated'] + ( $new ? 0 : 1 ) : ( $new ? 0 : 1 );
+				Sites::write( $site );
+			}
+
+			$job['done']  = count( $site['pages'] ) + $i + 1;
+			$job['state'] = array_merge( $state, array( 'made' => $state['made'], 'filled' => $i + 1 ) );
+
+			if ( microtime( true ) > $until ) {
+				return false;
+			}
+		}
+
+		if ( $front ) {
+			foreach ( $site['pages'] as $page ) {
+				if ( $page['home'] && 'publish' === get_post_status( $page['post_id'] ) ) {
+					update_option( 'show_on_front', 'page' );
+					update_option( 'page_on_front', $page['post_id'] );
+				}
+			}
+		}
+
+		if ( ! empty( $args['menu'] ) && user_can( $job['user'], 'edit_theme_options' ) ) {
+			$note = self::menu( $site, $links );
+
+			if ( $note ) {
+				$job['notes'][] = $note;
+			}
+		}
+
+		if ( ! empty( $args['identity'] ) && user_can( $job['user'], 'manage_options' ) ) {
+			$facts = Sites::facts( $site );
+			update_option( 'blogname', $facts['name'] );
+			if ( '' !== $facts['tagline'] ) {
+				update_option( 'blogdescription', $facts['tagline'] );
+			}
+		}
+
+		if ( ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' ) ) {
+			$styles = array_merge( $site['styles'], array( 'whole_site' => true ) );
+			update_option( Styles::OPTION, $styles, true );
+			Styles::to_site_editor( $styles );
+		}
+
+		$site['status'] = 'live';
+		$site['record'] = $record;
+		$site['rev']++;
+		Sites::write( $site );
+
+		return true;
+	}
+
+	/**
+	 * Addresses of the pages.
+	 *
+	 * @param array $site
+	 * @param bool  $front  Whether the home page becomes the front page.
+	 * @param bool  $public
+	 * @return string[]
+	 */
+	private static function links( $site, $front, $public ) {
+		$links = array();
+
+		foreach ( $site['pages'] as $page ) {
+			$post = get_post( $page['post_id'] );
+
+			if ( ! $post ) {
+				continue;
+			}
+
+			if ( $page['home'] && $front && $public ) {
+				$url = home_url( '/' );
+			} elseif ( 'publish' === $post->post_status || get_option( 'permalink_structure' ) ) {
+				// The address the page has once it is published.
+				$copy              = clone $post;
+				$copy->post_status = 'publish';
+				$copy->post_name   = $post->post_name ? $post->post_name : wp_unique_post_slug( $page['slug'], $post->ID, 'publish', 'page', 0 );
+				$copy->filter      = 'sample';
+				$url               = get_permalink( $copy );
+			} else {
+				$url = add_query_arg( 'page_id', $post->ID, home_url( '/' ) );
+			}
+
+			$links[ $page['id'] ]   = $url;
+			$links[ $page['slug'] ] = $url;
+		}
+
+		return $links;
+	}
+
+	/**
+	 * Title and description for search engines, where the site keeps them.
+	 *
+	 * @param int   $post_id
+	 * @param array $seo
+	 * @param bool  $new
+	 */
+	private static function seo( $post_id, $seo, $new ) {
+		if ( defined( 'WPSEO_VERSION' ) ) {
+			$keys = array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' );
+		} elseif ( defined( 'RANK_MATH_VERSION' ) ) {
+			$keys = array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' );
+		} else {
+			$keys = array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION );
+		}
+
+		foreach ( $keys as $name => $key ) {
+			if ( '' !== $seo[ $name ] ) {
+				update_post_meta( $post_id, $key, wp_slash( $seo[ $name ] ) );
+			} elseif ( ! $new && 0 === strpos( $key, '_blocklify' ) ) {
+				delete_post_meta( $post_id, $key );
+			}
+		}
+	}
+
+	/*
+	 * Undo of updates.
+	 */
+
+	/**
+	 * Keep a page as it was before a relaunch changes it.
+	 *
+	 * @param string   $record
+	 * @param \WP_Post $post
+	 */
+	private static function remember( $record, $post ) {
+		$before = get_option( self::BEFORE . $record );
+		$before = is_array( $before ) ? $before : array();
+
+		if ( ! isset( $before[ $post->ID ] ) ) {
+			$before[ $post->ID ] = array(
+				'post_title'   => $post->post_title,
+				'post_name'    => $post->post_name,
+				'post_content' => $post->post_content,
+				'post_status'  => $post->post_status,
+			);
+			update_option( self::BEFORE . $record, $before, false );
+		}
+	}
+
+	/**
+	 * Take back what a launch changed on pages that were there before.
+	 *
+	 * @param string $record
+	 * @return int Number of pages.
+	 */
+	public static function undo( $record ) {
+		$before = get_option( self::BEFORE . $record );
+		$count  = 0;
+
+		foreach ( is_array( $before ) ? $before : array() as $id => $fields ) {
+			if ( get_post( $id ) ) {
+				wp_update_post( wp_slash( array_merge( array( 'ID' => $id ), $fields ) ) );
+				$count++;
+			}
+		}
+
+		delete_option( self::BEFORE . $record );
+
+		// The website stays in the studio and can be launched again.
+		foreach ( Sites::all() as $entry ) {
+			$site = Sites::get( $entry['id'] );
+
+			if ( ! $site ) {
+				continue;
+			}
+
+			$dirty = $site['record'] === $record;
+
+			foreach ( $site['pages'] as $i => $page ) {
+				if ( isset( $before[ $page['post_id'] ] ) ) {
+					$site['pages'][ $i ]['hash'] = md5( get_post( $page['post_id'] ) ? get_post( $page['post_id'] )->post_content : '' );
+					$dirty                       = true;
+				} elseif ( $page['post_id'] && ( ! get_post( $page['post_id'] ) || get_post_meta( $page['post_id'], Content::META, true ) === $record ) ) {
+					$site['pages'][ $i ]['post_id'] = 0;
+					$site['pages'][ $i ]['hash']    = '';
+					$dirty                          = true;
+				}
+			}
+
+			if ( $dirty ) {
+				$site['status'] = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) ) ? 'live' : 'draft';
+				$site['record'] = '';
+				$site['rev']++;
+				Sites::write( $site );
+			}
+		}
+
+		return $count;
+	}
+
+	/*
+	 * Menu.
+	 */
+
+	/**
+	 * The place of the main menu in a classic theme.
+	 *
+	 * @return string
+	 */
+	public static function menu_spot() {
+		$places = get_registered_nav_menus();
+		$best   = '';
+		$score  = 0;
+
+		foreach ( $places as $slug => $label ) {
+			$text   = strtolower( $slug . ' ' . $label );
+			$points = 1;
+
+			foreach ( array( 'primary' => 9, 'main' => 8, 'menu-1' => 7, 'header' => 5, 'navigation' => 2, 'top' => 1, 'social' => -9, 'footer' => -9, 'mobile' => -3, 'secondary' => -5, 'categor' => -4, 'right' => -1 ) as $word => $value ) {
+				$points += false !== strpos( $text, $word ) ? $value : 0;
+			}
+
+			if ( $points > $score ) {
+				$best  = $slug;
+				$score = $points;
+			}
+		}
+
+		return (string) apply_filters( 'blocklify_ai_menu_location', $best );
+	}
+
+	/**
+	 * @return string
+	 */
+	private static function menu_spot_label() {
+		$places = get_registered_nav_menus();
+		$spot   = self::menu_spot();
+
+		return isset( $places[ $spot ] ) ? $places[ $spot ] : '';
+	}
+
+	/**
+	 * Whether the header of a block theme names one certain menu, which a new menu would not replace.
+	 *
+	 * @return bool
+	 */
+	private static function has_fixed_navigation() {
+		foreach ( get_block_templates( array( 'area' => 'header' ), 'wp_template_part' ) as $part ) {
+			if ( preg_match( '/<!-- wp:navigation [^>]*"ref":\d+/', $part->content ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Make the menu.
+	 *
+	 * @param array    $site
+	 * @param string[] $links
+	 * @return string Note for the user, or nothing.
+	 */
+	private static function menu( $site, $links ) {
+		$pages = array_filter(
+			$site['pages'],
+			static function ( $page ) {
+				return $page['menu'] && $page['post_id'] && 'publish' === get_post_status( $page['post_id'] );
+			}
+		);
+
+		if ( ! $pages ) {
+			return __( 'No menu was made, because no page of it is published yet.', 'blocklify-ai' );
+		}
+
+		if ( wp_is_block_theme() ) {
+			$html = '';
+
+			foreach ( $pages as $page ) {
+				$html .= '<!-- wp:navigation-link ' . serialize_block_attributes(
+					array(
+						'label'          => $page['title'],
+						'type'           => 'page',
+						'id'             => (int) $page['post_id'],
+						'url'            => isset( $links[ $page['id'] ] ) ? $links[ $page['id'] ] : get_permalink( $page['post_id'] ),
+						'kind'           => 'post-type',
+						'isTopLevelLink' => true,
+					)
+				) . " /-->\n";
+			}
+
+			wp_insert_post(
+				wp_slash(
+					array(
+						'post_type'    => 'wp_navigation',
+						'post_status'  => 'publish',
+						'post_title'   => $site['title'],
+						'post_content' => $html,
+					)
+				)
+			);
+
+			return self::has_fixed_navigation() ? __( 'The header of your theme shows a certain menu. Choose the new menu there in the site editor.', 'blocklify-ai' ) : '';
+		}
+
+		$spot = self::menu_spot();
+
+		if ( ! $spot ) {
+			return __( 'Your theme has no place for a menu, so none was made.', 'blocklify-ai' );
+		}
+
+		$old = get_term_by( 'name', $site['title'], 'nav_menu' );
+
+		if ( $old ) {
+			Backup::set_menu_aside( $old );
+		}
+
+		$menu = wp_create_nav_menu( wp_slash( $site['title'] ) );
+
+		if ( is_wp_error( $menu ) ) {
+			return $menu->get_error_message();
+		}
+
+		foreach ( array_values( $pages ) as $i => $page ) {
+			wp_update_nav_menu_item(
+				$menu,
+				0,
+				array(
+					'menu-item-title'     => wp_slash( $page['title'] ),
+					'menu-item-object'    => 'page',
+					'menu-item-object-id' => $page['post_id'],
+					'menu-item-type'      => 'post_type',
+					'menu-item-status'    => 'publish',
+					'menu-item-position'  => $i + 1,
+				)
+			);
+		}
+
+		$locations          = get_theme_mod( 'nav_menu_locations' );
+		$locations          = is_array( $locations ) ? $locations : array();
+		$locations[ $spot ] = $menu;
+		set_theme_mod( 'nav_menu_locations', $locations );
+
+		return '';
+	}
+}

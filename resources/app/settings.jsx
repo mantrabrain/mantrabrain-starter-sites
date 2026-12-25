@@ -1,0 +1,189 @@
+/* Settings. Each part is saved on its own button, and tells what is wrong next to the field. */
+import { useState, useEffect } from '@wordpress/element';
+import { __, sprintf, boot, api, update, useStore, go } from './core.js';
+import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Confirm } from './ui.jsx';
+
+const tabs = [
+	[ 'general', __( 'General', 'blocklify-ai' ) ],
+	[ 'ai', __( 'AI', 'blocklify-ai' ) ],
+	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ) ],
+	[ 'import', __( 'Import', 'blocklify-ai' ) ],
+	[ 'speed', __( 'Performance', 'blocklify-ai' ) ],
+	[ 'people', __( 'Permissions', 'blocklify-ai' ) ],
+	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ) ],
+];
+
+export const Settings = ( { args } ) => {
+	const tab = tabs.some( ( t ) => t[ 0 ] === args[ 0 ] ) ? args[ 0 ] : 'general';
+	const { settings } = useStore();
+	const [ draft, setDraft ] = useState( settings );
+	const [ errors, setErrors ] = useState( {} );
+	const [ error, setError ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const changed = JSON.stringify( draft ) !== JSON.stringify( settings );
+	const set = ( name ) => ( value ) => setDraft( ( d ) => ( { ...d, [ name ]: value } ) );
+	const save = async ( values = draft ) => {
+		setBusy( true );
+		setErrors( {} );
+		setError( '' );
+		try {
+			const data = await api( 'POST', '/settings', values );
+			update( { ...data, theme: data.settings.admin_theme } );
+			setDraft( data.settings );
+			boot.page_status = data.settings.page_status;
+			toast( __( 'Saved.', 'blocklify-ai' ) );
+		} catch ( e ) {
+			setErrors( e.data.fields || {} );
+			setError( e.message );
+		}
+		setBusy( false );
+	};
+	useEffect( () => {
+		const on = ( e ) => changed && e.preventDefault();
+		window.addEventListener( 'beforeunload', on );
+		return () => window.removeEventListener( 'beforeunload', on );
+	}, [ changed ] );
+
+	const number = ( name, label, help ) => <Text key={ name } type="number" label={ label } help={ help } error={ errors[ name ] } value={ draft[ name ] } onChange={ set( name ) } />;
+	const toggle = ( name, label, help ) => <Toggle key={ name } label={ label } help={ help } checked={ draft[ name ] } onChange={ set( name ) } />;
+	const roles = ( name, label, help ) => (
+		<fieldset className="bk-roles"><legend>{ label }</legend><p>{ help }</p>
+			{ boot.roles.map( ( r ) => (
+				<label key={ r.slug }><input type="checkbox" disabled={ r.slug === 'administrator' } checked={ draft[ name ].includes( r.slug ) } onChange={ ( e ) => set( name )( e.target.checked ? [ ...draft[ name ], r.slug ] : draft[ name ].filter( ( x ) => x !== r.slug ) ) } />{ r.name }</label>
+			) ) }
+		</fieldset>
+	);
+
+	return (
+		<main className="bk-page">
+			<header className="bk-page__head"><h1>{ __( 'Settings', 'blocklify-ai' ) }</h1></header>
+			<div className="bk-settings">
+				<nav aria-label={ __( 'Settings', 'blocklify-ai' ) }>{ tabs.map( ( [ id, name ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }>{ name }</a> ) }</nav>
+				<form onSubmit={ ( e ) => {
+					e.preventDefault();
+					save();
+				} }>
+					{ error && <Notice kind="error">{ error }</Notice> }
+					{ tab === 'general' && <>
+						<Choice label={ __( 'Look of this screen', 'blocklify-ai' ) } value={ draft.admin_theme } onChange={ ( v ) => {
+							set( 'admin_theme' )( v );
+							update( { theme: v } );
+						} } options={ [ [ 'light', __( 'Light', 'blocklify-ai' ) ], [ 'dark', __( 'Dark', 'blocklify-ai' ) ], [ 'auto', __( 'Like my device', 'blocklify-ai' ) ] ] } />
+						<Choice label={ __( 'When I launch, pages are first', 'blocklify-ai' ) } value={ draft.page_status } onChange={ set( 'page_status' ) } options={ [ [ 'draft', __( 'Drafts', 'blocklify-ai' ) ], [ 'publish', __( 'Public at once', 'blocklify-ai' ) ] ] } />
+						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
+					</> }
+					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
+					{ tab === 'theme' && <>
+						<p>{ boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) }</p>
+						{ toggle( 'show_other_themes', __( 'Show demos of other themes', 'blocklify-ai' ), __( 'You can look at them, and install the theme when you like it.', 'blocklify-ai' ) ) }
+						{ toggle( 'native_patterns', __( 'Offer the sections in the block editor', 'blocklify-ai' ), __( 'They appear among the patterns, in groups that begin with "Blocklify".', 'blocklify-ai' ) ) }
+						{ toggle( 'ai_editor', __( 'Show the Blocklify panel in the block editor', 'blocklify-ai' ), __( 'Sections and AI help for the block you have selected.', 'blocklify-ai' ) ) }
+					</> }
+					{ tab === 'import' && <>
+						{ toggle( 'import_clean', __( 'Remove earlier demo content', 'blocklify-ai' ), __( 'The start value for each import. You can change it there.', 'blocklify-ai' ) ) }
+						{ toggle( 'import_identity', __( 'Take the name and logo of the demo', 'blocklify-ai' ), __( 'Off keeps your site title, tagline and logo.', 'blocklify-ai' ) ) }
+						{ number( 'import_timeout', __( 'Seconds to wait for the demo server', 'blocklify-ai' ), __( 'Raise this when files often fail to load.', 'blocklify-ai' ) ) }
+					</> }
+					{ tab === 'speed' && <>
+						{ number( 'batch_seconds', __( 'Seconds of work in one step', 'blocklify-ai' ), __( 'Lower it when your server stops during imports. Higher is faster.', 'blocklify-ai' ) ) }
+						{ toggle( 'background', __( 'Go on when the page is closed', 'blocklify-ai' ), __( 'Uses the scheduled tasks of WordPress.', 'blocklify-ai' ) ) }
+						{ number( 'cache_hours', __( 'Hours to remember the list of demos', 'blocklify-ai' ) ) }
+						<p className="bk-muted">{ __( 'Visitors never load scripts of this plugin, only a few style rules on pages that use them.', 'blocklify-ai' ) }</p>
+					</> }
+					{ tab === 'people' && <>
+						{ roles( 'roles_build', __( 'Who may use the studio?', 'blocklify-ai' ), __( 'Only roles that may edit pages are listed.', 'blocklify-ai' ) ) }
+						{ roles( 'roles_ai', __( 'Who may use the AI?', 'blocklify-ai' ), __( 'Every request can cost money at your provider.', 'blocklify-ai' ) ) }
+						<p className="bk-muted">{ __( 'Imports, undo and these settings always need an administrator.', 'blocklify-ai' ) }</p>
+					</> }
+					{ tab === 'advanced' && <>
+						{ number( 'history_limit', __( 'Entries to keep in the history', 'blocklify-ai' ), __( 'Older ones can no longer be undone.', 'blocklify-ai' ) ) }
+						{ toggle( 'debug_log', __( 'Write errors to the PHP log', 'blocklify-ai' ), __( 'Helps support to find a fault. It never contains keys.', 'blocklify-ai' ) ) }
+						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings, keys, history and unlaunched websites are deleted too. Pages on your site always stay.', 'blocklify-ai' ) ) }
+						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify AI %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
+					</> }
+					<div className="bk-savebar"><Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'blocklify-ai' ) }</Button>{ changed && <Button kind="ghost" onClick={ () => {
+						setDraft( settings );
+						setErrors( {} );
+						update( { theme: settings.admin_theme } );
+					} }>{ __( 'Discard', 'blocklify-ai' ) }</Button> }</div>
+				</form>
+			</div>
+		</main>
+	);
+};
+
+const AiSettings = ( { draft, set, errors, save } ) => {
+	const { ai } = useStore();
+	const [ key, setKey ] = useState( '' );
+	const [ state, setState ] = useState( {} );
+	const [ models, setModels ] = useState( null );
+	const [ remove, setRemove ] = useState( false );
+	const provider = ai.providers.find( ( p ) => p.id === draft.ai_provider );
+	const usage = ai.usage;
+
+	useEffect( () => {
+		setModels( null );
+		setState( {} );
+		setKey( '' );
+	}, [ draft.ai_provider ] );
+
+	const test = async () => {
+		setState( { busy: true } );
+		try {
+			// The address has to be stored before the server can use it.
+			if ( provider.needs_url ) {
+				await save( { ai_provider: draft.ai_provider, ai_base_url: draft.ai_base_url } );
+			}
+			if ( key ) {
+				update( await api( 'POST', '/keys', { provider: provider.id, key } ) );
+				setKey( '' );
+			}
+			const data = await api( 'GET', '/ai/models?provider=' + provider.id );
+			setModels( data.models );
+			setState( { good: true } );
+		} catch ( e ) {
+			setState( { error: e.message } );
+		}
+	};
+
+	return <>
+		<p>{ __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) }</p>
+		<Select label={ __( 'Provider', 'blocklify-ai' ) } value={ draft.ai_provider } onChange={ set( 'ai_provider' ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...ai.providers.map( ( p ) => [ p.id, p.label ] ) ] } />
+		{ provider && <>
+			{ provider.help && <p className="bk-muted">{ provider.help }</p> }
+			{ provider.id === 'wordpress' && <p><Button small href={ provider.key_url }>{ __( 'Open the connectors', 'blocklify-ai' ) }</Button></p> }
+			{ provider.needs_url && <Text label={ __( 'Address', 'blocklify-ai' ) } type="url" placeholder="https://example.com/v1" value={ draft.ai_base_url } onChange={ set( 'ai_base_url' ) } error={ errors.ai_base_url } /> }
+			{ provider.id !== 'wordpress' && ( provider.key_fixed
+				? <p><Badge kind="good">{ __( 'Key set in wp-config.php', 'blocklify-ai' ) }</Badge></p>
+				: <Field label={ __( 'Key', 'blocklify-ai' ) } help={ provider.key ? __( 'A key is stored, encrypted. Type a new one to replace it.', 'blocklify-ai' ) : __( 'It is stored encrypted on your server and never shown again.', 'blocklify-ai' ) }>
+					{ ( a ) => <div className="bk-key">
+						<input type="password" autoComplete="new-password" { ...a } value={ key } placeholder={ provider.key } onChange={ ( e ) => setKey( e.target.value ) } onKeyDown={ ( e ) => {
+							if ( e.key === 'Enter' ) {
+								e.preventDefault();
+								test();
+							}
+						} } />
+						{ provider.key && <Button icon="trash-2" label={ __( 'Remove the key', 'blocklify-ai' ) } onClick={ () => setRemove( true ) } /> }
+					</div> }
+				</Field> ) }
+			<p className="bk-row">
+				<Button icon="refresh-cw" busy={ state.busy } onClick={ test } disabled={ provider.needs_key && ! provider.key && ! key }>{ key ? __( 'Save the key and test it', 'blocklify-ai' ) : __( 'Test the connection', 'blocklify-ai' ) }</Button>
+				{ provider.key_url && provider.id !== 'wordpress' && ! provider.key && <a href={ provider.key_url } target="_blank" rel="noreferrer">{ __( 'Where do I get a key?', 'blocklify-ai' ) }</a> }
+			</p>
+			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			{ state.good && <Notice kind="success">{ __( 'It works.', 'blocklify-ai' ) } { draft.ai_provider !== ( boot.settings || {} ).ai_provider && __( 'Do not forget to save below.', 'blocklify-ai' ) }</Notice> }
+			{ provider.id !== 'wordpress' && ( models && models.length
+				? <Select label={ __( 'Model', 'blocklify-ai' ) } help={ __( 'Larger models write better and cost more.', 'blocklify-ai' ) } value={ draft.ai_model[ provider.id ] || provider.model } onChange={ ( v ) => set( 'ai_model' )( { ...draft.ai_model, [ provider.id ]: v } ) } options={ [ ...( models.some( ( m ) => m.id === ( draft.ai_model[ provider.id ] || provider.model ) ) ? [] : [ [ draft.ai_model[ provider.id ] || provider.model, draft.ai_model[ provider.id ] || provider.model || __( 'Choose a model', 'blocklify-ai' ) ] ] ), ...models.map( ( m ) => [ m.id, m.name ] ) ] } />
+				: <Text label={ __( 'Model', 'blocklify-ai' ) } help={ __( 'Test the connection to choose from a list.', 'blocklify-ai' ) } value={ draft.ai_model[ provider.id ] ?? provider.model } onChange={ ( v ) => set( 'ai_model' )( { ...draft.ai_model, [ provider.id ]: v } ) } /> ) }
+		</> }
+		<Text label={ __( 'Language of the texts', 'blocklify-ai' ) } help={ __( 'For example: German, or Nepali. Leave it empty to follow the language you write in.', 'blocklify-ai' ) } value={ draft.ai_language } onChange={ set( 'ai_language' ) } />
+		<Text type="number" label={ __( 'Most requests in a month', 'blocklify-ai' ) } help={ sprintf( /* translators: 1: requests, 2: tokens read, 3: tokens written */ __( 'For all users together; 0 means no limit. This month: %1$s requests, %2$s tokens read, %3$s tokens written.', 'blocklify-ai' ), usage.requests.toLocaleString(), usage.in.toLocaleString(), usage.out.toLocaleString() ) } error={ errors.ai_monthly_limit } value={ draft.ai_monthly_limit } onChange={ set( 'ai_monthly_limit' ) } />
+		{ remove && <Confirm title={ __( 'Remove the key?', 'blocklify-ai' ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ () => setRemove( false ) } onYes={ async () => {
+			update( await api( 'POST', '/keys', { provider: provider.id, key: '' } ) );
+			setModels( null );
+			setState( {} );
+		} }><p>{ __( 'The AI stops working here until you enter a key again.', 'blocklify-ai' ) }</p></Confirm> }
+	</>;
+};
+
+export { go };
