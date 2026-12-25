@@ -22,7 +22,7 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 	<div class="bk-wrap bk-read bk-lost">
 		<h1><?php esc_html_e( 'This page is not here', 'blocklify-ai' ); ?></h1>
 		<p><?php esc_html_e( 'It may have moved, or the address has a typing mistake.', 'blocklify-ai' ); ?></p>
-		<?php get_search_form(); ?>
+		<?php \Blocklify\News\Article::search(); ?>
 		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Go to the home page', 'blocklify-ai' ); ?></a></p>
 	</div>
 	<?php

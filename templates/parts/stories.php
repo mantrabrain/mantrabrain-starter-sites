@@ -48,7 +48,7 @@ add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 				the_archive_description( '<div class="bk-about">', '</div>' );
 			}
 			if ( is_search() ) {
-				get_search_form();
+				Article::search();
 				if ( have_posts() ) {
 					$blocklify_ai_found = (int) $GLOBALS['wp_query']->found_posts;
 					/* translators: %s: number of results */

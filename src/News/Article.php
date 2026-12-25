@@ -89,6 +89,44 @@ final class Article {
 	}
 
 	/**
+	 * Search field of our own pages. The one of the theme comes without the styles it needs.
+	 */
+	public static function search() {
+		echo '<form class="bk-find" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
+			. '<input type="search" name="s" value="' . esc_attr( get_search_query( false ) ) . '" aria-label="' . esc_attr__( 'Search', 'blocklify-ai' ) . '">'
+			. '<button type="submit">' . esc_html__( 'Search', 'blocklify-ai' ) . '</button></form>';
+	}
+
+	/**
+	 * A few sentences about the current page or article.
+	 *
+	 * @param int $words At most.
+	 * @return string
+	 */
+	private static function summary( $words ) {
+		if ( post_password_required() ) {
+			return '';
+		}
+
+		// Pages begin with titles and buttons. Their first real sentence says more.
+		if ( ! has_excerpt() && 'page' === get_post_type() ) {
+			preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', get_the_content(), $found );
+
+			foreach ( $found[1] as $text ) {
+				$text = trim( wp_strip_all_tags( strip_shortcodes( $text ) ) );
+
+				if ( strlen( $text ) > 50 ) {
+					return wp_trim_words( $text, $words );
+				}
+			}
+
+			return '';
+		}
+
+		return wp_trim_words( get_the_excerpt(), $words );
+	}
+
+	/**
 	 * Author, date and time to read.
 	 *
 	 * @param bool $is_large With the picture of the author and the time to read.
@@ -238,7 +276,8 @@ final class Article {
 
 		$title = get_the_title();
 		echo '<' . $tag . '><a href="' . esc_url( get_permalink() ) . '">' . ( '' !== $title ? $title : esc_html__( '(no title)', 'blocklify-ai' ) ) . '</a></' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Title as WordPress prints it.
-		echo '<p class="bk-post__text">' . esc_html( wp_trim_words( get_the_excerpt(), 'lead' === $kind ? 40 : 22 ) ) . '</p>';
+		$text = self::summary( 'lead' === $kind ? 40 : 22 );
+		echo '' !== $text ? '<p class="bk-post__text">' . esc_html( $text ) . '</p>' : '';
 
 		if ( 'post' === get_post_type() ) {
 			self::byline();

@@ -217,11 +217,24 @@ final class Stories {
 		$args['ignore_sticky_posts'] = true;
 		$args['no_found_rows']       = empty( $query['pages'] );
 
-		// A category stands for what is in its own categories, too.
+		self::fetch();
+
+		// A category stands for what is in its own categories, too. Named by their row, WordPress does not look them up again.
 		foreach ( isset( $args['tax_query'] ) ? $args['tax_query'] : array() as $i => $row ) {
-			if ( is_array( $row ) ) {
-				$args['tax_query'][ $i ]['include_children'] = true; // phpcs:ignore WordPress.DB.SlowDBQuery -- The query of the block.
+			if ( ! is_array( $row ) || ! isset( $row['terms'], $row['taxonomy'] ) || 'category' !== $row['taxonomy'] ) {
+				continue;
 			}
+
+			$rows = array();
+
+			foreach ( (array) $row['terms'] as $topic ) {
+				foreach ( array_merge( array( $topic ), (array) get_term_children( (int) $topic, 'category' ) ) as $id_of ) {
+					$term   = get_term( (int) $id_of, 'category' );
+					$rows[] = $term instanceof \WP_Term ? $term->term_taxonomy_id : 0;
+				}
+			}
+
+			$args['tax_query'][ $i ] = array( 'taxonomy' => 'category', 'field' => 'term_taxonomy_id', 'terms' => $rows, 'include_children' => false ); // phpcs:ignore WordPress.DB.SlowDBQuery -- The query of the block.
 		}
 
 		if ( ! empty( $query['quiet'] ) ) {
@@ -230,10 +243,11 @@ final class Stories {
 
 		$args['blocklify_stories'] = $id;
 
+		$topic = isset( $block->context['query']['taxQuery']['category'][0] ) ? (int) $block->context['query']['taxQuery']['category'][0] : 0;
 		$leave = empty( $query['fresh'] ) ? array() : self::$before[ $id ];
 
 		// Better a story twice than an empty column.
-		if ( $leave && ! empty( $query['fill'] ) && self::is_used_up( $args, $leave ) ) {
+		if ( $leave && ! empty( $query['fill'] ) && self::is_used_up( $topic, $leave ) ) {
 			$leave = array();
 		}
 
@@ -254,14 +268,33 @@ final class Stories {
 	}
 
 	/**
+	 * A front page has many lists, and WordPress would ask for articles, photos and categories again for each.
+	 * Getting the newest ones in one go saves about half of the questions to the database.
+	 */
+	private static function fetch() {
+		static $is_done = false;
+
+		if ( $is_done || ! is_singular() ) {
+			return;
+		}
+
+		$is_done = true;
+		$post    = get_queried_object();
+		$lists   = $post instanceof \WP_Post ? substr_count( $post->post_content, '"blocklify":{' ) : 0;
+
+		if ( $lists > 2 ) {
+			update_post_thumbnail_cache( new \WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 40, 5 * $lists ), 'ignore_sticky_posts' => true, 'no_found_rows' => true ) ) );
+		}
+	}
+
+	/**
 	 * Whether all stories of a category were shown already.
 	 *
-	 * @param array $args
+	 * @param int   $topic Its id, 0 for all.
 	 * @param int[] $shown
 	 * @return bool
 	 */
-	private static function is_used_up( $args, $shown ) {
-		$topic = isset( $args['tax_query'][0]['terms'][0] ) ? (int) $args['tax_query'][0]['terms'][0] : 0;
+	private static function is_used_up( $topic, $shown ) {
 		$topics = $topic ? array_merge( array( $topic ), (array) get_term_children( $topic, 'category' ) ) : array();
 		$here   = array_filter(
 			$shown,
