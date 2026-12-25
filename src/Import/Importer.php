@@ -641,7 +641,7 @@ final class Importer {
 	 * @param string $url
 	 * @return string
 	 */
-	private static function url_key( $url ) {
+	public static function url_key( $url ) {
 		return preg_replace( '~^https?://|[?#].*$~i', '', $url );
 	}
 

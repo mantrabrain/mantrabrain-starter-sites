@@ -8,6 +8,7 @@ import { JobView, startJob } from './job.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
 import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
+import { ListsPanel, ListDoor, ListField, ListPick, LaunchLists, usesLists, firstList } from './lists.jsx';
 import { KindDialog, kindIcons, newPiece, blank, listAt } from './pieces.jsx';
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, roles } from './design.jsx';
@@ -98,6 +99,7 @@ const Workshop = ( { first } ) => {
 	const [ stage, setStage ] = useState( { width: 1000, height: 700 } );
 	const [ history, setHistory ] = useState( { past: 0, future: 0 } );
 
+	const { lists } = useStore();
 	const frame = useRef();
 	const stageRef = useRef();
 	const canvas = useRef( null );
@@ -691,7 +693,7 @@ const Workshop = ( { first } ) => {
 
 			<nav className="bk-rail" aria-label={ __( 'Studio', 'blocklify-ai' ) }>
 				<div role="tablist" aria-orientation="vertical">
-					{ [ [ 'pages', 'file-text', __( 'Pages', 'blocklify-ai' ) ], [ 'look', 'palette', __( 'Look', 'blocklify-ai' ) ], [ 'facts', 'store', __( 'Facts', 'blocklify-ai' ) ], [ 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ) ] ].map( ( [ id, icon, name ] ) => <button key={ id } type="button" role="tab" aria-selected={ ( { page: 'pages', section: 'pages' }[ side ] || side ) === id } title={ side === id ? __( 'Close the panel', 'blocklify-ai' ) : undefined } onClick={ () => setSide( side === id ? '' : id ) }><Icon name={ icon } size={ 20 } />{ name }</button> ) }
+					{ [ [ 'pages', 'file-text', __( 'Pages', 'blocklify-ai' ) ], [ 'look', 'palette', __( 'Look', 'blocklify-ai' ) ], [ 'facts', 'store', __( 'Facts', 'blocklify-ai' ) ], [ 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ) ], ...( side === 'lists' || usesLists( doc, lists ) ? [ [ 'lists', 'list', __( 'Lists', 'blocklify-ai' ) ] ] : [] ) ].map( ( [ id, icon, name ] ) => <button key={ id } type="button" role="tab" aria-selected={ ( { page: 'pages', section: 'pages' }[ side ] || side ) === id } title={ side === id ? __( 'Close the panel', 'blocklify-ai' ) : undefined } onClick={ () => setSide( side === id ? '' : id ) }><Icon name={ icon } size={ 20 } />{ name }</button> ) }
 				</div>
 				<button type="button" className="bk-rail__add" onClick={ () => setDialog( { type: 'add', at: current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length } ) }><Icon name="plus" size={ 20 } />{ __( 'Section', 'blocklify-ai' ) }</button>
 			</nav>
@@ -699,7 +701,7 @@ const Workshop = ( { first } ) => {
 			{ side && <aside className="bk-studio__panel" aria-label={ __( 'Panel', 'blocklify-ai' ) }>
 				<div className="bk-panel__head">
 					{ [ 'page', 'section' ].includes( side ) && <Button kind="ghost" small icon="arrow-left" label={ __( 'Back to the pages', 'blocklify-ai' ) } onClick={ () => setSide( 'pages' ) } /> }
-					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), todo: __( 'Before you launch', 'blocklify-ai' ) }[ side ] }</h2>
+					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), lists: __( 'Lists', 'blocklify-ai' ), todo: __( 'Before you launch', 'blocklify-ai' ) }[ side ] }</h2>
 					{ side === 'section' && current && ! sectionBySlug[ current.section ]?.frame && <Menu label={ __( 'More for this section', 'blocklify-ai' ) } items={ actions.ofSection( current.id ) } /> }
 					<Button kind="ghost" small icon="x" label={ __( 'Close the panel', 'blocklify-ai' ) } onClick={ () => setSide( '' ) } />
 				</div>
@@ -710,7 +712,7 @@ const Workshop = ( { first } ) => {
 					} } edit={ editSection } rename={ ( id, name ) => change( ( d ) => renameAnchor( d, id, name ), { draw: [ id ] } ) } draw={ draw } setDialog={ setDialog } changeLayout={ changeLayout } /></ToFacts.Provider></Screen.Provider>
 					: <div className="bk-studio__scroll"><p className="bk-muted">{ __( 'Click a section on the page.', 'blocklify-ai' ) }</p></div> ) }
 				{ side === 'page' && <PagePanel page={ page } doc={ doc } change={ change } /> }
-				{ [ 'pages', 'look', 'facts', 'shop', 'todo' ].includes( side ) && <div className="bk-studio__scroll">
+				{ [ 'pages', 'look', 'facts', 'shop', 'lists', 'todo' ].includes( side ) && <div className="bk-studio__scroll">
 					{ side === 'pages' && <Pages doc={ doc } page={ page } change={ change } open={ openPage } settings={ async ( id ) => {
 						await openPage( id );
 						setSide( 'page' );
@@ -718,6 +720,7 @@ const Workshop = ( { first } ) => {
 						pick( id );
 						canvas.current?.select( id, true );
 					} } move={ moveSection } add={ () => setDialog( { type: 'add', at: page.sections.length } ) } setDialog={ setDialog } removeAnnounce={ () => removeSection( 'announce' ) } /> }
+					{ side === 'pages' && ! usesLists( doc, lists ) && <ListDoor onClick={ () => setSide( 'lists' ) } /> }
 					{ side === 'look' && <><LookPanel doc={ doc } setStyles={ setStyles } />
 						{ doc.frame === 'own' && doc.scope === 'site' && <ArticlesRow doc={ doc } change={ change } save={ save } /> }
 						<h3>{ __( 'Header and footer', 'blocklify-ai' ) }</h3>
@@ -731,6 +734,7 @@ const Workshop = ( { first } ) => {
 						<p className="bk-muted">{ doc.frame === 'own' ? __( 'The pages do not need your theme and load nothing of it, so they look the same with every theme and open faster.', 'blocklify-ai' ) : __( 'Your theme shows its header, menu and footer around the pages.', 'blocklify-ai' ) }</p></> }
 					{ side === 'facts' && <><p className="bk-muted">{ __( 'Write it once. It changes in every place on every page.', 'blocklify-ai' ) }</p><FactFields facts={ doc.facts } onChange={ ( f ) => setFacts( f ) } /></> }
 					{ side === 'shop' && <ShopPanel doc={ doc } change={ change } save={ save } add={ ( slug ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, clone( sectionBySlug[ slug ].example ) ) } redraw={ () => draw( page.sections.filter( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ).map( ( s ) => s.id ) ) } /> }
+					{ side === 'lists' && <ListsPanel doc={ doc } add={ ( slug, list ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, { ...clone( sectionBySlug[ slug ].example ), list } ) } redraw={ () => draw( shown().filter( ( s ) => sectionBySlug[ s.section ]?.category === 'lists' ).map( ( s ) => s.id ) ) } /> }
 					{ side === 'todo' && <Left rows={ todo } /> }
 				</div> }
 			</aside> }
@@ -786,6 +790,7 @@ const Workshop = ( { first } ) => {
 				const { site } = await api( 'GET', '/sites/' + doc.id );
 				rev.current = site.rev;
 				const fresh = Object.fromEntries( site.pages.map( ( p ) => [ p.id, p ] ) );
+				api( 'GET', '/lists' ).then( ( l ) => update( { lists: l } ) ).catch( () => {} );
 				const next = { ...now.current.doc, status: site.status, pages: now.current.doc.pages.map( ( p ) => ( { ...p, live: fresh[ p.id ]?.live, post_id: fresh[ p.id ]?.post_id } ) ) };
 				now.current.doc = next;
 				setDoc( next );
@@ -1150,6 +1155,13 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	if ( field.type === 'term' ) {
 		return <TermField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
+	if ( field.type.startsWith( 'list' ) ) {
+		return <ListField key={ name } type={ field.type } label={ label } data={ data } value={ value } onChange={ ( v ) => {
+			// The categories of one list mean nothing in another.
+			field.type === 'list' && data.group && set( path + 'group', 0 );
+			set( here, v );
+		} } />;
+	}
 	if ( field.type === 'address' ) {
 		return <VideoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v, 'text' ) } />;
 	}
@@ -1346,6 +1358,7 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 	const [ cat, setCat ] = useState( () => ( page.sections.length ? cats.find( ( c ) => ! have.includes( c.slug ) ) || cats[ 0 ] : cats[ 0 ] ).slug );
 	const [ wish, setWish ] = useState( '' );
 	const [ state, setState ] = useState( {} );
+	const [ list, setList ] = useState( () => firstList( store.lists, doc ) );
 	const ask = async ( e ) => {
 		e.preventDefault();
 		setState( { busy: true } );
@@ -1369,7 +1382,7 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 				{ cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
 					const { data, design, sample } = unpack( doc, page, s );
 					onAdd( s.section, data, { design, sample } );
-				} } /> : <div className="bk-add__list">{ studioSections.filter( ( s ) => s.category === cat ).flatMap( ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => onAdd( s.slug ) } ] ) ).map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div> }
+				} } /> : <div className="bk-add__list">{ cat === 'lists' && <ListPick value={ list } onChange={ setList } /> }{ studioSections.filter( ( s ) => s.category === cat ).flatMap( ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( cat === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] ) ).map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div> }
 			</div>
 		</Dialog>
 	);
@@ -1534,6 +1547,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 						<ul className="bk-planned">{ plan.pages.map( ( p ) => (
 							<li key={ p.id }><span>{ p.title }</span>{ p.action === 'new' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'blocklify-ai' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'blocklify-ai' ) }</label> }</li>
 						) ) }</ul>
+						<LaunchLists rows={ plan.lists } />
 						<Toggle label={ __( 'Make the pages public', 'blocklify-ai' ) } help={ plan.can_publish ? __( 'Off makes drafts that only you can see.', 'blocklify-ai' ) : __( 'Your account may only make drafts.', 'blocklify-ai' ) } checked={ o.publish && plan.can_publish } disabled={ ! plan.can_publish } onChange={ toggle( 'publish' ) } />
 						{ doc.scope === 'site' && plan.can_front && <Toggle label={ __( 'Make the home page the front page', 'blocklify-ai' ) } help={ sprintf( /* translators: %s: title of the present front page */ __( 'Now it is: %s', 'blocklify-ai' ), plan.front_now ) } checked={ o.front && o.publish } disabled={ ! o.publish } onChange={ toggle( 'front' ) } /> }
 						{ doc.scope === 'site' && doc.frame !== 'own' && plan.can_menu && ( plan.menu_spot || plan.block_theme ) && <Toggle label={ __( 'Make the menu', 'blocklify-ai' ) } help={ plan.block_theme ? ( plan.menu_fixed ? __( 'Your theme shows a certain menu; you may have to choose the new one in the site editor.', 'blocklify-ai' ) : __( 'It appears in the header of your theme.', 'blocklify-ai' ) ) : sprintf( /* translators: %s: name of a place for menus */ __( 'It takes the place "%s". Your present menu is kept.', 'blocklify-ai' ), plan.menu_spot ) } checked={ o.menu && o.publish } disabled={ ! o.publish } onChange={ toggle( 'menu' ) } /> }

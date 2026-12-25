@@ -17,6 +17,7 @@ use Blocklify\Core\History;
 use Blocklify\Core\Settings;
 use Blocklify\Design\Styles;
 use Blocklify\Import\Job;
+use Blocklify\Lists\Rest;
 use Blocklify\Patterns\Fields;
 use Blocklify\Patterns\Library;
 use Blocklify\Shop\Shop;
@@ -298,6 +299,7 @@ final class App {
 			'messages'    => \Blocklify\Forms\Messages::for_screen(),
 			'shop'        => Shop::for_screen(),
 			'news'        => \Blocklify\News\Stories::for_screen(),
+			'lists'       => Rest::for_screen(),
 			'categories'  => $categories,
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),

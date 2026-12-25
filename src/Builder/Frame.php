@@ -300,6 +300,9 @@ final class Frame {
 			} elseif ( 'theme' !== $own && isset( $all['sites'][ $all['everywhere'] ] ) ) {
 				$id = $all['everywhere'];
 			}
+
+			// Entries of a list stand in the website that shows the list.
+			$id = (string) apply_filters( 'blocklify_ai_frame_site', $id, $all['sites'] );
 		}
 
 		return $id;
@@ -384,6 +387,14 @@ final class Frame {
 			self::leave_theme();
 
 			return BLOCKLIFY_AI_DIR . 'templates/site.php';
+		}
+
+		$own = apply_filters( 'blocklify_ai_frame_template', '' );
+
+		if ( $own ) {
+			self::leave_theme();
+
+			return $own;
 		}
 
 		// A block theme draws the page, and only its header and footer change.

@@ -14,6 +14,7 @@ use Blocklify\Builder\Photos;
 use Blocklify\Builder\Sites;
 use Blocklify\Core\Settings;
 use Blocklify\Design\Styles;
+use Blocklify\Lists\Lists;
 use Blocklify\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
@@ -203,6 +204,14 @@ final class Writer {
 						$schema[ $name ] = array( 'type' => 'boolean' );
 					}
 					break;
+				case 'list':
+					if ( Lists::all() ) {
+						$schema[ $name ] = array( 'type' => 'string', 'enum' => array_map( 'strval', array_keys( Lists::all() ) ) );
+					}
+					break;
+				case 'listcat':
+				case 'listorder':
+				case 'listfields':
 				case 'category':
 				case 'product':
 				case 'address':
@@ -234,7 +243,7 @@ final class Writer {
 		return array_filter(
 			Library::all(),
 			static function ( $section ) {
-				return empty( $section['site_editor'] ) && empty( $section['by_hand'] ) && empty( $section['frame'] );
+				return empty( $section['site_editor'] ) && empty( $section['by_hand'] ) && empty( $section['frame'] ) && ( 'lists' !== $section['category'] || Lists::all() );
 			}
 		);
 	}
@@ -608,8 +617,16 @@ final class Writer {
 	 * @return array
 	 */
 	private static function keep( $new, $old, $fields, $links ) {
+		// A list that is still to be made stays; the choices inside a list go with it.
+		$is_same = empty( $old['list'] ) || empty( $new['list'] ) || $new['list'] === $old['list'] || ! Lists::get( $old['list'] );
+
 		foreach ( $fields as $name => $field ) {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
+
+			if ( $is_same && null !== $was && in_array( $field['type'], array( 'list', 'listcat', 'listorder', 'listfields' ), true ) ) {
+				$new[ $name ] = $was;
+				continue;
+			}
 
 			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || ( isset( $field['ai'] ) ? ! $field['ai'] : in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product', 'look', 'amount', 'day', 'pages' ), true ) ) ) {
 				$new[ $name ] = $was;
@@ -744,6 +761,6 @@ final class Writer {
 	public static function about( $site ) {
 		$facts = Sites::facts( $site );
 
-		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about();
+		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about() . Lists::about();
 	}
 }

@@ -319,9 +319,18 @@ final class Form {
 		$agrees   = false;
 		$policy   = get_the_privacy_policy_link();
 		$send     = '<div class="bk-form__send"><button type="submit">' . esc_html( $form['button'] ) . '</button></div>';
+		// A page may say what the message is about.
+		$about    = isset( $attrs['message'] ) && ! isset( $state['values'] ) ? (string) $attrs['message'] : '';
 
 		foreach ( $form['fields'] as $i => $q ) {
-			$html = self::question( $q, $id . '-' . $q['key'], isset( $state['values'][ $q['key'] ] ) ? $state['values'][ $q['key'] ] : '', isset( $errors[ $q['key'] ] ) ? $errors[ $q['key'] ] : '', $policy, 0 === $i );
+			$value = isset( $state['values'][ $q['key'] ] ) ? $state['values'][ $q['key'] ] : '';
+
+			if ( $about && 'longtext' === $q['kind'] ) {
+				$value = $about;
+				$about = '';
+			}
+
+			$html = self::question( $q, $id . '-' . $q['key'], $value, isset( $errors[ $q['key'] ] ) ? $errors[ $q['key'] ] : '', $policy, 0 === $i );
 
 			$has_file = $has_file || 'file' === $q['kind'];
 			$agrees   = $agrees || 'consent' === $q['kind'];

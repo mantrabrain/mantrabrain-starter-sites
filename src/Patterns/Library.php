@@ -10,6 +10,7 @@
 namespace Blocklify\Patterns;
 
 use Blocklify\Builder\Photos;
+use Blocklify\Lists\Lists;
 use Blocklify\Core\Settings;
 use Blocklify\Design\Part;
 use Blocklify\Design\Section;
@@ -80,6 +81,7 @@ final class Library {
 			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
 			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest posts', 'blocklify-ai' ) ),
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
+			'lists'        => array( __( 'Lists', 'blocklify-ai' ), __( 'Homes, jobs, places: entries people can search', 'blocklify-ai' ) ),
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
 			'forms'        => array( __( 'Forms', 'blocklify-ai' ), __( 'Take bookings, questions and sign-ups', 'blocklify-ai' ) ),
@@ -238,6 +240,13 @@ final class Library {
 					$clean[ $name ] = array_values( array_unique( array_filter( array_slice( is_array( $value ) ? $value : array(), 0, 60 ), static function ( $id ) {
 						return is_string( $id ) && preg_match( '/^[a-z0-9-]{1,40}$/', $id );
 					} ) ) );
+					break;
+
+				case 'list':
+				case 'listcat':
+				case 'listorder':
+				case 'listfields':
+					$clean[ $name ] = Lists::clean_field( $field['type'], $value );
 					break;
 
 				case 'kind':
@@ -467,6 +476,10 @@ final class Library {
 				case 'product':
 				case 'category':
 				case 'term':
+				case 'list':
+				case 'listcat':
+				case 'listorder':
+				case 'listfields':
 				case 'kind':
 				case 'choice':
 				case 'toggle':
@@ -667,7 +680,7 @@ final class Library {
 		$facts = \Blocklify\Builder\Sites::default_facts();
 
 		foreach ( self::all() as $slug => $section ) {
-			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) || isset( $section['presets'] ) ) {
+			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) || isset( $section['presets'] ) || ( 'lists' === $section['category'] && ! Lists::all() ) ) {
 				continue;
 			}
 

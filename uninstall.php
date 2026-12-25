@@ -66,6 +66,11 @@ if ( ! function_exists( 'blocklify_ai_uninstall_site' ) ) {
 
 		wp_unschedule_hook( 'blocklify_ai_job_step' );
 		wp_unschedule_hook( 'blocklify_ai_messages' );
+		// Entries of lists stay. Their search tables are made again from them.
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}blocklify_ai_entries, {$wpdb->prefix}blocklify_ai_values" ); // phpcs:ignore WordPress.DB
+		delete_option( 'blocklify_ai_lists_index' );
+		wp_unschedule_hook( 'blocklify_ai_lists_rebuild' );
+
 		delete_transient( 'mantrabrain_get_theme_demo_configuration' );
 		blocklify_ai_uninstall_options( array( '_transient_blocklify_ai_', '_transient_timeout_blocklify_ai_' ) );
 

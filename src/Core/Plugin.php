@@ -47,6 +47,7 @@ final class Plugin {
 			'editor'   => \Blocklify\Admin\Editor::class,
 			'import'   => \Blocklify\Import\Job::class,
 			'patterns' => \Blocklify\Patterns\Library::class,
+			'lists'    => \Blocklify\Lists\Lists::class,
 			'forms'    => \Blocklify\Forms\Form::class,
 			'messages' => \Blocklify\Forms\Messages::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
@@ -125,5 +126,6 @@ final class Plugin {
 	public static function deactivate() {
 		wp_clear_scheduled_hook( \Blocklify\Import\Job::CRON );
 		wp_clear_scheduled_hook( \Blocklify\Forms\Messages::CRON );
+		wp_clear_scheduled_hook( \Blocklify\Lists\Index::CRON );
 	}
 }

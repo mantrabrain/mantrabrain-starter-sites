@@ -16,6 +16,7 @@ export const store = {
 	ai: boot.ai || {},
 	shop: boot.shop || { plugin: '' },
 	news: boot.news || { total: 0, topics: [], top: [] },
+	lists: boot.lists || { lists: [], kinds: [] },
 	settings: boot.settings || {},
 	theme: boot.admin_theme || 'light',
 	unread: boot.messages?.unread || 0,
@@ -60,7 +61,7 @@ export const api = async ( method, path, data, options = {} ) => {
 
 export const refresh = async () => {
 	const data = await api( 'GET', '/boot' );
-	update( { sites: data.sites, history: data.history, job: data.job, ai: data.ai, settings: data.settings } );
+	update( { sites: data.sites, history: data.history, job: data.job, ai: data.ai, settings: data.settings, lists: data.lists } );
 };
 
 /* Address of a screen: #/websites, #/studio/abc. */
@@ -180,6 +181,7 @@ export const typeNames = {
 	event: __( 'Events', 'blocklify-ai' ),
 	community: __( 'Community', 'blocklify-ai' ),
 	magazine: __( 'News and magazine', 'blocklify-ai' ),
+	listing: __( 'Listings', 'blocklify-ai' ),
 	landing: __( 'Landing page', 'blocklify-ai' ),
 	blog: __( 'Blog', 'blocklify-ai' ),
 };

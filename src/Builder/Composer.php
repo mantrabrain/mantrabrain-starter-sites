@@ -12,6 +12,7 @@ use Blocklify\Core\Settings;
 use Blocklify\Design\Styles;
 use Blocklify\Import\Backup;
 use Blocklify\Import\Content;
+use Blocklify\Lists\Lists;
 use Blocklify\Patterns\Library;
 use Blocklify\Patterns\Older;
 
@@ -93,6 +94,11 @@ final class Composer {
 			);
 		}
 
+		// A page that starts without an opening, for example with a list, still has one main heading.
+		if ( false === strpos( $html, '<h1' ) ) {
+			$html = (string) preg_replace( '/<!-- wp:heading \{(?!\})((?:(?!-->).)*)\} -->(\s*)<h2\b(.*?)<\/h2>/s', '<!-- wp:heading {"level":1,$1} -->$2<h1$3</h1>', $html, 1 );
+		}
+
 		return trim( Older::adapt( $html ) );
 	}
 
@@ -142,6 +148,7 @@ final class Composer {
 
 		return array(
 			'pages'       => $pages,
+			'lists'       => Lists::plan( $site ),
 			'can_front'   => current_user_can( 'manage_options' ),
 			'can_menu'    => current_user_can( 'edit_theme_options' ),
 			'can_publish' => current_user_can( 'publish_pages' ),
@@ -191,6 +198,11 @@ final class Composer {
 			}
 		}
 
+		// Lists that are only samples so far, before the pages that show them.
+		if ( ! Lists::launch( $site, $job, $until ) ) {
+			return false;
+		}
+
 		for ( ; $state['made'] < count( $site['pages'] ); $state['made']++ ) {
 			$page = $site['pages'][ $state['made'] ];
 
@@ -230,6 +242,7 @@ final class Composer {
 
 		$front = ! empty( $args['front'] ) && user_can( $job['user'], 'manage_options' );
 		$links = self::links( $site, $front, 'publish' === $status );
+		Lists::look_ahead( $site, $links );
 
 		for ( ; $state['filled'] < count( $site['pages'] ); $state['filled']++ ) {
 			$i    = $state['filled'];
@@ -306,6 +319,8 @@ final class Composer {
 		if ( $everywhere ) {
 			Styles::to_site_editor( array_merge( $site['styles'], array( 'whole_site' => true ) ) );
 		}
+
+		Lists::settle( $site, $record );
 
 		if ( ! empty( $args['samples'] ) && user_can( $job['user'], 'edit_posts' ) ) {
 			$samples = \Blocklify\News\Article::samples( $job['user'] );
@@ -438,6 +453,7 @@ final class Composer {
 		}
 
 		delete_option( self::BEFORE . $record );
+		Lists::undo( $record );
 
 		// The website stays in the studio and can be launched again.
 		foreach ( Sites::all() as $entry ) {
