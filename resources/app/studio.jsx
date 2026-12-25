@@ -61,13 +61,14 @@ const widths = { desktop: 1320, tablet: 820, mobile: 390 };
 export const Studio = ( { args } ) => {
 	const [ loaded, setLoaded ] = useState( null );
 	const [ error, setError ] = useState( '' );
+	const [ turn, setTurn ] = useState( 0 );
 	useEffect( () => {
 		setLoaded( null );
 		setError( '' );
 		api( 'GET', '/sites/' + args[ 0 ] ).then( ( d ) => setLoaded( { ...d.site, open: args[ 1 ] } ) ).catch( ( e ) => setError( e.message ) );
-	}, [ args[ 0 ] ] );
+	}, [ args[ 0 ], turn ] );
 	if ( error ) {
-		return <div className="bk-create is-choice"><Notice kind="error">{ error }</Notice><Button href="#/websites">{ __( 'My websites', 'blocklify-ai' ) }</Button></div>;
+		return <div className="bk-create is-choice"><Notice kind="error">{ error }</Notice><div className="bk-row"><Button kind="primary" onClick={ () => setTurn( turn + 1 ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button><Button href="#/websites">{ __( 'My websites', 'blocklify-ai' ) }</Button></div></div>;
 	}
 	return loaded ? <Workshop key={ loaded.id } first={ loaded } /> : <div className="bk-create is-choice" aria-busy="true"><Spinner size={ 28 } /><p>{ __( 'Opening your website', 'blocklify-ai' ) }</p></div>;
 };

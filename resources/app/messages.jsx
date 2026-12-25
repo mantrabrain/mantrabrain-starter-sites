@@ -193,7 +193,7 @@ export const Messages = ( { args } ) => {
 					<Choice label={ __( 'Show', 'blocklify-ai' ) } hideLabel value={ filter.state } onChange={ ( state ) => set( { state } ) } options={ [ [ '', __( 'All', 'blocklify-ai' ) ], [ 'unread', count( __( 'Not read', 'blocklify-ai' ), data.unread ) ], [ 'spam', count( __( 'Spam', 'blocklify-ai' ), data.spam ) ], [ 'trash', count( __( 'Deleted', 'blocklify-ai' ), data.trash ) ] ] } />
 				</div>
 				{ [ 'spam', 'trash' ].includes( filter.state ) && data.items.length > 0 && <Notice action={ <Button small onClick={ () => setAsk( { all: filter.state } ) }>{ __( 'Delete all now', 'blocklify-ai' ) }</Button> }>{ __( 'What is here is deleted for good after 30 days.', 'blocklify-ai' ) }</Notice> }
-				<div className={ cx( 'bk-inbox', open > 0 && 'is-open' ) }>
+				<div className={ cx( 'bk-inbox', open > 0 ? 'is-open' : ! data.items.length && 'is-none' ) }>
 					<div className="bk-inbox__list" aria-busy={ busy }>
 						{ data.items.length ? <ul>{ data.items.map( ( m ) => (
 							<li key={ m.id }><a href={ '#/messages/' + m.id } aria-current={ open === m.id ? 'true' : undefined } className={ m.unread ? 'is-new' : '' }>
