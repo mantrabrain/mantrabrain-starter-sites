@@ -34,6 +34,26 @@ final class Canvas {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ), 5 );
 		add_action( 'wp_head', array( Meta::class, 'head' ), 1 );
+		add_filter( 'render_block_core/post-content', array( __CLASS__, 'in_a_list' ), 10, 3 );
+	}
+
+	/**
+	 * Some block themes print whole posts in the results of a search. A whole page of sections, with its forms, is a short
+	 * text there.
+	 *
+	 * @param string    $html
+	 * @param array     $block
+	 * @param \WP_Block $instance
+	 * @return string
+	 */
+	public static function in_a_list( $html, $block, $instance ) {
+		$id = isset( $instance->context['postId'] ) ? (int) $instance->context['postId'] : 0;
+
+		if ( ! $id || ! is_search() || self::TEMPLATE !== get_page_template_slug( $id ) ) {
+			return $html;
+		}
+
+		return '<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">' . esc_html( wp_strip_all_tags( get_the_excerpt( $id ) ) ) . '</p></div>';
 	}
 
 	/**
