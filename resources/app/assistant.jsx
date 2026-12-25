@@ -53,7 +53,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 		return answer;
 	};
 
-	/* Rewrite one section, unless it was removed or changed to another kind in the meantime. */
+	/* Rewrite one section, unless it was removed or changed to another kind in the meantime. What somebody typed in the meantime stays. */
 	const write = async ( id, text, options ) => {
 		const before = allSections( now.current.doc ).find( ( s ) => s.id === id );
 		if ( ! before ) {
@@ -65,7 +65,8 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 			if ( ! item || item.section !== section.section ) {
 				return false;
 			}
-			item.data = section.data;
+			const typed = Object.keys( item.data ).filter( ( k ) => JSON.stringify( item.data[ k ] ) !== JSON.stringify( before.data[ k ] ) );
+			item.data = { ...section.data, ...Object.fromEntries( typed.map( ( k ) => [ k, item.data[ k ] ] ) ) };
 			item.sample = section.sample;
 		}, { ...options, draw: [ id ] } );
 	};

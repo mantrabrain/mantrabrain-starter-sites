@@ -1076,13 +1076,18 @@ const AiText = ( { value, onChange, doc } ) => {
 	const [ open, setOpen ] = useState( false );
 	const [ wish, setWish ] = useState( '' );
 	const [ state, setState ] = useState( {} );
+	const latest = useLatest( value );
 	const run = async ( action ) => {
 		setState( { busy: action || 'wish' } );
 		try {
 			const data = await api( 'POST', '/ai/text', { text: value, action, wish, about: [ doc.facts.name || doc.title, doc.facts.tagline, doc.brief ].filter( Boolean ).join( '\n' ) } );
+			update( { ai: { ...store.ai, usage: data.usage } } );
+			if ( latest.current !== value ) {
+				setState( { error: __( 'You have changed the text in the meantime, so it stays as you wrote it.', 'blocklify-ai' ) } );
+				return;
+			}
 			onChange( toHtml( data.text ) );
 			toast( __( 'The AI has changed the text.', 'blocklify-ai' ), { action: { label: __( 'Undo', 'blocklify-ai' ), run: () => onChange( value ) } } );
-			update( { ai: { ...store.ai, usage: data.usage } } );
 			setState( {} );
 			setOpen( false );
 		} catch ( e ) {
