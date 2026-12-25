@@ -196,7 +196,8 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	/* Carry out steps in their order. All changes of a round are one step back. */
 	const carry = async ( id, which ) => {
 		const steps = list.current.find( ( r ) => r.id === id ).steps;
-		const before = clone( now.current.doc );
+		const first = now.current.doc;
+		const before = clone( first );
 		for ( const i of which ) {
 			if ( stop.current.signal.aborted ) {
 				break;
@@ -217,7 +218,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				}
 			}
 		}
-		put( ( all ) => all.map( ( r ) => ( r.id === id ? { ...r, before: r.before || before, after: now.current.doc } : r ) ) );
+		put( ( all ) => all.map( ( r ) => ( r.id === id ? { ...r, before: r.before || before, after: now.current.doc, changed: r.changed || now.current.doc !== first } : r ) ) );
 	};
 
 	const begin = async ( text, review ) => {
@@ -249,7 +250,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 
 	const back = ( r ) => {
 		travelTo( r.before );
-		setRound( r.id, { undone: true, after: null, steps: r.steps.map( ( s ) => ( { ...s, state: s.state === 'done' ? 'undone' : s.state } ) ) } );
+		setRound( r.id, { undone: true, before: null, after: null, changed: false, steps: r.steps.map( ( s ) => ( { ...s, state: s.state === 'done' ? 'undone' : s.state } ) ) } );
 	};
 
 	const where = selected ? sectionBySlug[ [ ...page.sections, now.current.doc.header, now.current.doc.footer ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
@@ -257,7 +258,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	return (
 		<div className={ cx( 'bk-assist', open && 'is-open' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) }>
 			{ open && <div className="bk-assist__card">
-				<header><strong>{ __( 'What should change?', 'blocklify-ai' ) }</strong><Button kind="ghost" small icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ () => setOpen( false ) } /></header>
+				<header><strong>{ __( 'What should change?', 'blocklify-ai' ) }</strong>{ ai.ready && rounds.length > 0 && ! busy && ideas.filter( ( [ kind ] ) => kind ).map( ( [ kind, text ] ) => <Button key={ text } small kind="ghost" icon="search" onClick={ () => begin( text, kind ) }>{ text }</Button> ) }<Button kind="ghost" small icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ () => setOpen( false ) } /></header>
 				{ ! ai.ready ? <div className="bk-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'blocklify-ai' ) }</Notice></div>
 					: <div className="bk-assist__talk" ref={ end } aria-live="polite">
 						{ ! rounds.length && <>
@@ -278,7 +279,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 								) ) }</ol> }
 								{ r.lost > 0 && <p className="bk-muted">{ __( 'A step that made no sense here was left out.', 'blocklify-ai' ) }</p> }
 								{ r.error && <Notice kind="error">{ r.error }</Notice> }
-								{ r.after && r.after === now.current.doc && ! busy && r.steps.some( ( s ) => s.state === 'done' ) && <Button small icon="undo-2" onClick={ () => back( r ) }>{ __( 'Take it back', 'blocklify-ai' ) }</Button> }
+								{ r.after && r.after === now.current.doc && ! busy && r.changed && <Button small icon="undo-2" onClick={ () => back( r ) }>{ __( 'Take it back', 'blocklify-ai' ) }</Button> }
 							</section>
 						) ) }
 					</div> }

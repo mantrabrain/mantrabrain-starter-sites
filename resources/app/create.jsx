@@ -348,11 +348,12 @@ const FromAi = () => {
 			setState( {} );
 			setStep( step - 1 );
 		} : null } next={ next } side={ step === 2 ? <LivePreview kit="any:business" facts={ facts } look={ look } /> : (
-			<div className="bk-aside">
+			<div className={ cx( 'bk-aside', plan && step > 0 && 'has-map' ) }>
 				<h2>{ [ __( 'The more real, the better', 'blocklify-ai' ), __( 'This is your plan', 'blocklify-ai' ), '', __( 'What you get', 'blocklify-ai' ) ][ step ] }</h2>
 				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'blocklify-ai' ) }</p><p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'blocklify-ai' ), ai.label ) }</p></> }
 				{ step === 1 && <p>{ __( 'Rename pages, take some out, or change their sections. Each page is written for exactly this plan.', 'blocklify-ai' ) }</p> }
 				{ step === 3 && <p>{ __( 'Normal WordPress pages that you can change in the studio by clicking. Where the AI did not know something, such as a price, it left a gap in [brackets] for you.', 'blocklify-ai' ) }</p> }
+				{ plan && step > 0 && <SiteMap plan={ plan } made={ step === 3 ? pages : null } /> }
 			</div>
 		) }>
 			<FontFaces />
@@ -415,5 +416,18 @@ const FromAi = () => {
 		</Frame>
 	);
 };
+
+/* The plan as a picture: every page with its sections from top to bottom. */
+const SiteMap = ( { plan, made } ) => (
+	<div className="bk-map" aria-hidden="true">
+		{ plan.pages.map( ( p ) => {
+			const s = made && made[ p.id ];
+			return <div key={ p.id } className={ cx( 'bk-map__page', made && ! s?.sections && 'is-open', s?.busy && 'is-busy' ) }>
+				<strong>{ p.title }</strong>
+				<div>{ p.sections.map( ( slug, i ) => ( sectionBySlug[ slug ]?.thumb ? <img key={ slug + i } src={ sectionBySlug[ slug ].thumb } alt="" /> : <span key={ slug + i } /> ) ) }</div>
+			</div>;
+		} ) }
+	</div>
+);
 
 export { Mini, Toggle };

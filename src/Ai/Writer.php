@@ -329,8 +329,12 @@ final class Writer {
 			$id    = 0 === $i ? 'home' : sanitize_title( ! empty( $page['id'] ) ? $page['id'] : $title );
 			$list  = array_values( array_intersect( array_unique( array_filter( (array) ( isset( $page['sections'] ) ? $page['sections'] : array() ), 'is_string' ) ), array_keys( $sections ) ) );
 
-			if ( '' === $title || '' === $id || isset( $used[ $id ] ) || ! $list ) {
+			if ( '' === $title || '' === $id || ! $list ) {
 				continue;
+			}
+
+			for ( $n = 2, $name = $id; isset( $used[ $id ] ); $n++ ) {
+				$id = $name . '-' . $n;
 			}
 
 			$used[ $id ] = true;

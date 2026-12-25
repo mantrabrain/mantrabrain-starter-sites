@@ -1,5 +1,5 @@
 /* The studio: the whole website in one place, edited on the real page. */
-import { useState, useEffect, useRef, useCallback, useMemo } from '@wordpress/element';
+import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
 import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, toPlain, toHtml, useKey, useLatest } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
@@ -578,7 +578,10 @@ const Workshop = ( { first } ) => {
 
 			<aside className="bk-studio__right" aria-label={ __( 'Section', 'blocklify-ai' ) }>
 				{ current
-					? <Inspector key={ current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } edit={ editSection } draw={ draw } tool={ tool } setDialog={ setDialog } changeLayout={ changeLayout } close={ () => pick( '' ) } />
+					? <ToFacts.Provider value={ () => {
+						setSide( 'facts' );
+						setWide( false );
+					} }><Inspector key={ current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } edit={ editSection } draw={ draw } tool={ tool } setDialog={ setDialog } changeLayout={ changeLayout } close={ () => pick( '' ) } /></ToFacts.Provider>
 					: <PagePanel page={ page } doc={ doc } change={ change } show={ show } facts={ () => setSide( 'facts' ) } /> }
 			</aside>
 
@@ -928,6 +931,22 @@ const PatternField = ( { label, value, onChange } ) => {
 	</>;
 };
 
+const ToFacts = createContext( () => {} );
+
+/* A text that is one of the facts: shown as what it says, not as a code. */
+const FactField = ( { label, name, value, here, onOwn } ) => {
+	const open = useContext( ToFacts );
+	return <div data-field={ here } className="bk-fieldbox">
+		<span className="bk-field__label">{ label }</span>
+		<div className="bk-fact">
+			<Icon name="store" size={ 16 } />
+			<span className={ value ? '' : 'is-empty' }>{ value || boot.fact_labels[ name ] }</span>
+			<Button small label={ sprintf( /* translators: %s: name of a fact, for example Your email */ __( 'Change in the facts: %s', 'blocklify-ai' ), boot.fact_labels[ name ] ) } icon="pencil" kind="ghost" onClick={ open } />
+		</div>
+		<button type="button" className="bk-linkish" onClick={ () => onOwn( toHtml( value || boot.fact_labels[ name ] ) ) }>{ __( 'Write something else only here', 'blocklify-ai' ) }</button>
+	</div>;
+};
+
 const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entries( fields ).map( ( [ name, field ] ) => {
 	const here = path + name;
 	const label = boot.labels[ name ] || name;
@@ -951,9 +970,12 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 		return <Choice key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } options={ field.choices.map( ( c ) => [ c, boot.labels[ c ] || c ] ) } />;
 	}
 	const fact = /^\{([a-z]+)\}$/.exec( value || '' );
+	if ( fact && boot.fact_labels[ fact[ 1 ] ] ) {
+		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ doc.facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
+	}
 	return <div key={ name } data-field={ here } className="bk-fieldbox">
-		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, field.type === 'shortcode' ? v : toHtml( v ), 'text' ) } help={ fact ? __( 'Comes from the facts, where you change it for all pages.', 'blocklify-ai' ) : field.type === 'shortcode' ? __( 'For example [contact-form-7 id="12"].', 'blocklify-ai' ) : '' } />
-		{ ! fact && field.type !== 'shortcode' && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
+		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, field.type === 'shortcode' ? v : toHtml( v ), 'text' ) } help={ field.type === 'shortcode' ? __( 'For example [contact-form-7 id="12"].', 'blocklify-ai' ) : '' } />
+		{ field.type !== 'shortcode' && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
 	</div>;
 } );
 

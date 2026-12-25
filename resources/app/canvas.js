@@ -5,6 +5,8 @@ import icons from './icons.js';
 const svg = ( name, size = 16 ) => `<svg width="${ size }" height="${ size }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ icons[ name ] }</svg>`;
 
 const pageCss = `
+/* room for the assistant below the last section */
+#bk-canvas{padding-bottom:calc(84px*var(--bk-k,1))}
 .bk-slot{position:relative}
 .bk-slot[data-bk-off]{opacity:.35}
 .bk-slot.is-busy{opacity:.55;transition:opacity .2s}
@@ -115,6 +117,7 @@ export class Canvas {
 
 	/* The page is shown smaller than it is; the tools keep their size. */
 	setScale( scale ) {
+		this.doc?.documentElement.style.setProperty( '--bk-k', 1 / scale );
 		this.host?.style.setProperty( '--k', Math.min( 2, 1 / scale ) );
 	}
 
