@@ -333,6 +333,10 @@ final class Frame {
 		$here = is_page() ? get_queried_object_id() : 0;
 
 		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
+		$link = $here ? get_permalink( $here ) : ( function_exists( 'is_shop' ) && is_shop() ? wc_get_page_permalink( 'shop' ) : '' );
+
+		// Links beside the pages of the website, for example to the shop.
+		$html = $link ? str_replace( '<li><a href="' . esc_url( $link ) . '">', '<li><a href="' . esc_url( $link ) . '" aria-current="page">', $html ) : $html;
 
 		return Cart::fill( $html );
 	}

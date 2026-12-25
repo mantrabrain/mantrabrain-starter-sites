@@ -47,7 +47,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( Blocks::image( $d['photo'], '4/5', $t->radius() ), array( 'width' => '44%' ) ),
-						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '18px' ) . $t->text( $d['text2'] ) . $t->buttons( $d ), array( 'width' => '56%', 'style' => array( 'spacing' => array( 'padding' => array( 'left' => 'clamp(0px,3vw,48px)' ) ) ) ) ),
+						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '18px' ) . $t->text( $d['text2'] ) . $t->buttons( $d ), array( 'width' => '56%', 'style' => array( 'spacing' => array( 'padding' => array( 'left' => 'clamp(0px,6vw - 48px,48px)' ) ) ) ) ),
 					),
 					array( 'vertical' => 'center' )
 				)

@@ -21,3 +21,4 @@ body.bk-own{--wc-primary:var(--bk-primary,#1f5eff);--wc-primary-text:var(--bk-on
 @media (min-width:769px){.bk-own ul.products::before,.bk-own ul.products::after{display:none!important}.bk-own ul.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 28px}.bk-own ul.products li.product.product{float:none;width:auto;margin:0}}
 .bk-own .bk-section .ambikly-shop{padding-inline:0}
 .bk-own .ambikly-product-card__media img{width:100%;aspect-ratio:1;object-fit:cover}
+@media (max-width:782px){.bk-own .bk-section .ambikly-shop--fit{width:100%;max-width:100%;margin-inline:0;transform:none;left:auto}}

@@ -72,7 +72,7 @@ const Workshop = ( { first } ) => {
 	const [ pageId, setPageId ] = useState( ( first.pages.find( ( p ) => p.id === first.open ) || first.pages.find( ( p ) => p.home ) || first.pages[ 0 ] ).id );
 	const [ selected, setSelected ] = useState( '' );
 	const [ focus, setFocus ] = useState( '' );
-	const [ device, setDevice ] = useState( 'desktop' );
+	const [ device, setDevice ] = useState( window.innerWidth < 600 ? 'mobile' : 'desktop' );
 	const [ saved, setSaved ] = useState( 'saved' );
 	const [ conflict, setConflict ] = useState( false );
 	const [ dialog, setDialog ] = useState( null );

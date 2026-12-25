@@ -57,7 +57,7 @@ $frames = array(
 	'business'   => array( 'top-contact', 'Book a talk', array(), '', 'bottom-columns', 'dark' ),
 	'restaurant' => array( 'top-split', 'Book a table', array(), '', 'bottom-columns', 'dark' ),
 	'wellness'   => array( 'top-center', 'Book a visit', array(), 'soft', 'bottom-center', 'soft' ),
-	'shop'       => array( 'top-bar', '', array( 'search' => true ), '', 'bottom-columns', 'soft' ),
+	'shop'       => array( 'top-bar', '', array( 'search' => true, 'links' => array( array( 'label' => 'Shop', 'url' => '{shop}' ) ) ), '', 'bottom-columns', 'soft' ),
 	'portfolio'  => array( 'top-bar', '', array( 'logosize' => 'small' ), '', 'bottom-big', 'dark' ),
 	'trades'     => array( 'top-contact', 'Ask for a quote', array(), 'dark', 'bottom-columns', 'dark' ),
 	'school'     => array( 'top-bar', 'Visit us', array(), '', 'bottom-columns', 'brand' ),
@@ -200,7 +200,7 @@ $kits = array(
 				'Home',
 				array_merge(
 					array( $s( 'hero-center', array( 'title' => 'Things you will still like in ten years', 'text' => 'Bowls, vases and small things for the home, made in small numbers.', 'button' => 'Go to the shop', 'button_url' => '{shop}', 'button2' => 'How we work', 'button2_url' => 'page:about', 'photo' => 'bowls' ) ) ),
-					class_exists( 'WooCommerce' ) ? array( $s( 'shop-new' ) ) : ( shortcode_exists( 'ambikly_shop' ) ? array( $s( 'shop-all' ) ) : array() ),
+					\Blocklify\Shop\Shop::active() ? array( $s( 'shop-new' ) ) : array(),
 					array(
 						$s( 'about-split', array( 'eyebrow' => 'Made by hand', 'title' => 'Each piece is a little different', 'text' => 'We work with clay, glaze and patience. Small marks of the hand are not a mistake; they are how you know it is real.', 'text2' => '', 'button' => 'Our story', 'button_url' => 'page:about', 'photo' => 'vases' ), 'soft' ),
 						$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'Good to know', 'items' => $items( $reason, array( array( 'Packed with care', 'In paper, not in plastic.' ), array( 'Sent within days', 'You get a message when the parcel is on its way.' ), array( 'Easy to return', 'Not what you expected? Send it back.' ) ) ) ), '', true ),

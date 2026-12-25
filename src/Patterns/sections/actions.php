@@ -87,7 +87,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( Blocks::image( $d['photo'], '1/1', $t->radius() ), array( 'width' => '50%' ) ),
-						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '24px' ) . $html . $t->buttons( $d['button_url'] ? $d : array(), false, '12px' ), array( 'width' => '50%', 'style' => array( 'spacing' => array( 'padding' => array( 'left' => 'clamp(0px,3vw,48px)' ) ) ) ) ),
+						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '24px' ) . $html . $t->buttons( $d['button_url'] ? $d : array(), false, '12px' ), array( 'width' => '50%', 'style' => array( 'spacing' => array( 'padding' => array( 'left' => 'clamp(0px,6vw - 48px,48px)' ) ) ) ) ),
 					),
 					array( 'vertical' => 'center' )
 				)
