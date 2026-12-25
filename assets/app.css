@@ -279,10 +279,10 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-map__page.is-busy>div{box-shadow:0 0 0 2px var(--accent)}
 .bk-app .bk-aside h2{font-size:24px}.bk-app .bk-aside p{font-size:16px}
 .bk-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bk-kind{position:relative;display:grid;gap:3px;align-content:start;min-height:86px;padding:14px 15px;border:1px solid var(--line-strong);border-radius:11px;cursor:pointer}
+.bk-kind{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;align-content:center;min-height:52px;padding:11px 14px;border:1px solid var(--line-strong);border-radius:11px;cursor:pointer}
 .bk-kind:hover{background:var(--hover)}
 .bk-kind.is-on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--tint)}
-.bk-kind strong{font-weight:600}.bk-kind span{font-size:12.5px;line-height:1.45;color:var(--soft-ink)}
+.bk-kind svg{color:var(--soft-ink)}.bk-kind.is-on svg{color:var(--accent)}.bk-kind strong{font-weight:600;font-size:14px;line-height:1.3}.bk-kinds__say{min-height:3em}.bk-kinds__say b{font-weight:600;color:var(--ink)}
 .bk-looks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bk-look{position:relative;display:grid;gap:9px;justify-items:start;padding:14px;border:1px solid var(--line-strong);cursor:pointer}
 .bk-look.is-on{outline:3px solid var(--accent);outline-offset:2px}

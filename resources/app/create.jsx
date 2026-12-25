@@ -4,6 +4,7 @@ import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, sectio
 import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } from './ui.jsx';
 import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
+import { Kinds } from './kinds.jsx';
 
 const Frame = ( { children, step, steps, onBack, next, side } ) => (
 	<div className="bk-create">
@@ -181,6 +182,7 @@ const FromDesign = ( { preset } ) => {
 	const [ facts, setFacts ] = useState( boot.facts );
 	const [ socials, setSocials ] = useState( [] );
 	const [ look, setLook ] = useState( '' );
+	const [ about, setAbout ] = useState( '' );
 	const [ state, setState ] = useState( {} );
 	const chosen = kits.find( ( k ) => k.id === kit );
 
@@ -201,24 +203,21 @@ const FromDesign = ( { preset } ) => {
 			step={ step }
 			onBack={ step ? () => setStep( step - 1 ) : null }
 			next={ step < 2
-				? <Button kind="primary" iconEnd="arrow-right" onClick={ () => setStep( step + 1 ) } disabled={ ! list && ! preset }>{ __( 'Next', 'blocklify-ai' ) }</Button>
+				? <Button kind="primary" iconEnd="arrow-right" onClick={ () => {
+					// What somebody typed is a first line for the website, unless there is one already.
+					if ( ! step && about.trim() && ! facts.tagline ) {
+						setFacts( { ...facts, tagline: about.trim()[ 0 ].toUpperCase() + about.trim().slice( 1 ) } );
+					}
+					setStep( step + 1 );
+				} } disabled={ ! list && ! preset }>{ __( 'Next', 'blocklify-ai' ) }</Button>
 				: <Button kind="primary" iconEnd="arrow-right" busy={ state.busy } onClick={ make }>{ __( 'Open my website', 'blocklify-ai' ) }</Button> }
 			side={ <LivePreview kit={ kit } facts={ facts } look={ look } /> }
 		>
 			<FontFaces />
 			{ step === 0 && <>
 				<h1>{ __( 'What is your website about?', 'blocklify-ai' ) }</h1>
-				<p>{ __( 'Take the one that comes closest. Every page, text and photo can be changed.', 'blocklify-ai' ) }</p>
 				{ loadError && <Notice kind="warning">{ loadError }</Notice> }
-				<div className="bk-kinds" role="radiogroup" aria-label={ __( 'Kind of website', 'blocklify-ai' ) }>
-					{ ! list && [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-kind is-skeleton" /> ) }
-					{ kits.map( ( k ) => (
-						<label key={ k.id } className={ cx( 'bk-kind', kit === k.id && 'is-on' ) }>
-							<input type="radio" name="bk-kind" checked={ kit === k.id } onChange={ () => setKit( k.id ) } />
-							<strong>{ k.title }</strong><span>{ k.description }</span>
-						</label>
-					) ) }
-				</div>
+				<Kinds kits={ kits } loading={ ! list } value={ kit } onPick={ setKit } text={ about } onText={ setAbout } />
 			</> }
 			{ step === 1 && <>
 				<h1>{ __( 'Who are you?', 'blocklify-ai' ) }</h1>
