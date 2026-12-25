@@ -145,8 +145,10 @@ const Workshop = ( { first } ) => {
 				dirty.current = true;
 				setSaved( 'failed' );
 				// Small screens have no room for the word next to the name.
-				! lost.current && e.code !== 'conflict' && toast( __( 'Your changes could not be saved. The studio keeps trying; leave this page open.', 'blocklify-ai' ), { kind: 'error' } );
-				lost.current = true;
+				if ( e.code !== 'conflict' && ! lost.current ) {
+					lost.current = true;
+					toast( __( 'Your changes could not be saved. The studio keeps trying; leave this page open.', 'blocklify-ai' ), { kind: 'error' } );
+				}
 				if ( e.code === 'conflict' ) {
 					rev.current = e.data.rev;
 					setConflict( true );
@@ -1079,6 +1081,7 @@ const AiText = ( { value, onChange, doc } ) => {
 		try {
 			const data = await api( 'POST', '/ai/text', { text: value, action, wish, about: [ doc.facts.name || doc.title, doc.facts.tagline, doc.brief ].filter( Boolean ).join( '\n' ) } );
 			onChange( toHtml( data.text ) );
+			toast( __( 'The AI has changed the text.', 'blocklify-ai' ), { action: { label: __( 'Undo', 'blocklify-ai' ), run: () => onChange( value ) } } );
 			update( { ai: { ...store.ai, usage: data.usage } } );
 			setState( {} );
 			setOpen( false );
@@ -1440,7 +1443,7 @@ const AiDialog = ( { doc, id, onClose, onDone } ) => {
 			{ ai.ready ? <>
 				<Text long label={ __( 'What should be different?', 'blocklify-ai' ) } value={ wish } onChange={ setWish } maxLength={ 1000 } />
 				<div className="bk-row">{ ideas.map( ( t ) => <Button key={ t } small disabled={ state.busy } onClick={ () => setWish( t ) }>{ t }</Button> ) }</div>
-				<p className="bk-muted">{ __( 'Your own photos and links stay. You can undo it afterwards.', 'blocklify-ai' ) }</p>
+				<p className="bk-muted">{ __( 'Your own photos stay. Look afterwards where the buttons lead. You can undo it.', 'blocklify-ai' ) }</p>
 			</> : <Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> }>{ __( 'No AI provider is set up yet, so there is nothing here that could write.', 'blocklify-ai' ) }</Notice> }
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		</Dialog>

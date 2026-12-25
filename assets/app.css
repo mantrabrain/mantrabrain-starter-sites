@@ -85,8 +85,10 @@ body.toplevel_page_blocklify-ai #wpfooter,body.appearance_page_starter-sites #wp
 .bk-empty{display:grid;justify-items:center;gap:10px;padding:64px 24px;text-align:center;border:1px dashed var(--line-strong);border-radius:14px;color:var(--soft-ink)}
 .bk-empty p{max-width:46ch}
 .bk-empty .bk-btn{margin-top:8px}
-.bk-toasts{position:fixed;inset-block-end:24px;inset-inline-start:50%;transform:translateX(-50%);z-index:200000;display:grid;gap:8px;justify-items:center;pointer-events:none}
+.bk-toasts{position:fixed;inset-block-end:24px;inset-inline:16px;z-index:200000;display:grid;gap:8px;justify-items:center;pointer-events:none}
 .bk-toast{pointer-events:auto;display:flex;align-items:center;gap:16px;max-width:min(560px,92vw);padding:11px 16px;border-radius:10px;background:#12211c;color:#fff;box-shadow:0 8px 32px rgba(0,0,0,.28);animation:bk-up .18s ease-out}
+/* In the studio the lower part is for the assistant and the panel. */
+body:has(.bk-studio) .bk-toasts{inset-block:68px auto}
 .bk-toast.is-error{background:#8c1f15}
 .bk-toast button{all:unset;cursor:pointer;font-weight:650;color:#8ee0bb}
 .bk-toast.is-error button{color:#ffd2cb}
@@ -400,7 +402,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-photo img{width:62px;height:46px;object-fit:cover;border-radius:5px}.bk-photo>.bk-icon{margin:12px 20px}
 .bk-aitext>button{all:unset;display:inline-flex;align-items:center;gap:5px;padding:3px 0;font-size:12.5px;font-weight:550;color:var(--accent-ink);cursor:pointer}
 .bk-aitext>button:focus-visible{outline:2px solid var(--accent);border-radius:4px}
-.bk-fieldbox{position:relative}.bk-fieldbox .bk-aitext>button[aria-expanded=false]{position:absolute;top:-3px;inset-inline-end:0;opacity:0}.bk-fieldbox:is(:hover,:focus-within) .bk-aitext>button{opacity:1}
+.bk-fieldbox{position:relative}.bk-fieldbox .bk-aitext>button{position:absolute;top:-3px;inset-inline-end:0;opacity:0}.bk-fieldbox:is(:hover,:focus-within) .bk-aitext>button,.bk-fieldbox .bk-aitext>button[aria-expanded=true]{opacity:1}
 @media (hover:none){.bk-fieldbox .bk-aitext>button{opacity:1!important}}
 .bk-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:4px 20px 12px;border-bottom:1px solid var(--line);font-size:13px}.bk-crumbs button{all:unset;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 0;color:var(--accent-ink);cursor:pointer}.bk-crumbs button:hover{text-decoration:underline}.bk-crumbs button:focus-visible{outline:2px solid var(--accent);border-radius:4px}.bk-crumbs>*+*::before{content:"/";margin-inline-end:6px;color:var(--soft-ink)}.bk-crumbs span{font-weight:600}.bk-crumbs+.bk-studio__scroll{padding-top:16px}
 .bk-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}

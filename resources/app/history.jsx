@@ -74,7 +74,7 @@ export const Versions = ( { doc, pageId, save, restore, onClose } ) => {
 					] } />
 				</li> ) }</ul>
 			</div>
-			{ one && <div className="bk-versions__view"><p>{ sprintf( /* translators: %d: number of pages */ _n( '%d page', '%d pages', one.pages, 'blocklify-ai' ), one.pages ) }, { sprintf( /* translators: %d: number of sections */ _n( '%d section', '%d sections', one.sections, 'blocklify-ai' ), one.sections ) }{ one.user && ', ' + one.user }</p><Mini key={ on } src={ previewUrl( doc.id, pageId ) + '&bk_version=' + on } title={ __( 'This version', 'blocklify-ai' ) } /><p className="bk-muted">{ __( 'Launched pages stay as they are until you launch again. You can undo the way back.', 'blocklify-ai' ) }</p></div> }
+			{ one && <div className="bk-versions__view"><p>{ sprintf( /* translators: %d: number of pages */ _n( '%d page', '%d pages', one.pages, 'blocklify-ai' ), one.pages ) }, { sprintf( /* translators: %d: number of sections */ _n( '%d section', '%d sections', one.sections, 'blocklify-ai' ), one.sections ) }{ one.user && ', ' + one.user }</p><Mini key={ on } src={ previewUrl( doc.id, pageId ) + '&bk_version=' + on } title={ __( 'This version', 'blocklify-ai' ) } /><p className="bk-muted">{ __( 'Launched pages stay as they are until you launch again. You can undo this step, too.', 'blocklify-ai' ) }</p></div> }
 		</div>
 		{ rename && <Confirm title={ __( 'Name of this version', 'blocklify-ai' ) } yes={ __( 'Save', 'blocklify-ai' ) } onClose={ () => setRename( null ) } onYes={ () => load( () => api( 'PUT', `${ path }/${ rename.id }`, { name: rename.name } ) ) }><Text label={ __( 'Name', 'blocklify-ai' ) } value={ rename.name } maxLength={ 80 } onChange={ ( v ) => setRename( { ...rename, name: v } ) } /></Confirm> }
 	</Dialog>;
