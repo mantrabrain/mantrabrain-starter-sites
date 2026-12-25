@@ -161,11 +161,11 @@ abstract class Provider {
 			case 401:
 			case 403:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( '%s does not accept the key, or the key may not use this model.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( '%s does not accept the key, or the key may not use this model. An administrator can change both in the settings.', 'blocklify-ai' ), $name );
 				break;
 			case 402:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( 'Your account at %s has no credit left.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( 'Your account at %s has no credit left. Add some there, then try again.', 'blocklify-ai' ), $name );
 				break;
 			case 404:
 				/* translators: %s: name of an AI provider */

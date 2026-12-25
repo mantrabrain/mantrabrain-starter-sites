@@ -800,21 +800,110 @@ final class Writer {
 					}
 				}
 
+				$pairs = self::pairs( $new[ $name ], $was, $field['fields'] );
+
 				foreach ( $new[ $name ] as $i => $item ) {
+					$twin = isset( $pairs[ $i ] ) ? $was[ $pairs[ $i ] ] : null;
+
 					// A form that has moved keeps where its mail goes.
 					if ( isset( $item['kind'] ) && 'form' === $item['kind'] ) {
 						$form = current( wp_list_filter( $was, array( 'kind' => 'form' ) ) );
 						if ( $form ) {
 							$new[ $name ][ $i ] = self::keep( $item, $form, $field['fields'], $links );
 						}
-					} elseif ( isset( $was[ $i ] ) && ( ! isset( $item['kind'] ) || $item['kind'] === $was[ $i ]['kind'] ) ) {
-						$new[ $name ][ $i ] = self::keep( $item, $was[ $i ], $field['fields'], $links );
+					} elseif ( $twin && ( ! isset( $item['kind'] ) || $item['kind'] === $twin['kind'] ) ) {
+						$new[ $name ][ $i ] = self::keep( $item, $twin, $field['fields'], $links );
 					}
 				}
 			}
 		}
 
 		return $new;
+	}
+
+	/**
+	 * Which old entry each new one was, so that a photo stays with its person when somebody before is taken out.
+	 *
+	 * @param array[] $new
+	 * @param array[] $was
+	 * @param array   $fields
+	 * @return int[] Place among the old entries by place among the new ones.
+	 */
+	private static function pairs( $new, $was, $fields ) {
+		$pairs = array();
+		$words = array();
+
+		foreach ( $was as $k => $old ) {
+			$words[ $k ] = self::words( $old, $fields );
+		}
+
+		foreach ( $new as $i => $item ) {
+			$best = 0;
+			$mine = self::words( $item, $fields );
+
+			foreach ( $was as $k => $old ) {
+				if ( in_array( $k, $pairs, true ) ) {
+					continue;
+				}
+
+				// Of two that are alike the one in the same place.
+				$same  = 2 * count( array_intersect( $mine, $words[ $k ] ) );
+				$same += $same && $k === $i ? 1 : 0;
+
+				if ( $same > $best ) {
+					$best        = $same;
+					$pairs[ $i ] = $k;
+				}
+			}
+		}
+
+		// A photo or a button without any text of its own: the next one of its kind.
+		foreach ( $pairs && isset( $fields['kind'] ) ? $new : array() as $i => $item ) {
+			foreach ( isset( $pairs[ $i ] ) ? array() : $was as $k => $old ) {
+				if ( ! in_array( $k, $pairs, true ) && $old['kind'] === $item['kind'] && ! self::words( $item, $fields ) ) {
+					$pairs[ $i ] = $k;
+					break;
+				}
+			}
+		}
+
+		// All texts are new: only the place can tell, unless some were known and the number is another.
+		if ( ! $pairs || count( $new ) === count( $was ) ) {
+			foreach ( array_keys( $new ) as $i ) {
+				if ( ! isset( $pairs[ $i ] ) && isset( $was[ $i ] ) && ! in_array( $i, $pairs, true ) ) {
+					$pairs[ $i ] = $i;
+				}
+			}
+		}
+
+		return $pairs;
+	}
+
+	/**
+	 * All texts of an entry, those of the entries inside it included.
+	 *
+	 * @param array $entry
+	 * @param array $fields
+	 * @return string[]
+	 */
+	private static function words( $entry, $fields ) {
+		$words = array();
+
+		foreach ( $fields as $name => $field ) {
+			if ( empty( $entry[ $name ] ) ) {
+				continue;
+			}
+
+			if ( 'items' === $field['type'] ) {
+				foreach ( $entry[ $name ] as $inner ) {
+					$words = array_merge( $words, self::words( $inner, $field['fields'] ) );
+				}
+			} elseif ( in_array( $field['type'], array( 'text', 'long' ), true ) && is_string( $entry[ $name ] ) ) {
+				$words[] = $entry[ $name ];
+			}
+		}
+
+		return $words;
 	}
 
 	/**
@@ -892,8 +981,8 @@ final class Writer {
 
 		$colors = array_filter( array_map( 'sanitize_hex_color', array_map( 'trim', array_intersect_key( $data, $roles ) ) ) );
 
-		// Without a main colour it is no answer. What else cannot be read stays as it is.
-		if ( empty( $colors['primary'] ) ) {
+		// Without any colour it is no answer. A single one that cannot be read stays as it is.
+		if ( ! $colors ) {
 			return self::unreadable();
 		}
 
