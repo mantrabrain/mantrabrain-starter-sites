@@ -293,7 +293,7 @@ $smoke = new class() {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB
-		$posts = $wpdb->get_results( "SELECT ID, MD5(CONCAT_WS('|',post_type,post_status,post_title,post_name,post_parent,menu_order,post_content)) h FROM $wpdb->posts WHERE post_status <> 'auto-draft'", OBJECT_K );
+		$posts = $wpdb->get_results( "SELECT ID, MD5(CONCAT_WS('|',post_type,post_status,post_title,post_name,post_parent,menu_order,post_content)) h FROM $wpdb->posts WHERE post_status <> 'auto-draft' AND post_type <> 'revision'", OBJECT_K );
 		$terms = $wpdb->get_results( "SELECT x.term_taxonomy_id, CONCAT_WS('|',t.name,t.slug,x.taxonomy,x.parent,x.count) h FROM $wpdb->terms t JOIN $wpdb->term_taxonomy x ON x.term_id = t.term_id", OBJECT_K );
 		// phpcs:enable
 
