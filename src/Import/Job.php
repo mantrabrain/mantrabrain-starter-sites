@@ -441,9 +441,12 @@ final class Job {
 		if ( time() - $job['updated'] > 40 ) {
 			wp_set_current_user( $job['user'] );
 
-			if ( \Blocklify\Core\Access::import() || ( ! empty( $job['args']['project'] ) && \Blocklify\Core\Access::build() ) ) {
-				self::advance( 20 );
+			if ( ! \Blocklify\Core\Access::import() && ( empty( $job['args']['project'] ) || ! \Blocklify\Core\Access::build() ) ) {
+				// Whoever began it is gone or may not do it any more. The screen lets others go on with it.
+				return;
 			}
+
+			self::advance( 20 );
 		}
 
 		$job = self::get();
