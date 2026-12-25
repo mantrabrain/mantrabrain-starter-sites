@@ -365,7 +365,7 @@ final class Sites {
 			$facts['shop'] = self::default_facts()['shop'];
 		}
 
-		return self::clean(
+		$site = self::clean(
 			array(
 				'title'  => $facts['name'] ? $facts['name'] : $kit['title'],
 				'scope'  => isset( $kit['scope'] ) ? $kit['scope'] : 'site',
@@ -387,5 +387,38 @@ final class Sites {
 				),
 			)
 		);
+
+		return self::mend_links( $site );
+	}
+
+	/**
+	 * The examples of a section may point to a page this website does not have. "Contact" then leads to the page with the
+	 * contact section, and other links go away with their button.
+	 *
+	 * @param array $site
+	 * @return array
+	 */
+	private static function mend_links( $site ) {
+		$known   = array_merge( wp_list_pluck( $site['pages'], 'id' ), wp_list_pluck( $site['pages'], 'slug' ) );
+		$contact = '';
+
+		foreach ( $site['pages'] as $page ) {
+			foreach ( $page['sections'] as $item ) {
+				if ( 0 === strpos( $item['section'], 'contact' ) && ( ! $contact || ! $page['home'] ) ) {
+					$contact = 'page:' . $page['id'];
+				}
+			}
+		}
+
+		array_walk_recursive(
+			$site,
+			static function ( &$value ) use ( $known, $contact ) {
+				if ( is_string( $value ) && preg_match( '/^page:([\w-]+)$/', $value, $m ) && ! in_array( $m[1], $known, true ) ) {
+					$value = 'contact' === $m[1] ? $contact : '';
+				}
+			}
+		);
+
+		return $site;
 	}
 }
