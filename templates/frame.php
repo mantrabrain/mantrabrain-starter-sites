@@ -29,7 +29,7 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 		the_post();
 		?>
 		<article <?php post_class( 'bk-wrap' ); ?>>
-			<header class="bk-read bk-top">
+			<header class="<?php echo Frame::is_wide() ? 'bk-top' : 'bk-read bk-top'; ?>">
 				<?php if ( is_single() && 'post' === get_post_type() ) : ?>
 					<p class="bk-meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time><?php the_category( ', ' ); ?></p>
 				<?php endif; ?>
@@ -42,7 +42,7 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 				echo '</figure>';
 			}
 			?>
-			<div class="bk-read bk-content">
+			<div class="<?php echo Frame::is_wide() ? 'bk-content is-wide' : 'bk-read bk-content'; ?>">
 				<?php
 				the_content();
 				wp_link_pages( array( 'before' => '<nav class="bk-numbers">', 'after' => '</nav>' ) );

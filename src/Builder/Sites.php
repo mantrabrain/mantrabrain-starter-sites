@@ -64,8 +64,7 @@ final class Sites {
 		if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_page_permalink' ) ) {
 			$shop = wc_get_page_permalink( 'shop' );
 		} else {
-			$pages = get_option( 'ambikly_settings_pages' );
-			$shop  = is_array( $pages ) && ! empty( $pages['shop'] ) && is_numeric( $pages['shop'] ) ? get_permalink( (int) $pages['shop'] ) : '';
+			$shop = self::ambikly_page( 'shop' );
 		}
 
 		return array(
@@ -77,6 +76,20 @@ final class Sites {
 			'hours'   => '',
 			'shop'    => $shop ? $shop : '',
 		);
+	}
+
+	/**
+	 * Address of a page of Ambikly, which keeps an ID or a slug.
+	 *
+	 * @param string $name shop or cart.
+	 * @return string
+	 */
+	public static function ambikly_page( $name ) {
+		$pages = shortcode_exists( 'ambikly_shop' ) ? get_option( 'ambikly_settings_pages' ) : null;
+		$value = is_array( $pages ) && ! empty( $pages[ $name ] ) ? $pages[ $name ] : '';
+		$page  = $value ? ( is_numeric( $value ) ? get_post( (int) $value ) : get_page_by_path( (string) $value ) ) : null;
+
+		return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
 	}
 
 	/**

@@ -477,9 +477,9 @@ body.bk-full #wpcontent{margin-inline-start:0}
 	.bk-studio>aside{border-top:1px solid var(--line)}
 	.bk-studio__left{grid-area:3/2}.bk-studio__right{grid-area:3/3}
 	.bk-studio__top{display:flex;justify-content:space-between;gap:4px}.bk-studio__name{display:none}.bk-studio__mid{margin-inline-start:44px}
-	.bk-studio__acts>.is-ghost:not(.is-icon) span{display:none}.bk-studio__acts>i{display:none}
+	.bk-studio__acts>.is-ghost:not(.is-icon) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bk-studio__acts>i{display:none}
 	.bk-app .bk-detail__shot{height:260px}
-	.bk-add{grid-template-columns:1fr}.bk-add nav{display:flex;overflow-x:auto}.bk-add nav span{display:none}.bk-add nav button{white-space:nowrap}
+	.bk-add{grid-template-columns:1fr}.bk-add nav{display:flex;overflow-x:auto}.bk-add nav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bk-add nav button{white-space:nowrap}
 }
 @media (max-width:782px){
 	#blocklify-ai{min-height:calc(100vh - 46px)}

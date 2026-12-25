@@ -269,7 +269,7 @@ final class Styles {
 	 */
 	public static function sections_css() {
 		return '.bk-section .wp-block-image{margin:0}'
-			. '.bk-section .wp-block-image.alignwide img{width:100%}'
+			. '.bk-section .wp-block-image:is(.alignwide,.has-custom-border) img[style*="aspect-ratio"]{width:100%}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child>.wp-block-buttons:last-child{margin-bottom:0}'
 			. '.bk-section .wp-block-columns{margin-left:0;margin-right:0}'

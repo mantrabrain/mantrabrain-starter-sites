@@ -129,10 +129,8 @@ final class Frame {
 
 		if ( function_exists( 'wc_get_cart_url' ) ) {
 			$url = wc_get_cart_url();
-		} elseif ( defined( 'AMBIKLY_VERSION' ) || class_exists( 'Ambikly\\Plugin' ) ) {
-			$pages = get_option( 'ambikly_settings_pages' );
-			$id    = is_array( $pages ) && ! empty( $pages['cart'] ) ? (int) $pages['cart'] : 0;
-			$url   = $id && 'publish' === get_post_status( $id ) ? get_permalink( $id ) : '';
+		} else {
+			$url = Sites::ambikly_page( 'cart' );
 		}
 
 		return (string) apply_filters( 'blocklify_ai_cart_url', $url );
@@ -477,7 +475,9 @@ final class Frame {
 		add_filter( 'woocommerce_locate_template', array( __CLASS__, 'shop_template' ), 99, 2 );
 		add_filter( 'wc_get_template_part', array( __CLASS__, 'shop_template_part' ), 99, 3 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX - 1 ); // Before others make bundles of what is left.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX );
+		remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 		add_action( 'wp_footer', array( __CLASS__, 'drop_theme_files' ), 0 );
 	}
 
@@ -540,6 +540,19 @@ final class Frame {
 	}
 
 	/**
+	 * Pages such as cart and checkout, which need more room than a text.
+	 *
+	 * @return bool
+	 */
+	public static function is_wide() {
+		$post    = get_post();
+		$is_wide = ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) )
+			|| ( $post && is_page() && preg_match( '#\[ambikly_|<!-- wp:(?:ambikly|woocommerce)/#', $post->post_content ) );
+
+		return (bool) apply_filters( 'blocklify_ai_wide_page', $is_wide, $post );
+	}
+
+	/**
 	 * Templates of the shop as the shop plugin has them, not the versions of the theme.
 	 *
 	 * @param string $file
@@ -571,6 +584,10 @@ final class Frame {
 	 */
 	public static function enqueue() {
 		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
+			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
 		self::enqueue_parts();
 	}
 

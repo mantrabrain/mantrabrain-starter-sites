@@ -386,7 +386,10 @@ final class Blocks {
 			$attrs['scale']       = 'cover';
 		}
 
-		$attrs['sizeSlug']        = 'large';
+		// A photo as wide as the page needs more than the 1024 pixels of "large".
+		$size = in_array( $ratio, array( '16/9', '21/9' ), true ) ? 'full' : 'large';
+
+		$attrs['sizeSlug']        = $size;
 		$attrs['linkDestination'] = 'none';
 
 		if ( $radius ) {
@@ -401,7 +404,7 @@ final class Blocks {
 		return self::block(
 			'image',
 			$attrs,
-			'<figure class="wp-block-image size-large' . ( $radius ? ' has-custom-border' : '' ) . '"><img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( ! empty( $photo['id'] ) ? ' class="wp-image-' . (int) $photo['id'] . '"' : '' ) . ( $css ? ' style="' . esc_attr( implode( ';', $css ) ) . '"' : '' ) . '/></figure>'
+			'<figure class="wp-block-image size-' . $size . ( $radius ? ' has-custom-border' : '' ) . '"><img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( ! empty( $photo['id'] ) ? ' class="wp-image-' . (int) $photo['id'] . '"' : '' ) . ( $css ? ' style="' . esc_attr( implode( ';', $css ) ) . '"' : '' ) . '/></figure>'
 		);
 	}
 
