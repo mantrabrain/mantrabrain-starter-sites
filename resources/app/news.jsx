@@ -44,8 +44,8 @@ export const NewsBar = () => {
 	const { news } = useStore();
 	return <div className="bk-newsbar">
 		<p className="bk-muted">{ news.total
-			? sprintf( /* translators: %d: number of articles */ __( 'It shows your posts by itself. You have published %d.', 'blocklify-ai' ), news.total )
-			: __( 'It shows your posts by itself. You have not published one yet.', 'blocklify-ai' ) }</p>
+			? sprintf( /* translators: %d: number of articles */ __( 'It shows your articles by itself. You have published %d.', 'blocklify-ai' ), news.total )
+			: __( 'It shows your articles by itself. You have not published one yet.', 'blocklify-ai' ) }</p>
 		{ news.add && <div className="bk-row">
 			<Button small kind={ news.total ? undefined : 'primary' } icon="pencil" href={ news.add } target="_blank">{ news.total ? __( 'Write an article', 'blocklify-ai' ) : __( 'Write the first article', 'blocklify-ai' ) }</Button>
 			{ news.total > 0 && <Button small icon="external-link" href={ news.all } target="_blank">{ __( 'All articles', 'blocklify-ai' ) }</Button> }
@@ -104,7 +104,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 		<Dialog title={ __( 'Articles', 'blocklify-ai' ) } wide className="is-articles" onClose={ onClose } footer={ <Button kind="primary" onClick={ onClose }>{ __( 'Done', 'blocklify-ai' ) }</Button> }>
 			<div className="bk-articles">
 				<div className="bk-articles__set">
-					<p className="bk-muted">{ __( 'This is how every post looks once the design is on the whole site. Colours and fonts are those of your website.', 'blocklify-ai' ) }</p>
+					<p className="bk-muted">{ __( 'This is how every article looks once the design is on the whole site. Colours and fonts are those of your website.', 'blocklify-ai' ) }</p>
 					<Choice label={ __( 'Width of the text', 'blocklify-ai' ) } value={ now.width } onChange={ ( v ) => set( { width: v } ) } options={ [ [ 'narrow', __( 'Narrow', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } />
 					<Toggle label={ __( 'Author', 'blocklify-ai' ) } help={ __( 'Name and picture, and a few words when the profile of the author has them.', 'blocklify-ai' ) } checked={ now.author } onChange={ ( v ) => set( { author: v } ) } />
 					<Toggle label={ __( 'Links to share', 'blocklify-ai' ) } help={ __( 'Plain links without tracking.', 'blocklify-ai' ) } checked={ now.share } onChange={ ( v ) => set( { share: v } ) } />
@@ -114,7 +114,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 				{ news.total ? <div className="bk-articles__view">
 					<div className="bk-row">
 						<Choice label={ __( 'What to look at', 'blocklify-ai' ) } hideLabel value={ view } onChange={ setView } options={ [ [ 'post', __( 'An article', 'blocklify-ai' ) ], [ 'archive', __( 'A category', 'blocklify-ai' ) ] ] } />
-						<Choice label={ __( 'Screen', 'blocklify-ai' ) } hideLabel value={ device } onChange={ setDevice } options={ [ [ 'desktop', __( 'Desktop', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ] } />
+						<Choice label={ __( 'Screen', 'blocklify-ai' ) } hideLabel value={ device } onChange={ setDevice } options={ [ [ 'desktop', __( 'Computer', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ] } />
 					</div>
 					{ failed && <Notice kind="error">{ __( 'Your last changes are not saved yet, so the picture may be old. Check your connection.', 'blocklify-ai' ) }</Notice> }
 					<div className="bk-articles__stage" ref={ stage } aria-busy={ busy }>
@@ -143,7 +143,7 @@ export const ArticlesRow = ( props ) => {
 	}
 	return <>
 		<h3>{ __( 'Articles', 'blocklify-ai' ) }</h3>
-		<p className="bk-muted">{ __( 'What stands around your posts: author, links to share, more to read, comments.', 'blocklify-ai' ) }</p>
+		<p className="bk-muted">{ __( 'What stands around your articles: author, links to share, more to read, comments.', 'blocklify-ai' ) }</p>
 		<Button icon="newspaper" onClick={ () => setOpen( true ) }>{ __( 'See and set up', 'blocklify-ai' ) }</Button>
 		{ open && <ArticlesDialog { ...props } onClose={ () => setOpen( false ) } /> }
 	</>;

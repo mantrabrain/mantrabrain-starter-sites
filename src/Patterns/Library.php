@@ -79,7 +79,7 @@ final class Library {
 			'pricing'      => array( __( 'Prices', 'blocklify-ai' ), __( 'Say what it costs', 'blocklify-ai' ) ),
 			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
 			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
-			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest posts', 'blocklify-ai' ) ),
+			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest articles', 'blocklify-ai' ) ),
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
 			'lists'        => array( __( 'Lists', 'blocklify-ai' ), __( 'Homes, jobs, places: entries people can search', 'blocklify-ai' ) ),
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
