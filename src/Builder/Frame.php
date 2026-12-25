@@ -302,6 +302,13 @@ final class Frame {
 			$all['everywhere'] = '';
 		}
 
+		// Websites whose pages were all deleted. Every visit loads this option.
+		foreach ( array_diff( array_keys( $all['sites'] ), array( $site['id'], $all['everywhere'] ) ) as $id ) {
+			if ( ! array_filter( array_filter( array_column( $all['sites'][ $id ]['pages'], 'post_id' ) ), 'get_post' ) ) {
+				unset( $all['sites'][ $id ], $all['notices'][ $id ] );
+			}
+		}
+
 		$all['stamp'] = '';
 
 		return $all;

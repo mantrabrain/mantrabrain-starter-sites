@@ -528,6 +528,10 @@ final class Form {
 			wp_die( esc_html__( 'This form is not valid any more. Go back, reload the page and try again.', 'blocklify-ai' ), '', array( 'response' => 400, 'back_link' => true ) );
 		}
 
+		if ( ! self::may_try() ) {
+			wp_die( esc_html__( 'There were too many tries from your address just now. Wait a few minutes and try again.', 'blocklify-ai' ), '', array( 'response' => 429, 'back_link' => true ) );
+		}
+
 		// A page nobody has published yet sends no mail to addresses its writer chose.
 		if ( $post && 'publish' !== get_post_status( $post ) ) {
 			$form['mailto'] = '';
@@ -633,6 +637,25 @@ final class Form {
 			$limits[] = array( 'blocklify_ai_rate_files', 60, HOUR_IN_SECONDS );
 		}
 
+		return self::count( $limits );
+	}
+
+	/**
+	 * Answers with mistakes are kept for some minutes, so that nobody has to type them again. Nobody fills the database that way.
+	 *
+	 * @return bool
+	 */
+	private static function may_try() {
+		$from = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+		return self::count( array( array( 'blocklify_ai_rate_t' . substr( wp_hash( $from ), 0, 20 ), 20 * max( 1, (int) apply_filters( 'blocklify_ai_form_limit', 5 ) ), 10 * MINUTE_IN_SECONDS ) ) );
+	}
+
+	/**
+	 * @param array[] $limits Rows of name, most, seconds.
+	 * @return bool Whether none of them is reached.
+	 */
+	private static function count( $limits ) {
 		$is_ok = true;
 
 		foreach ( $limits as $limit ) {

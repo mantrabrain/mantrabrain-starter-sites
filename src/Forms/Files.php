@@ -165,9 +165,16 @@ final class Files {
 	private static function secret() {
 		$key = get_option( self::KEY );
 
-		if ( ! is_string( $key ) || 64 !== strlen( $key ) ) {
+		if ( false === $key ) {
+			// Of two files that are the first at one moment, both use the key that came first.
 			add_option( self::KEY, bin2hex( random_bytes( 32 ) ), '', false );
+			wp_cache_delete( self::KEY, 'options' );
 			$key = get_option( self::KEY );
+		}
+		if ( ! is_string( $key ) || ! preg_match( '/^[0-9a-f]{64}$/', $key ) ) {
+			// A damaged one opens nothing any more, but new files need one that works.
+			$key = bin2hex( random_bytes( 32 ) );
+			update_option( self::KEY, $key, false );
 		}
 
 		return (string) hex2bin( $key );
