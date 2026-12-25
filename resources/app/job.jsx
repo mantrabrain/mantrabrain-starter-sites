@@ -1,7 +1,7 @@
 /* Progress of an import, a launch or an undo. The server works in short steps; this asks for one after the other. */
 import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf, api, update, useStore, store, go, refresh, boot } from './core.js';
-import { Button, Icon, Notice, Spinner, Confirm, toast } from './ui.jsx';
+import { Button, Icon, Notice, Spinner, Confirm, Dialog, toast } from './ui.jsx';
 import { Counts, UndoDialog } from './screens.jsx';
 
 let running = false;
@@ -42,9 +42,28 @@ export const undoRecord = async ( record ) => {
 	go( 'job' );
 };
 
+const headline = ( job ) => {
+	const isUndo = job.type === 'undo';
+	if ( job.status === 'done' ) {
+		return isUndo ? __( 'Everything is back as it was', 'blocklify-ai' ) : __( 'Your site is ready', 'blocklify-ai' );
+	}
+	if ( job.status === 'failed' ) {
+		return __( 'It stopped on the way', 'blocklify-ai' );
+	}
+	if ( job.status === 'cancelled' ) {
+		return __( 'Stopped', 'blocklify-ai' );
+	}
+	return isUndo ? sprintf( __( 'Taking back "%s"', 'blocklify-ai' ), job.title ) : sprintf( __( 'Setting up "%s"', 'blocklify-ai' ), job.title );
+};
+
+/* The launch in the studio: the title of the dialog says how far it is. */
+export const JobDialog = ( { job, live, onClose } ) => <Dialog title={ job.status === 'done' ? live ? __( 'Your website is live', 'blocklify-ai' ) : __( 'Your drafts are ready', 'blocklify-ai' ) : headline( job ) } onClose={ onClose } locked={ ! [ 'done', 'cancelled' ].includes( job.status ) }><JobView job={ job } onDone={ onClose } /></Dialog>;
+
 export const JobView = ( { job, onDone } ) => {
 	const [ stop, setStop ] = useState( false );
 	const [ undo, setUndo ] = useState( false );
+	// A launch runs as an import, too; only the history knows the difference.
+	const imported = ! onDone && ( store.history || [] ).some( ( i ) => i.id === job.record && i.type === 'import' );
 	const [ error, setError ] = useState( '' );
 	useEffect( () => {
 		drive();
@@ -77,11 +96,7 @@ export const JobView = ( { job, onDone } ) => {
 	const current = job.steps.find( ( s ) => s.state === 'running' || s.state === 'failed' );
 	return (
 		<div className={ 'bk-job is-' + job.status }>
-			<h1 aria-live="polite">{ done
-				? isUndo ? __( 'Everything is back as it was', 'blocklify-ai' ) : __( 'Your site is ready', 'blocklify-ai' )
-				: job.status === 'failed' ? __( 'It stopped on the way', 'blocklify-ai' )
-					: job.status === 'cancelled' ? __( 'Stopped', 'blocklify-ai' )
-						: isUndo ? sprintf( __( 'Taking back "%s"', 'blocklify-ai' ), job.title ) : sprintf( __( 'Setting up "%s"', 'blocklify-ai' ), job.title ) }</h1>
+			<h1 className={ onDone ? 'screen-reader-text' : undefined } aria-live="polite">{ headline( job ) }</h1>
 
 			{ ! done && job.status !== 'cancelled' && <>
 				<div className="bk-bar" role="progressbar" aria-valuenow={ job.progress } aria-valuemin="0" aria-valuemax="100" aria-label={ current ? current.label : '' }><i style={ { width: job.progress + '%' } } /></div>
@@ -114,15 +129,15 @@ export const JobView = ( { job, onDone } ) => {
 				{ ( job.status === 'failed' || job.status === 'running' ) && <Button onClick={ () => setStop( true ) }>{ __( 'Stop', 'blocklify-ai' ) }</Button> }
 				{ done && ! isUndo && <>
 					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button>
-					{ job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
-					{ job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
+					{ imported && job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
+					{ imported && job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
 					{ boot.can.import && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				</> }
 				{ job.status === 'cancelled' && ! isUndo && boot.can.import && ( store.history || [] ).some( ( i ) => i.id === job.record && i.undo ) && <Button kind="primary" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
-				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button kind="ghost" onClick={ onDone }>{ __( 'Back', 'blocklify-ai' ) }</Button> : <Button kind="ghost" href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
+				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button onClick={ onDone }>{ __( 'Go on in the studio', 'blocklify-ai' ) }</Button> : <Button kind={ isUndo ? 'primary' : 'ghost' } href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
 			</div>
 			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ __( 'What was made so far stays, and you can undo it in the history.', 'blocklify-ai' ) }</p></Confirm> }
-			{ undo && <UndoDialog item={ { id: job.record, title: job.title } } onClose={ () => setUndo( false ) } /> }
+			{ undo && <UndoDialog item={ { id: job.record, title: job.title, type: job.type } } onClose={ () => setUndo( false ) } /> }
 		</div>
 	);
 };
