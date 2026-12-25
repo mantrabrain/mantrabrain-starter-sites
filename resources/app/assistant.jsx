@@ -301,7 +301,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				! busy && wish.trim() && begin( wish.trim() );
 			} }>
 				<Icon name="sparkles" />
-				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } disabled={ open && ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'blocklify-ai' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'blocklify-ai' ), where ) : __( 'Say what should change', 'blocklify-ai' ) } />
+				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } readOnly={ ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'blocklify-ai' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'blocklify-ai' ), where ) : __( 'Say what should change', 'blocklify-ai' ) } />
 				{ busy ? <Button small onClick={ () => stop.current.abort() }>{ __( 'Stop', 'blocklify-ai' ) }</Button> : <Button small kind="primary" type="submit" icon="arrow-up" label={ __( 'Go', 'blocklify-ai' ) } disabled={ ! wish.trim() || ! ai.ready } /> }
 			</form>
 		</div>
