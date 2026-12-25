@@ -12,7 +12,7 @@ const pageCss = `
 .bk-slot.is-busy{opacity:.55;transition:opacity .2s}
 [data-bk-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
 [data-bk-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
-[data-bk-field]:focus{box-shadow:0 0 0 2px #0f7a55;outline:none}
+[data-bk-field]:focus{box-shadow:0 0 0 2px #0f7a55,0 0 0 3px #fff;outline:none}
 [data-bk-missing]{opacity:.55;border-bottom:1.5px dashed currentColor}
 .bk-slot a{cursor:default}
 .bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
@@ -145,6 +145,7 @@ export class Canvas {
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
 		this.win.addEventListener( 'resize', () => this.selected === 'announce' && this.place() );
+		this.win.addEventListener( 'scroll', () => this.follow(), { passive: true } );
 		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
 		this.prepare( this.doc );
 	}
@@ -306,6 +307,15 @@ export class Canvas {
 		r && Object.assign( box.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' } );
 	}
 
+	/* In a long section the tools stay in sight, below a header that sticks. */
+	follow() {
+		if ( this.stay && ! this.el.bar.hidden ) {
+			const head = this.slot( 'header' )?.getBoundingClientRect();
+			const edge = head && head.top <= 1 ? Math.max( 0, head.bottom ) : 0;
+			this.el.bar.style.top = Math.min( this.stay.end, Math.max( this.stay.top, edge - this.host.getBoundingClientRect().top + 12 ) ) + 'px';
+		}
+	}
+
 	place() {
 		if ( ! this.root || ! this.items ) {
 			return;
@@ -347,6 +357,8 @@ export class Canvas {
 			const above = part?.id === 'announce' && part.section !== 'notice-bar';
 			bar.style.top = r.top + ( above ? -50 : part?.id === 'announce' || this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
 			bar.style.left = r.left + r.width - 14 + 'px';
+			this.stay = part ? null : { top: r.top + 12, end: Math.max( r.top + 12, r.top + r.height - 60 ) };
+			this.follow();
 			// No room on a phone: the layouts are in the panel, too.
 			bar.classList.remove( 'is-short' );
 			bar.classList.toggle( 'is-short', bar.getBoundingClientRect().width > r.width - 20 );
@@ -705,8 +717,15 @@ export class Canvas {
 	keydown = ( e ) => {
 		const field = e.target.closest && e.target.closest( '[data-bk-field]' );
 		if ( field && e.key === 'Escape' ) {
+			const id = field.closest( '.bk-slot' ).dataset.bkSection;
 			e.stopPropagation();
 			field.blur();
+			if ( this.selected !== id ) {
+				// Reached with the Tab key: now the keys for the section work, too.
+				this.selected = id;
+				this.on.select( id, field.dataset.bkField );
+				this.place();
+			}
 			return;
 		}
 		if ( field && e.key === 'Enter' ) {
