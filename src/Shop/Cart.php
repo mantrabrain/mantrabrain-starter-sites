@@ -41,7 +41,11 @@ final class Cart {
 		$url = \Blocklify\Builder\Frame::cart();
 
 		// Where the script of Ambikly runs anyway, its cart opens at the side without leaving the page.
-		if ( 'ambikly' === Shop::active() && wp_script_is( 'ambikly-storefront', 'enqueued' ) ) {
+		// The header is drawn before the page, so the page is asked whether it shows products.
+		$post = is_singular() ? get_queried_object() : null;
+		$runs = wp_script_is( 'ambikly-storefront', 'enqueued' ) || ( $post instanceof \WP_Post && preg_match( '/(wp:|\[)ambikly/', $post->post_content ) );
+
+		if ( 'ambikly' === Shop::active() && $runs ) {
 			return do_blocks( '<!-- wp:ambikly/mini-cart {"showSubtotal":false} /-->' );
 		}
 
@@ -82,7 +86,7 @@ final class Cart {
 		/* translators: %d: number of things in the cart */
 		$name = $count ? sprintf( _n( 'Cart, %d thing', 'Cart, %d things', $count, 'blocklify-ai' ), $count ) : __( 'Cart', 'blocklify-ai' );
 
-		return '<a class="bk-icon bk-cart" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>' . ( $count ? '<b>' . min( 99, $count ) . '</b>' : '' ) . '</a>';
+		return '<a class="bk-icon bk-cart" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>' . ( $count ? '<b>' . min( 99, $count ) . '</b>' : '' ) . '</a>';
 	}
 
 	/**
