@@ -1,7 +1,8 @@
 # Sections
 
 A section is a part of a page: an opening, prices, reviews. It is data (fields) and a function that turns the data into
-native blocks. Nothing of the plugin is needed to show a launched page.
+native blocks. Nothing of the plugin is needed to show a launched page, except for forms and lists: they have a block of their
+own, with a plain link inside for the time without the plugin.
 
 The sections of the plugin are in `src/Patterns/sections`, one file for each group. Each file returns name => section.
 
@@ -54,7 +55,8 @@ It is then in the library of the studio, in the block editor and in what the AI 
 ## Fields
 
 Made with `Blocklify\Patterns\Fields`: `text`, `long` (several lines, simple formatting), `url`, `photo`, and `items`, a
-list of small groups. `intro` and `buttons` give the usual fields for the start and the buttons of a section. A label is
+list of small groups. Numbers, days, choices, switches and the fields for posts and lists are arrays with a `type`; see
+`src/Patterns/sections/news.php` and `lists.php`. `'ai' => false` keeps a field away from the AI. `intro` and `buttons` give the usual fields for the start and the buttons of a section. A label is
 found by the name of the field in `Fields::labels()`.
 
 Values are cleaned when they are saved and again before they are drawn, so `render` may use them as they are. A `photo`

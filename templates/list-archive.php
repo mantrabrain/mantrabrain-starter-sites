@@ -23,8 +23,7 @@ $blocklify_ai_term = is_tax() ? get_queried_object() : null;
 		<?php the_archive_description( '<div class="bk-one__about">', '</div>' ); ?>
 	</header>
 	<?php
-	// phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
-	echo Block::render(
+	$blocklify_ai_html = Block::render(
 		array(
 			'list'    => $blocklify_ai_list['id'],
 			'show'    => $blocklify_ai_list['photo'] ? 'cards' : 'rows',
@@ -38,5 +37,7 @@ $blocklify_ai_term = is_tax() ? get_queried_object() : null;
 			'tone'    => 'light',
 		)
 	);
+
+	echo $blocklify_ai_html; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 	?>
 </div>

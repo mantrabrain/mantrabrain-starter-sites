@@ -11,6 +11,18 @@ plugin (`src/Ai/Providers`):
 | `google` | Gemini |
 | `custom` | Every service that speaks the language of OpenAI: a gateway, or a model on a server of your own |
 
+How they are asked:
+
+| Name | Request | Shape of the answer |
+| --- | --- | --- |
+| `wordpress` | The AI client of WordPress | JSON schema, where the connection can do it |
+| `anthropic` | `POST /v1/messages` | JSON schema in `output_config.format` |
+| `openai` | `POST /v1/chat/completions` | Strict JSON schema in `response_format` |
+| `google` | `POST …:generateContent` | JSON; the schema stands in the instructions |
+| `custom` | `POST <address>/chat/completions` | `json_object`; the schema stands in the instructions. A key is optional |
+
+Only Claude has a model chosen beforehand. For the others the owner picks one from the list of the service.
+
 ## Keys
 
 Keys are encrypted with the secret keys of `wp-config.php` before they go into the database, and no screen or answer of
@@ -75,6 +87,17 @@ add_action( 'init', function () {
 Nothing the AI writes reaches a page unchecked. `Blocklify\Ai\Writer` asks for the content of fields, never for HTML, and
 the answer runs through the same cleaning as everything typed into the studio. Names of sections, colours and fonts that do
 not exist are dropped. The AI never launches, deletes or publishes anything.
+
+- Parts of the wrong type are left out. In a section that is rewritten, what is left out stays as it was.
+- An answer that is broken, cut off or empty changes nothing, and the owner reads why and what to do.
+- Phone numbers, addresses and opening hours come from the facts of the website or from what the owner wrote. The AI cannot
+  fill in others.
+- Own photos, own links, the addresses forms write to, videos and shortcodes are kept. The AI does not get the addresses
+  of forms.
+- What the assistant does is a list of fixed steps the studio carries out. All steps of one wish go back together.
+- The language and the truth of a text cannot be checked by a program. The owner has to read it.
+
+`tests/smoke.php` does not ask a real provider.
 
 ## Limits
 

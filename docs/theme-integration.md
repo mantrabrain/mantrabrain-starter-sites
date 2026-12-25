@@ -198,8 +198,17 @@ Filters:
 | `blocklify_ai_leave_theme` | `true`, name of the action, function: whether something the theme prints is left out on pages with their own header and footer |
 | `blocklify_ai_wide_page` | Whether a page (cart, checkout) gets the full width, and the post |
 
-Actions: `blocklify_ai_loaded`, and `blocklify_ai_imported` after an import, with the site and the id of the entry in the
-history.
+| `blocklify_ai_form_limit` | Messages one browser may send in ten minutes |
+| `blocklify_ai_form_file_size` | Largest size of a file in a form, in bytes |
+| `blocklify_ai_form_is_spam` | Whether a message is spam, the values, the answers |
+| `blocklify_ai_share_links` | Links to share an article, and its id |
+| `blocklify_ai_has_seo_plugin` | Whether another plugin writes the data for search engines |
+| `blocklify_ai_structured_data` | Data of an article for search engines |
+| `blocklify_ai_list_kinds` | Ready-made kinds of lists |
+| `blocklify_ai_list_schema` | Data of an entry for search engines, the post, the list |
+
+Actions: `blocklify_ai_loaded`, `blocklify_ai_imported` after an import, with the site and the id of the entry in the
+history, and `blocklify_ai_form_received` after a message, with its id and the values.
 
 ## Names of version 1
 

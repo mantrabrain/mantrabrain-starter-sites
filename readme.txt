@@ -16,7 +16,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 = Three ways to start =
 
-* **Choose a website.** Complete websites for a business, a restaurant, a shop, a school and more. They work with any theme.
+* **Choose a website.** 19 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a newspaper, homes, jobs, places and more. They work with any theme, and their sample texts are marked, so that you know what to replace.
 * **Describe your business.** The AI plans the pages and writes the texts. You need a key of an AI provider for this.
 * **Import a starter site.** For the MantraBrain themes, and for other themes that bring starter sites: pages, posts, products, menus, widgets and settings, as in the demo.
 
@@ -27,17 +27,36 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * Undo every step. Your work is saved while you go.
 * Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
 * Header and footer from the studio, or those of your theme.
-* A contact form that works without scripts. The messages arrive by mail and in WordPress.
+* Set colours, spaces, edges, photos behind the text and movement for one section, also for phones only. Use your own fonts from your own site.
+* Go back to earlier versions, and keep sections you like for other pages and websites.
+
+= Forms and messages =
+
+* Forms with your own questions: bookings, quotes, applications, sign-ups. Choices, dates and files, too.
+* They work without scripts. Every message arrives by mail and in WordPress, where you can search and export it, and answer by mail.
+* You decide after how many days messages are deleted by themselves.
+
+= News =
+
+Sections for articles, from a simple blog to the front page of a newspaper, with your own header, article pages and pages of categories. They show the normal posts of WordPress.
+
+= Lists =
+
+Homes, jobs, places, events, courses, cars, recipes, people, projects or something of your own: name the fields, write the entries or bring them from a CSV file, and show them with search, filters and a page for each entry.
+
+= Announcements =
+
+News, an offer or a sign-up as a bar or a small window, on the pages and days you choose.
 
 = Fast for visitors =
 
-The launched pages load no script of this plugin. The fonts are on your own site, and nothing is fetched from other servers. A site that uses only the importer gets nothing at all.
+The sections, forms, lists and articles load no script of this plugin. Only an announcement brings a few lines of its own, on the pages where it shows. The fonts are on your own site, and nothing is fetched from other servers unless you add a video. A site that uses only the importer gets nothing at all.
 
 = Nothing to be afraid of =
 
 * Every import and every launch can be undone. The plugin keeps a copy of the setup before it starts.
 * What you changed yourself is never overwritten or deleted without a question.
-* Without the plugin your pages stay. They are normal blocks.
+* Without the plugin your pages stay. They are normal blocks. What needs the plugin is listed in the questions below.
 
 = With a shop =
 
@@ -45,7 +64,7 @@ Sections for products work with Ambikly and with WooCommerce. You can add your f
 
 = The AI is optional =
 
-Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything. You choose the provider and pay them directly. You can set a limit for each month.
+Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly. You can set a limit for each month.
 
 = For developers =
 
@@ -89,9 +108,35 @@ Yes. Open the history in the plugin and choose Undo. It works for the number of 
 
 Open the plugin. It shows where it stopped, and you can continue or undo. If your server is slow, make the steps shorter in the settings.
 
+= What do my pages lose without the plugin? =
+
+The sections stay, with their texts, photos and colours, and you can edit them as blocks. These parts need the plugin:
+
+* The header, the footer and the announcement from the studio. Those of your theme show again, and so does its title above the page.
+* Fonts: the page takes those of the theme.
+* Forms: a link to your email address stands in their place.
+* Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
+* Titles and descriptions for search engines that you wrote in the studio.
+
+When you switch the plugin on again, everything is back.
+
 = What happens when I delete the plugin? =
 
-Your pages, posts, images and menus stay. Settings and AI keys are deleted. Websites in the studio, the history and the messages of the contact form are deleted only if you switch on "Remove all data with the plugin" in the settings.
+Your pages, posts, images, menus and the entries of your lists stay. Settings and AI keys are deleted. The websites in the studio with their versions, the history, your own fonts and the messages of forms with their files stay, too, so that you find them if you come back. They are deleted if you switch on "Remove all data with the plugin" in the settings before.
+
+= What is kept when somebody sends a form? =
+
+The answers, the page and the time, in the database of your site, and they are sent to the email address of the form. Files are kept encrypted in the uploads folder. Only administrators and editors can read messages and download files. The network address (IP) is not stored. To stop floods of messages, codes made of it and the browser are kept for ten minutes.
+
+In the settings you can choose after how many days messages are deleted. Spam goes after 30 days, and what you deleted is gone for good 30 days later. The tools of WordPress for exporting and erasing personal data include the messages, and WordPress offers a text for your privacy page. The mails that were sent are not in the hands of the plugin.
+
+= Which files can people send? =
+
+PDF, JPG, PNG, WebP, DOCX, ODT and TXT, up to 5 MB each, or less if your server allows less. The plugin looks into the file and refuses what is not what its name says.
+
+= Can I bring a list from a table? =
+
+Yes, as a CSV file, as every spreadsheet can save it. You see first which column goes where. Values that do not fit are named, not guessed. An import can be undone, and a list can be saved as a CSV file again.
 
 = Where are the keys kept? =
 
@@ -121,6 +166,10 @@ Only when you enter a key, choose a provider and use the AI. Then your descripti
 * Google (generativelanguage.googleapis.com): [terms](https://ai.google.dev/gemini-api/terms), [privacy](https://policies.google.com/privacy)
 * A service of your own choice, at the address you enter in the settings.
 
+= Photos of a list =
+
+When you import a list whose table has addresses of photos, your server fetches these photos from there into your media library. Only the request for the photo is sent.
+
 = A website you already have =
 
 If you enter the address of your present website, your server reads up to five of its pages to take over texts and facts. Nothing is sent there except the request for the page.
@@ -132,6 +181,10 @@ When you choose to install a plugin or a theme that a starter site needs, WordPr
 = Videos =
 
 When you add the address of a video to a page, WordPress shows it with the player of that service, and the browser of your visitors connects to it.
+
+= Links =
+
+An article can have links for sharing (Facebook, X, WhatsApp, LinkedIn, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
 
 == Credits ==
 
@@ -172,10 +225,15 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 = 2.0.0 =
 * New name: MantraBrain Starter Sites is now Blocklify AI.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
-* New: complete websites to start with.
+* New: 19 complete websites to start with.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
 * New: header, footer and design for the whole site.
-* New: a contact form with its messages in WordPress.
+* New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
+* New: sections for news and blogs, article pages and pages of categories.
+* New: lists of homes, jobs, places, events and more, with search, filters, a page for each entry, and import and export as CSV.
+* New: announcements as a bar or a small window.
+* New: design of single sections, also for phones only, and your own fonts.
+* New: earlier versions of a website, and sections you keep for later.
 * New: sections for products of Ambikly and WooCommerce.
 * New: history. Every import and launch can be undone.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.

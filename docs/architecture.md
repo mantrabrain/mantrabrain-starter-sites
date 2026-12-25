@@ -12,10 +12,12 @@ and existing sites get their update by it. Everything else is called `blocklify_
 | `src/Admin` | The app in the admin, and the panel in the block editor |
 | `src/Themes` | Known themes and all starter sites |
 | `src/Import` | Import of a pack, products for Ambikly, the job, the copy of the setup, undo |
-| `src/Builder` | Websites of the studio, preview, launch, header and footer, photos, kits |
+| `src/Builder` | Websites of the studio, versions, kept sections, preview, launch, header and footer, announcements, photos, kits |
 | `src/Patterns` | Sections: fields, drawing, library |
-| `src/Design` | Colours, fonts, corners |
-| `src/Forms` | Contact form and its messages |
+| `src/Design` | Colours, fonts, corners, own fonts, design of single sections and parts |
+| `src/Forms` | Forms with their questions, files, messages |
+| `src/News` | Sections with posts, article pages, what search engines read about them |
+| `src/Lists` | Lists with their fields, entries, import and export, the list block, entry pages, the index for filters |
 | `src/Shop` | WooCommerce and Ambikly |
 | `src/Ai` | Providers, keys, limits, writer |
 | `resources/app` | Source of the screens. `npm install` and `npm run build` make `assets/app.js` and `assets/editor.js` |
@@ -31,7 +33,15 @@ can take one away or add one.
 | `blocklify_ai_keys` | Keys, encrypted | no |
 | `blocklify_ai_sites`, `blocklify_ai_site_<id>` | List of the websites in the studio, and each of them | no |
 | `blocklify_ai_styles` | Look of the launched website | yes |
-| `blocklify_ai_frame` | Header and footer of launched websites | yes |
+| `blocklify_ai_frame` | Header, footer and announcement of launched websites | yes |
+| `blocklify_ai_fonts` | Own fonts; the files are in `uploads/blocklify-fonts` | yes, once there is one |
+| `blocklify_ai_lists` | Lists and their fields | yes, once there is one |
+| `blocklify_ai_lists_index` | State of the index | yes, once there is a list |
+| `blocklify_ai_versions_<id>` | Earlier versions of a website, packed | no |
+| `blocklify_ai_saved` | Kept sections | no |
+| `blocklify_ai_form_<id>` | Forms visitors can send, so that nobody can send another one | no |
+| `blocklify_ai_files_key` | Key for the files people send | no |
+| `blocklify_ai_usage` | Requests to the AI this month | no |
 | `blocklify_ai_history` | Imports and launches | no |
 | `blocklify_ai_job` | The work that is going on | no |
 | `blocklify_ai_backup`, `blocklify_ai_backup_before_<id>` | Setup before each import, for the undo | no |
@@ -39,6 +49,11 @@ can take one away or add one.
 | `blocklify_ai_made_<id>` | Products and attributes an import made | no |
 
 On a site that has launched nothing, visitors cause no query and get no file of the plugin.
+
+Messages are posts of the type `blocklify_message`, which is not public. Their files are encrypted in a folder of the
+uploads whose name cannot be guessed. Entries of a list are posts of the type `bk_<list>`, with their values in post meta.
+The tables `blocklify_ai_entries` and `blocklify_ai_values` only make filters fast; they hold nothing that is not in the
+posts, and are built again when they are missing.
 
 ## Job
 
@@ -54,7 +69,12 @@ back from the copy. Several imports can be undone in any order.
 
 `Blocklify\Builder\Composer` makes pages of native blocks from the document of the studio. It knows the hash of what it
 wrote, so a page that was changed in the block editor afterwards is never overwritten unasked. Without the plugin the pages
-stay as they are; the look of the theme then applies to header, footer and fonts, and a form shows the email address.
+stay as they are. The theme then draws header, footer, title and fonts, a form is a link to the email address, a list is a
+link, and entries of lists have no page. `Blocklify\Lists\Lists::code()` writes a small plugin that keeps the entries and
+their pages. Lists of posts are blocks of WordPress and go on working.
+
+WordPress before 6.8 does not know everything newer blocks have. `Blocklify\Patterns\Older` writes them in the older form
+there, so that the block editor finds every block valid.
 
 ## Rights
 
@@ -81,4 +101,5 @@ npm run build && npm run pot
 ## Removing the plugin
 
 `uninstall.php` deletes settings, keys and temporary data. With the setting "Remove all data with the plugin" it also
-deletes the websites of the studio, the history and the messages of forms. Pages, posts, images and menus always stay.
+deletes the websites of the studio with their versions, the history, own fonts, and the messages of forms with their files.
+Pages, posts, images, menus and the entries of lists always stay.
