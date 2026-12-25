@@ -52,7 +52,29 @@ $reason  = array( 'title', 'text' );
 $work    = array( 'photo', 'title', 'text', 'url' );
 $price   = array( 'title', 'text', 'price' );
 
-$kit = static function ( $title, $type, $description, $style, $photo, $pages, $more = array() ) use ( $look ) {
+// Header and footer by kit: layout, button, more fields, tone.
+$frames = array(
+	'business'   => array( 'top-contact', 'Book a talk', array(), '', 'bottom-columns', 'dark' ),
+	'restaurant' => array( 'top-split', 'Book a table', array(), '', 'bottom-columns', 'dark' ),
+	'wellness'   => array( 'top-center', 'Book a visit', array(), 'soft', 'bottom-center', 'soft' ),
+	'shop'       => array( 'top-bar', '', array( 'search' => true ), '', 'bottom-columns', 'soft' ),
+	'portfolio'  => array( 'top-bar', '', array( 'logosize' => 'small' ), '', 'bottom-big', 'dark' ),
+	'trades'     => array( 'top-contact', 'Ask for a quote', array(), 'dark', 'bottom-columns', 'dark' ),
+	'school'     => array( 'top-bar', 'Visit us', array(), '', 'bottom-columns', 'brand' ),
+	'travel'     => array( 'top-float', 'Plan a trip', array(), '', 'bottom-big', 'dark' ),
+	'landing'    => array( 'top-float', 'I want that', array( 'button_url' => 'mailto:{email}' ), '', 'bottom-simple', 'light' ),
+);
+
+$kit = static function ( $title, $type, $description, $style, $photo, $pages, $more = array() ) use ( $look, $frames ) {
+	if ( isset( $frames[ $photo ] ) ) {
+		list( $header, $button, $fields, $tone, $footer, $end ) = $frames[ $photo ];
+
+		$more += array(
+			'header' => array( 'section' => $header, 'data' => $fields + array( 'button' => $button ), 'fill' => true, 'design' => $tone ? array( 'tone' => $tone ) : array() ),
+			'footer' => array( 'section' => $footer, 'data' => array(), 'fill' => true, 'design' => array( 'tone' => $end ) ),
+		);
+	}
+
 	return array_merge(
 		array(
 			'title'       => $title,

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link
 	ellipsis file-text globe history house image info laptop layers layout-grid layout-template link list loader-circle lock
 	monitor moon palette pencil phone plus redo-2 refresh-cw rocket search settings shield-check smartphone sparkles
-	sun tablet trash-2 triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag grip-vertical`.split( /\s+/ );
+	sun tablet trash-2 triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag grip-vertical panel-top panel-bottom panel-left-open panel-left-close download store`.split( /\s+/ );
 
 const list = icons.map( ( name ) => {
 	const svg = readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' );

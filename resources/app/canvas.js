@@ -109,7 +109,8 @@ export class Canvas {
 		this.el.photo.onclick = () => this.photo && this.on.photo( this.photo.id, this.photo.path );
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
-		this.prepare( this.root );
+		this.win.addEventListener( 'scroll', () => ( this.selected === 'header' || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
+		this.prepare( this.doc );
 	}
 
 	/* The page is shown smaller than it is; the tools keep their size. */
@@ -121,7 +122,7 @@ export class Canvas {
 	watch() {
 		this.size.disconnect();
 		this.size.observe( this.root );
-		this.slots().forEach( ( s ) => this.size.observe( s ) );
+		[ ...this.slots(), ...this.frames() ].forEach( ( s ) => this.size.observe( s ) );
 	}
 
 	destroy() {
@@ -137,8 +138,12 @@ export class Canvas {
 	slots() {
 		return [ ...this.root.querySelectorAll( ':scope > .bk-slot' ) ];
 	}
+	/* Header and footer, when the website brings its own. */
+	frames() {
+		return [ ...this.doc.querySelectorAll( 'body > .bk-slot' ) ];
+	}
 	slot( id ) {
-		return this.slots().find( ( s ) => s.dataset.bkSection === id );
+		return [ ...this.slots(), ...this.frames() ].find( ( s ) => s.dataset.bkSection === id );
 	}
 
 	prepare( root ) {
@@ -150,7 +155,7 @@ export class Canvas {
 	}
 
 	/* Show the sections of a page. Gives back the ids that still have to be drawn by the server. */
-	sync( sections, device ) {
+	sync( sections, device, frames = [] ) {
 		if ( ! this.root ) {
 			return [];
 		}
@@ -180,6 +185,7 @@ export class Canvas {
 			this.root.append( blank );
 		}
 		this.items = sections;
+		this.frameItems = frames;
 		this.watch();
 		this.place();
 		return missing;
@@ -224,7 +230,7 @@ export class Canvas {
 			return;
 		}
 		const busy = this.doc.activeElement?.closest( '[data-bk-field]' );
-		this.root.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
+		this.doc.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
 			const name = el.dataset.bkFact;
 			const text = facts[ name ] || boot.fact_labels[ name ] || '';
 			if ( ! busy?.contains( el ) && el.innerText !== text ) {
@@ -261,7 +267,8 @@ export class Canvas {
 			return;
 		}
 		const at = this.items.findIndex( ( s ) => s.id === this.selected );
-		const slot = at > -1 && this.slot( this.selected );
+		const part = at < 0 && this.frameItems.find( ( s ) => s.id === this.selected );
+		const slot = ( at > -1 || part ) && this.slot( this.selected );
 		const over = this.over && this.over.isConnected && this.over !== slot && this.over;
 		this.put( this.el.on, slot && this.rect( slot ) );
 		this.put( this.el.hover, over && this.rect( over ) );
@@ -269,22 +276,26 @@ export class Canvas {
 		const { bar } = this.el;
 		bar.hidden = ! slot;
 		if ( slot ) {
-			const tools = [
+			const tools = part ? [ boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
 				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
 				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
 				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
 				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
 				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
 			].filter( Boolean );
-			const kin = this.layouts( this.items[ at ].section );
+			const kin = this.layouts( ( part || this.items[ at ] ).section );
 			const flip = kin.count > 1 ? `<button type="button" data-tool="before" title="${ __( 'Layout before', 'blocklify-ai' ) }" aria-label="${ __( 'Layout before', 'blocklify-ai' ) }">${ svg( 'chevron-left' ) }</button><button type="button" class="name" data-tool="layout" title="${ __( 'All layouts', 'blocklify-ai' ) }">${ __( 'Layout', 'blocklify-ai' ) } ${ kin.at + 1 }/${ kin.count }</button><button type="button" data-tool="next" title="${ __( 'Next layout', 'blocklify-ai' ) }" aria-label="${ __( 'Next layout', 'blocklify-ai' ) }">${ svg( 'chevron-right' ) }</button><i></i>` : '';
 			bar.innerHTML = flip + tools.map( ( [ id, icon, name, off ] ) => `<button type="button" data-tool="${ id }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon ) }</button>` ).join( '' );
 			bar.onclick = ( e ) => {
 				const b = e.target.closest( 'button' );
-				b && ! b.disabled && this.on.tool( b.dataset.tool, this.selected );
+				if ( b && ! b.disabled ) {
+					// A text that is being written would not be drawn again.
+					this.doc.activeElement?.blur?.();
+					this.on.tool( b.dataset.tool, this.selected );
+				}
 			};
 			const r = this.rect( slot );
-			bar.style.top = r.top + 12 + 'px';
+			bar.style.top = r.top + ( this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
 			bar.style.left = r.left + r.width - 14 + 'px';
 		}
 
@@ -359,9 +370,13 @@ export class Canvas {
 		if ( link ) {
 			e.preventDefault();
 		}
+		const page = link && link.getAttribute( 'href' ).split( '#bk-page:' )[ 1 ];
+		if ( page && slot && link.dataset.bkNav ) {
+			this.on.page( page );
+			return;
+		}
 		if ( ! slot ) {
 			e.stopPropagation();
-			const page = link && ( link.getAttribute( 'href' ).split( '#bk-page:' )[ 1 ] );
 			if ( page ) {
 				this.on.page( page );
 			} else {
@@ -418,7 +433,7 @@ export class Canvas {
 	};
 
 	source( id, path ) {
-		let value = this.items.find( ( s ) => s.id === id )?.data;
+		let value = [ ...this.items, ...this.frameItems ].find( ( s ) => s.id === id )?.data;
 		path.split( '.' ).forEach( ( key ) => {
 			value = value === undefined || value === null ? '' : value[ key ];
 		} );

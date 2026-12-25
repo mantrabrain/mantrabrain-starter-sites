@@ -100,6 +100,40 @@ export const FactFields = ( { facts, onChange, only } ) => {
 	return ( only || Object.keys( fields ) ).map( ( name ) => <Text key={ name } { ...fields[ name ] } value={ facts[ name ] || '' } onChange={ set( name ) } /> );
 };
 
+/* Take over what stands on a website somebody already has, whatever it was made with. */
+const BringOver = ( { facts, setFacts, onText } ) => {
+	const [ url, setUrl ] = useState( '' );
+	const [ state, setState ] = useState( {} );
+	const names = boot.fact_labels;
+	const read = async ( e ) => {
+		e.preventDefault();
+		setState( { busy: true } );
+		try {
+			const found = await api( 'POST', '/read', { url } );
+			const taken = Object.entries( found.facts ).filter( ( [ , v ] ) => v );
+			setFacts( { ...facts, ...Object.fromEntries( taken ) }, found.socials );
+			onText && onText( found.text );
+			setState( { taken: taken.map( ( [ k ] ) => k ), pages: found.pages, socials: found.socials.length } );
+		} catch ( x ) {
+			setState( { error: x.message } );
+		}
+	};
+	return (
+		<form className="bk-bring" onSubmit={ read }>
+			<Text label={ __( 'Do you have a website already?', 'blocklify-ai' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'blocklify-ai' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'blocklify-ai' ) } />
+			<Button type="submit" small icon="download" busy={ state.busy } disabled={ ! url.trim() }>{ __( 'Bring it over', 'blocklify-ai' ) }</Button>
+			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			{ state.taken && ( state.taken.length || state.pages.length
+				? <Notice kind="success">{ [
+					state.taken.length && sprintf( /* translators: %s: list such as "name, phone" */ __( 'Found: %s.', 'blocklify-ai' ), state.taken.map( ( f ) => names[ f ] || f ).join( ', ' ) ),
+					onText && state.pages.length && sprintf( /* translators: %s: list of pages */ __( 'Texts read from: %s.', 'blocklify-ai' ), state.pages.join( ', ' ) ),
+					__( 'Look over it below.', 'blocklify-ai' ),
+				].filter( Boolean ).join( ' ' ) }</Notice>
+				: <Notice kind="warning">{ __( 'The page could be opened, but nothing useful stands in it. Some websites build their page only in the browser.', 'blocklify-ai' ) }</Notice> ) }
+		</form>
+	);
+};
+
 export const Create = ( { args } ) => {
 	const [ way, preset ] = [ args[ 0 ], args[ 1 ] && decodeURIComponent( args[ 1 ] ) ];
 	if ( way === 'design' ) {
@@ -145,6 +179,7 @@ const FromDesign = ( { preset } ) => {
 	const [ kit, setKit ] = useState( preset || 'any:business' );
 	const [ step, setStep ] = useState( preset ? 1 : 0 );
 	const [ facts, setFacts ] = useState( boot.facts );
+	const [ socials, setSocials ] = useState( [] );
 	const [ look, setLook ] = useState( '' );
 	const [ state, setState ] = useState( {} );
 	const chosen = kits.find( ( k ) => k.id === kit );
@@ -152,7 +187,7 @@ const FromDesign = ( { preset } ) => {
 	const make = async () => {
 		setState( { busy: true } );
 		try {
-			const { site } = await api( 'POST', '/sites', { kit, facts, styles: look ? boot.looks.find( ( l ) => l.id === look ).styles : null } );
+			const { site } = await api( 'POST', '/sites', { kit, facts, socials, styles: look ? boot.looks.find( ( l ) => l.id === look ).styles : null } );
 			update( { sites: [ { id: site.id, title: site.title, status: 'draft', pages: site.pages.length, live: 0, updated: site.updated, colors: [ site.styles.colors.primary ] }, ...store.sites ] } );
 			go( 'studio/' + site.id );
 		} catch ( e ) {
@@ -188,6 +223,10 @@ const FromDesign = ( { preset } ) => {
 			{ step === 1 && <>
 				<h1>{ __( 'Who are you?', 'blocklify-ai' ) }</h1>
 				<p>{ __( 'You write this once, and it stands everywhere on your site. Leave empty what you do not want to show.', 'blocklify-ai' ) }</p>
+				<BringOver facts={ facts } setFacts={ ( f, s ) => {
+					setFacts( f );
+					setSocials( s );
+				} } />
 				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name', 'tagline', 'phone', 'email', 'address', 'hours' ] } />
 			</> }
 			{ step === 2 && <>
@@ -208,7 +247,8 @@ const FromAi = () => {
 	const [ step, setStep ] = useState( 0 );
 	const [ scope, setScope ] = useState( 'site' );
 	const [ facts, setFacts ] = useState( boot.facts );
-	const [ brief, setBrief ] = useState( { about: '', audience: '', goal: '', tone: 'friendly and clear', language: '', extra: '' } );
+	const [ socials, setSocials ] = useState( [] );
+	const [ brief, setBrief ] = useState( { about: '', audience: '', goal: '', tone: 'friendly and clear', language: '', extra: '', old: '' } );
 	const [ plan, setPlan ] = useState( null );
 	const [ look, setLook ] = useState( '' );
 	const [ state, setState ] = useState( {} );
@@ -277,8 +317,8 @@ const FromAi = () => {
 			setPages( { ...made } );
 		}
 		try {
-			const text = Object.entries( ask ).filter( ( [ , v ] ) => v ).map( ( [ k, v ] ) => k + ': ' + v ).join( '\n' );
-			const { site } = await api( 'POST', '/sites', { source: 'ai', scope, title: facts.name, facts, brief: text, styles: boot.looks.find( ( l ) => l.id === look )?.styles, pages: plan.pages.map( ( p ) => made[ p.id ] ) } );
+			const text = Object.entries( ask ).filter( ( [ , v ] ) => v ).map( ( [ k, v ] ) => k + ': ' + v.slice( 0, 2000 ) ).join( '\n' );
+			const { site } = await api( 'POST', '/sites', { source: 'ai', scope, title: facts.name, facts, socials, brief: text, styles: boot.looks.find( ( l ) => l.id === look )?.styles, pages: plan.pages.map( ( p ) => made[ p.id ] ) } );
 			go( 'studio/' + site.id );
 		} catch ( e ) {
 			setState( { error: e.message } );
@@ -297,7 +337,7 @@ const FromAi = () => {
 		setPlan( { ...plan, pages: list } );
 	};
 	const next = [
-		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ brief.about.trim().length < 15 || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'blocklify-ai' ) }</Button>,
+		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ ( brief.about.trim().length < 15 && brief.old.length < 200 ) || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'blocklify-ai' ) }</Button>,
 		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'blocklify-ai' ) }</Button>,
 		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'blocklify-ai' ), plan.pages.length ) : '' }</Button>,
 		state.error && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ __( 'Try again', 'blocklify-ai' ) }</Button>,
@@ -319,6 +359,10 @@ const FromAi = () => {
 			{ step === 0 && <>
 				<h1>{ __( 'Tell me about your business', 'blocklify-ai' ) }</h1>
 				<Choice label={ __( 'What do you need?', 'blocklify-ai' ) } value={ scope } onChange={ setScope } options={ [ [ 'site', __( 'A whole website', 'blocklify-ai' ) ], [ 'page', __( 'One landing page', 'blocklify-ai' ) ] ] } />
+				<BringOver facts={ facts } setFacts={ ( f, s ) => {
+					setFacts( f );
+					setSocials( s );
+				} } onText={ set( 'old' ) } />
 				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name' ] } />
 				<Text long rows={ 6 } label={ __( 'What do you do?', 'blocklify-ai' ) } value={ brief.about } onChange={ set( 'about' ) } maxLength={ 2000 } placeholder={ __( 'We bake bread and birthday cakes in a small shop. Everything is made in the morning. People can order cakes two days ahead …', 'blocklify-ai' ) } />
 				<Text label={ __( 'For whom?', 'blocklify-ai' ) } value={ brief.audience } onChange={ set( 'audience' ) } placeholder={ __( 'Families nearby, and offices that order for meetings', 'blocklify-ai' ) } />

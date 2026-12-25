@@ -227,6 +227,10 @@ final class Styles {
 			'airy'    => 'clamp(72px,10vw,136px)',
 		);
 		$vars  .= '--bk-radius:' . $styles['radius'] . 'px;--bk-button-radius:' . $styles['button_radius'] . 'px;--bk-width:' . $styles['width'] . 'px;--bk-space:' . $spaces[ $styles['space'] ] . ';';
+		foreach ( array( 'font_body' => '--bk-font', 'font_heading' => '--bk-font-heading' ) as $name => $var ) {
+			$vars .= $fonts[ $styles[ $name ] ][2] ? $var . ':' . $fonts[ $styles[ $name ] ][2] . ';' : '';
+		}
+		$vars  .= '--bk-weight:' . $styles['heading_weight'] . ';';
 		$css   .= ':root{' . $vars . '}';
 		$css   .= self::sections_css();
 		$css   .= $styles['motion'] ? self::motion_css() : '';

@@ -1,0 +1,666 @@
+<?php
+/**
+ * Header, footer and page of a website that does not need the theme.
+ *
+ * A launched website brings its own header and footer. Its pages then load nothing of the theme, and when the owner wants
+ * it, posts, archives, the search and the shop follow. Everything is drawn once at the launch; a visit reads one option.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Builder;
+
+use Blocklify\Design\Styles;
+use Blocklify\Patterns\Library;
+use Blocklify\Themes\Registry;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Frame class.
+ */
+final class Frame {
+
+	const OPTION = 'blocklify_ai_frame';
+	const META   = '_blocklify_ai_frame';
+	const PARTS  = array(
+		'header' => 'top-bar',
+		'footer' => 'bottom-columns',
+	);
+
+	/**
+	 * Whether this request already prints the own header.
+	 *
+	 * @var bool
+	 */
+	private static $is_open = false;
+
+	/**
+	 * Folders of the theme while the own header or footer takes its place.
+	 *
+	 * @var array
+	 */
+	private static $folders = array();
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		add_action( 'init', array( __CLASS__, 'register_meta' ) );
+		add_filter( 'template_include', array( __CLASS__, 'template' ), 95 );
+		add_filter( 'pre_render_block', array( __CLASS__, 'template_part' ), 10, 2 );
+
+		foreach ( array( 'save_post_page', 'deleted_post', 'permalink_structure_changed', 'edit_attachment', 'update_option_woocommerce_cart_page_id', 'update_option_ambikly_settings_pages' ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'forget' ), 10, 0 );
+		}
+	}
+
+	/**
+	 * Only the launch writes it.
+	 */
+	public static function register_meta() {
+		register_post_meta( 'page', self::META, array( 'type' => 'string', 'single' => true, 'show_in_rest' => false, 'auth_callback' => '__return_false' ) );
+	}
+
+	/*
+	 * Document.
+	 */
+
+	/**
+	 * Header or footer of a website, checked.
+	 *
+	 * @param string $which  header or footer.
+	 * @param mixed  $input
+	 * @param mixed  $stored What is stored; kept while the plugin of its layout is off.
+	 * @return array
+	 */
+	public static function clean( $which, $input, $stored = null ) {
+		$input   = is_array( $input ) ? $input : array();
+		$slug    = isset( $input['section'] ) ? sanitize_key( $input['section'] ) : self::PARTS[ $which ];
+		$section = Library::get( $slug );
+
+		if ( ! $section || ! isset( $section['frame'] ) || $which !== $section['frame'] ) {
+			if ( is_array( $stored ) && isset( $stored['section'] ) && $stored['section'] === $slug ) {
+				return $stored;
+			}
+
+			$slug    = self::PARTS[ $which ];
+			$section = Library::get( $slug );
+			$input   = array();
+		}
+
+		return array(
+			'id'      => $which,
+			'section' => $slug,
+			'data'    => Library::clean_data( isset( $input['data'] ) ? $input['data'] : array(), $section['fields'], ! isset( $input['data'] ) || ! empty( $input['fill'] ) ),
+			'design'  => Library::clean_design( isset( $input['design'] ) ? $input['design'] : array(), $section ),
+			'sample'  => false,
+		);
+	}
+
+	/*
+	 * Drawing.
+	 */
+
+	/**
+	 * What header and footer have to know beside their own fields.
+	 *
+	 * @param array[] $menu Rows of id, title, url, here.
+	 * @param string  $name Name of the business.
+	 * @param string  $home
+	 * @return array
+	 */
+	public static function context( $menu, $name, $home = '' ) {
+		return array(
+			'menu' => $menu,
+			'site' => $name,
+			'home' => $home ? $home : home_url( '/' ),
+			'cart' => self::cart(),
+		);
+	}
+
+	/**
+	 * Cart of the shop plugin.
+	 *
+	 * @return string
+	 */
+	private static function cart() {
+		$url = '';
+
+		if ( function_exists( 'wc_get_cart_url' ) ) {
+			$url = wc_get_cart_url();
+		} elseif ( defined( 'AMBIKLY_VERSION' ) || class_exists( 'Ambikly\\Plugin' ) ) {
+			$pages = get_option( 'ambikly_settings_pages' );
+			$id    = is_array( $pages ) && ! empty( $pages['cart'] ) ? (int) $pages['cart'] : 0;
+			$url   = $id && 'publish' === get_post_status( $id ) ? get_permalink( $id ) : '';
+		}
+
+		return (string) apply_filters( 'blocklify_ai_cart_url', $url );
+	}
+
+	/**
+	 * Name and icon of a network, by its address.
+	 *
+	 * @param string $url
+	 * @return string[]
+	 */
+	public static function social( $url ) {
+		$host  = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+		$names = array( 'facebook.com' => 'facebook', 'fb.com' => 'facebook', 'instagram.com' => 'instagram', 'x.com' => 'x', 'twitter.com' => 'x', 'linkedin.com' => 'linkedin', 'youtube.com' => 'youtube', 'youtu.be' => 'youtube', 'tiktok.com' => 'tiktok', 'wa.me' => 'whatsapp', 'whatsapp.com' => 'whatsapp', 't.me' => 'telegram', 'pinterest.com' => 'pinterest', 'github.com' => 'github', 'threads.net' => 'threads', 'threads.com' => 'threads', 'bsky.app' => 'bluesky', 'vimeo.com' => 'vimeo', 'behance.net' => 'behance', 'dribbble.com' => 'dribbble', 'medium.com' => 'medium', 'reddit.com' => 'reddit', 'snapchat.com' => 'snapchat', 'spotify.com' => 'spotify', 'soundcloud.com' => 'soundcloud', 'tripadvisor.com' => 'tripadvisor', 'yelp.com' => 'yelp', 'discord.gg' => 'discord', 'discord.com' => 'discord', 'mastodon.social' => 'mastodon', 'patreon.com' => 'patreon', 'twitch.tv' => 'twitch' );
+		$name  = 'chain';
+
+		foreach ( $names as $domain => $service ) {
+			if ( $host === $domain || substr( $host, -strlen( $domain ) - 1 ) === '.' . $domain ) {
+				$name = $service;
+			}
+		}
+
+		if ( ! function_exists( 'block_core_social_link_services' ) ) {
+			return array( $host, '' );
+		}
+
+		$service = block_core_social_link_services( $name );
+		$service = $service ? $service : block_core_social_link_services( 'chain' );
+
+		return array( 'chain' === $name ? $host : $service['name'], $service['icon'] );
+	}
+
+	/**
+	 * Header and footer of a launched website.
+	 *
+	 * @param array $frame Entry of the option.
+	 * @return array
+	 */
+	private static function draw( $frame ) {
+		$menu  = array();
+		$links = array();
+
+		foreach ( $frame['pages'] as $page ) {
+			if ( 'publish' !== get_post_status( $page['post_id'] ) ) {
+				continue;
+			}
+
+			$url                    = get_permalink( $page['post_id'] );
+			$links[ $page['id'] ]   = $url;
+			$links[ $page['slug'] ] = $url;
+
+			if ( $page['menu'] ) {
+				// Titles changed in the block editor count, too.
+				$menu[] = array( 'id' => $page['post_id'], 'title' => html_entity_decode( get_the_title( $page['post_id'] ), ENT_QUOTES, 'UTF-8' ), 'url' => $url, 'here' => false );
+			}
+		}
+
+		$context = array( 'facts' => $frame['facts'], 'links' => $links, 'styles' => $frame['styles'], 'frame' => self::context( $menu, $frame['facts']['name'] ) );
+		$html    = array();
+
+		foreach ( array( 'header', 'footer' ) as $which ) {
+			$html[ $which ] = Library::render( $frame[ $which ]['section'], $frame[ $which ]['data'], $frame[ $which ]['design'], $context );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * What the drawn parts depend on beside their document.
+	 *
+	 * @return string
+	 */
+	private static function stamp() {
+		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), class_exists( 'WooCommerce' ) ? 'w' : '' ) ) );
+	}
+
+	/**
+	 * Draw again at the next visit.
+	 */
+	public static function forget() {
+		$all = get_option( self::OPTION );
+
+		if ( is_array( $all ) && ! empty( $all['stamp'] ) ) {
+			$all['stamp'] = '';
+			update_option( self::OPTION, $all, true );
+		}
+	}
+
+	/**
+	 * Keep header and footer of a website for the visitors.
+	 *
+	 * @param array $site       Document, launched.
+	 * @param bool  $everywhere Also around posts, archives and the shop.
+	 */
+	public static function save( $site, $everywhere ) {
+		$all = get_option( self::OPTION );
+		$all = is_array( $all ) ? $all : array( 'everywhere' => '', 'sites' => array() );
+
+		if ( 'own' === $site['frame'] ) {
+			$all['sites'][ $site['id'] ] = array(
+				'header' => $site['header'],
+				'footer' => $site['footer'],
+				'facts'  => Sites::facts( $site ),
+				'styles' => $site['styles'],
+				'pages'  => array_map(
+					static function ( $page ) {
+						return array_intersect_key( $page, array_flip( array( 'id', 'slug', 'menu', 'post_id' ) ) );
+					},
+					$site['pages']
+				),
+			);
+		} else {
+			unset( $all['sites'][ $site['id'] ] );
+		}
+
+		if ( $everywhere && 'own' === $site['frame'] ) {
+			$all['everywhere'] = $site['id'];
+		} elseif ( $all['everywhere'] === $site['id'] ) {
+			$all['everywhere'] = '';
+		}
+
+		$all['stamp'] = '';
+
+		foreach ( $site['pages'] as $page ) {
+			if ( $page['post_id'] ) {
+				update_post_meta( $page['post_id'], self::META, 'own' === $site['frame'] ? $site['id'] : 'theme' );
+			}
+		}
+
+		update_option( self::OPTION, $all, true );
+	}
+
+	/*
+	 * Visitors.
+	 */
+
+	/**
+	 * The website whose header and footer this request shows.
+	 *
+	 * @return string
+	 */
+	private static function site_id() {
+		static $id = null;
+
+		if ( null !== $id || ! did_action( 'wp' ) ) {
+			return (string) $id;
+		}
+
+		$id  = '';
+		$all = get_option( self::OPTION );
+
+		if ( is_array( $all ) && $all['sites'] ) {
+			$own = is_page() ? (string) get_post_meta( get_queried_object_id(), self::META, true ) : '';
+
+			if ( isset( $all['sites'][ $own ] ) ) {
+				$id = Canvas::is_canvas() ? $own : $all['everywhere'];
+			} elseif ( 'theme' !== $own && isset( $all['sites'][ $all['everywhere'] ] ) ) {
+				$id = $all['everywhere'];
+			}
+		}
+
+		return $id;
+	}
+
+	/**
+	 * Whether this request has the own header and footer.
+	 *
+	 * @return bool
+	 */
+	public static function is_own() {
+		return Preview::is_on() ? Preview::is_own() : '' !== self::site_id();
+	}
+
+	/**
+	 * @param string $which header or footer.
+	 * @return string
+	 */
+	public static function html( $which ) {
+		if ( Preview::is_on() ) {
+			return Preview::part( $which );
+		}
+
+		$id  = self::site_id();
+		$all = get_option( self::OPTION );
+
+		if ( ! $id ) {
+			return '';
+		}
+
+		if ( empty( $all['stamp'] ) || self::stamp() !== $all['stamp'] ) {
+			foreach ( $all['sites'] as $key => $frame ) {
+				$all['sites'][ $key ]['html'] = self::draw( $frame );
+			}
+			$all['stamp'] = self::stamp();
+			update_option( self::OPTION, $all, true );
+		}
+
+		$html = isset( $all['sites'][ $id ]['html'][ $which ] ) ? $all['sites'][ $id ]['html'][ $which ] : '';
+		$here = is_page() ? get_queried_object_id() : 0;
+
+		return $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
+	}
+
+	/**
+	 * Choose the template.
+	 *
+	 * @param string $template
+	 * @return string
+	 */
+	public static function template( $template ) {
+		if ( ! self::is_own() || is_embed() ) {
+			return $template;
+		}
+
+		if ( Canvas::is_canvas() ) {
+			self::leave_theme();
+
+			return BLOCKLIFY_AI_DIR . 'templates/site.php';
+		}
+
+		// A block theme draws the page, and only its header and footer change.
+		if ( wp_is_block_theme() ) {
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_parts' ), 20 );
+
+			return $template;
+		}
+
+		// Someone chose a page template of the theme, or the theme has a front page of its own.
+		if ( is_page_template() && self::is_theme_file( get_page_template() ) || is_front_page() && ! is_home() ) {
+			return $template;
+		}
+
+		self::leave_theme();
+
+		if ( self::is_theme_file( $template ) || false !== strpos( wp_normalize_path( $template ), '/wp-includes/theme-compat/' ) ) {
+			return BLOCKLIFY_AI_DIR . 'templates/frame.php';
+		}
+
+		// A template of a plugin asks for the header of the theme, and gets this one.
+		add_action( 'get_header', array( __CLASS__, 'replace_header' ), PHP_INT_MAX );
+		add_action( 'get_footer', array( __CLASS__, 'replace_footer' ), PHP_INT_MAX );
+
+		return $template;
+	}
+
+	/**
+	 * Header and footer in a block theme.
+	 *
+	 * @param string|null $html
+	 * @param array       $block
+	 * @return string|null
+	 */
+	public static function template_part( $html, $block ) {
+		if ( 'core/template-part' !== $block['blockName'] || null !== $html || is_admin() || ! did_action( 'wp' ) || ! self::is_own() || Canvas::is_canvas() ) {
+			return $html;
+		}
+
+		$slug = isset( $block['attrs']['slug'] ) ? $block['attrs']['slug'] : '';
+		$part = get_block_template( ( isset( $block['attrs']['theme'] ) ? $block['attrs']['theme'] : get_stylesheet() ) . '//' . $slug, 'wp_template_part' );
+		$area = $part && isset( $part->area ) ? $part->area : '';
+
+		return in_array( $area, array( 'header', 'footer' ), true ) ? self::html( $area ) : $html;
+	}
+
+	/**
+	 * Let locate_template() find a header.php of the plugin, once.
+	 */
+	public static function replace_header() {
+		self::swap_folders();
+	}
+
+	public static function replace_footer() {
+		self::swap_folders();
+	}
+
+	private static function swap_folders() {
+		global $wp_stylesheet_path, $wp_template_path;
+
+		if ( ! isset( $wp_stylesheet_path ) || ! isset( $wp_template_path ) ) {
+			wp_set_template_globals();
+		}
+
+		self::$folders      = array( $wp_stylesheet_path, $wp_template_path );
+		$wp_stylesheet_path = BLOCKLIFY_AI_DIR . 'templates/parts'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- Put back in the file it finds.
+		$wp_template_path   = $wp_stylesheet_path; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+	}
+
+	/**
+	 * The file was found; the folders are those of the theme again.
+	 */
+	public static function swap_back() {
+		global $wp_stylesheet_path, $wp_template_path;
+
+		if ( self::$folders ) {
+			list( $wp_stylesheet_path, $wp_template_path ) = self::$folders; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			self::$folders                                 = array();
+		}
+	}
+
+	/*
+	 * Without the theme.
+	 */
+
+	/**
+	 * @param string $file
+	 * @return bool
+	 */
+	private static function is_theme_file( $file ) {
+		$file = wp_normalize_path( (string) $file );
+
+		foreach ( array_unique( array( get_template_directory(), get_stylesheet_directory() ) ) as $folder ) {
+			if ( 0 === strpos( $file, trailingslashit( wp_normalize_path( $folder ) ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * The page needs nothing of the theme: neither its style sheets and scripts, nor what it prints into the page.
+	 *
+	 * What a child theme adds stays, because there the owner puts things like the code of a statistics tool.
+	 */
+	private static function leave_theme() {
+		global $wp_filter;
+
+		add_theme_support( 'title-tag' );
+		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+
+		foreach ( $wp_filter as $hook => $callbacks ) {
+			if ( in_array( $hook, array( 'wp_head', 'wp_footer', 'wp_body_open', 'wp_enqueue_scripts', 'wp_print_styles', 'wp_print_scripts', 'body_class', 'the_content', 'comment_form_defaults', 'excerpt_length', 'excerpt_more', 'get_search_form' ), true ) || 0 === strpos( $hook, 'woocommerce_' ) ) {
+				self::remove_theme_callbacks( $hook, $callbacks );
+			}
+		}
+
+		foreach ( array( 'wp_enqueue_scripts', 'wp_footer' ) as $hook ) {
+			remove_action( $hook, 'wp_enqueue_global_styles', 'wp_footer' === $hook ? 1 : 10 );
+			remove_action( $hook, 'wp_enqueue_classic_theme_styles' );
+		}
+
+		add_filter( 'woocommerce_locate_template', array( __CLASS__, 'shop_template' ), 99, 2 );
+		add_filter( 'wc_get_template_part', array( __CLASS__, 'shop_template_part' ), 99, 3 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX );
+		add_action( 'wp_footer', array( __CLASS__, 'drop_theme_files' ), 0 );
+	}
+
+	/**
+	 * @param string   $hook
+	 * @param \WP_Hook $callbacks
+	 */
+	private static function remove_theme_callbacks( $hook, $callbacks ) {
+		foreach ( $callbacks->callbacks as $priority => $list ) {
+			foreach ( $list as $item ) {
+				$function = $item['function'];
+
+				try {
+					if ( is_string( $function ) && false !== strpos( $function, '::' ) ) {
+						$function = explode( '::', $function );
+					}
+					if ( is_array( $function ) ) {
+						$file = ( new \ReflectionClass( $function[0] ) )->getFileName();
+					} elseif ( is_object( $function ) && ! $function instanceof \Closure ) {
+						$file = ( new \ReflectionClass( $function ) )->getFileName();
+					} else {
+						$file = ( new \ReflectionFunction( $function ) )->getFileName();
+					}
+				} catch ( \ReflectionException $e ) {
+					continue;
+				}
+
+				$folder = trailingslashit( wp_normalize_path( get_template_directory() ) );
+
+				if ( $file && 0 === strpos( wp_normalize_path( $file ), $folder ) && apply_filters( 'blocklify_ai_leave_theme', true, $hook, $item['function'] ) ) {
+					remove_filter( $hook, $item['function'], $priority );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Style sheets and scripts of the theme that something else asked for.
+	 */
+	public static function drop_theme_files() {
+		$folders = array( get_template_directory_uri(), get_stylesheet_directory_uri(), 'https://fonts.googleapis.com' );
+		$theme   = Registry::current();
+
+		// A plugin that only makes the theme larger is part of the theme.
+		foreach ( isset( $theme['companions'] ) ? (array) $theme['companions'] : array() as $name ) {
+			$folders[] = plugins_url( $name );
+		}
+
+		foreach ( array( wp_styles(), wp_scripts() ) as $files ) {
+			foreach ( $files->queue as $handle ) {
+				$source = isset( $files->registered[ $handle ] ) ? (string) $files->registered[ $handle ]->src : '';
+
+				foreach ( $folders as $folder ) {
+					if ( 0 === strpos( set_url_scheme( $source ), set_url_scheme( trailingslashit( $folder ) ) ) ) {
+						$files->dequeue( $handle );
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Templates of the shop as the shop plugin has them, not the versions of the theme.
+	 *
+	 * @param string $file
+	 * @param string $name
+	 * @return string
+	 */
+	public static function shop_template( $file, $name ) {
+		$own = function_exists( 'WC' ) ? WC()->plugin_path() . '/templates/' . $name : '';
+
+		return $own && self::is_theme_file( $file ) && file_exists( $own ) ? $own : $file;
+	}
+
+	/**
+	 * @param string $file
+	 * @param string $slug
+	 * @param string $name
+	 * @return string
+	 */
+	public static function shop_template_part( $file, $slug, $name ) {
+		return self::shop_template( $file, $name ? "$slug-$name.php" : "$slug.php" );
+	}
+
+	/*
+	 * Style sheets, printed into the page.
+	 */
+
+	/**
+	 * For a page without the theme.
+	 */
+	public static function enqueue() {
+		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		self::enqueue_parts();
+	}
+
+	/**
+	 * For header and footer.
+	 */
+	public static function enqueue_parts() {
+		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/frame.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+
+	/**
+	 * @param string $css
+	 */
+	private static function add_css( $css ) {
+		if ( ! wp_style_is( 'blocklify-ai-frame', 'registered' ) ) {
+			wp_register_style( 'blocklify-ai-frame', false, array(), BLOCKLIFY_AI_VERSION );
+			wp_enqueue_style( 'blocklify-ai-frame' );
+
+			if ( ! wp_is_block_theme() || Canvas::is_canvas() ) {
+				// Colours and sizes blocks may name, without the styles a theme gives them.
+				wp_add_inline_style( 'blocklify-ai-frame', wp_get_global_stylesheet( array( 'variables', 'presets' ) ) );
+			}
+		}
+
+		wp_add_inline_style( 'blocklify-ai-frame', trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', $css ) ) );
+	}
+
+	/*
+	 * The page.
+	 */
+
+	/**
+	 * Everything before the content.
+	 *
+	 * @param string $class
+	 * @param string $id
+	 */
+	public static function open( $class = 'bk-page', $id = 'bk-page' ) {
+		if ( self::$is_open ) {
+			return;
+		}
+		self::$is_open = true;
+
+		$header = self::html( 'header' );
+
+		// The content is drawn already, so what its blocks need can stand in the head and nothing moves later.
+		add_action(
+			'wp_enqueue_scripts',
+			static function () {
+				self::add_css( wp_style_engine_get_stylesheet_from_context( 'block-supports', array( 'prettify' => false ) ) );
+			},
+			30
+		);
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php
+	self::preload();
+	wp_head();
+	?>
+</head>
+<body <?php body_class( 'bk-own' ); ?>>
+	<?php wp_body_open(); ?>
+<a class="bk-skip" href="#<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Skip to content', 'blocklify-ai' ); ?></a>
+		<?php
+		echo $header; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
+		echo '<main class="' . esc_attr( $class ) . '" id="' . esc_attr( $id ) . '" tabindex="-1">';
+	}
+
+	/**
+	 * Everything after it.
+	 */
+	public static function close() {
+		echo '</main>' . self::html( 'footer' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
+		wp_footer();
+		echo "\n</body>\n</html>";
+	}
+
+	/**
+	 * The font of the titles is needed for the first thing people see.
+	 */
+	private static function preload() {
+		$styles = apply_filters( 'blocklify_ai_current_styles', Styles::get() );
+		$font   = Styles::fonts()[ $styles['font_heading'] ][1];
+
+		if ( $font ) {
+			echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url( plugins_url( 'assets/fonts/' . $font . '.woff2', BLOCKLIFY_AI_FILE ) ) . '">' . "\n";
+		}
+	}
+}

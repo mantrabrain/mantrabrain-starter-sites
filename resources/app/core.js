@@ -129,10 +129,10 @@ export const uid = () => Math.random().toString( 36 ).slice( 2, 10 ).padEnd( 8, 
 export const clone = ( value ) => JSON.parse( JSON.stringify( value ) );
 export const sectionBySlug = Object.fromEntries( ( boot.sections || [] ).map( ( s ) => [ s.slug, s ] ) );
 export const photoByName = Object.fromEntries( ( boot.photos || [] ).map( ( p ) => [ p.name, p ] ) );
-export const studioSections = ( boot.sections || [] ).filter( ( s ) => ! s.site_editor );
+export const studioSections = ( boot.sections || [] ).filter( ( s ) => ! s.site_editor && ! s.frame );
 
 /* Sections with the same purpose: the layouts a section can change to. */
-export const kinOf = ( slug ) => studioSections.filter( ( s ) => s.category === sectionBySlug[ slug ]?.category );
+export const kinOf = ( slug ) => ( boot.sections || [] ).filter( ( s ) => ! s.site_editor && s.category === sectionBySlug[ slug ]?.category );
 
 /* Texts are stored as simple HTML; forms show plain lines. */
 export const toPlain = ( html ) => {

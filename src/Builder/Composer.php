@@ -272,7 +272,7 @@ final class Composer {
 			}
 		}
 
-		if ( ! empty( $args['menu'] ) && user_can( $job['user'], 'edit_theme_options' ) ) {
+		if ( ! empty( $args['menu'] ) && 'own' !== $site['frame'] && user_can( $job['user'], 'edit_theme_options' ) ) {
 			$note = self::menu( $site, $links );
 
 			if ( $note ) {
@@ -293,6 +293,10 @@ final class Composer {
 			update_option( Styles::OPTION, $styles, true );
 			Styles::to_site_editor( $styles );
 		}
+
+		$everywhere = ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' );
+		Frame::save( $site, $everywhere );
+		$site['styles']['whole_site'] = $everywhere;
 
 		$site['status'] = 'live';
 		$site['record'] = $record;

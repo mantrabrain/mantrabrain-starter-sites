@@ -49,6 +49,7 @@ final class Plugin {
 			'patterns' => \Blocklify\Patterns\Library::class,
 			'forms'    => \Blocklify\Forms\Form::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
+			'frame'    => \Blocklify\Builder\Frame::class,
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'design'   => \Blocklify\Design\Styles::class,
 			'rest'     => \Blocklify\Rest\Api::class,

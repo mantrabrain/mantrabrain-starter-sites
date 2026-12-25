@@ -92,7 +92,7 @@ final class Canvas {
 	 * @return string
 	 */
 	public static function template( $template ) {
-		if ( ! self::is_canvas() ) {
+		if ( ! self::is_canvas() || Frame::is_own() ) {
 			return $template;
 		}
 
@@ -147,7 +147,7 @@ final class Canvas {
 	 * The few rules the page needs.
 	 */
 	public static function enqueue() {
-		if ( ! self::is_canvas() ) {
+		if ( ! self::is_canvas() || Frame::is_own() ) {
 			return;
 		}
 

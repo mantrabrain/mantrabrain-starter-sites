@@ -32,6 +32,13 @@ final class Preview {
 	private static $page = null;
 
 	/**
+	 * Page the menu marks as the present one.
+	 *
+	 * @var string
+	 */
+	private static $here = '';
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
@@ -71,6 +78,25 @@ final class Preview {
 	}
 
 	/**
+	 * Whether the website brings its own header and footer.
+	 *
+	 * @return bool
+	 */
+	public static function is_own() {
+		return self::is_on() && 'own' === self::$site['frame'];
+	}
+
+	/**
+	 * Header or footer.
+	 *
+	 * @param string $which
+	 * @return string
+	 */
+	public static function part( $which ) {
+		return self::section( self::$site, self::$site[ $which ] );
+	}
+
+	/**
 	 * Read what to show and prepare the page.
 	 */
 	public static function start() {
@@ -105,6 +131,7 @@ final class Preview {
 
 		self::$site = $site;
 		self::$page = $page;
+		self::$here = $page['id'];
 
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
@@ -406,6 +433,14 @@ final class Preview {
 		$hidden         = isset( $design['hide'] ) ? $design['hide'] : array();
 		$design['hide'] = array();
 
+		$menu = array();
+		foreach ( isset( Frame::PARTS[ $item['id'] ] ) ? $site['pages'] : array() as $page ) {
+			if ( $page['menu'] ) {
+				$menu[] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => '#bk-page:' . $page['id'], 'here' => $page['id'] === self::$here );
+			}
+		}
+
+		$home = current( wp_list_filter( $site['pages'], array( 'home' => true ) ) );
 		$html = Library::render(
 			$item['section'],
 			$item['data'],
@@ -415,6 +450,7 @@ final class Preview {
 				'links'  => self::links( $site ),
 				'styles' => $site['styles'],
 				'mark'   => $mark,
+				'frame'  => Frame::context( $menu, Sites::facts( $site )['name'], $home ? '#bk-page:' . $home['id'] : '' ),
 			)
 		);
 
@@ -441,10 +477,12 @@ final class Preview {
 	 *
 	 * @param array   $site
 	 * @param array[] $items
+	 * @param string  $here  Page they stand on.
 	 * @return array html by id, css.
 	 */
-	public static function parts( $site, $items ) {
-		$html = array();
+	public static function parts( $site, $items, $here = '' ) {
+		self::$here = $here;
+		$html       = array();
 
 		foreach ( $items as $item ) {
 			$html[ $item['id'] ] = self::section( $site, $item );

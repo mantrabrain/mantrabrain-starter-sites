@@ -8,12 +8,14 @@
 namespace Blocklify\Rest;
 
 use Blocklify\Admin\App;
+use Blocklify\Ai\Assistant;
 use Blocklify\Ai\Keys;
 use Blocklify\Ai\Providers;
 use Blocklify\Ai\Usage;
 use Blocklify\Ai\Writer;
 use Blocklify\Builder\Composer;
 use Blocklify\Builder\Preview;
+use Blocklify\Builder\Reader;
 use Blocklify\Builder\Sites;
 use Blocklify\Core\Access;
 use Blocklify\Core\History;
@@ -72,6 +74,8 @@ final class Api {
 			array( 'POST', '/settings', 'settings', 'manage' ),
 			array( 'POST', '/keys', 'keys', 'manage' ),
 			array( 'GET', '/ai/models', 'ai_models', 'manage' ),
+			array( 'POST', '/read', 'read', 'build' ),
+			array( 'POST', '/ai/assist', 'ai_assist', 'ai' ),
 			array( 'POST', '/ai/plan', 'ai_plan', 'ai' ),
 			array( 'POST', '/ai/page', 'ai_page', 'ai' ),
 			array( 'POST', '/ai/text', 'ai_text', 'ai' ),
@@ -313,6 +317,7 @@ final class Api {
 	 */
 	public static function site_create( $request ) {
 		$input = (array) $request->get_json_params();
+		$links = array_filter( array_map( 'esc_url_raw', array_filter( isset( $input['socials'] ) ? (array) $input['socials'] : array(), 'is_string' ) ) );
 
 		if ( ! empty( $input['kit'] ) ) {
 			$kit = Registry::site( sanitize_text_field( $input['kit'] ) );
@@ -326,6 +331,14 @@ final class Api {
 		} else {
 			unset( $input['id'] );
 			$site = Sites::create( $input );
+		}
+
+		if ( $links ) {
+			// Networks of the website somebody brings along.
+			foreach ( array_slice( array_values( $links ), 0, 8 ) as $url ) {
+				$site['footer']['data']['socials'][] = array( 'url' => $url );
+			}
+			Sites::write( $site );
 		}
 
 		return self::answer( array( 'site' => self::with_state( $site ) ) );
@@ -441,10 +454,13 @@ final class Api {
 				}
 			}
 		}
+		foreach ( array_intersect( array( 'header', 'footer' ), $want ) as $which ) {
+			$items[] = $site[ $which ];
+		}
 
 		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 
-		return self::answer( Preview::parts( $site, $items ) );
+		return self::answer( Preview::parts( $site, $items, isset( $input['page'] ) ? sanitize_text_field( $input['page'] ) : '' ) );
 	}
 
 	/**
@@ -606,12 +622,38 @@ final class Api {
 				}
 			}
 		}
+		if ( isset( $input['section'] ) && in_array( $input['section'], array( 'header', 'footer' ), true ) ) {
+			$found = $site[ $input['section'] ];
+		}
 
 		if ( ! empty( $input['section'] ) && ! $found ) {
 			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
 		}
 
-		return self::ai_answer( 'section', Writer::section( $site, isset( $input['wish'] ) ? (string) $input['wish'] : '', $found ) );
+		return self::ai_answer( 'section', Writer::section( $site, isset( $input['wish'] ) ? (string) $input['wish'] : '', $found, isset( $input['kind'] ) ? sanitize_key( $input['kind'] ) : '' ) );
+	}
+
+	/**
+	 * Steps for a wish about the whole website. The studio carries them out.
+	 */
+	public static function ai_assist( $request ) {
+		$input = (array) $request->get_json_params();
+		$talk  = array();
+
+		foreach ( isset( $input['talk'] ) ? array_slice( (array) $input['talk'], -6 ) : array() as $round ) {
+			if ( isset( $round['wish'], $round['say'] ) && is_string( $round['wish'] ) && is_string( $round['say'] ) ) {
+				$talk[] = array( 'wish' => mb_substr( sanitize_textarea_field( $round['wish'] ), 0, 600 ), 'say' => mb_substr( sanitize_textarea_field( $round['say'] ), 0, 600 ) );
+			}
+		}
+
+		return self::ai_answer( 'plan', Assistant::plan( self::unsaved( $input ), isset( $input['wish'] ) ? (string) $input['wish'] : '', array( 'page' => isset( $input['page'] ) ? (string) $input['page'] : '', 'section' => isset( $input['section'] ) ? (string) $input['section'] : '' ), $talk, ! empty( $input['review'] ) ) );
+	}
+
+	/**
+	 * Facts and texts of a website somebody already has.
+	 */
+	public static function read( $request ) {
+		return self::answer( Reader::read( sanitize_text_field( (string) $request['url'] ) ) );
 	}
 
 	public static function ai_seo( $request ) {

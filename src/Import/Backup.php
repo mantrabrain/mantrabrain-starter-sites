@@ -60,7 +60,7 @@ final class Backup {
 			'blogname', 'blogdescription', 'show_on_front', 'page_on_front', 'page_for_posts',
 			'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id',
 			'elementor_scheme_color', 'elementor_scheme_typography', 'elementor_scheme_color-picker',
-			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles',
+			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame',
 		);
 
 		$names = array_merge($names, $wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'")); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

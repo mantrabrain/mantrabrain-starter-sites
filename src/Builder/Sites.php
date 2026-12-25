@@ -49,7 +49,8 @@ final class Sites {
 	public static function get( $id ) {
 		$site = preg_match( '/^[a-z0-9]{6,20}$/', (string) $id ) ? get_option( self::ITEM . $id ) : null;
 
-		return is_array( $site ) ? $site : null;
+		// Websites from before there were headers.
+		return is_array( $site ) ? ( isset( $site['header'], $site['footer'] ) ? $site : self::clean( $site, $site ) ) : null;
 	}
 
 	/**
@@ -130,6 +131,9 @@ final class Sites {
 			'type'    => sanitize_text_field( isset( $input['type'] ) ? $input['type'] : '' ),
 			'facts'   => self::clean_facts( isset( $input['facts'] ) ? $input['facts'] : array() ),
 			'styles'  => Styles::clean( isset( $input['styles'] ) ? $input['styles'] : array() ),
+			'frame'   => isset( $input['frame'] ) ? ( 'theme' === $input['frame'] ? 'theme' : 'own' ) : 'own',
+			'header'  => Frame::clean( 'header', isset( $input['header'] ) ? $input['header'] : null, isset( $old['header'] ) ? $old['header'] : null ),
+			'footer'  => Frame::clean( 'footer', isset( $input['footer'] ) ? $input['footer'] : null, isset( $old['footer'] ) ? $old['footer'] : null ),
 			'pages'   => array(),
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',
@@ -216,6 +220,11 @@ final class Sites {
 			$site['pages'][] = array( 'id' => 'home', 'title' => __( 'Home', 'blocklify-ai' ), 'slug' => 'home', 'home' => true, 'menu' => true, 'seo' => array( 'title' => '', 'description' => '' ), 'sections' => array(), 'post_id' => 0, 'hash' => '' );
 		} elseif ( ! $home && 'site' === $site['scope'] ) {
 			$site['pages'][0]['home'] = true;
+		}
+
+		// The button of a new header needs a place to go.
+		if ( empty( $input['header'] ) && ! array_intersect( array( 'contact' ), array_merge( array_column( $site['pages'], 'id' ), array_column( $site['pages'], 'slug' ) ) ) ) {
+			$site['header']['data']['button_url'] = 'mailto:{email}';
 		}
 
 		return $site;
@@ -347,6 +356,9 @@ final class Sites {
 				'source' => $kit['id'],
 				'facts'  => $facts,
 				'styles' => $styles ? $styles : $kit['styles'],
+				'frame'  => isset( $kit['frame'] ) ? $kit['frame'] : 'own',
+				'header' => isset( $kit['header'] ) ? $kit['header'] : null,
+				'footer' => isset( $kit['footer'] ) ? $kit['footer'] : null,
 				'pages'  => array_map(
 					static function ( $page ) {
 						foreach ( $page['sections'] as $i => $item ) {

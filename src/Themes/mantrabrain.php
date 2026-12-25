@@ -34,6 +34,7 @@ return array(
 		'folder'   => 'agency-ecommerce',
 		'homepage' => 'https://mantrabrain.com/downloads/agency-ecommerce-wordpress-woocommerce-theme/',
 		'type'     => 'store',
+		'companions'    => array( 'agency-ecommerce-addons' ),
 		'title_actions' => array( 'agency_ecommerce_main_content' => 'agency_ecommerce_breadcrumb' ),
 		'needs'    => array(
 			'agency-ecommerce-free' => $plugins( array( 'woocommerce' ) ),

@@ -80,6 +80,8 @@ final class Library {
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
 			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
 			'more'         => array( __( 'Your own', 'blocklify-ai' ), __( 'Anything the block editor can make', 'blocklify-ai' ) ),
+			'top'          => array( __( 'Header', 'blocklify-ai' ), __( 'Name, menu and button at the top of every page', 'blocklify-ai' ) ),
+			'bottom'       => array( __( 'Footer', 'blocklify-ai' ), __( 'The end of every page', 'blocklify-ai' ) ),
 			'headers'      => array( __( 'Headers', 'blocklify-ai' ), __( 'Top of the site, for block themes', 'blocklify-ai' ) ),
 			'footers'      => array( __( 'Footers', 'blocklify-ai' ), __( 'Bottom of the site', 'blocklify-ai' ) ),
 		);
@@ -95,7 +97,7 @@ final class Library {
 
 		if ( null === $own ) {
 			$own = array();
-			foreach ( array( 'openings', 'content', 'proof', 'actions', 'more', 'shop', 'site' ) as $file ) {
+			foreach ( array( 'openings', 'content', 'proof', 'actions', 'more', 'shop', 'site', 'frame' ) as $file ) {
 				$own = array_merge( $own, require __DIR__ . '/sections/' . $file . '.php' );
 			}
 		}
@@ -299,7 +301,7 @@ final class Library {
 
 		$tone = new Tone( self::clean_design( $design, $section ), isset( $context['styles'] ) ? $context['styles'] : array() );
 		$data = self::prepare( self::clean_data( $data, $section['fields'] ), $section['fields'], $context );
-		$html = call_user_func( $section['render'], $data, $tone );
+		$html = call_user_func( $section['render'], $data, $tone, isset( $context['frame'] ) ? $context['frame'] : array( 'menu' => array(), 'site' => '', 'home' => home_url( '/' ), 'cart' => '' ) );
 
 		self::$marked = false;
 
@@ -500,6 +502,7 @@ final class Library {
 				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
 				'example'     => self::example( $section ),
 				'by_hand'     => ! empty( $section['by_hand'] ),
+				'frame'       => isset( $section['frame'] ) ? $section['frame'] : '',
 				'site_editor' => ! empty( $section['site_editor'] ),
 				'thumb'       => isset( $section['thumb'] ) ? $section['thumb'] : ( file_exists( BLOCKLIFY_AI_DIR . $thumb ) ? plugins_url( $thumb, BLOCKLIFY_AI_FILE ) : '' ),
 			);
@@ -516,14 +519,14 @@ final class Library {
 			return;
 		}
 
-		foreach ( self::categories() as $slug => $category ) {
+		foreach ( array_diff_key( self::categories(), array( 'top' => 1, 'bottom' => 1 ) ) as $slug => $category ) {
 			register_block_pattern_category( 'blocklify-' . $slug, array( 'label' => 'Blocklify: ' . $category[0], 'description' => $category[1] ) );
 		}
 
 		$facts = \Blocklify\Builder\Sites::default_facts();
 
 		foreach ( self::all() as $slug => $section ) {
-			if ( ! empty( $section['by_hand'] ) ) {
+			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) ) {
 				continue;
 			}
 

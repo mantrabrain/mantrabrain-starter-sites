@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 final class Usage {
 
 	const OPTION     = 'blocklify_ai_usage';
-	const PER_MINUTE = 20;
+	const PER_MINUTE = 60;
 
 	/**
 	 * Of this month.

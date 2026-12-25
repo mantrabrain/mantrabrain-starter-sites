@@ -70,7 +70,7 @@ final class Writer {
 	 * @param array  $fields Properties of the answer.
 	 * @return array|\WP_Error
 	 */
-	private static function ask( $task, $prompt, $fields ) {
+	public static function ask( $task, $prompt, $fields ) {
 		$provider = Providers::active();
 
 		if ( ! $provider ) {
@@ -198,11 +198,11 @@ final class Writer {
 	 *
 	 * @return array[]
 	 */
-	private static function sections() {
+	public static function sections() {
 		return array_filter(
 			Library::all(),
 			static function ( $section ) {
-				return empty( $section['site_editor'] ) && empty( $section['by_hand'] );
+				return empty( $section['site_editor'] ) && empty( $section['by_hand'] ) && empty( $section['frame'] );
 			}
 		);
 	}
@@ -263,6 +263,7 @@ final class Writer {
 			'tone'     => 'Tone',
 			'language' => 'Language',
 			'extra'    => 'More',
+			'old'      => 'Texts of the website the business has now. Take facts and offers from it, but write anew',
 		);
 		$text  = '';
 
@@ -270,7 +271,7 @@ final class Writer {
 			$value = isset( $brief[ $key ] ) && is_scalar( $brief[ $key ] ) ? sanitize_textarea_field( $brief[ $key ] ) : '';
 
 			if ( '' !== $value ) {
-				$text .= $name . ': ' . mb_substr( $value, 0, 'about' === $key || 'extra' === $key ? 2000 : 300 ) . "\n";
+				$text .= $name . ': ' . mb_substr( $value, 0, 'old' === $key ? 7000 : ( 'about' === $key || 'extra' === $key ? 2000 : 300 ) ) . "\n";
 			}
 		}
 
@@ -476,9 +477,10 @@ final class Writer {
 	 * @param array      $site Document.
 	 * @param string     $wish
 	 * @param array|null $item Section to change; null for a new one.
+	 * @param string     $kind Kind of a new one; the AI chooses when it is empty.
 	 * @return array|\WP_Error Section for the document.
 	 */
-	public static function section( $site, $wish, $item = null ) {
+	public static function section( $site, $wish, $item = null, $kind = '' ) {
 		$links = self::targets( $site['pages'] );
 		$about = self::about( $site );
 		$wish  = mb_substr( sanitize_textarea_field( $wish ), 0, 1000 );
@@ -487,7 +489,11 @@ final class Writer {
 			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
 		}
 
-		if ( ! $item ) {
+		$all = $item ? Library::all() : self::sections();
+
+		if ( ! $item && isset( $all[ $kind ] ) ) {
+			$slug = $kind;
+		} elseif ( ! $item ) {
 			$data = self::ask( "Choose the section that fits the wish best.\n\nSections:\n" . self::catalogue(), "$about\nWish: $wish", array( 'section' => array( 'type' => 'string', 'enum' => array_keys( self::sections() ) ) ) );
 
 			if ( is_wp_error( $data ) ) {
@@ -499,9 +505,7 @@ final class Writer {
 			$slug = $item['section'];
 		}
 
-		$all = self::sections();
-
-		if ( ! isset( $all[ $slug ] ) ) {
+		if ( ! isset( $all[ $slug ] ) || ! empty( $all[ $slug ]['by_hand'] ) ) {
 			return new \WP_Error( 'ai_unreadable', __( 'The AI chose no known section. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
 		}
 
@@ -538,7 +542,7 @@ final class Writer {
 		foreach ( $fields as $name => $field ) {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
 
-			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || 'shortcode' === $field['type'] ) {
+			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern' ), true ) ) {
 				$new[ $name ] = $was;
 			} elseif ( 'items' === $field['type'] && is_array( $was ) ) {
 				foreach ( $new[ $name ] as $i => $item ) {
@@ -653,7 +657,7 @@ final class Writer {
 	 * @param array $site
 	 * @return string
 	 */
-	private static function about( $site ) {
+	public static function about( $site ) {
 		$facts = Sites::facts( $site );
 
 		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' );
