@@ -6,19 +6,31 @@ import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
 import { Kinds } from './kinds.jsx';
 
-const Frame = ( { children, step, steps, onBack, next, side } ) => (
-	<div className="bk-create">
+const Frame = ( { children, step, steps, onBack, next, side } ) => {
+	const body = useRef();
+	const first = useRef( true );
+	useEffect( () => {
+		// A new step begins at its top, for eyes and for screen readers.
+		if ( ! first.current ) {
+			body.current.scrollTop = 0;
+			const title = body.current.querySelector( 'h1' );
+			title.tabIndex = -1;
+			title.focus( { preventScroll: true } );
+		}
+		first.current = false;
+	}, [ step ] );
+	return <div className="bk-create">
 		<div className="bk-create__main">
 			<header>
 				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
-				<ol className="bk-crumbs">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
+				<ol className="bk-stages">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
 			</header>
-			<div className="bk-create__body">{ children }</div>
+			<div className="bk-create__body" ref={ body }>{ children }</div>
 			<footer>{ onBack && <Button icon="arrow-left" onClick={ onBack }>{ __( 'Back', 'blocklify-ai' ) }</Button> }{ next }</footer>
 		</div>
 		<div className="bk-create__side">{ side }</div>
-	</div>
-);
+	</div>;
+};
 
 /* Preview of a design with the facts and the look of the user, changed without loading it again. */
 const LivePreview = ( { kit, facts, look } ) => {
@@ -120,8 +132,8 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 		}
 	};
 	return (
-		<form className="bk-bring" onSubmit={ read }>
-			<Text label={ __( 'Do you have a website already?', 'blocklify-ai' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'blocklify-ai' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'blocklify-ai' ) } />
+		<details className="bk-more"><summary>{ __( 'I have a website already', 'blocklify-ai' ) }</summary><form className="bk-bring" onSubmit={ read }>
+			<Text label={ __( 'Its address', 'blocklify-ai' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'blocklify-ai' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'blocklify-ai' ) } />
 			<Button type="submit" small icon="download" busy={ state.busy } disabled={ ! url.trim() }>{ __( 'Bring it over', 'blocklify-ai' ) }</Button>
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			{ state.taken && ( state.taken.length || state.pages.length
@@ -131,7 +143,7 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 					__( 'Look over it below.', 'blocklify-ai' ),
 				].filter( Boolean ).join( ' ' ) }</Notice>
 				: <Notice kind="warning">{ __( 'The page could be opened, but nothing useful stands in it. Some websites build their page only in the browser.', 'blocklify-ai' ) }</Notice> ) }
-		</form>
+		</form></details>
 	);
 };
 
@@ -216,7 +228,7 @@ const FromDesign = ( { preset } ) => {
 			<FontFaces />
 			{ step === 0 && <>
 				<h1>{ __( 'What is your website about?', 'blocklify-ai' ) }</h1>
-				{ loadError && <Notice kind="warning">{ loadError }</Notice> }
+				{ loadError && ! kits.length && <Notice kind="warning">{ loadError }</Notice> }
 				<Kinds kits={ kits } loading={ ! list } value={ kit } onPick={ setKit } text={ about } onText={ setAbout } />
 			</> }
 			{ step === 1 && <>
@@ -231,7 +243,7 @@ const FromDesign = ( { preset } ) => {
 			{ step === 2 && <>
 				<h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1>
 				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'blocklify-ai' ) }</p>
-				<Looks value={ look } onPick={ ( l ) => setLook( l.id ) } />
+				<Looks value={ look || chosen?.look } onPick={ ( l ) => setLook( l.id ) } />
 				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'blocklify-ai' ), chosen.pages.join( ', ' ) ) }</p> }
 				{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			</> }

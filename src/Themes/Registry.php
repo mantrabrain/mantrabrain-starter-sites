@@ -279,7 +279,7 @@ final class Registry {
 	 * @return array
 	 */
 	public static function for_screen( $site ) {
-		$fields = array( 'id', 'slug', 'kind', 'title', 'description', 'theme', 'theme_name', 'type', 'categories', 'builder', 'screenshot', 'preview_url', 'buy_url', 'pro', 'locked', 'fits_theme', 'notice' );
+		$fields = array( 'id', 'slug', 'kind', 'title', 'description', 'theme', 'theme_name', 'type', 'categories', 'builder', 'screenshot', 'preview_url', 'buy_url', 'pro', 'locked', 'fits_theme', 'notice', 'look' );
 		$data   = array_intersect_key( $site, array_flip( $fields ) );
 
 		$data['plugins']  = Plugins::status( $site['plugins'] );
