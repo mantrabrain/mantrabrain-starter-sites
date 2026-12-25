@@ -27,8 +27,9 @@ const SiteCard = ( { site, large } ) => {
 						{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'blocklify-ai' ), site.pages, ago( site.updated ) ) }
 					</p>
 				</div>
+				{ large && <Button kind="primary" href={ '#/studio/' + site.id }>{ __( 'Open in the studio', 'blocklify-ai' ) }</Button> }
 				<Menu label={ sprintf( __( 'More for %s', 'blocklify-ai' ), site.title ) } items={ [
-					{ icon: 'pencil', label: __( 'Open in the studio', 'blocklify-ai' ), href: '#/studio/' + site.id },
+					! large && { icon: 'pencil', label: __( 'Open in the studio', 'blocklify-ai' ), href: '#/studio/' + site.id },
 					{ icon: 'eye', label: __( 'Preview in a new tab', 'blocklify-ai' ), href: previewUrl( site.id ), blank: true },
 					{ icon: 'copy', label: __( 'Make a copy', 'blocklify-ai' ), run: copy },
 					{ icon: 'trash-2', label: __( 'Delete', 'blocklify-ai' ), danger: true, run: () => setAsk( true ) },
@@ -76,7 +77,7 @@ export const Home = () => {
 					<h1>{ last ? __( 'Go on where you stopped', 'blocklify-ai' ) : __( 'Let’s make your website', 'blocklify-ai' ) }</h1>
 					<p>{ last ? __( 'Nothing on your live site changes until you press Launch.', 'blocklify-ai' ) : __( 'Three short steps, then you write directly on the page. Your live site stays as it is until you press Launch.', 'blocklify-ai' ) }</p>
 				</div>
-				{ last && <Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
+				{ last && <Button icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
 			</header>
 
 			{ last ? (
@@ -98,8 +99,6 @@ export const Home = () => {
 					</aside>
 				</div>
 			) : <Ways /> }
-
-			{ last && <section><h2>{ __( 'Begin something new', 'blocklify-ai' ) }</h2><Ways /></section> }
 		</main>
 	);
 };
@@ -134,7 +133,7 @@ export const countNames = {
 	page: __( 'Pages', 'blocklify-ai' ),
 	post: __( 'Posts', 'blocklify-ai' ),
 	product: __( 'Products', 'blocklify-ai' ),
-	attachment: __( 'Images', 'blocklify-ai' ),
+	attachment: __( 'Photos', 'blocklify-ai' ),
 	nav_menu_item: __( 'Menu entries', 'blocklify-ai' ),
 	widgets: __( 'Widgets', 'blocklify-ai' ),
 	updated: __( 'Updated pages', 'blocklify-ai' ),
@@ -199,8 +198,8 @@ export const History = () => {
 };
 
 export const UndoDialog = ( { item, onClose } ) => (
-	<Confirm title={ sprintf( __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
-		<p>{ __( 'The content it made is removed, and menus, front page and design go back to how they were before.', 'blocklify-ai' ) }</p>
+	<Confirm title={ sprintf( [ 'kit', 'ai' ].includes( item.type ) ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
+		<p>{ __( 'The content it made is removed, and menus, front page and design go back to how they were before.', 'blocklify-ai' ) }{ [ 'kit', 'ai' ].includes( item.type ) && ' ' + __( 'Your work in the studio stays.', 'blocklify-ai' ) }</p>
 		<p>{ __( 'Pages and posts you have changed since then stay.', 'blocklify-ai' ) }</p>
 	</Confirm>
 );
@@ -221,7 +220,7 @@ export const Help = () => {
 			<header className="bk-page__head"><h1>{ __( 'Help', 'blocklify-ai' ) }</h1></header>
 			<div className="bk-help">{ topics.map( ( [ q, a ] ) => <details key={ q }><summary>{ q }</summary><p>{ a }</p></details> ) }</div>
 			<h2>{ __( 'Keys in the studio', 'blocklify-ai' ) }</h2>
-			<dl className="bk-keys">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl>
+			<dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl>
 			<p><Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button></p>
 		</main>
 	);

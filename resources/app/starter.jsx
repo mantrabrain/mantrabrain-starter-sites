@@ -233,7 +233,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 
 	return (
 		<Dialog title={ site.title } wide onClose={ close } locked={ !! working } footer={ footer }>
-			{ usable && <ol className="bk-crumbs">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol> }
+			{ usable && <ol className="bk-stages">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol> }
 			{ error && <Notice kind="error" action={ ! info && usable && <Button small onClick={ inspect }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
 			{ busy && <Notice kind="warning" action={ <Button small href="#/job">{ __( 'Show', 'blocklify-ai' ) }</Button> }>{ __( 'Another import or launch has not ended yet.', 'blocklify-ai' ) }</Notice> }
 

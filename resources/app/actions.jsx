@@ -1,5 +1,5 @@
 /* What can be done in the studio, in one list: for the menu of a section, for the search and for the keys. */
-import { __, sprintf, boot, clone, sectionBySlug, studioSections, toPlain } from './core.js';
+import { __, sprintf, boot, store, clone, sectionBySlug, studioSections, toPlain } from './core.js';
 import { toast } from './ui.jsx';
 import { plainDesign } from './design.jsx';
 import { copyText, readText, toClipboard, fromClipboard, remember, unpack } from './library.jsx';
@@ -79,10 +79,10 @@ export const makeActions = ( w ) => {
 		const { item, page, at } = find( id );
 		const row = ( icon, label, run, more ) => ( { group: __( 'This section', 'blocklify-ai' ), icon, label, run, ...more } );
 		return [
-			row( 'copy', __( 'Copy', 'blocklify-ai' ), () => does.copy( id ), { keys: [ 'mod', 'C' ] } ),
+			row( 'clipboard-copy', __( 'Copy', 'blocklify-ai' ), () => does.copy( id ), { keys: [ 'mod', 'C' ] } ),
 			row( 'scissors', __( 'Cut', 'blocklify-ai' ), () => does.cut( id ), { keys: [ 'mod', 'X' ] } ),
 			row( 'clipboard-paste', __( 'Paste below', 'blocklify-ai' ), () => does.paste( id ), { keys: [ 'mod', 'V' ] } ),
-			row( 'layers', __( 'Duplicate', 'blocklify-ai' ), () => w.duplicate( id ), { keys: [ 'mod', 'D' ] } ),
+			row( 'copy', __( 'Duplicate', 'blocklify-ai' ), () => w.duplicate( id ), { keys: [ 'mod', 'D' ] } ),
 			row( 'bookmark', __( 'Keep for later', 'blocklify-ai' ), () => w.dialog( { type: 'keep', id } ), { more: 'save library template' } ),
 			row( 'paintbrush', __( 'Copy the design', 'blocklify-ai' ), () => does.copyDesign( id ), { keys: [ 'mod', 'alt', 'C' ] } ),
 			design && row( 'palette', __( 'Paste the design', 'blocklify-ai' ), () => does.pasteDesign( id ), { keys: [ 'mod', 'alt', 'V' ] } ),
@@ -94,6 +94,7 @@ export const makeActions = ( w ) => {
 	};
 	const everything = () => {
 		const { doc, pageId, selected } = w.now.current;
+		const { lists } = store;
 		const go = __( 'Go to', 'blocklify-ai' );
 		const act = __( 'Do', 'blocklify-ai' );
 		const set = __( 'Settings', 'blocklify-ai' );
@@ -119,6 +120,7 @@ export const makeActions = ( w ) => {
 			panel( 'look', 'palette', __( 'Colours, fonts, buttons', 'blocklify-ai' ), 'look style typography css custom width corners shadow' ),
 			panel( 'facts', 'store', __( 'Phone, address, opening hours', 'blocklify-ai' ), 'facts email name contact' ),
 			panel( 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ), 'products prices' ),
+			lists.can_change && panel( 'lists', 'list', __( 'Lists', 'blocklify-ai' ), 'homes jobs places events entries directory' ),
 			panel( 'todo', 'check', __( 'Before you launch', 'blocklify-ai' ), 'to do sample missing' ),
 			doc.frame === 'own' && { group: set, icon: 'panel-top', label: __( 'Header', 'blocklify-ai' ), more: 'menu logo', run: () => w.goto( '', 'header' ) },
 			doc.frame === 'own' && { group: set, icon: 'panel-bottom', label: __( 'Footer', 'blocklify-ai' ), run: () => w.goto( '', 'footer' ) },

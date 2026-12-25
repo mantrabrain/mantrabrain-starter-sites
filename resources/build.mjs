@@ -9,7 +9,7 @@ const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down che
 	grip-vertical panel-top panel-bottom panel-left-open panel-left-close download store heading pilcrow mouse-pointer-click hash
 	quote circle-play minus move-vertical code package newspaper briefcase-business utensils flower-2 hammer graduation-cap plane
 	calendar-days heart-pulse users bed-double megaphone user calendar inbox square-check circle-dot list-checks chevrons-up-down
-	mail-open rotate-ccw ban text-cursor-input arrow-down-right arrow-up-right scissors clipboard-paste bookmark keyboard
+	mail-open rotate-ccw ban text-cursor-input arrow-down-right arrow-up-right scissors clipboard-copy clipboard-paste bookmark keyboard
 	sliders-horizontal paintbrush command briefcase car cooking-pot list-plus`.split( /\s+/ );
 
 const list = icons.map( ( name ) => {
