@@ -7,7 +7,7 @@ body{margin:0;background:var(--bk-base,#fff);color:var(--bk-text,#4a5160);font:4
 .bk-own :where(h1,h2,h3,h4,h5,h6){margin:1.6em 0 .5em;color:var(--bk-ink,#10131a);font-family:var(--bk-font-heading,inherit);font-weight:var(--bk-weight,700);line-height:1.18;letter-spacing:-.012em;text-wrap:balance}
 .bk-own :where(h1){font-size:clamp(32px,4.6vw,52px)}.bk-own :where(h2){font-size:clamp(25px,3vw,34px)}.bk-own :where(h3){font-size:22px}.bk-own :where(h4,h5,h6){font-size:18px}
 .bk-own :where(p,ul,ol,dl,blockquote,pre,table,figure){margin:0 0 1.2em}
-.bk-own :where(main a){color:var(--bk-primary,#1f5eff);text-underline-offset:.2em}
+.bk-own :where(main a){color:var(--bk-link,var(--bk-primary,#1f5eff));text-underline-offset:.2em}
 .bk-own :where(a,button,input,textarea,select,summary):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:2px}
 .bk-own :where(img,video,svg,iframe){max-width:100%}.bk-own :where(img,video){height:auto;vertical-align:middle}
 .bk-own :where(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=hidden],[type=range]),textarea,select){width:100%;min-height:48px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--bk-text,#4a5160) 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);font:inherit;font-size:16px}

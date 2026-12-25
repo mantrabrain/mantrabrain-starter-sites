@@ -242,6 +242,10 @@ $waiting = static function ( $d, $t, $columns, $topics = array() ) {
 		return '<i style="display:block;width:' . $width . ';height:' . $height . 'px;margin-top:12px;border-radius:4px;background:currentColor;opacity:.13"></i>';
 	};
 
+	if ( ! $columns ) {
+		return '<p style="margin:0;font-size:15px;color:' . esc_attr( $t->color( 'text' ) ) . '">' . esc_html( $note ) . '</p>';
+	}
+
 	return '<div style="color:' . esc_attr( $t->color( 'text' ) ) . '"><p style="margin:0 0 22px;font-size:16px">' . esc_html( $note ) . '</p><div aria-hidden="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px">'
 		. str_repeat( '<div><i style="display:block;aspect-ratio:3/2;border-radius:' . esc_attr( $t->radius() ) . ';background:currentColor;opacity:.09"></i>' . $bar( '92%', 16 ) . $bar( '64%', 16 ) . $bar( '38%', 9 ) . '</div>', $columns ) . '</div></div>';
 };
@@ -356,10 +360,10 @@ return array(
 		'tone'        => 'soft',
 		'fields'      => array( 'title' => F::text( 'Just in' ), 'topic' => $topic, 'count' => $many( array( '3', '4' ), '4' ), 'showdate' => $switch( true ) ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $waiting ) {
-			$empty = $waiting( $d, $t, 4 );
+			$empty = $waiting( $d, $t, 0 );
 			$plain = array( 'showtopic' => false, 'showauthor' => false, 'showexcerpt' => false, 'fresh' => false ) + $d;
 			$label = '' !== $d['title'] ? Blocks::paragraph( $d['title'], array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ), 'color' => array( 'text' => $t->color( 'accent' ) ), 'typography' => array( 'fontSize' => '15px', 'fontWeight' => '700' ) ) ) ) : '';
-			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 3, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'bk-line', 'quiet' => true ) );
+			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 2, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'bk-line', 'quiet' => true ) );
 			$pad   = array( 'top' => '18px', 'bottom' => '18px', 'left' => '24px', 'right' => '24px' );
 
 			return $t->section(

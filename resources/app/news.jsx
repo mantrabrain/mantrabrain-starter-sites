@@ -1,6 +1,6 @@
 /* Posts in the studio: which category a section shows, a quick way to write, and how an article looks. */
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, sprintf, api, update, store, useStore, previewUrl, sectionBySlug } from './core.js';
+import { __, sprintf, boot, api, update, store, useStore, previewUrl, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Select, Toggle, Choice, Dialog, Spinner } from './ui.jsx';
 
 const isNews = ( item ) => sectionBySlug[ item.section ]?.category === 'blog';
@@ -34,7 +34,7 @@ export const TermField = ( { label, value, onChange } ) => {
 	const name = auto && news.topics.find( ( t ) => t.id === news.top[ auto[ 1 ] - 1 ] )?.name;
 	const options = [
 		[ 0, __( 'All categories', 'blocklify-ai' ) ],
-		...( auto ? [ [ value, name ? sprintf( /* translators: %s: name of a category */ __( 'Chosen for you: %s', 'blocklify-ai' ), name ) : __( 'Chosen for you, once you have more categories', 'blocklify-ai' ) ] ] : [] ),
+		...( auto ? [ [ value, name ? sprintf( /* translators: %s: name of a category */ __( 'Chosen for you: %s', 'blocklify-ai' ), name ) : __( 'Chosen for you', 'blocklify-ai' ) ] ] : [] ),
 		...news.topics.map( ( t ) => [ t.id, t.name ] ),
 	];
 	return <Select label={ label } value={ value || 0 } onChange={ ( v ) => onChange( /^top:/.test( v ) ? v : Number( v ) ) } options={ options } />;
@@ -135,6 +135,12 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 
 export const ArticlesRow = ( props ) => {
 	const [ open, setOpen ] = useState( false );
+	if ( boot.theme.block ) {
+		return <>
+			<h3>{ __( 'Articles', 'blocklify-ai' ) }</h3>
+			<p className="bk-muted">{ __( 'Your theme shows single articles and categories. They get your header, footer, colours and fonts; the rest you change in the site editor of WordPress.', 'blocklify-ai' ) }</p>
+		</>;
+	}
 	return <>
 		<h3>{ __( 'Articles', 'blocklify-ai' ) }</h3>
 		<p className="bk-muted">{ __( 'What stands around your posts: author, links to share, more to read, comments.', 'blocklify-ai' ) }</p>

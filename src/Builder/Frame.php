@@ -635,6 +635,13 @@ final class Frame {
 	public static function enqueue() {
 		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 
+		// A pale main colour is fine for a button, but nobody can read links in it.
+		$colors = Styles::get()['colors'];
+		if ( min( Styles::contrast( $colors['primary'], $colors['base'] ), Styles::contrast( $colors['primary'], $colors['soft'] ) ) < 4.5 ) {
+			self::add_css( '.bk-own{--bk-link:var(--bk-ink,#10131a)}' );
+		}
+
+
 		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
 			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
