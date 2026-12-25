@@ -79,7 +79,8 @@ final class Lists {
 	public static function all() {
 		$all = get_option( self::OPTION );
 
-		return is_array( $all ) ? $all : array();
+		// This runs on every page. A damaged entry must not take the website down.
+		return is_array( $all ) ? array_filter( $all, 'is_array' ) : array();
 	}
 
 	/**
