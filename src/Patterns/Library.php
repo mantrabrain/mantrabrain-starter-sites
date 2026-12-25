@@ -656,7 +656,7 @@ final class Library {
 	 * The sections are also in the pattern list of the block editor.
 	 */
 	public static function register_patterns() {
-		if ( ! Settings::get( 'native_patterns' ) || ! ( is_admin() || self::is_rest() ) ) {
+		if ( ! ( is_admin() || self::is_rest() ) || ! Settings::get( 'native_patterns' ) ) {
 			return;
 		}
 
@@ -677,7 +677,7 @@ final class Library {
 				'categories'    => array( 'blocklify-' . $section['category'] ),
 				'keywords'      => array( 'blocklify', $section['category'] ),
 				'viewportWidth' => 1300,
-				'content'       => self::render( $slug, self::example( $section ), array(), array( 'facts' => $facts ) ),
+				'content'       => Older::adapt( self::render( $slug, self::example( $section ), array(), array( 'facts' => $facts ) ) ),
 			);
 
 			if ( ! empty( $section['site_editor'] ) ) {

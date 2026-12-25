@@ -212,7 +212,10 @@ final class Registry {
 				'content'     => '',
 				'widgets'     => '',
 				'customizer'  => '',
-				'shop'        => '',
+				'ambikly'     => '',
+				'front_page'  => '',
+				'posts_page'  => '',
+				'menus'       => array(),
 				'pages'       => array(),
 				'styles'      => array(),
 				'config'      => array(),
@@ -220,6 +223,35 @@ final class Registry {
 			),
 			$args
 		);
+
+		// What comes from a file or from another plugin is checked before it reaches a screen.
+		foreach ( array( 'title', 'description', 'theme', 'type', 'content', 'widgets', 'customizer', 'ambikly', 'notice' ) as $name ) {
+			$site[ $name ] = is_scalar( $site[ $name ] ) ? (string) $site[ $name ] : '';
+		}
+		foreach ( array( 'screenshot', 'preview_url', 'buy_url' ) as $name ) {
+			$site[ $name ] = is_string( $site[ $name ] ) ? esc_url_raw( $site[ $name ], array( 'http', 'https' ) ) : '';
+		}
+		foreach ( array( 'categories', 'builder' ) as $name ) {
+			$site[ $name ] = array_values( array_filter( (array) $site[ $name ], 'is_string' ) );
+		}
+		foreach ( array( 'plugins', 'pages', 'styles', 'config', 'menus' ) as $name ) {
+			$site[ $name ] = is_array( $site[ $name ] ) ? $site[ $name ] : array();
+		}
+
+		// Short forms of what the files of the demo server call core_options and customizer_data_update.
+		foreach ( array( 'front_page' => 'page_on_front', 'posts_page' => 'page_for_posts' ) as $name => $option ) {
+			if ( $site[ $name ] ) {
+				$site['config']['core_options'][ $option ] = $site[ $name ];
+			}
+		}
+		if ( $site['menus'] ) {
+			$site['config']['customizer_data_update']['nav_menu_locations'] = $site['menus'];
+		}
+
+		// Products need their shop.
+		if ( $site['ambikly'] && ! isset( $site['plugins']['ambikly'] ) ) {
+			$site['plugins']['ambikly'] = array( 'name' => 'Ambikly', 'slug' => 'ambikly/ambikly.php' );
+		}
 
 		$themes   = self::themes();
 		$template = get_template();

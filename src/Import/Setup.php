@@ -46,6 +46,11 @@ final class Setup {
 		// Leftovers of the export that would point to the wrong things here.
 		unset( $mods[0], $mods['custom_css_post_id'], $mods['sidebars_widgets'] );
 
+		if ( empty( $parts['identity'] ) ) {
+			// The owner keeps the logo and the icon.
+			unset( $mods['custom_logo'], $data['options']['site_icon'] );
+		}
+
 		$mods = $importer->rewrite_deep( $mods );
 		$mods = self::fetch_images( $mods );
 
@@ -120,7 +125,7 @@ final class Setup {
 	 * @return bool
 	 */
 	private static function may_set_option( $name ) {
-		$no = array( 'woocommerce_demo_store', 'woocommerce_demo_store_notice', 'woocommerce_terms_page_id' );
+		$no = array( 'woocommerce_demo_store', 'woocommerce_demo_store_notice', 'woocommerce_terms_page_id', 'users_can_register', 'default_role', 'siteurl', 'home', 'admin_email', 'active_plugins', 'template', 'stylesheet' );
 
 		if ( in_array( $name, $no, true ) ) {
 			return false;
@@ -270,7 +275,7 @@ final class Setup {
 		}
 
 		$config   = $site['config'];
-		$sidebars = wp_get_sidebars_widgets();
+		$sidebars = (array) get_option( 'sidebars_widgets', array() );
 		$placed   = 0;
 
 		foreach ( $data as $sidebar => $widgets ) {
@@ -326,6 +331,10 @@ final class Setup {
 	private static function widget( $widget, $base, $number, $config, $importer ) {
 		$state  = $importer->state();
 		$widget = self::fetch_images( $importer->rewrite_deep( $widget ) );
+
+		if ( 'block' === $base && isset( $widget['content'] ) && is_string( $widget['content'] ) ) {
+			$widget['content'] = $importer->content( $widget['content'] );
+		}
 
 		foreach ( $widget as $key => $value ) {
 			if ( ! is_numeric( $value ) || $value < 1 ) {

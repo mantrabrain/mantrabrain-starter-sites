@@ -11,6 +11,7 @@
 namespace Blocklify\Import;
 
 use Blocklify\Core\Settings;
+use Blocklify\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -106,7 +107,8 @@ final class Importer {
 			'attachment'        => 0,
 			'wp_block'          => 1,
 			'product_variation' => 3,
-			'nav_menu_item'     => 4,
+			'wp_navigation'     => 4,
+			'nav_menu_item'     => 5,
 		);
 
 		foreach ( $data['posts'] as $i => $post ) {
@@ -153,7 +155,7 @@ final class Importer {
 	 * Go on until the time is up.
 	 *
 	 * @param float    $until microtime.
-	 * @param callable $save  Called before each item, so that a crash can be told from a pause.
+	 * @param callable $save  Called before each item, so that a crash can be told from a pause. Gives false to stop.
 	 * @return bool Whether everything is done.
 	 */
 	public function run( $until, $save ) {
@@ -172,12 +174,21 @@ final class Importer {
 				$this->note( sprintf( __( 'Left out "%s": the server stopped while importing it.', 'blocklify-ai' ), isset( $item['title'] ) ? $item['title'] : $item['name'] ) );
 			} else {
 				$this->state['tries']++;
-				call_user_func( $save, $this->state );
 
-				if ( $at < $terms ) {
-					$this->term( $item );
-				} else {
-					$this->post( $item );
+				if ( false === call_user_func( $save, $this->state ) ) {
+					break;
+				}
+
+				try {
+					if ( $at < $terms ) {
+						$this->term( $item );
+					} else {
+						$this->post( $item );
+					}
+				} catch ( \Throwable $error ) {
+					// A fault of another plugin at one post is no reason to give up the rest.
+					/* translators: 1: title of a post, 2: error */
+					$this->note( sprintf( __( 'Could not import "%1$s": %2$s', 'blocklify-ai' ), isset( $item['title'] ) ? $item['title'] : $item['name'], $error->getMessage() ) );
 				}
 			}
 
@@ -315,6 +326,8 @@ final class Importer {
 			return false;
 		}
 
+		Extras::add( Content::record(), 'attribute', $made );
+
 		// WooCommerce registers it itself from the next request on.
 		register_taxonomy( $taxonomy, array( 'product' ), array( 'hierarchical' => true, 'show_ui' => false, 'query_var' => true, 'rewrite' => false ) );
 
@@ -381,6 +394,12 @@ final class Importer {
 		if ( ! $same ) {
 			$same = post_exists( wp_slash( $post['title'] ), '', $post['date'], $type );
 			$same = $same && 'trash' !== get_post_status( $same ) ? $same : 0;
+
+			// The server stopped in the middle of this post: it has no categories and settings yet. Make it again.
+			if ( $same && Content::record() && ! in_array( (int) $same, $this->state['posts'], true ) && get_post_meta( $same, Content::META, true ) === Content::record() ) {
+				wp_delete_post( $same, true );
+				$same = 0;
+			}
 		}
 
 		if ( $same ) {
@@ -447,6 +466,13 @@ final class Importer {
 	 */
 	private function store_page( $post ) {
 		$name = str_replace( '-', '', $post['name'] );
+
+		if ( 'ambikly' === Shop::active() ) {
+			$names = array( 'shop' => 'shop', 'cart' => 'cart', 'checkout' => 'checkout', 'account' => 'account', 'myaccount' => 'account', 'thankyou' => 'thank_you', 'orderreceived' => 'thank_you' );
+			$url   = isset( $names[ $name ] ) ? \Blocklify\Builder\Sites::ambikly_page( $names[ $name ] ) : '';
+
+			return $url ? url_to_postid( $url ) : 0;
+		}
 
 		if ( function_exists( 'wc_get_page_id' ) && in_array( $name, array( 'shop', 'cart', 'checkout', 'myaccount' ), true ) ) {
 			$id = (int) wc_get_page_id( $name );
@@ -560,7 +586,21 @@ final class Importer {
 		$done = self::find_image( $url );
 
 		if ( ! $done ) {
+			$is_again = $this->state['tries'] > 1;
+
+			if ( $is_again ) {
+				// The first try ended while the smaller sizes were made. Do without them.
+				self::remove_half_images();
+				add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
+				add_filter( 'big_image_size_threshold', '__return_false', 99 );
+			}
+
 			$done = self::fetch( $url, $post );
+
+			if ( $is_again ) {
+				remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
+				remove_filter( 'big_image_size_threshold', '__return_false', 99 );
+			}
 
 			if ( is_wp_error( $done ) ) {
 				/* translators: 1: name of an image, 2: error */
@@ -582,6 +622,17 @@ final class Importer {
 
 		$this->state['posts'][ $post['id'] ]            = (int) $done;
 		$this->state['urls'][ self::url_key( $url ) ] = (int) $done;
+	}
+
+	/**
+	 * Images of this import that never got as far as knowing where they come from.
+	 */
+	private static function remove_half_images() {
+		foreach ( Content::record() ? Content::ids( "p.post_type = 'attachment'", 0, Content::record() ) : array() as $id ) {
+			if ( ! get_post_meta( $id, '_blocklify_ai_url', true ) ) {
+				wp_delete_attachment( $id, true );
+			}
+		}
 	}
 
 	/**
@@ -635,6 +686,7 @@ final class Importer {
 			return new \WP_Error( 'type', __( 'This type of file is not allowed on your site.', 'blocklify-ai' ) );
 		}
 
+		Job::still_here();
 		$file = download_url( $url, (int) Settings::get( 'import_timeout' ) );
 
 		if ( is_wp_error( $file ) ) {
@@ -817,7 +869,7 @@ final class Importer {
 	 * @param string $text
 	 * @return string
 	 */
-	private function content( $text ) {
+	public function content( $text ) {
 		$text  = $this->rewrite( $text );
 		$posts = $this->state['posts'];
 		$new   = static function ( $m ) use ( $posts ) {
@@ -843,10 +895,45 @@ final class Importer {
 			$text
 		);
 
+		$text = self::map_blocks( $text, 'navigation(?:-link|-submenu)?', array( 'id' => $posts, 'ref' => $posts ) );
+
+		if ( isset( $this->state['shop'] ) ) {
+			$shop = $this->state['shop'];
+			$text = self::map_blocks( $text, 'ambikly/[a-z-]+', array( 'category' => $shop['category'], 'productId' => $shop['product'], 'product' => $shop['product'] ) );
+		}
+
 		return preg_replace_callback(
 			'/(\[gallery[^\]]*\bids=["\'])([\d,\s]+)/',
 			function ( $m ) {
 				return $m[1] . $this->map_ids( $m[2] );
+			},
+			$text
+		);
+	}
+
+	/**
+	 * New ids in the settings of certain blocks.
+	 *
+	 * @param string  $text
+	 * @param string  $names Pattern for the names of the blocks.
+	 * @param array[] $maps  Setting => old id => new id.
+	 * @return string
+	 */
+	private static function map_blocks( $text, $names, $maps ) {
+		return preg_replace_callback(
+			'~<!-- wp:' . $names . '\s+\{.*?\}\s+/?-->~s',
+			static function ( $m ) use ( $maps ) {
+				if ( false !== strpos( $m[0], '"kind":"taxonomy"' ) ) {
+					return $m[0];
+				}
+
+				return preg_replace_callback(
+					'/"(' . implode( '|', array_keys( $maps ) ) . ')":(\d+)/',
+					static function ( $n ) use ( $maps ) {
+						return '"' . $n[1] . '":' . ( isset( $maps[ $n[1] ][ (int) $n[2] ] ) ? $maps[ $n[1] ][ (int) $n[2] ] : $n[2] );
+					},
+					$m[0]
+				);
 			},
 			$text
 		);

@@ -44,16 +44,27 @@ final class Content {
 	}
 
 	/**
+	 * Import that is running in this request.
+	 *
+	 * @return string Empty when there is none.
+	 */
+	public static function record() {
+		return self::$record;
+	}
+
+	/**
 	 * Stop marking.
 	 */
 	public static function untrack() {
 		remove_action('wp_insert_post', array(__CLASS__, 'post_made'), 10);
 		remove_action('add_attachment', array(__CLASS__, 'attachment_made'));
 		remove_action('created_term', array(__CLASS__, 'term_made'));
+		self::$record = '';
 	}
 
 	public static function post_made($post_id, $post, $update) {
-		if (!$update && 'revision' !== $post->post_type) {
+		// The extra CSS of the theme comes and goes with the copy of the settings.
+		if (!$update && !in_array($post->post_type, array('revision', 'custom_css'), true)) {
 			update_post_meta($post_id, self::META, self::$record);
 		}
 	}

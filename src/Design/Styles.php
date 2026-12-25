@@ -424,7 +424,7 @@ final class Styles {
 	 * Load the style sheet, on the site and in the editor. Without saved styles the sections carry all they need.
 	 */
 	public static function enqueue() {
-		$styles = apply_filters( 'blocklify_ai_current_styles', is_array( get_option( self::OPTION ) ) ? self::get() : null );
+		$styles = apply_filters( 'blocklify_ai_current_styles', is_array( \Blocklify\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
 
 		if ( ! $styles && ! is_admin() && ! Canvas::is_canvas() ) {
 			return;

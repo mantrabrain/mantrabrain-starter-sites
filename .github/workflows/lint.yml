@@ -5,6 +5,9 @@ on:
     branches: [master, main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   php-syntax:
     name: PHP ${{ matrix.php }} syntax
@@ -12,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The plugin supports WordPress 4.7+, so it still has to parse on old PHP.
-        php: ['5.6', '7.4', '8.4']
+        # The oldest version the plugin supports, the one most sites have, and the newest.
+        php: ['7.4', '8.2', '8.5']
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -27,4 +30,33 @@ jobs:
       - name: Check syntax
         run: |
           find . -path ./node_modules -prune -o -name '*.php' -print0 \
-            | xargs -0 -n1 -P4 php -l
+            | xargs -0 -n1 -P4 php -d error_reporting=-1 -d display_errors=1 -l > lint.txt || { grep -v '^No syntax errors' lint.txt; exit 1; }
+          # Deprecated syntax is no error for PHP, but one for us.
+          ! grep -E 'Deprecated|Warning' lint.txt
+
+  release:
+    name: Versions and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: The version is the same everywhere
+        run: |
+          header=$(sed -n 's/^ \* Version: *//p' mantrabrain-starter-sites.php)
+          constant=$(sed -n "s/^define( 'BLOCKLIFY_AI_VERSION', '\(.*\)' );/\1/p" mantrabrain-starter-sites.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          echo "header $header, constant $constant, readme $stable"
+          test -n "$header" && test "$header" = "$constant" && test "$header" = "$stable"
+          grep -q "^= $header" readme.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: The built scripts belong to the source
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- assets/app.js assets/editor.js resources/app/icons.js

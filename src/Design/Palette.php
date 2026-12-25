@@ -139,10 +139,10 @@ final class Palette {
 
 		$is_light = Styles::contrast( $hex, '#000000' ) > 10;
 		$text     = $head;
-		$card     = 'rgba(255,255,255,0.6)';
+		$card     = '#ffffff99';
 
 		if ( $is_light ) {
-			$soft = '#ffffff' === $hex ? array( 'rgba(255,255,255,0.76)' => 0.76, 'rgba(255,255,255,0.88)' => 0.88 ) : array();
+			$soft = '#ffffff' === $hex ? array( '#ffffffc2' => 0.76, '#ffffffe0' => 0.88 ) : array();
 			foreach ( $soft as $value => $alpha ) {
 				if ( self::lowest( '#ffffff', $grounds, $alpha ) >= 5 ) {
 					$text = $value;
@@ -155,7 +155,7 @@ final class Palette {
 				},
 				$grounds
 			);
-			$card = self::lowest( $hex, $lighter ) >= 5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.16)';
+			$card = self::lowest( $hex, $lighter ) >= 5 ? '#ffffff14' : '#00000029';
 		} elseif ( self::lowest( self::hex( 'text', $tokens ), $grounds ) >= 4.5 ) {
 			$text = $css( 'text' );
 		}
@@ -170,7 +170,7 @@ final class Palette {
 			'text'       => $text,
 			'accent'     => self::lowest( $main, $grounds ) >= 4.5 ? $css( 'primary' ) : $head,
 			'card'       => $card,
-			'line'       => $is_light ? 'rgba(255,255,255,0.24)' : 'rgba(0,0,0,0.14)',
+			'line'       => $is_light ? '#ffffff3d' : '#00000024',
 			'button'     => $shown ? $css( 'primary' ) : $head,
 			'on-button'  => $shown ? $css( 'on-primary' ) : $inside,
 		);

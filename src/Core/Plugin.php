@@ -72,16 +72,42 @@ final class Plugin {
 		}
 
 		add_action( 'init', array( $this, 'textdomain' ), 1 );
+		add_filter( 'load_script_translation_file', array( $this, 'script_translations' ), 10, 3 );
 
 		do_action( 'blocklify_ai_loaded' );
 		do_action( 'mantrabrain_starter_sites_loaded' );
 	}
 
 	/**
-	 * Translations that come with the plugin. Those from WordPress.org load on their own.
+	 * Translations. WordPress.org names its files after the folder of the plugin, which kept its earlier name, so WordPress
+	 * would not find them for this text domain on its own.
 	 */
 	public function textdomain() {
+		$file = WP_LANG_DIR . '/plugins/mantrabrain-starter-sites-' . determine_locale() . '.mo';
+
+		if ( is_readable( $file ) ) {
+			load_textdomain( 'blocklify-ai', $file );
+		}
+
 		load_plugin_textdomain( 'blocklify-ai', false, dirname( plugin_basename( BLOCKLIFY_AI_FILE ) ) . '/languages' );
+	}
+
+	/**
+	 * The same for the texts of the scripts.
+	 *
+	 * @param string|false $file
+	 * @param string       $handle
+	 * @param string       $domain
+	 * @return string|false
+	 */
+	public function script_translations( $file, $handle, $domain ) {
+		if ( 'blocklify-ai' !== $domain || ! $file || is_readable( $file ) ) {
+			return $file;
+		}
+
+		$other = WP_LANG_DIR . '/plugins/' . preg_replace( '/^blocklify-ai-/', 'mantrabrain-starter-sites-', basename( $file ) );
+
+		return is_readable( $other ) ? $other : $file;
 	}
 
 	/**

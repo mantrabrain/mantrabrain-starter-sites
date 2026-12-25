@@ -63,9 +63,14 @@ export const JobView = ( { job, onDone } ) => {
 		}
 	};
 	const cancel = async () => {
-		update( await api( 'POST', '/job/cancel' ) );
-		refresh().catch( () => {} );
-		toast( __( 'Stopped. What was made so far can be undone in the history.', 'blocklify-ai' ) );
+		setError( '' );
+		try {
+			update( await api( 'POST', '/job/cancel' ) );
+			refresh().catch( () => {} );
+			toast( __( 'Stopped. What was made so far can be undone in the history.', 'blocklify-ai' ) );
+		} catch ( e ) {
+			setError( e.message );
+		}
 	};
 	const isUndo = job.type === 'undo';
 	const done = job.status === 'done';
@@ -113,6 +118,7 @@ export const JobView = ( { job, onDone } ) => {
 					{ job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
 					{ boot.can.import && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				</> }
+				{ job.status === 'cancelled' && ! isUndo && boot.can.import && ( store.history || [] ).some( ( i ) => i.id === job.record && i.undo ) && <Button kind="primary" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button kind="ghost" onClick={ onDone }>{ __( 'Back', 'blocklify-ai' ) }</Button> : <Button kind="ghost" href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
 			</div>
 			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ __( 'What was made so far stays, and you can undo it in the history.', 'blocklify-ai' ) }</p></Confirm> }

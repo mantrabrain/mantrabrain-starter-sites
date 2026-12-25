@@ -118,7 +118,8 @@ final class History {
 		// What only served to undo an entry goes with it.
 		foreach ( array_diff( wp_list_pluck( self::all(), 'id' ), wp_list_pluck( array_slice( $list, 0, $limit ), 'id' ) ) as $id ) {
 			delete_option( \Blocklify\Builder\Composer::BEFORE . $id );
-			delete_option( \Blocklify\Import\Backup::EARLIER . $id );
+			delete_option( \Blocklify\Import\Extras::OPTION . $id );
+			\Blocklify\Import\Backup::take_out( $id, false );
 		}
 
 		update_option( self::OPTION, array_slice( $list, 0, $limit ), false );

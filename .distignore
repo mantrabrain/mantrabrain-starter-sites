@@ -6,10 +6,13 @@
 /.idea
 /.vscode
 /node_modules
+/docs
+/tests
 /svn-repository
 
 .gitignore
 .gitattributes
 .distignore
+/package-lock.json
 .DS_Store
 Thumbs.db

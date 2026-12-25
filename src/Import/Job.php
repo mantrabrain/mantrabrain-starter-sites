@@ -25,6 +25,15 @@ final class Job {
 	const OPTION = 'blocklify_ai_job';
 	const LOCK   = 'blocklify_ai_job_lock';
 	const CRON   = 'blocklify_ai_job_step';
+	const STOP   = 'blocklify_ai_job_stop';
+	const MOST   = 50 * MB_IN_BYTES;
+
+	/**
+	 * Whether this request holds the lock.
+	 *
+	 * @var bool
+	 */
+	private static $is_mine = false;
 
 	/**
 	 * Hooks.
@@ -52,6 +61,7 @@ final class Job {
 			'download' => __( 'Fetching and checking the files', 'blocklify-ai' ),
 			'backup'   => __( 'Saving your current setup', 'blocklify-ai' ),
 			'clean'    => __( 'Removing the earlier demo content', 'blocklify-ai' ),
+			'shop'     => __( 'Adding the products', 'blocklify-ai' ),
 			'content'  => __( 'Importing content and images', 'blocklify-ai' ),
 			'connect'  => __( 'Connecting links and menus', 'blocklify-ai' ),
 			'design'   => __( 'Applying the design', 'blocklify-ai' ),
@@ -128,6 +138,7 @@ final class Job {
 	private static function weight( $steps, $at, $part ) {
 		$long = array(
 			'download' => 6,
+			'shop'     => 25,
 			'content'  => 70,
 			'photos'   => 40,
 			'pages'    => 30,
@@ -160,7 +171,7 @@ final class Job {
 			return $free;
 		}
 
-		if ( $site['locked'] ) {
+		if ( ! empty( $site['locked'] ) ) {
 			return new \WP_Error( 'locked', __( 'This site belongs to the Pro version of the theme.', 'blocklify-ai' ), array( 'status' => 403 ) );
 		}
 
@@ -173,7 +184,7 @@ final class Job {
 		$clean = ! empty( $args['clean'] );
 		$steps = $kit
 			? array( 'backup', 'clean', 'photos', 'pages', 'finish' )
-			: array( 'download', 'backup', 'clean', 'content', 'connect', 'design', 'widgets', 'finish' );
+			: array( 'download', 'backup', 'clean', 'shop', 'content', 'connect', 'design', 'widgets', 'finish' );
 
 		if ( ! $clean ) {
 			$steps = array_values( array_diff( $steps, array( 'clean' ) ) );
@@ -181,10 +192,20 @@ final class Job {
 		if ( empty( $parts['widgets'] ) ) {
 			$steps = array_values( array_diff( $steps, array( 'widgets' ) ) );
 		}
+		if ( empty( $parts['other'] ) || empty( $site['ambikly'] ) ) {
+			$steps = array_values( array_diff( $steps, array( 'shop' ) ) );
+		}
 
 		$chosen = array();
 		foreach ( self::parts() as $part ) {
 			$chosen[ $part ] = ! empty( $parts[ $part ] );
+		}
+
+		// Two windows may ask at the same moment.
+		if ( ! self::lock() || is_wp_error( self::is_free() ) ) {
+			self::unlock();
+
+			return self::busy();
 		}
 
 		$record = History::add(
@@ -209,6 +230,7 @@ final class Job {
 				)
 			)
 		);
+		self::unlock();
 
 		return true;
 	}
@@ -232,6 +254,12 @@ final class Job {
 			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'blocklify-ai' ), array( 'status' => 409 ) );
 		}
 
+		if ( ! self::lock() || is_wp_error( self::is_free() ) ) {
+			self::unlock();
+
+			return self::busy();
+		}
+
 		$backup = Backup::get();
 		$steps  = array( 'remove' );
 
@@ -250,10 +278,11 @@ final class Job {
 					'title'  => $item['title'],
 					'steps'  => $steps,
 					'step'   => 'remove',
-					'total'  => count( Content::ids( '1=1', 0, $record ) ),
+					'total'  => count( Content::ids( '1=1', 0, $record ) ) + count( Extras::get( $record ) ),
 				)
 			)
 		);
+		self::unlock();
 
 		return true;
 	}
@@ -293,10 +322,17 @@ final class Job {
 		$job = self::get();
 
 		if ( $job && in_array( $job['status'], array( 'running', 'failed' ), true ) ) {
-			return new \WP_Error( 'busy', __( 'Another import has not ended yet. Continue it or undo it first.', 'blocklify-ai' ), array( 'status' => 409 ) );
+			return self::busy();
 		}
 
 		return true;
+	}
+
+	/**
+	 * @return \WP_Error
+	 */
+	private static function busy() {
+		return new \WP_Error( 'busy', __( 'Another import or launch has not ended yet. Continue it or stop it first.', 'blocklify-ai' ), array( 'status' => 409 ) );
 	}
 
 	/**
@@ -344,14 +380,34 @@ final class Job {
 			return new \WP_Error( 'no_job', __( 'There is nothing to stop.', 'blocklify-ai' ), array( 'status' => 409 ) );
 		}
 
-		// Let a step that is running now come to its end.
+		// The request that is at work now comes to the end of its file or page. It ends the job itself, if it is slower.
+		update_option( self::STOP, $job['id'], false );
+
 		for ( $i = 0; $i < 20 && ! self::lock(); $i++ ) {
 			usleep( 500000 );
 		}
 
-		$job = self::get();
+		if ( self::$is_mine ) {
+			$job = self::get();
+
+			if ( $job && in_array( $job['status'], array( 'running', 'failed' ), true ) ) {
+				self::end( $job );
+			}
+
+			self::unlock();
+		}
+
+		return true;
+	}
+
+	/**
+	 * Somebody has stopped the job.
+	 *
+	 * @param array $job
+	 */
+	private static function end( $job ) {
 		self::remove_dir( $job['dir'] );
-		$made = count( Content::ids( '1=1', 1, $job['record'] ) );
+		$made = Content::ids( '1=1', 1, $job['record'] ) || Extras::get( $job['record'] );
 
 		$job['status'] = 'cancelled';
 		$job['dir']    = '';
@@ -362,15 +418,13 @@ final class Job {
 			array(
 				'status' => 'cancelled',
 				'ended'  => time(),
-				'undo'   => (bool) $made || 'download' !== $job['step'],
+				'undo'   => $made || 'download' !== $job['step'],
 				'log'    => self::log( $job ),
 			)
 		);
 		Content::seal( $job['record'] );
+		delete_option( self::STOP );
 		wp_clear_scheduled_hook( self::CRON );
-		self::unlock();
-
-		return true;
 	}
 
 	/**
@@ -399,27 +453,69 @@ final class Job {
 	}
 
 	/**
-	 * Only one request at a time.
+	 * Only one request at a time. The lock of a request that died is free again after some minutes.
 	 *
 	 * @return bool
 	 */
 	private static function lock() {
 		global $wpdb;
 
+		if ( self::$is_mine ) {
+			return true;
+		}
+
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->options WHERE option_name = %s AND option_value < %d", self::LOCK, time() - 3 * MINUTE_IN_SECONDS ) );
 
-		return (bool) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::LOCK, time() ) );
+		self::$is_mine = (bool) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO $wpdb->options (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::LOCK, time() ) );
 		// phpcs:enable
+
+		if ( self::$is_mine ) {
+			static $is_watched = false;
+
+			// Out of memory or out of time: nobody should have to wait for the lock.
+			if ( ! $is_watched ) {
+				$is_watched = true;
+				register_shutdown_function( array( __CLASS__, 'unlock' ) );
+			}
+		}
+
+		return self::$is_mine;
+	}
+
+	/**
+	 * A long piece of work goes on, so the lock is still needed.
+	 */
+	public static function still_here() {
+		global $wpdb;
+
+		if ( self::$is_mine ) {
+			$wpdb->update( $wpdb->options, array( 'option_value' => time() ), array( 'option_name' => self::LOCK ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
 	}
 
 	/**
 	 * Let the next request in.
 	 */
-	private static function unlock() {
+	public static function unlock() {
 		global $wpdb;
 
-		$wpdb->delete( $wpdb->options, array( 'option_name' => self::LOCK ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( self::$is_mine ) {
+			self::$is_mine = false;
+			$wpdb->delete( $wpdb->options, array( 'option_name' => self::LOCK ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+	}
+
+	/**
+	 * Whether somebody wants to stop the job that is at work in this request.
+	 *
+	 * @param array $job
+	 * @return bool
+	 */
+	private static function is_stopped( $job ) {
+		global $wpdb;
+
+		return $job['id'] === $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", self::STOP ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
@@ -454,6 +550,11 @@ final class Job {
 		}
 
 		do {
+			if ( self::is_stopped( $job ) ) {
+				self::end( $job );
+				break;
+			}
+
 			$step = $job['step'];
 
 			if ( $job['tries'] >= 3 ) {
@@ -495,6 +596,7 @@ final class Job {
 			}
 
 			self::save( $job );
+			self::still_here();
 		} while ( 'running' === $job['status'] && microtime( true ) < $until );
 
 		Content::untrack();
@@ -555,20 +657,21 @@ final class Job {
 			$path = realpath( $url );
 			$ok   = false;
 
+			// Links in the path are followed first, so nothing outside of these folders can be read.
 			foreach ( array( get_template_directory(), get_stylesheet_directory(), WP_PLUGIN_DIR ) as $dir ) {
 				$dir = realpath( $dir );
 				$ok  = $ok || ( $path && $dir && 0 === strpos( $path, $dir . DIRECTORY_SEPARATOR ) );
 			}
 
 			// phpcs:ignore WordPress.WP.AlternativeFunctions -- A local file.
-			return $ok && is_readable( $path ) ? (string) file_get_contents( $path ) : new \WP_Error( 'no_file', __( 'A file of this site is missing.', 'blocklify-ai' ) );
+			return $ok && is_readable( $path ) ? (string) file_get_contents( $path ) : new \WP_Error( 'not_found', __( 'A file of this site is missing.', 'blocklify-ai' ) );
 		}
 
 		$response = wp_safe_remote_get(
 			$url,
 			array(
 				'timeout'             => (int) Settings::get( 'import_timeout' ),
-				'limit_response_size' => 30 * MB_IN_BYTES,
+				'limit_response_size' => self::MOST,
 			)
 		);
 
@@ -581,10 +684,12 @@ final class Job {
 
 		if ( 200 !== $code ) {
 			/* translators: %d: HTTP status code */
-			return new \WP_Error( 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'blocklify-ai' ), $code ) );
+			return new \WP_Error( 404 === $code ? 'not_found' : 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'blocklify-ai' ), $code ) );
 		}
 
-		return (string) wp_remote_retrieve_body( $response );
+		$body = (string) wp_remote_retrieve_body( $response );
+
+		return strlen( $body ) < self::MOST ? $body : new \WP_Error( 'too_large', __( 'A file of this site is too large to import.', 'blocklify-ai' ) );
 	}
 
 	/**
@@ -694,20 +799,41 @@ final class Job {
 			$design = self::read( $site['customizer'] );
 			$design = is_wp_error( $design ) ? $design : Setup::read_customizer( $design );
 
-			if ( is_wp_error( $design ) ) {
+			if ( ! is_wp_error( $design ) ) {
+				$files['design'] = $design;
+			} elseif ( 'not_found' === $design->get_error_code() ) {
+				$job['notes'][] = __( 'This site has no file with design settings, so the design of your theme stays.', 'blocklify-ai' );
+			} else {
 				return $design;
 			}
-			$files['design'] = $design;
 		}
 
 		if ( $job['parts']['widgets'] && $site['widgets'] ) {
 			$widgets = self::read( $site['widgets'] );
+
+			if ( is_wp_error( $widgets ) && 'not_found' !== $widgets->get_error_code() ) {
+				return $widgets;
+			}
+
 			$widgets = is_wp_error( $widgets ) ? $widgets : json_decode( $widgets, true );
 
 			if ( is_array( $widgets ) ) {
 				$files['widgets'] = $widgets;
 			} else {
 				$job['notes'][] = __( 'This site has no readable widgets file, so no widgets were placed.', 'blocklify-ai' );
+			}
+		}
+
+		if ( $job['parts']['other'] && ! empty( $site['ambikly'] ) ) {
+			$shop = self::read( $site['ambikly'] );
+			$shop = is_wp_error( $shop ) ? $shop : Ambikly::read( $shop );
+
+			if ( ! is_wp_error( $shop ) ) {
+				$files['shop'] = $shop;
+			} elseif ( 'not_found' === $shop->get_error_code() ) {
+				$job['notes'][] = __( 'This site has no file with products, so none were added.', 'blocklify-ai' );
+			} else {
+				return $shop;
 			}
 		}
 
@@ -728,7 +854,7 @@ final class Job {
 	 * Keep a copy of the setup.
 	 */
 	private static function step_backup( &$job, $until ) {
-		return Backup::make( $job['record'], 'kit' === $job['site']['kind'] ) ? true : new \WP_Error( 'no_backup', __( 'Your current setup could not be saved, so nothing was changed.', 'blocklify-ai' ) );
+		return Backup::make( $job['record'] ) ? true : new \WP_Error( 'no_backup', __( 'Your current setup could not be saved, so nothing was changed.', 'blocklify-ai' ) );
 	}
 
 	/**
@@ -743,7 +869,8 @@ final class Job {
 		$done  = true;
 
 		foreach ( History::all() as $item ) {
-			if ( $item['id'] === $job['record'] || ! $item['undo'] || 'ai' === $item['type'] ) {
+			// Websites from the studio are the work of the owner, not demo content.
+			if ( $item['id'] === $job['record'] || ! $item['undo'] || 'import' !== $item['type'] ) {
 				continue;
 			}
 
@@ -752,6 +879,12 @@ final class Job {
 				break;
 			}
 
+			if ( ! Extras::remove( $until, $notes, $item['id'] ) ) {
+				$done = false;
+				break;
+			}
+
+			Backup::take_out( $item['id'], true );
 			History::update( $item['id'], array( 'undo' => false, 'status' => 'replaced' ) );
 		}
 
@@ -771,10 +904,61 @@ final class Job {
 	}
 
 	/**
+	 * Products of Ambikly. They come before the pages, which may show them.
+	 */
+	private static function step_shop( &$job, $until ) {
+		$data = self::file( $job, 'shop' );
+
+		if ( ! $data || ! $data['items'] ) {
+			return true;
+		}
+
+		if ( ! Ambikly::is_on() ) {
+			/* translators: 1: number of items, 2: type of content, for example product */
+			$job['notes'][] = sprintf( __( '%1$d items of the type "%2$s" were left out, because the plugin they belong to is not active.', 'blocklify-ai' ), count( $data['items'] ), 'Ambikly' );
+
+			return true;
+		}
+
+		$state        = $job['state'];
+		$job['total'] = count( $data['items'] );
+
+		$done = Ambikly::run(
+			$data,
+			$state,
+			$job['parts']['media'],
+			$until,
+			static function ( $now ) use ( &$job ) {
+				$job['state'] = $now;
+				$job['done']  = $now['at'];
+				$job['tries'] = 0;
+				self::save( $job );
+				self::still_here();
+
+				return ! self::is_stopped( $job );
+			}
+		);
+
+		$job['state'] = $state;
+		$job['done']  = $state['at'];
+
+		if ( $done ) {
+			// The next step has to know the new ids.
+			$job['state'] = array(
+				'shop'   => array( 'category' => $state['category'], 'product' => $state['product'] ),
+				'counts' => $state['counts'],
+				'notes'  => $state['notes'],
+			);
+		}
+
+		return $done;
+	}
+
+	/**
 	 * Terms, images, posts and menus.
 	 */
 	private static function step_content( &$job, $until ) {
-		if ( ! $job['state'] ) {
+		if ( ! isset( $job['state']['at'] ) ) {
 			do_action( 'mantrabrain_ajax_before_demo_import' );
 			do_action( 'mantrabrain_ajax_before_dummy_xml_import', $job['site']['config'], $job['site']['slug'] );
 		}
@@ -795,12 +979,15 @@ final class Job {
 				$job['done']  = $state['at'];
 				$job['tries'] = 0;
 				self::save( $job );
+				self::still_here();
+
+				return ! self::is_stopped( $job );
 			}
 		);
 
 		$job['state']  = $importer->state();
 		$job['done']   = $job['state']['at'];
-		$job['counts'] = $job['state']['counts'];
+		$job['counts'] = $job['state']['counts'] + $job['counts'];
 
 		return $done;
 	}
@@ -811,6 +998,13 @@ final class Job {
 	private static function step_connect( &$job, $until ) {
 		$importer = new Importer( array( 'url' => '', 'terms' => array(), 'posts' => array() ), $job['state'], $job['parts'] );
 		$importer->connect();
+
+		$shop = self::file( $job, 'shop' );
+
+		if ( ! empty( $shop['pages'] ) && $job['parts']['pages'] && Ambikly::is_on() ) {
+			Backup::add_option( 'ambikly_settings_pages' );
+			Ambikly::set_pages( $shop['pages'] );
+		}
 
 		$job['state'] = $importer->state();
 		$job['notes'] = array_merge( $job['notes'], $job['state']['notes'] );
@@ -915,6 +1109,7 @@ final class Job {
 		$job['state'] = array();
 
 		if ( 'undo' === $job['type'] ) {
+			Backup::take_out( $job['record'], true );
 			History::update( $job['record'], array( 'status' => 'undone', 'undo' => false, 'ended' => time(), 'log' => self::log( $job ) ) );
 			delete_option( 'rewrite_rules' );
 
@@ -973,7 +1168,7 @@ final class Job {
 		}
 
 		$notes = $job['state'];
-		$done  = Content::remove( $until, $notes, $job['record'] );
+		$done  = Content::remove( $until, $notes, $job['record'] ) && Extras::remove( $until, $notes, $job['record'] );
 
 		$job['state']  = $notes;
 		$job['counts'] = $notes;
@@ -982,6 +1177,10 @@ final class Job {
 		if ( $done && $notes['kept'] ) {
 			/* translators: %d: number of posts and images */
 			$job['notes'][] = sprintf( __( '%d items stay, because you changed them or still use them.', 'blocklify-ai' ), $notes['kept'] );
+		}
+		if ( $done && ! empty( $notes['off'] ) ) {
+			/* translators: %d: number of products */
+			$job['notes'][] = sprintf( __( '%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there.', 'blocklify-ai' ), $notes['off'] );
 		}
 
 		return $done;

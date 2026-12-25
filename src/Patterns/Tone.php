@@ -84,8 +84,8 @@ final class Tone {
 		$roles = array(
 			'light' => array( $c['base'], $c['ink'], $c['text'], $accent( 'base' ), $c['soft'], $c['line'], $c['primary'], $c['on-primary'] ),
 			'soft'  => array( $c['soft'], $c['ink'], $c['text'], $accent( 'soft' ), $c['base'], $c['line'], $c['primary'], $c['on-primary'] ),
-			'dark'  => array( $c['dark'], '#ffffff', 'rgba(255,255,255,0.76)', '#ffffff', 'rgba(255,255,255,0.07)', 'rgba(255,255,255,0.16)', '#ffffff', $c['dark'] ),
-			'brand' => array( $c['primary'], $c['on-primary'], $c['on-primary'], $c['on-primary'], 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.28)', $c['on-primary'], $c['primary'] ),
+			'dark'  => array( $c['dark'], '#ffffff', '#ffffffc2', '#ffffff', '#ffffff12', '#ffffff29', '#ffffff', $c['dark'] ),
+			'brand' => array( $c['primary'], $c['on-primary'], $c['on-primary'], $c['on-primary'], '#ffffff1f', '#ffffff47', $c['on-primary'], $c['primary'] ),
 		);
 
 		$this->color = array_combine( array( 'background', 'heading', 'text', 'accent', 'card', 'line', 'button', 'on-button' ), $roles[ isset( $roles[ $this->name ] ) ? $this->name : 'light' ] );
@@ -521,7 +521,7 @@ final class Tone {
 		if ( 'line' !== $kind ) {
 			// A shadow needs a lighter box, and "flat" only a colour.
 			$own   = 'shadow' === $kind
-				? array( 'border' => array( 'width' => '0px' ), 'shadow' => '0 1px 2px rgba(16,24,40,0.06),0 14px 36px -12px rgba(16,24,40,0.18)' ) + ( ! $this->paint && 'light' === $this->name && ! isset( $this->design['bg'] ) ? array( 'color' => array( 'background' => $this->color['background'] ) ) : array() )
+				? array( 'border' => array( 'width' => '0px' ), 'shadow' => '0 1px 2px #1018280f,0 14px 36px -12px #1018282e' ) + ( ! $this->paint && 'light' === $this->name && ! isset( $this->design['bg'] ) ? array( 'color' => array( 'background' => $this->color['background'] ) ) : array() )
 				: array( 'border' => array( 'width' => '0px' ) );
 			$style = array_replace_recursive( $own, $style );
 		}

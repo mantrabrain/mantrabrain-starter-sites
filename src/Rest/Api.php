@@ -557,7 +557,7 @@ final class Api {
 
 		$data = is_array( $request['data'] ) ? Library::clean_data( $request['data'], $section['fields'] ) : Library::example( $section );
 
-		return self::answer( array( 'blocks' => Library::render( sanitize_key( $request['section'] ), $data, (array) $request['design'], array( 'facts' => Sites::default_facts() ) ) ) );
+		return self::answer( array( 'blocks' => \Blocklify\Patterns\Older::adapt( Library::render( sanitize_key( $request['section'] ), $data, (array) $request['design'], array( 'facts' => Sites::default_facts() ) ) ) ) );
 	}
 
 	/*

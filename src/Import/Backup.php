@@ -28,16 +28,13 @@ final class Backup {
 	}
 
 	/**
-	 * Make the copy. A copy from before an earlier import is kept: it is the owner's own site.
-	 *
-	 * A launch of an own website is different: taking it back leads to the site right before it. So it gets a copy of
-	 * its own, and the earlier copy waits.
+	 * Make the copy, right before an import or a launch changes the setup. The copy from before the last import waits
+	 * until this one is taken back.
 	 *
 	 * @param string $record Import that is about to change the setup.
-	 * @param bool $is_launch
 	 * @return bool
 	 */
-	public static function make($record, $is_launch = false) {
+	public static function make($record) {
 		global $wpdb;
 
 		$backup = self::get();
@@ -46,13 +43,8 @@ final class Backup {
 			return true;
 		}
 
-		if ($backup && $is_launch) {
+		if ($backup) {
 			update_option(self::EARLIER . $record, $backup, false);
-		} elseif ($backup && $backup['stylesheet'] === get_stylesheet()) {
-			$backup['record'] = $record;
-			update_option(self::OPTION, $backup, false);
-
-			return true;
 		}
 
 		$names = array(
@@ -91,6 +83,64 @@ final class Backup {
 		$value = get_option($name, null);
 
 		return null === $value ? null : array($value);
+	}
+
+	/**
+	 * An import in the row of copies is gone, but not by going back to its copy.
+	 *
+	 * When its content was removed, the next one leads back to the setup from before both. When it was only taken out of
+	 * the history, its setup counts as the owner's from now on.
+	 *
+	 * @param string $record
+	 * @param bool $was_removed
+	 */
+	public static function take_out($record, $was_removed) {
+		$place = self::OPTION;
+		$after_place = '';
+		$after = null;
+		$copy = self::get();
+
+		while ($copy && $copy['record'] !== $record) {
+			$after = $copy;
+			$after_place = $place;
+			$place = self::EARLIER . $copy['record'];
+			$copy = get_option($place);
+			$copy = is_array($copy) && isset($copy['record'], $copy['options']) ? $copy : null;
+		}
+
+		if (!$copy) {
+			return;
+		}
+
+		if ($after && $was_removed) {
+			$options = $copy['options'];
+
+			if ($copy['stylesheet'] !== $after['stylesheet']) {
+				// Widgets and settings belong to another theme.
+				foreach (array_keys($options) as $name) {
+					if (0 === strpos($name, 'widget_') || 0 === strpos($name, 'theme_mods_') || 'sidebars_widgets' === $name) {
+						unset($options[$name]);
+					}
+				}
+			} else {
+				$after['css'] = $copy['css'];
+				$after['native'] = $copy['native'] ? $copy['native'] : $after['native'];
+			}
+
+			$after['options'] = array_merge($after['options'], $options);
+			$after['menus'] = $copy['menus'] + $after['menus'];
+			update_option($after_place, $after, false);
+		}
+
+		// Close the gap in the row.
+		$earlier = get_option(self::EARLIER . $record);
+		delete_option(self::EARLIER . $record);
+
+		if (is_array($earlier)) {
+			update_option($place, $earlier, false);
+		} else {
+			delete_option($place);
+		}
 	}
 
 	/**
@@ -170,6 +220,13 @@ final class Backup {
 			wp_update_custom_css_post($backup['css']);
 		}
 
+		if ('' === $backup['css']) {
+			// The setting of the theme says again that there is none, so ask for the post itself.
+			foreach (get_posts(array('post_type' => 'custom_css', 'post_status' => 'any', 'name' => sanitize_title($backup['stylesheet']), 'numberposts' => 1)) as $post) {
+				wp_delete_post($post->ID, true);
+			}
+		}
+
 		if (!empty($backup['native'][0]) && get_post($backup['native'][0])) {
 			\Blocklify\Design\Styles::write_native($backup['native'][0], $backup['native'][1]);
 		}
@@ -180,14 +237,7 @@ final class Backup {
 			}
 		}
 
-		$earlier = get_option(self::EARLIER . $backup['record']);
-		delete_option(self::EARLIER . $backup['record']);
-
-		if (is_array($earlier)) {
-			update_option(self::OPTION, $earlier, false);
-		} else {
-			delete_option(self::OPTION);
-		}
+		self::take_out($backup['record'], true);
 
 		return true;
 	}

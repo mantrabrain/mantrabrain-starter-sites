@@ -100,7 +100,7 @@ export const Settings = ( { args } ) => {
 					{ tab === 'advanced' && <>
 						{ number( 'history_limit', __( 'Entries to keep in the history', 'blocklify-ai' ), __( 'Older ones can no longer be undone.', 'blocklify-ai' ) ) }
 						{ toggle( 'debug_log', __( 'Write errors to the PHP log', 'blocklify-ai' ), __( 'Helps support to find a fault. It never contains keys.', 'blocklify-ai' ) ) }
-						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings, keys, history and unlaunched websites are deleted too. Pages on your site always stay.', 'blocklify-ai' ) ) }
+						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, unlaunched websites, the history and the messages of forms go too. The pages of your site always stay.', 'blocklify-ai' ) ) }
 						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify AI %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
 					</> }
 					<div className="bk-savebar"><Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'blocklify-ai' ) }</Button>{ changed && <Button kind="ghost" onClick={ () => {

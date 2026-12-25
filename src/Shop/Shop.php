@@ -88,7 +88,7 @@ final class Shop {
 	 * @param array  $data
 	 * @return array|\WP_Error
 	 */
-	private static function ambikly( $method, $path, $data = array() ) {
+	public static function ambikly( $method, $path, $data = array() ) {
 		$request = new \WP_REST_Request( $method, '/ambikly/v1' . $path );
 
 		if ( 'GET' === $method ) {

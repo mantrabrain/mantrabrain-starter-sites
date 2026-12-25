@@ -177,8 +177,27 @@ final class App {
 	 * @return array[]
 	 */
 	public static function history() {
+		$all = History::all();
+		$ids = array();
+
+		foreach ( $all as $item ) {
+			$ids = array_merge( $ids, array_slice( (array) $item['pages'], 0, 12 ) );
+		}
+		if ( $ids ) {
+			// All in one query instead of one for each page.
+			$ids = array_unique( array_map( 'intval', $ids ) );
+			_prime_post_caches( $ids, false, false );
+			// Those that are gone by now would be asked for again and again.
+			$ids = array_filter(
+				$ids,
+				static function ( $id ) {
+					return false !== wp_cache_get( $id, 'posts' );
+				}
+			);
+		}
+
 		return array_map(
-			static function ( $item ) {
+			static function ( $item ) use ( $ids ) {
 				$user          = get_userdata( $item['user'] );
 				$item['user']  = $user ? $user->display_name : '';
 				$item['pages'] = array_values(
@@ -187,14 +206,14 @@ final class App {
 							static function ( $id ) {
 								return get_post( $id ) ? array( 'title' => get_the_title( $id ), 'edit' => get_edit_post_link( $id, 'raw' ), 'url' => get_permalink( $id ) ) : null;
 							},
-							array_slice( (array) $item['pages'], 0, 12 )
+							array_intersect( array_slice( (array) $item['pages'], 0, 12 ), $ids )
 						)
 					)
 				);
 
 				return $item;
 			},
-			History::all()
+			$all
 		);
 	}
 

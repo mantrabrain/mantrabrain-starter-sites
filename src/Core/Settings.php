@@ -76,6 +76,19 @@ final class Settings {
 	}
 
 	/**
+	 * An option that visitors need, and that is therefore loaded with the others. When it was never written, asking for it
+	 * would cost a query on every page of the site.
+	 *
+	 * @param string $name
+	 * @return mixed Null when there is none.
+	 */
+	public static function loaded( $name ) {
+		$all = wp_load_alloptions();
+
+		return isset( $all[ $name ] ) ? get_option( $name ) : null;
+	}
+
+	/**
 	 * One setting.
 	 *
 	 * @param string $name

@@ -18,11 +18,19 @@ defined( 'ABSPATH' ) || exit;
 final class Remote {
 
 	/**
+	 * Whether the demo server gave no answer at all in this request.
+	 *
+	 * @var bool
+	 */
+	private static $is_down = false;
+
+	/**
 	 * Where the starter sites are kept.
 	 *
 	 * @return string With a slash at the end.
 	 */
 	public static function uri() {
+		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Data of the starter sites, no script or style. See the readme.
 		return trailingslashit( apply_filters( 'mantrabrain_starter_sites_api_uri', 'https://raw.githubusercontent.com/mantrabrain/mantrabrain-demo-pack/master/' ) );
 	}
 
@@ -68,8 +76,8 @@ final class Remote {
 			return $saved['data'];
 		}
 
-		// After a failure, wait some minutes before the next try.
-		if ( $error && ! $refresh ) {
+		// After a failure, wait some minutes before the next try. The other lists are on the same server.
+		if ( $error && ( ! $refresh || self::$is_down ) ) {
 			return $saved ? $saved['data'] : array();
 		}
 
@@ -77,11 +85,12 @@ final class Remote {
 		$base = self::uri() . $folder . '/' . $folder;
 		$data = self::json( $base . '-v2.json' );
 
-		if ( is_wp_error( $data ) && 'not_found' === $data->get_error_code() ) {
+		if ( is_wp_error( $data ) && in_array( $data->get_error_code(), array( 'not_found', 'bad_json' ), true ) ) {
 			$data = self::json( $base . '.json' );
 		}
 
 		if ( is_wp_error( $data ) ) {
+			self::$is_down = 'http_request_failed' === $data->get_error_code();
 			set_transient( 'blocklify_ai_sites_error', $data->get_error_message(), 5 * MINUTE_IN_SECONDS );
 
 			return $saved ? $saved['data'] : array();
@@ -123,6 +132,11 @@ final class Remote {
 
 		foreach ( isset( $list['demos'] ) && is_array( $list['demos'] ) ? $list['demos'] : array() as $name => $demo ) {
 			$name = sanitize_key( $name );
+
+			if ( '' === $name || ! is_array( $demo ) ) {
+				continue;
+			}
+
 			$uri  = self::uri() . $theme['folder'] . '/' . $name . '/';
 
 			$plugins = isset( $demo['plugins_list'] ) && is_array( $demo['plugins_list'] ) ? $demo['plugins_list'] : array();
@@ -138,15 +152,15 @@ final class Remote {
 					'type'        => isset( $demo['type'] ) ? sanitize_key( $demo['type'] ) : ( isset( $theme['type'] ) ? $theme['type'] : 'business' ),
 					'categories'  => array_values( array_diff( isset( $demo['category'] ) ? (array) $demo['category'] : array(), array( 'all' ) ) ),
 					'builder'     => isset( $demo['pagebuilder'] ) ? (array) $demo['pagebuilder'] : array( 'default' ),
-					'screenshot'  => $uri . ( isset( $demo['screenshot'] ) ? $demo['screenshot'] : 'screenshot.png' ),
-					'preview_url' => isset( $demo['preview'] ) ? set_url_scheme( $demo['preview'], 'https' ) : '',
+					'screenshot'  => $uri . ( isset( $demo['screenshot'] ) && is_string( $demo['screenshot'] ) ? $demo['screenshot'] : 'screenshot.png' ),
+					'preview_url' => isset( $demo['preview'] ) && is_string( $demo['preview'] ) ? set_url_scheme( $demo['preview'], 'https' ) : '',
 					'buy_url'     => $home,
 					'pro'         => ! empty( $demo['isPro'] ),
 					'plugins'     => (array) apply_filters( 'mantrabrain_starter_sites_demo_plugins', $plugins, $name ),
 					'content'     => $uri . 'data/content.xml',
 					'widgets'     => $uri . 'data/widgets.wie',
 					'customizer'  => $uri . 'data/customizer.dat',
-					'shop'        => empty( $demo['shop'] ) ? '' : $uri . 'data/shop.json',
+					'ambikly'     => isset( $plugins['ambikly'] ) ? $uri . 'data/ambikly.json' : '',
 					'notice'      => isset( $demo['import_notice'] ) ? $demo['import_notice'] : '',
 					'config'      => $demo,
 				)

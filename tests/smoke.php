@@ -1,0 +1,460 @@
+<?php
+/**
+ * Quick check of the whole plugin, without PHPUnit:
+ *
+ *     wp eval-file tests/smoke.php
+ *     wp eval-file tests/smoke.php sections kits launch rest
+ *
+ * Exits with 1 when something is wrong. It launches every kit and undoes it, makes one user for each role and deletes
+ * them, and puts its own options back. Use a test site all the same. Nothing goes over the network.
+ *
+ * @package Blocklify
+ */
+
+use Blocklify\Builder\Sites;
+use Blocklify\Core\History;
+use Blocklify\Import\Job;
+use Blocklify\Patterns\Library;
+use Blocklify\Themes\Registry;
+
+if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
+	exit( 1 );
+}
+
+$smoke = new class() {
+
+	/**
+	 * What is wrong.
+	 *
+	 * @var string[]
+	 */
+	private $bad = array();
+
+	/**
+	 * Options of the plugin as they were.
+	 *
+	 * @var array
+	 */
+	private $own = array();
+
+	/**
+	 * Users made here.
+	 *
+	 * @var int[]
+	 */
+	private $users = array();
+
+	/**
+	 * Who may do what: route => right. What is not here is only checked for those who may do nothing.
+	 */
+	const RIGHTS = array(
+		'GET /boot'               => 'build',
+		'GET /starter'            => 'build',
+		'GET /starter/inspect'    => 'import',
+		'POST /plugins'           => 'import',
+		'GET /shop'               => 'build',
+		'POST /shop/products'     => 'build',
+		'POST /shop/install'      => 'manage',
+		'POST /theme'             => 'import',
+		'POST /import'            => 'import',
+		'GET /job'                => 'build',
+		'POST /job/*'             => 'build',
+		'POST /undo'              => 'import',
+		'DELETE /history'         => 'import',
+		'POST /sites'             => 'build',
+		'GET /sites/*'            => 'build',
+		'PUT /sites/*'            => 'build',
+		'DELETE /sites/*'         => 'build',
+		'POST /sites/*/copy'      => 'build',
+		'GET /sites/*/plan'       => 'build',
+		'POST /sites/*/launch'    => 'build',
+		'POST /settings'          => 'manage',
+		'POST /keys'              => 'manage',
+		'GET /ai/models'          => 'manage',
+	);
+
+	public function run( $parts ) {
+		set_error_handler( array( $this, 'notice' ) );
+		add_filter( 'pre_http_request', static function () {
+			return new WP_Error( 'smoke', 'No network in a test.' );
+		}, 1000 );
+		add_filter( 'pre_wp_mail', '__return_false', 1000 );
+
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( $admins ? (int) $admins[0] : 0 );
+
+		$job = Job::status();
+		if ( $job && in_array( $job['status'], array( 'running', 'failed' ), true ) ) {
+			WP_CLI::error( 'An import or launch is going on. Finish it first.' );
+		}
+
+		$this->own = $this->options( true );
+		register_shutdown_function( array( $this, 'clean' ) );
+
+		foreach ( array( 'sections', 'kits', 'launch', 'rest' ) as $part ) {
+			if ( ! $parts || in_array( $part, $parts, true ) ) {
+				$before = count( $this->bad );
+				$text   = $this->$part();
+				WP_CLI::log( ( count( $this->bad ) === $before ? 'ok    ' : 'WRONG ' ) . $part . ': ' . $text );
+			}
+		}
+
+		$this->clean();
+		restore_error_handler();
+
+		foreach ( array_unique( $this->bad ) as $text ) {
+			WP_CLI::log( '  - ' . $text );
+		}
+		if ( $this->bad ) {
+			WP_CLI::error( count( array_unique( $this->bad ) ) . ' things are wrong.' );
+		}
+		WP_CLI::success( 'All good.' );
+	}
+
+	private function check( $is_ok, $text ) {
+		if ( ! $is_ok ) {
+			$this->bad[] = $text;
+		}
+	}
+
+	public function notice( $level, $text, $file, $line ) {
+		if ( 0 === strpos( $file, BLOCKLIFY_AI_DIR ) || false !== strpos( $file, 'mantrabrain-starter-sites' ) ) {
+			$this->bad[] = "PHP: $text (" . basename( $file ) . ":$line)";
+		}
+
+		return false;
+	}
+
+	/*
+	 * Sections.
+	 */
+
+	private function sections() {
+		$facts = array( 'name' => 'Smoke', 'tagline' => '', 'phone' => '1', 'email' => 'a@example.org', 'address' => 'Road 1', 'hours' => '9' );
+		$count = 0;
+
+		foreach ( Library::for_screen() as $row ) {
+			foreach ( $row['presets'] ? $row['presets'] : array( $row ) as $start ) {
+				// Those of the site editor and empty ones cannot have one.
+				$this->check( ! empty( $start['thumb'] ) || $row['site_editor'] || $row['by_hand'] || 'free' === $row['category'], "Section {$row['slug']} {$start['title']} has no picture in assets/sections." );
+			}
+		}
+
+		foreach ( Library::all() as $slug => $section ) {
+			$example = Library::example( $section );
+			$this->check( Library::clean_data( $example, $section['fields'] ) === $example, "Section $slug: the examples are not valid values of its fields." );
+			$this->check( isset( Library::categories()[ $section['category'] ] ), "Section $slug: the category {$section['category']} does not exist." );
+
+			$starts = array( '' => $example );
+			foreach ( isset( $section['presets'] ) ? $section['presets'] : array() as $name => $preset ) {
+				$starts[ " ($name)" ] = Library::clean_data( $preset[2], $section['fields'], true );
+			}
+
+			foreach ( $starts as $name => $data ) {
+				foreach ( array( 'light', 'soft', 'dark', 'brand' ) as $tone ) {
+					$html = Library::render( $slug, $data, array( 'tone' => $tone ), array( 'facts' => $facts ) );
+					$count++;
+
+					// Some wait for the owner: a pattern to choose, a product to add.
+					$this->check( '' !== trim( $html ) || ! empty( $section['by_hand'] ) || isset( $section['when'] ), "Section $slug$name draws nothing." );
+					$this->check( substr_count( $html, '<!-- wp:' ) === substr_count( $html, '<!-- /wp:' ) + preg_match_all( '~<!-- wp:[^>]*/-->~', $html ), "Section $slug$name: a block is not closed." );
+
+					if ( ! isset( $section['frame'] ) ) {
+						$safe = wp_unslash( wp_filter_post_kses( wp_slash( $html ) ) );
+						$this->check( $this->sorted( $safe ) === $this->sorted( $html ), "Section $slug$name ($tone) loses something when somebody without unfiltered_html saves it." );
+					}
+				}
+			}
+		}
+
+		return $count . ' drawn';
+	}
+
+	/**
+	 * HTML with the attributes in order, because WordPress may change that when it cleans.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	private function sorted( $html ) {
+		return preg_replace_callback(
+			'~<([a-z0-9]+)\s([^>]*?)\s*/?>~',
+			static function ( $m ) {
+				preg_match_all( '~[a-z-]+(?:="[^"]*")?~', $m[2], $all );
+				sort( $all[0] );
+
+				return "<$m[1] " . implode( ' ', $all[0] ) . '>';
+			},
+			$html
+		);
+	}
+
+	/*
+	 * Kits.
+	 */
+
+	private function all_kits() {
+		return array_filter(
+			Registry::sites(),
+			static function ( $site ) {
+				return 'kit' === $site['kind'];
+			}
+		);
+	}
+
+	private function kits() {
+		$pages = 0;
+
+		foreach ( $this->all_kits() as $id => $kit ) {
+			$site = Sites::from_kit( $kit, array( 'name' => 'Smoke' ) );
+
+			foreach ( $kit['pages'] as $i => $page ) {
+				$pages++;
+				$has = isset( $site['pages'][ $i ] ) ? array_column( $site['pages'][ $i ]['sections'], 'section' ) : array();
+				$gone = array_diff( array_column( $page['sections'], 'section' ), $has );
+
+				// Sections for a shop are left out where there is none.
+				$gone = array_filter(
+					$gone,
+					static function ( $slug ) {
+						return 0 !== strpos( $slug, 'shop' );
+					}
+				);
+				$this->check( ! $gone, "Kit $id, page {$page['title']}: lost " . implode( ', ', $gone ) );
+			}
+
+			$again = Sites::clean( $site, $site );
+			unset( $site['updated'], $again['updated'] );
+			$this->check( $again === $site, "Kit $id changes when it is saved a second time." );
+		}
+
+		return $pages . ' pages';
+	}
+
+	/*
+	 * Launch and undo.
+	 */
+
+	private function launch() {
+		$count = 0;
+
+		foreach ( $this->all_kits() as $id => $kit ) {
+			$before = $this->look();
+			$site   = Sites::from_kit( $kit, array( 'name' => 'Smoke' ) );
+			Sites::write( $site );
+
+			$answer = $this->rest( 'POST', '/sites/' . $site['id'] . '/launch', array( 'publish' => true, 'front' => true, 'menu' => true, 'identity' => true, 'whole_site' => true ) );
+			$this->check( 200 === $answer->get_status(), "Kit $id does not launch: " . wp_json_encode( $answer->get_data() ) );
+			$job = $this->finish();
+
+			$this->check( $job && 'done' === $job['status'], "Kit $id: the launch ended with " . ( $job ? $job['status'] . ' ' . $job['error'] : 'nothing' ) );
+			$site = Sites::get( $site['id'] );
+
+			foreach ( $site['pages'] as $page ) {
+				$post = get_post( $page['post_id'] );
+				$this->check( $post && 'publish' === $post->post_status && '' !== trim( $post->post_content ), "Kit $id: the page {$page['title']} is empty or not published." );
+			}
+
+			$this->rest( 'POST', '/undo', array( 'record' => $job['record'] ) );
+			$undo = $this->finish();
+			$this->check( $undo && 'done' === $undo['status'], "Kit $id: the undo failed." );
+			Sites::delete( $site['id'] );
+			History::remove( $job['record'] );
+
+			$after = $this->look();
+			foreach ( $before as $what => $list ) {
+				$new  = array_keys( array_diff_assoc( $after[ $what ], $list ) );
+				$gone = array_keys( array_diff_key( $list, $after[ $what ] ) );
+				$this->check( ! $new && ! $gone, "Kit $id: after the undo $what differ: " . implode( ', ', array_slice( array_merge( $new, $gone ), 0, 8 ) ) );
+			}
+			$count++;
+		}
+
+		return $count . ' kits';
+	}
+
+	private function finish() {
+		$until = time() + 300;
+
+		do {
+			$this->rest( 'POST', '/job/advance' );
+			$job = Job::status();
+		} while ( $job && 'running' === $job['status'] && time() < $until );
+
+		return $job;
+	}
+
+	/**
+	 * The site as visitors and owners know it.
+	 *
+	 * @return array[]
+	 */
+	private function look() {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB
+		$posts = $wpdb->get_results( "SELECT ID, MD5(CONCAT_WS('|',post_type,post_status,post_title,post_name,post_parent,menu_order,post_content)) h FROM $wpdb->posts WHERE post_status <> 'auto-draft'", OBJECT_K );
+		$terms = $wpdb->get_results( "SELECT x.term_taxonomy_id, CONCAT_WS('|',t.name,t.slug,x.taxonomy,x.parent,x.count) h FROM $wpdb->terms t JOIN $wpdb->term_taxonomy x ON x.term_id = t.term_id", OBJECT_K );
+		// phpcs:enable
+
+		$files = array();
+		$dir   = wp_upload_dir( null, false )['basedir'];
+		if ( is_dir( $dir ) ) {
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$files[ substr( $file, strlen( $dir ) ) ] = 1;
+			}
+		}
+
+		return array( 'pages and posts' => wp_list_pluck( $posts, 'h' ), 'menus and terms' => wp_list_pluck( $terms, 'h' ), 'options' => $this->options( false ), 'files' => $files );
+	}
+
+	/**
+	 * @param bool $own Those of the plugin, or all others.
+	 * @return string[]
+	 */
+	private function options( $own ) {
+		global $wpdb;
+
+		$list = array();
+		$skip = '/^(_transient|_site_transient|cron$|rewrite_rules$|recently_edited$|fresh_site$|ambikly_page_urls$|woocommerce_email_|action_scheduler|wp_calendar_block_has_published_posts$|.*_children$)/';
+
+		foreach ( $wpdb->get_results( "SELECT option_name, option_value, autoload FROM $wpdb->options", ARRAY_N ) as $row ) { // phpcs:ignore WordPress.DB
+			$is_own = 0 === strpos( $row[0], 'blocklify_ai_' ) || 0 === strpos( $row[0], 'mantrabrain_starter_sites_' );
+
+			if ( $own && $is_own ) {
+				$list[ $row[0] ] = $row;
+			} elseif ( ! $own && ! $is_own && ! preg_match( $skip, $row[0] ) ) {
+				if ( 0 === strpos( $row[0], 'theme_mods_' ) ) {
+					// WordPress notes there on its own that a theme has no extra CSS.
+					$mods = (array) maybe_unserialize( $row[1] );
+					unset( $mods['custom_css_post_id'] );
+					$row[1] = serialize( $mods ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+					if ( ! $mods ) {
+						continue;
+					}
+				}
+				$list[ $row[0] ] = md5( $row[1] );
+			}
+		}
+
+		return $list;
+	}
+
+	/*
+	 * REST API.
+	 */
+
+	private function rest( $method = '', $path = '', $data = array() ) {
+		if ( '' === $method ) {
+			return $this->rights();
+		}
+
+		$request = new WP_REST_Request( $method, '/blocklify-ai/v1' . $path );
+		$request->set_header( 'content-type', 'application/json' );
+		$request->set_body( wp_json_encode( (object) $data ) );
+
+		return rest_do_request( $request );
+	}
+
+	private function rights() {
+		$who  = array( 'administrator' => array( 'build', 'ai', 'import', 'manage' ), 'editor' => array( 'build', 'ai' ), 'author' => array(), 'subscriber' => array(), 'nobody' => array() );
+		$ids  = array( 'nobody' => 0 );
+		$now  = get_current_user_id();
+		$seen = array();
+		$rows = array();
+		$roles = Blocklify\Core\Settings::get( 'roles_build' );
+
+		// Whoever has changed the roles has changed the table.
+		if ( array( 'administrator', 'editor' ) !== $roles || array( 'administrator', 'editor' ) !== Blocklify\Core\Settings::get( 'roles_ai' ) ) {
+			return 'left out, because the roles in the settings were changed';
+		}
+
+		foreach ( array( 'administrator', 'editor', 'author', 'subscriber' ) as $role ) {
+			$name = 'smoke-' . strtolower( wp_generate_password( 10, false ) );
+			$id   = wp_insert_user( array( 'user_login' => $name, 'user_pass' => wp_generate_password( 30 ), 'user_email' => $name . '@example.org', 'role' => $role ) );
+
+			if ( is_wp_error( $id ) ) {
+				$this->bad[] = $id->get_error_message();
+
+				return 'no users';
+			}
+
+			$ids[ $role ]  = $id;
+			$this->users[] = $id;
+		}
+
+		foreach ( rest_get_server()->get_routes( 'blocklify-ai/v1' ) as $route => $handlers ) {
+			foreach ( $handlers as $handler ) {
+				if ( '/blocklify-ai/v1' === $route || empty( $handler['methods'] ) ) {
+					continue;
+				}
+
+				$method = key( $handler['methods'] );
+				$name   = $method . ' ' . preg_replace( '~\(\?P<.*?\)(?=/|$)~', '*', substr( $route, 16 ) );
+				$line   = str_pad( $name, 26 );
+				$this->check( ! empty( $handler['permission_callback'] ), "$name has no check of rights." );
+
+				foreach ( $who as $role => $rights ) {
+					wp_set_current_user( $ids[ $role ] );
+					$may   = ! empty( $handler['permission_callback'] ) && true === call_user_func( $handler['permission_callback'], new WP_REST_Request( $method, $route ) );
+					$line .= ' ' . str_pad( $may ? 'yes' : '-', 13 );
+
+					if ( isset( self::RIGHTS[ $name ] ) ) {
+						$this->check( in_array( self::RIGHTS[ $name ], $rights, true ) === $may, "$name: wrong answer for $role." );
+					} elseif ( ! $rights ) {
+						$this->check( ! $may, "$name is open for $role." );
+					}
+				}
+
+				$rows[]        = $line;
+				$seen[ $name ] = true;
+			}
+		}
+
+		wp_set_current_user( $now );
+		WP_CLI::log( str_pad( 'route', 26 ) . ' ' . implode( ' ', array_map( static function ( $role ) {
+			return str_pad( $role, 13 );
+		}, array_keys( $who ) ) ) );
+		array_map( array( 'WP_CLI', 'log' ), $rows );
+
+		foreach ( array_diff_key( self::RIGHTS, $seen ) as $name => $right ) {
+			$this->bad[] = "The route $name is gone.";
+		}
+
+		return count( $rows ) . ' routes';
+	}
+
+	/*
+	 * Afterwards.
+	 */
+
+	/**
+	 * Put the own options back and delete the users. Also when the test stops in the middle.
+	 */
+	public function clean() {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		foreach ( $this->users as $id ) {
+			is_multisite() ? wpmu_delete_user( $id ) : wp_delete_user( $id );
+		}
+		$this->users = array();
+
+		// phpcs:disable WordPress.DB
+		foreach ( array_diff_key( $this->options( true ), $this->own ) as $name => $row ) {
+			delete_option( $name );
+		}
+		foreach ( $this->own as $name => $row ) {
+			$wpdb->replace( $wpdb->options, array( 'option_name' => $row[0], 'option_value' => $row[1], 'autoload' => $row[2] ) );
+		}
+		// phpcs:enable
+		wp_cache_flush();
+		wp_clear_scheduled_hook( Job::CRON );
+	}
+};
+
+if ( is_multisite() ) {
+	require_once ABSPATH . 'wp-admin/includes/ms.php';
+}
+
+$smoke->run( $args );

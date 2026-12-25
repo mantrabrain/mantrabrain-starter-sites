@@ -23,13 +23,20 @@ final class Wxr {
 	public static function parse( $xml ) {
 		$bad = new \WP_Error( 'bad_export', __( 'The content file of this site could not be read.', 'blocklify-ai' ) );
 
-		// A document type is never part of an export, but could be used to read files of the server.
 		if ( ! class_exists( 'SimpleXMLElement' ) ) {
 			return new \WP_Error( 'no_xml', __( 'Your server has no SimpleXML extension for PHP. Ask your host to switch it on.', 'blocklify-ai' ) );
 		}
 
-		if ( false !== stripos( substr( $xml, 0, 4000 ), '<!DOCTYPE' ) || false !== stripos( $xml, '<!ENTITY' ) ) {
+		// A document type is never part of an export, but could be used to read files of the server. It can only stand before the first element.
+		$start = strpos( $xml, '<rss' );
+
+		if ( false === $start || false !== strpos( substr( $xml, 0, $start ), '<!DOCTYPE' ) || false !== strpos( substr( $xml, 0, $start ), '<!ENTITY' ) ) {
 			return $bad;
+		}
+
+		// Texts pasted from other programs carry control characters that stop every XML reader.
+		if ( preg_match( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', $xml ) ) {
+			$xml = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $xml );
 		}
 
 		$before = libxml_use_internal_errors( true );

@@ -4,7 +4,8 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "build": "node resources/build.mjs",
-    "watch": "node resources/build.mjs --watch"
+    "watch": "node resources/build.mjs --watch",
+    "pot": "WP_CLI_PHP_ARGS='-d memory_limit=1024M' wp i18n make-pot . languages/blocklify-ai.pot --slug=mantrabrain-starter-sites --domain=blocklify-ai --exclude=node_modules,resources,docs,tests"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

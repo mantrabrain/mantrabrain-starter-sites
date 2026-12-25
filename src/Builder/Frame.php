@@ -223,12 +223,14 @@ final class Frame {
 	/**
 	 * Keep header and footer of a website for the visitors.
 	 *
-	 * @param array $site       Document, launched.
-	 * @param bool  $everywhere Also around posts, archives and the shop.
+	 * @param array     $site       Document, launched.
+	 * @param bool|null $everywhere Also around posts, archives and the shop. Null leaves that as it is.
 	 */
 	public static function save( $site, $everywhere ) {
 		$all = get_option( self::OPTION );
 		$all = is_array( $all ) ? $all : array( 'everywhere' => '', 'sites' => array() );
+
+		$now = isset( $all['sites'][ $site['id'] ] ) ? $all['sites'][ $site['id'] ] : null;
 
 		if ( 'own' === $site['frame'] ) {
 			$all['sites'][ $site['id'] ] = array(
@@ -245,13 +247,18 @@ final class Frame {
 					$site['pages']
 				),
 			);
-		} else {
+
+			if ( null === $everywhere && $all['everywhere'] === $site['id'] && $now ) {
+				// The header and the footer of the whole site are no matter for somebody who only writes pages.
+				$all['sites'][ $site['id'] ] = array_merge( $all['sites'][ $site['id'] ], array_intersect_key( $now, array_flip( array( 'header', 'footer', 'facts', 'styles' ) ) ) );
+			}
+		} elseif ( null !== $everywhere || $all['everywhere'] !== $site['id'] ) {
 			unset( $all['sites'][ $site['id'] ] );
 		}
 
 		if ( $everywhere && 'own' === $site['frame'] ) {
 			$all['everywhere'] = $site['id'];
-		} elseif ( $all['everywhere'] === $site['id'] ) {
+		} elseif ( null !== $everywhere && $all['everywhere'] === $site['id'] ) {
 			$all['everywhere'] = '';
 		}
 
@@ -283,7 +290,7 @@ final class Frame {
 		}
 
 		$id  = '';
-		$all = get_option( self::OPTION );
+		$all = \Blocklify\Core\Settings::loaded( self::OPTION );
 
 		if ( is_array( $all ) && $all['sites'] ) {
 			$own = is_page() ? (string) get_post_meta( get_queried_object_id(), self::META, true ) : '';
@@ -486,7 +493,8 @@ final class Frame {
 	private static function leave_theme() {
 		global $wp_filter;
 
-		add_theme_support( 'title-tag' );
+		// WordPress wants to hear this earlier, but which page it is shows only now.
+		$GLOBALS['_wp_theme_features']['title-tag'] = true;
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 

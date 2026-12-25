@@ -10,6 +10,8 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Net;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -66,16 +68,15 @@ final class Reader {
 	}
 
 	/**
-	 * @param string $url
+	 * @param string $url     Afterwards the address the page really has.
 	 * @param int    $timeout
 	 * @return string|\WP_Error
 	 */
-	private static function fetch( $url, $timeout ) {
-		$answer = wp_safe_remote_get(
+	private static function fetch( &$url, $timeout ) {
+		$answer = Net::get(
 			$url,
 			array(
 				'timeout'             => $timeout,
-				'redirection'         => 4,
 				'limit_response_size' => 2 * MB_IN_BYTES,
 				'user-agent'          => 'Mozilla/5.0 (compatible; Blocklify AI)',
 				'headers'             => array( 'accept' => 'text/html' ),
@@ -93,6 +94,8 @@ final class Reader {
 			/* translators: %d: HTTP status code */
 			return new \WP_Error( 'not_reached', sprintf( __( 'The website did not give a page to read (answer %d). Some sites keep programs out; then copy the text by hand.', 'blocklify-ai' ), $code ), array( 'status' => 502 ) );
 		}
+
+		$url = $answer['final_url'];
 
 		return wp_remote_retrieve_body( $answer );
 	}

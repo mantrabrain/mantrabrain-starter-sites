@@ -13,6 +13,7 @@ use Blocklify\Design\Styles;
 use Blocklify\Import\Backup;
 use Blocklify\Import\Content;
 use Blocklify\Patterns\Library;
+use Blocklify\Patterns\Older;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -92,7 +93,7 @@ final class Composer {
 			);
 		}
 
-		return trim( $html );
+		return trim( Older::adapt( $html ) );
 	}
 
 	/**
@@ -175,9 +176,19 @@ final class Composer {
 		$job['total'] = 2 * count( $site['pages'] ) + 1;
 		$state        = array_merge( array( 'made' => 0, 'filled' => 0 ), $job['state'] );
 
+		// Whoever may not change the design of the site leaves it as it is, also when it is used everywhere.
+		$may_design = user_can( $job['user'], 'edit_theme_options' );
+		$now        = get_option( Styles::OPTION );
+		$is_shared  = is_array( $now ) && ! empty( $now['whole_site'] );
+		$everywhere = $may_design && ! empty( $args['whole_site'] );
+
 		if ( 0 === $state['made'] ) {
-			// Undo has to know the styles from before, and new pages need the new ones.
-			update_option( Styles::OPTION, $site['styles'], true );
+			if ( $may_design || ! $is_shared ) {
+				// Undo has to know the styles from before, and new pages need the new ones.
+				update_option( Styles::OPTION, array_merge( $site['styles'], array( 'whole_site' => $everywhere ) ), true );
+			} elseif ( Styles::clean( $now ) !== Styles::clean( array_merge( $site['styles'], array( 'whole_site' => true ) ) ) ) {
+				$job['notes'][] = __( 'The colors and fonts of the whole site stay as they are. An administrator can change them with a launch.', 'blocklify-ai' );
+			}
 		}
 
 		for ( ; $state['made'] < count( $site['pages'] ); $state['made']++ ) {
@@ -292,10 +303,8 @@ final class Composer {
 			}
 		}
 
-		if ( ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' ) ) {
-			$styles = array_merge( $site['styles'], array( 'whole_site' => true ) );
-			update_option( Styles::OPTION, $styles, true );
-			Styles::to_site_editor( $styles );
+		if ( $everywhere ) {
+			Styles::to_site_editor( array_merge( $site['styles'], array( 'whole_site' => true ) ) );
 		}
 
 		if ( ! empty( $args['samples'] ) && user_can( $job['user'], 'edit_posts' ) ) {
@@ -307,10 +316,13 @@ final class Composer {
 			}
 		}
 
-		$everywhere = ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' );
-		Frame::save( $site, $everywhere );
-		Announce::save( $site, $everywhere );
-		$site['styles']['whole_site'] = $everywhere;
+		Frame::save( $site, $may_design ? $everywhere : null );
+
+		// The announcement can stand on the whole site, so it is a matter of those who design it.
+		if ( $may_design ) {
+			Announce::save( $site, $everywhere );
+		}
+		$site['styles']['whole_site'] = $may_design ? $everywhere : $is_shared;
 
 		$site['status'] = 'live';
 		$site['record'] = $record;
