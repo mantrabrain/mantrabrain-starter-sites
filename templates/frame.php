@@ -29,12 +29,14 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 		the_post();
 		?>
 		<article <?php post_class( 'bk-wrap' ); ?>>
+			<?php if ( ! \Blocklify\Shop\Shop::is_product() ) : ?>
 			<header class="<?php echo Frame::is_wide() ? 'bk-top' : 'bk-read bk-top'; ?>">
 				<?php if ( is_single() && 'post' === get_post_type() ) : ?>
 					<p class="bk-meta"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time><?php the_category( ', ' ); ?></p>
 				<?php endif; ?>
 				<h1><?php the_title(); ?></h1>
 			</header>
+			<?php endif; ?>
 			<?php
 			if ( has_post_thumbnail() && ! post_password_required() ) {
 				echo '<figure class="bk-lead">';

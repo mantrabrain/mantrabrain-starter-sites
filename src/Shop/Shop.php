@@ -237,6 +237,15 @@ final class Shop {
 	}
 
 	/**
+	 * Whether the shop page shows one product of Ambikly, which brings its own title.
+	 *
+	 * @return bool
+	 */
+	public static function is_product() {
+		return ! empty( $_GET['ambikly_product'] ) && 'ambikly' === self::active() && is_page() && has_shortcode( get_queried_object()->post_content, 'ambikly_shop' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only asks which page this is.
+	}
+
+	/**
 	 * The newest product, for a section where none was chosen.
 	 *
 	 * @return int

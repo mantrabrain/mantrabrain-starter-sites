@@ -108,3 +108,5 @@
 @media print{.bk-head.is-sticky{position:static}.bk-end,.bk-foot nav{display:none}}
 .bk-head .bk-cart{position:relative}.bk-cart b{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--b);color:var(--o);font:600 11px/18px var(--bk-font,inherit);text-align:center}
 .bk-head .ambikly-mini-cart__trigger{color:var(--h)}
+/* A short page: the footer stays at the lower edge of the screen. */
+body.bk-own{min-height:100vh}.bk-own>.bk-foot{position:sticky;top:100vh}
