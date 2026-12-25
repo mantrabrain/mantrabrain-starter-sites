@@ -7,8 +7,10 @@
  * @package Blocklify
  */
 
+use Blocklify\Shop\Cart;
 use Blocklify\Builder\Frame;
 use Blocklify\Patterns\Fields as F;
+use Blocklify\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -99,7 +101,8 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 				. '<form class="bk-search" id="bk-search" popover role="search" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" autofocus required placeholder="' . esc_attr__( 'What are you looking for?', 'blocklify-ai' ) . '" aria-label="' . esc_attr__( 'Search', 'blocklify-ai' ) . '"><button class="bk-button">' . esc_html__( 'Search', 'blocklify-ai' ) . '</button></form>';
 		}
 		if ( $d['cart'] && $c['cart'] ) {
-			$end .= '<a class="bk-icon" href="' . esc_url( $c['cart'] ) . '" aria-label="' . esc_attr__( 'Cart', 'blocklify-ai' ) . '">' . $icon( '<path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' ) . '</a>';
+			// How many things are in it is only known at the visit.
+			$end .= Library::is_marked() ? Cart::link( $c['cart'], 2 ) : Cart::MARK;
 		}
 
 		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );

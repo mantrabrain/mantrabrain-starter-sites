@@ -89,7 +89,7 @@ $kit = static function ( $title, $type, $description, $style, $photo, $pages, $m
 	);
 };
 
-return array(
+$kits = array(
 	'business'   => $kit(
 		__( 'Business and consulting', 'blocklify-ai' ),
 		'business',
@@ -326,3 +326,10 @@ return array(
 		array( 'scope' => 'page' )
 	),
 );
+
+// More of them, one file for each kind of website. They use the short forms above and return the same kind of list.
+foreach ( glob( __DIR__ . '/kits/*.php' ) as $file ) {
+	$kits += require $file;
+}
+
+return $kits;

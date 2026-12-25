@@ -75,7 +75,7 @@ return array(
 				return $t->section( Blocks::block( 'block', array( 'ref' => $d['pattern'] ) ) );
 			}
 
-			return $d['pattern'] < 0 ? $t->section( $t->text( __( 'Choose what stands here in the panel on the right.', 'blocklify-ai' ), 'l', true ) ) : '';
+			return $d['pattern'] < 0 ? $t->section( $t->text( __( 'Choose in the panel what stands here.', 'blocklify-ai' ), 'l', true ) ) : '';
 		},
 	),
 );

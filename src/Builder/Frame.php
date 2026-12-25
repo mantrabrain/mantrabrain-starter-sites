@@ -10,6 +10,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Shop\Cart;
 use Blocklify\Design\Styles;
 use Blocklify\Patterns\Library;
 use Blocklify\Themes\Registry;
@@ -124,7 +125,7 @@ final class Frame {
 	 *
 	 * @return string
 	 */
-	private static function cart() {
+	public static function cart() {
 		$url = '';
 
 		if ( function_exists( 'wc_get_cart_url' ) ) {
@@ -204,7 +205,7 @@ final class Frame {
 	 * @return string
 	 */
 	private static function stamp() {
-		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), class_exists( 'WooCommerce' ) ? 'w' : '' ) ) );
+		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), \Blocklify\Shop\Shop::active() ) ) );
 	}
 
 	/**
@@ -331,7 +332,9 @@ final class Frame {
 		$html = isset( $all['sites'][ $id ]['html'][ $which ] ) ? $all['sites'][ $id ]['html'][ $which ] : '';
 		$here = is_page() ? get_queried_object_id() : 0;
 
-		return $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
+		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
+
+		return Cart::fill( $html );
 	}
 
 	/**
@@ -459,6 +462,7 @@ final class Frame {
 		global $wp_filter;
 
 		add_theme_support( 'title-tag' );
+		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 
 		foreach ( $wp_filter as $hook => $callbacks ) {
@@ -479,6 +483,29 @@ final class Frame {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX );
 		remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 		add_action( 'wp_footer', array( __CLASS__, 'drop_theme_files' ), 0 );
+	}
+
+	/**
+	 * Whether a file belongs to the theme, also when the folder of the theme is only a link.
+	 *
+	 * @param string $file
+	 * @return bool
+	 */
+	private static function is_in_theme( $file ) {
+		static $folders = null;
+
+		if ( null === $folders ) {
+			$folders = array( get_template_directory(), get_stylesheet_directory() );
+			$folders = array_unique( array_filter( array_merge( $folders, array_map( 'realpath', $folders ) ) ) );
+		}
+
+		foreach ( $folders as $folder ) {
+			if ( 0 === strpos( $file, trailingslashit( wp_normalize_path( $folder ) ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -505,9 +532,7 @@ final class Frame {
 					continue;
 				}
 
-				$folder = trailingslashit( wp_normalize_path( get_template_directory() ) );
-
-				if ( $file && 0 === strpos( wp_normalize_path( $file ), $folder ) && apply_filters( 'blocklify_ai_leave_theme', true, $hook, $item['function'] ) ) {
+				if ( $file && self::is_in_theme( wp_normalize_path( $file ) ) && apply_filters( 'blocklify_ai_leave_theme', true, $hook, $item['function'] ) ) {
 					remove_filter( $hook, $item['function'], $priority );
 				}
 			}

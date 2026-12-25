@@ -19,3 +19,5 @@ body.bk-own{--wc-primary:var(--bk-primary,#1f5eff);--wc-primary-text:var(--bk-on
 .bk-own .bk-content :is(.woocommerce,.wp-block-woocommerce-cart,.wp-block-woocommerce-checkout){max-width:none}
 /* Three or two products need not leave a gap at the side. */
 @media (min-width:769px){.bk-own ul.products::before,.bk-own ul.products::after{display:none!important}.bk-own ul.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 28px}.bk-own ul.products li.product.product{float:none;width:auto;margin:0}}
+.bk-own .bk-section .ambikly-shop{padding-inline:0}
+.bk-own .ambikly-product-card__media img{width:100%;aspect-ratio:1;object-fit:cover}

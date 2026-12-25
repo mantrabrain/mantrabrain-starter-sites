@@ -1,72 +1,127 @@
 <?php
 /**
- * Sections for shops. They show the products of the shop plugin that is active and add no shop features of their own.
+ * Sections for shops. They show the products of the shop plugin that is active, WooCommerce or Ambikly, and add no shop
+ * features of their own.
  *
  * @package Blocklify
  */
 
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
+use Blocklify\Patterns\Library;
+use Blocklify\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
-$has_woo     = static function () {
-	return class_exists( 'WooCommerce' );
+$has_shop    = static function () {
+	return '' !== Shop::active();
 };
 $has_ambikly = static function () {
-	return ! class_exists( 'WooCommerce' ) && shortcode_exists( 'ambikly_shop' );
+	return 'ambikly' === Shop::active();
 };
-$has_shop    = static function () use ( $has_woo, $has_ambikly ) {
-	return $has_woo() || $has_ambikly();
-};
+$count       = array( 'type' => 'choice', 'choices' => array( '3', '4', '6', '8', '12' ), 'default' => '4' );
+$category    = array( 'type' => 'category', 'default' => 0 );
 $offer       = array_merge( F::intro( 'New', 'A new season on the shelves', 'Fresh pieces for the table and the home.' ), F::buttons( 'Go to the shop', '{shop}' ) );
+
+/** A list of products: the shortcode of WooCommerce, or the block of Ambikly. */
+$products = static function ( $d, $woo, $ambikly = array() ) {
+	$many    = isset( $d['count'] ) ? (int) $d['count'] : 4;
+	$columns = $many % 4 ? 3 : 4;
+	$group   = isset( $d['category'] ) ? (int) $d['category'] : 0;
+
+	if ( 'ambikly' === Shop::active() ) {
+		return Blocks::block( 'ambikly/product-grid', array_merge( array( 'columns' => $columns, 'perPage' => $many ), $group ? array( 'category' => $group ) : array(), $ambikly ) );
+	}
+
+	$term = $group ? get_term( $group, 'product_cat' ) : null;
+
+	return Blocks::shortcode( '[products limit="' . $many . '" columns="' . $columns . '"' . ( $term instanceof WP_Term ? ' category="' . sanitize_title( $term->slug ) . '"' : '' ) . ' ' . $woo . ']' );
+};
 
 return array(
 	'shop-new'        => array(
 		'title'       => __( 'New products', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'The newest products of your WooCommerce shop.', 'blocklify-ai' ),
-		'when'        => $has_woo,
-		'fields'      => array_merge( F::intro( 'Shop', 'New in the shop', '' ), F::buttons( 'See all products', '{shop}' ) ),
-		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[products limit="4" columns="4" orderby="date" order="DESC"]' ) . $t->buttons( $d, true, '24px' ) );
+		'description' => __( 'The newest products of your shop, or of one category.', 'blocklify-ai' ),
+		'when'        => $has_shop,
+		'fields'      => array_merge( F::intro( 'Shop', 'New in the shop', '' ), array( 'category' => $category, 'count' => $count ), F::buttons( 'See all products', '{shop}' ) ),
+		'render'      => static function ( $d, $t ) use ( $products ) {
+			return $t->section( $t->intro( $d ) . $products( $d, 'orderby="date" order="DESC"' ) . $t->buttons( $d, true, '32px' ) );
 		},
 	),
 	'shop-popular'    => array(
-		'title'       => __( 'Bestsellers', 'blocklify-ai' ),
+		'title'       => __( 'Products you recommend', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'What customers buy most in your WooCommerce shop.', 'blocklify-ai' ),
-		'when'        => $has_woo,
+		'description' => __( 'The bestsellers of WooCommerce, or the products marked as featured in Ambikly.', 'blocklify-ai' ),
+		'when'        => $has_shop,
 		'tone'        => 'soft',
-		'fields'      => F::intro( 'Shop', 'What customers love', '' ),
-		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[products limit="4" columns="4" best_selling="true"]' ) );
+		'fields'      => array_merge( F::intro( 'Shop', 'What customers love', '' ), array( 'count' => $count ) ),
+		'render'      => static function ( $d, $t ) use ( $products ) {
+			return $t->section( $t->intro( $d ) . $products( $d, 'best_selling="true"', array( 'featured' => true ) ) );
 		},
 	),
 	'shop-sale'       => array(
 		'title'       => __( 'On sale', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'Products of your WooCommerce shop with a lower price.', 'blocklify-ai' ),
-		'when'        => $has_woo,
-		'fields'      => F::intro( 'Sale', 'For a better price', '' ),
+		'description' => __( 'Products of your shop with a lower price.', 'blocklify-ai' ),
+		'when'        => $has_shop,
+		'fields'      => array_merge( F::intro( 'Sale', 'For a better price', '' ), array( 'count' => $count ) ),
+		'render'      => static function ( $d, $t ) use ( $products ) {
+			return $t->section( $t->intro( $d ) . $products( $d, 'on_sale="true"', array( 'onSale' => true ) ) );
+		},
+	),
+	'shop-row'        => array(
+		'title'       => __( 'Products to swipe through', 'blocklify-ai' ),
+		'category'    => 'shop',
+		'description' => __( 'One row of products that moves sideways.', 'blocklify-ai' ),
+		'when'        => $has_ambikly,
+		'fields'      => array_merge( F::intro( 'Shop', 'Have a look around', '' ), array( 'category' => $category, 'count' => array( 'default' => '8' ) + $count ), F::buttons( 'See all products', '{shop}' ) ),
+		'render'      => static function ( $d, $t ) use ( $products ) {
+			return $t->section( $t->intro( $d ) . $products( $d, '', array( 'columns' => 4, 'layout' => 'carousel' ) ) . $t->buttons( $d, true, '32px' ) );
+		},
+	),
+	'shop-product'    => array(
+		'title'       => __( 'One product, large', 'blocklify-ai' ),
+		'category'    => 'shop',
+		'description' => __( 'A single product with its photo, price and the button for the cart.', 'blocklify-ai' ),
+		'when'        => $has_ambikly,
+		'tone'        => 'soft',
+		'fields'      => array_merge( F::intro( '', '', '' ), array( 'product' => array( 'type' => 'product', 'default' => 0 ), 'photoside' => array( 'type' => 'choice', 'choices' => array( 'left', 'right' ), 'default' => 'left' ) ) ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[products limit="4" columns="4" on_sale="true"]' ) );
+			$id = $d['product'] ? $d['product'] : Shop::newest();
+
+			if ( ! $id ) {
+				return Library::is_marked() ? $t->section( $t->text( __( 'Your shop has no products yet. Add the first one under Shop.', 'blocklify-ai' ), 'l', true ) ) : '';
+			}
+
+			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/featured-product', array( 'productId' => $id, 'mediaPosition' => $d['photoside'] ) ) );
 		},
 	),
 	'shop-categories' => array(
 		'title'       => __( 'Product categories', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'The categories of your WooCommerce shop with their photos.', 'blocklify-ai' ),
-		'when'        => $has_woo,
+		'description' => __( 'The categories of your shop with their photos.', 'blocklify-ai' ),
+		'when'        => $has_shop,
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[product_categories number="4" columns="4" parent="0"]' ) );
+			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) : Blocks::shortcode( '[product_categories number="4" columns="4" parent="0"]' ) ) );
+		},
+	),
+	'shop-search'     => array(
+		'title'       => __( 'Search for products', 'blocklify-ai' ),
+		'category'    => 'shop',
+		'description' => __( 'A large search field for the shop.', 'blocklify-ai' ),
+		'when'        => $has_ambikly,
+		'tone'        => 'soft',
+		'fields'      => F::intro( '', 'What are you looking for?', '' ),
+		'render'      => static function ( $d, $t ) {
+			return $t->section( $t->intro( $d, true ) . Blocks::group( Blocks::block( 'ambikly/product-search' ), array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '620px' ) ) ) );
 		},
 	),
 	'shop-all'        => array(
-		'title'       => __( 'Your products', 'blocklify-ai' ),
+		'title'       => __( 'The whole shop', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'The product list of your Ambikly shop.', 'blocklify-ai' ),
+		'description' => __( 'All products of your Ambikly shop, with search, filters and pages.', 'blocklify-ai' ),
 		'when'        => $has_ambikly,
 		'fields'      => F::intro( 'Shop', 'Our products', '' ),
 		'render'      => static function ( $d, $t ) {

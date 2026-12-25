@@ -106,3 +106,5 @@
 	.bk-foot .bk-social{margin-inline-start:-10px}.bk-foot.is-center .bk-social{margin:0}
 }
 @media print{.bk-head.is-sticky{position:static}.bk-end,.bk-foot nav{display:none}}
+.bk-head .bk-cart{position:relative}.bk-cart b{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--b);color:var(--o);font:600 11px/18px var(--bk-font,inherit);text-align:center}
+.bk-head .ambikly-mini-cart__trigger{color:var(--h)}

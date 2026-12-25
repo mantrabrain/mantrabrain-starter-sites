@@ -1,5 +1,5 @@
 /* Editing inside the preview: the real page in the active theme, with a thin layer of tools in a shadow root. */
-import { __, boot, toHtml, kinOf } from './core.js';
+import { __, boot, toHtml, kinOf, entryOf } from './core.js';
 import icons from './icons.js';
 
 const svg = ( name, size = 16 ) => `<svg width="${ size }" height="${ size }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ icons[ name ] }</svg>`;
@@ -15,13 +15,15 @@ const pageCss = `
 [data-bk-field]:focus{box-shadow:0 0 0 2px #0f7a55;outline:none}
 [data-bk-missing]{opacity:.55;border-bottom:1.5px dashed currentColor}
 .bk-slot a{cursor:default}
+.bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
 img[src*="#bk:"]{cursor:pointer}
 .bk-blank{display:grid;place-items:center;min-height:62vh;padding:40px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#4a5751}
 `;
 const toolCss = `
 :host{all:initial}
-*{box-sizing:border-box;font:500 13px/1.2 "BK Inter",system-ui,sans-serif}
-button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:7px;color:inherit}
+*{box-sizing:border-box}
+:host,button,div{font:500 13px/1.2 "BK Inter",system-ui,sans-serif}
+button{all:unset;font:500 13px/1.2 "BK Inter",system-ui,sans-serif;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:7px;color:inherit}
 button:focus-visible{outline:2px solid #7fd6b1;outline-offset:1px}
 button[disabled]{opacity:.35;cursor:default}
 .frame{border-radius:1px;position:absolute;pointer-events:none;border:calc(2px*var(--k,1)) solid #0f7a55;z-index:2147480000}
@@ -34,6 +36,14 @@ button[disabled]{opacity:.35;cursor:default}
 .add:hover{background:#0b6245}
 .photo{white-space:nowrap;transform:scale(var(--k,1));transform-origin:0 100%;position:absolute;z-index:2147480002;background:#fff;color:#12211c;box-shadow:0 3px 12px rgba(10,20,16,.25)}
 .photo:hover{background:#eaf3ee}
+.frame.entry{border:calc(1.5px*var(--k,1)) dashed #0f7a55}
+.entrybar{position:absolute;z-index:2147480003;display:flex;padding:2px;border-radius:9px;background:#fff;color:#12211c;box-shadow:0 0 0 1px rgba(18,33,28,.12),0 4px 16px rgba(10,20,16,.2);transform:translateY(-100%) scale(var(--k,1));transform-origin:0 100%}
+.entrybar button{height:28px;padding:0 7px}
+.entrybar button:hover:not([disabled]){background:#eaf3ee}
+.entrybar .grip{cursor:grab;touch-action:none}
+.plus{position:absolute;z-index:2147480001;width:30px;height:30px;padding:0;justify-content:center;border-radius:50%;background:#fff;color:#0f7a55;box-shadow:0 0 0 1.5px #0f7a55,0 3px 10px rgba(10,20,16,.18);transform:translate(-50%,-50%) scale(var(--k,1))}
+.plus:hover{background:#0f7a55;color:#fff}
+.drop{position:absolute;z-index:2147480004;background:#0f7a55;border-radius:4px;pointer-events:none}
 [hidden]{display:none!important}
 `;
 
@@ -81,6 +91,8 @@ export class Canvas {
 		this.on = on;
 		this.facts = {};
 		this.selected = '';
+		this.entry = '';
+		this.open = false;
 		if ( ! this.root ) {
 			return;
 		}
@@ -94,9 +106,9 @@ export class Canvas {
 		host.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;z-index:2147480000';
 		this.doc.body.append( host );
 		this.tools = host.attachShadow( { mode: 'open' } );
-		this.tools.innerHTML = `<style>${ toolCss }</style><div class="frame hover" hidden></div><div class="frame on" hidden></div><div class="adds"></div>
-			<div class="bar" role="toolbar" aria-label="${ __( 'Section', 'blocklify-ai' ) }" hidden></div><button class="photo" type="button" hidden>${ svg( 'image' ) }${ __( 'Change photo', 'blocklify-ai' ) }</button>`;
-		this.el = Object.fromEntries( [ '.hover', '.on', '.adds', '.bar', '.photo' ].map( ( s ) => [ s.slice( 1 ), this.tools.querySelector( s ) ] ) );
+		this.tools.innerHTML = `<style>${ toolCss }</style><div class="frame hover" hidden></div><div class="frame on" hidden></div><div class="frame entry" hidden></div><div class="adds"></div><div class="pluses"></div><div class="drop" hidden></div>
+			<div class="bar" role="toolbar" aria-label="${ __( 'Section', 'blocklify-ai' ) }" hidden></div><div class="entrybar" role="toolbar" aria-label="${ __( 'Entry', 'blocklify-ai' ) }" hidden></div><button class="photo" type="button" hidden>${ svg( 'image' ) }${ __( 'Change photo', 'blocklify-ai' ) }</button>`;
+		this.el = Object.fromEntries( [ '.hover', '.on', '.entry', '.adds', '.pluses', '.drop', '.bar', '.entrybar', '.photo' ].map( ( s ) => [ s.slice( 1 ), this.tools.querySelector( s ) ] ) );
 		this.host = host;
 
 		const d = this.doc;
@@ -108,6 +120,20 @@ export class Canvas {
 		d.addEventListener( 'focusout', this.focusout );
 		d.addEventListener( 'paste', this.paste, true );
 		d.addEventListener( 'keydown', this.keydown, true );
+		this.el.entrybar.onpointerdown = this.grab;
+		this.el.entrybar.onclick = ( e ) => {
+			const b = e.target.closest( 'button' );
+			if ( ! b || b.disabled || ! b.dataset.do ) {
+				return;
+			}
+			this.doc.activeElement?.blur?.();
+			if ( b.dataset.do === 'out' ) {
+				this.entry = this.entry.split( '.' ).slice( 0, -2 ).join( '.' );
+				this.place();
+				return;
+			}
+			this.on.entry( this.selected, this.entry, b.dataset.do );
+		};
 		this.el.photo.onclick = () => this.photo && this.on.photo( this.photo.id, this.photo.path );
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
@@ -244,6 +270,9 @@ export class Canvas {
 	}
 
 	select( id, scroll ) {
+		if ( id !== this.selected ) {
+			this.entry = '';
+		}
 		this.selected = id;
 		this.place();
 		const slot = id && this.slot( id );
@@ -279,8 +308,9 @@ export class Canvas {
 		const { bar } = this.el;
 		bar.hidden = ! slot;
 		if ( slot ) {
-			const tools = part ? [ [ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ], boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
-				[ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ],
+			const settings = ! this.open && [ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ];
+			const tools = part ? [ settings, boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
+				settings,
 				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
 				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
 				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
@@ -302,6 +332,8 @@ export class Canvas {
 			bar.style.top = r.top + ( this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
 			bar.style.left = r.left + r.width - 14 + 'px';
 		}
+
+		this.placeEntry( slot );
 
 		const lines = [];
 		this.slots().forEach( ( s, i ) => {
@@ -329,6 +361,192 @@ export class Canvas {
 			b.onclick = () => this.on.add( i );
 			this.el.adds.append( b );
 		} );
+	}
+
+	/* ---- Entries: a card, a row, or a part of a free layout ---- */
+
+	sectionOf( id ) {
+		return [ ...( this.items || [] ), ...( this.frameItems || [] ) ].find( ( s ) => s.id === id );
+	}
+
+	/* The element of an entry: where the server put a note, or what holds all of its fields and nothing else. */
+	entryEl( slot, path ) {
+		const notes = this.doc.createTreeWalker( slot, 128 );
+		while ( notes.nextNode() ) {
+			const note = notes.currentNode;
+			if ( note.data === 'bk:' + path ) {
+				if ( path.split( '.' ).length === 2 ) {
+					return note.parentElement;
+				}
+				let next = note.nextSibling;
+				while ( next && next.nodeType !== 1 && next.nodeType !== 8 ) {
+					next = next.nextSibling;
+				}
+				return next && next.nodeType === 1 ? next : null;
+			}
+		}
+		const fields = [ ...slot.querySelectorAll( '[data-bk-field],img[src*="#bk:"]' ) ].map( ( el ) => [ el, el.dataset.bkField || decodeURIComponent( ( el.src || '' ).split( '#bk:' )[ 1 ] || '' ) ] );
+		const mine = fields.filter( ( [ , p ] ) => p.startsWith( path + '.' ) ).map( ( [ el ] ) => el );
+		if ( ! mine.length ) {
+			return null;
+		}
+		const others = fields.filter( ( [ , p ] ) => ! p.startsWith( path + '.' ) ).map( ( [ el ] ) => el );
+		let el = mine[ 0 ];
+		while ( el.parentElement && el.parentElement !== slot && ( ! mine.every( ( m ) => el.contains( m ) ) || ! others.some( ( o ) => el.parentElement.contains( o ) ) ) ) {
+			el = el.parentElement;
+			if ( el.classList.contains( 'wp-block-column' ) && mine.every( ( m ) => el.contains( m ) ) ) {
+				break;
+			}
+		}
+		return el;
+	}
+
+	/* The entry under a click. */
+	entryAt( slot, target, path ) {
+		const item = this.sectionOf( slot.dataset.bkSection );
+		if ( ! item ) {
+			return '';
+		}
+		const entry = path && entryOf( item.section, path );
+		if ( entry || path ) {
+			return entry;
+		}
+		let found = '';
+		const notes = this.doc.createTreeWalker( slot, 128 );
+		while ( notes.nextNode() ) {
+			const p = notes.currentNode.data.startsWith( 'bk:' ) ? notes.currentNode.data.slice( 3 ) : '';
+			if ( p && p.length > found.length && this.entryEl( slot, p )?.contains( target ) ) {
+				found = p;
+			}
+		}
+		return found;
+	}
+
+	list( path ) {
+		const keys = path.split( '.' ).slice( 0, -1 );
+		const list = keys.reduce( ( v, k ) => v?.[ k ], this.sectionOf( this.selected )?.data );
+		return Array.isArray( list ) ? list : [];
+	}
+
+	placeEntry( slot ) {
+		const { entry, entrybar, pluses } = this.el;
+		const at = Number( this.entry.split( '.' ).pop() );
+		const count = this.entry && slot ? this.list( this.entry ).length : 0;
+		const el = count > at && this.entryEl( slot, this.entry );
+		const r = el && this.rect( el );
+		this.put( entry, r );
+		entrybar.hidden = ! r;
+		if ( r ) {
+			const parent = this.entry.split( '.' ).slice( 0, -1 ).join( '.' );
+			const next = this.entryEl( slot, parent + '.' + ( at + ( at + 1 < count ? 1 : -1 ) ) );
+			const beside = next && Math.abs( this.rect( next ).top - r.top ) < Math.min( r.height, 40 ) && Math.abs( this.rect( next ).left - r.left ) > 20;
+			const inBox = parent.includes( '.' );
+			this.beside = beside;
+			entrybar.innerHTML = [
+				[ '', 'grip-vertical', __( 'Drag to move', 'blocklify-ai' ), count < 2 && ! inBox, 'grip' ],
+				[ 'back', beside ? 'arrow-left' : 'arrow-up', beside ? __( 'Move left', 'blocklify-ai' ) : __( 'Move up', 'blocklify-ai' ), at === 0 ],
+				[ 'on', beside ? 'arrow-right' : 'arrow-down', beside ? __( 'Move right', 'blocklify-ai' ) : __( 'Move down', 'blocklify-ai' ), at === count - 1 ],
+				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
+				[ 'add', 'plus', __( 'Add after this', 'blocklify-ai' ) ],
+				inBox && [ 'out', 'layers', __( 'Choose the whole box', 'blocklify-ai' ) ],
+				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
+			].filter( Boolean ).map( ( [ id, icon, name, off, cls ] ) => `<button type="button" data-do="${ id }" class="${ cls || '' }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon, 15 ) }</button>` ).join( '' );
+			entrybar.style.top = Math.max( r.top - 6, 40 ) + 'px';
+			entrybar.style.left = Math.max( r.left, 4 ) + 'px';
+		}
+
+		pluses.innerHTML = '';
+		const boxes = slot && this.sectionOf( this.selected )?.data.boxes;
+		( Array.isArray( boxes ) ? boxes : [] ).forEach( ( box, i ) => {
+			const b = this.entryEl( slot, 'boxes.' + i );
+			if ( ! b ) {
+				return;
+			}
+			const q = this.rect( b );
+			const last = box.pieces.length && this.entryEl( slot, `boxes.${ i }.pieces.${ box.pieces.length - 1 }` );
+			const end = last ? this.rect( last ) : null;
+			const plus = this.doc.createElement( 'button' );
+			plus.type = 'button';
+			plus.className = 'plus';
+			plus.innerHTML = svg( 'plus' );
+			plus.title = __( 'Add something to this box', 'blocklify-ai' );
+			plus.setAttribute( 'aria-label', plus.title );
+			plus.style.left = q.left + q.width / 2 + 'px';
+			plus.style.top = ( end ? end.top + end.height + 24 : q.top + q.height / 2 ) + 'px';
+			plus.onclick = () => this.on.entry( this.selected, `boxes.${ i }.pieces.${ box.pieces.length - 1 }`, 'add' );
+			pluses.append( plus );
+		} );
+	}
+
+	/* Drag an entry to another place in its list, or a part to another box. */
+	grab = ( e ) => {
+		const grip = e.target.closest( '.grip' );
+		const slot = this.slot( this.selected );
+		if ( ! grip || grip.disabled || ! slot ) {
+			return;
+		}
+		e.preventDefault();
+		grip.setPointerCapture( e.pointerId );
+		const from = this.entry;
+		const parts = from.split( '.' );
+		const item = this.sectionOf( this.selected );
+		const places = [];
+		const collect = ( list, base, beside ) => {
+			list.forEach( ( x, i ) => {
+				const el = this.entryEl( slot, `${ base }.${ i }` );
+				el && places.push( { path: base, at: i, r: el.getBoundingClientRect(), beside } );
+			} );
+			const holder = ! list.length && this.entryEl( slot, base.split( '.' ).slice( 0, -1 ).join( '.' ) );
+			holder && places.push( { path: base, at: 0, r: holder.getBoundingClientRect(), empty: true } );
+		};
+		if ( parts.length === 4 ) {
+			item.data[ parts[ 0 ] ].forEach( ( box, i ) => collect( box[ parts[ 2 ] ], `${ parts[ 0 ] }.${ i }.${ parts[ 2 ] }`, false ) );
+		} else {
+			collect( this.list( from ), parts.slice( 0, -1 ).join( '.' ), this.beside );
+		}
+		let target = null;
+		const move = ( m ) => {
+			let best = Infinity;
+			places.forEach( ( p ) => {
+				const dx = Math.max( p.r.left - m.clientX, 0, m.clientX - p.r.right );
+				const dy = Math.max( p.r.top - m.clientY, 0, m.clientY - p.r.bottom );
+				const far = dx * 2 + dy;
+				if ( far < best ) {
+					best = far;
+					const after = ! p.empty && ( p.beside ? m.clientX > p.r.left + p.r.width / 2 : m.clientY > p.r.top + p.r.height / 2 );
+					target = { ...p, to: p.at + ( after ? 1 : 0 ), after };
+				}
+			} );
+			if ( target ) {
+				const h = this.host.getBoundingClientRect();
+				const t = target.r;
+				this.el.drop.hidden = false;
+				Object.assign( this.el.drop.style, target.beside
+					? { left: ( target.after ? t.right + 6 : t.left - 10 ) - h.left + 'px', top: t.top - h.top + 'px', width: '4px', height: t.height + 'px' }
+					: { left: t.left - h.left + 'px', top: ( target.empty ? t.top + t.height / 2 : target.after ? t.bottom + 3 : t.top - 7 ) - h.top + 'px', width: t.width + 'px', height: '4px' } );
+			}
+		};
+		const end = ( u ) => {
+			grip.removeEventListener( 'pointermove', move );
+			this.el.drop.hidden = true;
+			if ( u.type === 'pointerup' && target ) {
+				this.on.entry( this.selected, from, 'to', { path: target.path, at: target.to } );
+			}
+		};
+		grip.addEventListener( 'pointermove', move );
+		grip.addEventListener( 'pointerup', end, { once: true } );
+		grip.addEventListener( 'pointercancel', end, { once: true } );
+	};
+
+	setEntry( path ) {
+		this.entry = path;
+		this.place();
+	}
+	setOpen( open ) {
+		if ( this.root && this.open !== open ) {
+			this.open = open;
+			this.place();
+		}
 	}
 
 	/* Photo under the pointer, also when it lies behind the words. */
@@ -389,7 +607,12 @@ export class Canvas {
 			return;
 		}
 		const field = e.target.closest( '[data-bk-field]' );
-		this.on.select( slot.dataset.bkSection, field ? field.dataset.bkField : '' );
+		const under = ! field && e.target.tagName === 'IMG' ? this.photoAt( e.target ) : null;
+		const entry = this.entryAt( slot, e.target, field ? field.dataset.bkField : under?.path || '' );
+		this.selected = slot.dataset.bkSection;
+		this.entry = entry;
+		this.on.select( slot.dataset.bkSection, field ? field.dataset.bkField : under?.path || ( entry && entry + '.' ) );
+		this.place();
 		if ( ! field && e.target.closest( 'summary' ) ) {
 			return;
 		}

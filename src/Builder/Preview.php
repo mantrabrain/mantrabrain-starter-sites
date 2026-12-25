@@ -151,6 +151,16 @@ final class Preview {
 		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 		add_filter( 'should_load_block_assets_on_demand', '__return_false' );
 		add_filter( 'redirect_canonical', '__return_false' );
+		// A section for the shop may come later, when the page is long there.
+		add_action(
+			'wp_enqueue_scripts',
+			static function () {
+				foreach ( array( 'ambikly-storefront', 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'wc-blocks-style' ) as $handle ) {
+					wp_enqueue_style( $handle );
+				}
+			},
+			50
+		);
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 		add_action( 'parse_query', array( __CLASS__, 'query' ) );
 		add_filter( 'posts_pre_query', array( __CLASS__, 'posts' ), 10, 2 );

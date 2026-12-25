@@ -19,6 +19,7 @@ use Blocklify\Design\Styles;
 use Blocklify\Import\Job;
 use Blocklify\Patterns\Fields;
 use Blocklify\Patterns\Library;
+use Blocklify\Shop\Shop;
 use Blocklify\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
@@ -271,6 +272,8 @@ final class App {
 			'fonts'       => $fonts,
 			'styles'      => Styles::get(),
 			'sections'    => Library::for_screen(),
+			'kinds'       => Fields::kinds(),
+			'shop'        => Shop::for_screen(),
 			'categories'  => $categories,
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),

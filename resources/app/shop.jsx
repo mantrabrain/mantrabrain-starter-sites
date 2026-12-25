@@ -1,0 +1,83 @@
+/* The shop in the studio: products, what a shop needs, and the sections that show it. */
+import { useState } from '@wordpress/element';
+import { __, sprintf, boot, api, update, useStore, sectionBySlug } from './core.js';
+import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
+
+const NewProduct = ( { shop, onDone } ) => {
+	const empty = { name: '', price: '', text: '', photo: '', category: '' };
+	const [ p, setP ] = useState( empty );
+	const [ state, setState ] = useState( {} );
+	const [ pick, setPick ] = useState( false );
+	const url = usePhoto( p.photo );
+	const set = ( k ) => ( v ) => setP( ( old ) => ( { ...old, [ k ]: v } ) );
+	const add = async ( e ) => {
+		e.preventDefault();
+		setState( { busy: true } );
+		try {
+			const data = await api( 'POST', '/shop/products', p );
+			update( { shop: data.shop } );
+			toast( sprintf( /* translators: %s: name of a product */ __( '%s is in your shop.', 'blocklify-ai' ), p.name ) );
+			setP( { ...empty, category: p.category } );
+			setState( {} );
+			onDone();
+		} catch ( x ) {
+			setState( { error: x.message } );
+		}
+	};
+	return <form className="bk-newproduct" onSubmit={ add }>
+		<button type="button" className="bk-photo" onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ p.photo ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button>
+		<Text label={ __( 'Name', 'blocklify-ai' ) } value={ p.name } onChange={ set( 'name' ) } maxLength={ 200 } />
+		<Text label={ shop.currency ? sprintf( /* translators: %s: currency, for example USD */ __( 'Price in %s', 'blocklify-ai' ), shop.currency ) : __( 'Price', 'blocklify-ai' ) } value={ p.price } onChange={ set( 'price' ) } inputMode="decimal" placeholder="24.50" />
+		<Text long rows={ 2 } label={ __( 'In one or two sentences', 'blocklify-ai' ) } value={ p.text } onChange={ set( 'text' ) } maxLength={ 1000 } />
+		{ shop.categories.length > 0 && <Select label={ __( 'Category', 'blocklify-ai' ) } value={ p.category } onChange={ set( 'category' ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...shop.categories.map( ( c ) => [ c.id, c.name ] ) ] } /> }
+		{ state.error && <Notice kind="error">{ state.error }</Notice> }
+		<Button kind="primary" type="submit" busy={ state.busy } disabled={ ! p.name.trim() || ! p.price.trim() }>{ __( 'Put it in the shop', 'blocklify-ai' ) }</Button>
+		{ pick && <PhotoPicker value={ p.photo } onClose={ () => setPick( false ) } onPick={ set( 'photo' ) } /> }
+	</form>;
+};
+
+export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
+	const { shop } = useStore();
+	const [ open, setOpen ] = useState( shop.plugin && ! shop.total );
+	const [ state, setState ] = useState( {} );
+
+	if ( ! shop.plugin ) {
+		return <>
+			<p>{ __( 'Sell on this website: products, a cart, a checkout and orders.', 'blocklify-ai' ) }</p>
+			<p className="bk-muted">{ __( 'The shop itself is Ambikly, a free plugin from WordPress.org. It takes over the colours and corners of your website. If you prefer WooCommerce, install that instead; the studio works with both.', 'blocklify-ai' ) }</p>
+			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			{ shop.can_install ? <Button kind="primary" icon="shopping-bag" busy={ state.busy } onClick={ async () => {
+				setState( { busy: true } );
+				try {
+					await save();
+					await api( 'POST', '/shop/install' );
+					// The shop brings its own sections, so the studio starts again.
+					window.location.reload();
+				} catch ( e ) {
+					setState( { error: e.message } );
+				}
+			} }>{ __( 'Open a shop with Ambikly', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask the administrator of this site to install a shop plugin.', 'blocklify-ai' ) }</Notice> }
+		</>;
+	}
+
+	const links = doc.header?.data?.links;
+	const inMenu = !! links?.some( ( l ) => l.url === '{shop}' );
+	const missing = shop.pages.filter( ( p ) => ! p.url );
+	const ways = [ 'shop-new', 'shop-popular', 'shop-sale', 'shop-row', 'shop-product', 'shop-categories' ].filter( ( s ) => sectionBySlug[ s ] );
+	return <>
+		{ missing.length > 0 && <Notice kind="warning" action={ <Button small href={ shop.links.settings } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: names of pages */ __( 'Your shop still needs these pages: %s.', 'blocklify-ai' ), missing.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
+		{ shop.can_add && ( open ? <NewProduct shop={ shop } onDone={ redraw } /> : <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'blocklify-ai' ) }</Button> ) }
+		{ shop.total > 0 && <h3>{ sprintf( /* translators: %d: number of products */ __( 'Products (%d)', 'blocklify-ai' ), shop.total ) }</h3> }
+		{ shop.total > 0 && <ul className="bk-products">{ shop.products.slice( 0, 12 ).map( ( p ) => <li key={ p.id }>{ p.image ? <img src={ p.image } alt="" loading="lazy" /> : <i><Icon name="package" size={ 18 } /></i> }<span>{ p.name }<small>{ p.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a product */ __( 'Edit %s', 'blocklify-ai' ), p.name ) } href={ p.edit } target="_blank" /></li> ) }</ul> }
+		<div className="bk-row">
+			<Button small icon="external-link" href={ shop.links.products } target="_blank">{ __( 'All products', 'blocklify-ai' ) }</Button>
+			<Button small icon="external-link" href={ shop.links.orders } target="_blank">{ __( 'Orders', 'blocklify-ai' ) }</Button>
+			<Button small icon="external-link" href={ shop.links.settings } target="_blank">{ __( 'Payment', 'blocklify-ai' ) }</Button>
+		</div>
+		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
+		<div className="bk-ways">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
+		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'blocklify-ai' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
+			d.header.data.links = on ? [ ...d.header.data.links, { label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ] : d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
+		}, { draw: [ 'header' ] } ) } /> }
+	</>;
+};

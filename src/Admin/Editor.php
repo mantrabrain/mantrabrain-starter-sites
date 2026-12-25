@@ -116,7 +116,11 @@ final class Editor {
 
 		$sections = array();
 		foreach ( Library::for_screen() as $section ) {
-			unset( $section['fields'], $section['example'] );
+			// The editor itself is a free layout.
+			if ( $section['presets'] ) {
+				continue;
+			}
+			unset( $section['fields'], $section['example'], $section['presets'] );
 			$sections[] = $section;
 		}
 

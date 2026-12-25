@@ -481,6 +481,66 @@ final class Blocks {
 	}
 
 	/**
+	 * Room between two things.
+	 *
+	 * @param int $height
+	 * @return string
+	 */
+	public static function space( $height ) {
+		$height = (int) $height . 'px';
+
+		return self::block( 'spacer', array( 'height' => $height ), '<div style="height:' . $height . '" aria-hidden="true" class="wp-block-spacer"></div>' );
+	}
+
+	/**
+	 * A thin line.
+	 *
+	 * @param string $color
+	 * @return string
+	 */
+	public static function line( $color ) {
+		$style = array(
+			'color'   => array( 'background' => $color ),
+			'spacing' => array( 'margin' => array( 'top' => '22px', 'bottom' => '22px' ) ),
+		);
+
+		return self::block( 'separator', array( 'className' => 'is-style-wide', 'style' => $style ), '<hr class="wp-block-separator has-text-color has-alpha-channel-opacity has-background is-style-wide" style="margin-top:22px;margin-bottom:22px;background-color:' . esc_attr( $color ) . ';color:' . esc_attr( $color ) . '"/>' );
+	}
+
+	/**
+	 * A video: a file, or a page of YouTube, Vimeo and the like, which WordPress turns into a player.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
+	public static function video( $url ) {
+		if ( ! $url ) {
+			return '';
+		}
+		if ( preg_match( '/\.(mp4|webm|ogv|mov|m4v)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
+			return self::block( 'video', array(), '<figure class="wp-block-video"><video controls src="' . esc_url( $url ) . '"></video></figure>' );
+		}
+
+		$host  = preg_replace( '/^(www|m|open|player)\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+		$known = array( 'youtube.com' => 'youtube', 'youtu.be' => 'youtube', 'vimeo.com' => 'vimeo', 'dailymotion.com' => 'dailymotion', 'spotify.com' => 'spotify', 'soundcloud.com' => 'soundcloud' );
+		$name  = isset( $known[ $host ] ) ? $known[ $host ] : '';
+		$film  = in_array( $name, array( 'youtube', 'vimeo', 'dailymotion' ), true );
+		$attrs = array( 'url' => esc_url_raw( $url ) );
+		$class = 'wp-block-embed';
+
+		if ( $name ) {
+			$attrs += array( 'type' => $film ? 'video' : 'rich', 'providerNameSlug' => $name, 'responsive' => true );
+			$class .= ' is-type-' . $attrs['type'] . " is-provider-$name wp-block-embed-$name";
+		}
+		if ( $film ) {
+			$attrs['className'] = 'wp-embed-aspect-16-9 wp-has-aspect-ratio';
+			$class             .= ' ' . $attrs['className'];
+		}
+
+		return self::block( 'embed', $attrs, '<figure class="' . $class . '"><div class="wp-block-embed__wrapper">' . "\n" . esc_url( $url ) . "\n" . '</div></figure>' );
+	}
+
+	/**
 	 * A shortcode of another plugin.
 	 *
 	 * @param string $shortcode

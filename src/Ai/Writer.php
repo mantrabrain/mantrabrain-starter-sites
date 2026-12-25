@@ -181,6 +181,13 @@ final class Writer {
 				case 'choice':
 					$schema[ $name ] = array( 'type' => 'string', 'enum' => $field['choices'] );
 					break;
+				case 'kind':
+					// What needs an address or a code comes from the owner, not from the AI.
+					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_values( array_diff( $field['choices'], array( 'video', 'shortcode' ) ) ) );
+					break;
+				case 'category':
+				case 'product':
+				case 'address':
 				case 'shortcode':
 				case 'toggle':
 				case 'pattern':
@@ -546,9 +553,16 @@ final class Writer {
 		foreach ( $fields as $name => $field ) {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
 
-			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern' ), true ) ) {
+			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product' ), true ) ) {
 				$new[ $name ] = $was;
 			} elseif ( 'items' === $field['type'] && is_array( $was ) ) {
+				// Videos and shortcodes in a free layout are not known to the AI either.
+				foreach ( isset( $field['fields']['kind'] ) ? $was : array() as $i => $item ) {
+					if ( in_array( $item['kind'], array( 'video', 'shortcode' ), true ) && ! in_array( $item, $new[ $name ], true ) ) {
+						array_splice( $new[ $name ], $i, 0, array( $item ) );
+					}
+				}
+
 				foreach ( $new[ $name ] as $i => $item ) {
 					if ( isset( $was[ $i ] ) ) {
 						$new[ $name ][ $i ] = self::keep( $item, $was[ $i ], $field['fields'], $links );
@@ -664,6 +678,6 @@ final class Writer {
 	public static function about( $site ) {
 		$facts = Sites::facts( $site );
 
-		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' );
+		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about();
 	}
 }

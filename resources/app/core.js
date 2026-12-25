@@ -14,6 +14,7 @@ export const store = {
 	history: boot.history || [],
 	job: boot.job || null,
 	ai: boot.ai || {},
+	shop: boot.shop || { plugin: '' },
 	settings: boot.settings || {},
 	theme: boot.admin_theme || 'light',
 };
@@ -133,6 +134,18 @@ export const studioSections = ( boot.sections || [] ).filter( ( s ) => ! s.site_
 
 /* Sections with the same purpose: the layouts a section can change to. */
 export const kinOf = ( slug ) => ( boot.sections || [] ).filter( ( s ) => ! s.site_editor && s.category === sectionBySlug[ slug ]?.category );
+
+/* The entry a field belongs to: items.2.points.0 is a line of the entry items.2. */
+export const entryOf = ( slug, path ) => {
+	const keys = path.split( '.' );
+	let fields = sectionBySlug[ slug ]?.fields;
+	let entry = '';
+	for ( let i = 0; i < keys.length - 1 && fields?.[ keys[ i ] ]?.type === 'items'; i += 2 ) {
+		entry = keys.slice( 0, i + 2 ).join( '.' );
+		fields = fields[ keys[ i ] ].fields;
+	}
+	return entry;
+};
 
 /* Texts are stored as simple HTML; forms show plain lines. */
 export const toPlain = ( html ) => {

@@ -76,6 +76,27 @@ final class Fields {
 	}
 
 	/**
+	 * Names of the parts of a free layout.
+	 *
+	 * @return string[]
+	 */
+	public static function kinds() {
+		return array(
+			'title'     => __( 'Title', 'blocklify-ai' ),
+			'text'      => __( 'Text', 'blocklify-ai' ),
+			'photo'     => __( 'Photo', 'blocklify-ai' ),
+			'button'    => __( 'Button', 'blocklify-ai' ),
+			'list'      => __( 'List', 'blocklify-ai' ),
+			'number'    => __( 'Large number', 'blocklify-ai' ),
+			'quote'     => __( 'Quote', 'blocklify-ai' ),
+			'video'     => __( 'Video or sound', 'blocklify-ai' ),
+			'line'      => __( 'Line', 'blocklify-ai' ),
+			'space'     => __( 'Space', 'blocklify-ai' ),
+			'shortcode' => __( 'Shortcode', 'blocklify-ai' ),
+		);
+	}
+
+	/**
 	 * Names of the fields, for the forms.
 	 *
 	 * @return string[]
@@ -117,6 +138,34 @@ final class Fields {
 			'normal'      => __( 'Normal', 'blocklify-ai' ),
 			'small'       => __( 'Small', 'blocklify-ai' ),
 			'large'       => __( 'Large', 'blocklify-ai' ),
+			'boxes'       => __( 'Boxes', 'blocklify-ai' ),
+			'pieces'      => __( 'In this box', 'blocklify-ai' ),
+			'columns'     => __( 'Next to each other', 'blocklify-ai' ),
+			'col1'        => '1',
+			'col2'        => '2',
+			'col3'        => '3',
+			'col4'        => '4',
+			'wideleft'    => '⅔ ⅓',
+			'wideright'   => '⅓ ⅔',
+			'align'       => __( 'Text stands', 'blocklify-ai' ),
+			'left'        => __( 'Left', 'blocklify-ai' ),
+			'center'      => __( 'In the middle', 'blocklify-ai' ),
+			'boxed'       => __( 'Boxes with a border', 'blocklify-ai' ),
+			'middle'      => __( 'Short boxes stand in the middle', 'blocklify-ai' ),
+			'shape'       => __( 'Shape', 'blocklify-ai' ),
+			'wide'        => __( 'Wide', 'blocklify-ai' ),
+			'flat'        => __( 'Landscape', 'blocklify-ai' ),
+			'square'      => __( 'Square', 'blocklify-ai' ),
+			'tall'        => __( 'Tall', 'blocklify-ai' ),
+			'asitis'      => __( 'As it is', 'blocklify-ai' ),
+			'size'        => __( 'Size', 'blocklify-ai' ),
+			'video'       => __( 'Address of the video', 'blocklify-ai' ),
+			'photoside'   => __( 'Photo stands', 'blocklify-ai' ),
+			'right'       => __( 'Right', 'blocklify-ai' ),
+			'time'        => __( 'Time or date', 'blocklify-ai' ),
+			'product'     => __( 'Product', 'blocklify-ai' ),
+			'category'    => __( 'Category', 'blocklify-ai' ),
+			'count'       => __( 'How many', 'blocklify-ai' ),
 			'points'      => __( 'Included, one in each line', 'blocklify-ai' ),
 			'phone'       => __( 'Phone', 'blocklify-ai' ),
 			'email'       => __( 'Email', 'blocklify-ai' ),

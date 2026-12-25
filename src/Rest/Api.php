@@ -25,6 +25,7 @@ use Blocklify\Import\Job;
 use Blocklify\Import\Plugins;
 use Blocklify\Import\Remote;
 use Blocklify\Patterns\Library;
+use Blocklify\Shop\Shop;
 use Blocklify\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
@@ -53,6 +54,9 @@ final class Api {
 			array( 'GET', '/starter', 'starter', 'build' ),
 			array( 'GET', '/starter/inspect', 'inspect', 'import' ),
 			array( 'POST', '/plugins', 'plugins', 'import' ),
+			array( 'GET', '/shop', 'shop', 'build' ),
+			array( 'POST', '/shop/products', 'shop_add', 'build' ),
+			array( 'POST', '/shop/install', 'shop_install', 'manage' ),
 			array( 'POST', '/theme', 'theme', 'import' ),
 			array( 'POST', '/import', 'import', 'import' ),
 			array( 'GET', '/job', 'job', 'build' ),
@@ -166,6 +170,29 @@ final class Api {
 		$site = Registry::site( sanitize_text_field( (string) $request['site'] ) );
 
 		return $site ? $site : new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'blocklify-ai' ), array( 'status' => 404 ) );
+	}
+
+	/*
+	 * Shop.
+	 */
+
+	public static function shop() {
+		return self::answer( array( 'shop' => Shop::for_screen(), 'facts' => Sites::default_facts(), 'sections' => Library::for_screen() ) );
+	}
+
+	public static function shop_add( $request ) {
+		$done = Shop::add( (array) $request->get_json_params() );
+
+		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array( 'shop' => Shop::for_screen() ) );
+	}
+
+	/**
+	 * Ambikly, from WordPress.org. The studio asks for the shop again afterwards, when the plugin runs.
+	 */
+	public static function shop_install() {
+		$done = Shop::install();
+
+		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array() );
 	}
 
 	/**

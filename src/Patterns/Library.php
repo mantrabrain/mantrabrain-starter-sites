@@ -74,11 +74,13 @@ final class Library {
 			'testimonials' => array( __( 'Reviews', 'blocklify-ai' ), __( 'Let customers speak', 'blocklify-ai' ) ),
 			'pricing'      => array( __( 'Prices', 'blocklify-ai' ), __( 'Say what it costs', 'blocklify-ai' ) ),
 			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
+			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
 			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest posts', 'blocklify-ai' ) ),
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
 			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
+			'free'         => array( __( 'Free layout', 'blocklify-ai' ), __( 'Put together what you like', 'blocklify-ai' ) ),
 			'more'         => array( __( 'Your own', 'blocklify-ai' ), __( 'Anything the block editor can make', 'blocklify-ai' ) ),
 			'top'          => array( __( 'Header', 'blocklify-ai' ), __( 'Name, menu and button at the top of every page', 'blocklify-ai' ) ),
 			'bottom'       => array( __( 'Footer', 'blocklify-ai' ), __( 'The end of every page', 'blocklify-ai' ) ),
@@ -97,8 +99,8 @@ final class Library {
 
 		if ( null === $own ) {
 			$own = array();
-			foreach ( array( 'openings', 'content', 'proof', 'actions', 'more', 'shop', 'site', 'frame' ) as $file ) {
-				$own = array_merge( $own, require __DIR__ . '/sections/' . $file . '.php' );
+			foreach ( glob( __DIR__ . '/sections/*.php' ) as $file ) {
+				$own = array_merge( $own, require $file );
 			}
 		}
 
@@ -169,6 +171,11 @@ final class Library {
 			$is_set = array_key_exists( $name, $data );
 			$value  = $is_set ? $data[ $name ] : ( $fill && isset( $field['default'] ) ? $field['default'] : null );
 
+			// A part of the free layout keeps only what its kind can show. The kind is the first field.
+			if ( isset( $field['for'], $clean['kind'] ) && ! in_array( $clean['kind'], $field['for'], true ) ) {
+				$value = null;
+			}
+
 			switch ( $field['type'] ) {
 				case 'items':
 					$items = array();
@@ -195,8 +202,18 @@ final class Library {
 					$clean[ $name ] = 'wp_block' === get_post_type( absint( $value ) ) ? absint( $value ) : 0;
 					break;
 
+				case 'address':
+					$clean[ $name ] = esc_url_raw( is_string( $value ) ? trim( $value ) : '', array( 'http', 'https' ) );
+					break;
+
+				case 'product':
+				case 'category':
+					$clean[ $name ] = is_numeric( $value ) ? absint( $value ) : 0;
+					break;
+
+				case 'kind':
 				case 'choice':
-					$clean[ $name ] = in_array( $value, $field['choices'], true ) ? $value : $field['choices'][0];
+					$clean[ $name ] = in_array( $value, $field['choices'], true ) ? $value : ( isset( $field['default'] ) && in_array( $field['default'], $field['choices'], true ) ? $field['default'] : $field['choices'][0] );
 					break;
 
 				case 'shortcode':
@@ -309,6 +326,25 @@ final class Library {
 	}
 
 	/**
+	 * Whether the studio is looking.
+	 *
+	 * @return bool
+	 */
+	public static function is_marked() {
+		return self::$marked;
+	}
+
+	/**
+	 * Tells the studio which entry the next element is. Visitors never get it.
+	 *
+	 * @param string $path
+	 * @return string
+	 */
+	public static function spot( $path ) {
+		return self::$marked ? "<!--bk:$path-->" : '';
+	}
+
+	/**
 	 * Put in the facts, links and photos.
 	 *
 	 * @param array  $data
@@ -347,6 +383,10 @@ final class Library {
 					$value = $value ? $value : ( self::$marked ? -1 : 0 );
 					break;
 
+				case 'address':
+				case 'product':
+				case 'category':
+				case 'kind':
 				case 'choice':
 				case 'toggle':
 				case 'shortcode':
@@ -492,7 +532,21 @@ final class Library {
 		$list = array();
 
 		foreach ( self::all() as $slug => $section ) {
-			$thumb  = 'assets/sections/' . $slug . '.webp';
+			$thumb   = 'assets/sections/' . $slug . '.webp';
+			$presets = array();
+
+			foreach ( isset( $section['presets'] ) ? $section['presets'] : array() as $name => $preset ) {
+				$picture   = 'assets/sections/' . $slug . '-' . $name . '.webp';
+				$presets[] = array(
+					'slug'        => $name,
+					'title'       => $preset[0],
+					'description' => $preset[1],
+					'data'        => self::clean_data( $preset[2], $section['fields'], true ),
+					'design'      => self::clean_design( isset( $preset[3] ) ? $preset[3] : array(), $section ),
+					'thumb'       => file_exists( BLOCKLIFY_AI_DIR . $picture ) ? plugins_url( $picture, BLOCKLIFY_AI_FILE ) : '',
+				);
+			}
+
 			$list[] = array(
 				'slug'        => $slug,
 				'title'       => $section['title'],
@@ -500,7 +554,8 @@ final class Library {
 				'description' => isset( $section['description'] ) ? $section['description'] : '',
 				'fields'      => $section['fields'],
 				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
-				'example'     => self::example( $section ),
+				'example'     => $presets ? $presets[0]['data'] : self::example( $section ),
+				'presets'     => $presets,
 				'by_hand'     => ! empty( $section['by_hand'] ),
 				'frame'       => isset( $section['frame'] ) ? $section['frame'] : '',
 				'site_editor' => ! empty( $section['site_editor'] ),
@@ -526,7 +581,7 @@ final class Library {
 		$facts = \Blocklify\Builder\Sites::default_facts();
 
 		foreach ( self::all() as $slug => $section ) {
-			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) ) {
+			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) || isset( $section['presets'] ) ) {
 				continue;
 			}
 
