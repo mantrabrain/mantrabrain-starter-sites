@@ -257,7 +257,7 @@ return array(
 	'news-lead'    => array(
 		'title'       => __( 'Large story with a list', 'blocklify-ai' ),
 		'category'    => 'blog',
-		'description' => __( 'The newest story large, the next ones beside it. A post you pin in WordPress comes first.', 'blocklify-ai' ),
+		'description' => __( 'The newest story with a photo large, the next ones beside it. A post you pin in WordPress comes first.', 'blocklify-ai' ),
 		'fields'      => $fields( '', $many( array( '4', '5', '6', '7' ), '6' ), array( 'showtopic', 'showdate', 'showauthor', 'showexcerpt' ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $line, $story, $number ) {
 			$empty = $waiting( $d, $t, 3 );
@@ -314,6 +314,16 @@ return array(
 				$topics[ $i ] = Stories::resolve( $row['topic'] );
 			}
 
+			// A starter asks for the second or third largest category. Where there are fewer, no column repeats the newest stories.
+			$there  = array_filter(
+				$topics,
+				static function ( $id, $i ) use ( $d ) {
+					return $id || ! is_string( $d['topics'][ $i ]['topic'] );
+				},
+				ARRAY_FILTER_USE_BOTH
+			);
+			$topics = $there ? $there : array_slice( $topics, 0, 1, true );
+
 			$title = $t->title( $d['title'], 'l', 2, false, '28px' );
 			$empty = $topics ? $waiting( $d, $t, count( $topics ), array_values( $topics ) ) : '';
 
@@ -333,7 +343,7 @@ return array(
 
 				$columns[] = Library::spot( 'topics.' . $i ) . Blocks::group(
 					( $top ? Blocks::group( $top, array( 'className' => 'bk-storyhead', 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '12px' ), 'margin' => array( 'top' => '0', 'bottom' => '18px' ) ), 'elements' => array( 'link' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), 'border' => array( 'top' => array( 'color' => $t->color( 'heading' ), 'width' => '2px', 'style' => 'solid' ) ) ) ) ) : '' )
-					. $list( $plain, $post, array( 'topic' => $topic, 'count' => $d['count'], 'gap' => '0px', 'class' => 'bk-column', 'fill' => true, 'offset' => 0, 'id' => null === $topic ? 0 : 10 * ( abs( crc32( wp_json_encode( array( $plain, $i ) ) ) ) % 100000 ) + 2 + $i ) )
+					. $list( $plain, $post, array( 'topic' => $topic, 'count' => $d['count'], 'gap' => '0px', 'class' => 'bk-column', 'fill' => (bool) $there, 'offset' => 0, 'id' => null === $topic ? 0 : 10 * ( abs( crc32( wp_json_encode( array( $plain, $i ) ) ) ) % 100000 ) + 2 + $i ) )
 				);
 			}
 
@@ -363,7 +373,7 @@ return array(
 			$empty = $waiting( $d, $t, 0 );
 			$plain = array( 'showtopic' => false, 'showauthor' => false, 'showexcerpt' => false, 'fresh' => false ) + $d;
 			$label = '' !== $d['title'] ? Blocks::paragraph( $d['title'], array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ), 'color' => array( 'text' => $t->color( 'accent' ) ), 'typography' => array( 'fontSize' => '15px', 'fontWeight' => '700' ) ) ) ) : '';
-			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 2, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'bk-line', 'quiet' => true ) );
+			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 0, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'bk-line', 'quiet' => true ) );
 			$pad   = array( 'top' => '18px', 'bottom' => '18px', 'left' => '24px', 'right' => '24px' );
 
 			return $t->section(

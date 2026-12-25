@@ -142,7 +142,11 @@ final class Preview {
 
 		if ( 0 === strpos( $id, 'starter:' ) ) {
 			$kit  = Registry::site( substr( $id, 8 ) );
-			$site = $kit && 'kit' === $kit['kind'] ? Sites::from_kit( $kit, array( 'name' => get_bloginfo( 'name' ) ) ) : null;
+			$site = $kit && 'kit' === $kit['kind'] ? Sites::from_kit( $kit, self::sample_facts( $kit ) ) : null;
+
+			if ( $site ) {
+				\Blocklify\News\Examples::start();
+			}
 		} else {
 			$site    = Sites::get( $id );
 			$version = isset( $_GET['bk_version'] ) ? sanitize_key( $_GET['bk_version'] ) : '';
@@ -224,6 +228,23 @@ final class Preview {
 		add_filter( 'pre_option_show_on_front', array( __CLASS__, 'show_on_front' ) );
 		add_filter( 'pre_option_page_on_front', array( __CLASS__, 'page_on_front' ) );
 		add_filter( 'pre_option_page_for_posts', '__return_zero' );
+	}
+
+	/**
+	 * A look at a starter shows a finished website, not the places where facts are missing.
+	 *
+	 * @param array $kit
+	 * @return array
+	 */
+	private static function sample_facts( $kit ) {
+		return array(
+			'name'    => get_bloginfo( 'name' ),
+			'tagline' => isset( $kit['line'] ) && is_string( $kit['line'] ) ? $kit['line'] : '',
+			'phone'   => '+1 555 0100',
+			'email'   => 'hello@example.com',
+			'address' => "12 Main Street\nExample Town",
+			'hours'   => __( 'Monday to Friday, 9 to 17', 'blocklify-ai' ),
+		);
 	}
 
 	/**

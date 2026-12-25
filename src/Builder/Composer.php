@@ -95,8 +95,11 @@ final class Composer {
 			);
 		}
 
-		// A page that starts without an opening, for example with a list, still has one main heading.
-		if ( false === strpos( $html, '<h1' ) ) {
+		// A page that starts without an opening, for example with a list, still has one main heading. A front page of a newspaper
+		// has the name of the paper, which its template adds, and not that of a category.
+		$first = isset( $page['sections'][0]['section'] ) ? $page['sections'][0]['section'] : '';
+
+		if ( false === strpos( $html, '<h1' ) && ! ( 'own' === $site['frame'] && ! empty( $page['home'] ) && 0 === strpos( $first, 'news-' ) ) ) {
 			$html = (string) preg_replace( '/<!-- wp:heading \{(?!\})((?:(?!-->).)*)\} -->(\s*)<h2\b(.*?)<\/h2>/s', '<!-- wp:heading {"level":1,$1} -->$2<h1$3</h1>', $html, 1 );
 		}
 

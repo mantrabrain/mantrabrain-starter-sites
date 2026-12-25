@@ -72,6 +72,10 @@ final class Stories {
 	 * @return \WP_Term[]
 	 */
 	public static function topics() {
+		if ( Examples::topics() ) {
+			return Examples::topics();
+		}
+
 		$terms = get_terms( array( 'taxonomy' => 'category', 'orderby' => 'count', 'order' => 'DESC', 'hide_empty' => true, 'number' => 50 ) );
 		$terms = is_array( $terms ) ? $terms : array();
 		$named = array_filter(
@@ -128,6 +132,10 @@ final class Stories {
 	 * @return int
 	 */
 	public static function count( $topic = 0 ) {
+		if ( Examples::topics() ) {
+			return Examples::count( $topic );
+		}
+
 		if ( ! $topic ) {
 			return (int) wp_count_posts()->publish;
 		}
@@ -261,6 +269,7 @@ final class Stories {
 
 		if ( ! empty( $query['pinned'] ) ) {
 			$pinned = self::pinned( $args );
+			$pinned = $pinned ? $pinned : self::with_photo( $args );
 			$args   = $pinned ? array_merge( $args, array( 'post__in' => array( $pinned ), 'post__not_in' => array() ) ) : $args; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 		}
 
@@ -358,6 +367,25 @@ final class Stories {
 		$found = get_posts( array_merge( $args, array( 'post__in' => $sticky, 'post__not_in' => array(), 'offset' => 0, 'posts_per_page' => 1, 'fields' => 'ids', 'blocklify_stories' => null ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 
 		return $found ? (int) $found[0] : 0;
+	}
+
+	/**
+	 * The large place is made for a photo. When the newest story has none, the next one that has takes it, and the newest
+	 * stands first in the list beside it.
+	 *
+	 * @param array $args
+	 * @return int 0 when the newest may stand there, or none of the last ones has a photo.
+	 */
+	private static function with_photo( $args ) {
+		$found = get_posts( array_merge( $args, array( 'offset' => 0, 'posts_per_page' => 8, 'blocklify_stories' => null ) ) );
+
+		foreach ( $found as $post ) {
+			if ( has_post_thumbnail( $post ) ) {
+				return $post->ID;
+			}
+		}
+
+		return 0;
 	}
 
 	/**
@@ -497,7 +525,7 @@ final class Stories {
 		return '.bk-stories .wp-block-post-template{margin-block:0}'
 			. '.bk-stories .wp-block-post{min-width:0}'
 			. '.bk-storyhead a{text-decoration:none!important}.bk-storyhead a:hover{text-decoration:underline!important}'
-			. '.bk-section .wp-block-columns:has(.bk-stories){gap:36px clamp(28px,4vw,52px);margin-bottom:0}'
+			. '.bk-section .wp-block-columns:has(.bk-stories){gap:36px clamp(28px,4vw,52px);margin-bottom:0}.bk-section .wp-block-columns:has(.bk-line){gap:8px 24px}'
 			// One story alone needs no empty column beside it.
 			. '.bk-section .wp-block-column:has(>.bk-stories):not(:has(.wp-block-post)){display:none}'
 			. '.bk-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a{text-decoration:none}'
@@ -513,7 +541,7 @@ final class Stories {
 			. '.bk-rows .wp-block-post-template.is-layout-grid{gap:0 clamp(24px,4vw,52px)}.bk-rows[class*=bk-in-] .wp-block-post{display:grid}.bk-line .wp-block-post-template{gap:12px 28px}'
 			. ':is(.bk-journal,.bk-column,.bk-rows:not([class*=bk-in-])) .wp-block-post:last-child>*{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}'
 			// An odd one at the end fills its row.
-			. '@media (min-width:782px){.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.bk-story:not(:has(>.wp-block-group__inner-container)),.bk-story>.wp-block-group__inner-container){display:flex;gap:24px}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.wp-block-post-featured-image,.wp-block-post-featured-image+*){flex:1 1 0;margin-bottom:0!important}}'
+			. '@media (min-width:782px){.bk-cards.is-small .wp-block-post:last-child:nth-child(odd){grid-column:1/-1}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.bk-story:not(:has(>.wp-block-group__inner-container)),.bk-story>.wp-block-group__inner-container){display:flex;gap:24px}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.wp-block-post-featured-image,.wp-block-post-featured-image+*){flex:1 1 0;margin-bottom:0!important}}'
 			// First story of a column.
 			. '.bk-column .wp-block-post:not(:first-child) .wp-block-post-featured-image{display:none}'
 			. '.bk-column .wp-block-post:first-child .wp-block-post-title{font-size:21px!important;line-height:1.28!important}'
@@ -521,6 +549,10 @@ final class Stories {
 			. '.bk-cards .wp-block-post:not(:has(.wp-block-post-featured-image)){box-sizing:border-box;padding:22px 24px 26px;border-top:3px solid currentColor;background:color-mix(in srgb,currentColor 6%,transparent)}'
 			. '.bk-cards .wp-block-post:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(23px,2.1vw,27px)!important;line-height:1.24!important}'
 			. '.bk-first:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.08!important}'
+			// None of them has a photo: no empty place beside the list, but one below the other.
+			. '.bk-section .wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image))){display:block}'
+			. '.wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image)))>.wp-block-column+.wp-block-column{margin-top:clamp(28px,3.4vw,44px);--bk-n:4}'
+			. '.wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image))) .bk-rows .wp-block-post-template{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 clamp(24px,4vw,52px)}'
 			// One line of headlines, to swipe on small screens.
 			. '.bk-line .wp-block-post-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}'
 			. '@media (max-width:781px){.bk-line .wp-block-post-template{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline-end:-24px;padding-inline-end:24px}.bk-line .wp-block-post{flex:0 0 min(74%,300px);scroll-snap-align:start}}'
