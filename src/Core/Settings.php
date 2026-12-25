@@ -27,6 +27,7 @@ final class Settings {
 			'page_status'       => array( 'choice', 'publish', array( 'draft', 'publish' ) ),
 			'canvas_default'    => array( 'bool', true ),
 			'admin_theme'       => array( 'choice', 'light', array( 'light', 'dark', 'auto' ) ),
+			'form_email'        => array( 'email', '' ),
 			// AI.
 			'ai_provider'       => array( 'key', '' ),
 			'ai_model'          => array( 'map', array() ),
@@ -150,6 +151,10 @@ final class Settings {
 				}
 				$url = esc_url_raw( $value, array( 'http', 'https' ) );
 				return $url && wp_parse_url( $url, PHP_URL_HOST ) ? untrailingslashit( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ) );
+
+			case 'email':
+				$value = trim( (string) $value );
+				return '' === $value || is_email( $value ) ? sanitize_email( $value ) : new \WP_Error( 'email', __( 'This is not an email address.', 'blocklify-ai' ) );
 
 			case 'map':
 				$map = array();

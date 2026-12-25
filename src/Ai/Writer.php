@@ -182,6 +182,8 @@ final class Writer {
 					$schema[ $name ] = array( 'type' => 'string', 'enum' => $field['choices'] );
 					break;
 				case 'shortcode':
+				case 'toggle':
+				case 'pattern':
 					break;
 				default:
 					$schema[ $name ] = self::string( 'eyebrow' === $label ? 'One to three words above the title, or empty' : ( 'title' === $label ? 'At most nine words' : ( 'points' === $label ? 'Three to five points, one in each line' : ( 'long' === $field['type'] ? 'One to three sentences' : '' ) ) ) );
@@ -200,7 +202,7 @@ final class Writer {
 		return array_filter(
 			Library::all(),
 			static function ( $section ) {
-				return empty( $section['site_editor'] );
+				return empty( $section['site_editor'] ) && empty( $section['by_hand'] );
 			}
 		);
 	}

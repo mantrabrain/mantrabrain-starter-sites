@@ -131,6 +131,9 @@ export const sectionBySlug = Object.fromEntries( ( boot.sections || [] ).map( ( 
 export const photoByName = Object.fromEntries( ( boot.photos || [] ).map( ( p ) => [ p.name, p ] ) );
 export const studioSections = ( boot.sections || [] ).filter( ( s ) => ! s.site_editor );
 
+/* Sections with the same purpose: the layouts a section can change to. */
+export const kinOf = ( slug ) => studioSections.filter( ( s ) => s.category === sectionBySlug[ slug ]?.category );
+
 /* Texts are stored as simple HTML; forms show plain lines. */
 export const toPlain = ( html ) => {
 	const box = document.createElement( 'template' );

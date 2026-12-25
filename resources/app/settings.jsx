@@ -70,6 +70,7 @@ export const Settings = ( { args } ) => {
 							update( { theme: v } );
 						} } options={ [ [ 'light', __( 'Light', 'blocklify-ai' ) ], [ 'dark', __( 'Dark', 'blocklify-ai' ) ], [ 'auto', __( 'Like my device', 'blocklify-ai' ) ] ] } />
 						<Choice label={ __( 'When I launch, pages are first', 'blocklify-ai' ) } value={ draft.page_status } onChange={ set( 'page_status' ) } options={ [ [ 'draft', __( 'Drafts', 'blocklify-ai' ) ], [ 'publish', __( 'Public at once', 'blocklify-ai' ) ] ] } />
+						<Text type="email" label={ __( 'Send messages from forms to', 'blocklify-ai' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'blocklify-ai' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
 						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
 					</> }
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }

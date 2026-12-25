@@ -1,5 +1,5 @@
 /* Editing inside the preview: the real page in the active theme, with a thin layer of tools in a shadow root. */
-import { __, boot, toHtml } from './core.js';
+import { __, boot, toHtml, kinOf } from './core.js';
 import icons from './icons.js';
 
 const svg = ( name, size = 16 ) => `<svg width="${ size }" height="${ size }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ icons[ name ] }</svg>`;
@@ -26,7 +26,8 @@ button[disabled]{opacity:.35;cursor:default}
 .frame.hover{border-width:calc(1px*var(--k,1));opacity:.55}
 .bar{transform:translateX(-100%) scale(var(--k,1));transform-origin:100% 0;position:absolute;z-index:2147480002;display:flex;gap:1px;padding:4px;border-radius:10px;background:#12211c;color:#fff;box-shadow:0 6px 24px rgba(10,20,16,.28)}
 .bar button:hover:not([disabled]){background:rgba(255,255,255,.14)}
-.bar .name{padding:0 8px;align-self:center;opacity:.72;white-space:nowrap}
+.bar .name{padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar i{width:1px;margin:4px 5px;background:rgba(255,255,255,.22)}
 .add{position:absolute;z-index:2147480001;height:30px;white-space:nowrap;transform:translate(-50%,-50%) scale(var(--k,1));background:#0f7a55;color:#fff;box-shadow:0 3px 12px rgba(10,20,16,.25);border-radius:99px;padding:0 13px 0 9px}
 .add:hover{background:#0b6245}
 .photo{white-space:nowrap;transform:scale(var(--k,1));transform-origin:0 100%;position:absolute;z-index:2147480002;background:#fff;color:#12211c;box-shadow:0 3px 12px rgba(10,20,16,.25)}
@@ -127,6 +128,12 @@ export class Canvas {
 		this.size && this.size.disconnect();
 	}
 
+	/* Where a section stands among the layouts for the same purpose. */
+	layouts( slug ) {
+		const kin = kinOf( slug );
+		return { at: kin.findIndex( ( s ) => s.slug === slug ), count: kin.length };
+	}
+
 	slots() {
 		return [ ...this.root.querySelectorAll( ':scope > .bk-slot' ) ];
 	}
@@ -216,10 +223,11 @@ export class Canvas {
 		if ( ! this.root ) {
 			return;
 		}
+		const busy = this.doc.activeElement?.closest( '[data-bk-field]' );
 		this.root.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
 			const name = el.dataset.bkFact;
 			const text = facts[ name ] || boot.fact_labels[ name ] || '';
-			if ( ! el.contains( this.doc.activeElement ) && ! this.doc.activeElement?.contains( el ) && el.innerText !== text ) {
+			if ( ! busy?.contains( el ) && el.innerText !== text ) {
 				el.innerHTML = toHtml( text );
 			}
 			el.toggleAttribute( 'data-bk-missing', ! facts[ name ] );
@@ -264,12 +272,13 @@ export class Canvas {
 			const tools = [
 				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
 				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
-				[ 'layout', 'layout-template', __( 'Other layout', 'blocklify-ai' ) ],
 				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
 				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
 				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
 			].filter( Boolean );
-			bar.innerHTML = tools.map( ( [ id, icon, name, off ] ) => `<button type="button" data-tool="${ id }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon ) }</button>` ).join( '' );
+			const kin = this.layouts( this.items[ at ].section );
+			const flip = kin.count > 1 ? `<button type="button" data-tool="before" title="${ __( 'Layout before', 'blocklify-ai' ) }" aria-label="${ __( 'Layout before', 'blocklify-ai' ) }">${ svg( 'chevron-left' ) }</button><button type="button" class="name" data-tool="layout" title="${ __( 'All layouts', 'blocklify-ai' ) }">${ __( 'Layout', 'blocklify-ai' ) } ${ kin.at + 1 }/${ kin.count }</button><button type="button" data-tool="next" title="${ __( 'Next layout', 'blocklify-ai' ) }" aria-label="${ __( 'Next layout', 'blocklify-ai' ) }">${ svg( 'chevron-right' ) }</button><i></i>` : '';
+			bar.innerHTML = flip + tools.map( ( [ id, icon, name, off ] ) => `<button type="button" data-tool="${ id }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon ) }</button>` ).join( '' );
 			bar.onclick = ( e ) => {
 				const b = e.target.closest( 'button' );
 				b && ! b.disabled && this.on.tool( b.dataset.tool, this.selected );

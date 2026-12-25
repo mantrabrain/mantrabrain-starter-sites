@@ -1,6 +1,6 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, uid, sectionBySlug, studioSections, toPlain, toHtml, useKey, useLatest } from './core.js';
+import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, toPlain, toHtml, useKey, useLatest } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas } from './canvas.js';
@@ -328,10 +328,26 @@ const Workshop = ( { first } ) => {
 		pick( copy.id );
 	};
 
+	/* What a layout had no room for is remembered, so that trying layouts never costs a text or a photo. */
+	const spare = useRef( {} );
+	const flipping = useRef( false );
 	const changeLayout = async ( id, slug ) => {
 		const { item } = findItem( now.current.doc, id );
+		if ( ! item || flipping.current ) {
+			return;
+		}
+		flipping.current = true;
+		const mine = spare.current[ id ] = spare.current[ id ] || {};
+		mine[ item.section ] = clone( item.data );
 		try {
 			const { data } = await api( 'POST', '/convert', { from: item.section, to: slug, data: item.data } );
+			const old = mine[ slug ] || {};
+			Object.keys( old ).forEach( ( k ) => {
+				const has = Array.isArray( data[ k ] ) ? data[ k ].length : data[ k ];
+				if ( ! has && ! ( k in ( sectionBySlug[ item.section ]?.fields || {} ) ) ) {
+					data[ k ] = old[ k ];
+				}
+			} );
 			editSection( id, ( s ) => {
 				s.section = slug;
 				s.data = data;
@@ -339,6 +355,13 @@ const Workshop = ( { first } ) => {
 		} catch ( e ) {
 			toast( e.message, { kind: 'error' } );
 		}
+		flipping.current = false;
+	};
+	const flip = ( id, by ) => {
+		const { item } = findItem( now.current.doc, id );
+		const kin = kinOf( item.section );
+		const next = kin[ ( kin.findIndex( ( s ) => s.slug === item.section ) + by + kin.length ) % kin.length ];
+		next && next.slug !== item.section && changeLayout( id, next.slug );
 	};
 
 	const setFacts = ( next, key ) => {
@@ -347,11 +370,33 @@ const Workshop = ( { first } ) => {
 		}, { key: key || 'facts' } );
 	};
 
+	/* Go to a section, also on another page. */
+	const waiting = useRef( '' );
+	const show = async ( p, id ) => {
+		if ( p !== now.current.pageId ) {
+			waiting.current = id;
+			await openPage( p );
+			return;
+		}
+		pick( id );
+		canvas.current?.select( id, true );
+	};
+	useEffect( () => {
+		if ( ready === true && waiting.current ) {
+			const id = waiting.current;
+			waiting.current = '';
+			pick( id );
+			setTimeout( () => canvas.current?.select( id, true ), 60 );
+		}
+	}, [ ready ] );
+
 	const tool = ( name, id ) => ( {
 		up: () => moveSection( id, -1 ),
 		down: () => moveSection( id, 1 ),
 		copy: () => copySection( id ),
 		remove: () => removeSection( id ),
+		before: () => flip( id, -1 ),
+		next: () => flip( id, 1 ),
 		layout: () => setDialog( { type: 'layout', id } ),
 		ai: () => setDialog( { type: 'ai', id } ),
 	} )[ name ]();
@@ -481,7 +526,7 @@ const Workshop = ( { first } ) => {
 			<aside className="bk-studio__right" aria-label={ __( 'Section', 'blocklify-ai' ) }>
 				{ current
 					? <Inspector key={ current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } edit={ editSection } draw={ draw } tool={ tool } setDialog={ setDialog } device={ device } close={ () => pick( '' ) } />
-					: <PagePanel page={ page } doc={ doc } change={ change } /> }
+					: <PagePanel page={ page } doc={ doc } change={ change } show={ show } facts={ () => setSide( 'facts' ) } /> }
 			</aside>
 
 			{ dialog?.type === 'add' && <AddDialog doc={ doc } page={ page } onClose={ () => setDialog( null ) } onAdd={ ( slug, data ) => {
@@ -502,9 +547,7 @@ const Workshop = ( { first } ) => {
 			{ dialog?.type === 'photo' && findItem( doc, dialog.id ).item && <PhotoPicker value={ getAt( findItem( doc, dialog.id ).item.data, dialog.path ) } onClose={ () => setDialog( null ) } onPick={ ( v ) => editSection( dialog.id, ( s ) => setAt( s.data, dialog.path, v ), { sample: findItem( now.current.doc, dialog.id ).item.sample, draw: [ dialog.id ] } ) } /> }
 			{ dialog?.type === 'launch' && <Launch doc={ doc } save={ save } onClose={ () => setDialog( null ) } show={ ( p, id ) => {
 				setDialog( null );
-				p !== pageId && openPage( p );
-				pick( id );
-				setTimeout( () => canvas.current?.select( id, true ), 80 );
+				show( p, id );
 			} } facts={ () => {
 				setDialog( null );
 				setSide( 'facts' );
@@ -659,7 +702,7 @@ const LookPanel = ( { doc, setStyles } ) => {
 		}
 	};
 	return <>
-		<Looks value={ look?.id } onPick={ ( l ) => setStyles( { ...l.styles, space: s.space, width: s.width, whole_site: s.whole_site }, { css: l.css } ) } />
+		<Looks value={ look?.id } onPick={ ( l ) => setStyles( { ...l.styles, space: s.space, width: s.width, motion: s.motion, whole_site: s.whole_site }, { css: l.css } ) } />
 		{ boot.can.ai && ai.ready && <div className="bk-ask">
 			<Text label={ __( 'Or describe the mood', 'blocklify-ai' ) } value={ wish } onChange={ setWish } placeholder={ __( 'Calm, like a morning by the sea', 'blocklify-ai' ) } />
 			<Button small icon="sparkles" busy={ state.busy } disabled={ ! wish.trim() } onClick={ ask }>{ __( 'Suggest colours', 'blocklify-ai' ) }</Button>
@@ -676,13 +719,35 @@ const LookPanel = ( { doc, setStyles } ) => {
 		<Range label={ __( 'Corners of photos and boxes', 'blocklify-ai' ) } min={ 0 } max={ 40 } unit="px" value={ s.radius } onChange={ ( v ) => setStyles( { radius: v }, { key: 'radius' } ) } />
 		<Range label={ __( 'Corners of buttons', 'blocklify-ai' ) } min={ 0 } max={ 30 } unit="px" value={ Math.min( 30, s.button_radius ) } onChange={ ( v ) => setStyles( { button_radius: v >= 30 ? 999 : v }, { key: 'button' } ) } />
 		<Choice label={ __( 'Space between sections', 'blocklify-ai' ) } value={ s.space } onChange={ ( v ) => setStyles( { space: v } ) } options={ [ [ 'compact', __( 'Little', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'airy', __( 'Much', 'blocklify-ai' ) ] ] } />
+		<Toggle label={ __( 'Gentle movement', 'blocklify-ai' ) } help={ __( 'Sections rise a little as people scroll. It needs no script and costs no speed.', 'blocklify-ai' ) } checked={ !! s.motion } onChange={ ( v ) => setStyles( { motion: v } ) } />
 		<Range label={ __( 'Width of the content', 'blocklify-ai' ) } min={ 760 } max={ 1600 } step={ 20 } unit="px" value={ s.width } onChange={ ( v ) => setStyles( { width: v }, { key: 'width' } ) } />
 	</>;
 };
 
 /* ---- Right: page ---- */
 
-const PagePanel = ( { page, doc, change } ) => {
+/* The way to a finished website: what is left, one click from the place where it is done. */
+const Left = ( { doc, show, facts } ) => {
+	const todo = useMemo( () => check( doc ), [ doc ] );
+	const names = boot.fact_labels;
+	const rows = [
+		todo.facts.length && { key: 'facts', icon: 'info', text: sprintf( /* translators: %s: list such as "Phone, Email" */ __( 'Fill in: %s', 'blocklify-ai' ), todo.facts.map( ( f ) => names[ f ] || f ).join( ', ' ) ), run: facts },
+		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), toPlain( item.data.title || '' ) || sectionBySlug[ item.section ].title, page.title ), run: () => show( page.id, item.id ) } ) ),
+		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
+		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
+	].filter( Boolean );
+	const [ all, setAll ] = useState( false );
+	return (
+		<section className="bk-left">
+			<h3>{ rows.length ? sprintf( /* translators: %d: number of things to do */ __( 'Left to do: %d', 'blocklify-ai' ), rows.length ) : __( 'Ready to launch', 'blocklify-ai' ) }</h3>
+			{ ! rows.length && <p className="bk-muted">{ __( 'No sample text, no empty page, and every button leads somewhere.', 'blocklify-ai' ) }</p> }
+			<ul>{ rows.slice( 0, all ? 99 : 3 ).map( ( r ) => <li key={ r.key }><button type="button" onClick={ r.run }><Icon name={ r.icon } size={ 15 } /><span>{ r.text }</span></button></li> ) }</ul>
+			{ rows.length > 3 && ! all && <Button small kind="ghost" onClick={ () => setAll( true ) }>{ sprintf( /* translators: %d: number */ __( 'Show %d more', 'blocklify-ai' ), rows.length - 3 ) }</Button> }
+		</section>
+	);
+};
+
+const PagePanel = ( { page, doc, change, show, facts } ) => {
 	const { ai } = useStore();
 	const [ state, setState ] = useState( {} );
 	const set = ( fn, key ) => change( ( d ) => fn( d.pages.find( ( p ) => p.id === page.id ) ), { key: page.id + key } );
@@ -690,6 +755,7 @@ const PagePanel = ( { page, doc, change } ) => {
 	return <div className="bk-studio__scroll">
 		<h2>{ __( 'This page', 'blocklify-ai' ) }</h2>
 		<p className="bk-muted">{ __( 'Click a text on the page to change it, or a photo to take another one. Click a section to see all it can do.', 'blocklify-ai' ) }</p>
+		<Left doc={ doc } show={ show } facts={ facts } />
 		<Text label={ __( 'Name in the menu', 'blocklify-ai' ) } value={ page.title } onChange={ ( v ) => set( ( p ) => {
 			p.title = v;
 		}, 'title' ) } />
@@ -783,6 +849,34 @@ const AiText = ( { value, onChange, doc } ) => {
 	</div>;
 };
 
+/* Blocks made in the block editor. */
+const PatternField = ( { label, value, onChange } ) => {
+	const [ data, setData ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const load = () => api( 'GET', '/patterns' ).then( ( d ) => {
+		setData( d );
+		setError( '' );
+	} ).catch( ( e ) => setError( e.message ) );
+	useEffect( () => {
+		load();
+		// Back from the block editor in the other tab: the new one is there.
+		window.addEventListener( 'focus', load );
+		return () => window.removeEventListener( 'focus', load );
+	}, [] );
+	if ( error || ! data ) {
+		return error ? <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> : <Spinner />;
+	}
+	const mine = data.patterns.find( ( p ) => p.id === value );
+	return <>
+		{ data.patterns.length > 0 && <Select label={ label } value={ value || '' } onChange={ ( v ) => onChange( Number( v ) || 0 ) } options={ [ [ '', __( 'Choose', 'blocklify-ai' ) ], ...data.patterns.map( ( p ) => [ p.id, p.title ] ) ] } /> }
+		<p className="bk-muted">{ __( 'Make it in the block editor with any block, such as a video, a map or the form of a plugin, and save it. Then choose it here. A change there shows everywhere it stands.', 'blocklify-ai' ) }</p>
+		<div className="bk-row">
+			{ data.add && <Button small icon="plus" href={ data.add } target="_blank">{ __( 'Make a new one', 'blocklify-ai' ) }</Button> }
+			{ mine?.edit && <Button small icon="pencil" href={ mine.edit } target="_blank">{ __( 'Edit it', 'blocklify-ai' ) }</Button> }
+		</div>
+	</>;
+};
+
 const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entries( fields ).map( ( [ name, field ] ) => {
 	const here = path + name;
 	const label = boot.labels[ name ] || name;
@@ -795,6 +889,12 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 	}
 	if ( field.type === 'url' ) {
 		return <LinkField key={ name } label={ label } value={ value || '' } doc={ doc } onChange={ ( v ) => set( here, v, 'url' ) } />;
+	}
+	if ( field.type === 'toggle' ) {
+		return <Toggle key={ name } label={ label } checked={ !! value } onChange={ ( v ) => set( here, v ) } />;
+	}
+	if ( field.type === 'pattern' ) {
+		return <PatternField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( field.type === 'choice' ) {
 		return <Choice key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } options={ field.choices.map( ( c ) => [ c, c ] ) } />;

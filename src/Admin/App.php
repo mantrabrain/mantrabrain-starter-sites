@@ -51,9 +51,25 @@ final class App {
 
 		add_menu_page( 'Blocklify AI', 'Blocklify AI', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
 
+		// The screens have addresses of their own behind the #.
+		add_submenu_page( self::SLUG, 'Blocklify AI', __( 'Home', 'blocklify-ai' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
+		add_submenu_page( self::SLUG, '', __( 'My websites', 'blocklify-ai' ), 'edit_pages', self::link( 'websites' ), '', 1 );
+		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'blocklify-ai' ), 'edit_pages', self::link( 'sites' ), '', 2 );
+		if ( Access::manage() ) {
+			add_submenu_page( self::SLUG, '', __( 'Settings', 'blocklify-ai' ), 'edit_pages', self::link( 'settings' ), '', 20 );
+		}
+
 		if ( Access::import() && apply_filters( 'mantrabrain_show_demo_importer_page', true ) ) {
 			add_theme_page( __( 'Starter Sites', 'blocklify-ai' ), __( 'Starter Sites', 'blocklify-ai' ), 'switch_themes', self::OLD, array( __CLASS__, 'screen' ) );
 		}
+	}
+
+	/**
+	 * @param string $route
+	 * @return string
+	 */
+	private static function link( $route ) {
+		return 'admin.php?page=' . self::SLUG . '#/' . $route;
 	}
 
 	/**

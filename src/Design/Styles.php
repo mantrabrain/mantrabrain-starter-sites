@@ -50,6 +50,7 @@ final class Styles {
 			'button_radius'  => 10,
 			'space'          => 'normal',
 			'width'          => 1160,
+			'motion'         => false,
 			'whole_site'     => false,
 		);
 	}
@@ -167,6 +168,7 @@ final class Styles {
 			$styles['space'] = $input['space'];
 		}
 
+		$styles['motion']     = ! empty( $input['motion'] );
 		$styles['whole_site'] = ! empty( $input['whole_site'] );
 
 		return $styles;
@@ -227,6 +229,7 @@ final class Styles {
 		$vars  .= '--bk-radius:' . $styles['radius'] . 'px;--bk-button-radius:' . $styles['button_radius'] . 'px;--bk-width:' . $styles['width'] . 'px;--bk-space:' . $spaces[ $styles['space'] ] . ';';
 		$css   .= ':root{' . $vars . '}';
 		$css   .= self::sections_css();
+		$css   .= $styles['motion'] ? self::motion_css() : '';
 		$body   = $fonts[ $styles['font_body'] ][2];
 		$head   = $fonts[ $styles['font_heading'] ][2];
 
@@ -244,12 +247,25 @@ final class Styles {
 	}
 
 	/**
+	 * Sections rise a little as they scroll into view. The browser does it alone, without a script; one that cannot shows
+	 * them as they are. The first section never moves, because it has to be there at once.
+	 *
+	 * @return string
+	 */
+	private static function motion_css() {
+		return '@media screen and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){'
+			. ':is(.bk-section~.bk-section,.bk-slot~.bk-slot .bk-section)>*{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry min(260px,85%)}'
+			. '@keyframes bk-rise{from{opacity:0;transform:translateY(36px)}}}}';
+	}
+
+	/**
 	 * Small corrections of what themes do to plain elements.
 	 *
 	 * @return string
 	 */
 	public static function sections_css() {
 		return '.bk-section .wp-block-image{margin:0}'
+			. '.bk-section .wp-block-image.alignwide img{width:100%}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child>.wp-block-buttons:last-child{margin-bottom:0}'
 			. '.bk-section .wp-block-columns{margin-left:0;margin-right:0}'

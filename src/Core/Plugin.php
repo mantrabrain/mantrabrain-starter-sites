@@ -47,6 +47,7 @@ final class Plugin {
 			'editor'   => \Blocklify\Admin\Editor::class,
 			'import'   => \Blocklify\Import\Job::class,
 			'patterns' => \Blocklify\Patterns\Library::class,
+			'forms'    => \Blocklify\Forms\Form::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'design'   => \Blocklify\Design\Styles::class,

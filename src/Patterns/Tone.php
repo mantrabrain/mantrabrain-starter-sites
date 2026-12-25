@@ -329,6 +329,16 @@ final class Tone {
 	}
 
 	/**
+	 * A colour of this tone.
+	 *
+	 * @param string $role background, heading, text, accent, card, line, button or on-button.
+	 * @return string
+	 */
+	public function color( $role ) {
+		return $this->color[ $role ];
+	}
+
+	/**
 	 * @return string
 	 */
 	public function radius() {

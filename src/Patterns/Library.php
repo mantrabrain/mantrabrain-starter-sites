@@ -79,6 +79,7 @@ final class Library {
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
 			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
+			'more'         => array( __( 'Your own', 'blocklify-ai' ), __( 'Anything the block editor can make', 'blocklify-ai' ) ),
 			'headers'      => array( __( 'Headers', 'blocklify-ai' ), __( 'Top of the site, for block themes', 'blocklify-ai' ) ),
 			'footers'      => array( __( 'Footers', 'blocklify-ai' ), __( 'Bottom of the site', 'blocklify-ai' ) ),
 		);
@@ -94,7 +95,7 @@ final class Library {
 
 		if ( null === $own ) {
 			$own = array();
-			foreach ( array( 'openings', 'content', 'proof', 'actions', 'shop', 'site' ) as $file ) {
+			foreach ( array( 'openings', 'content', 'proof', 'actions', 'more', 'shop', 'site' ) as $file ) {
 				$own = array_merge( $own, require __DIR__ . '/sections/' . $file . '.php' );
 			}
 		}
@@ -182,6 +183,14 @@ final class Library {
 
 				case 'url':
 					$clean[ $name ] = self::clean_url( $value );
+					break;
+
+				case 'toggle':
+					$clean[ $name ] = (bool) $value;
+					break;
+
+				case 'pattern':
+					$clean[ $name ] = 'wp_block' === get_post_type( absint( $value ) ) ? absint( $value ) : 0;
 					break;
 
 				case 'choice':
@@ -331,7 +340,13 @@ final class Library {
 					$value = self::link( self::facts( $value, $facts, true ), $context );
 					break;
 
+				case 'pattern':
+					// The studio shows where the blocks will stand.
+					$value = $value ? $value : ( self::$marked ? -1 : 0 );
+					break;
+
 				case 'choice':
+				case 'toggle':
 				case 'shortcode':
 					break;
 
@@ -484,6 +499,7 @@ final class Library {
 				'fields'      => $section['fields'],
 				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
 				'example'     => self::example( $section ),
+				'by_hand'     => ! empty( $section['by_hand'] ),
 				'site_editor' => ! empty( $section['site_editor'] ),
 				'thumb'       => isset( $section['thumb'] ) ? $section['thumb'] : ( file_exists( BLOCKLIFY_AI_DIR . $thumb ) ? plugins_url( $thumb, BLOCKLIFY_AI_FILE ) : '' ),
 			);
@@ -507,6 +523,10 @@ final class Library {
 		$facts = \Blocklify\Builder\Sites::default_facts();
 
 		foreach ( self::all() as $slug => $section ) {
+			if ( ! empty( $section['by_hand'] ) ) {
+				continue;
+			}
+
 			$pattern = array(
 				'title'         => $section['title'],
 				'description'   => isset( $section['description'] ) ? $section['description'] : '',

@@ -67,6 +67,7 @@ final class Api {
 			array( 'POST', '/render', 'render', 'build' ),
 			array( 'POST', '/styles', 'styles', 'build' ),
 			array( 'POST', '/convert', 'convert', 'build' ),
+			array( 'GET', '/patterns', 'patterns', 'build' ),
 			array( 'POST', '/blocks', 'blocks', 'build' ),
 			array( 'POST', '/settings', 'settings', 'manage' ),
 			array( 'POST', '/keys', 'keys', 'manage' ),
@@ -476,6 +477,19 @@ final class Api {
 	/**
 	 * Blocks of a section, for the block editor.
 	 */
+	/**
+	 * What people have made themselves in the block editor, for the section "Your own blocks".
+	 */
+	public static function patterns() {
+		$list = array();
+
+		foreach ( get_posts( array( 'post_type' => 'wp_block', 'numberposts' => 200, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
+			$list[] = array( 'id' => $post->ID, 'title' => $post->post_title ? $post->post_title : __( '(no title)', 'blocklify-ai' ), 'edit' => (string) get_edit_post_link( $post->ID, 'raw' ) );
+		}
+
+		return self::answer( array( 'patterns' => $list, 'add' => current_user_can( 'publish_posts' ) ? admin_url( 'post-new.php?post_type=wp_block' ) : '' ) );
+	}
+
 	public static function blocks( $request ) {
 		$section = Library::get( sanitize_key( (string) $request['section'] ) );
 

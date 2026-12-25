@@ -7,7 +7,9 @@ import { PanelBody, Button, TextareaControl, SelectControl, Notice, ExternalLink
 import { useSelect, useDispatch } from '@wordpress/data';
 import { parse } from '@wordpress/blocks';
 import { store as blockStore } from '@wordpress/block-editor';
-import { __, sprintf, boot, api, toHtml, toPlain, studioSections } from './core.js';
+import { __, sprintf, boot, api, toHtml, toPlain, studioSections as every } from './core.js';
+
+const studioSections = every.filter( ( s ) => ! s.by_hand );
 
 const { PluginSidebar, PluginSidebarMoreMenuItem } = editorPackage.PluginSidebar ? editorPackage : editPost || {};
 
