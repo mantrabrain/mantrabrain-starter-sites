@@ -85,7 +85,7 @@ const Swatch = ( { look, on, pick } ) => {
 export const Looks = ( { value, onPick } ) => <div className="bk-looks" role="radiogroup" aria-label={ __( 'Look', 'blocklify-ai' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
 
 /* Fonts of the looks, for their names in the list. */
-export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).map( ( f ) => `@font-face{font-family:"BK ${ f.title }";src:url("${ f.file }") format("woff2");font-weight:100 900;font-display:swap}` ).join( '' ) }</style>;
+export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).flatMap( ( f ) => ( f.own ? f.files : [ { url: f.file, weight: 'all' } ] ).map( ( x ) => `@font-face{font-family:"BK ${ f.title }";src:url("${ x.url }") format("woff2");font-weight:${ x.weight === 'all' ? '100 900' : x.weight };font-display:swap}` ) ).join( '' ) }</style>;
 
 export const FactFields = ( { facts, onChange, only } ) => {
 	const set = ( name ) => ( v ) => onChange( { ...facts, [ name ]: v } );

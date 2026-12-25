@@ -1,6 +1,6 @@
 /* Data, requests and small helpers that every screen uses. */
 import { useState, useEffect, useCallback, useRef } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetchModule from '@wordpress/api-fetch';
 
 const apiFetch = apiFetchModule.default || apiFetchModule;
@@ -184,4 +184,4 @@ export const typeNames = {
 	blog: __( 'Blog', 'blocklify-ai' ),
 };
 
-export { __, sprintf };
+export { __, _n, sprintf };

@@ -42,6 +42,15 @@ final class Access {
 	}
 
 	/**
+	 * Write CSS for the whole website. Editors may not: it can change every page.
+	 *
+	 * @return bool
+	 */
+	public static function css() {
+		return current_user_can( 'edit_css' ) && current_user_can( 'edit_theme_options' );
+	}
+
+	/**
 	 * Use the AI, which costs the owner money.
 	 *
 	 * @return bool

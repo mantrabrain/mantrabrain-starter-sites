@@ -9,6 +9,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Access;
 use Blocklify\Design\Styles;
 use Blocklify\Patterns\Library;
 
@@ -248,6 +249,16 @@ final class Sites {
 				);
 			}
 
+			// Two places with one name on a page: the first one keeps it.
+			$places = array();
+			foreach ( $page['sections'] as $i => $item ) {
+				$place = isset( $item['design']['anchor'] ) ? $item['design']['anchor'] : '';
+				if ( '' !== $place && isset( $places[ $place ] ) ) {
+					unset( $page['sections'][ $i ]['design']['anchor'] );
+				}
+				$places[ $place ] = true;
+			}
+
 			$site['pages'][] = $page;
 		}
 
@@ -288,7 +299,7 @@ final class Sites {
 	 * @return array
 	 */
 	public static function create( $input ) {
-		$site = self::clean( $input );
+		$site = self::keep_css( self::clean( $input ), array() );
 		self::write( $site );
 
 		return $site;
@@ -313,9 +324,28 @@ final class Sites {
 			return new \WP_Error( 'conflict', __( 'This website was changed in another window.', 'blocklify-ai' ), array( 'status' => 409, 'rev' => $old['rev'] ) );
 		}
 
-		$site = self::clean( $input, $old );
+		$site = self::keep_css( self::clean( $input, $old ), $old );
+		Versions::keep( $old, $site );
 		$site['rev']++;
 		self::write( $site );
+
+		return $site;
+	}
+
+	/**
+	 * Only people who may change the CSS of the site change that of a website. Others keep what is there.
+	 *
+	 * @param array $site
+	 * @param array $old
+	 * @return array
+	 */
+	private static function keep_css( $site, $old ) {
+		if ( ! Access::css() ) {
+			unset( $site['styles']['css'] );
+			if ( isset( $old['styles']['css'] ) ) {
+				$site['styles']['css'] = $old['styles']['css'];
+			}
+		}
 
 		return $site;
 	}
@@ -358,6 +388,7 @@ final class Sites {
 			unset( $list[ $id ] );
 			update_option( self::INDEX, $list, false );
 			delete_option( self::ITEM . $id );
+			Versions::forget( $id );
 		}
 	}
 

@@ -1,0 +1,216 @@
+/* Sections on the move: copied and pasted, also to another website, and kept for later. */
+import { useState, useEffect, useRef } from '@wordpress/element';
+import { __, _n, sprintf, api, clone, uid, sectionBySlug, toPlain, ago } from './core.js';
+import { Button, Icon, Notice, Spinner, Text, Dialog, Confirm, Menu, toast } from './ui.jsx';
+import { hexOf } from './colors.js';
+
+const MARK = 'blocklify-section';
+const STORE = 'bk-clip';
+
+/* Every value of a section with its field. */
+const each = ( fields, data, fn ) => Object.entries( fields || {} ).forEach( ( [ name, field ] ) => {
+	if ( field.type === 'items' ) {
+		( data[ name ] || [] ).forEach( ( x ) => each( field.fields, x, fn ) );
+	} else if ( data[ name ] !== undefined ) {
+		data[ name ] = fn( data[ name ], field );
+	}
+} );
+
+/* A section that makes sense outside its website: links by the address of a page, own colours as plain ones. */
+export const pack = ( doc, item ) => {
+	const { section, data, design, sample } = clone( item );
+	const plain = ( ref ) => ( /^c\d+$/.test( ref || '' ) ? hexOf( ref, doc.styles ) || undefined : ref );
+	each( sectionBySlug[ section ]?.fields, data, ( value, field ) => {
+		if ( field.type === 'url' && /^page:/.test( value ) ) {
+			const [ id, place ] = value.slice( 5 ).split( '#' );
+			const page = doc.pages.find( ( p ) => p.id === id );
+			return page?.slug ? 'page:' + page.slug + ( place ? '#' + place : '' ) : value;
+		}
+		if ( field.type === 'look' && value ) {
+			return { ...value, ...( value.color ? { color: plain( value.color ) } : {} ), ...( value.ground ? { ground: plain( value.ground ) } : {} ) };
+		}
+		return value;
+	} );
+	if ( design.bg ) {
+		[ 'color', 'from', 'to' ].forEach( ( k ) => design.bg[ k ] && ( design.bg[ k ] = plain( design.bg[ k ] ) ) );
+	}
+	return { section, data, design, sample };
+};
+
+/* What belongs to another WordPress site cannot come along: its media library, its products, its patterns. */
+const strip = ( item ) => {
+	each( sectionBySlug[ item.section ]?.fields, item.data, ( value, field ) => {
+		if ( field.type === 'photo' && typeof value === 'number' ) {
+			item.lost = true;
+			return '';
+		}
+		return [ 'pattern', 'product', 'category' ].includes( field.type ) ? 0 : value;
+	} );
+	if ( typeof item.design?.bg?.photo === 'number' ) {
+		item.lost = true;
+		delete item.design.bg;
+	}
+	return item;
+};
+
+export const copyText = ( doc, items ) => JSON.stringify( { type: MARK, version: 1, from: window.location.origin + window.location.pathname, sections: items.map( ( item ) => pack( doc, item ) ) } );
+
+/* Sections out of a text, or null when it is something else. */
+export const readText = ( text ) => {
+	try {
+		const clip = JSON.parse( text );
+		if ( clip?.type !== MARK || ! Array.isArray( clip.sections ) ) {
+			return null;
+		}
+		const here = clip.from === window.location.origin + window.location.pathname;
+		return clip.sections.filter( ( s ) => s && typeof s === 'object' && s.data && s.design ).map( ( s ) => ( here ? s : strip( s ) ) );
+	} catch ( e ) {
+		return null;
+	}
+};
+
+export const remember = ( text ) => {
+	try {
+		window.localStorage.setItem( STORE, text );
+	} catch ( e ) {} // eslint-disable-line no-empty
+};
+export const toClipboard = async ( text ) => {
+	remember( text );
+	try {
+		await window.navigator.clipboard.writeText( text );
+	} catch ( e ) {} // eslint-disable-line no-empty -- Without it, pasting still works in this browser.
+};
+/* The clipboard may hold a section of another site. Browsers may ask first, or refuse. */
+export const fromClipboard = async () => {
+	let text = '';
+	try {
+		text = await window.navigator.clipboard.readText();
+	} catch ( e ) {} // eslint-disable-line no-empty
+	return readText( text ) || readText( window.localStorage?.getItem( STORE ) || '' );
+};
+
+/* ---- Kept sections ---- */
+
+let kept = null;
+const nameOf = ( item ) => toPlain( item.data.title || '' ).split( '\n' )[ 0 ] || sectionBySlug[ item.section ]?.title || '';
+
+export const KeepDialog = ( { doc, item, onClose } ) => {
+	const [ name, setName ] = useState( () => nameOf( item ) );
+	const [ state, setState ] = useState( {} );
+	const box = useRef();
+	useEffect( () => box.current.querySelector( 'input' ).select(), [] );
+	const save = async ( e ) => {
+		e?.preventDefault();
+		setState( { busy: true } );
+		try {
+			kept = ( await api( 'POST', '/saved', { sections: [ { ...pack( doc, item ), name } ] } ) ).saved;
+			onClose();
+			toast( __( 'Kept. You find it when you add a section.', 'blocklify-ai' ) );
+		} catch ( x ) {
+			setState( { error: x.message } );
+		}
+	};
+	return <Dialog title={ __( 'Keep this section for later', 'blocklify-ai' ) } onClose={ onClose } footer={ <Button kind="primary" icon="bookmark" busy={ state.busy } onClick={ save }>{ __( 'Keep it', 'blocklify-ai' ) }</Button> }>
+		<form ref={ box } onSubmit={ save }><Text label={ __( 'Name', 'blocklify-ai' ) } value={ name } maxLength={ 80 } onChange={ setName } help={ __( 'You can add it to every page and every website of this studio. The copy on this page stays as it is.', 'blocklify-ai' ) } /></form>
+		{ state.error && <Notice kind="error">{ state.error }</Notice> }
+	</Dialog>;
+};
+
+export const KeptList = ( { onAdd, Thumb } ) => {
+	const [ list, setList ] = useState( kept );
+	const [ error, setError ] = useState( '' );
+	const [ rename, setRename ] = useState( null );
+	const [ remove, setRemove ] = useState( null );
+	const input = useRef();
+	const put = ( data ) => {
+		kept = data.saved;
+		setList( kept );
+	};
+	useEffect( () => {
+		api( 'GET', '/saved' ).then( put ).catch( ( e ) => setError( e.message ) );
+	}, [] );
+	const save = ( rows, name ) => {
+		const text = JSON.stringify( { type: MARK, version: 1, from: window.location.origin + window.location.pathname, sections: rows.map( ( { id, time, ...row } ) => row ) }, null, '\t' ); // eslint-disable-line no-unused-vars
+		const a = document.createElement( 'a' );
+		a.href = URL.createObjectURL( new Blob( [ text ], { type: 'application/json' } ) );
+		a.download = name;
+		a.click();
+		setTimeout( () => URL.revokeObjectURL( a.href ), 2000 );
+	};
+	const load = async ( file ) => {
+		setError( '' );
+		const rows = file.size < 5000000 && readText( await file.text() );
+		if ( ! rows || ! rows.length ) {
+			setError( __( 'This is not a file with kept sections.', 'blocklify-ai' ) );
+			return;
+		}
+		try {
+			const data = await api( 'POST', '/saved', { sections: rows } );
+			put( data );
+			toast( sprintf( /* translators: %d: number of sections */ _n( '%d section is here now.', '%d sections are here now.', data.added, 'blocklify-ai' ), data.added ) + ( data.unknown ? ' ' + sprintf( /* translators: %d: number of sections */ _n( '%d needs a plugin that is not active here.', '%d need a plugin that is not active here.', data.unknown, 'blocklify-ai' ), data.unknown ) : '' ) + ( rows.some( ( r ) => r.lost ) ? ' ' + __( 'Photos of the other site did not come along.', 'blocklify-ai' ) : '' ) );
+		} catch ( e ) {
+			setError( e.message );
+		}
+	};
+	if ( ! list ) {
+		return error ? <Notice kind="error">{ error }</Notice> : <Spinner />;
+	}
+	return <div className="bk-kept">
+		<div className="bk-row">
+			<input ref={ input } type="file" accept=".json,application/json" hidden onChange={ ( e ) => {
+				e.target.files[ 0 ] && load( e.target.files[ 0 ] );
+				e.target.value = '';
+			} } />
+			<Button small icon="upload" onClick={ () => input.current.click() }>{ __( 'Bring in a file', 'blocklify-ai' ) }</Button>
+			{ list.length > 0 && <Button small icon="download" onClick={ () => save( list, 'kept-sections.json' ) }>{ __( 'Save all as a file', 'blocklify-ai' ) }</Button> }
+		</div>
+		{ error && <Notice kind="error">{ error }</Notice> }
+		{ ! list.length && <div className="bk-empty"><Icon name="bookmark" size={ 26 } /><h2>{ __( 'Nothing kept yet', 'blocklify-ai' ) }</h2><p>{ __( 'Choose "Keep for later" in the menu of a section. Then it is here, ready for every page and every website.', 'blocklify-ai' ) }</p></div> }
+		<div className="bk-add__list">{ list.map( ( s ) => <div key={ s.id } className="bk-kept__one">
+			<button type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }>{ sectionBySlug[ s.section ] && <Thumb section={ sectionBySlug[ s.section ] } /> }<strong>{ s.name }</strong><span>{ sectionBySlug[ s.section ] ? `${ sectionBySlug[ s.section ].title }, ${ ago( s.time ) }` : __( 'Needs a plugin that is not active here', 'blocklify-ai' ) }</span></button>
+			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'blocklify-ai' ), s.name ) } items={ [
+				{ icon: 'pencil', label: __( 'Rename', 'blocklify-ai' ), run: () => setRename( { id: s.id, name: s.name } ) },
+				{ icon: 'download', label: __( 'Save as a file', 'blocklify-ai' ), run: () => save( [ s ], 'section.json' ) },
+				{ icon: 'trash-2', label: __( 'Remove', 'blocklify-ai' ), danger: true, run: () => setRemove( s ) },
+			] } />
+		</div> ) }</div>
+		{ rename && <Confirm title={ __( 'Rename', 'blocklify-ai' ) } yes={ __( 'Save', 'blocklify-ai' ) } onClose={ () => setRename( null ) } onYes={ async () => put( await api( 'PUT', '/saved/' + rename.id, { name: rename.name } ) ) }><Text label={ __( 'Name', 'blocklify-ai' ) } value={ rename.name } maxLength={ 80 } onChange={ ( name ) => setRename( { ...rename, name } ) } /></Confirm> }
+		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'blocklify-ai' ), remove.name ) } yes={ __( 'Remove', 'blocklify-ai' ) } onClose={ () => setRemove( null ) } onYes={ async () => put( await api( 'DELETE', '/saved/' + remove.id ) ) }><p>{ __( 'Pages that already have it keep it.', 'blocklify-ai' ) }</p></Confirm> }
+	</div>;
+};
+
+/* ---- Names for links ---- */
+
+/* A new name for a section, and every button that led to the old one follows. */
+export const renameAnchor = ( doc, id, name ) => {
+	const page = doc.pages.find( ( p ) => p.sections.some( ( s ) => s.id === id ) );
+	const item = page?.sections.find( ( s ) => s.id === id );
+	if ( ! item ) {
+		return false;
+	}
+	const old = item.design.anchor;
+	const all = [ ...doc.pages.flatMap( ( p ) => p.sections ), doc.header, doc.footer ].filter( Boolean );
+	old && all.forEach( ( s ) => each( sectionBySlug[ s.section ]?.fields, s.data, ( value, field ) => ( field.type === 'url' && [ `page:${ page.id }#${ old }`, `page:${ page.slug }#${ old }` ].includes( value ) ? `page:${ page.id }${ name ? '#' + name : '' }` : value ) ) );
+	delete item.design.anchor;
+	if ( name ) {
+		item.design.anchor = name;
+	}
+	return true;
+};
+
+/* Places on the pages a link can lead to. */
+export const places = ( doc ) => doc.pages.flatMap( ( p ) => [ [ 'page:' + p.id, p.title ], ...p.sections.filter( ( s ) => s.design.anchor ).map( ( s ) => [ `page:${ p.id }#${ s.design.anchor }`, `${ p.title } › ${ s.design.anchor }` ] ) ] );
+/* The value as it stands in that list, when the page is named by its address. */
+export const placeOf = ( doc, value ) => {
+	const [ , key, place ] = /^page:([^#]*)(#.*)?$/.exec( value || '' ) || [];
+	const page = key && doc.pages.find( ( p ) => p.id === key || p.slug === key );
+	return page ? `page:${ page.id }${ place || '' }` : value;
+};
+export const leadsNowhere = ( doc, value ) => value.startsWith( 'page:' ) && ! places( doc ).some( ( [ v ] ) => v === placeOf( doc, value ) );
+
+/* A section for this page: a new id, and no name another section has. */
+export const unpack = ( doc, page, item ) => {
+	const design = clone( item.design );
+	page.sections.some( ( s ) => s.design.anchor && s.design.anchor === design.anchor ) && delete design.anchor;
+	return { id: uid(), section: item.section, data: clone( item.data ), design: { hide: [], ...design }, sample: !! item.sample };
+};

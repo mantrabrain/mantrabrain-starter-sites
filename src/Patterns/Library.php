@@ -11,6 +11,9 @@ namespace Blocklify\Patterns;
 
 use Blocklify\Builder\Photos;
 use Blocklify\Core\Settings;
+use Blocklify\Design\Part;
+use Blocklify\Design\Section;
+use Blocklify\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -154,7 +157,8 @@ final class Library {
 
 		$clean['hide'] = array_values( array_intersect( array( 'mobile', 'tablet', 'desktop' ), isset( $design['hide'] ) ? (array) $design['hide'] : array() ) );
 
-		return $clean;
+		// Fine tuning; only what somebody has changed.
+		return isset( $section['frame'] ) ? $clean : $clean + Section::clean( $design );
 	}
 
 	/**
@@ -241,6 +245,10 @@ final class Library {
 					$clean[ $name ] = in_array( $value, $field['choices'], true ) ? $value : ( isset( $field['default'] ) && in_array( $field['default'], $field['choices'], true ) ? $field['default'] : $field['choices'][0] );
 					break;
 
+				case 'look':
+					$clean[ $name ] = Part::clean( $value );
+					break;
+
 				case 'shortcode':
 					$value          = trim( wp_strip_all_tags( is_string( $value ) ? $value : '' ) );
 					$clean[ $name ] = preg_match( '/^\[[^\[\]<>]+\]$/', $value ) ? $value : '';
@@ -264,7 +272,7 @@ final class Library {
 	private static function clean_url( $url ) {
 		$url = is_string( $url ) ? trim( $url ) : '';
 
-		if ( preg_match( '/^page:[a-z0-9-]+$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) ) {
+		if ( preg_match( '/^page:[a-z0-9-]+(#[a-z0-9-]+)?$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) ) {
 			return $url;
 		}
 
@@ -341,13 +349,60 @@ final class Library {
 
 		self::$marked = ! empty( $context['mark'] );
 
-		$tone = new Tone( self::clean_design( $design, $section ), isset( $context['styles'] ) ? $context['styles'] : array() );
+		$design = self::clean_design( $design, $section );
+		$styles = array_merge( Styles::defaults(), ! empty( $context['styles'] ) ? $context['styles'] : Styles::get() );
+		$tone   = ( new Tone( $design, $styles ) )->paint( ! empty( $section['cover'] ) );
+
+		Blocks::$rules = isset( $section['frame'] ) ? array() : self::rules( $design, $styles );
 		$data = self::prepare( self::clean_data( $data, $section['fields'] ), $section['fields'], $context );
 		$html = call_user_func( $section['render'], $data, $tone, isset( $context['frame'] ) ? $context['frame'] : array( 'menu' => array(), 'site' => '', 'home' => home_url( '/' ), 'cart' => '' ) );
 
-		self::$marked = false;
+		self::$marked  = false;
+		Blocks::$rules = array();
 
-		return $html;
+		return isset( $section['frame'] ) ? $html : Type::scale( $html, $styles, $design );
+	}
+
+	/**
+	 * How the boxes of a section are arranged, when that is not the standard.
+	 *
+	 * @param array $design
+	 * @param array $styles
+	 * @return array
+	 */
+	private static function rules( $design, $styles ) {
+		$rules = array_intersect_key( $design, array( 'cols' => 1, 'split' => 1, 'swap' => 1 ) );
+
+		if ( ! isset( $rules['cols'] ) && ( isset( $design['t']['cols'] ) || isset( $design['m']['cols'] ) ) ) {
+			$rules['cols'] = 0;
+		}
+		if ( 'normal' !== $styles['gap'] ) {
+			$rules['gap'] = 'small' === $styles['gap'] ? 18 : 48;
+		}
+		if ( isset( $rules['cols'] ) ) {
+			$widths         = array( 'narrow' => 760, 'wide' => 1360 );
+			$rules['width'] = isset( $design['max'] ) ? $design['max'] : ( isset( $widths[ $design['width'] ] ) ? $widths[ $design['width'] ] : $styles['width'] );
+		}
+
+		return $rules;
+	}
+
+	/**
+	 * What of a section can be arranged: grid, split, photo.
+	 *
+	 * @param string $slug
+	 * @param array  $section
+	 * @return array
+	 */
+	private static function traits( $slug, $section ) {
+		if ( isset( $section['frame'] ) || ! empty( $section['by_hand'] ) ) {
+			return array();
+		}
+
+		Blocks::$seen = array();
+		self::render( $slug, isset( $section['presets'] ) ? self::clean_data( current( $section['presets'] )[2], $section['fields'], true ) : self::example( $section ) );
+
+		return array_filter( Blocks::$seen + array( 'photo' => ! empty( $section['cover'] ) ) );
 	}
 
 	/**
@@ -419,6 +474,7 @@ final class Library {
 				case 'amount':
 				case 'day':
 				case 'pages':
+				case 'look':
 					break;
 
 				default:
@@ -518,9 +574,9 @@ final class Library {
 	 */
 	private static function link( $url, $context ) {
 		if ( 0 === strpos( $url, 'page:' ) ) {
-			$name = substr( $url, 5 );
+			list( $name, $place ) = explode( '#', substr( $url, 5 ) . '#' );
 
-			return isset( $context['links'][ $name ] ) ? $context['links'][ $name ] : '#';
+			return isset( $context['links'][ $name ] ) ? $context['links'][ $name ] . ( $place ? '#' . $place : '' ) : '#';
 		}
 
 		return $url;
@@ -583,6 +639,7 @@ final class Library {
 				'description' => isset( $section['description'] ) ? $section['description'] : '',
 				'fields'      => $section['fields'],
 				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
+				'traits'      => (object) self::traits( $slug, $section ),
 				'example'     => $presets ? $presets[0]['data'] : self::example( $section ),
 				'presets'     => $presets,
 				'by_hand'     => ! empty( $section['by_hand'] ),

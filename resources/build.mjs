@@ -9,7 +9,8 @@ const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down che
 	grip-vertical panel-top panel-bottom panel-left-open panel-left-close download store heading pilcrow mouse-pointer-click hash
 	quote circle-play minus move-vertical code package newspaper briefcase-business utensils flower-2 hammer graduation-cap plane
 	calendar-days heart-pulse users bed-double megaphone user calendar inbox square-check circle-dot list-checks chevrons-up-down
-	mail-open rotate-ccw ban text-cursor-input`.split( /\s+/ );
+	mail-open rotate-ccw ban text-cursor-input arrow-down-right arrow-up-right scissors clipboard-paste bookmark keyboard
+	sliders-horizontal paintbrush command`.split( /\s+/ );
 
 const list = icons.map( ( name ) => {
 	const svg = readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' );

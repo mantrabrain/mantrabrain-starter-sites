@@ -8,6 +8,7 @@
 namespace Blocklify\Builder;
 
 use Blocklify\Core\Access;
+use Blocklify\Design\Classes;
 use Blocklify\Patterns\Library;
 use Blocklify\Themes\Registry;
 
@@ -143,7 +144,13 @@ final class Preview {
 			$kit  = Registry::site( substr( $id, 8 ) );
 			$site = $kit && 'kit' === $kit['kind'] ? Sites::from_kit( $kit, array( 'name' => get_bloginfo( 'name' ) ) ) : null;
 		} else {
-			$site = Sites::get( $id );
+			$site    = Sites::get( $id );
+			$version = isset( $_GET['bk_version'] ) ? sanitize_key( $_GET['bk_version'] ) : '';
+
+			// A look at an earlier version.
+			if ( $site && $version ) {
+				$site = Versions::get( $id, $version );
+			}
 		}
 
 		if ( ! $site ) {
@@ -507,7 +514,9 @@ final class Preview {
 			)
 		);
 
-		return '<div class="bk-slot" data-bk-section="' . esc_attr( $item['id'] ) . '" data-bk-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . '</div>';
+		$css = Classes::css( $html );
+
+		return '<div class="bk-slot" data-bk-section="' . esc_attr( $item['id'] ) . '" data-bk-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
 	}
 
 	/**

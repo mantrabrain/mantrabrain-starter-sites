@@ -748,7 +748,7 @@ final class Frame {
 		$font   = Styles::fonts()[ $styles['font_heading'] ][1];
 
 		if ( $font ) {
-			echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url( plugins_url( 'assets/fonts/' . $font . '.woff2', BLOCKLIFY_AI_FILE ) ) . '">' . "\n";
+			echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url( Styles::font_url( $font ) ) . '">' . "\n";
 		}
 	}
 }

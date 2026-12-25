@@ -22,6 +22,19 @@ final class Styles {
 	const COLORS = array( 'primary', 'on-primary', 'ink', 'text', 'base', 'soft', 'line', 'dark' );
 
 	/**
+	 * Tokens with a few values. The first one is the standard.
+	 */
+	const CHOICES = array(
+		'title_case'   => array( 'normal', 'upper' ),
+		'title_space'  => array( 'normal', 'tight', 'wide' ),
+		'button_style' => array( 'solid', 'outline', 'underline' ),
+		'button_size'  => array( 'normal', 'small', 'large' ),
+		'card_style'   => array( 'line', 'shadow', 'flat' ),
+		'link_style'   => array( 'line', 'plain', 'marker' ),
+		'gap'          => array( 'normal', 'small', 'large' ),
+	);
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
@@ -52,6 +65,17 @@ final class Styles {
 			'width'          => 1160,
 			'motion'         => false,
 			'whole_site'     => false,
+			'title_scale'    => 100,
+			'title_line'     => 100,
+			'title_case'     => 'normal',
+			'title_space'    => 'normal',
+			'text_scale'     => 100,
+			'text_line'      => 1.65,
+			'button_style'   => 'solid',
+			'button_size'    => 'normal',
+			'card_style'     => 'line',
+			'link_style'     => 'line',
+			'gap'            => 'normal',
 		);
 	}
 
@@ -64,7 +88,7 @@ final class Styles {
 		$sans  = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 		$serif = 'Georgia,"Times New Roman",serif';
 
-		return array(
+		return FontFiles::fonts() + array(
 			'theme'             => array( __( 'As in the theme', 'blocklify-ai' ), '', '' ),
 			'inter'             => array( 'Inter', 'inter', '"BK Inter",' . $sans ),
 			'dm-sans'           => array( 'DM Sans', 'dm-sans', '"BK DM Sans",' . $sans ),
@@ -82,10 +106,10 @@ final class Styles {
 	 * @return array[]
 	 */
 	public static function looks() {
-		$look = static function ( $title, $colors, $heading, $body, $weight, $radius, $button ) {
+		$look = static function ( $title, $colors, $heading, $body, $weight, $radius, $button, $more = array() ) {
 			return array(
 				'title'  => $title,
-				'styles' => array(
+				'styles' => $more + array(
 					'colors'         => array_combine( self::COLORS, $colors ),
 					'font_heading'   => $heading,
 					'font_body'      => $body,
@@ -108,6 +132,9 @@ final class Styles {
 				'plum'    => $look( __( 'Plum', 'blocklify-ai' ), array( '#7a2e5d', '#ffffff', '#27131f', '#614c58', '#ffffff', '#f9f0f5', '#ead7e1', '#2f1526' ), 'lora', 'inter', 600, 10, 8 ),
 				'paper'   => $look( __( 'Paper', 'blocklify-ai' ), array( '#a3271c', '#ffffff', '#16130f', '#4d4843', '#ffffff', '#f7f4ee', '#ddd8ce', '#16130f' ), 'lora', 'inter', 700, 2, 4 ),
 				'night'   => $look( __( 'Night', 'blocklify-ai' ), array( '#8ee06a', '#0d1410', '#f4f7f5', '#a9b5ae', '#0d1410', '#151f19', '#2a372f', '#060a08' ), 'space-grotesk', 'inter', 600, 12, 8 ),
+				'paper'   => $look( __( 'Paper', 'blocklify-ai' ), array( '#8a3b12', '#ffffff', '#1f1b16', '#574f45', '#fbf8f2', '#f3eee4', '#d9d0c0', '#26211b' ), 'lora', 'lora', 500, 0, 0, array( 'title_scale' => 112, 'text_scale' => 106, 'text_line' => 1.75, 'button_style' => 'underline', 'card_style' => 'flat' ) ),
+				'poster'  => $look( __( 'Poster', 'blocklify-ai' ), array( '#d7261e', '#ffffff', '#0a0a0a', '#3d3d3d', '#ffffff', '#f1f0ec', '#0a0a0a', '#0a0a0a' ), 'space-grotesk', 'space-grotesk', 700, 0, 0, array( 'title_scale' => 124, 'title_line' => 88, 'title_case' => 'upper', 'title_space' => 'tight', 'button_size' => 'large' ) ),
+				'cloud'   => $look( __( 'Cloud', 'blocklify-ai' ), array( '#5b45d6', '#ffffff', '#1d1838', '#565170', '#ffffff', '#f3f1fd', '#e2ddf7', '#1d1838' ), 'dm-sans', 'dm-sans', 600, 28, 999, array( 'card_style' => 'shadow', 'gap' => 'large', 'text_line' => 1.7 ) ),
 			)
 		);
 	}
@@ -157,6 +184,9 @@ final class Styles {
 			'radius'         => array( 0, 40 ),
 			'button_radius'  => array( 0, 999 ),
 			'width'          => array( 760, 1600 ),
+			'title_scale'    => array( 70, 160 ),
+			'title_line'     => array( 75, 140 ),
+			'text_scale'     => array( 85, 135 ),
 		);
 		foreach ( $numbers as $name => $range ) {
 			if ( isset( $input[ $name ] ) && is_numeric( $input[ $name ] ) ) {
@@ -169,10 +199,76 @@ final class Styles {
 			$styles['space'] = $input['space'];
 		}
 
+		foreach ( self::CHOICES as $name => $values ) {
+			if ( isset( $input[ $name ] ) && in_array( $input[ $name ], $values, true ) ) {
+				$styles[ $name ] = $input[ $name ];
+			}
+		}
+
+		if ( isset( $input['text_line'] ) && is_numeric( $input['text_line'] ) ) {
+			$styles['text_line'] = round( max( 1.2, min( 2.2, $input['text_line'] ) ), 2 );
+		}
+
+		// Colours beyond the roles, and rules of professionals. They are only there when somebody has made them.
+		$palette = self::clean_palette( isset( $input['palette'] ) ? $input['palette'] : array() );
+		$css     = isset( $input['css'] ) && is_string( $input['css'] ) ? self::clean_css( $input['css'] ) : '';
+		if ( $palette ) {
+			$styles['palette'] = $palette;
+		}
+		if ( '' !== $css ) {
+			$styles['css'] = $css;
+		}
+
 		$styles['motion']     = ! empty( $input['motion'] );
 		$styles['whole_site'] = ! empty( $input['whole_site'] );
 
 		return $styles;
+	}
+
+	/**
+	 * @param mixed $input
+	 * @return array[] id, name, color.
+	 */
+	private static function clean_palette( $input ) {
+		$list = array();
+
+		foreach ( is_array( $input ) ? $input : array() as $row ) {
+			$id    = isset( $row['id'] ) && is_string( $row['id'] ) && preg_match( '/^c\d{1,2}$/', $row['id'] ) ? $row['id'] : '';
+			$color = $id && isset( $row['color'] ) && is_string( $row['color'] ) ? sanitize_hex_color( $row['color'] ) : '';
+
+			if ( $color && ! isset( $list[ $id ] ) && count( $list ) < 12 ) {
+				$list[ $id ] = array( 'id' => $id, 'name' => mb_substr( sanitize_text_field( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ), 'color' => $color );
+			}
+		}
+
+		return array_values( $list );
+	}
+
+	/**
+	 * CSS that cannot leave its style element: no "</" may stay, also not one that appears when another is taken away.
+	 *
+	 * @param string $css
+	 * @return string
+	 */
+	public static function clean_css( $css ) {
+		$css = str_replace( array( "\0", "\r" ), '', wp_check_invalid_utf8( $css ) );
+
+		do {
+			$before = $css;
+			$css    = preg_replace( '/<(?=[\/!?])/', '', $css );
+		} while ( $css !== $before );
+
+		return trim( substr( $css, 0, 60000 ) );
+	}
+
+	/**
+	 * Address of a font: one that comes with the plugin, or one somebody has uploaded.
+	 *
+	 * @param string $file
+	 * @return string
+	 */
+	public static function font_url( $file ) {
+		return false === strpos( $file, '/' ) ? plugins_url( 'assets/fonts/' . $file . '.woff2', BLOCKLIFY_AI_FILE ) : $file;
 	}
 
 	/**
@@ -213,7 +309,9 @@ final class Styles {
 
 		foreach ( array_unique( array( $styles['font_heading'], $styles['font_body'] ) ) as $name ) {
 			$font = $fonts[ $name ];
-			if ( $font[1] ) {
+			if ( isset( $font[3] ) ) {
+				$css .= FontFiles::css( $font );
+			} elseif ( $font[1] ) {
 				$css .= '@font-face{font-family:"BK ' . $font[0] . '";src:url("' . esc_url( plugins_url( 'assets/fonts/' . $font[1] . '.woff2', BLOCKLIFY_AI_FILE ) ) . '") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}';
 			}
 		}
@@ -230,6 +328,9 @@ final class Styles {
 		$vars  .= '--bk-radius:' . $styles['radius'] . 'px;--bk-button-radius:' . $styles['button_radius'] . 'px;--bk-width:' . $styles['width'] . 'px;--bk-space:' . $spaces[ $styles['space'] ] . ';';
 		foreach ( array( 'font_body' => '--bk-font', 'font_heading' => '--bk-font-heading' ) as $name => $var ) {
 			$vars .= $fonts[ $styles[ $name ] ][2] ? $var . ':' . $fonts[ $styles[ $name ] ][2] . ';' : '';
+		}
+		foreach ( isset( $styles['palette'] ) ? $styles['palette'] : array() as $own ) {
+			$vars .= '--bk-' . $own['id'] . ':' . $own['color'] . ';';
 		}
 		$vars  .= '--bk-weight:' . $styles['heading_weight'] . ';';
 		$css   .= ':root{' . $vars . '}';
@@ -248,6 +349,45 @@ final class Styles {
 			$css .= $styles['whole_site'] ? "body :is(h1,h2,h3,h4),body :is(h1,h2,h3,h4) a{font-family:$head}" : '';
 		}
 
+		return $css . self::type_css( $styles ) . ( isset( $styles['css'] ) ? $styles['css'] : '' );
+	}
+
+	/**
+	 * What the choices for titles, texts, buttons and links mean outside of the sections: posts, header and forms.
+	 *
+	 * @param array $styles
+	 * @return string
+	 */
+	private static function type_css( $styles ) {
+		$styles += self::defaults();
+		$css     = '';
+
+		if ( 100 !== $styles['title_scale'] ) {
+			$f    = $styles['title_scale'] / 100;
+			$css .= '.bk-own :is(.bk-page,.bk-content) :where(h1){font-size:calc(clamp(32px,4.6vw,52px)*' . $f . ')}.bk-own .bk-content :where(h2){font-size:calc(clamp(25px,3vw,34px)*' . $f . ')}';
+		}
+		if ( 'upper' === $styles['title_case'] ) {
+			$css .= '.bk-own :where(h1,h2,h3),.bk-section .wp-block-post-title{text-transform:uppercase}';
+		}
+		if ( 'normal' !== $styles['title_space'] ) {
+			$css .= '.bk-own :where(h1,h2){letter-spacing:' . ( 'tight' === $styles['title_space'] ? '-.045em' : '.05em' ) . '}';
+		}
+		if ( 100 !== $styles['text_scale'] || 1.65 !== (float) $styles['text_line'] ) {
+			$css .= '.bk-content{font-size:' . round( 18 * $styles['text_scale'] / 100, 1 ) . 'px;line-height:' . $styles['text_line'] . '}';
+		}
+
+		if ( 'outline' === $styles['button_style'] ) {
+			$css .= ':is(.bk-head,.bk-foot) .bk-bar .bk-button{background:none;color:var(--h);box-shadow:inset 0 0 0 2px var(--b)}';
+		} elseif ( 'underline' === $styles['button_style'] ) {
+			$css .= ':is(.bk-head,.bk-foot) .bk-bar .bk-button{background:none;color:var(--h);padding-inline:4px;text-decoration:underline;text-underline-offset:.35em}.bk-section .wp-block-button__link{text-underline-offset:.35em}';
+		}
+
+		if ( 'plain' === $styles['link_style'] ) {
+			$css .= ':is(.bk-section,.bk-content) :is(p,li) a:not(:hover,:focus-visible){text-decoration:none}';
+		} elseif ( 'marker' === $styles['link_style'] ) {
+			$css .= ':is(.bk-section,.bk-content) :is(p,li) a{text-decoration:none;background:linear-gradient(color-mix(in srgb,currentColor 22%,transparent) 0 0) 0 92%/100% .38em no-repeat}:is(.bk-section,.bk-content) :is(p,li) a:hover{background-size:100% 100%}';
+		}
+
 		return $css;
 	}
 
@@ -259,7 +399,7 @@ final class Styles {
 	 */
 	private static function motion_css() {
 		return '@media screen and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){'
-			. ':is(.bk-section~.bk-section,.bk-slot~.bk-slot .bk-section)>*{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry min(260px,85%)}'
+			. Classes::moving() . '{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry min(260px,85%)}'
 			. '@keyframes bk-rise{from{opacity:0;transform:translateY(36px)}}}}';
 	}
 
@@ -292,7 +432,23 @@ final class Styles {
 
 		wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_enqueue_style( 'blocklify-ai-styles' );
-		wp_add_inline_style( 'blocklify-ai-styles', $styles ? self::css( $styles ) : self::sections_css() );
+		wp_add_inline_style( 'blocklify-ai-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( self::content() ) );
+	}
+
+	/**
+	 * What this request shows or edits, to see which classes are in it.
+	 *
+	 * @return string
+	 */
+	private static function content() {
+		$posts = is_admin() ? array( get_post() ) : ( isset( $GLOBALS['wp_query'] ) ? (array) $GLOBALS['wp_query']->posts : array() );
+		$html  = '';
+
+		foreach ( $posts as $post ) {
+			$html .= $post instanceof \WP_Post ? $post->post_content : '';
+		}
+
+		return $html;
 	}
 
 	/**

@@ -211,6 +211,7 @@ final class Writer {
 				case 'amount':
 				case 'day':
 				case 'pages':
+				case 'look':
 					break;
 				default:
 					$schema[ $name ] = self::string( 'eyebrow' === $label ? 'One to three words above the title, or empty' : ( 'title' === $label ? 'At most nine words' : ( 'points' === $label ? 'Three to five points, one in each line' : ( 'long' === $field['type'] ? 'One to three sentences' : '' ) ) ) );
@@ -610,7 +611,7 @@ final class Writer {
 		foreach ( $fields as $name => $field ) {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
 
-			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || ( isset( $field['ai'] ) ? ! $field['ai'] : in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product', 'amount', 'day', 'pages' ), true ) ) ) {
+			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || ( isset( $field['ai'] ) ? ! $field['ai'] : in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product', 'look', 'amount', 'day', 'pages' ), true ) ) ) {
 				$new[ $name ] = $was;
 			} elseif ( 'term' === $field['type'] && $was && ! $new[ $name ] ) {
 				$new[ $name ] = $was;

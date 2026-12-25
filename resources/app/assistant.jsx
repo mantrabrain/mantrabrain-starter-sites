@@ -27,7 +27,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const stop = useRef( null );
 	const list = useRef( [] );
 
-	useKey( ( e ) => ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'k', ( e ) => {
+	useKey( ( e ) => ( e.metaKey || e.ctrlKey ) && e.key.toLowerCase() === 'j', ( e ) => {
 		e.preventDefault();
 		setOpen( true );
 		setTimeout( () => input.current?.focus(), 30 );
@@ -124,6 +124,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				return false;
 			}
 			item.design.tone = s.value;
+			item.design.bg?.kind !== 'photo' && delete item.design.bg;
 		}, { ...o, draw: [ s.section ] } ),
 		add_page: async ( s, o ) => {
 			const doc = now.current.doc;

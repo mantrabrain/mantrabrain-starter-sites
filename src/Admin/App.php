@@ -214,7 +214,7 @@ final class App {
 
 		$fonts = array();
 		foreach ( Styles::fonts() as $id => $font ) {
-			$fonts[] = array( 'id' => $id, 'title' => $font[0], 'stack' => $font[2], 'file' => $font[1] ? plugins_url( 'assets/fonts/' . $font[1] . '.woff2', BLOCKLIFY_AI_FILE ) : '' );
+			$fonts[] = array( 'id' => $id, 'title' => $font[0], 'stack' => $font[2], 'file' => $font[1] ? Styles::font_url( $font[1] ) : '', 'own' => isset( $font[3] ), 'files' => isset( $font[3] ) ? $font[3] : array() );
 		}
 
 		$categories = array();
@@ -240,6 +240,8 @@ final class App {
 				'ai'     => Access::ai(),
 				'plugins' => current_user_can( 'install_plugins' ),
 				'upload' => current_user_can( 'upload_files' ),
+				'css'    => Access::css(),
+				'fonts'  => current_user_can( 'upload_files' ) && current_user_can( 'edit_theme_options' ),
 			),
 			'user'        => wp_get_current_user()->display_name,
 			'theme'       => array(

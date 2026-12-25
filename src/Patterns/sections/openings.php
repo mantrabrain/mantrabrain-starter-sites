@@ -5,6 +5,7 @@
  * @package Blocklify
  */
 
+use Blocklify\Design\Section;
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
 
@@ -41,6 +42,7 @@ return array(
 		'category'    => 'hero',
 		'description' => __( 'A photo across the whole width, with the title on it.', 'blocklify-ai' ),
 		'tone'        => 'dark',
+		'cover'       => true,
 		'fields'      => $opening( 'studio' ),
 		'render'      => static function ( $d, $t ) {
 			$words = $t->eyebrow( $d['eyebrow'], true ) . $t->title( $d['title'], 'xl', 1, true ) . $t->text( $d['text'], 'l', true ) . $t->buttons( $d, true );
@@ -51,7 +53,8 @@ return array(
 
 			$light = in_array( $t->name, array( 'light', 'soft' ), true );
 
-			return Blocks::cover(
+			return Section::on_photo(
+				$t,
 				$d['photo'],
 				$words,
 				array(

@@ -17,6 +17,7 @@ use Blocklify\Builder\Composer;
 use Blocklify\Builder\Preview;
 use Blocklify\Builder\Reader;
 use Blocklify\Builder\Sites;
+use Blocklify\Builder\Versions;
 use Blocklify\Core\Access;
 use Blocklify\Core\History;
 use Blocklify\Core\Settings;
@@ -444,6 +445,8 @@ final class Api {
 		if ( is_wp_error( $site ) ) {
 			return $site;
 		}
+
+		Versions::add( $site, 'launch' );
 
 		$done = Job::start(
 			array(

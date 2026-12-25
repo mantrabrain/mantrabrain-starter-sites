@@ -15,6 +15,20 @@ defined( 'ABSPATH' ) || exit;
 final class Blocks {
 
 	/**
+	 * How the section that is drawn right now arranges its boxes: gap, cols, split, swap. Empty for the standard.
+	 *
+	 * @var array
+	 */
+	public static $rules = array();
+
+	/**
+	 * What the last section was made of: grid (boxes next to each other), split (share of the left side of two).
+	 *
+	 * @var array
+	 */
+	public static $seen = array();
+
+	/**
 	 * A block with its delimiters.
 	 *
 	 * @param string      $name  Without "core/".
@@ -72,11 +86,18 @@ final class Blocks {
 			$css[]     = 'background-color:' . $style['color']['background'];
 			$classes[] = 'has-background';
 		}
+		if ( isset( $style['color']['gradient'] ) ) {
+			$css[]     = 'background:' . $style['color']['gradient'];
+			$classes[] = 'has-background';
+		}
 		if ( isset( $style['elements']['link'] ) ) {
 			$classes[] = 'has-link-color';
 		}
 		if ( isset( $style['dimensions']['minHeight'] ) ) {
 			$css[] = 'min-height:' . $style['dimensions']['minHeight'];
+		}
+		if ( isset( $style['shadow'] ) ) {
+			$css[] = 'box-shadow:' . $style['shadow'];
 		}
 
 		$type = array(
@@ -85,6 +106,7 @@ final class Blocks {
 			'fontWeight'    => 'font-weight',
 			'letterSpacing' => 'letter-spacing',
 			'lineHeight'    => 'line-height',
+			'textDecoration' => 'text-decoration',
 			'textTransform' => 'text-transform',
 		);
 		foreach ( $type as $name => $prop ) {
@@ -156,7 +178,41 @@ final class Blocks {
 			$attrs['layout'] = array( 'type' => 'default' );
 		}
 
-		return self::block( 'group', $attrs, "<$tag" . self::html_attrs( $classes, $css ) . '>' . trim( $inner ) . "</$tag>" );
+		$id = self::id( $attrs );
+
+		return self::block( 'group', $attrs, "<$tag" . $id . self::html_attrs( $classes, $css ) . '>' . trim( $inner ) . "</$tag>" );
+	}
+
+	/**
+	 * The name for links stands in the element, not in the attributes of the block.
+	 *
+	 * @param array $attrs
+	 * @return string
+	 */
+	private static function id( &$attrs ) {
+		$id = isset( $attrs['anchor'] ) ? ' id="' . esc_attr( $attrs['anchor'] ) . '"' : '';
+		unset( $attrs['anchor'] );
+
+		return $id;
+	}
+
+	/**
+	 * A block that is one element with classes and styles.
+	 *
+	 * @param string   $name
+	 * @param string   $tag
+	 * @param string   $class   Class of the block.
+	 * @param array    $attrs
+	 * @param string[] $classes More classes.
+	 * @param string   $more    More CSS.
+	 * @param string   $html
+	 * @return string
+	 */
+	public static function boxed( $name, $tag, $class, $attrs, $classes, $more, $html ) {
+		list( $css, $own ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
+		$id                = self::id( $attrs );
+
+		return self::block( $name, $attrs, "<$tag" . $id . self::html_attrs( array_merge( array( $class ), self::common( $attrs ), $classes, $own ), $css . ( $css && $more ? ';' : '' ) . $more ) . '>' . $html . "</$tag>" );
 	}
 
 	/**
@@ -195,6 +251,13 @@ final class Blocks {
 		}
 
 		$inner = '';
+		$pair  = array_values( $columns );
+
+		if ( 2 === count( $pair ) && isset( $pair[0][1]['width'], $pair[1][1]['width'] ) && is_array( $pair[0] ) && is_array( $pair[1] ) ) {
+			self::$seen['split'] = (int) $pair[0][1]['width'];
+
+			$columns = self::pair( $pair );
+		}
 
 		foreach ( $columns as $column ) {
 			list( $content, $own ) = is_array( $column ) ? $column : array( $column, array() );
@@ -220,6 +283,65 @@ final class Blocks {
 	}
 
 	/**
+	 * Two sides, with the shares and the order somebody chose for this section.
+	 *
+	 * @param array[] $pair
+	 * @return array[]
+	 */
+	private static function pair( $pair ) {
+		if ( isset( self::$rules['split'] ) ) {
+			$pair[0][1]['width'] = self::$rules['split'] . '%';
+			$pair[1][1]['width'] = ( 100 - self::$rules['split'] ) . '%';
+		}
+
+		if ( ! empty( self::$rules['swap'] ) ) {
+			$pair = array_reverse( $pair );
+
+			foreach ( $pair as $i => $side ) {
+				$room = isset( $side[1]['style']['spacing']['padding'] ) ? $side[1]['style']['spacing']['padding'] : array();
+				$new  = array();
+				foreach ( $room as $name => $value ) {
+					$new[ 'left' === $name ? 'right' : ( 'right' === $name ? 'left' : $name ) ] = $value;
+				}
+				if ( $new ) {
+					$pair[ $i ][1]['style']['spacing']['padding'] = $new;
+				}
+			}
+		}
+
+		return $pair;
+	}
+
+	/**
+	 * Boxes that flow: as many next to each other as chosen and as there is room for. A native grid, so it also works on
+	 * a phone without the plugin.
+	 *
+	 * @param string[] $items
+	 * @param int      $per_row
+	 * @param array    $attrs
+	 * @return string
+	 */
+	private static function flow( $items, $per_row, $attrs ) {
+		$gap   = isset( self::$rules['gap'] ) ? self::$rules['gap'] : 32;
+		// One more than chosen never fits, also not with the narrow gap of themes that do not let blocks set one.
+		$least = $per_row < 2 ? 0 : (int) min( floor( ( self::$rules['width'] + 8 ) / ( $per_row + 1 ) ) - 6, floor( ( self::$rules['width'] - ( $per_row - 1 ) * $gap ) / $per_row ) );
+		$html  = '';
+
+		foreach ( $items as $item ) {
+			$html .= self::group( $item );
+		}
+
+		return self::group(
+			$html,
+			array(
+				'className' => 'bk-grid bk-gap-' . $gap . ( isset( $attrs['vertical'] ) ? ' bk-grid-middle' : '' ),
+				'style'     => array( 'spacing' => array( 'blockGap' => $gap . 'px' ) ),
+				'layout'    => $per_row < 2 ? array( 'type' => 'grid', 'columnCount' => 1 ) : array( 'type' => 'grid', 'minimumColumnWidth' => max( 120, $least ) . 'px' ),
+			)
+		);
+	}
+
+	/**
 	 * Boxes in rows of so many.
 	 *
 	 * @param string[] $items
@@ -228,6 +350,16 @@ final class Blocks {
 	 * @return string
 	 */
 	public static function grid( $items, $per_row, $attrs = array() ) {
+		self::$seen['grid'] = max( $per_row, isset( self::$seen['grid'] ) ? self::$seen['grid'] : 0 );
+
+		if ( isset( self::$rules['cols'] ) ) {
+			return self::flow( $items, self::$rules['cols'] ? self::$rules['cols'] : $per_row, $attrs );
+		}
+		if ( isset( self::$rules['gap'] ) ) {
+			$attrs['className']                     = 'bk-gap-' . self::$rules['gap'];
+			$attrs['style']['spacing']['blockGap'] = array( 'top' => self::$rules['gap'] . 'px', 'left' => self::$rules['gap'] . 'px' );
+		}
+
 		$html = '';
 		$rows = array_chunk( array_values( $items ), $per_row );
 
@@ -239,7 +371,7 @@ final class Blocks {
 			$own = $attrs;
 
 			if ( $i ) {
-				$own['style']['spacing']['margin']['top'] = 'var(--bk-gap,2em)';
+				$own['style']['spacing']['margin']['top'] = isset( self::$rules['gap'] ) ? self::$rules['gap'] . 'px' : 'var(--bk-gap,2em)';
 			}
 
 			$html .= self::columns( $row, $own );
@@ -261,18 +393,18 @@ final class Blocks {
 			return '';
 		}
 
-		$center = ! empty( $attrs['center'] );
+		$center = ! empty( $attrs['center'] ) ? ( 'right' === $attrs['center'] ? 'right' : 'center' ) : '';
 		unset( $attrs['center'] );
 
 		if ( $center ) {
-			$attrs['textAlign'] = 'center';
+			$attrs['textAlign'] = $center;
 		}
 		if ( 2 !== $level ) {
 			$attrs['level'] = $level;
 		}
 
 		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
-		$classes               = array_merge( array( 'wp-block-heading', $center ? 'has-text-align-center' : '' ), self::common( $attrs ), $classes );
+		$classes               = array_merge( array( 'wp-block-heading', $center ? 'has-text-align-' . $center : '' ), self::common( $attrs ), $classes );
 
 		return self::block( 'heading', $attrs, "<h$level" . self::html_attrs( $classes, $css ) . ">$text</h$level>" );
 	}
@@ -289,14 +421,14 @@ final class Blocks {
 			return '';
 		}
 
-		$center = ! empty( $attrs['center'] );
+		$center = ! empty( $attrs['center'] ) ? ( 'right' === $attrs['center'] ? 'right' : 'center' ) : '';
 		unset( $attrs['center'] );
 
 		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
-		$classes               = array_merge( array( $center ? 'has-text-align-center' : '', isset( $attrs['className'] ) ? $attrs['className'] : '' ), $classes );
+		$classes               = array_merge( array( $center ? 'has-text-align-' . $center : '', isset( $attrs['className'] ) ? $attrs['className'] : '' ), $classes );
 
 		if ( $center ) {
-			$attrs['align'] = 'center';
+			$attrs['align'] = $center;
 		}
 
 		return self::block( 'paragraph', $attrs, '<p' . self::html_attrs( $classes, $css ) . ">$text</p>" );
@@ -343,11 +475,12 @@ final class Blocks {
 
 	/**
 	 * @param string $inner Buttons.
-	 * @param bool   $center
+	 * @param bool|string $center
 	 * @param string $top   Space above.
+	 * @param string $class
 	 * @return string
 	 */
-	public static function buttons( $inner, $center = false, $top = '32px' ) {
+	public static function buttons( $inner, $center = false, $top = '32px', $class = '' ) {
 		if ( '' === $inner ) {
 			return '';
 		}
@@ -357,11 +490,14 @@ final class Blocks {
 		if ( $center ) {
 			$attrs['layout'] = array(
 				'type'           => 'flex',
-				'justifyContent' => 'center',
+				'justifyContent' => 'right' === $center ? 'right' : 'center',
 			);
 		}
+		if ( $class ) {
+			$attrs['className'] = $class;
+		}
 
-		return self::block( 'buttons', $attrs, '<div class="wp-block-buttons" style="margin-top:' . esc_attr( $top ) . '">' . trim( $inner ) . '</div>' );
+		return self::block( 'buttons', $attrs, '<div class="wp-block-buttons' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" style="margin-top:' . esc_attr( $top ) . '">' . trim( $inner ) . '</div>' );
 	}
 
 	/**

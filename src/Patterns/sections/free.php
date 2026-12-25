@@ -8,6 +8,7 @@
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
+use Blocklify\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,12 +24,32 @@ $part  = array(
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
+	'look'       => array( 'type' => 'look', 'default' => array() ),
 );
 $part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form' ) );
 
 /** One part of a box. */
 $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
-	$under = $is_last ? '0' : '18px';
+	$look  = $p['look'];
+	$under = isset( $look['below'] ) ? $look['below'] . 'px' : ( $is_last ? '0' : '18px' );
+	$gap   = isset( $look['below'] ) ? $look['below'] : ( $is_last ? 0 : 20 );
+	$own   = Tone::part_classes( $look );
+	$aside = isset( $look['align'] ) ? array( 'left' => false, 'center' => true, 'right' => 'right' )[ $look['align'] ] : $center;
+
+	/** A photo or a film that is not as wide as its box. */
+	$narrow = static function ( $html ) use ( $look, $own, $aside ) {
+		if ( '' === $html || ! isset( $look['width'] ) && '' === $own ) {
+			return $html;
+		}
+
+		return Blocks::group(
+			$html,
+			array(
+				'className' => trim( 'bk-size ' . $own ),
+				'layout'    => array( 'type' => 'constrained', 'contentSize' => 'max(' . ( isset( $look['width'] ) ? $look['width'] : 100 ) . '%,120px)', 'justifyContent' => 'right' === $aside ? 'right' : ( $aside ? 'center' : 'left' ) ),
+			)
+		);
+	};
 
 	switch ( $p['kind'] ) {
 		case 'title':
@@ -45,21 +66,21 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			$shapes = array( 'wide' => '16/9', 'flat' => '4/3', 'square' => '1', 'tall' => '3/4', 'asitis' => '' );
 			$html   = Blocks::image( $p['photo'], $shapes[ $p['shape'] ], $t->radius() );
 
-			return $html && ! $is_last ? $html . Blocks::space( 20 ) : $html;
+			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
 		case 'button':
 			$html = $t->buttons( $p, $center, '6px' );
 
-			return $html && ! $is_last ? $html . Blocks::space( 20 ) : $html;
+			return $html && $gap ? $html . Blocks::space( $gap ) : $html;
 
 		case 'list':
 			return Blocks::items(
 				Library::lines( $p['text'] ),
-				array(
+				( $own ? array( 'className' => $own ) : array() ) + array(
 					'style' => array(
 						'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => $under ), 'padding' => array( 'left' => '20px' ) ),
-						'color'      => array( 'text' => $t->color( 'text' ) ),
-						'typography' => array( 'fontSize' => '17px', 'lineHeight' => '1.85' ),
+						'color'      => array( 'text' => $t->ink( 'text' ) ),
+						'typography' => array( 'fontSize' => $t->size( '17px' ), 'lineHeight' => '1.85' ),
 					),
 				)
 			);
@@ -67,20 +88,20 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 		case 'number':
 			$html = Blocks::paragraph(
 				$p['text'],
-				array(
-					'center' => $center,
+				( $own ? array( 'className' => $own ) : array() ) + array(
+					'center' => $aside,
 					'style'  => array(
 						'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => '4px' ) ),
-						'color'      => array( 'text' => $t->color( 'heading' ) ),
-						'typography' => array( 'fontSize' => 'clamp(36px,4.6vw,58px)', 'fontWeight' => '700', 'letterSpacing' => '-0.02em', 'lineHeight' => '1.1' ),
+						'color'      => array( 'text' => $t->ink( 'heading' ) ),
+						'typography' => array( 'fontSize' => $t->size( 'clamp(36px,4.6vw,58px)' ), 'fontWeight' => '700', 'letterSpacing' => '-0.02em', 'lineHeight' => '1.1' ),
 					),
 				)
-			) . $t->text( $p['label'], 'm', $center );
+			) . $t->small( $p['label'], 'm', $center );
 
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
 		case 'quote':
-			$html = $t->text( $p['text'], 'l', $center, '10px', 'heading' ) . $t->text( $p['label'], 's', $center );
+			$html = $t->text( $p['text'], 'l', $center, '10px', 'heading' ) . $t->small( $p['label'], 's', $center );
 
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
@@ -92,7 +113,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 		case 'video':
 			$html = Library::is_marked() ? $t->card( $t->text( '▶ ' . esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'blocklify-ai' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );
 
-			return $html && ! $is_last ? $html . Blocks::space( 20 ) : $html;
+			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
 		case 'line':
 			return Blocks::line( $t->color( 'line' ) );
@@ -128,7 +149,7 @@ return array(
 			F::intro( '', '', '' ),
 			array(
 				'boxes'   => F::items(
-					array( 'pieces' => array( 'type' => 'items', 'fields' => $part, 'default' => array(), 'max' => 12 ) ),
+					array( 'pieces' => array( 'type' => 'items', 'fields' => $part, 'default' => array(), 'max' => 12 ), 'look' => array( 'type' => 'look', 'default' => array(), 'box' => true ) ),
 					array(),
 					12
 				),
@@ -154,13 +175,18 @@ return array(
 			foreach ( $d['boxes'] as $i => $box ) {
 				$html = '';
 				$last = count( $box['pieces'] ) - 1;
+				$look = $box['look'];
+				$own  = isset( $look['ground'] ) ? $t->box( $look['ground'] ) : $t;
+				$side = isset( $look['align'] ) ? array( 'left' => false, 'center' => true, 'right' => 'right' )[ $look['align'] ] : $center;
 
 				foreach ( $box['pieces'] as $n => $piece ) {
-					$html .= Library::spot( "boxes.$i.pieces.$n" ) . $draw( $piece, $t, $center, $n === $last, ! $titled );
+					$own->part( $piece['look'] );
+					$html .= Library::spot( "boxes.$i.pieces.$n" ) . $draw( $piece, $own, $side, $n === $last, ! $titled );
 				}
+				$own->part();
 
 				$html    = Library::spot( "boxes.$i" ) . $html;
-				$boxes[] = $d['boxed'] ? $t->card( $html, 'clamp(22px,2.6vw,34px)' ) : $html;
+				$boxes[] = isset( $look['ground'] ) ? $own->filled( $html, 'clamp(22px,2.6vw,34px)' ) : ( $d['boxed'] ? $t->card( $html, 'clamp(22px,2.6vw,34px)' ) : $html );
 			}
 
 			$attrs = $d['middle'] ? array( 'vertical' => 'center' ) : array();

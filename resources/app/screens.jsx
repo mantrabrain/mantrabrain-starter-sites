@@ -215,7 +215,7 @@ export const Help = () => {
 		[ __( 'What if I remove this plugin?', 'blocklify-ai' ), __( 'Your pages stay, with their texts, photos, colours and layout. The title of the page may appear again, because your theme shows it.', 'blocklify-ai' ) ],
 		[ __( 'What does the AI know about me?', 'blocklify-ai' ), __( 'Only what you write for it and the texts of the website you work on. They go to the provider chosen in the settings, and only when you press an AI button.', 'blocklify-ai' ) ],
 	];
-	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ] ];
+	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + K', __( 'Search pages, sections, settings', 'blocklify-ai' ) ], [ '?', __( 'All keys, in the studio', 'blocklify-ai' ) ] ];
 	return (
 		<main className="bk-page is-narrow">
 			<header className="bk-page__head"><h1>{ __( 'Help', 'blocklify-ai' ) }</h1></header>

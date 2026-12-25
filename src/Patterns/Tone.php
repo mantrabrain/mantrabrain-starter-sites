@@ -10,6 +10,8 @@
 
 namespace Blocklify\Patterns;
 
+use Blocklify\Design\Palette;
+use Blocklify\Design\Section;
 use Blocklify\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
@@ -46,6 +48,20 @@ final class Tone {
 	private $tokens;
 
 	/**
+	 * What Palette made of a background that is not one of the four tones.
+	 *
+	 * @var array
+	 */
+	private $paint = array();
+
+	/**
+	 * Own design of the one part that is drawn right now: size, color, align, below, t, m.
+	 *
+	 * @var array
+	 */
+	private $part = array();
+
+	/**
 	 * @param array $design
 	 * @param array $styles Design tokens; those of the site when empty.
 	 */
@@ -76,6 +92,165 @@ final class Tone {
 	}
 
 	/**
+	 * Take the own background of the section, and colours that can be read on it.
+	 *
+	 * @param bool $is_cover The section stands on a photo of its content.
+	 * @return Tone
+	 */
+	public function paint( $is_cover = false ) {
+		$new = isset( $this->design['bg'] ) ? Palette::paint( $this->design, $this->tokens, $this->color, $is_cover ) : null;
+
+		if ( $new ) {
+			$this->color = array_merge( $this->color, $new['colors'] );
+			$this->paint = $new['paint'];
+		}
+
+		return $this;
+	}
+
+	/**
+	 * Colours for a box with a background of its own inside of the section.
+	 *
+	 * @param string $ground One of the four tones, or a colour.
+	 * @return Tone
+	 */
+	public function box( $ground ) {
+		$design = array_merge( $this->design, in_array( $ground, array( 'light', 'soft', 'dark', 'brand' ), true ) ? array( 'tone' => $ground, 'bg' => null ) : array( 'bg' => array( 'kind' => 'color', 'color' => $ground ) ) );
+
+		return ( new self( array_filter( $design ), $this->tokens ) )->paint();
+	}
+
+	/**
+	 * Draw the next pieces with a design of their own.
+	 *
+	 * @param array $look Empty for the standard.
+	 */
+	public function part( $look = array() ) {
+		$this->part = $look;
+	}
+
+	/**
+	 * Where a text stands: what was chosen for the part, for the section, or what the layout says.
+	 *
+	 * @param bool|string $center
+	 * @return bool|string False, true or right.
+	 */
+	private function side( $center ) {
+		$side = isset( $this->part['align'] ) ? $this->part['align'] : ( isset( $this->design['align'] ) ? $this->design['align'] : '' );
+
+		return $side ? array( 'left' => false, 'center' => true, 'right' => 'right' )[ $side ] : $center;
+	}
+
+	/**
+	 * Attributes of a text with the design of its part.
+	 *
+	 * @param array $attrs
+	 * @return array
+	 */
+	private function tune( $attrs ) {
+		$look  = $this->part;
+		$class = self::part_classes( $look );
+
+		if ( isset( $look['size'] ) ) {
+			$size = $look['size'];
+			// The mark keeps the size as it is when all others are made larger or smaller.
+			$attrs['style']['typography']['fontSize'] = '{{=}}' . ( $size > 26 ? 'clamp(' . max( 22, round( $size * 0.6 ) ) . 'px,' . round( $size / 12.8, 2 ) . 'vw,' . $size . 'px)' : $size . 'px' );
+		}
+		if ( isset( $look['color'] ) ) {
+			$color = isset( $this->color[ $look['color'] ] ) ? $this->color[ $look['color'] ] : Palette::css( $look['color'], $this->tokens );
+			if ( $color ) {
+				$attrs['style']['color']['text'] = $color;
+			}
+		}
+		if ( isset( $look['below'] ) ) {
+			$attrs['style']['spacing']['margin']['bottom'] = $look['below'] . 'px';
+		}
+		if ( $class ) {
+			$attrs['className'] = $class;
+		}
+
+		return $attrs;
+	}
+
+	/**
+	 * Colour of a text in the part that is drawn: its own, or that of the role.
+	 *
+	 * @param string $role
+	 * @return string
+	 */
+	public function ink( $role ) {
+		$tuned = $this->tune( array( 'style' => array( 'color' => array( 'text' => $this->color[ $role ] ) ) ) );
+
+		return $tuned['style']['color']['text'];
+	}
+
+	/**
+	 * Size of a text in the part that is drawn.
+	 *
+	 * @param string $size The standard.
+	 * @return string
+	 */
+	public function size( $size ) {
+		$tuned = $this->tune( array( 'style' => array( 'typography' => array( 'fontSize' => $size ) ) ) );
+
+		return $tuned['style']['typography']['fontSize'];
+	}
+
+	/**
+	 * The small text that goes with a larger one: it stands where that stands, but keeps its own size and colour.
+	 *
+	 * @param string $text
+	 * @param string $size
+	 * @param bool   $center
+	 * @return string
+	 */
+	public function small( $text, $size, $center = false ) {
+		$look       = $this->part;
+		$this->part = array_filter(
+			array(
+				'align' => isset( $look['align'] ) ? $look['align'] : null,
+				't'     => isset( $look['t']['align'] ) ? array( 'align' => $look['t']['align'] ) : null,
+				'm'     => isset( $look['m']['align'] ) ? array( 'align' => $look['m']['align'] ) : null,
+			)
+		);
+		$html       = $this->text( $text, $size, $center );
+		$this->part = $look;
+
+		return $html;
+	}
+
+	/**
+	 * A box with the background of this tone, made with box().
+	 *
+	 * @param string $inner
+	 * @param string $padding
+	 * @return string
+	 */
+	public function filled( $inner, $padding ) {
+		return $this->card( $inner, $padding, array( 'border' => array( 'color' => 'transparent' ), 'color' => array( 'background' => $this->color['background'] ) ) );
+	}
+
+	/**
+	 * Classes for other values on tablets and phones.
+	 *
+	 * @param array $look
+	 * @return string
+	 */
+	public static function part_classes( $look ) {
+		$classes = array();
+
+		foreach ( array( 't', 'm' ) as $screen ) {
+			foreach ( array( 'size' => 'fs', 'align' => 'al', 'width' => 'w' ) as $name => $short ) {
+				if ( isset( $look[ $screen ][ $name ] ) ) {
+					$classes[] = "bk-$screen-$short-" . $look[ $screen ][ $name ];
+				}
+			}
+		}
+
+		return implode( ' ', $classes );
+	}
+
+	/**
 	 * Space above and below a section.
 	 *
 	 * @return string
@@ -96,6 +271,10 @@ final class Tone {
 	 * @return string
 	 */
 	public function width() {
+		if ( isset( $this->design['max'] ) ) {
+			return $this->design['max'] . 'px';
+		}
+
 		$sizes = array(
 			'narrow' => '760px',
 			'normal' => 'var(--bk-width,1160px)',
@@ -145,7 +324,7 @@ final class Tone {
 			$attrs['metadata'] = array( 'blockVisibility' => array( 'viewport' => array_fill_keys( array_values( $hide ), false ) ) );
 		}
 
-		return Blocks::group( $inner, $attrs );
+		return Section::is_tuned( $this->design ) ? Section::wrap( $inner, $attrs, $this->design, $this->paint ) : Blocks::group( $inner, $attrs );
 	}
 
 	/**
@@ -159,7 +338,7 @@ final class Tone {
 		return Blocks::paragraph(
 			$text,
 			array(
-				'center' => $center,
+				'center' => $this->side( $center ),
 				'style'  => array(
 					'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => '14px' ) ),
 					'color'      => array( 'text' => $this->color['accent'] ),
@@ -193,17 +372,28 @@ final class Tone {
 		if ( in_array( $size, array( 'xl', 'l' ), true ) ) {
 			$type['letterSpacing'] = '-0.02em';
 		}
+		if ( 100 !== $this->tokens['title_line'] ) {
+			$type['lineHeight'] = (string) round( (float) $line * $this->tokens['title_line'] / 100, 2 );
+		}
+		if ( 'normal' !== $this->tokens['title_space'] ) {
+			$type['letterSpacing'] = 'tight' === $this->tokens['title_space'] ? '-0.045em' : '0.05em';
+		}
+		if ( 'upper' === $this->tokens['title_case'] ) {
+			$type['textTransform'] = 'uppercase';
+		}
 
 		return Blocks::heading(
 			$text,
 			$level,
-			array(
-				'center' => $center,
-				'style'  => array(
-					'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => $bottom ? $bottom : $space ) ),
-					'color'      => array( 'text' => $this->color['heading'] ),
-					'typography' => $type,
-				),
+			$this->tune(
+				array(
+					'center' => $this->side( $center ),
+					'style'  => array(
+						'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => $bottom ? $bottom : $space ) ),
+						'color'      => array( 'text' => $this->color['heading'] ),
+						'typography' => $type,
+					),
+				)
 			)
 		);
 	}
@@ -226,7 +416,7 @@ final class Tone {
 		$style = array(
 			'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => $bottom ) ),
 			'color'      => array( 'text' => $this->color[ $color ] ),
-			'typography' => array( 'fontSize' => $sizes[ $size ], 'lineHeight' => '1.65' ),
+			'typography' => array( 'fontSize' => $sizes[ $size ], 'lineHeight' => (string) $this->tokens['text_line'] ),
 		);
 
 		if ( false !== strpos( (string) $text, '<a ' ) ) {
@@ -235,9 +425,11 @@ final class Tone {
 
 		return Blocks::paragraph(
 			$text,
-			array(
-				'center' => $center,
-				'style'  => $style,
+			$this->tune(
+				array(
+					'center' => $this->side( $center ),
+					'style'  => $style,
+				)
 			)
 		);
 	}
@@ -250,7 +442,8 @@ final class Tone {
 	 * @return string
 	 */
 	public function intro( $d, $center = false ) {
-		$html = $this->eyebrow( $d['eyebrow'], $center ) . $this->title( $d['title'], 'l', 2, $center ) . $this->text( $d['text'], 'l', $center );
+		$center = $this->side( $center );
+		$html   = $this->eyebrow( $d['eyebrow'], $center ) . $this->title( $d['title'], 'l', 2, $center ) . $this->text( $d['text'], 'l', $center );
 
 		if ( '' === $html ) {
 			return '';
@@ -275,30 +468,43 @@ final class Tone {
 	 */
 	public function buttons( $d, $center = false, $top = '32px' ) {
 		$radius = 'var(--bk-button-radius,' . $this->tokens['button_radius'] . 'px)';
-		$pad    = array( 'top' => '15px', 'bottom' => '15px', 'left' => '26px', 'right' => '26px' );
-		$type   = array( 'fontSize' => '16px', 'fontWeight' => '600' );
-		$first  = isset( $d['button'] ) ? Blocks::button(
-			$d['button'],
-			$d['button_url'],
-			array(
-				'border'     => array( 'radius' => $radius, 'width' => '1px', 'color' => $this->color['button'] ),
-				'color'      => array( 'text' => $this->color['on-button'], 'background' => $this->color['button'] ),
-				'spacing'    => array( 'padding' => $pad ),
-				'typography' => $type,
-			)
-		) : '';
-		$second = isset( $d['button2'] ) ? Blocks::button(
-			$d['button2'],
-			$d['button2_url'],
-			array(
-				'border'     => array( 'radius' => $radius, 'width' => '1px', 'color' => $this->color['line'] ),
-				'color'      => array( 'text' => $this->color['heading'], 'background' => 'transparent' ),
-				'spacing'    => array( 'padding' => $pad ),
-				'typography' => $type,
-			)
-		) : '';
+		$sizes  = array( 'small' => array( '11px', '20px', '15px' ), 'normal' => array( '15px', '26px', '16px' ), 'large' => array( '19px', '36px', '18px' ) );
+		$look   = $this->tokens['button_style'];
+		list( $tall, $wide, $font ) = $sizes[ $this->tokens['button_size'] ];
+		$pad    = array( 'top' => $tall, 'bottom' => $tall, 'left' => $wide, 'right' => $wide );
+		$type   = array( 'fontSize' => $font, 'fontWeight' => '600' );
+		$line   = array( 'border' => $this->color['line'], 'text' => $this->color['heading'], 'back' => 'transparent' );
+		$full   = array( 'border' => $this->color['button'], 'text' => $this->color['on-button'], 'back' => $this->color['button'] );
+		$thick  = '1px';
 
-		return Blocks::buttons( $first . $second, $center, $top );
+		if ( 'outline' === $look ) {
+			$full  = array( 'border' => $this->color['button'] ) + $line;
+			$line  = array( 'border' => 'transparent' ) + $line;
+			$thick = '2px';
+		} elseif ( 'underline' === $look ) {
+			// Only a line under the words, so they start where the text above them starts.
+			$full = array( 'border' => 'transparent' ) + $line;
+			$line = $full;
+			$pad  = array( 'top' => '8px', 'bottom' => '8px', 'left' => '0', 'right' => '20px' );
+			$type['textDecoration'] = 'underline';
+		}
+
+		$draw   = static function ( $text, $url, $c ) use ( $radius, $pad, $type, $thick ) {
+			return Blocks::button(
+				$text,
+				$url,
+				array(
+					'border'     => array( 'radius' => $radius, 'width' => $thick, 'color' => $c['border'] ),
+					'color'      => array( 'text' => $c['text'], 'background' => $c['back'] ),
+					'spacing'    => array( 'padding' => $pad ),
+					'typography' => $type,
+				)
+			);
+		};
+		$first  = isset( $d['button'] ) ? $draw( $d['button'], $d['button_url'], $full ) : '';
+		$second = isset( $d['button2'] ) ? $draw( $d['button2'], $d['button2_url'], $line ) : '';
+
+		return Blocks::buttons( $first . $second, $this->side( $center ), $top, self::part_classes( $this->part ) );
 	}
 
 	/**
@@ -310,6 +516,16 @@ final class Tone {
 	 * @return string
 	 */
 	public function card( $inner, $padding = '30px', $style = array() ) {
+		$kind = $this->tokens['card_style'];
+
+		if ( 'line' !== $kind ) {
+			// A shadow needs a lighter box, and "flat" only a colour.
+			$own   = 'shadow' === $kind
+				? array( 'border' => array( 'width' => '0px' ), 'shadow' => '0 1px 2px rgba(16,24,40,0.06),0 14px 36px -12px rgba(16,24,40,0.18)' ) + ( ! $this->paint && 'light' === $this->name && ! isset( $this->design['bg'] ) ? array( 'color' => array( 'background' => $this->color['background'] ) ) : array() )
+				: array( 'border' => array( 'width' => '0px' ) );
+			$style = array_replace_recursive( $own, $style );
+		}
+
 		return Blocks::group(
 			$inner,
 			array(
@@ -387,6 +603,7 @@ final class Tone {
 		return Blocks::paragraph(
 			'<a href="' . esc_url( $url ? $url : '#' ) . '">' . $text . '</a>',
 			array(
+				'center' => $this->side( false ),
 				'style' => array(
 					'spacing'    => array( 'margin' => array( 'top' => '16px', 'bottom' => '0' ) ),
 					'elements'   => array( 'link' => array( 'color' => array( 'text' => $this->color['accent'] ) ) ),

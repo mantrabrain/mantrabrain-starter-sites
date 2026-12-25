@@ -36,6 +36,10 @@ final class Composer {
 			foreach ( $page['sections'] as $item ) {
 				$section = Library::get( $item['section'] );
 
+				if ( isset( $item['design']['bg']['photo'] ) && is_string( $item['design']['bg']['photo'] ) && '' !== $item['design']['bg']['photo'] ) {
+					$names[] = $item['design']['bg']['photo'];
+				}
+
 				if ( $section ) {
 					self::collect( isset( $item['data'] ) ? $item['data'] : array(), $section['fields'], $names );
 				}

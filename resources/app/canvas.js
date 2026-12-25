@@ -328,6 +328,7 @@ export class Canvas {
 				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
 				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
 				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
+				[ 'more', 'ellipsis', __( 'More for this section', 'blocklify-ai' ) ],
 			].filter( Boolean );
 			const kin = this.layouts( ( part || this.items[ at ] ).section );
 			const flip = kin.count > 1 ? `<button type="button" data-tool="before" title="${ __( 'Layout before', 'blocklify-ai' ) }" aria-label="${ __( 'Layout before', 'blocklify-ai' ) }">${ svg( 'chevron-left' ) }</button><button type="button" class="name" data-tool="layout" title="${ __( 'All layouts', 'blocklify-ai' ) }">${ __( 'Layout', 'blocklify-ai' ) } ${ kin.at + 1 }/${ kin.count }</button><button type="button" data-tool="next" title="${ __( 'Next layout', 'blocklify-ai' ) }" aria-label="${ __( 'Next layout', 'blocklify-ai' ) }">${ svg( 'chevron-right' ) }</button><i></i>` : '';

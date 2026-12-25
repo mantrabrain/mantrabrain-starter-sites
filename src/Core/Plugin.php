@@ -57,6 +57,7 @@ final class Plugin {
 			'cart'     => \Blocklify\Shop\Cart::class,
 			'stories'  => \Blocklify\News\Stories::class,
 			'rest'     => \Blocklify\Rest\Api::class,
+			'tools'    => \Blocklify\Rest\Tools::class,
 		);
 
 		/**
