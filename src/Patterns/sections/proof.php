@@ -164,7 +164,7 @@ return array(
 			}
 
 			$half = (int) ceil( count( $rows ) / 2 );
-			$list = count( $rows ) > 3 ? Blocks::columns( array( implode( '', array_slice( $rows, 0, $half ) ), implode( '', array_slice( $rows, $half ) ) ) ) : implode( '', $rows );
+			$list = count( $rows ) > 3 ? Blocks::columns( array( implode( '', array_slice( $rows, 0, $half ) ), implode( '', array_slice( $rows, $half ) ) ), array( 'className' => 'bk-near is-list' ) ) : implode( '', $rows );
 
 			return $t->section( $t->intro( $d ) . $list );
 		},

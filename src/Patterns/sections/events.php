@@ -40,7 +40,8 @@ return array(
 						array( $t->title( $item['title'], 's', 4, false, '4px' ) . $t->text( $item['text'] ) . $t->link( $item['button'], $item['url'] ), array( 'width' => '76%' ) ),
 					),
 					array(
-						'style' => array(
+						'className' => 'bk-near',
+						'style'     => array(
 							'spacing' => array( 'padding' => array( 'top' => '24px', 'bottom' => '24px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
 							'border'  => array( 'top' => array( 'color' => $t->color( 'line' ), 'width' => '1px', 'style' => 'solid' ) ),
 						),

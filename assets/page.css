@@ -17,6 +17,16 @@ body{margin:0;background:var(--bk-base,#fff);color:var(--bk-text,#4a5160);font:4
 .bk-own :where(table){width:100%;border-collapse:collapse}.bk-own :where(th,td){padding:10px 12px;border-bottom:1px solid var(--bk-line,#dfe3ea);text-align:start}
 .bk-own :where(hr){margin:2.4em 0;border:0;border-top:1px solid var(--bk-line,#dfe3ea)}
 .bk-canvas .bk-section{margin-block:0;box-sizing:border-box}
+/* As much room below a section as above it. */
+.bk-own .bk-section .wp-block-columns:last-child,.bk-own .bk-section .wp-block-column>.wp-block-image:last-child{margin-bottom:0}
+.bk-own .bk-section .wp-block-buttons{gap:12px}.bk-own .bk-section .bk-mosaic{gap:clamp(12px,1.6vw,22px)}
+@media (max-width:781px){.bk-own .bk-section .bk-near{gap:6px}.bk-own .bk-section .bk-near.is-list{gap:0}.bk-own .bk-section .wp-block-buttons{gap:8px}}
+@media (min-width:782px){.bk-own .bk-at-end .wp-block-buttons{justify-content:flex-end}}
+/* Questions: the sign stands at the end of the line and turns. */
+.bk-own .wp-block-details summary{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;list-style:none;cursor:pointer}.bk-own .wp-block-details summary::-webkit-details-marker{display:none}
+.bk-own .wp-block-details summary::after{content:"";flex:none;width:9px;height:9px;margin:.42em 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.bk-own .wp-block-details[open]>summary::after{margin-top:.7em;transform:rotate(225deg)}
+.bk-own .wp-block-details>:not(summary){margin-top:12px!important}
+@media (prefers-reduced-motion:reduce){.bk-own .wp-block-details summary::after{transition:none}}
 /* Layouts of blocks, which WordPress leaves to the theme. */
 body .is-layout-flex{display:flex}.is-layout-flex{flex-wrap:wrap;align-items:center}.is-layout-flex>:is(*,div),.is-layout-grid>:is(*,div){margin:0}body .is-layout-grid{display:grid}
 :where(.is-layout-flex,.is-layout-grid){gap:.5em}:where(.wp-block-columns).is-layout-flex{gap:2em}:where(.wp-block-post-template,.wp-block-latest-posts):is(.is-layout-flex,.is-layout-grid){gap:1.25em}

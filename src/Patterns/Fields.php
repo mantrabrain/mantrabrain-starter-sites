@@ -114,6 +114,7 @@ final class Fields {
 			'button2_url' => __( 'Second button goes to', 'blocklify-ai' ),
 			'photo'       => __( 'Photo', 'blocklify-ai' ),
 			'photo2'      => __( 'Second photo', 'blocklify-ai' ),
+			'photo3'      => __( 'Third photo', 'blocklify-ai' ),
 			'items'       => __( 'Entries', 'blocklify-ai' ),
 			'name'        => __( 'Name', 'blocklify-ai' ),
 			'role'        => __( 'Role or place', 'blocklify-ai' ),

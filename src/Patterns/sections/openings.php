@@ -37,6 +37,34 @@ return array(
 			);
 		},
 	),
+	'hero-photos' => array(
+		'title'       => __( 'Words and three photos', 'blocklify-ai' ),
+		'category'    => 'hero',
+		'description' => __( 'One tall photo and two square ones next to the title. For a place, a kitchen or a shop with much to see.', 'blocklify-ai' ),
+		'fields'      => array_merge( $opening( 'corner' ), array( 'photo2' => F::photo( 'pots' ), 'photo3' => F::photo( 'vases' ) ) ),
+		'render'      => static function ( $d, $t ) {
+			$gap    = 'clamp(12px,1.6vw,22px)';
+			$small  = array_values( array_filter( array( $d['photo2'], $d['photo3'] ) ) );
+			$photos = '';
+
+			foreach ( $small as $i => $photo ) {
+				$photos .= Blocks::group( Blocks::image( $photo, '1/1', $t->radius() ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => $i ? $gap : '0', 'bottom' => '0' ) ) ) ) );
+			}
+
+			$tall = Blocks::image( $d['photo'], $small ? '3/4' : '4/5', $t->radius() );
+			$side = $tall && $photos ? Blocks::columns( array( $tall, $photos ), array( 'vertical' => 'center', 'isStackedOnMobile' => false, 'className' => 'bk-mosaic' ) ) : $tall . $photos;
+
+			return $t->section(
+				Blocks::columns(
+					array(
+						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'], 'xl', 1 ) . $t->text( $d['text'], 'l' ) . $t->buttons( $d ), array( 'width' => '46%' ) ),
+						array( $side, array( 'width' => '54%' ) ),
+					),
+					array( 'vertical' => 'center' )
+				)
+			);
+		},
+	),
 	'hero-cover'  => array(
 		'title'       => __( 'Words on a large photo', 'blocklify-ai' ),
 		'category'    => 'hero',

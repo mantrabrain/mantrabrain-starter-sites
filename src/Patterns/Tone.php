@@ -81,11 +81,14 @@ final class Tone {
 			return Styles::contrast( $plain['primary'], $plain[ $ground ] ) >= 3.5 ? $c['primary'] : $c['ink'];
 		};
 
+		// Lines and boxes on the main colour: light on a strong one, dark on a pale one.
+		$veil = Styles::contrast( $plain['primary'], '#ffffff' ) < 3 ? array( '#0000000f', '#0000003d' ) : array( '#ffffff1f', '#ffffff47' );
+
 		$roles = array(
 			'light' => array( $c['base'], $c['ink'], $c['text'], $accent( 'base' ), $c['soft'], $c['line'], $c['primary'], $c['on-primary'] ),
 			'soft'  => array( $c['soft'], $c['ink'], $c['text'], $accent( 'soft' ), $c['base'], $c['line'], $c['primary'], $c['on-primary'] ),
 			'dark'  => array( $c['dark'], '#ffffff', '#ffffffc2', '#ffffff', '#ffffff12', '#ffffff29', '#ffffff', $c['dark'] ),
-			'brand' => array( $c['primary'], $c['on-primary'], $c['on-primary'], $c['on-primary'], '#ffffff1f', '#ffffff47', $c['on-primary'], $c['primary'] ),
+			'brand' => array( $c['primary'], $c['on-primary'], $c['on-primary'], $c['on-primary'], $veil[0], $veil[1], $c['on-primary'], $c['primary'] ),
 		);
 
 		$this->color = array_combine( array( 'background', 'heading', 'text', 'accent', 'card', 'line', 'button', 'on-button' ), $roles[ isset( $roles[ $this->name ] ) ? $this->name : 'light' ] );
@@ -565,9 +568,10 @@ final class Tone {
 	 * A short label in a rounded box: a number, or the initials of a person.
 	 *
 	 * @param string $text
+	 * @param bool   $is_round In a circle, where the photo of a person could stand.
 	 * @return string
 	 */
-	public function badge( $text ) {
+	public function badge( $text, $is_round = false ) {
 		return Blocks::row(
 			Blocks::paragraph(
 				$text,
@@ -575,9 +579,9 @@ final class Tone {
 					'style' => array(
 						'spacing'    => array(
 							'margin'  => array( 'top' => '0', 'bottom' => '0' ),
-							'padding' => array( 'top' => '9px', 'bottom' => '9px', 'left' => '14px', 'right' => '14px' ),
+							'padding' => $is_round ? array( 'top' => '17px', 'bottom' => '17px', 'left' => '16px', 'right' => '16px' ) : array( 'top' => '9px', 'bottom' => '9px', 'left' => '14px', 'right' => '14px' ),
 						),
-						'border'     => array( 'radius' => '10px' ),
+						'border'     => array( 'radius' => $is_round ? '99px' : '10px' ),
 						'color'      => array( 'text' => $this->color['on-button'], 'background' => $this->color['button'] ),
 						'typography' => array( 'fontSize' => '15px', 'fontWeight' => '700', 'lineHeight' => '1.3' ),
 					),

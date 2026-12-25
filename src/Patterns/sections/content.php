@@ -68,7 +68,8 @@ return array(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ), array( 'width' => '42%' ) ),
 						array( $t->text( $d['text'], 'l', false, '18px' ) . $t->text( $d['text2'] ), array( 'width' => '58%' ) ),
-					)
+					),
+					array( 'className' => 'bk-near' )
 				)
 			);
 		},
@@ -136,7 +137,8 @@ return array(
 						array( $t->text( $item['text'] ) . $t->link( $item['button'], $item['url'] ), array( 'width' => '60%' ) ),
 					),
 					array(
-						'style' => array(
+						'className' => 'bk-near',
+						'style'     => array(
 							'spacing' => array( 'padding' => array( 'top' => '28px', 'bottom' => '28px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
 							'border'  => array( 'top' => array( 'color' => $t->color['line'], 'width' => '1px', 'style' => 'solid' ) ),
 						),
@@ -277,7 +279,7 @@ return array(
 				$letters = implode( '', array_map( static function ( $word ) {
 					return mb_strtoupper( mb_substr( $word, 0, 1 ) );
 				}, array_slice( preg_split( '/\s+/', $plain ), 0, 2 ) ) );
-				$top     = $item['photo'] ? Blocks::image( $item['photo'], '1/1', $t->radius() ) : ( $letters ? $t->badge( $letters ) : '' );
+				$top     = $item['photo'] ? Blocks::image( $item['photo'], '1/1', $t->radius() ) : ( $letters ? $t->badge( $letters, true ) : '' );
 				$words   = $t->title( $item['name'], 's', 3, false, '2px' ) . $t->text( $item['role'], 's', false, '10px', 'accent' ) . $t->text( $item['text'], 's' );
 				$cards[] = $item['photo'] ? $top . Blocks::group( $words, array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '16px' ) ) ) ) ) : $t->card( $top . $words, '26px' );
 			}

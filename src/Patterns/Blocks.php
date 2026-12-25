@@ -298,7 +298,7 @@ final class Blocks {
 		}
 
 		list( $css, $classes ) = self::style( isset( $attrs['style'] ) ? $attrs['style'] : array() );
-		$classes               = array_merge( array( 'wp-block-columns', $vertical ? "are-vertically-aligned-$vertical" : '' ), self::common( $attrs ), $classes );
+		$classes               = array_merge( array( 'wp-block-columns', $vertical ? "are-vertically-aligned-$vertical" : '', isset( $attrs['isStackedOnMobile'] ) && ! $attrs['isStackedOnMobile'] ? 'is-not-stacked-on-mobile' : '' ), self::common( $attrs ), $classes );
 
 		return self::block( 'columns', $attrs, '<div' . self::html_attrs( $classes, $css ) . '>' . trim( $inner ) . '</div>' );
 	}

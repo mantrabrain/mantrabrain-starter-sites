@@ -115,7 +115,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'], 'l', 2, false, '10px' ) . $t->text( $d['text'] ), array( 'width' => '64%' ) ),
-						array( $t->buttons( $d, false, '0' ), array( 'width' => '36%' ) ),
+						array( $t->buttons( $d, false, '0' ), array( 'width' => '36%', 'className' => 'bk-at-end' ) ),
 					),
 					array( 'vertical' => 'center' )
 				)
