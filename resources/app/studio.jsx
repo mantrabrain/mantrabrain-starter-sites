@@ -113,7 +113,8 @@ const Workshop = ( { first } ) => {
 
 	const save = useCallback( async ( force ) => {
 		clearTimeout( timer.current );
-		if ( saving.current ) {
+		// Whoever waits here may find the next one saving already.
+		while ( saving.current ) {
 			await saving.current;
 		}
 		if ( ! dirty.current && ! force ) {

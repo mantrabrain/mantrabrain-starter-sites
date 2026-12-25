@@ -520,4 +520,4 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-articles__view{display:flex;flex-direction:column;gap:12px;min-height:0}.bk-articles__view>.bk-row{justify-content:space-between}
 .bk-articles__stage{position:relative;flex:1;min-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--line)}.bk-articles__stage iframe{position:absolute;inset:0 auto auto 0;border:0;background:#fff;transform-origin:0 0}.bk-articles__stage[aria-busy=true] iframe{opacity:.6}.bk-articles__stage>span{position:absolute;inset:0;display:grid;place-items:center;color:#333}
 .bk-articles__none{display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;border:1px dashed var(--line);border-radius:var(--r);text-align:center}.bk-articles__none p{max-width:38ch;margin:0}
-@media (max-width:781px){.bk-articles{grid-template-columns:1fr;gap:20px}.bk-articles__view{min-height:480px}}
+@media (max-width:781px){.is-articles .bk-dialog__body{align-content:start}.bk-articles{grid-template-columns:minmax(0,1fr);gap:20px}.bk-articles__set{overflow:visible}.bk-articles__view{min-height:480px}}

@@ -510,7 +510,7 @@ final class Stories {
 			// WordPress counts columns with a gap that classic themes do not have.
 			. '.bk-stories[class*=bk-in-] .wp-block-post-template{grid-template-columns:repeat(auto-fill,minmax(max(min(var(--bk-min,16rem),100%),calc((100% - (var(--bk-n) - 1)*var(--bk-gap,52px))/var(--bk-n))),1fr))}'
 			. '.bk-cards{--bk-gap:32px}.bk-line{--bk-gap:28px}.bk-in-2{--bk-n:2;--bk-min:19rem}.bk-in-3{--bk-n:3}.bk-in-4{--bk-n:4;--bk-min:13rem}.is-small.bk-in-2{--bk-min:11rem}'
-			. '.bk-rows .wp-block-post-template.is-layout-grid{gap:0 clamp(24px,4vw,52px)}.bk-line .wp-block-post-template{gap:12px 28px}'
+			. '.bk-rows .wp-block-post-template.is-layout-grid{gap:0 clamp(24px,4vw,52px)}.bk-rows[class*=bk-in-] .wp-block-post{display:grid}.bk-line .wp-block-post-template{gap:12px 28px}'
 			. ':is(.bk-journal,.bk-column,.bk-rows:not([class*=bk-in-])) .wp-block-post:last-child>*{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}'
 			// An odd one at the end fills its row.
 			. '@media (min-width:782px){.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child){grid-column:1/-1}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.bk-story:not(:has(>.wp-block-group__inner-container)),.bk-story>.wp-block-group__inner-container){display:flex;gap:24px}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.wp-block-post-featured-image,.wp-block-post-featured-image+*){flex:1 1 0;margin-bottom:0!important}}'
