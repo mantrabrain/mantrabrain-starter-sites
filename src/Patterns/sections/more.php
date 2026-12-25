@@ -24,11 +24,7 @@ return array(
 		'description' => __( 'Visitors write to you here. You get a mail, and every message is kept under Messages.', 'blocklify-ai' ),
 		'fields'      => array_merge(
 			F::intro( 'Contact', 'Write to us', 'Tell us what you need. We answer within one working day.' ),
-			array(
-				'button'   => F::text( 'Send message' ),
-				'thanks'   => F::long( 'Thank you. Your message has arrived, and we will answer soon.' ),
-				'askphone' => array( 'type' => 'toggle', 'default' => false ),
-			),
+			\Blocklify\Forms\Questions::fields( 'contact', array(), true ),
 			$ways
 		),
 		'render'      => static function ( $d, $t ) {
@@ -58,7 +54,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $left, array( 'width' => '44%' ) ),
-						array( $t->card( \Blocklify\Forms\Form::markup( $plain( $d['button'] ), $plain( $d['thanks'] ), $d['askphone'], is_email( $email ) ? $email : '' ), 'clamp(20px,3vw,32px)', array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), array( 'width' => '56%' ) ),
+						array( $t->card( \Blocklify\Forms\Form::of_section( $d, $t->name, $email ), 'clamp(20px,3vw,32px)', array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), array( 'width' => '56%' ) ),
 					)
 				)
 			);

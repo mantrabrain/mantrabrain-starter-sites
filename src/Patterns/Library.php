@@ -79,11 +79,13 @@ final class Library {
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
+			'forms'        => array( __( 'Forms', 'blocklify-ai' ), __( 'Take bookings, questions and sign-ups', 'blocklify-ai' ) ),
 			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
 			'free'         => array( __( 'Free layout', 'blocklify-ai' ), __( 'Put together what you like', 'blocklify-ai' ) ),
 			'more'         => array( __( 'Your own', 'blocklify-ai' ), __( 'Anything the block editor can make', 'blocklify-ai' ) ),
 			'top'          => array( __( 'Header', 'blocklify-ai' ), __( 'Name, menu and button at the top of every page', 'blocklify-ai' ) ),
 			'bottom'       => array( __( 'Footer', 'blocklify-ai' ), __( 'The end of every page', 'blocklify-ai' ) ),
+			'notice'       => array( __( 'Announcement', 'blocklify-ai' ), __( 'News in a bar, a card or a window', 'blocklify-ai' ) ),
 			'headers'      => array( __( 'Headers', 'blocklify-ai' ), __( 'Top of the site, for block themes', 'blocklify-ai' ) ),
 			'footers'      => array( __( 'Footers', 'blocklify-ai' ), __( 'Bottom of the site', 'blocklify-ai' ) ),
 		);
@@ -171,6 +173,11 @@ final class Library {
 			$is_set = array_key_exists( $name, $data );
 			$value  = $is_set ? $data[ $name ] : ( $fill && isset( $field['default'] ) ? $field['default'] : null );
 
+			// A field that came later knows what stood there before.
+			if ( ! $is_set && $data && isset( $field['old'] ) ) {
+				$value = call_user_func( $field['old'], $data );
+			}
+
 			// A part of the free layout keeps only what its kind can show. The kind is the first field.
 			if ( isset( $field['for'], $clean['kind'] ) && ! in_array( $clean['kind'], $field['for'], true ) ) {
 				$value = null;
@@ -213,6 +220,20 @@ final class Library {
 
 				case 'term':
 					$clean[ $name ] = \Blocklify\News\Stories::clean( $value, $field['taxonomy'] );
+					break;
+
+				case 'amount':
+					$clean[ $name ] = is_numeric( $value ) ? (int) max( $field['min'], min( $field['max'], $value ) ) : $field['default'];
+					break;
+
+				case 'day':
+					$clean[ $name ] = is_string( $value ) && preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $value : '';
+					break;
+
+				case 'pages':
+					$clean[ $name ] = array_values( array_unique( array_filter( array_slice( is_array( $value ) ? $value : array(), 0, 60 ), static function ( $id ) {
+						return is_string( $id ) && preg_match( '/^[a-z0-9-]{1,40}$/', $id );
+					} ) ) );
 					break;
 
 				case 'kind':
@@ -395,6 +416,9 @@ final class Library {
 				case 'choice':
 				case 'toggle':
 				case 'shortcode':
+				case 'amount':
+				case 'day':
+				case 'pages':
 					break;
 
 				default:
@@ -579,7 +603,7 @@ final class Library {
 			return;
 		}
 
-		foreach ( array_diff_key( self::categories(), array( 'top' => 1, 'bottom' => 1 ) ) as $slug => $category ) {
+		foreach ( array_diff_key( self::categories(), array( 'top' => 1, 'bottom' => 1, 'notice' => 1, 'forms' => 1 ) ) as $slug => $category ) {
 			register_block_pattern_category( 'blocklify-' . $slug, array( 'label' => 'Blocklify: ' . $category[0], 'description' => $category[1] ) );
 		}
 

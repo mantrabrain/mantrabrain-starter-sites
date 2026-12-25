@@ -1,0 +1,126 @@
+<?php
+/**
+ * Announcements: a bar, a card in the corner, or a window. Like header and footer they are no part of a page, so they are
+ * plain HTML. How they open is in Builder/Announce.php.
+ *
+ * @package Blocklify
+ */
+
+use Blocklify\Forms\Form;
+use Blocklify\Forms\Questions;
+use Blocklify\Patterns\Fields as F;
+use Blocklify\Patterns\Library;
+
+defined( 'ABSPATH' ) || exit;
+
+$words = array(
+	'title'      => F::text( 'Something new' ),
+	'text'       => F::long( 'Say in one or two sentences what is new, and what people should do now.' ),
+	'button'     => F::text( 'Read more' ) + array( 'unless' => 'withform' ),
+	'button_url' => F::url( 'page:contact' ) + array( 'unless' => 'withform' ),
+);
+
+$group = array( 'group' => 'showing', 'ai' => false );
+$where = array(
+	'pages' => array( 'type' => 'pages', 'default' => array() ) + $group,
+	'from'  => array( 'type' => 'day', 'default' => '' ) + $group,
+	'until' => array( 'type' => 'day', 'default' => '' ) + $group,
+);
+$again = array( 'type' => 'amount', 'default' => 7, 'min' => 1, 'max' => 365, 'unit' => __( 'days', 'blocklify-ai' ) );
+$opens = array(
+	'when'    => array( 'type' => 'choice', 'choices' => array( 'wait', 'read', 'leave', 'click' ), 'default' => 'wait', 'list' => true ) + $group,
+	'seconds' => array( 'type' => 'amount', 'default' => 8, 'min' => 3, 'max' => 120, 'unit' => __( 'seconds', 'blocklify-ai' ), 'if' => array( 'when', 'wait' ) ) + $group,
+);
+
+// Questions and settings of a form, only when there is one.
+$form = array( 'withform' => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'For example to sign up for news. It takes the place of the button.', 'blocklify-ai' ) ) );
+foreach ( Questions::fields( 'newsletter' ) as $name => $field ) {
+	$form[ 'button' === $name ? 'send' : $name ] = $field + array( 'if' => 'withform' );
+}
+
+$plain = static function ( $text ) {
+	return Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $text ) );
+};
+
+/** Attributes the script reads. */
+$data = static function ( $d, $more ) use ( $plain ) {
+	$html = '';
+	$more = array(
+		// Something new is shown again, whatever was closed before.
+		'id'    => 'bk-' . substr( md5( $plain( $d['title'] ) . '|' . $plain( $d['text'] ) ), 0, 10 ),
+		'days'  => $d['days'],
+		'until' => $d['until'] ? ( new DateTimeImmutable( $d['until'] . ' 23:59:59', wp_timezone() ) )->getTimestamp() : '',
+	) + $more;
+
+	foreach ( $more as $name => $value ) {
+		$html .= '' === $value ? '' : ' data-' . $name . '="' . esc_attr( $value ) . '"';
+	}
+
+	return $html;
+};
+
+$cross = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+$link = static function ( $d ) {
+	return '' === $d['button'] || '' === $d['button_url'] && ! Library::is_marked() ? '' : '<a class="bk-announce__go" href="' . esc_url( $d['button_url'] ? $d['button_url'] : '#', array( 'http', 'https', 'mailto', 'tel' ) ) . '">' . $d['button'] . '</a>';
+};
+
+$inside = static function ( $d, $t ) use ( $link, $plain ) {
+	return ( $d['photo'] ? '<img class="bk-announce__photo" src="' . esc_url( $d['photo']['url'] ) . '" alt="' . esc_attr( $d['photo']['alt'] ) . '" loading="lazy">' : '' )
+		. '<div class="bk-announce__in">'
+		. ( '' !== $d['title'] ? '<h2 id="bk-announce-title" tabindex="-1" autofocus>' . $d['title'] . '</h2>' : '' )
+		. ( '' !== $d['text'] ? '<p>' . $d['text'] . '</p>' : '' )
+		. ( $d['withform'] ? Form::of_section( array( 'button' => $d['send'] ) + $d, $t->name, $plain( $d['email'] ) ) : $link( $d ) )
+		. '</div>';
+};
+
+$name = static function ( $d ) {
+	return '' !== $d['title'] ? ' aria-labelledby="bk-announce-title"' : ' aria-label="' . esc_attr__( 'Announcement', 'blocklify-ai' ) . '"';
+};
+
+return array(
+	'notice-bar'    => array(
+		'title'       => __( 'Bar at the top', 'blocklify-ai' ),
+		'category'    => 'notice',
+		'frame'       => 'announce',
+		'tone'        => 'brand',
+		'description' => __( 'One line above everything. Quiet, and always there.', 'blocklify-ai' ),
+		'fields'      => array_merge(
+			$words,
+			$where,
+			array(
+				'close' => array( 'type' => 'toggle', 'default' => true ) + $group,
+				'days'  => $again + $group + array( 'if' => 'close' ),
+			)
+		),
+		'render'      => static function ( $d, $t ) use ( $data, $cross, $link ) {
+			$title = '' !== $d['title'] ? '<strong>' . $d['title'] . '</strong> ' : '';
+
+			return '<aside id="bk-announce" class="bk-announce is-bar is-tone-' . $t->name . '" aria-label="' . esc_attr__( 'Announcement', 'blocklify-ai' ) . '"' . $data( $d, array( 'bar' => 1 ) ) . '><div class="bk-announce__line"><p>' . $title . $d['text'] . '</p>' . $link( $d ) . '</div>'
+				. ( $d['close'] ? '<button type="button" class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '"' . ( Library::is_marked() ? '' : ' hidden' ) . '>' . $cross . '</button>' : '' ) . '</aside>';
+		},
+	),
+	'notice-card'   => array(
+		'title'       => __( 'Card in the corner', 'blocklify-ai' ),
+		'category'    => 'notice',
+		'frame'       => 'announce',
+		'description' => __( 'Comes up at the side. People can go on reading.', 'blocklify-ai' ),
+		'fields'      => array_merge( $words, array( 'photo' => F::photo() ), $form, $opens, $where, array( 'days' => $again + $group ) ),
+		'render'      => static function ( $d, $t ) use ( $data, $cross, $inside, $name ) {
+			// It does not take the cursor away from what people are doing.
+			return '<section popover="manual" id="bk-announce" class="bk-announce is-card is-tone-' . $t->name . '"' . $name( $d ) . $data( $d, array( 'when' => $d['when'], 'wait' => $d['seconds'] ) ) . '>' . str_replace( ' tabindex="-1" autofocus', '', $inside( $d, $t ) )
+				. '<button type="button" class="bk-announce__x" popovertarget="bk-announce" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . $cross . '</button></section>';
+		},
+	),
+	'notice-window' => array(
+		'title'       => __( 'Window', 'blocklify-ai' ),
+		'category'    => 'notice',
+		'frame'       => 'announce',
+		'description' => __( 'Stands in front of the page until people close it. For what really matters.', 'blocklify-ai' ),
+		'fields'      => array_merge( $words, array( 'photo' => F::photo( 'corner' ) ), $form, $opens, $where, array( 'days' => $again + $group ) ),
+		'render'      => static function ( $d, $t ) use ( $data, $cross, $inside, $name ) {
+			return '<dialog id="bk-announce" class="bk-announce is-window is-tone-' . $t->name . ( $d['photo'] ? ' has-photo' : '' ) . '"' . $name( $d ) . $data( $d, array( 'when' => $d['when'], 'wait' => $d['seconds'] ) ) . '><div class="bk-announce__box">' . $inside( $d, $t )
+				. '<form method="dialog" class="bk-announce__close"><button class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . $cross . '</button></form></div></dialog>';
+		},
+	),
+);

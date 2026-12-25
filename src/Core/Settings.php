@@ -28,6 +28,7 @@ final class Settings {
 			'canvas_default'    => array( 'bool', true ),
 			'admin_theme'       => array( 'choice', 'light', array( 'light', 'dark', 'auto' ) ),
 			'form_email'        => array( 'email', '' ),
+			'form_days'         => array( 'int', 0, array( 0, 3650 ) ),
 			// AI.
 			'ai_provider'       => array( 'key', '' ),
 			'ai_model'          => array( 'map', array() ),

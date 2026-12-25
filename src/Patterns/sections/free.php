@@ -13,17 +13,18 @@ defined( 'ABSPATH' ) || exit;
 
 $words = array( 'title', 'text', 'list', 'number', 'quote' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'video', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
 	'text'       => F::long() + array( 'for' => $words ),
 	'label'      => F::text() + array( 'for' => array( 'number', 'quote' ) ),
 	'photo'      => F::photo() + array( 'for' => array( 'photo' ) ),
 	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo' ) ),
-	'button'     => F::text() + array( 'for' => array( 'button' ) ),
+	'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
 );
+$part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form' ) );
 
 /** One part of a box. */
 $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
@@ -82,6 +83,11 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			$html = $t->text( $p['text'], 'l', $center, '10px', 'heading' ) . $t->text( $p['label'], 's', $center );
 
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
+
+		case 'form':
+			$html = Blocks::group( \Blocklify\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
+
+			return $is_last ? $html : $html . Blocks::space( 20 );
 
 		case 'video':
 			$html = Library::is_marked() ? $t->card( $t->text( '▶ ' . esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'blocklify-ai' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );

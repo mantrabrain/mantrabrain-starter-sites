@@ -48,8 +48,10 @@ final class Plugin {
 			'import'   => \Blocklify\Import\Job::class,
 			'patterns' => \Blocklify\Patterns\Library::class,
 			'forms'    => \Blocklify\Forms\Form::class,
+			'messages' => \Blocklify\Forms\Messages::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
 			'frame'    => \Blocklify\Builder\Frame::class,
+			'announce' => \Blocklify\Builder\Announce::class,
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'design'   => \Blocklify\Design\Styles::class,
 			'cart'     => \Blocklify\Shop\Cart::class,
@@ -95,5 +97,6 @@ final class Plugin {
 	 */
 	public static function deactivate() {
 		wp_clear_scheduled_hook( \Blocklify\Import\Job::CRON );
+		wp_clear_scheduled_hook( \Blocklify\Forms\Messages::CRON );
 	}
 }

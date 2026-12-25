@@ -1,0 +1,369 @@
+<?php
+/**
+ * What a form can ask: the kinds of questions, ready sets of them, and how an answer is checked.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Forms;
+
+use Blocklify\Patterns\Fields as F;
+use Blocklify\Patterns\Library;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Questions class.
+ */
+final class Questions {
+
+	const MOST = 20;
+
+	/**
+	 * Kinds that offer answers to choose from.
+	 */
+	const PICK = array( 'select', 'radio', 'checks' );
+
+	/**
+	 * Names of the kinds. They share a list with the parts of the free layout, so no slug may be in both.
+	 *
+	 * @return string[]
+	 */
+	public static function kinds() {
+		$kinds = array(
+			'person'   => __( 'Name', 'blocklify-ai' ),
+			'mail'     => __( 'Email', 'blocklify-ai' ),
+			'tel'      => __( 'Phone', 'blocklify-ai' ),
+			'short'    => __( 'Short answer', 'blocklify-ai' ),
+			'longtext' => __( 'Long answer', 'blocklify-ai' ),
+			'select'   => __( 'Choose from a list', 'blocklify-ai' ),
+			'radio'    => __( 'Choose one', 'blocklify-ai' ),
+			'checks'   => __( 'Choose several', 'blocklify-ai' ),
+			'date'     => __( 'Date', 'blocklify-ai' ),
+			'clock'    => __( 'Time', 'blocklify-ai' ),
+			'amount'   => __( 'Number', 'blocklify-ai' ),
+			'consent'  => __( 'Yes, I agree', 'blocklify-ai' ),
+			'file'     => __( 'File', 'blocklify-ai' ),
+		);
+
+		if ( ! Files::works() ) {
+			unset( $kinds['file'] );
+		}
+
+		return $kinds;
+	}
+
+	/**
+	 * Fields of a section that has a form.
+	 *
+	 * @param string   $start One of starts().
+	 * @param string[] $for   Only for this kind of a part of the free layout.
+	 * @param bool     $has_email The section shows an email address of its own.
+	 * @return array[]
+	 */
+	public static function fields( $start = 'contact', $for = array(), $has_email = false ) {
+		$starts  = self::starts();
+		$start   = $starts[ $start ];
+		$sending = array( 'group' => 'sending', 'ai' => false );
+		$all     = array_keys( self::kinds() );
+		$fields  = array(
+			'fields'   => array(
+				'type'    => 'items',
+				'fields'  => array(
+					// "file" stays allowed where the server cannot keep files, so that no question is lost; it is just not shown.
+					'kind'    => array( 'type' => 'kind', 'choices' => array_values( array_unique( array_merge( $all, array( 'file' ) ) ) ), 'default' => 'short', 'change' => true, 'about' => 'person is the name of the sender, mail the email address, tel the phone number, short one line, longtext several lines, select one of many options, radio one of two to five options, checks any of the options, clock a time of day, amount a number, consent a sentence people agree to with a tick' ),
+					'label'   => F::text() + array( 'name' => __( 'Question', 'blocklify-ai' ), 'about' => 'One to six words. For consent: the whole sentence, beginning with I agree' ),
+					'options' => F::long() + array( 'for' => self::PICK, 'about' => 'Only for select, radio and checks: the answers to choose from, one in each line. Otherwise empty' ),
+					'hint'    => F::text() + array( 'for' => array_values( array_diff( $all, array( 'consent' ) ) ), 'about' => 'Usually empty. A short hint when the question needs one' ),
+					'need'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'about' => 'Whether the answer is needed. Only for what the business cannot do without' ),
+					'half'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'for' => array_values( array_diff( $all, array( 'longtext', 'consent' ) ) ), 'about' => 'Two short questions that belong together stand next to each other' ),
+				),
+				'default' => $start['fields'],
+				'max'     => self::MOST,
+				'starts'  => true,
+			),
+			'button'   => F::text( $start['button'] ),
+			'thanks'   => F::long( $start['thanks'] ),
+			'formname' => F::text( $start['title'] ) + $sending + array( 'help' => __( 'Only you see it. Messages are sorted by it.', 'blocklify-ai' ) ),
+			'mailto'   => F::text() + $sending + array( 'help' => __( 'Empty: the address in the settings. Several are possible, with commas between them.', 'blocklify-ai' ) ),
+			'subject'  => F::text() + $sending + array( 'help' => __( 'Empty: the name of the form and of the sender.', 'blocklify-ai' ) ),
+			'goto'     => array( 'type' => 'url', 'default' => '', 'only' => 'pages' ) + $sending,
+			'copy'     => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'People get their answers by email. It needs a question for the email address.', 'blocklify-ai' ) ) + $sending,
+		);
+
+		// Only the contact form was there before people could choose the questions.
+		if ( $has_email || $for ) {
+			$fields['fields']['old'] = array( __CLASS__, 'old' );
+		}
+		if ( ! $has_email ) {
+			$fields['email'] = F::text( '{email}' ) + array( 'hidden' => true, 'ai' => false, 'old' => array( __CLASS__, 'own_email' ) );
+		}
+
+		foreach ( $for ? $fields : array() as $name => $field ) {
+			$fields[ $name ]['for'] = $for;
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * The address behind the link people see if the plugin is ever removed.
+	 *
+	 * @return string
+	 */
+	public static function own_email() {
+		return '{email}';
+	}
+
+	/**
+	 * A question, short.
+	 */
+	private static function q( $kind, $label, $need = true, $half = false, $options = '', $hint = '' ) {
+		return array( 'kind' => $kind, 'label' => $label, 'options' => $options, 'hint' => $hint, 'need' => $need, 'half' => $half );
+	}
+
+	/**
+	 * Ready forms to start from.
+	 *
+	 * @return array[] slug => title, text, fields, button, thanks.
+	 */
+	public static function starts() {
+		$starts = array(
+			'contact'     => array(
+				'title'  => __( 'Contact', 'blocklify-ai' ),
+				'text'   => __( 'Name, email and a message.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'person', 'Your name' ), self::q( 'mail', 'Your email' ), self::q( 'longtext', 'Your message' ) ),
+				'button' => 'Send message',
+				'thanks' => 'Thank you. Your message has arrived, and we will answer soon.',
+			),
+			'appointment' => array(
+				'title'  => __( 'Appointment or booking', 'blocklify-ai' ),
+				'text'   => __( 'People say what they need and when. You confirm it yourself.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'tel', 'Phone', true, true ), self::q( 'mail', 'Email' ), self::q( 'select', 'What is it about?', true, false, 'First visit<br>Follow-up<br>Something else' ), self::q( 'date', 'Which day suits you?', true, true ), self::q( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ), self::q( 'longtext', 'Anything we should know?', false ) ),
+				'button' => 'Ask for an appointment',
+				'thanks' => 'Thank you. We will write to you to confirm the day and the time.',
+			),
+			'quote'       => array(
+				'title'  => __( 'Quote', 'blocklify-ai' ),
+				'text'   => __( 'Everything you need to name a price.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'checks', 'What do you need?', true, false, 'New work<br>Repair<br>Advice' ), self::q( 'longtext', 'Describe it in a few sentences' ), self::q( 'select', 'When should it start?', false, false, 'As soon as possible<br>In the next three months<br>Later' ), self::q( 'file', 'A photo or plan, if you have one', false ) ),
+				'button' => 'Ask for a quote',
+				'thanks' => 'Thank you. We will look at it and send you a price.',
+			),
+			'event'       => array(
+				'title'  => __( 'Event sign-up', 'blocklify-ai' ),
+				'text'   => __( 'Who comes, and how many.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'amount', 'How many people?', true, true ), self::q( 'tel', 'Phone', false, true ), self::q( 'longtext', 'Is there something you do not eat, or something you need?', false ) ),
+				'button' => 'I am coming',
+				'thanks' => 'Thank you. You are on the list, and we are looking forward to seeing you.',
+			),
+			'newsletter'  => array(
+				'title'  => __( 'Newsletter', 'blocklify-ai' ),
+				'text'   => __( 'Collects email addresses for your news. You can download them as a list.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'mail', 'Your email' ), self::q( 'consent', 'I agree to get news by email. I can stop it at any time.' ) ),
+				'button' => 'Sign up',
+				'thanks' => 'Thank you. You are on the list.',
+			),
+			'feedback'    => array(
+				'title'  => __( 'Feedback', 'blocklify-ai' ),
+				'text'   => __( 'How was it? One click and a few words.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'radio', 'How was it?', true, false, 'Very good<br>Good<br>Not so good' ), self::q( 'longtext', 'What should we keep, what should we change?', false ), self::q( 'person', 'Your name', false, true ), self::q( 'mail', 'Email, if you want an answer', false, true ) ),
+				'button' => 'Send feedback',
+				'thanks' => 'Thank you for taking the time. We read every answer.',
+			),
+			'job'         => array(
+				'title'  => __( 'Job application', 'blocklify-ai' ),
+				'text'   => __( 'With a CV as a file, kept private.', 'blocklify-ai' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'tel', 'Phone', false, true ), self::q( 'date', 'When could you start?', false, true ), self::q( 'longtext', 'Why would you like to work with us?' ), self::q( 'file', 'Your CV', false ), self::q( 'consent', 'I agree that you keep my application until the job is filled.' ) ),
+				'button' => 'Send application',
+				'thanks' => 'Thank you. We read every application and will write to you.',
+			),
+		);
+
+		if ( ! Files::works() ) {
+			foreach ( $starts as $slug => $start ) {
+				$starts[ $slug ]['fields'] = array_values( wp_list_filter( $start['fields'], array( 'kind' => 'file' ), 'NOT' ) );
+			}
+		}
+
+		return $starts;
+	}
+
+	/**
+	 * The questions of a contact form from before people could choose them.
+	 *
+	 * @param array $data
+	 * @return array[]
+	 */
+	public static function old( $data ) {
+		$list = array( self::q( 'person', __( 'Your name', 'blocklify-ai' ) ), self::q( 'mail', __( 'Your email', 'blocklify-ai' ) ) );
+
+		if ( ! empty( $data['askphone'] ) ) {
+			$list[] = self::q( 'tel', __( 'Your phone number', 'blocklify-ai' ), false );
+		}
+
+		$list[] = self::q( 'longtext', __( 'Your message', 'blocklify-ai' ) );
+
+		return $list;
+	}
+
+	/*
+	 * In a page.
+	 */
+
+	/**
+	 * Questions of a section as the block keeps them: plain texts, no empty entries.
+	 *
+	 * @param array[] $list Entries of a section, ready to print.
+	 * @return array[]
+	 */
+	public static function for_block( $list ) {
+		$out = array();
+
+		foreach ( $list as $row ) {
+			$out[] = array_filter(
+				array(
+					'kind'    => $row['kind'],
+					'label'   => Library::plain( $row['label'] ),
+					'options' => in_array( $row['kind'], self::PICK, true ) ? array_map( array( Library::class, 'plain' ), Library::lines( $row['options'] ) ) : array(),
+					'hint'    => Library::plain( $row['hint'] ),
+					'need'    => (bool) $row['need'],
+					'half'    => (bool) $row['half'],
+				)
+			);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Questions of a block, checked. Anybody who may write a page may write this list.
+	 *
+	 * @param mixed $list
+	 * @return array[]
+	 */
+	public static function clean( $list ) {
+		$kinds = self::kinds();
+		$out   = array();
+
+		foreach ( array_slice( is_array( $list ) ? array_values( $list ) : array(), 0, self::MOST ) as $i => $row ) {
+			$kind = is_array( $row ) && isset( $row['kind'] ) && is_string( $row['kind'] ) ? $row['kind'] : '';
+
+			if ( ! isset( $kinds[ $kind ] ) ) {
+				continue;
+			}
+
+			$options = array();
+			foreach ( in_array( $kind, self::PICK, true ) && isset( $row['options'] ) && is_array( $row['options'] ) ? $row['options'] : array() as $option ) {
+				$option = is_scalar( $option ) ? trim( sanitize_text_field( $option ) ) : '';
+				if ( '' !== $option ) {
+					$options[] = mb_substr( $option, 0, 200 );
+				}
+			}
+
+			$out[] = array(
+				'key'     => isset( $row['key'] ) ? sanitize_key( $row['key'] ) : 'q' . $i,
+				'kind'    => $kind,
+				'label'   => isset( $row['label'] ) && is_scalar( $row['label'] ) && '' !== trim( $row['label'] ) ? mb_substr( sanitize_textarea_field( $row['label'] ), 0, 500 ) : $kinds[ $kind ],
+				'options' => array_slice( array_values( array_unique( $options ) ), 0, 60 ),
+				'hint'    => isset( $row['hint'] ) && is_scalar( $row['hint'] ) ? mb_substr( sanitize_text_field( $row['hint'] ), 0, 300 ) : '',
+				'need'    => ! empty( $row['need'] ),
+				'half'    => ! empty( $row['half'] ),
+			);
+		}
+
+		return $out;
+	}
+
+	/*
+	 * Answers.
+	 */
+
+	/**
+	 * Check one answer.
+	 *
+	 * @param array $q     Question.
+	 * @param mixed $value As it was sent, without slashes.
+	 * @return array Clean value (a string, or strings), and what is wrong with it.
+	 */
+	public static function check( $q, $value ) {
+		$kind  = $q['kind'];
+		$error = '';
+
+		if ( 'checks' === $kind ) {
+			$value = array_values( array_intersect( $q['options'], array_map( 'sanitize_text_field', array_filter( (array) $value, 'is_string' ) ) ) );
+
+			return array( $value, $q['need'] && $q['options'] && ! $value ? __( 'Choose at least one.', 'blocklify-ai' ) : '' );
+		}
+
+		$value = is_string( $value ) ? $value : '';
+		$value = 'longtext' === $kind ? mb_substr( sanitize_textarea_field( $value ), 0, 5000 ) : mb_substr( sanitize_text_field( $value ), 0, 200 );
+
+		if ( 'consent' === $kind ) {
+			$value = $value ? 'yes' : '';
+
+			return array( $value, $q['need'] && ! $value ? __( 'Please tick this box, or we cannot take your message.', 'blocklify-ai' ) : '' );
+		}
+
+		if ( '' === $value ) {
+			if ( $q['need'] && ( ! in_array( $kind, self::PICK, true ) || $q['options'] ) ) {
+				$error = in_array( $kind, self::PICK, true ) ? __( 'Choose one of the answers.', 'blocklify-ai' ) : __( 'Please fill this in.', 'blocklify-ai' );
+			}
+
+			return array( '', $error );
+		}
+
+		switch ( $kind ) {
+			case 'mail':
+				$error = is_email( $value ) ? '' : __( 'This email address does not look right. Please check it.', 'blocklify-ai' );
+				break;
+
+			case 'tel':
+				$error = preg_match( '~^[\d\s()+./x#*-]{4,40}$~i', $value ) && preg_match_all( '/\d/', $value ) >= 4 ? '' : __( 'Write the number with digits, for example +1 555 0100.', 'blocklify-ai' );
+				break;
+
+			case 'amount':
+				$error = is_numeric( str_replace( ',', '.', $value ) ) ? '' : __( 'Write a number.', 'blocklify-ai' );
+				break;
+
+			case 'date':
+				$error = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? '' : __( 'Write the date like this: 2027-03-31.', 'blocklify-ai' );
+				break;
+
+			case 'clock':
+				$error = preg_match( '/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ? '' : __( 'Write the time like this: 14:30.', 'blocklify-ai' );
+				break;
+
+			case 'select':
+			case 'radio':
+				$value = in_array( $value, $q['options'], true ) ? $value : '';
+				$error = '' === $value ? __( 'Choose one of the answers.', 'blocklify-ai' ) : '';
+				break;
+		}
+
+		return array( $value, $error );
+	}
+
+	/**
+	 * An answer as people read it.
+	 *
+	 * @param string $kind
+	 * @param mixed  $value
+	 * @return string
+	 */
+	public static function show( $kind, $value ) {
+		if ( is_array( $value ) ) {
+			return implode( ', ', array_filter( $value, 'is_scalar' ) );
+		}
+
+		if ( 'consent' === $kind ) {
+			return $value ? __( 'Yes', 'blocklify-ai' ) : __( 'No', 'blocklify-ai' );
+		}
+
+		if ( 'date' === $kind && preg_match( '/^\d{4}-\d\d-\d\d$/', $value ) ) {
+			return (string) mysql2date( get_option( 'date_format' ), $value . ' 12:00:00' );
+		}
+
+		return (string) $value;
+	}
+}

@@ -1,9 +1,13 @@
 <?php
 /**
- * A contact form without scripts: a block, a safe way to send it, and a list of the messages in the admin area.
+ * Forms without scripts: the block, and a safe way to send it.
  *
- * Mail from a web server gets lost easily. So every message is kept first and mailed second.
+ * Mail from a web server gets lost easily. So every message is kept first (see Messages) and mailed second.
  * Without the plugin the block shows what is saved in it: a link to write an email.
+ *
+ * What a form asks and where it goes is never taken from the visitor. When a form is drawn, its definition is kept under
+ * a fingerprint of itself, and the visitor only sends the signed fingerprint. So forms work in pages, popups and patterns,
+ * and on pages a cache has kept for months.
  *
  * @package Blocklify
  */
@@ -22,6 +26,7 @@ final class Form {
 	const BLOCK  = 'blocklify-ai/form';
 	const TYPE   = 'blocklify_message';
 	const ACTION = 'blocklify_ai_form';
+	const KNOWN  = 'blocklify_ai_form_';
 
 	/**
 	 * Hooks.
@@ -30,62 +35,45 @@ final class Form {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'receive' ) );
 		add_action( 'admin_post_nopriv_' . self::ACTION, array( __CLASS__, 'receive' ) );
-		add_filter( 'wp_privacy_personal_data_exporters', array( __CLASS__, 'exporters' ) );
-		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'erasers' ) );
-
-		if ( is_admin() ) {
-			add_filter( 'manage_' . self::TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
-			add_action( 'manage_' . self::TYPE . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
-			add_action( 'add_meta_boxes_' . self::TYPE, array( __CLASS__, 'box' ) );
-			add_filter( 'post_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
-		}
+		add_action( 'template_redirect', array( __CLASS__, 'fresh' ), 1 );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor' ) );
 	}
 
 	/**
-	 * The block, and the place where messages are kept.
+	 * The block.
 	 */
 	public static function register() {
-		register_post_type(
-			self::TYPE,
-			array(
-				'labels'              => array(
-					'name'               => __( 'Messages', 'blocklify-ai' ),
-					'singular_name'      => __( 'Message', 'blocklify-ai' ),
-					'edit_item'          => __( 'Message', 'blocklify-ai' ),
-					'search_items'       => __( 'Search messages', 'blocklify-ai' ),
-					'not_found'          => __( 'No messages yet. They appear here when someone uses a form of your site.', 'blocklify-ai' ),
-					'not_found_in_trash' => __( 'No messages in the trash.', 'blocklify-ai' ),
-				),
-				'public'              => false,
-				'show_ui'             => true,
-				'show_in_menu'        => 'blocklify-ai',
-				'show_in_admin_bar'   => false,
-				'exclude_from_search' => true,
-				'supports'            => false,
-				'capability_type'     => 'page',
-				'capabilities'        => array( 'create_posts' => 'do_not_allow', 'edit_posts' => 'edit_others_pages' ),
-				'map_meta_cap'        => true,
-			)
-		);
-
 		wp_register_style( 'blocklify-ai-form', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_add_inline_style( 'blocklify-ai-form', self::css() );
-		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render' ), BLOCKLIFY_AI_VERSION, true );
+		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render' ), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/form-block.js' ), true );
 		wp_set_script_translations( 'blocklify-ai-form-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+
+		$text = array( 'type' => 'string', 'default' => '' );
+		$bool = array( 'type' => 'boolean', 'default' => false );
 
 		register_block_type(
 			self::BLOCK,
 			array(
 				'api_version'           => 3,
-				'title'                 => __( 'Contact form', 'blocklify-ai' ),
+				'title'                 => __( 'Form', 'blocklify-ai' ),
 				'category'              => 'widgets',
 				'icon'                  => 'email',
-				'description'           => __( 'Name, email and message. Works without scripts.', 'blocklify-ai' ),
+				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'blocklify-ai' ),
+				'keywords'              => array( 'contact', 'form', 'newsletter', 'booking' ),
 				'attributes'            => array(
-					'button' => array( 'type' => 'string', 'default' => '' ),
-					'thanks' => array( 'type' => 'string', 'default' => '' ),
-					'phone'  => array( 'type' => 'boolean', 'default' => false ),
-					'email'  => array( 'type' => 'string', 'default' => '' ),
+					'button'   => $text,
+					'thanks'   => $text,
+					'phone'    => $bool,
+					'email'    => $text,
+					// Without a list it is the contact form of version 2.0: name, email, message.
+					'fields'   => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
+					'formname' => $text,
+					'mailto'   => $text,
+					'subject'  => $text,
+					'goto'     => $text,
+					'copy'     => $bool,
+					'tone'     => $text,
+					'inline'   => $bool,
 				),
 				'supports'              => array( 'html' => false, 'multiple' => true ),
 				'style_handles'         => array( 'blocklify-ai-form' ),
@@ -96,39 +84,206 @@ final class Form {
 	}
 
 	/**
-	 * What the block saves. It is shown when the plugin is gone.
+	 * Kinds of questions and ready forms for the block editor.
+	 */
+	public static function editor() {
+		$starts = array();
+
+		foreach ( Questions::starts() as $slug => $start ) {
+			$fields = array();
+			foreach ( $start['fields'] as $row ) {
+				$row['options'] = '' === $row['options'] ? array() : explode( '<br>', $row['options'] );
+				$fields[]       = array_filter( $row );
+			}
+			$starts[] = array( 'name' => $slug, 'title' => $start['title'], 'description' => $start['text'], 'attributes' => array( 'fields' => $fields, 'button' => $start['button'], 'thanks' => $start['thanks'], 'formname' => $start['title'] ) );
+		}
+
+		wp_add_inline_script( 'blocklify-ai-form-block', 'window.blocklifyAiForm=' . wp_json_encode( array( 'kinds' => Questions::kinds(), 'starts' => $starts ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+	}
+
+	/**
+	 * What the block saves. The link is shown when the plugin is gone.
 	 *
-	 * @param string $button
-	 * @param string $thanks
-	 * @param bool   $phone
+	 * @param array  $attrs Attributes of the block.
 	 * @param string $email Address of the fallback link.
 	 * @return string
 	 */
-	public static function markup( $button, $thanks, $phone, $email ) {
-		$attrs = array_filter( array( 'button' => $button, 'thanks' => $thanks, 'phone' => $phone, 'email' => $email ) );
+	public static function markup( $attrs, $email = '' ) {
+		$email = is_email( $email ) ? $email : '';
+		$attrs = array_filter( array_merge( $attrs, array( 'email' => $email ) ) );
 		$html  = $email ? '<p><a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a></p>' : '';
 
 		return '<!-- wp:' . self::BLOCK . ' ' . ( $attrs ? serialize_block_attributes( $attrs ) . ' ' : '' ) . "-->\n" . $html . "\n<!-- /wp:" . self::BLOCK . " -->\n\n";
 	}
 
 	/**
+	 * The form of a section.
+	 *
+	 * @param array  $d     Data of the section, ready to print.
+	 * @param string $tone  Background it stands on.
+	 * @param string $email Address of the fallback link.
+	 * @param array  $more  More attributes.
+	 * @return string
+	 */
+	public static function of_section( $d, $tone, $email = '', $more = array() ) {
+		$plain = array( \Blocklify\Patterns\Library::class, 'plain' );
+
+		return self::markup(
+			array_merge(
+				array(
+					'button'   => call_user_func( $plain, $d['button'] ),
+					'thanks'   => self::bare( call_user_func( $plain, $d['thanks'] ) ),
+					'fields'   => Questions::for_block( $d['fields'] ),
+					'formname' => self::bare( call_user_func( $plain, $d['formname'] ) ),
+					'mailto'   => self::bare( call_user_func( $plain, $d['mailto'] ) ),
+					'subject'  => self::bare( call_user_func( $plain, $d['subject'] ) ),
+					// In the studio, and when the page is gone, it is no address.
+					'goto'     => 0 === strpos( $d['goto'], '#' ) ? '' : $d['goto'],
+					'copy'     => (bool) $d['copy'],
+					'tone'     => in_array( $tone, array( 'dark', 'brand' ), true ) ? $tone : '',
+				),
+				$more
+			),
+			$email
+		);
+	}
+
+	/**
+	 * A text without the marks of the studio.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	private static function bare( $text ) {
+		return trim( preg_replace( '/\{\{.*?\}\}/', '', (string) $text ) );
+	}
+
+	/**
 	 * @return string
 	 */
 	private static function css() {
-		return '.bk-form{display:grid;gap:16px;margin:0;text-align:start}'
-			. '.bk-form p{margin:0}'
-			. '.bk-form label{display:block;margin:0 0 6px;font-size:.95rem;font-weight:600;color:inherit}'
-			. '.bk-form .bk-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:48px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background:transparent;color:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
+		return '.bk-form{container-type:inline-size;margin:0;text-align:start;--f:var(--bk-primary,#1f5eff);--o:var(--bk-on-primary,#fff)}'
+			. '.bk-form.is-dark{--f:#fff;--o:var(--bk-dark,#10131a)}.bk-form.is-brand{--f:var(--bk-on-primary,#fff);--o:var(--bk-primary,#1f5eff)}'
+			. '.bk-form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}'
+			. '.bk-form__grid>*{grid-column:1/-1;min-width:0}'
+			. '@container (min-width:420px){.bk-form .bk-form__grid>.is-half{grid-column:auto}}'
+			. '.bk-form p,.bk-form fieldset{margin:0;padding:0;border:0;min-width:0}'
+			. '.bk-form label,.bk-form legend{display:block;margin:0 0 6px;padding:0;font-size:.95rem;font-weight:600;line-height:1.4;color:inherit}'
+			. '.bk-form .bk-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:48px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background-color:transparent;color:inherit;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
 			. '.bk-form textarea.bk-form__in{min-height:132px;resize:vertical}'
-			. '.bk-form .bk-form__in:focus{outline:2px solid var(--bk-primary,currentColor);outline-offset:1px}'
-			. '.bk-form button{justify-self:start;min-height:48px;margin:0;padding:13px 26px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--bk-primary,#1f5eff);color:var(--bk-on-primary,#fff);font:inherit;font-weight:600;line-height:1.4;text-transform:none;letter-spacing:0;cursor:pointer}'
+			. '.bk-form select.bk-form__in{appearance:none;padding-inline-end:42px;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23808080\' stroke-width=\'2.4\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 13px center/18px}[dir=rtl] .bk-form select.bk-form__in{background-position:left 13px center}'
+			. '.bk-form select option{background:#fff;color:#16181d}'
+			. '.bk-form:is(.is-dark,.is-brand) :is(input,select){color-scheme:dark}'
+			. '.bk-form input[type=file].bk-form__in{padding:9px 10px}.bk-form ::file-selector-button{margin-inline-end:12px;padding:6px 12px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.9rem;cursor:pointer}'
+			. '.bk-form .bk-form__in:focus{outline:2px solid var(--f);outline-offset:1px}'
+			. '.bk-form .bk-form__pick{display:flex;align-items:flex-start;gap:10px;margin:0;padding:6px 0;font-weight:400;font-size:1rem;cursor:pointer}'
+			. '.bk-form .bk-form__pick input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:.1em 0 0;padding:0;accent-color:var(--f)}'
+			. '.bk-form .bk-form__pick input:focus-visible{outline:2px solid var(--f);outline-offset:2px}'
+			. '.bk-form .bk-form__pick a,.bk-form__note a{color:inherit;text-decoration:underline}'
+			. '.bk-form button{justify-self:start;min-height:48px;margin:0;padding:13px 26px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--f);color:var(--o);font:inherit;font-weight:600;line-height:1.4;text-transform:none;letter-spacing:0;cursor:pointer}'
 			. '.bk-form button:hover{filter:brightness(.92)}'
-			. '.bk-form button:focus-visible{outline:2px solid currentColor;outline-offset:3px}'
-			. '.bk-form__note{font-size:.875rem}'
-			. '.bk-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}'
-			. '.bk-form__done{padding:20px;border-radius:var(--bk-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
-			. '.bk-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}';
+			. '.bk-form button:focus-visible{outline:2px solid currentColor;outline-offset:3px}.bk-form:is(.is-dark,.is-brand) button:focus-visible{outline-color:var(--f)}'
+			. '.bk-form__note{font-size:.875rem;font-weight:400}.bk-form label+.bk-form__note,.bk-form legend+.bk-form__note{margin:-2px 0 8px;opacity:.85}'
+			. '.bk-form .bk-form__bad{margin:6px 0 0;padding:5px 10px;border-radius:6px;background:#fbe9e6;color:#8c1f15;font-size:.9rem;font-weight:600}'
+			. '.bk-form [aria-invalid=true]{border:2px solid #c0362c}'
+			. '.bk-form .bk-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.bk-form__error a{color:inherit}.bk-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
+			. '.bk-form .bk-form__done{padding:20px;border-radius:var(--bk-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
+			. '.bk-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
+			. '@container (min-width:420px){.bk-form.is-inline .bk-form__grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.bk-form.is-inline .bk-form__grid>:is(.is-first,.bk-form__send){grid-column:auto}}'
+			. '.bk-form__send{display:grid}';
 	}
+
+	/*
+	 * What a form is.
+	 */
+
+	/**
+	 * Definition of a form: what it asks and what happens with the answers.
+	 *
+	 * @param array $attrs
+	 * @return array
+	 */
+	private static function define( $attrs ) {
+		if ( ! empty( $attrs['fields'] ) && is_array( $attrs['fields'] ) ) {
+			$fields = Questions::clean( $attrs['fields'] );
+		} else {
+			// The keys are those pages in a cache still send.
+			$fields = array();
+			foreach ( Questions::old( array( 'askphone' => ! empty( $attrs['phone'] ) ) ) as $row ) {
+				$names        = array( 'person' => 'name', 'mail' => 'email', 'tel' => 'phone', 'longtext' => 'message' );
+				$row['key']   = $names[ $row['kind'] ];
+				$row['label'] = wp_strip_all_tags( $row['label'] );
+				$fields[]     = $row;
+			}
+			$fields = Questions::clean( $fields );
+		}
+
+		$text = static function ( $name, $most ) use ( $attrs ) {
+			return isset( $attrs[ $name ] ) && is_string( $attrs[ $name ] ) ? mb_substr( sanitize_textarea_field( self::bare( $attrs[ $name ] ) ), 0, $most ) : '';
+		};
+
+		return array(
+			'name'    => sanitize_text_field( $text( 'formname', 100 ) ),
+			'fields'  => $fields,
+			'button'  => isset( $attrs['button'] ) && is_string( $attrs['button'] ) && '' !== $attrs['button'] ? $attrs['button'] : __( 'Send', 'blocklify-ai' ),
+			'thanks'  => $text( 'thanks', 1000 ),
+			'mailto'  => sanitize_text_field( $text( 'mailto', 300 ) ),
+			'subject' => sanitize_text_field( $text( 'subject', 200 ) ),
+			'goto'    => esc_url_raw( $text( 'goto', 500 ), array( 'http', 'https' ) ),
+			'copy'    => ! empty( $attrs['copy'] ),
+		);
+	}
+
+	/**
+	 * Keep a definition, so that an answer can be checked against it. One small option for each form that ever stood on a
+	 * page; the daily job takes away those nobody has seen for more than a year.
+	 *
+	 * @param array $form
+	 * @return string Its fingerprint.
+	 */
+	private static function remember( $form ) {
+		unset( $form['button'] );
+		foreach ( $form['fields'] as $i => $q ) {
+			$form['fields'][ $i ]['label']   = self::bare( $q['label'] );
+			$form['fields'][ $i ]['options'] = array_map( array( __CLASS__, 'bare' ), $q['options'] );
+			unset( $form['fields'][ $i ]['hint'], $form['fields'][ $i ]['half'] );
+		}
+
+		$id = substr( md5( (string) wp_json_encode( $form ) ), 0, 16 );
+
+		// While somebody edits, every letter would make another one.
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return $id;
+		}
+
+		$known = get_option( self::KNOWN . $id );
+
+		if ( ! is_array( $known ) || $known['seen'] < time() - MONTH_IN_SECONDS ) {
+			update_option( self::KNOWN . $id, array( 'form' => $form, 'seen' => time() ), false );
+		}
+
+		return $id;
+	}
+
+	/**
+	 * Take away definitions no page has shown for a long time.
+	 */
+	public static function tidy() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Once a day, only our own options.
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE %s LIMIT 500", $wpdb->esc_like( self::KNOWN ) . '%' ) ) as $name ) {
+			$known = get_option( $name );
+
+			if ( is_array( $known ) && isset( $known['seen'] ) && $known['seen'] < time() - 400 * DAY_IN_SECONDS ) {
+				delete_option( $name );
+			}
+		}
+	}
+
+	/*
+	 * On the page.
+	 */
 
 	/**
 	 * The form.
@@ -139,50 +294,167 @@ final class Form {
 	public static function render( $attrs ) {
 		static $count = 0;
 
-		$n     = ++$count;
-		$id    = 'bk-form-' . $n;
-		$post  = get_the_ID() ? get_the_ID() : get_queried_object_id();
-		$state = self::state( $n );
+		$n      = ++$count;
+		$id     = 'bk-form-' . $n;
+		$post   = is_singular() ? get_queried_object_id() : (int) get_the_ID();
+		$state  = self::state( $n );
+		$form   = self::define( $attrs );
+		$tone   = isset( $attrs['tone'] ) && in_array( $attrs['tone'], array( 'dark', 'brand' ), true ) ? ' is-' . $attrs['tone'] : '';
+		$inline = ! empty( $attrs['inline'] );
+		$known  = self::remember( $form );
+		// Who only corrects something is no robot, however fast it goes.
+		$time   = isset( $state['time'] ) ? $state['time'] : time();
+		$open   = '<%s class="bk-form' . $tone . ( $inline ? ' is-inline' : '' ) . '" id="' . esc_attr( $id ) . '"';
 
 		if ( ! empty( $state['done'] ) ) {
-			$thanks = $attrs['thanks'] ? $attrs['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'blocklify-ai' );
+			$thanks = $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'blocklify-ai' );
 
-			return '<div class="bk-form" id="' . esc_attr( $id ) . '"><p class="bk-form__done" role="status">' . esc_html( $thanks ) . '</p></div>';
+			return sprintf( $open, 'div' ) . '><p class="bk-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>';
 		}
 
-		$value  = static function ( $name ) use ( $state ) {
-			return isset( $state['values'][ $name ] ) ? $state['values'][ $name ] : '';
-		};
-		$input  = static function ( $name, $label, $type, $auto, $need = true ) use ( $id, $value ) {
-			$at = $id . '-' . $name;
+		$errors   = isset( $state['errors'] ) ? $state['errors'] : array();
+		$rows     = '';
+		$last     = '';
+		$has_file = false;
+		$agrees   = false;
+		$policy   = get_the_privacy_policy_link();
+		$send     = '<div class="bk-form__send"><button type="submit">' . esc_html( $form['button'] ) . '</button></div>';
 
-			return '<p><label for="' . esc_attr( $at ) . '">' . esc_html( $label ) . ( $need ? '' : ' <span class="bk-form__note">' . esc_html__( '(optional)', 'blocklify-ai' ) . '</span>' ) . '</label>'
-				. ( 'textarea' === $type
-					? '<textarea class="bk-form__in" id="' . esc_attr( $at ) . '" name="bk_' . esc_attr( $name ) . '" rows="5" maxlength="5000" required>' . esc_textarea( $value( $name ) ) . '</textarea>'
-					: '<input class="bk-form__in" id="' . esc_attr( $at ) . '" type="' . esc_attr( $type ) . '" name="bk_' . esc_attr( $name ) . '" value="' . esc_attr( $value( $name ) ) . '" maxlength="200" autocomplete="' . esc_attr( $auto ) . '"' . ( $need ? ' required' : '' ) . '>' )
-				. '</p>';
-		};
-		$time    = time();
-		$policy  = get_the_privacy_policy_link( '<p class="bk-form__note">', '</p>' );
+		foreach ( $form['fields'] as $i => $q ) {
+			$html = self::question( $q, $id . '-' . $q['key'], isset( $state['values'][ $q['key'] ] ) ? $state['values'][ $q['key'] ] : '', isset( $errors[ $q['key'] ] ) ? $errors[ $q['key'] ] : '', $policy, 0 === $i );
 
-		return '<form class="bk-form" id="' . esc_attr( $id ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-			. ( ! empty( $state['error'] ) ? '<p class="bk-form__error" role="alert">' . esc_html( $state['error'] ) . '</p>' : '' )
+			$has_file = $has_file || 'file' === $q['kind'];
+			$agrees   = $agrees || 'consent' === $q['kind'];
+
+			// Next to a field stands only the button; what people agree to comes below.
+			if ( $inline && $i ) {
+				$last .= $html;
+			} else {
+				$rows .= $html;
+			}
+		}
+
+		$note = $policy && ! $agrees ? '<p class="bk-form__note">' . $policy . '</p>' : '';
+
+		return sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
-			. '<input type="hidden" name="bk_form" value="' . esc_attr( $post . '.' . $n . '.' . $time . '.' . self::sign( $post, $n, $time ) ) . '">'
+			. '<input type="hidden" name="bk_form" value="' . esc_attr( implode( '.', array( $known, $post, $n, $time, self::sign( $known, $post, $n, $time ) ) ) ) . '">'
 			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'blocklify-ai' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
-			. $input( 'name', __( 'Your name', 'blocklify-ai' ), 'text', 'name' )
-			. $input( 'email', __( 'Your email', 'blocklify-ai' ), 'email', 'email' )
-			. ( $attrs['phone'] ? $input( 'phone', __( 'Your phone number', 'blocklify-ai' ), 'tel', 'tel', false ) : '' )
-			. $input( 'message', __( 'Your message', 'blocklify-ai' ), 'textarea', '' )
-			. $policy
-			. '<button type="submit">' . esc_html( $attrs['button'] ? $attrs['button'] : __( 'Send', 'blocklify-ai' ) ) . '</button></form>';
+			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $note : $note . $send ) . '</div></form>';
+	}
+
+	/**
+	 * What is wrong, above the form, with a way to each place.
+	 *
+	 * @param array  $state
+	 * @param array  $form
+	 * @param string $id
+	 * @return string
+	 */
+	private static function summary( $state, $form, $id ) {
+		if ( ! empty( $state['error'] ) ) {
+			return '<p class="bk-form__error" role="alert">' . esc_html( $state['error'] ) . '</p>';
+		}
+
+		if ( empty( $state['errors'] ) ) {
+			return '';
+		}
+
+		$list = '';
+		foreach ( $form['fields'] as $q ) {
+			if ( isset( $state['errors'][ $q['key'] ] ) ) {
+				$list .= '<li><a href="#' . esc_attr( $id . '-' . $q['key'] ) . '">' . esc_html( self::bare( $q['label'] ) ) . '</a></li>';
+			}
+		}
+
+		$files = isset( $state['files'] ) && $state['files'] ? ' ' . __( 'You also have to choose your file again.', 'blocklify-ai' ) : '';
+
+		return '<div class="bk-form__error" role="alert">' . esc_html( __( 'It was not sent yet. Please look at this again:', 'blocklify-ai' ) . $files ) . '<ul>' . $list . '</ul></div>';
+	}
+
+	/**
+	 * One question.
+	 *
+	 * @param array  $q
+	 * @param string $at     Id.
+	 * @param mixed  $value  What was sent before.
+	 * @param string $error
+	 * @param string $policy Link to the privacy page.
+	 * @param bool   $first
+	 * @return string
+	 */
+	private static function question( $q, $at, $value, $error, $policy, $first ) {
+		$kind  = $q['kind'];
+		$name  = 'bk_' . $q['key'];
+		$hint  = $q['hint'];
+		$label = nl2br( esc_html( $q['label'] ), false );
+		$spot  = preg_match( '/\{\{bk:([a-z0-9_.]+)\.label\}\}/', $q['label'], $m ) ? '<!--bk:' . $m[1] . '-->' : '';
+
+		if ( 'file' === $kind ) {
+			/* translators: %s: size, for example 5 MB */
+			$hint .= ( $hint ? ' ' : '' ) . sprintf( __( 'PDF, photo, Word, OpenDocument or text, up to %s.', 'blocklify-ai' ), size_format( Files::most() ) );
+		}
+
+		$tips   = trim( ( $hint ? $at . '-h ' : '' ) . ( $error ? $at . '-e' : '' ) );
+		$state  = ( $q['need'] && 'checks' !== $kind ? ' required' : '' ) . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . ( $error ? ' aria-invalid="true"' : '' );
+		$extra  = $q['need'] ? '' : ' <span class="bk-form__note">' . esc_html__( '(optional)', 'blocklify-ai' ) . '</span>';
+		$hint   = $hint ? '<p class="bk-form__note" id="' . esc_attr( $at ) . '-h">' . esc_html( $hint ) . '</p>' : '';
+		$bad    = $error ? '<p class="bk-form__bad" id="' . esc_attr( $at ) . '-e">' . esc_html( $error ) . '</p>' : '';
+		$open   = '<div class="bk-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
+		$text   = is_string( $value ) ? $value : '';
+		$common = ' class="bk-form__in" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '"';
+
+		// Part of a free layout: the note stands before the element it means. In a section: inside of it.
+		$open = $spot && substr_count( $m[1], '.' ) > 1 ? $spot . $open : $open . $spot;
+
+		if ( 'consent' === $kind ) {
+			return $open . '<label class="bk-form__pick"><input type="checkbox" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '" value="yes"' . checked( $text, 'yes', false ) . $state . '><span>' . $label . $extra . '</span></label>'
+				. ( $policy ? '<p class="bk-form__note" style="margin-inline-start:30px">' . $policy . '</p>' : '' ) . $bad . '</div>';
+		}
+
+		if ( 'radio' === $kind || 'checks' === $kind ) {
+			$list = '';
+			foreach ( $q['options'] as $i => $option ) {
+				$plain = self::bare( $option );
+				$is_on = 'radio' === $kind ? $text === $plain : in_array( $plain, (array) $value, true );
+				$list .= '<label class="bk-form__pick"><input type="' . ( 'radio' === $kind ? 'radio' : 'checkbox' ) . '"' . ( $i ? '' : ' id="' . esc_attr( $at ) . '"' ) . ' name="' . esc_attr( $name . ( 'checks' === $kind ? '[]' : '' ) ) . '" value="' . esc_attr( $plain ) . '"' . checked( $is_on, true, false ) . ( 'radio' === $kind && $q['need'] ? ' required' : '' ) . '><span>' . esc_html( $option ) . '</span></label>';
+			}
+
+			return $open . '<fieldset' . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . '><legend>' . $label . $extra . '</legend>' . $hint . $list . '</fieldset>' . $bad . '</div>';
+		}
+
+		$types = array(
+			'person' => array( 'text', ' autocomplete="name"' ),
+			'mail'   => array( 'email', ' autocomplete="email"' ),
+			'tel'    => array( 'tel', ' autocomplete="tel"' ),
+			'amount' => array( 'number', ' step="any" inputmode="decimal"' ),
+			'date'   => array( 'date', '' ),
+			'clock'  => array( 'time', '' ),
+			'file'   => array( 'file', ' accept=".' . implode( ',.', array_keys( Files::types() ) ) . '"' ),
+		);
+
+		if ( 'longtext' === $kind ) {
+			$field = '<textarea' . $common . ' rows="5" maxlength="5000"' . $state . '>' . esc_textarea( $text ) . '</textarea>';
+		} elseif ( 'select' === $kind ) {
+			$field = '<select' . $common . $state . '><option value="">' . esc_html__( 'Please choose', 'blocklify-ai' ) . '</option>';
+			foreach ( $q['options'] as $option ) {
+				$plain  = self::bare( $option );
+				$field .= '<option' . selected( $text, $plain, false ) . '>' . esc_html( $plain ) . '</option>';
+			}
+			$field .= '</select>';
+		} else {
+			list( $type, $more ) = isset( $types[ $kind ] ) ? $types[ $kind ] : array( 'text', '' );
+			$field               = '<input' . $common . ' type="' . $type . '"' . ( 'file' === $type ? '' : ' value="' . esc_attr( $text ) . '"' . ( in_array( $type, array( 'text', 'email', 'tel' ), true ) ? ' maxlength="200"' : '' ) ) . $more . $state . '>';
+		}
+
+		return $open . '<label for="' . esc_attr( $at ) . '">' . $label . $extra . '</label>' . $hint . $field . $bad . '</div>';
 	}
 
 	/**
 	 * @return string
 	 */
-	private static function sign( $post, $n, $time ) {
-		return substr( wp_hash( 'blocklify-form|' . $post . '|' . $n . '|' . $time ), 0, 20 );
+	private static function sign( ...$parts ) {
+		return substr( wp_hash( 'blocklify-form|' . implode( '|', $parts ) ), 0, 20 );
 	}
 
 	/**
@@ -193,268 +465,188 @@ final class Form {
 	 */
 	private static function state( $n ) {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Only a name to look up.
-		$key   = isset( $_GET['bk_form'] ) ? sanitize_key( wp_unslash( $_GET['bk_form'] ) ) : '';
-		$state = $key ? get_transient( 'blocklify_ai_form_' . $key ) : null;
+		$key   = isset( $_GET['bk_form'] ) && is_string( $_GET['bk_form'] ) ? sanitize_key( wp_unslash( $_GET['bk_form'] ) ) : '';
+		$state = $key ? get_transient( 'blocklify_ai_sent_' . $key ) : null;
 
 		return is_array( $state ) && $state['n'] === $n ? $state : array();
 	}
+
+	/**
+	 * A page with an answer for one visitor belongs in no cache and in no search engine.
+	 */
+	public static function fresh() {
+		// phpcs:ignore WordPress.Security.NonceVerification -- Only whether it is there.
+		if ( ! isset( $_GET['bk_form'] ) ) {
+			return;
+		}
+
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+	}
+
+	/*
+	 * Sending.
+	 */
 
 	/**
 	 * Take a message. Forms on cached pages have no session, so the form is signed instead of carrying a nonce.
 	 */
 	public static function receive() {
 		// phpcs:disable WordPress.Security.NonceVerification -- See above; the signature is checked here.
-		$parts = explode( '.', isset( $_POST['bk_form'] ) ? sanitize_text_field( wp_unslash( $_POST['bk_form'] ) ) : '' );
-		$post  = isset( $parts[0] ) ? absint( $parts[0] ) : 0;
-		$n     = isset( $parts[1] ) ? absint( $parts[1] ) : 0;
-		$time  = isset( $parts[2] ) ? absint( $parts[2] ) : 0;
+		if ( ! $_POST && ! empty( $_SERVER['CONTENT_LENGTH'] ) ) {
+			/* translators: %s: size, for example 5 MB */
+			wp_die( esc_html( sprintf( __( 'Your files are too large together. Go back and choose smaller ones, up to %s each.', 'blocklify-ai' ), size_format( Files::most() ) ) ), '', array( 'response' => 413, 'back_link' => true ) );
+		}
 
-		if ( 4 !== count( $parts ) || ! hash_equals( self::sign( $post, $n, $time ), $parts[3] ) ) {
+		$parts  = explode( '.', isset( $_POST['bk_form'] ) && is_string( $_POST['bk_form'] ) ? sanitize_text_field( wp_unslash( $_POST['bk_form'] ) ) : '' );
+		$is_old = 4 === count( $parts );
+		$known  = $is_old ? '' : sanitize_key( $parts[0] );
+		$parts  = $is_old ? $parts : array_slice( $parts, 1 );
+		$post   = isset( $parts[0] ) ? absint( $parts[0] ) : 0;
+		$n      = isset( $parts[1] ) ? absint( $parts[1] ) : 0;
+		$time   = isset( $parts[2] ) ? absint( $parts[2] ) : 0;
+		$form   = null;
+
+		if ( isset( $parts[3] ) && hash_equals( $is_old ? self::sign( $post, $n, $time ) : self::sign( $known, $post, $n, $time ), $parts[3] ) ) {
+			$stored = $is_old ? null : get_option( self::KNOWN . $known );
+			$form   = $is_old ? self::define( array( 'phone' => true ) ) : ( is_array( $stored ) ? $stored['form'] : null );
+		}
+
+		if ( ! $form ) {
 			wp_die( esc_html__( 'This form is not valid any more. Go back, reload the page and try again.', 'blocklify-ai' ), '', array( 'response' => 400, 'back_link' => true ) );
 		}
 
-		$text   = static function ( $name, $most ) {
-			return isset( $_POST[ 'bk_' . $name ] ) && is_string( $_POST[ 'bk_' . $name ] ) ? mb_substr( sanitize_text_field( wp_unslash( $_POST[ 'bk_' . $name ] ) ), 0, $most ) : '';
-		};
-		$values = array(
-			'name'    => $text( 'name', 200 ),
-			'email'   => $text( 'email', 200 ),
-			'phone'   => $text( 'phone', 60 ),
-			'message' => isset( $_POST['bk_message'] ) && is_string( $_POST['bk_message'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['bk_message'] ) ), 0, 5000 ) : '',
-		);
-		// A robot fills the hidden field, or answers in no time. It gets the same thanks as everybody.
-		$is_spam = ! empty( $_POST['bk_website'] ) || time() - $time < 2;
+		// A page nobody has published yet sends no mail to addresses its writer chose.
+		if ( $post && 'publish' !== get_post_status( $post ) ) {
+			$form['mailto'] = '';
+			$form['copy']   = false;
+		}
+
+		$values = array();
+		$errors = array();
+		$files  = array();
+
+		foreach ( $form['fields'] as $q ) {
+			$key = $q['key'];
+
+			if ( 'file' === $q['kind'] ) {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Files.
+				list( $files[ $key ], $error ) = Files::check( isset( $_FILES[ 'bk_' . $key ] ) ? $_FILES[ 'bk_' . $key ] : null, $q['need'] );
+			} else {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Questions.
+				list( $values[ $key ], $error ) = Questions::check( $q, isset( $_POST[ 'bk_' . $key ] ) ? wp_unslash( $_POST[ 'bk_' . $key ] ) : '' );
+			}
+
+			if ( $error ) {
+				$errors[ $key ] = $error;
+			}
+		}
+
+		$is_robot = ! empty( $_POST['bk_website'] );
 		// phpcs:enable
 
 		$state = array( 'n' => $n, 'done' => true );
 		$error = '';
 
-		if ( '' === $values['name'] || '' === $values['message'] ) {
-			$error = __( 'Fill in your name and your message.', 'blocklify-ai' );
-		} elseif ( ! is_email( $values['email'] ) ) {
-			$error = __( 'This email address does not look right. Please check it.', 'blocklify-ai' );
-		} elseif ( ! $is_spam && ! self::may_send() ) {
-			$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'blocklify-ai' );
+		if ( ! $errors && ! $is_robot ) {
+			if ( ! array_filter( $values ) && ! array_filter( $files ) ) {
+				$error = __( 'The form is still empty.', 'blocklify-ai' );
+			} elseif ( ! self::may_send( (bool) array_filter( $files ) ) ) {
+				$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'blocklify-ai' );
+			} elseif ( ! Messages::take( $form, $values, $files, $post, time() - $time < 2 ) ) {
+				$error = __( 'Your message could not be kept. Please try again.', 'blocklify-ai' );
+			}
 		}
 
-		/**
-		 * Filters whether a message is spam. Spam is not kept.
-		 *
-		 * @param bool  $is_spam
-		 * @param array $values name, email, phone, message.
-		 */
-		if ( ! $error && ! apply_filters( 'blocklify_ai_form_is_spam', $is_spam, $values ) && ! self::keep( $values, $post ) ) {
-			$error = __( 'Your message could not be kept. Please try again.', 'blocklify-ai' );
+		// A robot that fills the hidden field gets the same thanks as everybody.
+		if ( ! $is_robot && ( $error || $errors ) ) {
+			$state = array( 'n' => $n, 'error' => $error, 'errors' => $errors, 'values' => $values, 'time' => $time, 'files' => array_filter( $files ) ? 1 : 0 );
 		}
 
-		if ( $error ) {
-			$state = array( 'n' => $n, 'error' => $error, 'values' => $values );
+		$goto = $form['goto'] && empty( $state['error'] ) && empty( $state['errors'] ) ? wp_validate_redirect( $form['goto'], '' ) : '';
+
+		if ( $goto ) {
+			wp_safe_redirect( $goto, 303 );
+			exit;
 		}
 
 		$key = strtolower( wp_generate_password( 20, false ) );
-		set_transient( 'blocklify_ai_form_' . $key, $state, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'blocklify_ai_sent_' . $key, $state, 10 * MINUTE_IN_SECONDS );
 
-		$back = $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' );
-		wp_safe_redirect( add_query_arg( 'bk_form', $key, $back ) . '#bk-form-' . $n, 303 );
+		wp_safe_redirect( add_query_arg( 'bk_form', $key, self::back( $post ) ) . '#bk-form-' . $n, 303 );
 		exit;
 	}
 
 	/**
-	 * Five messages in ten minutes from one address on the network are enough. Only a hash of it is kept, for that time.
+	 * The page the visitor came from.
 	 *
+	 * @param int $post
+	 * @return string
+	 */
+	private static function back( $post ) {
+		$from = wp_get_raw_referer();
+		$from = $from ? wp_validate_redirect( $from, '' ) : '';
+
+		if ( $from && 0 === strpos( set_url_scheme( $from ), set_url_scheme( home_url( '/' ) ) ) && false === strpos( $from, '/wp-admin/' ) ) {
+			return remove_query_arg( 'bk_form', strtok( $from, '#' ) );
+		}
+
+		return $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' );
+	}
+
+	/**
+	 * Five messages in ten minutes from one browser are enough, and thirty from one address on the network, which a whole
+	 * office may share. Only hashes are kept, for that time.
+	 *
+	 * @param bool $has_files
 	 * @return bool
 	 */
-	private static function may_send() {
+	private static function may_send( $has_files ) {
 		$from  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key   = 'blocklify_ai_sent_' . substr( wp_hash( $from ), 0, 20 );
-		$count = (int) get_transient( $key );
-		set_transient( $key, $count + 1, 10 * MINUTE_IN_SECONDS );
+		$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 
-		return $count < 5;
+		/**
+		 * Filters how many messages one browser may send in ten minutes.
+		 *
+		 * @param int $most
+		 */
+		$most   = max( 1, (int) apply_filters( 'blocklify_ai_form_limit', 5 ) );
+		$limits = array(
+			array( 'blocklify_ai_rate_' . substr( wp_hash( $from . '|' . $agent ), 0, 20 ), $most, 10 * MINUTE_IN_SECONDS ),
+			array( 'blocklify_ai_rate_' . substr( wp_hash( $from ), 0, 20 ), $most * 6, 10 * MINUTE_IN_SECONDS ),
+		);
+
+		if ( $has_files ) {
+			// Nobody fills the disk through a form.
+			$limits[] = array( 'blocklify_ai_rate_files', 60, HOUR_IN_SECONDS );
+		}
+
+		$is_ok = true;
+
+		foreach ( $limits as $limit ) {
+			$count = get_transient( $limit[0] );
+			$count = is_array( $count ) && $count[1] > time() ? $count : array( 0, time() + $limit[2] );
+			$is_ok = $is_ok && $count[0] < $limit[1];
+			$count[0]++;
+			set_transient( $limit[0], $count, max( 1, $count[1] - time() ) );
+		}
+
+		return $is_ok;
 	}
 
 	/**
-	 * Keep the message, then mail it.
+	 * Where the mail for a form goes.
 	 *
-	 * @param string[] $values
-	 * @param int      $post
-	 * @return bool
-	 */
-	private static function keep( $values, $post ) {
-		$id = wp_insert_post(
-			wp_slash(
-				array(
-					'post_type'    => self::TYPE,
-					'post_status'  => 'publish',
-					'post_title'   => $values['name'],
-					'post_content' => $values['message'],
-					'post_author'  => 0,
-					'meta_input'   => array( '_email' => $values['email'], '_phone' => $values['phone'], '_page' => $post ),
-				)
-			)
-		);
-
-		if ( ! $id || is_wp_error( $id ) ) {
-			return false;
-		}
-
-		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		$to   = Settings::get( 'form_email' );
-		$body = $values['message'] . "\n\n--\n" . $values['name'] . "\n" . $values['email'] . ( $values['phone'] ? "\n" . $values['phone'] : '' )
-			/* translators: %s: address of a page */
-			. "\n\n" . sprintf( __( 'Sent from %s', 'blocklify-ai' ), $post ? get_permalink( $post ) : home_url( '/' ) );
-
-		$sent = wp_mail(
-			is_email( $to ) ? $to : get_option( 'admin_email' ),
-			/* translators: 1: name of the site, 2: name of the sender */
-			sprintf( __( '[%1$s] Message from %2$s', 'blocklify-ai' ), $site, $values['name'] ),
-			$body,
-			array( 'Reply-To: ' . $values['email'] )
-		);
-		update_post_meta( $id, '_mailed', $sent ? 'yes' : 'no' );
-
-		do_action( 'blocklify_ai_form_received', $id, $values );
-
-		return true;
-	}
-
-	/*
-	 * The list of messages.
-	 */
-
-	/**
+	 * @param array $form
 	 * @return string[]
 	 */
-	public static function columns() {
-		return array(
-			'cb'      => '<input type="checkbox">',
-			'title'   => __( 'From', 'blocklify-ai' ),
-			'message' => __( 'Message', 'blocklify-ai' ),
-			'answer'  => __( 'Answer to', 'blocklify-ai' ),
-			'date'    => __( 'Date', 'blocklify-ai' ),
-		);
-	}
+	public static function receivers( $form ) {
+		$list = array_slice( array_values( array_filter( array_map( 'trim', explode( ',', $form['mailto'] ) ), 'is_email' ) ), 0, 10 );
+		$own  = Settings::get( 'form_email' );
 
-	/**
-	 * @param string $name
-	 * @param int    $id
-	 */
-	public static function column( $name, $id ) {
-		if ( 'message' === $name ) {
-			echo esc_html( wp_trim_words( get_post_field( 'post_content', $id ), 24 ) );
-			if ( 'no' === get_post_meta( $id, '_mailed', true ) ) {
-				echo '<br><strong>' . esc_html__( 'The mail could not be sent. The message is only here.', 'blocklify-ai' ) . '</strong>';
-			}
-		} elseif ( 'answer' === $name ) {
-			self::contact( $id );
-		}
-	}
-
-	/**
-	 * @param int $id
-	 */
-	private static function contact( $id ) {
-		$email = get_post_meta( $id, '_email', true );
-		$phone = get_post_meta( $id, '_phone', true );
-
-		echo '<a href="' . esc_url( 'mailto:' . $email ) . '">' . esc_html( $email ) . '</a>';
-		if ( $phone ) {
-			echo '<br><a href="' . esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', $phone ) ) . '">' . esc_html( $phone ) . '</a>';
-		}
-	}
-
-	/**
-	 * @param string[] $actions
-	 * @param \WP_Post $post
-	 * @return string[]
-	 */
-	public static function row_actions( $actions, $post ) {
-		if ( self::TYPE === $post->post_type ) {
-			unset( $actions['inline hide-if-no-js'] );
-			if ( isset( $actions['edit'] ) ) {
-				$actions['edit'] = '<a href="' . esc_url( get_edit_post_link( $post->ID ) ) . '">' . esc_html__( 'Read', 'blocklify-ai' ) . '</a>';
-			}
-		}
-
-		return $actions;
-	}
-
-	/**
-	 * One message.
-	 */
-	public static function box() {
-		remove_meta_box( 'submitdiv', self::TYPE, 'side' );
-		remove_meta_box( 'slugdiv', self::TYPE, 'normal' );
-		add_meta_box(
-			'blocklify-message',
-			__( 'Message', 'blocklify-ai' ),
-			static function ( $post ) {
-				$page = (int) get_post_meta( $post->ID, '_page', true );
-
-				echo '<h2 style="padding:0;font-size:1.3em">' . esc_html( $post->post_title ) . '</h2><p>';
-				self::contact( $post->ID );
-				echo '</p><div style="max-width:70ch;font-size:15px;line-height:1.6">' . wp_kses_post( wpautop( esc_html( $post->post_content ) ) ) . '</div><p>' . esc_html( get_the_date( '', $post ) . ' ' . get_the_time( '', $post ) );
-				if ( $page && get_post( $page ) ) {
-					echo ' · <a href="' . esc_url( get_permalink( $page ) ) . '">' . esc_html( get_the_title( $page ) ) . '</a>';
-				}
-				echo '</p><p><a class="button button-primary" href="' . esc_url( 'mailto:' . get_post_meta( $post->ID, '_email', true ) ) . '">' . esc_html__( 'Answer by email', 'blocklify-ai' ) . '</a> <a class="button" href="' . esc_url( get_delete_post_link( $post->ID ) ) . '">' . esc_html__( 'Move to trash', 'blocklify-ai' ) . '</a></p>';
-			},
-			self::TYPE,
-			'normal'
-		);
-	}
-
-	/*
-	 * Privacy tools of WordPress.
-	 */
-
-	public static function exporters( $list ) {
-		$list['blocklify-ai'] = array( 'exporter_friendly_name' => __( 'Messages from forms', 'blocklify-ai' ), 'callback' => array( __CLASS__, 'export' ) );
-
-		return $list;
-	}
-
-	public static function erasers( $list ) {
-		$list['blocklify-ai'] = array( 'eraser_friendly_name' => __( 'Messages from forms', 'blocklify-ai' ), 'callback' => array( __CLASS__, 'erase' ) );
-
-		return $list;
-	}
-
-	/**
-	 * @param string $email
-	 * @return \WP_Post[]
-	 */
-	private static function of( $email ) {
-		return get_posts( array( 'post_type' => self::TYPE, 'post_status' => array( 'publish', 'trash' ), 'numberposts' => 100, 'meta_key' => '_email', 'meta_value' => $email ) ); // phpcs:ignore WordPress.DB.SlowDBQuery -- A rare request of an administrator.
-	}
-
-	public static function export( $email, $page = 1 ) {
-		$data = array();
-
-		foreach ( 1 === (int) $page ? self::of( $email ) : array() as $post ) {
-			$data[] = array(
-				'group_id'    => 'blocklify-messages',
-				'group_label' => __( 'Messages from forms', 'blocklify-ai' ),
-				'item_id'     => 'message-' . $post->ID,
-				'data'        => array(
-					array( 'name' => __( 'Name', 'blocklify-ai' ), 'value' => $post->post_title ),
-					array( 'name' => __( 'Email', 'blocklify-ai' ), 'value' => $email ),
-					array( 'name' => __( 'Phone', 'blocklify-ai' ), 'value' => get_post_meta( $post->ID, '_phone', true ) ),
-					array( 'name' => __( 'Message', 'blocklify-ai' ), 'value' => $post->post_content ),
-				),
-			);
-		}
-
-		return array( 'data' => $data, 'done' => true );
-	}
-
-	public static function erase( $email ) {
-		$list = self::of( $email );
-
-		foreach ( $list as $post ) {
-			wp_delete_post( $post->ID, true );
-		}
-
-		return array( 'items_removed' => count( $list ), 'items_retained' => false, 'messages' => array(), 'done' => count( $list ) < 100 );
+		return $list ? $list : array( is_email( $own ) ? $own : get_option( 'admin_email' ) );
 	}
 }

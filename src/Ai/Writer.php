@@ -168,6 +168,11 @@ final class Writer {
 		foreach ( $fields as $name => $field ) {
 			$label = isset( $labels[ $name ] ) ? $name : '';
 
+			// Where mail goes and the like is the business of the owner.
+			if ( isset( $field['ai'] ) && ! $field['ai'] ) {
+				continue;
+			}
+
 			switch ( $field['type'] ) {
 				case 'items':
 					$schema[ $name ] = self::listing( self::object( self::fields( $field['fields'], $links ) ) );
@@ -193,15 +198,26 @@ final class Writer {
 						$schema[ $name ] = array( 'type' => 'string', 'enum' => array_merge( array( '' ), $names ), 'description' => 'Category of the posts, or empty for all' );
 					}
 					break;
+				case 'toggle':
+					if ( ! empty( $field['ai'] ) ) {
+						$schema[ $name ] = array( 'type' => 'boolean' );
+					}
+					break;
 				case 'category':
 				case 'product':
 				case 'address':
 				case 'shortcode':
-				case 'toggle':
 				case 'pattern':
+				case 'amount':
+				case 'day':
+				case 'pages':
 					break;
 				default:
 					$schema[ $name ] = self::string( 'eyebrow' === $label ? 'One to three words above the title, or empty' : ( 'title' === $label ? 'At most nine words' : ( 'points' === $label ? 'Three to five points, one in each line' : ( 'long' === $field['type'] ? 'One to three sentences' : '' ) ) ) );
+			}
+
+			if ( isset( $field['about'], $schema[ $name ] ) ) {
+				$schema[ $name ]['description'] = $field['about'];
 			}
 		}
 
@@ -570,7 +586,7 @@ final class Writer {
 		foreach ( $fields as $name => $field ) {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
 
-			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product' ), true ) ) {
+			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || ( isset( $field['ai'] ) ? ! $field['ai'] : in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product', 'amount', 'day', 'pages' ), true ) ) ) {
 				$new[ $name ] = $was;
 			} elseif ( 'term' === $field['type'] && $was && ! $new[ $name ] ) {
 				$new[ $name ] = $was;
@@ -583,7 +599,13 @@ final class Writer {
 				}
 
 				foreach ( $new[ $name ] as $i => $item ) {
-					if ( isset( $was[ $i ] ) ) {
+					// A form that has moved keeps where its mail goes.
+					if ( isset( $item['kind'] ) && 'form' === $item['kind'] ) {
+						$form = current( wp_list_filter( $was, array( 'kind' => 'form' ) ) );
+						if ( $form ) {
+							$new[ $name ][ $i ] = self::keep( $item, $form, $field['fields'], $links );
+						}
+					} elseif ( isset( $was[ $i ] ) && ( ! isset( $item['kind'] ) || $item['kind'] === $was[ $i ]['kind'] ) ) {
 						$new[ $name ][ $i ] = self::keep( $item, $was[ $i ], $field['fields'], $links );
 					}
 				}
