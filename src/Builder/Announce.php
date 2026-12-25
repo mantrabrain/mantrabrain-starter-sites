@@ -36,6 +36,11 @@ final class Announce {
 	const SCRIPT = '(function(d,e,o,h,s,z,i){e=d.getElementById("bk-announce");o=e.dataset;h=o.when;s=0;if(!o.bar&&!e.close&&!e.showPopover)return;function k(){try{localStorage[o.id]=Date.now()}catch(x){}}function v(){clearInterval(i);e.matches(":modal,:popover-open")||(e.close?e.showModal():e.showPopover())}function on(t,n,f){t.addEventListener(n,f)}try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(o.until<Date.now()/1e3||o.bar&&z)return e.remove();if(o.bar){z=e.lastChild;z.hidden=0;z.onclick=function(){k();e.remove()};return}if(h=="leave"){h="read";matchMedia("(hover:hover)").matches&&(h="-",on(d.documentElement,"mouseleave",function(c){c.clientY<1&&(h="")}))}z||h=="click"||(i=setInterval(function(){s++;(h=="wait"?s>=o.wait:h?h=="read"&&s>4&&(scrollY+innerHeight)*2>d.body.scrollHeight:1)&&!d.querySelector(":modal,:popover-open")&&!/^(IN|TEXTA|SEL)/.test(d.activeElement.tagName)&&v()},1e3));on(d,"click",function(c,a){a=c.target;if(a==e)return e.close&&e.close();a=a.closest("a");a&&(a.hash=="#bk-announce"?(c.preventDefault(),v()):e.contains(a)&&k())});on(d,"keydown",function(c){c.key=="Escape"&&!e.close&&e.hidePopover()});e.onsubmit=e.onclose=k;on(e,"toggle",function(c){c.newState=="closed"&&k()});e.querySelector(".bk-form__done,.bk-form__error")&&v()})(document)';
 
 	/**
+	 * A bar needs only the part that closes it: 0.3 kB.
+	 */
+	const BAR = '(function(e,o,b,z){o=e.dataset;b=e.lastChild;try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(z||o.until<Date.now()/1e3)return e.remove();b.hidden=0;b.onclick=function(){try{localStorage[o.id]=Date.now()}catch(x){}e.remove()}})(document.getElementById("bk-announce"))';
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
@@ -299,7 +304,7 @@ final class Announce {
 		$now = self::now();
 
 		if ( $now && $now['is_bar'] ) {
-			echo $now['html'] . ( $now['script'] ? self::script() : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
+			echo $now['html'] . ( $now['script'] ? wp_get_inline_script_tag( self::BAR ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 		}
 	}
 

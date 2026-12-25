@@ -22,9 +22,5 @@ body.bk-own{--wc-primary:var(--bk-primary,#1f5eff);--wc-primary-text:var(--bk-on
 .bk-own .bk-section .ambikly-shop{padding-inline:0}
 .bk-own .ambikly-product-card__media img{width:100%;aspect-ratio:1;object-fit:cover}
 @media (max-width:782px){.bk-own .bk-section .ambikly-shop--fit{width:100%;max-width:100%;margin-inline:0;transform:none;left:auto}}
-.bk-head .ambikly-mini-cart__trigger{position:relative;justify-content:center;width:44px;height:44px;padding:0;border-radius:var(--bk-button-radius,10px)}
-.bk-head .ambikly-mini-cart__trigger svg{width:22px;height:22px}
-.bk-head .ambikly-mini-cart__trigger .ambikly-mini-cart__count{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font:600 11px/18px var(--bk-font,inherit)}
-.bk-head .ambikly-mini-cart__count[data-count="0"]{display:none}
 .bk-own .ambikly-btn--buy-now{background:var(--bk-ink,#10131a);border-color:var(--bk-ink,#10131a);color:var(--bk-base,#fff)}.bk-own .ambikly-btn--buy-now:hover{background:color-mix(in srgb,var(--bk-ink,#10131a) 86%,var(--bk-base,#fff));color:var(--bk-base,#fff)}
 .bk-own .bk-content>:is(.ambikly-product-detail,.ambikly-account,.ambikly-shop,.ambikly-cart,.ambikly-checkout){width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0}

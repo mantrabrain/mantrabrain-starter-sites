@@ -33,7 +33,7 @@ final class Canvas {
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ), 5 );
-		add_action( 'wp_head', array( __CLASS__, 'description' ), 1 );
+		add_action( 'wp_head', array( Meta::class, 'head' ), 1 );
 	}
 
 	/**
@@ -180,20 +180,5 @@ final class Canvas {
 		$own = is_page() && ! Preview::is_on() ? get_post_meta( get_queried_object_id(), self::SEO_TITLE, true ) : '';
 
 		return $own ? esc_html( $own ) : $title;
-	}
-
-	/**
-	 * Description for search engines, when no SEO plugin writes one.
-	 */
-	public static function description() {
-		if ( ! is_page() || Preview::is_on() || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) ) {
-			return;
-		}
-
-		$text = get_post_meta( get_queried_object_id(), self::SEO_DESCRIPTION, true );
-
-		if ( $text ) {
-			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
-		}
 	}
 }

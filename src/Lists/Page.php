@@ -241,7 +241,7 @@ final class Page {
 		$post = get_queried_object();
 		$text = self::summary( $post, $list );
 
-		if ( $text && ! defined( 'WPSEO_VERSION' ) && ! defined( 'RANK_MATH_VERSION' ) && ! defined( 'AIOSEO_VERSION' ) && ! defined( 'SEOPRESS_VERSION' ) ) {
+		if ( $text && ! \Blocklify\News\Article::has_seo() ) {
 			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
 		}
 

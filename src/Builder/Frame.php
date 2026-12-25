@@ -565,6 +565,7 @@ final class Frame {
 		// WordPress wants to hear this earlier, but which page it is shows only now.
 		$GLOBALS['_wp_theme_features']['title-tag'] = true;
 		add_theme_support( 'responsive-embeds' );
+		$GLOBALS['content_width'] = 1160; // The column of the theme would make the photos small and blurred.
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 
 		foreach ( $wp_filter as $hook => $callbacks ) {
@@ -580,11 +581,45 @@ final class Frame {
 
 		add_filter( 'woocommerce_locate_template', array( __CLASS__, 'shop_template' ), 99, 2 );
 		add_filter( 'wc_get_template_part', array( __CLASS__, 'shop_template_part' ), 99, 3 );
+		add_filter( 'wp_omit_loading_attr_threshold', array( __CLASS__, 'eager' ) );
+		add_filter( 'get_the_terms', array( __CLASS__, 'real_topics' ), 10, 3 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX - 1 ); // Before others make bundles of what is left.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'drop_theme_files' ), PHP_INT_MAX );
 		remove_action( 'woocommerce_sidebar', 'woocommerce_get_sidebar', 10 );
 		add_action( 'wp_footer', array( __CLASS__, 'drop_theme_files' ), 0 );
+	}
+
+	/**
+	 * Only the first photo loads at once. WordPress takes three, because it does not know how large they are.
+	 *
+	 * @return int
+	 */
+	public static function eager() {
+		return 1;
+	}
+
+	/**
+	 * A story nobody has sorted stands without a topic, not under Uncategorized.
+	 *
+	 * @param \WP_Term[]|\WP_Error $terms
+	 * @param int                  $post_id
+	 * @param string               $taxonomy
+	 * @return \WP_Term[]|\WP_Error
+	 */
+	public static function real_topics( $terms, $post_id, $taxonomy ) {
+		if ( 'category' !== $taxonomy || ! is_array( $terms ) ) {
+			return $terms;
+		}
+
+		return array_values(
+			array_filter(
+				$terms,
+				static function ( $term ) {
+					return 'uncategorized' !== $term->slug;
+				}
+			)
+		);
 	}
 
 	/**
@@ -710,7 +745,12 @@ final class Frame {
 	 * For a page without the theme.
 	 */
 	public static function enqueue() {
+		$is_canvas = Canvas::is_canvas();
 		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		if ( ! $is_canvas ) {
+			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/article.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
 
 		// A pale main colour is fine for a button, but nobody can read links in it.
 		$colors = Styles::get()['colors'];
@@ -718,9 +758,13 @@ final class Frame {
 			self::add_css( '.bk-own{--bk-link:var(--bk-ink,#10131a)}' );
 		}
 
-
 		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
-			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/cart.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+			// A page of sections needs the rules of the shop only when it shows products. A synced pattern may do so.
+			if ( ! $is_canvas || Preview::is_on() || preg_match( '#ambikly|woocommerce|\[product|wp:block #', (string) get_post_field( 'post_content', get_queried_object_id() ) ) ) {
+				self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			}
 		}
 		self::enqueue_parts();
 	}

@@ -315,7 +315,7 @@ final class Article {
 	 */
 	public static function head() {
 		$graph = array();
-		$crumb = array( array( get_bloginfo( 'name', 'raw' ), home_url( '/' ) ) );
+		$crumb = array( array( self::plain( get_bloginfo( 'name', 'raw' ) ), home_url( '/' ) ) );
 		$text  = '';
 
 		if ( is_singular( 'post' ) ) {
@@ -324,7 +324,7 @@ final class Article {
 			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( $post->post_content ), 30, ' …' ) );
 			$title  = self::plain( get_the_title( $post ) );
 			$url    = get_permalink( $post );
-			$image  = $locked ? false : wp_get_attachment_image_src( (int) get_post_thumbnail_id( $post ), 'large' );
+			$image  = $locked ? false : self::photo( (int) get_post_thumbnail_id( $post ) );
 			$topics = array_values(
 				array_filter(
 					get_the_category( $post->ID ),
@@ -342,7 +342,7 @@ final class Article {
 				'datePublished'    => get_the_date( 'c', $post ),
 				'dateModified'     => get_the_modified_date( 'c', $post ),
 				'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', $post->post_author ), 'url' => get_author_posts_url( $post->post_author ) ),
-				'publisher'        => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name', 'raw' ), 'url' => home_url( '/' ) ),
+				'publisher'        => array( '@type' => 'Organization', 'name' => self::plain( get_bloginfo( 'name', 'raw' ) ), 'url' => home_url( '/' ) ),
 			);
 			$logo   = self::logo();
 
@@ -362,7 +362,7 @@ final class Article {
 
 			$crumb[] = array( $title, $url );
 			$graph[] = $data;
-			$tags    = array( 'og:type' => 'article', 'og:title' => $title, 'og:url' => $url, 'og:site_name' => get_bloginfo( 'name', 'raw' ), 'og:description' => $text, 'article:published_time' => $data['datePublished'], 'article:modified_time' => $data['dateModified'] );
+			$tags    = array( 'og:type' => 'article', 'og:title' => $title, 'og:url' => $url, 'og:site_name' => self::plain( get_bloginfo( 'name', 'raw' ) ), 'og:description' => $text, 'article:published_time' => $data['datePublished'], 'article:modified_time' => $data['dateModified'] );
 
 			if ( $image ) {
 				$tags += array( 'og:image' => $image[0], 'og:image:width' => $image[1], 'og:image:height' => $image[2] );
@@ -403,10 +403,22 @@ final class Article {
 	}
 
 	/**
+	 * A photo with its real size. WordPress would give the size it has in the column of the theme.
+	 *
+	 * @param int $id
+	 * @return array|false Address, width, height.
+	 */
+	public static function photo( $id ) {
+		$size = $id ? image_get_intermediate_size( $id, 'large' ) : false;
+
+		return $size && ! empty( $size['url'] ) ? array( $size['url'], $size['width'], $size['height'] ) : ( $id ? wp_get_attachment_image_src( $id, 'full' ) : false );
+	}
+
+	/**
 	 * @param string $text
 	 * @return string
 	 */
-	private static function plain( $text ) {
+	public static function plain( $text ) {
 		return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) ) );
 	}
 
@@ -415,7 +427,7 @@ final class Article {
 	 *
 	 * @return string
 	 */
-	private static function logo() {
+	public static function logo() {
 		$header = Frame::about( 'header' );
 		$photo  = isset( $header['data']['logo'] ) ? \Blocklify\Builder\Photos::get( $header['data']['logo'] ) : null;
 

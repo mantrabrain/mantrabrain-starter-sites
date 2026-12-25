@@ -532,7 +532,7 @@ final class Stories {
 			. '.bk-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em}'
 			. '.bk-stories .wp-block-post-title{overflow-wrap:break-word;text-wrap:pretty}'
 			. '.bk-stories .wp-block-post-excerpt p{margin:0}'
-			. '.bk-stories .bk-thumb{flex:0 0 clamp(84px,26%,128px);margin:0}'
+			. '.bk-stories .bk-thumb{flex:0 0 clamp(84px,26%,128px);margin:0}[dir=rtl] .bk-stories .bk-thumb{margin:0 12px 0 0!important}'
 			. '.bk-stories .bk-words{flex:1 1 0;min-width:0}'
 			. '.bk-cards .wp-block-post-template{gap:clamp(34px,4vw,48px) clamp(20px,2.6vw,32px)}.bk-cards.is-small .wp-block-post-template{gap:28px 24px;--bk-gap:24px}'
 			// WordPress counts columns with a gap that classic themes do not have.
