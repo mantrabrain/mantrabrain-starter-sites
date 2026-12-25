@@ -60,6 +60,22 @@ const App = () => {
 		document.body.classList.toggle( 'bk-full', full );
 	}, [ full ] );
 
+	useEffect( () => {
+		// The menu of WordPress follows, and on a small screen the tab comes into view.
+		document.querySelectorAll( '#adminmenu .current ~ li a, #adminmenu li.current a, #toplevel_page_blocklify-ai .wp-submenu a' ).forEach( ( a ) => {
+			if ( a.closest( '#toplevel_page_blocklify-ai .wp-submenu' ) ) {
+				const on = ( a.hash || '#/' ) === '#/' + screen;
+				a.parentNode.classList.toggle( 'current', on );
+				a.classList.toggle( 'current', on );
+				on ? a.setAttribute( 'aria-current', 'page' ) : a.removeAttribute( 'aria-current' );
+			}
+		} );
+		document.querySelectorAll( '.bk-top nav [aria-current], .bk-settings nav [aria-current]' ).forEach( ( a ) => {
+			const nav = a.parentNode;
+			nav.scrollLeft = a.offsetLeft - nav.offsetLeft - ( nav.clientWidth - a.offsetWidth ) / 2;
+		} );
+	}, [ screen, rest[ 0 ] ] );
+
 	const Screen = { '': Home, websites: Websites, sites: Starter, history: History, messages: boot.messages ? Messages : Home, settings: Settings, help: Help, job: JobScreen, new: Create, studio: Studio }[ screen ] || Home;
 
 	return (

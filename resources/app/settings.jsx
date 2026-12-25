@@ -8,7 +8,6 @@ const tabs = [
 	[ 'ai', __( 'AI', 'blocklify-ai' ) ],
 	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ) ],
 	[ 'import', __( 'Import', 'blocklify-ai' ) ],
-	[ 'speed', __( 'Performance', 'blocklify-ai' ) ],
 	[ 'people', __( 'Permissions', 'blocklify-ai' ) ],
 	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ) ],
 ];
@@ -85,12 +84,9 @@ export const Settings = ( { args } ) => {
 						{ toggle( 'import_clean', __( 'Remove earlier demo content', 'blocklify-ai' ), __( 'The start value for each import. You can change it there.', 'blocklify-ai' ) ) }
 						{ toggle( 'import_identity', __( 'Take the name and logo of the demo', 'blocklify-ai' ), __( 'Off keeps your site title, tagline and logo.', 'blocklify-ai' ) ) }
 						{ number( 'import_timeout', __( 'Seconds to wait for the demo server', 'blocklify-ai' ), __( 'Raise this when files often fail to load.', 'blocklify-ai' ) ) }
-					</> }
-					{ tab === 'speed' && <>
 						{ number( 'batch_seconds', __( 'Seconds of work in one step', 'blocklify-ai' ), __( 'Lower it when your server stops during imports. Higher is faster.', 'blocklify-ai' ) ) }
 						{ toggle( 'background', __( 'Go on when the page is closed', 'blocklify-ai' ), __( 'Uses the scheduled tasks of WordPress.', 'blocklify-ai' ) ) }
 						{ number( 'cache_hours', __( 'Hours to remember the list of demos', 'blocklify-ai' ) ) }
-						<p className="bk-muted">{ __( 'Visitors load only a few style rules, on pages that use them. The one script is a few lines for an announcement that opens or can be closed.', 'blocklify-ai' ) }</p>
 					</> }
 					{ tab === 'people' && <>
 						{ roles( 'roles_build', __( 'Who may use the studio?', 'blocklify-ai' ), __( 'Only roles that may edit pages are listed.', 'blocklify-ai' ) ) }
