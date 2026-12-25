@@ -423,6 +423,7 @@ final class Job {
 			)
 		);
 		Content::seal( $job['record'] );
+		Backup::seal( $job['record'] );
 		delete_option( self::STOP );
 		wp_clear_scheduled_hook( self::CRON );
 	}
@@ -1131,6 +1132,7 @@ final class Job {
 		}
 
 		Content::seal( $job['record'] );
+		Backup::seal( $job['record'] );
 
 		$front = (int) get_option( 'page_on_front' );
 		$pages = Content::ids( "p.post_type = 'page' AND p.post_status IN ('publish', 'draft')", 0, $job['record'] );
@@ -1164,7 +1166,12 @@ final class Job {
 	 */
 	private static function step_remove( &$job, $until ) {
 		if ( ! $job['state'] ) {
-			Composer::undo( $job['record'] );
+			$kept = Composer::undo( $job['record'] );
+
+			if ( $kept ) {
+				/* translators: %d: number of pages */
+				$job['notes'][] = sprintf( _n( '%d page stays as it is, because somebody changed it after the launch.', '%d pages stay as they are, because somebody changed them after the launch.', $kept, 'blocklify-ai' ), $kept );
+			}
 		}
 
 		$notes = $job['state'];

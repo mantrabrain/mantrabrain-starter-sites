@@ -103,6 +103,27 @@ final class Content {
 	}
 
 	/**
+	 * Whether a post still looks as its import has left it.
+	 *
+	 * @param int $id
+	 * @return bool
+	 */
+	public static function is_untouched($id) {
+		$seal = get_post_meta($id, self::SEAL, true);
+
+		return $seal && self::look(get_post($id)) === $seal;
+	}
+
+	/**
+	 * The post is back as its import has left it, only later.
+	 *
+	 * @param int $id
+	 */
+	public static function seal_again($id) {
+		update_post_meta($id, self::SEAL, self::look(get_post($id)));
+	}
+
+	/**
 	 * Imported posts.
 	 *
 	 * @param string $where A fixed condition, no user input.
@@ -146,7 +167,14 @@ final class Content {
 		foreach (array("p.post_type <> 'attachment'", "p.post_type = 'attachment'") as $where) {
 			while ($ids = self::ids($where, 20, $record)) {
 				foreach ($ids as $id) {
-					if (self::is_changed($id) || self::is_image_in_use($id)) {
+					$user = self::is_changed($id) ? 0 : self::image_user($id, $record);
+					$other = $user ? get_post_meta($user, self::META, true) : '';
+
+					if ($other) {
+						// Another launch shows this image, too. It goes when that one is taken back.
+						update_post_meta($id, self::META, $other);
+						$notes['removed']++;
+					} elseif (null !== $user) {
 						// From now on it is the owner's.
 						delete_post_meta($id, self::META);
 						delete_post_meta($id, self::SEAL);
@@ -182,32 +210,42 @@ final class Content {
 	}
 
 	/**
-	 * Whether something that will stay shows this image.
+	 * Something that will stay and shows this image.
 	 *
 	 * @param int $id
-	 * @return bool
+	 * @param string $record Import that is taken back. What other imports have made stays, and with it their images.
+	 * @return int|null Post.
 	 */
-	private static function is_image_in_use($id) {
+	private static function image_user($id, $record) {
 		global $wpdb;
 
 		$file = 'attachment' === get_post_type($id) ? get_post_meta($id, '_wp_attached_file', true) : '';
 
 		if (!$file) {
-			return false;
+			return null;
 		}
 
 		$like = '%' . $wpdb->esc_like(preg_replace('/\.[^.]+$/', '', $file)) . '%';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
-		return (bool) $wpdb->get_var($wpdb->prepare(
+		$found = $wpdb->get_var($wpdb->prepare(
 			"SELECT p.ID FROM $wpdb->posts p LEFT JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' AND m.meta_value = %s
-			WHERE p.post_type NOT IN ('attachment', 'revision') AND p.post_status NOT IN ('trash', 'auto-draft') AND (p.post_content LIKE %s OR m.meta_id IS NOT NULL)
-			AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta t WHERE t.post_id = p.ID AND t.meta_key = %s) LIMIT 1",
+			WHERE p.post_type NOT IN ('attachment', 'revision') AND p.post_status NOT IN ('trash', 'auto-draft') AND (p.post_content LIKE %s OR m.meta_id IS NOT NULL
+				OR EXISTS (SELECT 1 FROM $wpdb->postmeta g WHERE g.post_id = p.ID AND ((g.meta_key = '_product_image_gallery' AND FIND_IN_SET(%s, g.meta_value)) OR (g.meta_key LIKE 'bk\\_%%' AND (g.meta_value = %s OR g.meta_value LIKE %s)))))
+			AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta t WHERE t.post_id = p.ID AND t.meta_key = %s AND (%s = '' OR t.meta_value = %s)) ORDER BY EXISTS (SELECT 1 FROM $wpdb->postmeta x WHERE x.post_id = p.ID AND x.meta_key = %s) LIMIT 1",
 			(string) $id,
 			$like,
+			(string) $id,
+			(string) $id,
+			'%i:' . (int) $id . ';%',
+			self::META,
+			$record,
+			$record,
 			self::META
 		));
 		// phpcs:enable
+
+		return $found ? (int) $found : null;
 	}
 
 	/**
@@ -231,7 +269,7 @@ final class Content {
 			$objects = get_objects_in_term($id, $term->taxonomy);
 			$children = is_taxonomy_hierarchical($term->taxonomy) ? get_term_children($id, $term->taxonomy) : array();
 
-			if (('nav_menu' !== $term->taxonomy && $objects && !is_wp_error($objects)) || ($children && !is_wp_error($children)) || (int) get_option('default_' . $term->taxonomy) === $id) {
+			if (($objects && !is_wp_error($objects)) || ($children && !is_wp_error($children)) || (int) get_option('default_' . $term->taxonomy) === $id) {
 				delete_term_meta($id, self::META);
 				continue;
 			}

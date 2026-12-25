@@ -86,6 +86,103 @@ final class Backup {
 	}
 
 	/**
+	 * The import or the launch is done: forget what it has not touched. What the owner changes there from now on is no part
+	 * of it, and going back must not take it away.
+	 *
+	 * @param string $record
+	 */
+	public static function seal($record) {
+		$backup = self::get();
+
+		if (!$backup || $backup['record'] !== $record || !empty($backup['sealed'])) {
+			return;
+		}
+
+		global $wpdb;
+		$mods = 'theme_mods_' . $backup['stylesheet'];
+
+		// Widgets that only the starter site brought.
+		foreach ($wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'") as $name) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if (!isset($backup['options'][$name])) {
+				$backup['options'][$name] = null;
+			}
+		}
+
+		// The design has many settings in one option.
+		if (array_key_exists($mods, $backup['options'])) {
+			$was = $backup['options'][$mods] ? (array) $backup['options'][$mods][0] : array();
+			$now = (array) get_option($mods, array());
+			$backup['mods'] = array();
+
+			foreach (array_keys($was + $now) as $name) {
+				if (!array_key_exists($name, $was)) {
+					$backup['mods'][$name] = null;
+				} elseif (!array_key_exists($name, $now) || maybe_serialize($now[$name]) !== maybe_serialize($was[$name])) {
+					$backup['mods'][$name] = array($was[$name]);
+				}
+			}
+
+			// Goes with the extra CSS.
+			unset($backup['mods']['custom_css_post_id'], $backup['options'][$mods]);
+		}
+
+		$same = array();
+		foreach ($backup['options'] as $name => $value) {
+			if (maybe_serialize(self::read($name)) === maybe_serialize($value)) {
+				$same[] = $name;
+			}
+		}
+
+		// When the page at the front is deleted, WordPress changes all of these on its own.
+		$front = array('show_on_front', 'page_on_front', 'page_for_posts');
+		if (array_diff(array_intersect($front, array_keys($backup['options'])), $same)) {
+			$same = array_diff($same, $front);
+		}
+
+		$backup['options'] = array_diff_key($backup['options'], array_flip($same));
+
+		if (wp_get_custom_css($backup['stylesheet']) === $backup['css']) {
+			$backup['css'] = null;
+		}
+		if ($backup['native'] && get_post_field('post_content', $backup['native'][0]) === $backup['native'][1]) {
+			$backup['native'] = null;
+		}
+
+		$backup['sealed'] = true;
+		update_option(self::OPTION, $backup, false);
+	}
+
+	/**
+	 * Whether going back needs the theme of that time.
+	 *
+	 * @param array $backup
+	 * @return bool
+	 */
+	private static function needs_theme($backup) {
+		return empty($backup['sealed']) || !empty($backup['mods']) || null !== $backup['css'] || $backup['native']
+			|| preg_grep('/^(widget_|theme_mods_|sidebars_widgets$)/', array_keys($backup['options']));
+	}
+
+	/**
+	 * Put single settings of the design back.
+	 *
+	 * @param array $mods All settings of a theme.
+	 * @param array $was  name => array(value), or null when there was none.
+	 * @return array
+	 */
+	private static function put_mods($mods, $was) {
+		foreach ($was as $name => $value) {
+			if (null === $value) {
+				unset($mods[$name]);
+			} else {
+				$mods[$name] = $value[0];
+			}
+		}
+
+		return $mods;
+	}
+
+	/**
 	 * An import in the row of copies is gone, but not by going back to its copy.
 	 *
 	 * When its content was removed, the next one leads back to the setup from before both. When it was only taken out of
@@ -123,8 +220,17 @@ final class Backup {
 					}
 				}
 			} else {
-				$after['css'] = $copy['css'];
+				$name = 'theme_mods_' . $copy['stylesheet'];
+				$after['css'] = null === $copy['css'] ? $after['css'] : $copy['css'];
 				$after['native'] = $copy['native'] ? $copy['native'] : $after['native'];
+
+				if (array_key_exists($name, $options)) {
+					unset($after['mods']);
+				} elseif (array_key_exists($name, $after['options'])) {
+					$after['options'][$name] = array(self::put_mods($after['options'][$name] ? (array) $after['options'][$name][0] : array(), isset($copy['mods']) ? $copy['mods'] : array()));
+				} else {
+					$after['mods'] = (isset($copy['mods']) ? $copy['mods'] : array()) + (isset($after['mods']) ? $after['mods'] : array());
+				}
 			}
 
 			$after['options'] = array_merge($after['options'], $options);
@@ -193,17 +299,21 @@ final class Backup {
 			return new \WP_Error('no_backup', __('There is no earlier setup to go back to.', 'blocklify-ai'));
 		}
 
-		if (get_stylesheet() !== $backup['stylesheet']) {
+		if (get_stylesheet() !== $backup['stylesheet'] && self::needs_theme($backup)) {
 			/* translators: %s: name of a theme */
 			return new \WP_Error('other_theme', sprintf(__('The earlier setup belongs to the theme %s. Activate that theme first.', 'blocklify-ai'), wp_get_theme($backup['stylesheet'])->get('Name')));
 		}
 
 		// Widgets that only the starter site had.
 		global $wpdb;
-		foreach ($wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'") as $name) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach (empty($backup['sealed']) ? $wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'") : array() as $name) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if (!isset($backup['options'][$name])) {
 				$backup['options'][$name] = null;
 			}
+		}
+
+		if (!empty($backup['mods'])) {
+			$backup['options']['theme_mods_' . $backup['stylesheet']] = array(self::put_mods((array) get_option('theme_mods_' . $backup['stylesheet'], array()), $backup['mods']));
 		}
 
 		foreach ($backup['options'] as $name => $value) {
@@ -216,7 +326,7 @@ final class Backup {
 			}
 		}
 
-		if (wp_get_custom_css() !== $backup['css']) {
+		if (null !== $backup['css'] && wp_get_custom_css() !== $backup['css']) {
 			wp_update_custom_css_post($backup['css']);
 		}
 
@@ -230,6 +340,10 @@ final class Backup {
 		if (!empty($backup['native'][0]) && get_post($backup['native'][0])) {
 			\Blocklify\Design\Styles::write_native($backup['native'][0], $backup['native'][1]);
 		}
+
+		// Header and footer are drawn again: what they link to may have changed since the copy.
+		\Blocklify\Builder\Frame::forget();
+		\Blocklify\Builder\Announce::forget();
 
 		foreach ($backup['menus'] as $id => $menu) {
 			if (is_nav_menu($id) && !get_term_by('name', $menu['name'], 'nav_menu')) {

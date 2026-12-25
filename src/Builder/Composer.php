@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
 final class Composer {
 
 	const BEFORE = 'blocklify_ai_before_';
+	const FIELDS = array( 'post_title', 'post_name', 'post_content', 'post_status' );
 
 	/**
 	 * Names of all photos of the plugin that the pages use.
@@ -229,7 +230,7 @@ final class Composer {
 				$site['pages'][ $state['made'] ]['post_id'] = $id;
 				$site['pages'][ $state['made'] ]['hash']    = '';
 				$job['counts']['page']                      = isset( $job['counts']['page'] ) ? $job['counts']['page'] + 1 : 1;
-				Sites::write( $site );
+				self::note( $site['id'], $page['id'], array( 'post_id' => $id, 'hash' => '' ) );
 			}
 
 			$job['done']  = $state['made'] + 1;
@@ -247,15 +248,22 @@ final class Composer {
 		for ( ; $state['filled'] < count( $site['pages'] ); $state['filled']++ ) {
 			$i    = $state['filled'];
 			$page = $site['pages'][ $i ];
-			$post = get_post( $page['post_id'] );
+			$post = $page['post_id'] ? get_post( $page['post_id'] ) : null;
 			$new  = '' === $page['hash'];
 
-			if ( ! $new && self::is_changed( $page ) && ! in_array( $page['id'], $overwrite, true ) ) {
+			if ( ! $post ) {
+				// Somebody has added it in the studio, or deleted it on the site, while this launch was going on.
+				/* translators: %s: title of a page */
+				$job['notes'][] = sprintf( __( '"%s" was left out. Launch again to add it.', 'blocklify-ai' ), $page['title'] );
+			} elseif ( ! user_can( $job['user'], 'edit_post', $post->ID ) ) {
+				/* translators: %s: title of a page */
+				$job['notes'][] = sprintf( __( '"%s" stays as it is, because your account may not change this page.', 'blocklify-ai' ), $page['title'] );
+			} elseif ( ! $new && self::is_changed( $page ) && ! in_array( $page['id'], $overwrite, true ) ) {
 				/* translators: %s: title of a page */
 				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'blocklify-ai' ), $page['title'] );
 			} else {
 				if ( ! $new ) {
-					self::remember( $record, $post );
+					self::remember( $record, $post, $page['hash'] );
 				}
 
 				$content = self::content( $site, $page, $links );
@@ -278,9 +286,13 @@ final class Composer {
 				}
 
 				self::seo( $post->ID, $page['seo'], $new );
-				$site['pages'][ $i ]['hash'] = md5( get_post( $post->ID )->post_content );
+				$after = get_post( $post->ID );
+				if ( ! $new ) {
+					self::remember_after( $record, $after );
+				}
+				$site['pages'][ $i ]['hash'] = md5( $after->post_content );
 				$job['counts']['updated']    = isset( $job['counts']['updated'] ) ? $job['counts']['updated'] + ( $new ? 0 : 1 ) : ( $new ? 0 : 1 );
-				Sites::write( $site );
+				self::note( $site['id'], $page['id'], array( 'hash' => $site['pages'][ $i ]['hash'] ) );
 			}
 
 			$job['done']  = count( $site['pages'] ) + $i + 1;
@@ -337,14 +349,43 @@ final class Composer {
 		if ( $may_design ) {
 			Announce::save( $site, $everywhere );
 		}
-		$site['styles']['whole_site'] = $may_design ? $everywhere : $is_shared;
 
-		$site['status'] = 'live';
-		$site['record'] = $record;
-		$site['rev']++;
-		Sites::write( $site );
+		// Only what the launch knows better. The rest may have been saved in the studio in the meantime.
+		Sites::update(
+			$site['id'],
+			static function ( $now ) use ( $record, $may_design, $everywhere, $is_shared ) {
+				$now['styles']['whole_site'] = $may_design ? $everywhere : $is_shared;
+				$now['status']               = 'live';
+				$now['record']               = $record;
+				$now['rev']++;
+
+				return $now;
+			}
+		);
 
 		return true;
+	}
+
+	/**
+	 * Write down which post a page of a website has become.
+	 *
+	 * @param string $site_id
+	 * @param string $page_id
+	 * @param array  $facts   post_id, hash.
+	 */
+	private static function note( $site_id, $page_id, $facts ) {
+		Sites::update(
+			$site_id,
+			static function ( $site ) use ( $page_id, $facts ) {
+				foreach ( $site['pages'] as $i => $page ) {
+					if ( $page['id'] === $page_id ) {
+						$site['pages'][ $i ] = array_merge( $page, $facts );
+					}
+				}
+
+				return $site;
+			}
+		);
 	}
 
 	/**
@@ -419,36 +460,114 @@ final class Composer {
 	 *
 	 * @param string   $record
 	 * @param \WP_Post $post
+	 * @param string   $hash Of the content of the last launch.
 	 */
-	private static function remember( $record, $post ) {
+	private static function remember( $record, $post, $hash ) {
 		$before = get_option( self::BEFORE . $record );
 		$before = is_array( $before ) ? $before : array();
 
 		if ( ! isset( $before[ $post->ID ] ) ) {
-			$before[ $post->ID ] = array(
-				'post_title'   => $post->post_title,
-				'post_name'    => $post->post_name,
-				'post_content' => $post->post_content,
-				'post_status'  => $post->post_status,
+			$before[ $post->ID ] = array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) + array(
+				'hash'   => $hash,
+				'sealed' => Content::is_untouched( $post->ID ),
 			);
 			update_option( self::BEFORE . $record, $before, false );
 		}
 	}
 
 	/**
-	 * Take back what a launch changed on pages that were there before.
+	 * Keep how the launch left the page. What is different when it is undone was changed by the owner.
+	 *
+	 * @param string   $record
+	 * @param \WP_Post $post
+	 */
+	private static function remember_after( $record, $post ) {
+		$before = get_option( self::BEFORE . $record );
+
+		if ( isset( $before[ $post->ID ] ) ) {
+			$before[ $post->ID ]['after'] = array_map( 'md5', array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) );
+			update_option( self::BEFORE . $record, $before, false );
+		}
+	}
+
+	/**
+	 * A later launch has changed the same page. It keeps its result, and its own undo now leads back to the time before both.
 	 *
 	 * @param string $record
-	 * @return int Number of pages.
+	 * @param int    $id
+	 * @param array  $was  The page before this launch.
+	 * @return bool Whether there is one.
+	 */
+	private static function hand_on( $record, $id, $was ) {
+		$later = array();
+
+		// Newest first, so the last one is the next after this.
+		foreach ( History::all() as $item ) {
+			if ( $item['id'] === $record ) {
+				break;
+			}
+
+			$before = get_option( self::BEFORE . $item['id'] );
+
+			if ( isset( $before[ $id ] ) ) {
+				$later = array( $item['id'], $before );
+			}
+		}
+
+		if ( ! $later ) {
+			return false;
+		}
+
+		list( $next, $before ) = $later;
+
+		// Changes by hand between the two launches are the owner's.
+		if ( empty( $was['after'] ) || md5( $before[ $id ]['post_content'] ) === $was['after']['post_content'] ) {
+			$before[ $id ] = array_intersect_key( $before[ $id ], array( 'after' => 1 ) ) + $was;
+			update_option( self::BEFORE . $next, $before, false );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Take back what a launch changed on pages that were there before. What the owner has changed since stays.
+	 *
+	 * @param string $record
+	 * @return int Number of pages that stay, because somebody changed them.
 	 */
 	public static function undo( $record ) {
 		$before = get_option( self::BEFORE . $record );
-		$count  = 0;
+		$before = is_array( $before ) ? $before : array();
+		$hashes = array();
+		$kept   = 0;
 
-		foreach ( is_array( $before ) ? $before : array() as $id => $fields ) {
-			if ( get_post( $id ) ) {
-				wp_update_post( wp_slash( array_merge( array( 'ID' => $id ), $fields ) ) );
-				$count++;
+		foreach ( $before as $id => $was ) {
+			$post = get_post( $id );
+
+			if ( ! $post || self::hand_on( $record, $id, $was ) ) {
+				continue;
+			}
+
+			$fields = array_intersect_key( $was, array_flip( self::FIELDS ) );
+
+			foreach ( isset( $was['after'] ) ? $was['after'] : array() as $name => $hash ) {
+				if ( md5( $post->$name ) !== $hash ) {
+					unset( $fields[ $name ] );
+				}
+			}
+
+			if ( ! isset( $fields['post_content'] ) ) {
+				$kept++;
+				continue;
+			}
+
+			wp_update_post( wp_slash( array( 'ID' => $id ) + $fields ) );
+
+			// Changes by hand that the launch was allowed to replace are back, and the next launch has to ask again.
+			$hashes[ $id ] = ! empty( $was['hash'] ) ? $was['hash'] : md5( get_post( $id )->post_content );
+
+			if ( ! empty( $was['sealed'] ) ) {
+				Content::seal_again( $id );
 			}
 		}
 
@@ -456,35 +575,42 @@ final class Composer {
 		Lists::undo( $record );
 
 		// The website stays in the studio and can be launched again.
-		foreach ( Sites::all() as $entry ) {
-			$site = Sites::get( $entry['id'] );
+		foreach ( array_keys( Sites::all() ) as $site_id ) {
+			$site  = Sites::get( $site_id );
+			$dirty = $site && $site['record'] === $record;
+			$pages = array();
 
-			if ( ! $site ) {
-				continue;
-			}
-
-			$dirty = $site['record'] === $record;
-
-			foreach ( $site['pages'] as $i => $page ) {
-				if ( isset( $before[ $page['post_id'] ] ) ) {
-					$site['pages'][ $i ]['hash'] = md5( get_post( $page['post_id'] ) ? get_post( $page['post_id'] )->post_content : '' );
-					$dirty                       = true;
+			foreach ( $site ? $site['pages'] : array() as $page ) {
+				if ( isset( $hashes[ $page['post_id'] ] ) ) {
+					$pages[ $page['id'] ] = array( 'hash' => $hashes[ $page['post_id'] ] );
 				} elseif ( $page['post_id'] && ( ! get_post( $page['post_id'] ) || get_post_meta( $page['post_id'], Content::META, true ) === $record ) ) {
-					$site['pages'][ $i ]['post_id'] = 0;
-					$site['pages'][ $i ]['hash']    = '';
-					$dirty                          = true;
+					$pages[ $page['id'] ] = array( 'post_id' => 0, 'hash' => '' );
 				}
 			}
 
-			if ( $dirty ) {
-				$site['status'] = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) ) ? 'live' : 'draft';
-				$site['record'] = '';
-				$site['rev']++;
-				Sites::write( $site );
+			if ( ! $dirty && ! $pages ) {
+				continue;
 			}
+
+			Sites::update(
+				$site_id,
+				static function ( $now ) use ( $pages, $record ) {
+					foreach ( $now['pages'] as $i => $page ) {
+						if ( isset( $pages[ $page['id'] ] ) ) {
+							$now['pages'][ $i ] = array_merge( $page, $pages[ $page['id'] ] );
+						}
+					}
+
+					$now['status'] = array_filter( wp_list_pluck( $now['pages'], 'post_id' ) ) ? 'live' : 'draft';
+					$now['record'] = $record === $now['record'] ? '' : $now['record'];
+					$now['rev']++;
+
+					return $now;
+				}
+			);
 		}
 
-		return $count;
+		return $kept;
 	}
 
 	/*
