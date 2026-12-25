@@ -273,6 +273,7 @@ final class Shop {
 	 * @return true|\WP_Error
 	 */
 	public static function add( $input ) {
+		$input = array_filter( $input, 'is_scalar' );
 		$name  = isset( $input['name'] ) ? mb_substr( sanitize_text_field( (string) $input['name'] ), 0, 200 ) : '';
 		$text  = isset( $input['text'] ) ? mb_substr( sanitize_textarea_field( (string) $input['text'] ), 0, 1000 ) : '';
 		$price = isset( $input['price'] ) ? str_replace( ',', '.', trim( (string) $input['price'] ) ) : '';

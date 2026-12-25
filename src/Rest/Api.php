@@ -169,7 +169,7 @@ final class Api {
 	 * @return array|\WP_Error
 	 */
 	private static function starter_site( $request ) {
-		$site = Registry::site( sanitize_text_field( (string) $request['site'] ) );
+		$site = Registry::site( sanitize_text_field( $request['site'] ) );
 
 		return $site ? $site : new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'blocklify-ai' ), array( 'status' => 404 ) );
 	}
@@ -209,7 +209,7 @@ final class Api {
 	 */
 	public static function plugins( $request ) {
 		$site = self::starter_site( $request );
-		$slug = sanitize_key( (string) $request['slug'] );
+		$slug = sanitize_key( $request['slug'] );
 
 		if ( is_wp_error( $site ) ) {
 			return $site;
@@ -228,11 +228,16 @@ final class Api {
 	 * Install and activate a theme of the list.
 	 */
 	public static function theme( $request ) {
-		$slug   = sanitize_key( (string) $request['slug'] );
+		$slug   = sanitize_key( $request['slug'] );
 		$themes = Registry::themes();
 
 		if ( ! isset( $themes[ $slug ] ) ) {
 			return new \WP_Error( 'no_theme', __( 'This theme is not in the list.', 'blocklify-ai' ), array( 'status' => 400 ) );
+		}
+
+		// In a network its administrator says which themes a site may use.
+		if ( wp_get_theme( $slug )->exists() && ! wp_get_theme( $slug )->is_allowed() ) {
+			return new \WP_Error( 'no_access', __( 'This theme is not allowed on this site. Ask the administrator of the network.', 'blocklify-ai' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! wp_get_theme( $slug )->exists() ) {
@@ -293,6 +298,14 @@ final class Api {
 		return is_wp_error( $done ) ? self::fail( $done ) : self::job();
 	}
 
+	/**
+	 * @param mixed $value
+	 * @return string
+	 */
+	private static function string( $value ) {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	/*
 	 * Jobs.
 	 */
@@ -323,13 +336,13 @@ final class Api {
 	}
 
 	public static function undo( $request ) {
-		$done = Job::undo( sanitize_key( (string) $request['record'] ) );
+		$done = Job::undo( sanitize_key( $request['record'] ) );
 
 		return is_wp_error( $done ) ? self::fail( $done ) : self::job();
 	}
 
 	public static function forget( $request ) {
-		History::remove( sanitize_key( (string) $request['id'] ) );
+		History::remove( sanitize_key( $request['id'] ) );
 
 		return self::answer( array( 'history' => App::history() ) );
 	}
@@ -522,8 +535,8 @@ final class Api {
 	}
 
 	public static function convert( $request ) {
-		$from = Library::get( sanitize_key( (string) $request['from'] ) );
-		$to   = Library::get( sanitize_key( (string) $request['to'] ) );
+		$from = Library::get( sanitize_key( $request['from'] ) );
+		$to   = Library::get( sanitize_key( $request['to'] ) );
 
 		if ( ! $from || ! $to ) {
 			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
@@ -532,9 +545,6 @@ final class Api {
 		return self::answer( array( 'data' => Library::convert( Library::clean_data( (array) $request['data'], $from['fields'] ), $from, $to ) ) );
 	}
 
-	/**
-	 * Blocks of a section, for the block editor.
-	 */
 	/**
 	 * What people have made themselves in the block editor, for the section "Your own blocks".
 	 */
@@ -548,8 +558,11 @@ final class Api {
 		return self::answer( array( 'patterns' => $list, 'add' => current_user_can( 'publish_posts' ) ? admin_url( 'post-new.php?post_type=wp_block' ) : '' ) );
 	}
 
+	/**
+	 * Blocks of a section, for the block editor.
+	 */
 	public static function blocks( $request ) {
-		$section = Library::get( sanitize_key( (string) $request['section'] ) );
+		$section = Library::get( sanitize_key( $request['section'] ) );
 
 		if ( ! $section ) {
 			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
@@ -571,13 +584,13 @@ final class Api {
 	}
 
 	public static function keys( $request ) {
-		$provider = Providers::get( sanitize_key( (string) $request['provider'] ) );
+		$provider = Providers::get( sanitize_key( $request['provider'] ) );
 
 		if ( ! $provider ) {
 			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
 		}
 
-		$done = Keys::set( sanitize_key( $request['provider'] ), sanitize_text_field( (string) $request['key'] ) );
+		$done = Keys::set( sanitize_key( $request['provider'] ), sanitize_text_field( $request['key'] ) );
 
 		return is_wp_error( $done ) ? $done : self::answer( array( 'ai' => App::ai() ) );
 	}
@@ -586,7 +599,7 @@ final class Api {
 	 * The models, which also shows that the key works. It costs nothing.
 	 */
 	public static function ai_models( $request ) {
-		$provider = Providers::get( sanitize_key( (string) $request['provider'] ) );
+		$provider = Providers::get( sanitize_key( $request['provider'] ) );
 
 		if ( ! $provider ) {
 			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
@@ -639,7 +652,7 @@ final class Api {
 			}
 		}
 
-		$id = sanitize_title( (string) $request['page'] );
+		$id = sanitize_title( sanitize_text_field( $request['page'] ) );
 
 		if ( ! isset( $pages[ $id ] ) ) {
 			return new \WP_Error( 'no_page', __( 'This page is not in the plan.', 'blocklify-ai' ), array( 'status' => 400 ) );
@@ -649,7 +662,7 @@ final class Api {
 	}
 
 	public static function ai_text( $request ) {
-		return self::ai_answer( 'text', Writer::text( (string) $request['text'], sanitize_key( (string) $request['action'] ), (string) $request['wish'], (string) $request['about'] ) );
+		return self::ai_answer( 'text', Writer::text( self::string( $request['text'] ), sanitize_key( $request['action'] ), self::string( $request['wish'] ), self::string( $request['about'] ) ) );
 	}
 
 	public static function ai_section( $request ) {
@@ -695,7 +708,7 @@ final class Api {
 	 * Facts and texts of a website somebody already has.
 	 */
 	public static function read( $request ) {
-		return self::answer( Reader::read( sanitize_text_field( (string) $request['url'] ) ) );
+		return self::answer( Reader::read( sanitize_text_field( $request['url'] ) ) );
 	}
 
 	public static function ai_seo( $request ) {

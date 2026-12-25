@@ -202,7 +202,7 @@ final class Sites {
 			$id    = self::clean_id( isset( $row['id'] ) ? $row['id'] : '', $ids );
 			$title = sanitize_text_field( isset( $row['title'] ) ? $row['title'] : '' );
 			$title = '' === $title ? __( 'New page', 'blocklify-ai' ) : $title;
-			$slug  = sanitize_title( ! empty( $row['slug'] ) ? $row['slug'] : $title );
+			$slug  = sanitize_title( ! empty( $row['slug'] ) && is_string( $row['slug'] ) ? $row['slug'] : $title );
 			$slug  = $slug ? $slug : $id;
 			for ( $i = 2, $base = $slug; isset( $slugs[ $slug ] ); $i++ ) {
 				$slug = $base . '-' . $i;

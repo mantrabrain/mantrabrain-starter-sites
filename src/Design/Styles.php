@@ -162,7 +162,7 @@ final class Styles {
 		$fonts  = self::fonts();
 
 		foreach ( self::COLORS as $role ) {
-			$color = isset( $input['colors'][ $role ] ) ? sanitize_hex_color( $input['colors'][ $role ] ) : '';
+			$color = isset( $input['colors'][ $role ] ) && is_string( $input['colors'][ $role ] ) ? sanitize_hex_color( $input['colors'][ $role ] ) : '';
 			if ( $color ) {
 				$styles['colors'][ $role ] = $color;
 			}
@@ -174,7 +174,7 @@ final class Styles {
 		}
 
 		foreach ( array( 'font_heading', 'font_body' ) as $name ) {
-			if ( isset( $input[ $name ], $fonts[ $input[ $name ] ] ) ) {
+			if ( isset( $input[ $name ] ) && is_string( $input[ $name ] ) && isset( $fonts[ $input[ $name ] ] ) ) {
 				$styles[ $name ] = $input[ $name ];
 			}
 		}

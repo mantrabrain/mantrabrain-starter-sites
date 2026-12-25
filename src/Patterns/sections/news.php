@@ -250,7 +250,7 @@ $waiting = static function ( $d, $t, $columns, $topics = array() ) {
 		. str_repeat( '<div><i style="display:block;aspect-ratio:3/2;border-radius:' . esc_attr( $t->radius() ) . ';background:currentColor;opacity:.09"></i>' . $bar( '92%', 16 ) . $bar( '64%', 16 ) . $bar( '38%', 9 ) . '</div>', $columns ) . '</div></div>';
 };
 
-$pages  = $many( array( 'nopages', 'numbers', 'older' ), 'numbers' );
+$pages  = array( 'name' => __( 'Older stories', 'blocklify-ai' ) ) + $many( array( 'nopages', 'numbers', 'older' ), 'numbers' );
 $column = array( 'count' => $many( array( '3', '4', '5', '6' ), '4' ) );
 
 return array(

@@ -165,6 +165,27 @@ final class Blocks {
 	}
 
 	/**
+	 * Shorten a text from text() without leaving half a tag, half a sign or an open link behind.
+	 *
+	 * @param string $text
+	 * @param int    $most
+	 * @return string
+	 */
+	public static function cut( $text, $most ) {
+		if ( mb_strlen( $text ) > $most ) {
+			$text = (string) preg_replace( '/(<[^>]*|&#?\w{0,8})$/', '', mb_substr( $text, 0, $most ) );
+		}
+
+		foreach ( array( 'strong', 'em', 'a' ) as $tag ) {
+			if ( preg_match_all( "/<{$tag}[\s>]/", $text ) !== substr_count( $text, "</$tag>" ) ) {
+				return wp_kses( $text, array( 'br' => array() ) );
+			}
+		}
+
+		return $text;
+	}
+
+	/**
 	 * @param string $inner
 	 * @param array  $attrs
 	 * @return string

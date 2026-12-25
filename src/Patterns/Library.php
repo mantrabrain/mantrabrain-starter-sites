@@ -265,7 +265,7 @@ final class Library {
 
 				default:
 					$value          = is_scalar( $value ) ? Blocks::text( (string) $value ) : '';
-					$clean[ $name ] = mb_substr( $value, 0, 'long' === $field['type'] ? 2000 : 300 );
+					$clean[ $name ] = Blocks::cut( $value, 'long' === $field['type'] ? 2000 : 300 );
 			}
 		}
 

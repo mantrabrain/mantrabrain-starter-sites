@@ -368,7 +368,7 @@ final class Writer {
 
 		foreach ( array_slice( (array) $data['pages'], 0, $is_one ? 1 : 10 ) as $i => $page ) {
 			$title = sanitize_text_field( isset( $page['title'] ) ? $page['title'] : '' );
-			$id    = 0 === $i ? 'home' : sanitize_title( ! empty( $page['id'] ) ? $page['id'] : $title );
+			$id    = 0 === $i ? 'home' : sanitize_title( ! empty( $page['id'] ) && is_string( $page['id'] ) ? $page['id'] : $title );
 			$list  = array_values( array_intersect( array_unique( array_filter( (array) ( isset( $page['sections'] ) ? $page['sections'] : array() ), 'is_string' ) ), array_keys( $sections ) ) );
 
 			if ( '' === $title || '' === $id || ! $list ) {
@@ -394,7 +394,7 @@ final class Writer {
 
 		return array(
 			'tagline' => sanitize_text_field( $data['tagline'] ),
-			'look'    => isset( $looks[ $data['look'] ] ) ? $data['look'] : 'clear',
+			'look'    => is_string( $data['look'] ) && isset( $looks[ $data['look'] ] ) ? $data['look'] : 'clear',
 			'pages'   => $pages,
 		);
 	}
@@ -725,7 +725,7 @@ final class Writer {
 		}
 
 		$radius = array( 'sharp' => array( 0, 0 ), 'soft' => array( 12, 8 ), 'round' => array( 22, 999 ) );
-		$radius = $radius[ isset( $radius[ $data['corners'] ] ) ? $data['corners'] : 'soft' ];
+		$radius = $radius[ is_string( $data['corners'] ) && isset( $radius[ $data['corners'] ] ) ? $data['corners'] : 'soft' ];
 		$styles = Styles::clean(
 			array_merge(
 				$site['styles'],

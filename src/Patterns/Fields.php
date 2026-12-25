@@ -213,7 +213,6 @@ final class Fields {
 			'showauthor'  => __( 'Show the author', 'blocklify-ai' ),
 			'showexcerpt' => __( 'Show a few sentences', 'blocklify-ai' ),
 			'fresh'       => __( 'Leave out stories that stand further up', 'blocklify-ai' ),
-			'pages'       => __( 'Older stories', 'blocklify-ai' ),
 			'nopages'     => __( 'None', 'blocklify-ai' ),
 			'numbers'     => __( 'Page numbers', 'blocklify-ai' ),
 			'older'       => __( 'A link', 'blocklify-ai' ),

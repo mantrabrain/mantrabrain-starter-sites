@@ -67,7 +67,7 @@ class OpenAi extends Provider {
 		$list = array();
 		foreach ( isset( $data['data'] ) ? $data['data'] : array() as $model ) {
 			// Models for speech, pictures and search vectors cannot write a page.
-			if ( ! preg_match( '/embed|whisper|tts|audio|realtime|image|dall|moderation|transcribe|sora|davinci|babbage/i', $model['id'] ) ) {
+			if ( ! empty( $model['id'] ) && is_string( $model['id'] ) && ! preg_match( '/embed|whisper|tts|audio|realtime|image|dall|moderation|transcribe|sora|davinci|babbage/i', $model['id'] ) ) {
 				$list[ $model['id'] ] = $model['id'];
 			}
 		}
