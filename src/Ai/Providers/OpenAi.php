@@ -105,7 +105,7 @@ class OpenAi extends Provider {
 		}
 
 		return array(
-			'text' => isset( $choice['message']['content'] ) ? (string) $choice['message']['content'] : '',
+			'text' => isset( $choice['message']['content'] ) && is_string( $choice['message']['content'] ) ? $choice['message']['content'] : '',
 			'in'   => isset( $data['usage']['prompt_tokens'] ) ? (int) $data['usage']['prompt_tokens'] : 0,
 			'out'  => isset( $data['usage']['completion_tokens'] ) ? (int) $data['usage']['completion_tokens'] : 0,
 		);

@@ -152,7 +152,8 @@ final class Blocks {
 	 */
 	public static function text( $text ) {
 		$text = wp_kses(
-			(string) $text,
+			// WordPress keeps comments, but one of a block would take the page apart.
+			preg_replace( '/<!--.*?(?:-->|$)/s', '', (string) $text ),
 			array(
 				'strong' => array(),
 				'em'     => array(),

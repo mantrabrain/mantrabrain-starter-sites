@@ -96,14 +96,139 @@ final class Writer {
 
 		Usage::add( $answer['in'], $answer['out'] );
 
-		$text = trim( preg_replace( '/^```(?:json)?|```$/m', '', trim( (string) $answer['text'] ) ) );
+		$text = trim( preg_replace( '/^```(?:json)?|```$/m', '', trim( is_string( $answer['text'] ) ? $answer['text'] : '' ) ) );
 		$data = json_decode( $text, true );
 
-		if ( ! is_array( $data ) || array_diff_key( $fields, $data ) ) {
-			return new \WP_Error( 'ai_unreadable', __( 'The AI answered in a form that cannot be used. Nothing was changed. Try again, or choose a stronger model in the settings.', 'blocklify-ai' ), array( 'status' => 502 ) );
+		// Small models like to write a sentence around the answer.
+		if ( ! is_array( $data ) && false !== strpos( $text, '{' ) ) {
+			$data = json_decode( substr( $text, strpos( $text, '{' ), strrpos( $text, '}' ) - strpos( $text, '{' ) + 1 ), true );
 		}
 
-		return $data;
+		$fit = self::fit( $data, self::object( $fields ) );
+
+		foreach ( is_array( $fit ) ? $fields : array() as $name => $field ) {
+			// A name that does not exist is up to each task; it is not a broken answer.
+			if ( ! isset( $fit[ $name ] ) && isset( $field['enum'], $data[ $name ] ) && is_string( $data[ $name ] ) ) {
+				$fit[ $name ] = '';
+			}
+		}
+
+		return is_array( $fit ) && ! array_diff_key( $fields, $fit ) ? $fit : self::unreadable();
+	}
+
+	/**
+	 * @return \WP_Error
+	 */
+	private static function unreadable() {
+		return new \WP_Error( 'ai_unreadable', __( 'The AI answered in a form that cannot be used. Nothing was changed. Try again, or choose a stronger model in the settings.', 'blocklify-ai' ), array( 'status' => 502 ) );
+	}
+
+	/**
+	 * What of an answer has the form that was asked for. Not every service keeps to a schema.
+	 *
+	 * @param mixed $value
+	 * @param array $schema
+	 * @return mixed Null when it does not fit. Parts that do not fit are left out.
+	 */
+	private static function fit( $value, $schema ) {
+		switch ( $schema['type'] ) {
+			case 'object':
+				if ( ! is_array( $value ) ) {
+					return null;
+				}
+
+				$new = array();
+				foreach ( (array) $schema['properties'] as $name => $field ) {
+					$part = isset( $value[ $name ] ) ? self::fit( $value[ $name ], $field ) : null;
+
+					if ( null !== $part ) {
+						$new[ $name ] = $part;
+					}
+				}
+
+				return $new;
+
+			case 'array':
+				if ( ! is_array( $value ) ) {
+					return null;
+				}
+
+				$list = array();
+				foreach ( array_slice( array_values( $value ), 0, 60 ) as $item ) {
+					$list[] = self::fit( $item, $schema['items'] );
+				}
+
+				// An entry in which nothing fits is none.
+				return array_values(
+					array_filter(
+						$list,
+						static function ( $item ) {
+							return null !== $item && array() !== $item;
+						}
+					)
+				);
+
+			case 'boolean':
+				return is_bool( $value ) ? $value : ( is_scalar( $value ) ? filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) : null );
+
+			default:
+				if ( ! is_scalar( $value ) || is_bool( $value ) ) {
+					return null;
+				}
+				if ( isset( $schema['enum'] ) ) {
+					return in_array( (string) $value, $schema['enum'], true ) ? (string) $value : null;
+				}
+
+				// Placeholders have one bracket on each side; two are marks of the studio.
+				return preg_replace( '/\{\{+([^{}]*)\}\}+/', '{$1}', mb_substr( (string) $value, 0, 20000 ) );
+		}
+	}
+
+	/**
+	 * @param array        $data
+	 * @param array|object $schema
+	 * @return bool Also true for a section that has no texts to write.
+	 */
+	private static function has_content( $data, $schema ) {
+		foreach ( (array) $schema as $name => $field ) {
+			if ( 'array' === $field['type'] && ! isset( $data[ $name ] ) ) {
+				return false;
+			}
+		}
+
+		foreach ( (array) $schema as $field ) {
+			if ( 'array' === $field['type'] || ( 'string' === $field['type'] && ! isset( $field['enum'] ) ) ) {
+				return self::count_texts( $data, (array) $schema ) > 0;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * How many texts there are in the content of a section.
+	 *
+	 * @param array $data
+	 * @param array $schema From fields().
+	 * @return int
+	 */
+	private static function count_texts( $data, $schema ) {
+		$count = 0;
+
+		foreach ( $schema as $name => $field ) {
+			if ( ! isset( $data[ $name ] ) ) {
+				continue;
+			}
+			if ( 'array' === $field['type'] && is_array( $data[ $name ] ) ) {
+				foreach ( $data[ $name ] as $item ) {
+					$count += is_array( $item ) ? self::count_texts( $item, $field['items']['properties'] ) : 0;
+				}
+			} elseif ( 'string' === $field['type'] && ! isset( $field['enum'] ) && is_string( $data[ $name ] ) && '' !== trim( wp_strip_all_tags( $data[ $name ] ) ) ) {
+				$count++;
+			}
+		}
+
+		return $count;
 	}
 
 	/**
@@ -366,9 +491,9 @@ final class Writer {
 		$pages    = array();
 		$used     = array();
 
-		foreach ( array_slice( (array) $data['pages'], 0, $is_one ? 1 : 10 ) as $i => $page ) {
-			$title = sanitize_text_field( isset( $page['title'] ) ? $page['title'] : '' );
-			$id    = 0 === $i ? 'home' : sanitize_title( ! empty( $page['id'] ) && is_string( $page['id'] ) ? $page['id'] : $title );
+		foreach ( array_slice( (array) $data['pages'], 0, $is_one ? 1 : 10 ) as $page ) {
+			$title = mb_substr( sanitize_text_field( isset( $page['title'] ) ? $page['title'] : '' ), 0, 80 );
+			$id    = ! $pages ? 'home' : trim( substr( sanitize_title( ! empty( $page['id'] ) && is_string( $page['id'] ) ? $page['id'] : $title ), 0, 40 ), '-' );
 			$list  = array_values( array_intersect( array_unique( array_filter( (array) ( isset( $page['sections'] ) ? $page['sections'] : array() ), 'is_string' ) ), array_keys( $sections ) ) );
 
 			if ( '' === $title || '' === $id || ! $list ) {
@@ -383,7 +508,7 @@ final class Writer {
 			$pages[]     = array(
 				'id'       => $id,
 				'title'    => $title,
-				'purpose'  => sanitize_text_field( isset( $page['purpose'] ) ? $page['purpose'] : '' ),
+				'purpose'  => mb_substr( sanitize_text_field( isset( $page['purpose'] ) ? $page['purpose'] : '' ), 0, 400 ),
 				'sections' => array_slice( $list, 0, 12 ),
 			);
 		}
@@ -393,7 +518,7 @@ final class Writer {
 		}
 
 		return array(
-			'tagline' => sanitize_text_field( $data['tagline'] ),
+			'tagline' => mb_substr( sanitize_text_field( $data['tagline'] ), 0, 160 ),
 			'look'    => is_string( $data['look'] ) && isset( $looks[ $data['look'] ] ) ? $data['look'] : 'clear',
 			'pages'   => $pages,
 		);
@@ -449,7 +574,12 @@ final class Writer {
 		$items = array();
 
 		foreach ( $chosen as $name => $slug ) {
-			$items[] = self::item( $slug, $data[ $name ] );
+			// An empty section would look as if the page were ready.
+			if ( ! self::has_content( $data[ $name ], $fields[ $name ]['properties'] ) ) {
+				return self::unreadable();
+			}
+
+			$items[] = self::item( $slug, $data[ $name ], self::brief( $brief ) );
 		}
 
 		return array(
@@ -458,8 +588,8 @@ final class Writer {
 			'home'     => 'home' === $page['id'],
 			'menu'     => true,
 			'seo'      => array(
-				'title'       => sanitize_text_field( $data['seo_title'] ),
-				'description' => sanitize_text_field( $data['seo_description'] ),
+				'title'       => mb_substr( sanitize_text_field( $data['seo_title'] ), 0, 200 ),
+				'description' => mb_substr( sanitize_text_field( $data['seo_description'] ), 0, 400 ),
 			),
 			'sections' => $items,
 		);
@@ -469,12 +599,23 @@ final class Writer {
 	 * Checked section from an answer.
 	 *
 	 * @param string $slug
-	 * @param mixed  $data
+	 * @param array  $data
+	 * @param string $said What the owner wrote.
+	 * @param array  $was  Content until now.
 	 * @return array
 	 */
-	private static function item( $slug, $data ) {
+	private static function item( $slug, $data, $said, $was = array() ) {
 		$section = Library::get( $slug );
-		$data    = self::for_ai( is_array( $data ) ? $data : array(), $section['fields'] );
+		$data    = self::for_ai( $data, $section['fields'] );
+
+		// Where a phone number or an address belongs, only the fact itself may stand, or what the owner has said.
+		foreach ( $section['fields'] as $name => $field ) {
+			$fact = isset( $field['default'] ) && is_string( $field['default'] ) && preg_match( '/^\{(phone|email|address|hours)\}$/', $field['default'] );
+
+			if ( $fact && ! empty( $data[ $name ] ) && false === strpos( $data[ $name ], '{' ) && false === mb_stripos( $said, $data[ $name ] ) ) {
+				$data[ $name ] = isset( $was[ $name ] ) ? $was[ $name ] : $field['default'];
+			}
+		}
 
 		// What is not up to the AI begins as in the example, and a form is named after its title.
 		foreach ( $section['fields'] as $name => $field ) {
@@ -513,9 +654,16 @@ final class Writer {
 			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
 		}
 
+		$text = Library::plain( $text );
+
+		// The answer takes the place of the whole text, so a part of it must not be left out.
+		if ( mb_strlen( $text ) > 6000 ) {
+			return new \WP_Error( 'too_long', __( 'This text is too long to change at once. Take one paragraph at a time.', 'blocklify-ai' ), array( 'status' => 400 ) );
+		}
+
 		$data = self::ask(
 			'Change one text of a website. ' . $order . ' Keep placeholders in curly brackets as they are. Answer with the new text only.',
-			( $about ? 'The website: ' . mb_substr( sanitize_textarea_field( $about ), 0, 1000 ) . "\n\n" : '' ) . "Text:\n" . mb_substr( Library::plain( $text ), 0, 6000 ),
+			( $about ? 'The website: ' . mb_substr( sanitize_textarea_field( $about ), 0, 1000 ) . "\n\n" : '' ) . "Text:\n" . $text,
 			array( 'text' => self::string() )
 		);
 
@@ -523,7 +671,12 @@ final class Writer {
 			return $data;
 		}
 
-		$new = trim( wp_strip_all_tags( is_string( $data['text'] ) ? $data['text'] : '' ) );
+		$new = trim( wp_strip_all_tags( $data['text'] ) );
+
+		// Pages of text for one sentence are no answer to the question.
+		if ( mb_strlen( $new ) > max( 2000, 4 * mb_strlen( $text ) ) ) {
+			return self::unreadable();
+		}
 
 		return '' !== $new ? $new : new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Try again.', 'blocklify-ai' ), array( 'status' => 502 ) );
 	}
@@ -557,7 +710,7 @@ final class Writer {
 				return $data;
 			}
 
-			$slug = is_string( $data['section'] ) ? $data['section'] : '';
+			$slug = $data['section'];
 		} else {
 			$slug = $item['section'];
 		}
@@ -566,17 +719,24 @@ final class Writer {
 			return new \WP_Error( 'ai_unreadable', __( 'The AI chose no known section. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
 		}
 
-		$data = self::ask(
+		$fields = self::fields( $all[ $slug ]['fields'], $links );
+		$data   = self::ask(
 			( $item ? 'Change one section of a website after the wish of the author. Keep everything the wish does not touch.' : 'Write one section of a website after the wish of the author.' ) . "\n\nPhotos:\n" . self::photo_list(),
 			"$about\nWish: $wish\n\nSection: $slug" . ( $item ? "\nNow:\n" . wp_json_encode( self::for_ai( $item['data'], $all[ $slug ]['fields'] ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : '' ),
-			array( 'section' => self::object( self::fields( $all[ $slug ]['fields'], $links ) ) )
+			array( 'section' => self::object( $fields ) )
 		);
 
 		if ( is_wp_error( $data ) ) {
 			return $data;
 		}
 
-		$new = self::item( $slug, $data['section'] );
+		// Somebody may want the only text of a section gone, but nobody wants an empty section.
+		if ( $item ? self::count_texts( $item['data'], $fields ) > 1 && ! self::count_texts( $data['section'], $fields ) : ! self::has_content( $data['section'], $fields ) ) {
+			return self::unreadable();
+		}
+
+		// What the answer leaves out stays as it was.
+		$new = self::item( $slug, $data['section'] + ( $item ? $item['data'] : array() ), $wish . "\n" . $about, $item ? $item['data'] : array() );
 
 		if ( $item ) {
 			// Own photos and own links are not known to the AI, so they stay.
@@ -677,10 +837,16 @@ final class Writer {
 			array( 'title' => self::string(), 'description' => self::string() )
 		);
 
-		return is_wp_error( $data ) ? $data : array(
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
+
+		$seo = array(
 			'title'       => mb_substr( sanitize_text_field( $data['title'] ), 0, 200 ),
 			'description' => mb_substr( sanitize_text_field( $data['description'] ), 0, 400 ),
 		);
+
+		return '' !== $seo['title'] && '' !== $seo['description'] ? $seo : self::unreadable();
 	}
 
 	/**
@@ -724,15 +890,22 @@ final class Writer {
 			return $data;
 		}
 
+		$colors = array_filter( array_map( 'sanitize_hex_color', array_map( 'trim', array_intersect_key( $data, $roles ) ) ) );
+
+		// Without a main colour it is no answer. What else cannot be read stays as it is.
+		if ( empty( $colors['primary'] ) ) {
+			return self::unreadable();
+		}
+
 		$radius = array( 'sharp' => array( 0, 0 ), 'soft' => array( 12, 8 ), 'round' => array( 22, 999 ) );
 		$radius = $radius[ is_string( $data['corners'] ) && isset( $radius[ $data['corners'] ] ) ? $data['corners'] : 'soft' ];
 		$styles = Styles::clean(
 			array_merge(
 				$site['styles'],
 				array(
-					'colors'        => $data,
-					'font_heading'  => $data['font_heading'],
-					'font_body'     => $data['font_body'],
+					'colors'        => $colors + $site['styles']['colors'],
+					'font_heading'  => $data['font_heading'] ? $data['font_heading'] : $site['styles']['font_heading'],
+					'font_body'     => $data['font_body'] ? $data['font_body'] : $site['styles']['font_body'],
 					'radius'        => $radius[0],
 					'button_radius' => $radius[1],
 				)

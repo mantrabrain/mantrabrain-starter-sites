@@ -122,6 +122,11 @@ abstract class Provider {
 		$response = wp_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
+			if ( preg_match( '/timed? ?out/i', $response->get_error_message() ) ) {
+				/* translators: %s: name of an AI provider */
+				return new \WP_Error( 'ai_timeout', sprintf( __( '%s took too long to answer. Try again, ask for less at once, or choose a faster model in the settings.', 'blocklify-ai' ), $this->label() ), array( 'status' => 504 ) );
+			}
+
 			/* translators: 1: name of an AI provider, 2: error */
 			return new \WP_Error( 'ai_connection', sprintf( __( '%1$s could not be reached: %2$s', 'blocklify-ai' ), $this->label(), $response->get_error_message() ), array( 'status' => 502 ) );
 		}
@@ -133,6 +138,11 @@ abstract class Provider {
 			return $data;
 		}
 
+		if ( $code >= 200 && $code < 300 ) {
+			/* translators: %s: name of an AI provider */
+			return new \WP_Error( 'ai_provider', sprintf( __( '%s gave an answer that is not from an AI service. Check the address in the settings.', 'blocklify-ai' ), $this->label() ), array( 'status' => 502 ) );
+		}
+
 		$said = '';
 		foreach ( array( array( 'error', 'message' ), array( 0, 'error', 'message' ), array( 'message' ), array( 'error' ) ) as $path ) {
 			$value = _wp_array_get( is_array( $data ) ? $data : array(), $path );
@@ -142,6 +152,9 @@ abstract class Provider {
 			}
 		}
 
+		// Some services repeat the key they were sent.
+		$key  = $this->needs_key() || $this->needs_url() ? $this->key() : '';
+		$said = $key ? str_replace( $key, '••••', $said ) : $said;
 		$name = $this->label();
 
 		switch ( $code ) {
@@ -159,7 +172,9 @@ abstract class Provider {
 				$text = sprintf( __( '%s does not know this model or address. Choose another model in the settings.', 'blocklify-ai' ), $name );
 				break;
 			case 429:
-				$wait = (int) wp_remote_retrieve_header( $response, 'retry-after' );
+				// Seconds, or the time when to come back.
+				$wait = (string) wp_remote_retrieve_header( $response, 'retry-after' );
+				$wait = is_numeric( $wait ) ? (int) ceil( (float) $wait ) : ( $wait ? max( 0, (int) strtotime( $wait ) - time() ) : 0 );
 				$text = $wait
 					/* translators: 1: name of an AI provider, 2: seconds */
 					? sprintf( __( '%1$s asks for a pause. Try again in %2$d seconds.', 'blocklify-ai' ), $name, $wait )

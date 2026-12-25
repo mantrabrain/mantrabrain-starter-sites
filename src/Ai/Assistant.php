@@ -116,8 +116,8 @@ final class Assistant {
 		$steps = array();
 		$lost  = 0;
 
-		foreach ( array_slice( (array) $data['steps'], 0, 12 ) as $step ) {
-			$clean = is_array( $step ) ? self::check( $step, $site, $said ) : null;
+		foreach ( array_slice( $data['steps'], 0, 12 ) as $step ) {
+			$clean = self::check( $step, $site, $said );
 
 			if ( $clean ) {
 				$steps[] = $clean;
@@ -126,8 +126,14 @@ final class Assistant {
 			}
 		}
 
+		$say = mb_substr( sanitize_textarea_field( $data['say'] ), 0, 2000 );
+
+		if ( '' === $say && ! $steps ) {
+			return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Nothing was changed. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
+		}
+
 		return array(
-			'say'   => sanitize_textarea_field( is_string( $data['say'] ) ? $data['say'] : '' ),
+			'say'   => $say,
 			'steps' => $steps,
 			'lost'  => $lost,
 		);
@@ -145,7 +151,7 @@ final class Assistant {
 		$clean = array();
 
 		foreach ( array( 'do', 'label', 'page', 'section', 'kind', 'after', 'value', 'wish' ) as $name ) {
-			$clean[ $name ] = isset( $step[ $name ] ) && is_string( $step[ $name ] ) ? trim( sanitize_textarea_field( $step[ $name ] ) ) : '';
+			$clean[ $name ] = isset( $step[ $name ] ) && is_string( $step[ $name ] ) ? trim( mb_substr( sanitize_textarea_field( $step[ $name ] ), 0, 2000 ) ) : '';
 		}
 
 		$sections = Writer::sections();
@@ -168,7 +174,8 @@ final class Assistant {
 		}
 
 		$clean['kinds'] = array_values( array_intersect( array_unique( array_filter( isset( $step['kinds'] ) ? (array) $step['kinds'] : array(), 'is_string' ) ), array_keys( $sections ) ) );
-		$clean['label'] = mb_substr( $clean['label'], 0, 200 );
+		$clean['label'] = mb_substr( '' !== $clean['label'] ? $clean['label'] : $clean['do'], 0, 200 );
+		$clean['value'] = mb_substr( $clean['value'], 0, 'fact' === $clean['do'] ? 300 : 80 );
 		$is_page        = isset( $pages[ $clean['page'] ] );
 		$around         = $home ? $home : $clean['page'];
 		$has_after      = in_array( $clean['after'], array( '', 'start' ), true ) || ( isset( $pages[ $around ] ) && in_array( $clean['after'], array_column( $pages[ $around ]['sections'], 'id' ), true ) );
@@ -229,7 +236,7 @@ final class Assistant {
 	}
 
 	/**
-	 * A phone number or an email the owner never wrote is an invention.
+	 * A phone number, an email or a number in an address the owner never wrote is an invention.
 	 *
 	 * @param string $kind
 	 * @param string $value
@@ -241,6 +248,16 @@ final class Assistant {
 			$digits = preg_replace( '/\D/', '', $value );
 
 			return strlen( $digits ) > 3 && false !== strpos( preg_replace( '/\D/', '', $said ), $digits );
+		}
+
+		if ( 'address' === $kind ) {
+			preg_match_all( '/\d+/', $value, $numbers );
+
+			foreach ( $numbers[0] as $number ) {
+				if ( ! preg_match( '/(?<!\d)' . $number . '(?!\d)/', $said ) ) {
+					return false;
+				}
+			}
 		}
 
 		return 'email' !== $kind || false !== stripos( $said, $value );
