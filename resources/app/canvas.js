@@ -36,6 +36,7 @@ button[disabled]{opacity:.35;cursor:default}
 .frame.hover{border-width:calc(1px*var(--k,1));opacity:.55}
 .bar{transform:translateX(-100%) scale(var(--k,1));transform-origin:100% 0;position:absolute;z-index:2147480002;display:flex;gap:1px;padding:4px;border-radius:10px;background:#12211c;color:#fff;box-shadow:0 6px 24px rgba(10,20,16,.28)}
 .bar button:hover:not([disabled]){background:rgba(255,255,255,.14)}
+.bar.is-short :is([data-tool=before],[data-tool=layout],[data-tool=next],i){display:none}
 .bar .name{padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar i{width:1px;margin:4px 5px;background:rgba(255,255,255,.22)}
 .add{position:absolute;z-index:2147480001;height:30px;white-space:nowrap;transform:translate(-50%,-50%) scale(var(--k,1));background:#0f7a55;color:#fff;box-shadow:0 3px 12px rgba(10,20,16,.25);border-radius:99px;padding:0 13px 0 9px}
@@ -346,6 +347,9 @@ export class Canvas {
 			const above = part?.id === 'announce' && part.section !== 'notice-bar';
 			bar.style.top = r.top + ( above ? -50 : part?.id === 'announce' || this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
 			bar.style.left = r.left + r.width - 14 + 'px';
+			// No room on a phone: the layouts are in the panel, too.
+			bar.classList.remove( 'is-short' );
+			bar.classList.toggle( 'is-short', bar.getBoundingClientRect().width > r.width - 20 );
 		}
 
 		this.placeEntry( slot );

@@ -75,7 +75,7 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 			<Button small icon="external-link" href={ shop.links.settings } target="_blank">{ __( 'Payment', 'blocklify-ai' ) }</Button>
 		</div>
 		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
-		<div className="bk-ways">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
+		<div className="bk-show">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'blocklify-ai' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
 			d.header.data.links = on ? [ ...d.header.data.links, { label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ] : d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
 		}, { draw: [ 'header' ] } ) } /> }

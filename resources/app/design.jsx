@@ -58,8 +58,8 @@ export const Pick = ( { label, value, onChange, options, help } ) => {
 
 /* Settings that most people never need. What was opened stays open while the studio is open. */
 const opened = {};
-export const Fold = ( { title, count = 0, name, children } ) => {
-	const [ open, setOpen ] = useState( !! opened[ name || title ] );
+export const Fold = ( { title, count = 0, name, start = false, children } ) => {
+	const [ open, setOpen ] = useState( opened[ name || title ] ?? start );
 	return <details className="bk-fold" open={ open } onToggle={ ( e ) => {
 		opened[ name || title ] = e.currentTarget.open;
 		setOpen( e.currentTarget.open );
@@ -115,7 +115,7 @@ const Tones = ( { value, onChange, label } ) => {
 	const { styles } = useContext( Screen );
 	const c = styles.colors;
 	return <fieldset className="bk-tones"><legend>{ label }</legend>
-		<div>{ [ [ 'light', __( 'Light', 'blocklify-ai' ), c.base, c.ink ], [ 'soft', __( 'Soft', 'blocklify-ai' ), c.soft, c.ink ], [ 'dark', __( 'Dark', 'blocklify-ai' ), c.dark, '#fff' ], [ 'brand', __( 'Colour', 'blocklify-ai' ), c.primary, c[ 'on-primary' ] ] ].map( ( [ id, name, ground, ink ] ) => (
+		<div>{ [ [ 'light', __( 'Light', 'blocklify-ai' ), c.base, c.ink ], [ 'soft', __( 'Soft', 'blocklify-ai' ), c.soft, c.ink ], [ 'dark', __( 'Dark', 'blocklify-ai' ), c.dark, '#fff' ], [ 'brand', __( 'Accent', 'blocklify-ai' ), c.primary, c[ 'on-primary' ] ] ].map( ( [ id, name, ground, ink ] ) => (
 			<label key={ id }><input type="radio" name="bk-tone" checked={ value === id } onChange={ () => onChange( id ) } /><b style={ { background: ground, color: ink } }>Aa</b><span>{ name }</span></label>
 		) ) }</div>
 	</fieldset>;
@@ -137,7 +137,7 @@ const Background = ( { design: d, set, traits, content } ) => {
 		{ ! traits.photo && <Choice label={ __( 'Background', 'blocklify-ai' ) } value={ kind } onChange={ ( v ) => {
 			set( { bg: starts[ v ] } );
 			v === 'photo' && setPhoto( true );
-		} } options={ [ [ 'plain', __( 'Plain', 'blocklify-ai' ) ], [ 'color', __( 'Own', 'blocklify-ai' ) ], [ 'gradient', __( 'Gradient', 'blocklify-ai' ) ], [ 'photo', __( 'Photo', 'blocklify-ai' ) ] ] } /> }
+		} } options={ [ [ 'plain', __( 'Plain', 'blocklify-ai' ) ], [ 'color', __( 'Colour', 'blocklify-ai' ) ], [ 'gradient', __( 'Gradient', 'blocklify-ai' ) ], [ 'photo', __( 'Photo', 'blocklify-ai' ) ] ] } /> }
 		{ [ 'plain', 'photo' ].includes( kind ) && <Tones label={ kind === 'photo' ? __( 'Colour over the photo', 'blocklify-ai' ) : __( 'Tone', 'blocklify-ai' ) } value={ d.tone } onChange={ ( v ) => set( { tone: v } ) } /> }
 		{ kind === 'color' && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ bg.color } onChange={ ( v, live ) => put( { color: v }, live && 'bg' ) } /> }
 		{ kind === 'gradient' && <>
@@ -424,8 +424,6 @@ export const LookMore = ( { styles: s, setStyles } ) => {
 	const num = ( name ) => ( { value: plain( s, name ), standard: standard[ name ], onChange: ( v ) => setStyles( { [ name ]: v ?? standard[ name ] }, { key: name } ) } );
 	const pick = ( name ) => ( { value: plain( s, name ), onChange: ( v ) => setStyles( { [ name ]: v ?? standard[ name ] } ) } );
 	return <>
-		<h3>{ __( 'Fine tuning', 'blocklify-ai' ) }</h3>
-		<div className="bk-folds">
 			<Fold title={ __( 'Titles and texts', 'blocklify-ai' ) } count={ changed( s, [ 'title_scale', 'title_line', 'title_case', 'title_space', 'text_scale', 'text_line' ] ) }>
 				<Amount label={ __( 'Size of titles', 'blocklify-ai' ) } { ...num( 'title_scale' ) } min={ 70 } max={ 160 } step={ 2 } unit="%" />
 				<Amount label={ __( 'Line height of titles', 'blocklify-ai' ) } { ...num( 'title_line' ) } min={ 75 } max={ 140 } unit="%" />
@@ -444,7 +442,6 @@ export const LookMore = ( { styles: s, setStyles } ) => {
 			{ boot.can.css && <Fold title={ __( 'For professionals', 'blocklify-ai' ) } count={ s.css ? 1 : 0 }>
 				<CssField value={ s.css || '' } onChange={ ( v ) => setStyles( { css: v }, { key: 'css' } ) } />
 			</Fold> }
-		</div>
 	</>;
 };
 

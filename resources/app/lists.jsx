@@ -66,12 +66,6 @@ export const LaunchLists = ( { rows } ) => rows?.length ? <>
 	<ul className="bk-planned">{ rows.map( ( r ) => <li key={ r.id }><span>{ r.title }{ r.samples > 0 && <small>{ sprintf( /* translators: %d: number */ __( 'with %d samples, marked as such', 'blocklify-ai' ), r.samples ) }</small> }</span>{ r.action === 'new' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : r.action === 'show' ? <Badge kind="good">{ __( 'Becomes public', 'blocklify-ai' ) }</Badge> : r.action === 'live' ? <Badge>{ __( 'Stays', 'blocklify-ai' ) }</Badge> : <Badge kind="warning">{ __( 'Needs an administrator', 'blocklify-ai' ) }</Badge> }</li> ) }</ul>
 </> : null;
 
-/* The quiet way in, for people who have no list yet. */
-export const ListDoor = ( { onClick } ) => {
-	const { lists } = useStore();
-	return lists.can_change ? <button type="button" className="bk-listdoor" onClick={ onClick }><Icon name="list" size={ 18 } /><span><strong>{ __( 'Make a list', 'blocklify-ai' ) }</strong>{ __( 'Homes, jobs, places, events: many entries of one kind, with search and a page for each.', 'blocklify-ai' ) }</span><Icon name="chevron-right" size={ 16 } /></button> : null;
-};
-
 /* ---- Making one ---- */
 
 const make = async ( kind, names, samples, step ) => {
@@ -645,7 +639,7 @@ const OneList = ( { list, add, redraw, onGone, isNew } ) => {
 		{ data && data.rows.length < data.total && <Button small busy={ busy === 'more' } onClick={ work( 'more', () => load( data.page + 1 ) ) }>{ __( 'Show more', 'blocklify-ai' ) }</Button> }
 		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
 		{ ! list.live && <p className="bk-muted">{ __( 'Visitors see this list after you launch a page with it.', 'blocklify-ai' ) }</p> }
-		<div className="bk-ways">{ ways.map( ( [ s, icon ] ) => <button key={ s } type="button" onClick={ () => add( s, list.id ) }><Icon name={ icon } size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
+		<div className="bk-show">{ ways.map( ( [ s, icon ] ) => <button key={ s } type="button" onClick={ () => add( s, list.id ) }><Icon name={ icon } size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 
 		{ dialog?.type === 'entry' && <EntryDialog list={ list } id={ dialog.id } onClose={ () => setDialog( null ) } onSaved={ fresh } onRemove={ remove } /> }
 		{ dialog?.type === 'settings' && <SettingsDialog list={ list } onClose={ () => setDialog( null ) } onSaved={ fresh } /> }
@@ -670,7 +664,7 @@ export const ListsPanel = ( { doc, add, redraw } ) => {
 	const { lists } = useStore();
 	const [ open, setOpen ] = useState( '' );
 	const [ fresh, setFresh ] = useState( '' );
-	const [ choose, setChoose ] = useState( ! usesLists( doc, lists ) );
+	const [ choose, setChoose ] = useState( false );
 	const [ busy, setBusy ] = useState( '' );
 	const soon = lists.can_change ? planned( doc, lists ) : [];
 	const all = lists.lists;

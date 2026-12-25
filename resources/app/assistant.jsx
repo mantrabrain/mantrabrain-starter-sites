@@ -257,7 +257,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const where = selected ? sectionBySlug[ [ ...page.sections, now.current.doc.header, now.current.doc.footer ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
-		<div className={ cx( 'bk-assist', open && 'is-open' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) }>
+		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) }>
 			{ open && <div className="bk-assist__card">
 				<header><strong>{ __( 'What should change?', 'blocklify-ai' ) }</strong>{ ai.ready && rounds.length > 0 && ! busy && ideas.filter( ( [ kind ] ) => kind ).map( ( [ kind, text ] ) => <Button key={ text } small kind="ghost" icon="search" onClick={ () => begin( text, kind ) }>{ text }</Button> ) }<Button kind="ghost" small icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ () => setOpen( false ) } /></header>
 				{ ! ai.ready ? <div className="bk-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'blocklify-ai' ) }</Notice></div>
