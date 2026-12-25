@@ -279,7 +279,8 @@ export class Canvas {
 		const { bar } = this.el;
 		bar.hidden = ! slot;
 		if ( slot ) {
-			const tools = part ? [ boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
+			const tools = part ? [ [ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ], boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
+				[ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ],
 				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
 				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
 				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
