@@ -10,6 +10,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Settings;
 use Blocklify\Shop\Cart;
 use Blocklify\Design\Styles;
 use Blocklify\Patterns\Library;
@@ -215,9 +216,31 @@ final class Frame {
 		$all = get_option( self::OPTION );
 
 		if ( is_array( $all ) && ! empty( $all['stamp'] ) ) {
-			$all['stamp'] = '';
-			update_option( self::OPTION, $all, true );
+			self::change(
+				static function ( $now ) {
+					$now['stamp'] = '';
+
+					return $now;
+				}
+			);
 		}
+	}
+
+	/**
+	 * Change what visitors see. A visit that draws, and somebody who saves, may do so while a launch goes on.
+	 *
+	 * @param callable $change Gets the whole option as it is now and returns it.
+	 */
+	public static function change( $change ) {
+		Settings::alone(
+			array( self::OPTION ),
+			static function () use ( $change ) {
+				$all = get_option( self::OPTION );
+				$all = is_array( $all ) ? $all : array();
+
+				update_option( self::OPTION, call_user_func( $change, $all + array( 'everywhere' => '', 'sites' => array(), 'stamp' => '' ) ), true );
+			}
+		);
 	}
 
 	/**
@@ -227,9 +250,26 @@ final class Frame {
 	 * @param bool|null $everywhere Also around posts, archives and the shop. Null leaves that as it is.
 	 */
 	public static function save( $site, $everywhere ) {
-		$all = get_option( self::OPTION );
-		$all = is_array( $all ) ? $all : array( 'everywhere' => '', 'sites' => array() );
+		foreach ( $site['pages'] as $page ) {
+			if ( $page['post_id'] ) {
+				update_post_meta( $page['post_id'], self::META, 'own' === $site['frame'] ? $site['id'] : 'theme' );
+			}
+		}
 
+		self::change(
+			static function ( $all ) use ( $site, $everywhere ) {
+				return self::put( $all, $site, $everywhere );
+			}
+		);
+	}
+
+	/**
+	 * @param array     $all
+	 * @param array     $site
+	 * @param bool|null $everywhere
+	 * @return array
+	 */
+	private static function put( $all, $site, $everywhere ) {
 		$now = isset( $all['sites'][ $site['id'] ] ) ? $all['sites'][ $site['id'] ] : null;
 
 		if ( 'own' === $site['frame'] ) {
@@ -264,13 +304,7 @@ final class Frame {
 
 		$all['stamp'] = '';
 
-		foreach ( $site['pages'] as $page ) {
-			if ( $page['post_id'] ) {
-				update_post_meta( $page['post_id'], self::META, 'own' === $site['frame'] ? $site['id'] : 'theme' );
-			}
-		}
-
-		update_option( self::OPTION, $all, true );
+		return $all;
 	}
 
 	/*
@@ -356,7 +390,24 @@ final class Frame {
 				$all['sites'][ $key ]['html'] = self::draw( $frame );
 			}
 			$all['stamp'] = self::stamp();
-			update_option( self::OPTION, $all, true );
+
+			self::change(
+				static function ( $now ) use ( $all ) {
+					$plain = static function ( $sites ) {
+						return array_map(
+							static function ( $frame ) {
+								unset( $frame['html'] );
+
+								return $frame;
+							},
+							$sites
+						);
+					};
+
+					// Another launch was faster: what was drawn here is old.
+					return $plain( $now['sites'] ) === $plain( $all['sites'] ) ? array_merge( $now, array( 'sites' => $all['sites'], 'stamp' => $all['stamp'] ) ) : $now;
+				}
+			);
 		}
 
 		$html = isset( $all['sites'][ $id ]['html'][ $which ] ) ? $all['sites'][ $id ]['html'][ $which ] : '';

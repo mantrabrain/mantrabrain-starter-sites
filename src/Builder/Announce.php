@@ -87,8 +87,20 @@ final class Announce {
 	 * @param bool  $everywhere Also on posts, archives and the shop.
 	 */
 	public static function save( $site, $everywhere ) {
-		$all  = get_option( Frame::OPTION );
-		$all  = is_array( $all ) ? $all : array( 'everywhere' => '', 'sites' => array(), 'stamp' => '' );
+		Frame::change(
+			static function ( $all ) use ( $site, $everywhere ) {
+				return self::put( $all, $site, $everywhere );
+			}
+		);
+	}
+
+	/**
+	 * @param array $all
+	 * @param array $site
+	 * @param bool  $everywhere
+	 * @return array
+	 */
+	private static function put( $all, $site, $everywhere ) {
 		$list = isset( $all['notices'] ) ? $all['notices'] : array();
 
 		unset( $list[ $site['id'] ] );
@@ -112,7 +124,8 @@ final class Announce {
 		}
 
 		$all['notices'] = $list;
-		update_option( Frame::OPTION, $all, true );
+
+		return $all;
 	}
 
 	/**
@@ -125,10 +138,19 @@ final class Announce {
 			return;
 		}
 
-		foreach ( $all['notices'] as $id => $row ) {
-			unset( $all['notices'][ $id ]['html'] );
+		if ( ! array_filter( array_column( $all['notices'], 'html' ) ) ) {
+			return;
 		}
-		update_option( Frame::OPTION, $all, true );
+
+		Frame::change(
+			static function ( $now ) {
+				foreach ( isset( $now['notices'] ) ? $now['notices'] : array() as $id => $row ) {
+					unset( $now['notices'][ $id ]['html'] );
+				}
+
+				return $now;
+			}
+		);
 	}
 
 	/*
@@ -185,8 +207,18 @@ final class Announce {
 			$row['html']  = self::draw( $row );
 			$row['stamp'] = $stamp;
 
-			$all['notices'][ $found ] = $row;
-			update_option( Frame::OPTION, $all, true );
+			$old = array_diff_key( $row, array( 'html' => 1, 'stamp' => 1 ) );
+
+			Frame::change(
+				static function ( $now ) use ( $found, $row, $old ) {
+					// Another launch was faster: what was drawn here is old.
+					if ( isset( $now['notices'][ $found ] ) && array_diff_key( $now['notices'][ $found ], array( 'html' => 1, 'stamp' => 1 ) ) === $old ) {
+						$now['notices'][ $found ] = $row;
+					}
+
+					return $now;
+				}
+			);
 		}
 
 		$now = array(

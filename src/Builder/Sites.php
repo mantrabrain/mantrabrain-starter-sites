@@ -10,6 +10,7 @@
 namespace Blocklify\Builder;
 
 use Blocklify\Core\Access;
+use Blocklify\Core\Settings;
 use Blocklify\Design\Styles;
 use Blocklify\Patterns\Library;
 
@@ -314,6 +315,41 @@ final class Sites {
 	 * @return array|\WP_Error
 	 */
 	public static function save( $id, $input, $rev ) {
+		return Settings::alone(
+			array( self::ITEM . $id, Versions::OPTION . $id ),
+			static function () use ( $id, $input, $rev ) {
+				return self::save_alone( $id, $input, $rev );
+			}
+		);
+	}
+
+	/**
+	 * Change what is stored of a website right now, for a launch that began with an earlier state of it.
+	 *
+	 * @param string   $id
+	 * @param callable $change Gets the document and returns it.
+	 */
+	public static function update( $id, $change ) {
+		Settings::alone(
+			array( self::ITEM . $id ),
+			static function () use ( $id, $change ) {
+				$site = self::get( $id );
+
+				// Somebody may have deleted it in the meantime.
+				if ( $site ) {
+					self::write( call_user_func( $change, $site ) );
+				}
+			}
+		);
+	}
+
+	/**
+	 * @param string $id
+	 * @param array  $input
+	 * @param int    $rev
+	 * @return array|\WP_Error
+	 */
+	private static function save_alone( $id, $input, $rev ) {
 		$old = self::get( $id );
 
 		if ( ! $old ) {
@@ -358,9 +394,8 @@ final class Sites {
 	public static function write( $site ) {
 		update_option( self::ITEM . $site['id'], $site, false );
 
-		$list                = self::all();
-		$live                = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) );
-		$list[ $site['id'] ] = array(
+		$live = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) );
+		$item = array(
 			'id'      => $site['id'],
 			'title'   => $site['title'],
 			'scope'   => $site['scope'],
@@ -373,7 +408,13 @@ final class Sites {
 			'updated' => $site['updated'],
 			'record'  => $site['record'],
 		);
-		update_option( self::INDEX, $list, false );
+
+		Settings::alone(
+			array( self::INDEX ),
+			static function () use ( $item ) {
+				update_option( self::INDEX, array( $item['id'] => $item ) + self::all(), false );
+			}
+		);
 	}
 
 	/**
@@ -382,14 +423,19 @@ final class Sites {
 	 * @param string $id
 	 */
 	public static function delete( $id ) {
-		$list = self::all();
+		Settings::alone(
+			array( self::INDEX, self::ITEM . $id ),
+			static function () use ( $id ) {
+				$list = self::all();
 
-		if ( isset( $list[ $id ] ) ) {
-			unset( $list[ $id ] );
-			update_option( self::INDEX, $list, false );
-			delete_option( self::ITEM . $id );
-			Versions::forget( $id );
-		}
+				if ( isset( $list[ $id ] ) ) {
+					unset( $list[ $id ] );
+					update_option( self::INDEX, $list, false );
+					delete_option( self::ITEM . $id );
+					Versions::forget( $id );
+				}
+			}
+		);
 	}
 
 	/**
@@ -413,6 +459,10 @@ final class Sites {
 	 */
 	public static function from_kit( $kit, $facts = array(), $styles = array() ) {
 		$facts = self::clean_facts( $facts );
+
+		if ( is_array( $styles ) && ! Access::css() ) {
+			unset( $styles['css'] );
+		}
 
 		if ( ! $facts['shop'] ) {
 			$facts['shop'] = self::default_facts()['shop'];

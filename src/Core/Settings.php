@@ -89,6 +89,72 @@ final class Settings {
 	}
 
 	/**
+	 * Read, change and write an option while no other request does the same. Two people may save at one moment, and a launch
+	 * takes some seconds; without this, the one that is slower would write back what it had read at its start.
+	 *
+	 * @param string[] $names Options the work reads. It gets them fresh.
+	 * @param callable $work
+	 * @return mixed What the work returns.
+	 */
+	public static function alone( $names, $work ) {
+		global $wpdb;
+		static $depth = 0;
+
+		$lock = 'blocklify_' . md5( DB_NAME . $wpdb->options );
+
+		if ( ! $depth ) {
+			// Where the database knows no locks, the work is done all the same.
+			$quiet = $wpdb->suppress_errors();
+			$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->suppress_errors( $quiet );
+		}
+
+		$depth++;
+		array_map( array( __CLASS__, 'refresh' ), $names );
+
+		try {
+			return call_user_func( $work );
+		} finally {
+			$depth--;
+
+			if ( ! $depth ) {
+				$quiet = $wpdb->suppress_errors();
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->suppress_errors( $quiet );
+			}
+		}
+	}
+
+	/**
+	 * Ask the database for an option again.
+	 *
+	 * @param string $name
+	 */
+	private static function refresh( $name ) {
+		global $wpdb;
+
+		$all  = wp_load_alloptions();
+		$none = wp_cache_get( 'notoptions', 'options' );
+
+		wp_cache_delete( $name, 'options' );
+
+		if ( is_array( $none ) && isset( $none[ $name ] ) ) {
+			unset( $none[ $name ] );
+			wp_cache_set( 'notoptions', $none, 'options' );
+		}
+		if ( isset( $all[ $name ] ) ) {
+			$now = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s", $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+			if ( null === $now ) {
+				unset( $all[ $name ] );
+			} else {
+				$all[ $name ] = $now;
+			}
+			wp_cache_set( 'alloptions', $all, 'options' );
+		}
+	}
+
+	/**
 	 * One setting.
 	 *
 	 * @param string $name
