@@ -29,7 +29,7 @@ $where = array(
 $again = array( 'type' => 'amount', 'default' => 7, 'min' => 1, 'max' => 365, 'unit' => __( 'days', 'blocklify-ai' ) );
 $opens = array(
 	'when'    => array( 'type' => 'choice', 'choices' => array( 'wait', 'read', 'leave', 'click' ), 'default' => 'wait', 'list' => true ) + $group,
-	'seconds' => array( 'type' => 'amount', 'default' => 8, 'min' => 3, 'max' => 120, 'unit' => __( 'seconds', 'blocklify-ai' ), 'if' => array( 'when', 'wait' ) ) + $group,
+	'seconds' => array( 'type' => 'amount', 'default' => 8, 'min' => 3, 'max' => 120, 'if' => array( 'when', 'wait' ) ) + $group,
 );
 
 // Questions and settings of a form, only when there is one.

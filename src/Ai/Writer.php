@@ -464,10 +464,13 @@ final class Writer {
 	 */
 	private static function item( $slug, $data ) {
 		$section = Library::get( $slug );
+		$data    = self::for_ai( is_array( $data ) ? $data : array(), $section['fields'] );
 
-		// What the AI is not asked about begins as in the example.
+		// What is not up to the AI begins as in the example, and a form is named after its title.
 		foreach ( $section['fields'] as $name => $field ) {
-			if ( 'toggle' === $field['type'] && is_array( $data ) && ! isset( $data[ $name ] ) ) {
+			if ( isset( $field['ai'], $field['default'] ) && ! $field['ai'] ) {
+				$data[ $name ] = 'formname' === $name && ! empty( $data['title'] ) && is_string( $data['title'] ) ? $data['title'] : $field['default'];
+			} elseif ( 'toggle' === $field['type'] && ! isset( $data[ $name ] ) ) {
 				$data[ $name ] = $field['default'];
 			}
 		}
@@ -555,7 +558,7 @@ final class Writer {
 
 		$data = self::ask(
 			( $item ? 'Change one section of a website after the wish of the author. Keep everything the wish does not touch.' : 'Write one section of a website after the wish of the author.' ) . "\n\nPhotos:\n" . self::photo_list(),
-			"$about\nWish: $wish\n\nSection: $slug" . ( $item ? "\nNow:\n" . wp_json_encode( $item['data'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : '' ),
+			"$about\nWish: $wish\n\nSection: $slug" . ( $item ? "\nNow:\n" . wp_json_encode( self::for_ai( $item['data'], $all[ $slug ]['fields'] ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : '' ),
 			array( 'section' => self::object( self::fields( $all[ $slug ]['fields'], $links ) ) )
 		);
 
@@ -573,6 +576,27 @@ final class Writer {
 		}
 
 		return $new;
+	}
+
+	/**
+	 * Content without what is no business of the AI, such as the addresses a form writes to.
+	 *
+	 * @param array $data
+	 * @param array $fields
+	 * @return array
+	 */
+	public static function for_ai( $data, $fields ) {
+		foreach ( $fields as $name => $field ) {
+			if ( isset( $field['ai'] ) && ! $field['ai'] ) {
+				unset( $data[ $name ] );
+			} elseif ( 'items' === $field['type'] && isset( $data[ $name ] ) && is_array( $data[ $name ] ) ) {
+				foreach ( $data[ $name ] as $i => $entry ) {
+					$data[ $name ][ $i ] = self::for_ai( $entry, $field['fields'] );
+				}
+			}
+		}
+
+		return $data;
 	}
 
 	/**
@@ -626,7 +650,7 @@ final class Writer {
 		$text = '';
 
 		foreach ( $page['sections'] as $item ) {
-			$text .= wp_json_encode( $item['data'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "\n";
+			$text .= wp_json_encode( Library::get( $item['section'] ) ? self::for_ai( $item['data'], Library::get( $item['section'] )['fields'] ) : array(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "\n";
 		}
 
 		$data = self::ask(

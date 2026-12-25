@@ -319,7 +319,10 @@ final class Assistant {
 	 * @return string
 	 */
 	private static function line( $item ) {
-		return '  Section id=' . $item['id'] . ' ' . $item['section'] . ' (' . $item['design']['tone'] . ( $item['sample'] ? ', still sample text' : '' ) . '): ' . mb_substr( (string) wp_json_encode( array_filter( $item['data'] ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 0, 900 );
+		$section = Library::get( $item['section'] );
+		$data    = $section ? Writer::for_ai( $item['data'], $section['fields'] ) : array();
+
+		return '  Section id=' . $item['id'] . ' ' . $item['section'] . ' (' . $item['design']['tone'] . ( $item['sample'] ? ', still sample text' : '' ) . '): ' . mb_substr( (string) wp_json_encode( array_filter( $data ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 0, 900 );
 	}
 
 	/**

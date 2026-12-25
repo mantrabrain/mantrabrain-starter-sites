@@ -143,6 +143,7 @@ export class Canvas {
 		this.el.photo.onclick = () => this.photo && this.on.photo( this.photo.id, this.photo.path );
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
+		this.win.addEventListener( 'resize', () => this.selected === 'announce' && this.place() );
 		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
 		this.prepare( this.doc );
 	}
@@ -158,6 +159,9 @@ export class Canvas {
 		this.size.disconnect();
 		this.size.observe( this.root );
 		[ ...this.slots(), ...this.frames() ].forEach( ( s ) => this.size.observe( s ) );
+		// It hangs in the window, not in the page.
+		const notice = this.doc.querySelector( '.bk-slot .bk-announce' );
+		notice && this.size.observe( notice );
 	}
 
 	destroy() {

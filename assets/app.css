@@ -95,7 +95,7 @@ body.toplevel_page_blocklify-ai #wpfooter,body.appearance_page_starter-sites #wp
 .bk-jobbar span{flex:0 1 auto}.bk-jobbar strong{text-decoration:underline}
 
 /* Fields */
-.bk-app :is(input[type=text],input[type=search],input[type=url],input[type=tel],input[type=email],input[type=number],input[type=password],select,textarea){width:100%;max-width:none;min-height:38px;margin:0;padding:8px 11px;border:1px solid var(--line-strong);border-radius:8px;background-color:var(--card);color:var(--ink);font:400 14px/1.4 "BK Inter",system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:none}
+.bk-app :is(input[type=text],input[type=search],input[type=url],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=password],select,textarea){width:100%;max-width:none;min-height:38px;margin:0;padding:8px 11px;border:1px solid var(--line-strong);border-radius:8px;background-color:var(--card);color:var(--ink);font:400 14px/1.4 "BK Inter",system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:none}
 .bk-app textarea{display:block;resize:vertical;line-height:1.5}
 .bk-app select{height:38px;line-height:36px;padding-block:0;padding-inline-end:34px;text-overflow:ellipsis;background-position:right 9px center}
 [dir=rtl] .bk-app select,.rtl .bk-app select{background-position:left 9px center}
