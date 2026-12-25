@@ -6,6 +6,31 @@ import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
 import { Kinds } from './kinds.jsx';
 
+/* An error stands where people look, even when the page is long. */
+const Failed = ( { children } ) => {
+	const box = useRef();
+	useEffect( () => {
+		box.current.scrollIntoView( { block: 'center' } );
+	}, [] );
+	return <div ref={ box }><Notice kind="error">{ children }</Notice></div>;
+};
+
+/* What was written for the AI and by it stays in this tab until there is a website. */
+const kept = {
+	get: () => {
+		try {
+			return JSON.parse( window.sessionStorage.getItem( 'bk-ai-draft' ) ) || {};
+		} catch ( e ) {
+			return {};
+		}
+	},
+	set: ( v ) => {
+		try {
+			v ? window.sessionStorage.setItem( 'bk-ai-draft', JSON.stringify( v ) ) : window.sessionStorage.removeItem( 'bk-ai-draft' );
+		} catch ( e ) {} // No room or not allowed: it works without.
+	},
+};
+
 const Frame = ( { children, step, steps, onBack, next, side } ) => {
 	const body = useRef();
 	const first = useRef( true );
@@ -255,20 +280,30 @@ const aiSteps = [ __( 'Describe', 'blocklify-ai' ), __( 'Plan', 'blocklify-ai' )
 
 const FromAi = () => {
 	const { ai } = useStore();
-	const [ step, setStep ] = useState( 0 );
-	const [ scope, setScope ] = useState( 'site' );
-	const [ facts, setFacts ] = useState( boot.facts );
-	const [ socials, setSocials ] = useState( [] );
-	const [ brief, setBrief ] = useState( { about: '', audience: '', goal: '', tone: 'friendly and clear', language: '', extra: '', old: '' } );
-	const [ plan, setPlan ] = useState( null );
-	const [ look, setLook ] = useState( '' );
-	const [ state, setState ] = useState( {} );
-	const [ pages, setPages ] = useState( {} );
+	const [ was ] = useState( kept.get );
+	const [ step, setStep ] = useState( was.step || 0 );
+	const [ scope, setScope ] = useState( was.scope || 'site' );
+	const [ facts, setFacts ] = useState( was.facts || boot.facts );
+	const [ socials, setSocials ] = useState( was.socials || [] );
+	const [ brief, setBrief ] = useState( was.brief || { about: '', audience: '', goal: '', tone: 'friendly and clear', language: '', extra: '', old: '' } );
+	const [ plan, setPlan ] = useState( was.plan || null );
+	const [ look, setLook ] = useState( was.look || '' );
+	const [ state, setState ] = useState( was.step === 3 ? { paused: true } : {} );
+	const [ pages, setPages ] = useState( was.pages || {} );
 	const stop = useRef( false );
 	const ask = { ...brief, name: facts.name };
 	useEffect( () => () => {
 		stop.current = true;
 	}, [] );
+	useEffect( () => {
+		const done = Object.fromEntries( Object.entries( pages ).filter( ( [ , p ] ) => p?.sections ) );
+		! state.finished && ( brief.about || brief.old ) && kept.set( { step, scope, facts, socials, brief, plan, look, pages: done } );
+	}, [ step, scope, facts, socials, brief, plan, look, pages ] );
+	useEffect( () => {
+		const stay = ( e ) => e.preventDefault();
+		state.busy && window.addEventListener( 'beforeunload', stay );
+		return () => window.removeEventListener( 'beforeunload', stay );
+	}, [ state.busy ] );
 
 	if ( ! ai.ready ) {
 		return (
@@ -330,6 +365,8 @@ const FromAi = () => {
 		try {
 			const text = Object.entries( ask ).filter( ( [ , v ] ) => v ).map( ( [ k, v ] ) => k + ': ' + v.slice( 0, 2000 ) ).join( '\n' );
 			const { site } = await api( 'POST', '/sites', { source: 'ai', scope, title: facts.name, facts, socials, brief: text, styles: boot.looks.find( ( l ) => l.id === look )?.styles, pages: plan.pages.map( ( p ) => made[ p.id ] ) } );
+			setState( { finished: true } );
+			kept.set( null );
 			go( 'studio/' + site.id );
 		} catch ( e ) {
 			setState( { error: e.message } );
@@ -351,11 +388,11 @@ const FromAi = () => {
 		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ ( brief.about.trim().length < 15 && brief.old.length < 200 ) || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'blocklify-ai' ) }</Button>,
 		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'blocklify-ai' ) }</Button>,
 		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'blocklify-ai' ), plan.pages.length ) : '' }</Button>,
-		state.error && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ __( 'Try again', 'blocklify-ai' ) }</Button>,
+		( state.error || state.paused ) && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ state.paused ? __( 'Go on writing', 'blocklify-ai' ) : __( 'Try again', 'blocklify-ai' ) }</Button>,
 	][ step ];
 
 	return (
-		<Frame steps={ aiSteps } step={ step } onBack={ step && ! ( step === 3 && ! state.error ) ? () => {
+		<Frame steps={ aiSteps } step={ step } onBack={ step && ! ( step === 3 && ! state.error && ! state.paused ) ? () => {
 			setState( {} );
 			setStep( step - 1 );
 		} : null } next={ next } side={ step === 2 ? <LivePreview kit="any:business" facts={ facts } look={ look } /> : (
@@ -414,16 +451,16 @@ const FromAi = () => {
 			</> }
 			{ step === 2 && <><h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1><p>{ __( 'The AI has chosen one. Take another if you like it better; the preview shows a sample text.', 'blocklify-ai' ) }</p><Looks value={ look } onPick={ ( l ) => setLook( l.id ) } /></> }
 			{ step === 3 && plan && <>
-				<h1 aria-live="polite">{ state.error ? __( 'One page did not work', 'blocklify-ai' ) : __( 'Writing your pages', 'blocklify-ai' ) }</h1>
+				<h1 aria-live="polite">{ state.paused ? __( 'Some pages are still missing', 'blocklify-ai' ) : state.error ? __( 'One page did not work', 'blocklify-ai' ) : __( 'Writing your pages', 'blocklify-ai' ) }</h1>
 				<ol className="bk-steps">
 					{ plan.pages.map( ( p ) => {
 						const s = pages[ p.id ];
 						return <li key={ p.id } className={ s?.sections ? 'is-done' : s?.error ? 'is-failed' : s?.busy ? 'is-running' : 'is-waiting' }>{ s?.sections ? <Icon name="check" /> : s?.error ? <Icon name="triangle-alert" /> : s?.busy ? <Spinner /> : <i /> }{ p.title }</li>;
 					} ) }
 				</ol>
-				<p className="bk-muted">{ __( 'Keep this page open. A page can take up to a minute.', 'blocklify-ai' ) }</p>
+				<p className="bk-muted">{ state.paused ? __( 'You left while they were written. The finished ones are kept.', 'blocklify-ai' ) : __( 'Keep this page open. A page can take up to a minute.', 'blocklify-ai' ) }</p>
 			</> }
-			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			{ state.error && <Failed>{ state.error }</Failed> }
 		</Frame>
 	);
 };
