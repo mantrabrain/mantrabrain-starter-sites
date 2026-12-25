@@ -174,6 +174,9 @@ export const typeNames = {
 	trades: __( 'Trades', 'blocklify-ai' ),
 	education: __( 'Education', 'blocklify-ai' ),
 	travel: __( 'Travel', 'blocklify-ai' ),
+	health: __( 'Health', 'blocklify-ai' ),
+	event: __( 'Events', 'blocklify-ai' ),
+	community: __( 'Community', 'blocklify-ai' ),
 	magazine: __( 'News and magazine', 'blocklify-ai' ),
 	landing: __( 'Landing page', 'blocklify-ai' ),
 };

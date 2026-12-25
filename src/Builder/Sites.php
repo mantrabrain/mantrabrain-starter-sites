@@ -361,6 +361,10 @@ final class Sites {
 	public static function from_kit( $kit, $facts = array(), $styles = array() ) {
 		$facts = self::clean_facts( $facts );
 
+		if ( ! $facts['shop'] ) {
+			$facts['shop'] = self::default_facts()['shop'];
+		}
+
 		return self::clean(
 			array(
 				'title'  => $facts['name'] ? $facts['name'] : $kit['title'],
