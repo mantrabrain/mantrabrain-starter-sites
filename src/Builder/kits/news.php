@@ -14,7 +14,7 @@ return array(
 		__( 'News portal and magazine', 'blocklify-ai' ),
 		'magazine',
 		__( 'A front page that fills itself: large story, categories, headlines and archives.', 'blocklify-ai' ),
-		'paper',
+		'press',
 		'news',
 		array(
 			$page(
