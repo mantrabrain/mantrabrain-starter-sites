@@ -24,17 +24,18 @@ return array(
 		__( 'Event or conference', 'blocklify-ai' ),
 		'event',
 		__( 'Date, programme, speakers, tickets and how to get there.', 'blocklify-ai' ),
-		'plum',
+		'poster',
 		'event',
 		array(
 			$page(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-cover', array( 'eyebrow' => 'Date and town', 'title' => 'One day, one topic, and people worth meeting', 'text' => 'Talks in the morning, workshops in the afternoon, and enough time in between.', 'button' => 'Get a ticket', 'button_url' => 'page:tickets', 'button2' => 'See the programme', 'button2_url' => 'page:programme', 'photo' => 'skyline' ), '', true ),
+					$s( 'hero-facts', array( 'eyebrow' => 'Date and town', 'title' => 'One day, one topic', 'text' => 'Talks in the morning, workshops in the afternoon, and enough time in between.', 'button' => 'Get a ticket', 'button_url' => 'page:tickets', 'button2' => 'See the programme', 'button2_url' => 'page:programme', 'items' => $items( array( 'number', 'label' ), array( array( '9:00', 'doors open' ), array( '3', 'speakers' ), array( '4', 'workshops to choose from' ) ) ) ), 'brand', true ),
 					$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'What to expect', 'items' => $items( $reason, array( array( 'Short talks', 'Twenty minutes each, with time for questions.' ), array( 'Small workshops', 'You try it yourself instead of only watching.' ), array( 'Long breaks', 'The best talks happen next to the coffee.' ) ) ) ) ),
-					$s( 'programme-list', array( 'eyebrow' => 'Programme', 'title' => 'The day at a glance', 'items' => $items( $slot, array( array( '9:00', 'Doors open', 'Coffee, tea and time to say hello.', '', '' ), array( '10:00', 'Opening talk', 'What the day is about and who is here.', '', '' ), array( '13:30', 'Workshops', 'Small groups. You choose on the day.', '', '' ), array( '17:00', 'Evening together', 'Something to eat, something to drink, and no more slides.', '', '' ) ) ) ), 'soft', true ),
-					$s( 'team-cards', array( 'eyebrow' => 'Speakers', 'title' => 'Who you will hear', 'text' => '' ), '', true ),
+					$s( 'programme-list', array( 'eyebrow' => '', 'title' => 'The day at a glance', 'items' => $items( $slot, array( array( '9:00', 'Doors open', 'Coffee, tea and time to say hello.', '', '' ), array( '10:00', 'Opening talk', 'What the day is about and who is here.', '', '' ), array( '13:30', 'Workshops', 'Small groups. You choose on the day.', '', '' ), array( '17:00', 'Evening together', 'Something to eat, something to drink, and no more slides.', '', '' ) ) ) ), 'soft', true ),
+					$s( 'team-cards', array( 'eyebrow' => '', 'title' => 'Who you will hear', 'text' => '', 'items' => $items( array( 'photo', 'name', 'role', 'text' ), array( array( '', 'First name', 'Opening talk', 'One sentence about this person and the topic.' ), array( '', 'Second name', 'Workshop', 'Say what people can do afterwards that they could not do before.' ), array( '', 'Third name', 'Closing talk', 'A question that everybody takes home.' ) ) ) ), '', true ),
+					$with( array( 'swap' => true ), $s( 'about-split', array( 'eyebrow' => '', 'title' => 'Easy to get to', 'text' => 'Say here where it is, how far it is from the station, and what people find around it.', 'text2' => '', 'button' => 'How to find us', 'button_url' => 'page:venue', 'photo' => 'tower' ), 'soft', true ) ),
 					$s( 'cta-banner', array( 'title' => 'Will you be there?', 'text' => 'The room is not endless. A ticket makes sure there is a chair for you.', 'button' => 'Get a ticket', 'button_url' => 'page:tickets' ) ),
 				),
 				'Talks, workshops and time to meet: programme, speakers and tickets.'
@@ -43,7 +44,7 @@ return array(
 			$page( 'tickets', 'Tickets', array( $s( 'hero-plain', array( 'title' => 'Tickets', 'text' => 'Food and drinks are part of every ticket.' ) ), $s( 'pricing-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '', 'items' => $items( array( 'title', 'price', 'period', 'text', 'points', 'button', 'url' ), array( array( 'Early', '$60', 'per person', 'For those who decide soon', "All talks\nOne workshop\nFood and drinks", 'Ask for a ticket', 'page:venue' ), array( 'Regular', '$80', 'per person', 'Until the day itself', "All talks\nOne workshop\nFood and drinks", 'Ask for a ticket', 'page:venue' ), array( 'Group', '$300', 'for five', 'Bring your team', "All talks\nTwo workshops\nA table together", 'Ask for a ticket', 'page:venue' ) ) ) ), '', true ) ) ),
 			$page( 'venue', 'Venue and contact', array( $s( 'contact-photo', array( 'eyebrow' => '', 'title' => 'How to find us', 'text' => 'Write here which train or bus to take, where to park, and which door is open.', 'photo' => 'tower' ), '', true ), $s( 'contact-form', array( 'title' => 'Ask us anything' ) ) ) ),
 		),
-		$around( 'top-bar', 'Get a ticket', 'page:tickets', 'bottom-big', array( '', 'dark' ) )
+		$around( 'top-bar', 'Get a ticket', 'page:tickets', 'bottom-columns', array( '', 'dark' ) )
 	),
 	'practice'   => $kit(
 		__( 'Practice and health', 'blocklify-ai' ),
@@ -57,10 +58,10 @@ return array(
 				'Home',
 				array(
 					$s( 'hero-split', array( 'eyebrow' => '{hours}', 'title' => 'We take time for you', 'text' => 'A practice where somebody listens first, explains in plain words and calls you back.', 'button' => 'Ask for an appointment', 'button_url' => 'page:contact', 'button2' => 'Call {phone}', 'button2_url' => 'tel:{phone}', 'photo' => 'corner' ) ),
-					$s( 'services-cards', array( 'eyebrow' => 'Services', 'title' => 'What we do here', 'text' => '', 'items' => $items( $service, array( array( 'Check-ups', 'Regular visits, so that small things stay small.', '', 'All services', 'page:services' ), array( 'Treatment', 'We explain what is possible, and you decide with us.', '', 'All services', 'page:services' ), array( 'Aftercare', 'How you are doing afterwards matters as much as the visit itself.', '', 'All services', 'page:services' ) ) ) ) ),
+					$s( 'services-cards', array( 'eyebrow' => '', 'title' => 'What we do here', 'text' => '', 'items' => $items( $service, array( array( 'Check-ups', 'Regular visits, so that small things stay small.', '', 'All services', 'page:services' ), array( 'Treatment', 'We explain what is possible, and you decide with us.', '', 'All services', 'page:services' ), array( 'Aftercare', 'How you are doing afterwards matters as much as the visit itself.', '', 'All services', 'page:services' ) ) ) ) ),
 					$s( 'features-steps', array( 'eyebrow' => 'Your first visit', 'title' => 'What happens when you come', 'items' => $items( $reason, array( array( 'You call or write', 'Tell us briefly what it is about, so that we plan enough time.' ), array( 'We meet', 'Bring earlier letters and a list of what you take.' ), array( 'You know what comes next', 'You leave with a plan, also in writing if you like.' ) ) ) ) ),
-					$s( 'team-cards', array( 'eyebrow' => 'Team', 'title' => 'Who looks after you', 'text' => '' ), '', true ),
-					$s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Hours and way here', 'text' => 'In an emergency, call the emergency number of your country at once.' ) ),
+					$s( 'team-cards', array( 'eyebrow' => '', 'title' => 'Who looks after you', 'text' => '', 'items' => $items( array( 'photo', 'name', 'role', 'text' ), array( array( '', 'First name', 'Practice owner', 'Say what this person is good at and when to find them here.' ), array( '', 'Second name', 'Treatment', 'One sentence is enough. Patients like to know who is coming in.' ), array( '', 'Third name', 'Front desk', 'Finds a time for you, also on a full day.' ) ) ) ), 'soft', true ),
+					$s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Hours and way here', 'text' => 'In an emergency, call the emergency number of your country at once.' ), 'brand' ),
 				),
 				'Services, opening hours and appointments.'
 			),
@@ -81,10 +82,10 @@ return array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-split', array( 'title' => 'Good things happen when people meet', 'text' => 'We are neighbours who do something together, every week and all year round. You are welcome, too.', 'button' => 'Join us', 'button_url' => 'page:join', 'button2' => 'Next dates', 'button2_url' => 'page:dates', 'photo' => 'hills' ) ),
+					$s( 'hero-photos', array( 'title' => 'Good things happen when people meet', 'text' => 'We are neighbours who do something together, every week and all year round. You are welcome, too.', 'button' => 'Join us', 'button_url' => 'page:join', 'button2' => 'Next dates', 'button2_url' => 'page:dates', 'photo' => 'hills', 'photo2' => 'library', 'photo3' => 'fruit' ) ),
 					$s( 'about-split', array( 'eyebrow' => 'What we do', 'title' => 'Small steps, but every week', 'text' => 'Say here what you do, for whom, and what has changed because of it. Two honest sentences are better than a long mission statement.', 'text2' => '', 'button' => 'More about us', 'button_url' => 'page:about', 'photo' => 'pots' ), 'soft', true ),
-					$s( 'programme-cards', array( 'eyebrow' => 'Dates', 'title' => 'Come along' ), '', true ),
-					$s( 'services-list', array( 'eyebrow' => 'Take part', 'title' => 'Three ways to help', 'items' => $items( $service, array( array( 'Lend a hand', 'An hour a month already makes a difference.', '', 'Tell us when', 'page:join' ), array( 'Become a member', 'You support us all year and decide with us.', '', 'Join us', 'page:join' ), array( 'Give something', 'Money, tools or a room: ask us what is needed most right now.', '', 'Ask us', 'page:join' ) ) ) ) ),
+					$s( 'programme-cards', array( 'eyebrow' => '', 'title' => 'Come along' ), '', true ),
+					$s( 'services-list', array( 'eyebrow' => '', 'title' => 'Three ways to help', 'items' => $items( $service, array( array( 'Lend a hand', 'An hour a month already makes a difference.', '', 'Tell us when', 'page:join' ), array( 'Become a member', 'You support us all year and decide with us.', '', 'Join us', 'page:join' ), array( 'Give something', 'Money, tools or a room: ask us what is needed most right now.', '', 'Ask us', 'page:join' ) ) ) ), 'soft' ),
 					$s( 'cta-banner', array( 'title' => 'Come and have a look first', 'text' => 'No form, no fee. Just say hello.', 'button' => 'Next dates', 'button_url' => 'page:dates' ) ),
 				),
 				'Who we are, when we meet, and how you can take part.'
@@ -106,10 +107,10 @@ return array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-cover', array( 'eyebrow' => 'Rooms at {name}', 'title' => 'Wake up where it is quiet', 'text' => 'A few rooms, a long breakfast table and a view that makes you put the phone away.', 'button' => 'Ask for free dates', 'button_url' => 'page:contact', 'button2' => 'See the rooms', 'button2_url' => 'page:rooms', 'photo' => 'ridge' ) ),
-					$s( 'services-photos', array( 'eyebrow' => 'Rooms', 'title' => 'Choose your corner', 'items' => $items( $service, array( array( 'The bright room', 'Morning sun and a table by the window.', 'corner', 'See all rooms', 'page:rooms' ), array( 'The garden room', 'A door of its own and plants all around.', 'pots', 'See all rooms', 'page:rooms' ), array( 'The large room', 'Space for four, with a long table to sit at.', 'house', 'See all rooms', 'page:rooms' ) ) ) ), '', true ),
-					$s( 'about-photos', array( 'eyebrow' => 'Breakfast', 'title' => 'Until the last guest is awake', 'text' => 'Fresh buns, fruit and coffee. Tell us the evening before if there is something you do not eat.', 'photo' => 'buns', 'photo2' => 'fruit' ), 'soft' ),
-					$s( 'features-photo', array( 'eyebrow' => 'Around the house', 'title' => 'What to do here', 'items' => $items( $reason, array( array( 'Walk', 'Paths begin right behind the house.' ), array( 'Eat', 'We tell you where we go ourselves.' ), array( 'Do nothing', 'There are chairs for it.' ) ) ), 'photo' => 'hills' ), 'light' ),
+					$with( array( 'height' => '700px', 'bg' => array( 'kind' => 'photo', 'x' => 50, 'y' => 60, 'veil' => 40 ) ), $s( 'hero-cover', array( 'eyebrow' => '', 'title' => 'Wake up where it is quiet', 'text' => 'A few rooms, a long breakfast table and a view that makes you put the phone away.', 'button' => 'Ask for free dates', 'button_url' => 'page:contact', 'button2' => 'See the rooms', 'button2_url' => 'page:rooms', 'photo' => 'beach' ) ) ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'Choose your corner', 'items' => $items( $service, array( array( 'The bright room', 'Morning sun and a table by the window.', 'corner', 'See all rooms', 'page:rooms' ), array( 'The garden room', 'A door of its own and plants all around.', 'pots', 'See all rooms', 'page:rooms' ), array( 'The large room', 'Space for four, with a long table to sit at.', 'house', 'See all rooms', 'page:rooms' ) ) ) ), '', true ),
+					$s( 'about-photos', array( 'eyebrow' => '', 'title' => 'Breakfast until the last guest is awake', 'text' => 'Fresh buns, fruit and coffee. Tell us the evening before if there is something you do not eat.', 'photo' => 'buns', 'photo2' => 'fruit' ), 'soft' ),
+					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'What to do here', 'items' => $items( $reason, array( array( 'Walk', 'Paths begin right behind the house.' ), array( 'Eat', 'We tell you where we go ourselves.' ), array( 'Do nothing', 'There are chairs for it.' ) ) ), 'photo' => 'hills' ), 'light' ),
 					$s( 'cta-banner', array( 'title' => 'When would you like to come?', 'text' => 'Write us your dates. We answer ourselves.', 'button' => 'Ask for free dates', 'button_url' => 'page:contact' ) ),
 				),
 				'A small guest house: rooms, breakfast and what is around.'
@@ -133,7 +134,7 @@ return array(
 					array( $s( 'hero-split', array( 'eyebrow' => 'New this week', 'title' => 'Good things for every day', 'text' => 'Chosen with care, sent within days, and easy to return.', 'button' => 'Go to the shop', 'button_url' => '{shop}', 'button2' => '', 'button2_url' => '', 'photo' => 'bowls' ) ) ),
 					$shop ? array(
 						$s( 'shop-categories', array( 'eyebrow' => '', 'title' => 'Find it by category' ) ),
-						$s( 'shop-new', array( 'eyebrow' => '', 'title' => 'New in the shop' ) ),
+						$s( 'shop-new', array( 'eyebrow' => '', 'title' => 'New in the shop' ), 'soft' ),
 					) : array( $s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What you find here', 'items' => $items( $service, array( array( 'Tableware', 'Bowls and plates for every day.', 'bowls', '', '' ), array( 'Vases', 'For one branch or a whole bunch.', 'vases', '', '' ), array( 'Plants', 'Easy ones, and a few for people with patience.', 'pots', '', '' ) ) ) ), '', true ) ),
 					array( $s( 'cta-photo', array( 'title' => 'A present for somebody?', 'text' => 'We wrap it, add a card and send it for you.', 'button' => 'Write to us', 'button_url' => 'page:contact', 'photo' => 'vases' ) ) ),
 					$shop ? array(

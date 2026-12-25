@@ -48,7 +48,7 @@ return array(
 		__( 'Personal blog', 'blocklify-ai' ),
 		'blog',
 		__( 'You, your stories below each other, and nothing in between.', 'blocklify-ai' ),
-		'plum',
+		'paper',
 		'blog',
 		array(
 			$page(

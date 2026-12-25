@@ -20,6 +20,11 @@ $s = static function ( $section, $data = array(), $tone = '', $sample = false ) 
 	return $sample ? $item + array( 'sample' => true ) : $item;
 };
 
+// A section with more of the design than its colour.
+$with = static function ( $design, $item ) {
+	return array( 'design' => $design + $item['design'] ) + $item;
+};
+
 $page = static function ( $id, $title, $sections, $description = '', $menu = true ) {
 	return array(
 		'id'       => $id,
@@ -52,26 +57,49 @@ $reason  = array( 'title', 'text' );
 $work    = array( 'photo', 'title', 'text', 'url' );
 $price   = array( 'title', 'text', 'price' );
 
-// Header and footer by kit: layout, button, more fields, tone.
+// What {tagline} says while somebody looks at a starter. The website that is made of it asks for the real one.
+$lines = array(
+	'business'   => 'Advice for small companies',
+	'restaurant' => 'Kitchen and wine bar',
+	'wellness'   => 'Hair, skin and massage',
+	'shop'       => 'Ceramics made by hand',
+	'portfolio'  => 'Interior design',
+	'trades'     => 'Repairs and renovation',
+	'school'     => 'Courses for adults',
+	'travel'     => 'Walks in small groups',
+	'landing'    => 'For people with a plan',
+	'homes'      => 'Homes in town and around it',
+	'places'     => 'The guide to our town',
+	'jobs'       => 'Jobs from around here',
+	'event'      => 'A day for curious people',
+	'practice'   => 'Your practice in the neighbourhood',
+	'club'       => 'Neighbours, every Thursday',
+	'guesthouse' => 'Rooms with a long breakfast',
+	'store'      => 'Good things for every day',
+	'news'       => 'Stories from here',
+	'blog'       => 'Notes from the way',
+);
+
+// Header and footer by kit: layout, button, more fields, tone, and fields of the footer.
 $frames = array(
 	'business'   => array( 'top-contact', 'Book a talk', array(), '', 'bottom-columns', 'dark' ),
 	'restaurant' => array( 'top-split', 'Book a table', array(), '', 'bottom-columns', 'dark' ),
 	'wellness'   => array( 'top-center', 'Book a visit', array(), 'soft', 'bottom-center', 'soft' ),
 	'shop'       => array( 'top-bar', '', array( 'search' => true, 'links' => array( array( 'label' => 'Shop', 'url' => '{shop}' ) ) ), '', 'bottom-columns', 'soft' ),
-	'portfolio'  => array( 'top-bar', '', array( 'logosize' => 'small' ), '', 'bottom-big', 'dark' ),
+	'portfolio'  => array( 'top-bar', '', array( 'logosize' => 'small' ), '', 'bottom-big', 'dark', array( 'title' => 'A project in mind?', 'button' => 'Write to me' ) ),
 	'trades'     => array( 'top-contact', 'Ask for a quote', array(), 'dark', 'bottom-columns', 'dark' ),
-	'school'     => array( 'top-bar', 'Visit us', array(), '', 'bottom-columns', 'brand' ),
-	'travel'     => array( 'top-float', 'Plan a trip', array(), '', 'bottom-big', 'dark' ),
+	'school'     => array( 'top-bar', 'Visit us', array(), '', 'bottom-columns', 'dark' ),
+	'travel'     => array( 'top-float', 'Plan a trip', array(), '', 'bottom-columns', 'dark' ),
 	'landing'    => array( 'top-float', 'I want that', array( 'button_url' => 'mailto:{email}' ), '', 'bottom-simple', 'light' ),
 );
 
-$kit = static function ( $title, $type, $description, $style, $photo, $pages, $more = array() ) use ( $look, $frames ) {
+$kit = static function ( $title, $type, $description, $style, $photo, $pages, $more = array() ) use ( $look, $frames, $lines ) {
 	if ( isset( $frames[ $photo ] ) ) {
-		list( $header, $button, $fields, $tone, $footer, $end ) = $frames[ $photo ];
+		list( $header, $button, $fields, $tone, $footer, $end, $last ) = array_pad( $frames[ $photo ], 7, array() );
 
 		$more += array(
 			'header' => array( 'section' => $header, 'data' => $fields + array( 'button' => $button ), 'fill' => true, 'design' => $tone ? array( 'tone' => $tone ) : array() ),
-			'footer' => array( 'section' => $footer, 'data' => array(), 'fill' => true, 'design' => array( 'tone' => $end ) ),
+			'footer' => array( 'section' => $footer, 'data' => $last, 'fill' => true, 'design' => array( 'tone' => $end ) ),
 		);
 	}
 
@@ -84,6 +112,7 @@ $kit = static function ( $title, $type, $description, $style, $photo, $pages, $m
 			'styles'      => $look( $style ),
 			'pages'       => $pages,
 			'look'        => $style,
+			'line'        => isset( $lines[ $photo ] ) ? $lines[ $photo ] : '',
 		),
 		$more
 	);
@@ -102,9 +131,9 @@ $kits = array(
 				'Home',
 				array(
 					$s( 'hero-split', array( 'title' => 'Clear advice for decisions that matter', 'text' => 'We help small and mid-sized companies plan, decide and get things done, with one contact person from the first call to the last invoice.', 'button' => 'Book a first call', 'button_url' => 'page:contact', 'button2' => 'Our services', 'button2_url' => 'page:services', 'photo' => 'lounge' ) ),
-					$s( 'services-cards', array( 'eyebrow' => 'Services', 'title' => 'Where we can help', 'text' => '', 'items' => $items( $service, array( array( 'Strategy', 'Find out where you stand, where you want to go, and what to do first.', 'desk', 'More about strategy', 'page:services' ), array( 'Finance', 'Budgets and reports that you understand without a glossary.', 'flatlay', 'More about finance', 'page:services' ), array( 'Projects', 'We plan the work, keep an eye on dates and tell you early when something changes.', 'studio', 'More about projects', 'page:services' ) ) ) ) ),
+					$s( 'services-cards', array( 'eyebrow' => '', 'title' => 'Where we can help', 'text' => '', 'items' => $items( $service, array( array( 'Strategy', 'Find out where you stand, where you want to go, and what to do first.', 'desk', 'More about strategy', 'page:services' ), array( 'Finance', 'Budgets and reports that you understand without a glossary.', 'flatlay', 'More about finance', 'page:services' ), array( 'Projects', 'We plan the work, keep an eye on dates and tell you early when something changes.', 'studio', 'More about projects', 'page:services' ) ) ) ) ),
 					$s( 'about-split', array( 'eyebrow' => 'About {name}', 'title' => 'You work with people, not with a department', 'text' => 'We are a small office on purpose. Whoever advises you also does the work, knows your numbers and picks up the phone.', 'text2' => '', 'button' => 'Meet us', 'button_url' => 'page:about', 'photo' => 'desk' ) ),
-					$s( 'features-steps', array( 'eyebrow' => 'How we work', 'title' => 'From first call to result' ) ),
+					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'From first call to result' ), 'soft' ),
 					$s( 'cta-banner', array( 'title' => 'What is on your desk right now?', 'text' => 'Tell us in a free first call. After half an hour you know whether we are the right people for it.', 'button' => 'Get in touch', 'button_url' => 'page:contact' ) ),
 				),
 				'Advice for small and mid-sized companies: strategy, finance and projects from one contact person.'
@@ -143,10 +172,11 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-cover', array( 'title' => 'Good food, no fuss', 'text' => 'Fresh plates, honest portions and a table that is yours for the evening.', 'button' => 'See the menu', 'button_url' => 'page:menu', 'button2' => 'Reserve a table', 'button2_url' => 'page:contact', 'photo' => 'table' ) ),
-					$s( 'about-photos', array( 'eyebrow' => 'Our kitchen', 'title' => 'We cook what is good today', 'text' => 'The menu is short and changes with what the market has. That way everything is fresh and nothing is ordinary.', 'photo' => 'curry', 'photo2' => 'buns' ), 'light' ),
-					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What guests come back for', 'items' => $items( $service, array( array( 'Lunch', 'Quick, warm and different every day.', 'plate', '', '' ), array( 'Dinner', 'Plates to share, and a drink to go with them.', 'spicy', '', '' ), array( 'Something sweet', 'Baked in the morning, gone by the evening.', 'fruit', '', '' ) ) ) ), 'soft' ),
-					$s( 'contact-photo', array( 'eyebrow' => 'Visit us', 'title' => 'Find us here', 'text' => '', 'button' => 'Reserve by email', 'photo' => 'plate' ), 'light' ),
+					$s( 'hero-photos', array( 'title' => 'Good food, no fuss', 'text' => 'Fresh plates, honest portions and a table that is yours for the evening.', 'button' => 'See the menu', 'button_url' => 'page:menu', 'button2' => 'Reserve a table', 'button2_url' => 'page:contact', 'photo' => 'table', 'photo2' => 'plate', 'photo3' => 'buns' ), 'dark' ),
+					$s( 'about-columns', array( 'eyebrow' => '', 'title' => 'We cook what is good today', 'text' => 'The menu is short and changes with what the market has. That way everything is fresh and nothing is ordinary.', 'text2' => 'If you come twice in a week, you will not eat the same thing. Unless you want to.' ) ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What guests come back for', 'items' => $items( $service, array( array( 'Lunch', 'Quick, warm and different every day.', 'spicy', '', '' ), array( 'Dinner', 'Plates to share, and a drink to go with them.', 'curry', '', '' ), array( 'Something sweet', 'Baked in the morning, gone by the evening.', 'fruit', '', '' ) ) ) ), 'soft' ),
+					$s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'From the menu', 'items' => $items( $price, array( array( 'Steamed buns', 'Two pieces, pickled vegetables', '$9' ), array( 'House curry', 'Coconut, lime, rice', '$16' ), array( 'Catch of the day', 'Ask us what it is', '$21' ), array( 'Fruit tart', 'Baked this morning', '$8' ) ) ) ), '', true ),
+					$s( 'contact-photo', array( 'eyebrow' => '', 'title' => 'Find us here', 'text' => '', 'button' => 'Reserve by email', 'photo' => 'bowls' ), 'soft' ),
 				),
 				'Fresh plates, a short menu and a table for the evening.'
 			),
@@ -176,10 +206,10 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-split', array( 'title' => 'An hour that belongs to you', 'text' => 'Treatments in a quiet place, by people who take their time.', 'button' => 'Book a visit', 'button_url' => 'page:contact', 'button2' => 'Treatments and prices', 'button2_url' => 'page:prices', 'photo' => 'succulent' ) ),
-					$s( 'services-photos', array( 'eyebrow' => 'Treatments', 'title' => 'What would do you good?', 'items' => $items( $service, array( array( 'Hair', 'Cut, colour and care that suit you, not a magazine.', 'vases', 'Prices', 'page:prices' ), array( 'Skin', 'Gentle treatments with few, good ingredients.', 'pots', 'Prices', 'page:prices' ), array( 'Massage', 'For tired backs and busy heads.', 'corner', 'Prices', 'page:prices' ) ) ) ) ),
-					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'So that you can switch off', 'items' => $items( $reason, array( array( 'Enough time', 'We never book two guests at once.' ), array( 'Clear prices', 'What is on the list is what you pay.' ), array( 'Easy to change', 'Something came up? Tell us the day before, and it costs nothing.' ) ) ), 'photo' => 'pots' ) ),
-					$s( 'cta-banner', array( 'title' => 'When may we expect you?', 'text' => '', 'button' => 'Book a visit', 'button_url' => 'page:contact' ) ),
+					$s( 'hero-split', array( 'title' => 'An hour that belongs to you', 'text' => 'Treatments in a quiet place, by people who take their time.', 'button' => 'Book a visit', 'button_url' => 'page:contact', 'button2' => 'Treatments and prices', 'button2_url' => 'page:prices', 'photo' => 'corner' ), 'soft' ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What would do you good?', 'items' => $items( $service, array( array( 'Hair', 'Cut, colour and care that suit you, not a magazine.', 'vases', 'Prices', 'page:prices' ), array( 'Skin', 'Gentle treatments with few, good ingredients.', 'pots', 'Prices', 'page:prices' ), array( 'Massage', 'For tired backs and busy heads.', 'beach', 'Prices', 'page:prices' ) ) ) ) ),
+					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'So that you can switch off', 'items' => $items( $reason, array( array( 'Enough time', 'We never book two guests at once.' ), array( 'Clear prices', 'What is on the list is what you pay.' ), array( 'Easy to change', 'Something came up? Tell us the day before, and it costs nothing.' ) ) ), 'photo' => 'succulent' ) ),
+					$s( 'cta-banner', array( 'title' => 'When may we expect you?', 'text' => 'Write us two or three times that suit you.', 'button' => 'Book a visit', 'button_url' => 'page:contact' ) ),
 				),
 				'Hair, skin and massage in a quiet place.'
 			),
@@ -204,7 +234,7 @@ $kits = array(
 					array(
 						$s( 'about-split', array( 'eyebrow' => 'Made by hand', 'title' => 'Each piece is a little different', 'text' => 'We work with clay, glaze and patience. Small marks of the hand are not a mistake; they are how you know it is real.', 'text2' => '', 'button' => 'Our story', 'button_url' => 'page:about', 'photo' => 'vases' ), 'soft' ),
 						$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'Good to know', 'items' => $items( $reason, array( array( 'Packed with care', 'In paper, not in plastic.' ), array( 'Sent within days', 'You get a message when the parcel is on its way.' ), array( 'Easy to return', 'Not what you expected? Send it back.' ) ) ) ), '', true ),
-						$s( 'cta-photo', array( 'title' => 'A present that is not a voucher', 'text' => 'We wrap it, add a card and send it for you.', 'button' => 'Write to us', 'button_url' => 'page:contact', 'photo' => 'flatlay' ) ),
+						$s( 'cta-split', array( 'title' => 'A present that is not a voucher', 'text' => 'We wrap it, add a card and send it for you.', 'button' => 'Write to us', 'button_url' => 'page:contact' ) ),
 					)
 				),
 				'Bowls, vases and small things for the home, made in small numbers.'
@@ -224,10 +254,9 @@ $kits = array(
 				'home',
 				'Work',
 				array(
-					$s( 'hero-plain', array( 'eyebrow' => '{name}', 'title' => 'Quiet spaces, clear lines', 'text' => 'Design for homes, studios and small public places.' ), 'light' ),
+					$with( array( 'titles' => 125, 'bottom' => 24 ), $s( 'hero-plain', array( 'eyebrow' => '{tagline}', 'title' => 'Quiet spaces, clear lines', 'text' => 'Design for homes, studios and small public places.' ), 'light' ) ),
 					$s( 'portfolio-grid', array( 'eyebrow' => '', 'title' => '' ), '', true ),
 					$s( 'portfolio-feature', array( 'photo' => 'skyline', 'button' => 'Ask about this project', 'button_url' => 'page:contact' ), '', true ),
-					$s( 'cta-split', array( 'title' => 'A project in mind?', 'text' => 'Send two sentences and a photo of the place. That is enough for a start.', 'button' => 'Write to me', 'button_url' => 'page:contact' ) ),
 				)
 			),
 			$page( 'about', 'About', array( $s( 'about-split', array( 'eyebrow' => 'About', 'title' => 'I like it simple', 'photo' => 'studio', 'button' => '' ) ), $s( 'services-list', array( 'eyebrow' => 'What I do', 'title' => '', 'items' => $items( $service, array( array( 'Design', 'From the first sketch to drawings a builder can work with.', '', '', '' ), array( 'Guidance on site', 'I come by, answer questions and see that it turns out as planned.', '', '', '' ), array( 'Advice', 'Two hours, your floor plan and a pencil.', '', '', '' ) ) ) ), 'soft' ) ) ),
@@ -245,11 +274,11 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-split', array( 'title' => 'Done properly, and on the day we said', 'text' => 'Repairs, renovation and everything around the house, in your area.', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}', 'button2' => 'Ask for a price', 'button2_url' => 'page:contact', 'photo' => 'house' ) ),
-					$s( 'services-cards', array( 'eyebrow' => 'Services', 'title' => 'What we do', 'text' => '', 'items' => $items( $service, array( array( 'Repairs', 'Small jobs are welcome. We bring the tools and take the dust away.', '', '', '' ), array( 'Renovation', 'One room or the whole house, with a fixed plan and one contact person.', '', '', '' ), array( 'Maintenance', 'A regular visit, so that small things never become large ones.', '', '', '' ) ) ) ) ),
-					$s( 'features-steps', array( 'eyebrow' => 'How it works', 'title' => 'Three steps, no surprises', 'items' => $items( $reason, array( array( 'You call', 'Tell us what it is about. A photo helps.' ), array( 'We come and look', 'You get a price in writing before anything begins.' ), array( 'We do it', 'And leave the place as clean as we found it.' ) ) ) ) ),
+					$s( 'hero-split', array( 'title' => 'Done properly, and on the day we said', 'text' => 'Repairs, renovation and everything around the house, in your area.', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}', 'button2' => 'Ask for a price', 'button2_url' => 'page:contact', 'photo' => 'house' ), 'brand' ),
+					$s( 'services-cards', array( 'eyebrow' => '', 'title' => 'What we do', 'text' => '', 'items' => $items( $service, array( array( 'Repairs', 'Small jobs are welcome. We bring the tools and take the dust away.', '', '', '' ), array( 'Renovation', 'One room or the whole house, with a fixed plan and one contact person.', '', '', '' ), array( 'Maintenance', 'A regular visit, so that small things never become large ones.', '', '', '' ) ) ) ) ),
+					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'Three steps, no surprises', 'items' => $items( $reason, array( array( 'You call', 'Tell us what it is about. A photo helps.' ), array( 'We come and look', 'You get a price in writing before anything begins.' ), array( 'We do it', 'And leave the place as clean as we found it.' ) ) ) ) ),
 					$s( 'testimonials-cards', array(), '', true ),
-					$s( 'cta-banner', array( 'title' => 'Something broken?', 'text' => '{hours}', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}' ), 'dark' ),
+					$s( 'cta-banner', array( 'title' => 'Something broken?', 'text' => '{hours}', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}' ), 'brand' ),
 				),
 				'Repairs, renovation and maintenance around the house.'
 			),
@@ -269,9 +298,9 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-split', array( 'title' => 'Learn it once, and learn it well', 'text' => 'Small groups, patient teachers and lessons that fit into a normal week.', 'button' => 'See the courses', 'button_url' => 'page:courses', 'button2' => 'Ask a question', 'button2_url' => 'page:contact', 'photo' => 'library' ) ),
+					$s( 'hero-split', array( 'title' => 'Learn it once, and learn it well', 'text' => 'Small groups, patient teachers and lessons that fit into a normal week.', 'button' => 'See the courses', 'button_url' => 'page:courses', 'button2' => 'Ask a question', 'button2_url' => 'page:contact', 'photo' => 'library' ), 'soft' ),
 					$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'How we teach', 'items' => $items( $reason, array( array( 'Small groups', 'Everybody gets a turn, in every lesson.' ), array( 'Time for questions', 'Nobody has to pretend to have understood.' ), array( 'Steady progress', 'Short exercises between the lessons keep it fresh.' ) ) ) ) ),
-					$s( 'services-photos', array( 'eyebrow' => 'Courses', 'title' => 'Find your course', 'items' => $items( $service, array( array( 'For beginners', 'No knowledge needed. We begin at the very start.', 'classroom', 'More', 'page:courses' ), array( 'For those who go on', 'You know the basics and want to feel safe with them.', 'library', 'More', 'page:courses' ), array( 'One to one', 'Your topic, your pace, your time.', 'desk', 'More', 'page:courses' ) ) ) ), 'soft' ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'Find your course', 'items' => $items( $service, array( array( 'For beginners', 'No knowledge needed. We begin at the very start.', 'classroom', 'More', 'page:courses' ), array( 'For those who go on', 'You know the basics and want to feel safe with them.', 'studio', 'More', 'page:courses' ), array( 'One to one', 'Your topic, your pace, your time.', 'desk', 'More', 'page:courses' ) ) ) ), 'soft' ),
 					$s( 'cta-banner', array( 'title' => 'Not sure which course is right?', 'text' => 'Tell us what you know already, and we will say where to begin.', 'button' => 'Write to us', 'button_url' => 'page:contact' ) ),
 				),
 				'Courses in small groups, for beginners and for those who go on.'
@@ -292,8 +321,8 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-cover', array( 'title' => 'Go where the road ends', 'text' => 'Guided walks and trips in small groups, planned by people who live here.', 'button' => 'See the tours', 'button_url' => 'page:tours', 'button2' => 'Ask us', 'button2_url' => 'page:contact', 'photo' => 'peak' ) ),
-					$s( 'services-photos', array( 'eyebrow' => 'Tours', 'title' => 'Three ways to begin', 'items' => $items( $service, array( array( 'Mountain walk', 'Long views, slow steps and a night under the stars.', 'ridge', 'More', 'page:tours' ), array( 'Waterfalls', 'A day through the forest, with a cold bath at the end.', 'waterfall', 'More', 'page:tours' ), array( 'Along the coast', 'Beaches, fishing villages and salt on the skin.', 'beach', 'More', 'page:tours' ) ) ) ), '', true ),
+					$with( array( 'align' => 'left', 'titles' => 118, 'height' => '760px', 'bg' => array( 'kind' => 'photo', 'x' => 50, 'y' => 32, 'veil' => 40 ) ), $s( 'hero-cover', array( 'title' => 'Go where the road ends', 'text' => 'Guided walks and trips in small groups, planned by people who live here.', 'button' => 'See the tours', 'button_url' => 'page:tours', 'button2' => 'Ask us', 'button2_url' => 'page:contact', 'photo' => 'peak' ) ) ),
+					$s( 'services-photos', array( 'eyebrow' => '', 'title' => 'Three ways to begin', 'items' => $items( $service, array( array( 'Mountain walk', 'Long views, slow steps and a night under the stars.', 'ridge', 'More', 'page:tours' ), array( 'Waterfalls', 'A day through the forest, with a cold bath at the end.', 'waterfall', 'More', 'page:tours' ), array( 'Along the coast', 'Beaches, fishing villages and salt on the skin.', 'beach', 'More', 'page:tours' ) ) ) ), '', true ),
 					$s( 'features-photo', array( 'eyebrow' => '', 'title' => 'You walk, we take care of the rest', 'items' => $items( $reason, array( array( 'Small groups', 'You will know every name by the evening.' ), array( 'Local guides', 'They know the paths, the weather and the best tea.' ), array( 'Everything planned', 'Beds, meals and transport are arranged before you arrive.' ) ) ), 'photo' => 'hills' ) ),
 					$s( 'cta-photo', array( 'title' => 'Tell us how you like to travel', 'text' => 'We send you two or three ideas that fit.', 'button' => 'Write to us', 'button_url' => 'page:contact', 'photo' => 'ridge' ) ),
 				),
@@ -308,14 +337,14 @@ $kits = array(
 		__( 'One page for one offer', 'blocklify-ai' ),
 		'landing',
 		__( 'A single page for a campaign, a product or an event. Your other pages stay as they are.', 'blocklify-ai' ),
-		'plum',
+		'cloud',
 		'landing',
 		array(
 			$page(
 				'home',
 				'Offer',
 				array(
-					$s( 'hero-center', array( 'title' => 'One clear promise, in one sentence', 'text' => 'Then say for whom it is and what is better afterwards.', 'button' => 'I want that', 'button_url' => 'mailto:{email}', 'button2' => '', 'button2_url' => '', 'photo' => 'flatlay' ), '', true ),
+					$with( array( 'bg' => array( 'kind' => 'gradient', 'from' => 'soft', 'to' => 'base', 'angle' => 180 ) ), $s( 'hero-split', array( 'title' => 'One clear promise, in one sentence', 'text' => 'Then say for whom it is and what is better afterwards.', 'button' => 'I want that', 'button_url' => 'mailto:{email}', 'button2' => '', 'button2_url' => '', 'photo' => 'desk' ), '', true ) ),
 					$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'What you get', 'items' => $items( $reason, array( array( 'First benefit', 'Say what is easier, faster or nicer.' ), array( 'Second benefit', 'One sentence is enough.' ), array( 'Third benefit', 'Leave out what is only a feature.' ) ) ) ), '', true ),
 					$s( 'testimonials-large', array(), '', true ),
 					$s( 'faq-list', array(), '', true ),
