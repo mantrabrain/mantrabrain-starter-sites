@@ -21,12 +21,12 @@ const words = {
 	store: __( 'shop store ecommerce products selling sell fashion clothes clothing shoes electronics furniture grocery books toys sports supermarket boutique', 'blocklify-ai' ),
 	news: __( 'news newspaper magazine portal journal press media editorial articles', 'blocklify-ai' ),
 	blog: __( 'blog blogger diary personal writer writing stories recipes', 'blocklify-ai' ),
-	estate: __( 'real estate property properties houses house flats apartments rent agent realtor broker land', 'blocklify-ai' ),
-	directory: __( 'directory listing listings businesses places city guide map catalogue classifieds', 'blocklify-ai' ),
+	homes: __( 'real estate property properties houses house flats apartments rent agent realtor broker land', 'blocklify-ai' ),
+	places: __( 'directory listing listings businesses places city guide map catalogue classifieds', 'blocklify-ai' ),
 	jobs: __( 'jobs job board careers career recruiting recruitment vacancies staffing', 'blocklify-ai' ),
 };
 
-const icons = { business: 'briefcase-business', restaurant: 'utensils', wellness: 'flower-2', shop: 'shopping-bag', portfolio: 'image', trades: 'hammer', school: 'graduation-cap', travel: 'plane', landing: 'megaphone', event: 'calendar-days', practice: 'heart-pulse', club: 'users', guesthouse: 'bed-double', store: 'store', news: 'newspaper', blog: 'pencil', estate: 'house', directory: 'map-pin', jobs: 'search' };
+const icons = { business: 'briefcase-business', restaurant: 'utensils', wellness: 'flower-2', shop: 'shopping-bag', portfolio: 'image', trades: 'hammer', school: 'graduation-cap', travel: 'plane', landing: 'megaphone', event: 'calendar-days', practice: 'heart-pulse', club: 'users', guesthouse: 'bed-double', store: 'store', news: 'newspaper', blog: 'pencil', homes: 'house', places: 'map-pin', jobs: 'search' };
 const slug = ( kit ) => kit.id.split( ':' ).pop();
 const plain = ( s ) => s.toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 
