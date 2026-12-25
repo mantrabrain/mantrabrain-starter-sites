@@ -1,0 +1,230 @@
+/* Messages: what people have sent through the forms. */
+import { useState, useEffect, useRef } from '@wordpress/element';
+import { __, sprintf, boot, api, update, store, go, ago, useLatest } from './core.js';
+import { Button, Icon, Badge, Empty, Confirm, Menu, Notice, Spinner, Select, Choice, toast, cx } from './ui.jsx';
+
+/* The number in the menu of WordPress, too. */
+const setUnread = ( unread ) => {
+	update( { unread } );
+	const link = document.querySelector( '#adminmenu a[href$="#/messages"] .awaiting-mod' );
+	if ( link ) {
+		link.hidden = ! unread;
+		link.firstElementChild.textContent = unread;
+	}
+};
+
+const nobody = __( 'No name', 'blocklify-ai' );
+
+/* Web addresses in an answer can be opened, but nothing is fetched by itself. */
+const Words = ( { text } ) => text.split( /(https?:\/\/[^\s<>"]+)/ ).map( ( part, i ) => ( i % 2 ? <a key={ i } href={ part } target="_blank" rel="noreferrer noopener nofollow">{ part }</a> : part ) );
+
+const Answer = ( { answer: { label, kind, value, url, size } } ) => <div>
+	<dt>{ label }</dt>
+	<dd>{ ! value ? <span className="bk-muted">{ __( 'No answer', 'blocklify-ai' ) }</span>
+		: url ? <a className="bk-file" href={ url }><Icon name="download" size={ 16 } /><span>{ value }</span><small>{ size }</small></a>
+			: kind === 'mail' ? <a href={ 'mailto:' + value }>{ value }</a>
+				: kind === 'tel' ? <a href={ 'tel:' + value.replace( /[^\d+]/g, '' ) }>{ value }</a>
+					: <Words text={ value } /> }</dd>
+</div>;
+
+const One = ( { id, act, onGone } ) => {
+	const [ m, setM ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const head = useRef();
+	const load = () => {
+		setError( '' );
+		api( 'GET', '/messages/' + id ).then( ( d ) => {
+			setM( d.message );
+			setUnread( d.unread );
+			act( 'seen', id );
+			// Where people read on the phone the list is gone now.
+			head.current?.focus( { preventScroll: true } );
+		} ).catch( ( e ) => ( e.code === 'no_message' ? onGone( e.message ) : setError( e.message ) ) );
+	};
+	useEffect( load, [ id ] );
+	if ( error ) {
+		return <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice>;
+	}
+	if ( ! m ) {
+		return <Spinner size={ 24 } />;
+	}
+	const answer = `mailto:${ m.email }?subject=${ encodeURIComponent( sprintf( /* translators: %s: name of a form */ __( 'Re: %s', 'blocklify-ai' ), m.form || __( 'your message', 'blocklify-ai' ) ) ) }`;
+	return <>
+		<header>
+			<div>
+				<h2 ref={ head } tabIndex="-1">{ m.name || m.email || nobody }</h2>
+				<p>{ m.form && <Badge>{ m.form }</Badge> } <span>{ m.date }</span>{ m.page && <> <a href={ m.page.url } target="_blank" rel="noreferrer">{ m.page.title }</a></> }</p>
+			</div>
+			<div className="bk-row">
+				{ m.state === '' && m.email && <Button kind="primary" small icon="mail" href={ answer }>{ __( 'Answer', 'blocklify-ai' ) }</Button> }
+				{ m.state === '' && <Button small icon="trash-2" onClick={ () => act( 'trash', id ) }>{ __( 'Delete', 'blocklify-ai' ) }</Button> }
+				{ m.state !== '' && <Button small icon="rotate-ccw" onClick={ () => act( 'restore', id ) }>{ m.state === 'spam' ? __( 'Not spam', 'blocklify-ai' ) : __( 'Bring back', 'blocklify-ai' ) }</Button> }
+				{ m.state !== '' && <Button small icon="trash-2" onClick={ () => act( 'delete', id ) }>{ __( 'Delete for good', 'blocklify-ai' ) }</Button> }
+				{ m.state === '' && <Menu label={ __( 'More', 'blocklify-ai' ) } items={ [
+					{ icon: 'mail', label: __( 'Mark as not read', 'blocklify-ai' ), run: () => act( 'unread', id ) },
+					{ icon: 'ban', label: __( 'This is spam', 'blocklify-ai' ), run: () => act( 'spam', id ) },
+				] } /> }
+			</div>
+		</header>
+		{ ! m.mailed && <Notice kind="warning">{ __( 'The email about this message could not be sent. The site cannot send mail at the moment; your host or a mail plugin can help.', 'blocklify-ai' ) }</Notice> }
+		<dl>{ m.answers.map( ( a, i ) => <Answer key={ i } answer={ a } /> ) }</dl>
+	</>;
+};
+
+export const Messages = ( { args } ) => {
+	const open = Number( args[ 0 ] ) || 0;
+	const [ filter, setFilter ] = useState( { find: '', form: '', state: '' } );
+	const [ words, setWords ] = useState( '' );
+	const [ data, setData ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const [ ask, setAsk ] = useState( null );
+	const run = useRef( 0 );
+	const now = useLatest( { filter, data, open } );
+
+	/* A page of the list; the next one is put behind what is there. */
+	const load = async ( page = 1, quiet ) => {
+		const mine = ++run.current;
+		! quiet && setBusy( true );
+		try {
+			const d = await api( 'GET', '/messages?' + new URLSearchParams( { ...now.current.filter, page } ) );
+			if ( mine === run.current ) {
+				setData( ( old ) => ( { ...d, page, items: page > 1 && old ? [ ...old.items, ...d.items.filter( ( x ) => ! old.items.some( ( y ) => y.id === x.id ) ) ] : d.items } ) );
+				setUnread( d.unread );
+				setError( '' );
+			}
+		} catch ( e ) {
+			mine === run.current && setError( e.message );
+		}
+		mine === run.current && setBusy( false );
+	};
+	useEffect( () => {
+		load();
+	}, [ filter ] );
+	useEffect( () => {
+		const wait = setTimeout( () => words !== filter.find && setFilter( ( f ) => ( { ...f, find: words } ) ), 300 );
+		return () => clearTimeout( wait );
+	}, [ words ] );
+	useEffect( () => {
+		// New ones come in while the screen is open.
+		const on = () => document.visibilityState === 'visible' && ( now.current.data?.page || 1 ) < 2 && load( 1, true );
+		document.addEventListener( 'visibilitychange', on );
+		const every = setInterval( on, 60000 );
+		return () => {
+			document.removeEventListener( 'visibilitychange', on );
+			clearInterval( every );
+		};
+	}, [] );
+
+	const send = async ( what, ids = [], more = {} ) => {
+		try {
+			const d = await api( 'POST', '/messages', { do: what, ids, ...more } );
+			setUnread( d.unread );
+			setData( ( old ) => ( { ...old, ...d } ) );
+			return true;
+		} catch ( e ) {
+			toast( e.message, { kind: 'error' } );
+			return false;
+		}
+	};
+
+	const act = async ( what, id ) => {
+		const items = now.current.data?.items || [];
+		if ( what === 'seen' ) {
+			setData( ( old ) => old && { ...old, unread: store.unread, items: old.items.map( ( x ) => ( x.id === id ? { ...x, unread: false } : x ) ) } );
+			return;
+		}
+		if ( what === 'delete' && ask === null ) {
+			setAsk( { id } );
+			return;
+		}
+		if ( ! await send( what, [ id ] ) ) {
+			return;
+		}
+		if ( what === 'unread' ) {
+			setData( ( old ) => ( { ...old, items: old.items.map( ( x ) => ( x.id === id ? { ...x, unread: true } : x ) ) } ) );
+			go( 'messages' );
+			return;
+		}
+		// Go on with the next one, as in a mail program.
+		const at = items.findIndex( ( x ) => x.id === id );
+		const next = at > -1 && window.innerWidth > 960 ? items[ at + 1 ] || items[ at - 1 ] : null;
+		setData( ( old ) => ( { ...old, items: old.items.filter( ( x ) => x.id !== id ), total: old.total - 1 } ) );
+		go( next ? 'messages/' + next.id : 'messages' );
+		load( 1, true );
+		const text = { trash: __( 'Message deleted.', 'blocklify-ai' ), spam: __( 'Moved to spam.', 'blocklify-ai' ), restore: __( 'Moved to your messages.', 'blocklify-ai' ), delete: __( 'Deleted for good.', 'blocklify-ai' ) }[ what ];
+		toast( text, [ 'trash', 'spam' ].includes( what ) ? { action: { label: __( 'Undo', 'blocklify-ai' ), run: async () => {
+			await send( 'restore', [ id ] );
+			await load( 1, true );
+			go( 'messages/' + id );
+		} } } : {} );
+	};
+
+	const csv = boot.messages.csv + '&' + new URLSearchParams( filter );
+	const none = data && ! data.all && ! data.spam && ! data.trash;
+	const set = ( part ) => {
+		setFilter( { ...filter, ...part } );
+		open && go( 'messages' );
+	};
+	const count = ( name, n ) => ( n ? `${ name } ${ n }` : name );
+
+	return (
+		<main className="bk-page">
+			<header className="bk-page__head">
+				<div>
+					<h1>{ __( 'Messages', 'blocklify-ai' ) }</h1>
+					<p>{ sprintf( /* translators: %s: email address */ __( 'Everything people send through your forms. Each one also goes by email to %s, or to the address set in the form.', 'blocklify-ai' ), store.settings.form_email || boot.messages.mail ) }</p>
+				</div>
+				{ data && ! none && <div className="bk-row">
+					<Button icon="download" href={ csv }>{ __( 'Download as a table', 'blocklify-ai' ) }</Button>
+					<Menu label={ __( 'More', 'blocklify-ai' ) } items={ [
+						data.unread > 0 && { icon: 'mail-open', label: __( 'Mark all as read', 'blocklify-ai' ), run: async () => ( await send( 'readall' ) ) && load( 1, true ) },
+						boot.can.manage && { icon: 'clock', label: __( 'How long messages are kept', 'blocklify-ai' ), href: '#/settings' },
+					].filter( Boolean ) } />
+				</div> }
+			</header>
+			{ error && <Notice kind="error" action={ <Button small onClick={ () => load() }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
+			{ ! data && ! error && <Spinner size={ 26 } /> }
+			{ none && <Empty icon="inbox" title={ __( 'No messages yet', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/websites">{ __( 'My websites', 'blocklify-ai' ) }</Button> }>{ __( 'Put a form on a page: open a website, choose "Section" and then "Forms". What people write there arrives here and in your mailbox.', 'blocklify-ai' ) }</Empty> }
+			{ data && ! none && <>
+				<div className="bk-inbox__filter">
+					<div className="bk-search"><Icon name="search" /><input type="search" value={ words } onChange={ ( e ) => setWords( e.target.value ) } placeholder={ __( 'Name, email or words', 'blocklify-ai' ) } aria-label={ __( 'Search messages', 'blocklify-ai' ) } /></div>
+					{ ( data.forms.length > 1 || filter.form ) && <Select label={ __( 'Form', 'blocklify-ai' ) } value={ filter.form } onChange={ ( form ) => set( { form } ) } options={ [ [ '', __( 'All forms', 'blocklify-ai' ) ], ...data.forms.map( ( f ) => [ f.id, `${ f.name } (${ f.count })` ] ) ] } /> }
+					<Choice label={ __( 'Show', 'blocklify-ai' ) } hideLabel value={ filter.state } onChange={ ( state ) => set( { state } ) } options={ [ [ '', __( 'All', 'blocklify-ai' ) ], [ 'unread', count( __( 'Not read', 'blocklify-ai' ), data.unread ) ], [ 'spam', count( __( 'Spam', 'blocklify-ai' ), data.spam ) ], [ 'trash', count( __( 'Deleted', 'blocklify-ai' ), data.trash ) ] ] } />
+				</div>
+				{ [ 'spam', 'trash' ].includes( filter.state ) && data.items.length > 0 && <Notice action={ <Button small onClick={ () => setAsk( { all: filter.state } ) }>{ __( 'Delete all now', 'blocklify-ai' ) }</Button> }>{ __( 'What is here is deleted for good after 30 days.', 'blocklify-ai' ) }</Notice> }
+				<div className={ cx( 'bk-inbox', open > 0 && 'is-open' ) }>
+					<div className="bk-inbox__list" aria-busy={ busy }>
+						{ data.items.length ? <ul>{ data.items.map( ( m ) => (
+							<li key={ m.id }><a href={ '#/messages/' + m.id } aria-current={ open === m.id ? 'true' : undefined } className={ m.unread ? 'is-new' : '' }>
+								<strong>{ m.unread && <i title={ __( 'Not read yet', 'blocklify-ai' ) }><span className="screen-reader-text">{ __( 'Not read yet', 'blocklify-ai' ) }</span></i> }<span>{ m.name || m.email || nobody }</span></strong>
+								<time dateTime={ new Date( m.time * 1000 ).toISOString() } title={ m.date }>{ ago( m.time ) }</time>
+								<span>{ m.text || m.email }</span>
+								{ data.forms.length > 1 && m.form && <small>{ m.form }</small> }
+							</a></li>
+						) ) }</ul> : <p className="bk-muted">{ filter.find || filter.form ? __( 'Nothing found. Try fewer words, or all forms.', 'blocklify-ai' ) : filter.state === 'unread' ? __( 'You have read everything.', 'blocklify-ai' ) : __( 'Nothing here.', 'blocklify-ai' ) }</p> }
+						{ data.page < data.pages && <Button small busy={ busy } onClick={ () => load( data.page + 1 ) }>{ __( 'Show older ones', 'blocklify-ai' ) }</Button> }
+					</div>
+					<article className="bk-inbox__one">
+						{ open > 0 ? <>
+							<Button className="bk-inbox__back" small kind="ghost" icon="arrow-left" href="#/messages">{ __( 'All messages', 'blocklify-ai' ) }</Button>
+							<One key={ open } id={ open } act={ act } onGone={ ( text ) => {
+								toast( text );
+								go( 'messages' );
+							} } />
+						</> : <div className="bk-inbox__none"><Icon name="mail-open" size={ 26 } /><p>{ __( 'Choose a message to read it.', 'blocklify-ai' ) }</p></div> }
+					</article>
+				</div>
+			</> }
+			{ ask && <Confirm title={ ask.all ? __( 'Delete all of these?', 'blocklify-ai' ) : __( 'Delete this message for good?', 'blocklify-ai' ) } yes={ __( 'Delete', 'blocklify-ai' ) } danger onClose={ () => setAsk( null ) } onYes={ async () => {
+				if ( ask.all ) {
+					await send( 'empty', [], { state: ask.all } );
+					go( 'messages' );
+					await load();
+				} else {
+					await act( 'delete', ask.id );
+				}
+			} }><p>{ __( 'This cannot be undone. Files that came with it are deleted, too.', 'blocklify-ai' ) }</p></Confirm> }
+		</main>
+	);
+};

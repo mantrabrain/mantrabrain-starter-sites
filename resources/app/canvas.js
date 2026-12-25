@@ -17,6 +17,12 @@ const pageCss = `
 .bk-slot a{cursor:default}
 .bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
 img[src*="#bk:"]{cursor:pointer}
+.bk-form :is(input,select,textarea){pointer-events:none}
+.bk-form :is(label,button){cursor:default}
+/* card and window of the announcement: open while they are chosen */
+.bk-slot[data-bk-section=announce]{position:static;opacity:1}
+.bk-slot[data-bk-pick] .bk-announce:is(.is-card,.is-window){display:block;z-index:2147470000}
+.bk-slot[data-bk-pick] .bk-announce.is-window{box-shadow:0 0 0 100vmax rgba(10,16,24,.55)}
 .bk-blank{display:grid;place-items:center;min-height:62vh;padding:40px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#4a5751}
 `;
 const toolCss = `
@@ -137,7 +143,7 @@ export class Canvas {
 		this.el.photo.onclick = () => this.photo && this.on.photo( this.photo.id, this.photo.path );
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
-		this.win.addEventListener( 'scroll', () => ( this.selected === 'header' || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
+		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
 		this.prepare( this.doc );
 	}
 
@@ -276,7 +282,7 @@ export class Canvas {
 		this.selected = id;
 		this.place();
 		const slot = id && this.slot( id );
-		if ( slot && scroll ) {
+		if ( slot && scroll && ! ( id === 'announce' && slot.querySelector( '.is-card,.is-window' ) ) ) {
 			const r = slot.getBoundingClientRect();
 			if ( r.top < 60 || r.top > this.win.innerHeight * 0.7 ) {
 				this.win.scrollTo( { top: r.top + this.win.scrollY - 90, behavior: this.win.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
@@ -285,6 +291,7 @@ export class Canvas {
 	}
 
 	rect( el ) {
+		el = el.dataset.bkSection === 'announce' ? el.querySelector( '.bk-announce' ) || el : el;
 		const r = el.getBoundingClientRect();
 		const h = this.host.getBoundingClientRect();
 		return { top: r.top - h.top, left: r.left - h.left, width: r.width, height: r.height };
@@ -301,6 +308,7 @@ export class Canvas {
 		const at = this.items.findIndex( ( s ) => s.id === this.selected );
 		const part = at < 0 && this.frameItems.find( ( s ) => s.id === this.selected );
 		const slot = ( at > -1 || part ) && this.slot( this.selected );
+		this.frames().forEach( ( s ) => s.toggleAttribute( 'data-bk-pick', s === slot ) );
 		const over = this.over && this.over.isConnected && this.over !== slot && this.over;
 		this.put( this.el.on, slot && this.rect( slot ) );
 		this.put( this.el.hover, over && this.rect( over ) );
@@ -309,7 +317,7 @@ export class Canvas {
 		bar.hidden = ! slot;
 		if ( slot ) {
 			const settings = ! this.open && [ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ];
-			const tools = part ? [ settings, boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ] ].filter( Boolean ) : [
+			const tools = part ? [ settings, boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ], part.id === 'announce' && [ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ] ].filter( Boolean ) : [
 				settings,
 				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
 				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
@@ -329,7 +337,9 @@ export class Canvas {
 				}
 			};
 			const r = this.rect( slot );
-			bar.style.top = r.top + ( this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
+			// Above a card or a window, below the header and a bar.
+			const above = part?.id === 'announce' && part.section !== 'notice-bar';
+			bar.style.top = r.top + ( above ? -50 : part?.id === 'announce' || this.selected === 'header' ? r.height + 8 : 12 ) + 'px';
 			bar.style.left = r.left + r.width - 14 + 'px';
 		}
 
@@ -589,7 +599,8 @@ export class Canvas {
 		}
 		const link = e.target.closest( 'a[href]' );
 		const slot = e.target.closest( '.bk-slot' );
-		if ( link ) {
+		// A label would put the cursor into its field, away from the words.
+		if ( link || e.target.closest( 'label,button' ) ) {
 			e.preventDefault();
 		}
 		const page = link && link.getAttribute( 'href' ).split( '#bk-page:' )[ 1 ];
@@ -691,15 +702,15 @@ export class Canvas {
 		}
 		if ( field && e.key === 'Enter' ) {
 			e.preventDefault();
-			if ( /H[1-6]|A|SUMMARY/.test( field.parentElement.tagName ) && ! e.shiftKey ) {
+			if ( /^(H[1-6]|A|SUMMARY|BUTTON|LABEL|LEGEND)$/.test( field.parentElement.tagName ) && ! e.shiftKey ) {
 				field.blur();
 			} else {
 				this.doc.execCommand( 'insertLineBreak' );
 			}
 			return;
 		}
-		if ( field && e.key === ' ' && field.closest( 'summary' ) ) {
-			// A space would open or close the question.
+		if ( field && e.key === ' ' && field.closest( 'summary,button' ) ) {
+			// A space would open or close the question, or press the button.
 			e.preventDefault();
 			this.doc.execCommand( 'insertText', false, ' ' );
 			return;

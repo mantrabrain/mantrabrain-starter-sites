@@ -18,6 +18,7 @@ export const store = {
 	news: boot.news || { total: 0, topics: [], top: [] },
 	settings: boot.settings || {},
 	theme: boot.admin_theme || 'light',
+	unread: boot.messages?.unread || 0,
 };
 export const update = ( part ) => {
 	Object.assign( store, part );

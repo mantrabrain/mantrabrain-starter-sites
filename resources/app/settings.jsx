@@ -71,6 +71,7 @@ export const Settings = ( { args } ) => {
 						} } options={ [ [ 'light', __( 'Light', 'blocklify-ai' ) ], [ 'dark', __( 'Dark', 'blocklify-ai' ) ], [ 'auto', __( 'Like my device', 'blocklify-ai' ) ] ] } />
 						<Choice label={ __( 'When I launch, pages are first', 'blocklify-ai' ) } value={ draft.page_status } onChange={ set( 'page_status' ) } options={ [ [ 'draft', __( 'Drafts', 'blocklify-ai' ) ], [ 'publish', __( 'Public at once', 'blocklify-ai' ) ] ] } />
 						<Text type="email" label={ __( 'Send messages from forms to', 'blocklify-ai' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'blocklify-ai' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
+						{ number( 'form_days', __( 'Days to keep messages', 'blocklify-ai' ), __( '0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it.', 'blocklify-ai' ) ) }
 						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
 					</> }
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
@@ -89,7 +90,7 @@ export const Settings = ( { args } ) => {
 						{ number( 'batch_seconds', __( 'Seconds of work in one step', 'blocklify-ai' ), __( 'Lower it when your server stops during imports. Higher is faster.', 'blocklify-ai' ) ) }
 						{ toggle( 'background', __( 'Go on when the page is closed', 'blocklify-ai' ), __( 'Uses the scheduled tasks of WordPress.', 'blocklify-ai' ) ) }
 						{ number( 'cache_hours', __( 'Hours to remember the list of demos', 'blocklify-ai' ) ) }
-						<p className="bk-muted">{ __( 'Visitors never load scripts of this plugin, only a few style rules on pages that use them.', 'blocklify-ai' ) }</p>
+						<p className="bk-muted">{ __( 'Visitors load only a few style rules, on pages that use them. The one script is a few lines for an announcement that opens or can be closed.', 'blocklify-ai' ) }</p>
 					</> }
 					{ tab === 'people' && <>
 						{ roles( 'roles_build', __( 'Who may use the studio?', 'blocklify-ai' ), __( 'Only roles that may edit pages are listed.', 'blocklify-ai' ) ) }

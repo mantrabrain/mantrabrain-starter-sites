@@ -9,6 +9,7 @@ import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
 import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
 import { KindDialog, kindIcons, newPiece, blank, listAt } from './pieces.jsx';
+import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 
 const getAt = ( data, path ) => path.split( '.' ).reduce( ( v, k ) => ( v === undefined || v === null ? undefined : v[ k ] ), data );
 const setAt = ( data, path, value ) => {
@@ -35,7 +36,7 @@ const setField = ( data, path, value ) => {
 };
 
 const findItem = ( doc, id ) => {
-	if ( id === 'header' || id === 'footer' ) {
+	if ( id === 'header' || id === 'footer' || id === 'announce' ) {
 		return { item: doc[ id ] };
 	}
 	for ( const page of doc.pages ) {
@@ -228,7 +229,7 @@ const Workshop = ( { first } ) => {
 		restyled && loadCss( next.styles );
 		draw( [
 			...shown( next ).filter( ( s ) => before[ s.id ] && ( restyled || before[ s.id ] !== JSON.stringify( s ) ) ).map( ( s ) => s.id ),
-			...[ 'header', 'footer' ].filter( ( id ) => JSON.stringify( old[ id ] ) !== JSON.stringify( next[ id ] ) ),
+			...[ 'header', 'footer', 'announce' ].filter( ( id ) => JSON.stringify( old[ id ] ) !== JSON.stringify( next[ id ] ) ),
 		] );
 		old.frame !== next.frame && reloadFrame();
 	};
@@ -341,13 +342,26 @@ const Workshop = ( { first } ) => {
 		setTimeout( () => canvas.current?.select( id, true ), 30 );
 	} );
 
+	const addAnnounce = ( slug ) => {
+		const section = sectionBySlug[ slug ];
+		change( ( d ) => {
+			d.announce = { id: 'announce', section: slug, data: clone( section.example ), design: { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: true };
+		}, { draw: [ 'announce' ] } );
+		pick( 'announce' );
+		setSide( 'section' );
+	};
+
 	const removeSection = ( id ) => {
 		change( ( d ) => {
 			const { page: p, at } = findItem( d, id );
-			p.sections.splice( at, 1 );
-		} );
+			if ( id === 'announce' ) {
+				d.announce = null;
+			} else {
+				p.sections.splice( at, 1 );
+			}
+		}, id === 'announce' ? { draw: [ id ] } : {} );
 		pick( '' );
-		toast( __( 'Section removed.', 'blocklify-ai' ), { action: { label: __( 'Undo', 'blocklify-ai' ), run: undo } } );
+		toast( id === 'announce' ? __( 'Announcement removed.', 'blocklify-ai' ) : __( 'Section removed.', 'blocklify-ai' ), { action: { label: __( 'Undo', 'blocklify-ai' ), run: undo } } );
 	};
 
 	const copySection = ( id ) => {
@@ -531,7 +545,7 @@ const Workshop = ( { first } ) => {
 
 	useEffect( () => {
 		if ( ready === true && canvas.current ) {
-			const missing = canvas.current.sync( page.sections, device, doc.frame === 'own' ? [ doc.header, doc.footer ] : [] );
+			const missing = canvas.current.sync( page.sections, device, [ ...( doc.frame === 'own' ? [ doc.header, doc.footer ] : [] ), doc.announce ].filter( Boolean ) );
 			canvas.current.setFacts( facts );
 			draw( missing );
 		}
@@ -636,7 +650,7 @@ const Workshop = ( { first } ) => {
 					} } selected={ selected } pick={ ( id ) => {
 						pick( id );
 						canvas.current?.select( id, true );
-					} } move={ moveSection } add={ () => setDialog( { type: 'add', at: page.sections.length } ) } setDialog={ setDialog } /> }
+					} } move={ moveSection } add={ () => setDialog( { type: 'add', at: page.sections.length } ) } setDialog={ setDialog } removeAnnounce={ () => removeSection( 'announce' ) } /> }
 					{ side === 'look' && <><LookPanel doc={ doc } setStyles={ setStyles } />
 						{ doc.frame === 'own' && doc.scope === 'site' && <ArticlesRow doc={ doc } change={ change } save={ save } /> }
 						<h3>{ __( 'Header and footer', 'blocklify-ai' ) }</h3>
@@ -667,7 +681,11 @@ const Workshop = ( { first } ) => {
 				setDialog( null );
 				addSection( slug, dialog.at, data, own );
 			} } /> }
-			{ dialog?.type === 'kind' && <KindDialog onClose={ () => setDialog( null ) } onPick={ ( kind ) => {
+			{ dialog?.type === 'announce' && <AnnounceDialog onClose={ () => setDialog( null ) } onPick={ ( slug ) => {
+				setDialog( null );
+				addAnnounce( slug );
+			} } /> }
+			{ dialog?.type === 'kind' && <KindDialog field={ listAt( findItem( doc, dialog.id ).item?.section, dialog.path.slice( 0, dialog.path.lastIndexOf( '.' ) ) ) } onClose={ () => setDialog( null ) } onPick={ ( kind ) => {
 				setDialog( null );
 				entry( dialog.id, dialog.path, 'add', { kind } );
 			} } /> }
@@ -714,7 +732,7 @@ const Workshop = ( { first } ) => {
 
 /* ---- Left: pages ---- */
 
-const Pages = ( { doc, page, change, open, settings, selected, pick, move, add } ) => {
+const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, setDialog, removeAnnounce } ) => {
 	const [ remove, setRemove ] = useState( null );
 	const edit = ( id, fn ) => {
 		change( ( d ) => fn( d.pages.find( ( p ) => p.id === id ), d ) );
@@ -790,6 +808,16 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add }
 			} );
 			open( id );
 		} }>{ __( 'New page', 'blocklify-ai' ) }</Button>
+		<div className="bk-every">
+			<h3>{ __( 'Announcement', 'blocklify-ai' ) }</h3>
+			{ doc.announce ? <div className={ cx( 'bk-pages__row', selected === 'announce' && 'is-on' ) }>
+				<button type="button" onClick={ () => pick( 'announce' ) }><Icon name="megaphone" size={ 16 } /><span>{ toPlain( doc.announce.data.title || '' ) || sectionBySlug[ doc.announce.section ]?.title || __( 'Announcement', 'blocklify-ai' ) }</span><small>{ sectionBySlug[ doc.announce.section ]?.title }</small></button>
+				<span><Button small kind="ghost" icon="trash-2" label={ __( 'Remove the announcement', 'blocklify-ai' ) } onClick={ removeAnnounce } /></span>
+			</div> : <>
+				<p className="bk-muted">{ __( 'News, an offer or a sign-up, as a bar or a small window on your pages.', 'blocklify-ai' ) }</p>
+				<Button small icon="megaphone" onClick={ () => setDialog( { type: 'announce' } ) }>{ __( 'Add an announcement', 'blocklify-ai' ) }</Button>
+			</> }
+		</div>
 		{ remove && <Confirm title={ sprintf( __( 'Remove "%s"?', 'blocklify-ai' ), remove.title ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ () => setRemove( null ) } onYes={ async () => {
 			change( ( d ) => {
 				d.pages = d.pages.filter( ( p ) => p.id !== remove.id );
@@ -927,13 +955,13 @@ const PagePanel = ( { page, doc, change } ) => {
 const LinkField = ( { label, value, onChange, doc } ) => {
 	const pages = doc.pages.map( ( p ) => [ 'page:' + p.id, p.title ] );
 	const bySlug = doc.pages.find( ( p ) => 'page:' + p.slug === value );
-	const kind = bySlug ? 'page:' + bySlug.id : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}' ].includes( value ) ? value : 'url';
+	const kind = bySlug ? 'page:' + bySlug.id : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}', '#bk-announce' ].includes( value ) ? value : 'url';
 	const [ own, setOwn ] = useState( kind === 'url' );
 	return <>
 		<Select label={ label } value={ own ? 'url' : kind } onChange={ ( v ) => {
 			setOwn( v === 'url' );
 			onChange( v === 'url' ? '' : v );
-		} } options={ [ [ '', __( 'Nowhere yet', 'blocklify-ai' ) ], ...pages, [ 'tel:{phone}', __( 'Call the phone number', 'blocklify-ai' ) ], [ 'mailto:{email}', __( 'Write an email', 'blocklify-ai' ) ], [ '{shop}', __( 'Shop', 'blocklify-ai' ) ], [ 'url', __( 'Another address', 'blocklify-ai' ) ] ] } />
+		} } options={ [ [ '', __( 'Nowhere yet', 'blocklify-ai' ) ], ...pages, [ 'tel:{phone}', __( 'Call the phone number', 'blocklify-ai' ) ], [ 'mailto:{email}', __( 'Write an email', 'blocklify-ai' ) ], [ '{shop}', __( 'Shop', 'blocklify-ai' ) ], ...( value === '#bk-announce' || ( doc.announce && doc.announce.section !== 'notice-bar' ) ? [ [ '#bk-announce', __( 'Open the announcement', 'blocklify-ai' ) ] ] : [] ), [ 'url', __( 'Another address', 'blocklify-ai' ) ] ] } />
 		{ own && <Text type="url" label={ __( 'Address', 'blocklify-ai' ) } value={ value } placeholder="https://" onChange={ onChange } /> }
 	</>;
 };
@@ -1028,13 +1056,20 @@ const FactField = ( { label, name, value, here, onOwn } ) => {
 	</div>;
 };
 
-const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entries( fields ).map( ( [ name, field ] ) => {
+const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object.entries( fields ).map( ( [ name, field ], n, all ) => {
 	const here = path + name;
-	const label = boot.labels[ name ] || name;
+	const label = field.name || boot.labels[ name ] || name;
 	const value = data[ name ];
-	// The kind of a part was chosen when it was made, and decides which fields it has.
-	if ( field.type === 'kind' || ( field.for && ! field.for.includes( data.kind ) ) ) {
+	// The kind of a part was chosen when it was made, and decides which fields it has. Only questions can change it.
+	if ( ! isShown( field, data ) || ( field.type === 'kind' && ! field.change ) ) {
 		return null;
+	}
+	if ( field.group && ! group ) {
+		const mine = all.filter( ( [ , f ] ) => f.group === field.group && isShown( f, data ) );
+		return mine[ 0 ][ 0 ] === name ? <Group key={ name } name={ field.group }><Fields fields={ Object.fromEntries( mine ) } data={ data } path={ path } set={ set } doc={ doc } focus={ focus } group /></Group> : null;
+	}
+	if ( isOwn( field ) ) {
+		return <OwnField key={ name } field={ field } label={ label } value={ value } data={ data } doc={ doc } onChange={ ( v, kind ) => set( here, v, kind ) } onMany={ ( part ) => set( Object.fromEntries( Object.entries( part ).map( ( [ k, v ] ) => [ path + k, v ] ) ) ) } />;
 	}
 	if ( field.type === 'category' || field.type === 'product' ) {
 		return <ShopField key={ name } label={ label } what={ field.type } value={ value } onChange={ ( v ) => set( here, v ) } />;
@@ -1046,7 +1081,7 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 		return <VideoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v, 'text' ) } />;
 	}
 	if ( field.type === 'items' ) {
-		return <Items key={ name } label={ label } field={ field } list={ value || [] } path={ here } set={ set } doc={ doc } focus={ focus } />;
+		return <Items key={ name } label={ label } field={ field } list={ value || [] } path={ here } set={ set } doc={ doc } focus={ focus } starts={ field.starts && ( ( form ) => set( Object.fromEntries( Object.entries( form ).map( ( [ k, v ] ) => [ path + ( k === 'button' && fields.send ? 'send' : k ), v ] ) ) ) ) } />;
 	}
 	if ( field.type === 'photo' ) {
 		return <PhotoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
@@ -1055,7 +1090,7 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 		return <LinkField key={ name } label={ label } value={ value || '' } doc={ doc } onChange={ ( v ) => set( here, v, 'url' ) } />;
 	}
 	if ( field.type === 'toggle' ) {
-		return <Toggle key={ name } label={ label } checked={ !! value } onChange={ ( v ) => set( here, v ) } />;
+		return <Toggle key={ name } label={ label } help={ field.help } checked={ !! value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( field.type === 'pattern' ) {
 		return <PatternField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
@@ -1068,8 +1103,8 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ doc.facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
 	}
 	return <div key={ name } data-field={ here } className="bk-fieldbox">
-		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, field.type === 'shortcode' ? v : toHtml( v ), 'text' ) } help={ field.type === 'shortcode' ? __( 'For example [contact-form-7 id="12"].', 'blocklify-ai' ) : '' } />
-		{ field.type !== 'shortcode' && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
+		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, field.type === 'shortcode' ? v : toHtml( v ), 'text' ) } help={ field.type === 'shortcode' ? __( 'For example [contact-form-7 id="12"].', 'blocklify-ai' ) : field.help || '' } />
+		{ field.type !== 'shortcode' && ! field.about && ! field.group && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
 	</div>;
 } );
 
@@ -1095,7 +1130,7 @@ const entryName = ( item, i, kind ) => {
 	return own || first || ( kind ? boot.kinds[ kind ] : sprintf( /* translators: %d: number */ item.pieces ? __( 'Box %d', 'blocklify-ai' ) : __( 'Entry %d', 'blocklify-ai' ), i + 1 ) );
 };
 
-const Items = ( { label, field, list, path, set, doc, focus } ) => {
+const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
 	const [ open, setOpen ] = useState( -1 );
 	const [ kinds, setKinds ] = useState( false );
 	const max = field.max || 12;
@@ -1117,7 +1152,18 @@ const Items = ( { label, field, list, path, set, doc, focus } ) => {
 				const name = entryName( item, i, item.kind );
 				return (
 					<div key={ i } className={ open === i ? 'is-open' : '' }>
-						<div className="bk-items__row">
+						<div className="bk-items__row" draggable onDragStart={ ( e ) => {
+							e.stopPropagation();
+							e.dataTransfer.setData( 'text/plain', path + '|' + i );
+						} } onDragOver={ ( e ) => {
+							e.preventDefault();
+							e.currentTarget.dataset.over = '1';
+						} } onDragLeave={ ( e ) => delete e.currentTarget.dataset.over } onDrop={ ( e ) => {
+							e.preventDefault();
+							delete e.currentTarget.dataset.over;
+							const [ from, at ] = e.dataTransfer.getData( 'text/plain' ).split( '|' );
+							from === path && Number( at ) !== i && swap( Number( at ), i - Number( at ) );
+						} }>
 							<button type="button" aria-expanded={ open === i } onClick={ () => setOpen( open === i ? -1 : i ) }><Icon name={ item.kind ? kindIcons[ item.kind ] : open === i ? 'chevron-down' : 'chevron-right' } size={ 15 } /><span>{ name }</span></button>
 							<Menu label={ sprintf( __( 'More for %s', 'blocklify-ai' ), name ) } items={ [
 								i > 0 && { icon: 'arrow-up', label: __( 'Move up', 'blocklify-ai' ), run: () => swap( i, -1 ) },
@@ -1133,7 +1179,7 @@ const Items = ( { label, field, list, path, set, doc, focus } ) => {
 					</div>
 				);
 			} ) }
-			{ kinds && <KindDialog onClose={ () => setKinds( false ) } onPick={ ( kind ) => {
+			{ kinds && <KindDialog field={ field } onClose={ () => setKinds( false ) } onPick={ ( kind ) => {
 				setKinds( false );
 				put( [ ...list, newPiece( field.fields, kind ) ] );
 				setOpen( list.length );
@@ -1146,7 +1192,8 @@ const Items = ( { label, field, list, path, set, doc, focus } ) => {
 				const base = clone( ( field.default || [] )[ list.length % Math.max( 1, ( field.default || [] ).length ) ] || blank( field.fields ) );
 				put( [ ...list, base ] );
 				setOpen( list.length );
-			} }>{ field.fields.kind ? __( 'Add something', 'blocklify-ai' ) : field.fields.pieces ? __( 'Add a box', 'blocklify-ai' ) : __( 'Add an entry', 'blocklify-ai' ) }</Button> }
+			} }>{ field.starts ? __( 'Add a question', 'blocklify-ai' ) : field.fields.kind ? __( 'Add something', 'blocklify-ai' ) : field.fields.pieces ? __( 'Add a box', 'blocklify-ai' ) : __( 'Add an entry', 'blocklify-ai' ) }</Button> }
+			{ starts && <FormStarts onPick={ starts } /> }
 		</fieldset>
 	);
 };
@@ -1166,7 +1213,8 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, draw, setDi
 	const timer = useRef( 0 );
 	const box = useRef();
 	const set = ( path, value, kind ) => {
-		edit( item.id, ( s ) => setAt( s.data, path, value ), { key: kind ? item.id + path : '' } );
+		// Several at once are one step for undo.
+		edit( item.id, ( s ) => ( typeof path === 'object' ? Object.entries( path ).forEach( ( [ p, v ] ) => setAt( s.data, p, v ) ) : setAt( s.data, path, value ) ), { key: kind ? item.id + path : '' } );
 		clearTimeout( timer.current );
 		timer.current = setTimeout( () => draw( [ item.id ] ), kind === 'text' ? 350 : 0 );
 	};
@@ -1216,12 +1264,13 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, draw, setDi
 		</div>
 		<div className="bk-studio__scroll" ref={ box }>
 			{ item.sample && <Notice action={ <Button small onClick={ () => edit( item.id, () => {} ) }>{ __( 'It is right', 'blocklify-ai' ) }</Button> }>{ __( 'This is a sample. Put in your own words and numbers.', 'blocklify-ai' ) }</Notice> }
-			{ section.frame && tab === 'content' && <p className="bk-muted">{ __( 'It stands on every page. The menu shows your pages by itself: their order, names and what belongs in it are under Pages.', 'blocklify-ai' ) }</p> }
+			{ section.frame === 'announce' && tab === 'content' && <AnnounceNote doc={ doc } item={ item } /> }
+			{ section.frame && section.frame !== 'announce' && tab === 'content' && <p className="bk-muted">{ __( 'It stands on every page. The menu shows your pages by itself: their order, names and what belongs in it are under Pages.', 'blocklify-ai' ) }</p> }
 			{ tab === 'content' && section.category === 'blog' && <NewsBar /> }
 			{ tab === 'content' ? <Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /> : <>
 				<Tones colors={ doc.styles.colors } value={ d.tone } onChange={ ( v ) => design( { tone: v } ) } />
 				{ ! section.frame && <Choice label={ __( 'Space above and below', 'blocklify-ai' ) } value={ d.space } onChange={ ( v ) => design( { space: v } ) } options={ [ [ 'small', __( 'Little', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'large', __( 'Much', 'blocklify-ai' ) ] ] } /> }
-				<Choice label={ __( 'Width', 'blocklify-ai' ) } value={ d.width } onChange={ ( v ) => design( { width: v } ) } options={ [ [ 'narrow', __( 'Narrow', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } />
+				{ section.frame !== 'announce' && <Choice label={ __( 'Width', 'blocklify-ai' ) } value={ d.width } onChange={ ( v ) => design( { width: v } ) } options={ [ [ 'narrow', __( 'Narrow', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } /> }
 				{ ! section.frame && <fieldset className="bk-roles"><legend>{ __( 'Show on', 'blocklify-ai' ) }</legend>
 					{ boot.visibility ? devices.map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! d.hide.includes( id ) } onChange={ ( e ) => design( { hide: e.target.checked ? d.hide.filter( ( x ) => x !== id ) : [ ...d.hide, id ] } ) } />{ name }</label> ) : <p className="bk-muted">{ __( 'Showing a section only on some screens needs WordPress 7.0 or newer.', 'blocklify-ai' ) }</p> }
 				</fieldset> }
@@ -1314,6 +1363,9 @@ const check = ( doc ) => {
 	const nowhere = [];
 	const walk = ( fields, data, item, page ) => Object.entries( fields ).forEach( ( [ name, field ] ) => {
 		const value = data[ name ];
+		if ( ! isShown( field, data ) || field.only ) {
+			return;
+		}
 		if ( field.type === 'items' ) {
 			( value || [] ).forEach( ( x ) => walk( field.fields, x, item, page ) );
 		} else if ( typeof value === 'string' ) {
@@ -1326,7 +1378,8 @@ const check = ( doc ) => {
 			if ( field.type === 'url' ) {
 				const button = data[ name.replace( '_url', '' ) ] || ( name === 'url' && data.button );
 				const target = value.startsWith( 'page:' ) && ! doc.pages.some( ( p ) => [ p.id, p.slug ].includes( value.slice( 5 ) ) );
-				if ( button && ( ! value || target ) ) {
+				const none = value === '#bk-announce' && ( ! doc.announce || doc.announce.section === 'notice-bar' );
+				if ( button && ( ! value || target || none ) ) {
 					nowhere.push( { page, item, text: toPlain( button ) } );
 				}
 			}
@@ -1341,6 +1394,11 @@ const check = ( doc ) => {
 		const section = sectionBySlug[ item.section ];
 		section && walk( section.fields, item.data, item, { id: '', title: item.id === 'header' ? __( 'Header', 'blocklify-ai' ) : __( 'Footer', 'blocklify-ai' ) } );
 	} );
+	if ( doc.announce && sectionBySlug[ doc.announce.section ] ) {
+		const page = { id: '', title: __( 'Announcement', 'blocklify-ai' ) };
+		walk( sectionBySlug[ doc.announce.section ].fields, doc.announce.data, doc.announce, page );
+		doc.announce.sample && samples.push( { page, item: doc.announce } );
+	}
 	return { facts: Object.keys( facts ), samples, nowhere, empty: doc.pages.filter( ( p ) => ! p.sections.length ) };
 };
 

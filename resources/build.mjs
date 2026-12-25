@@ -2,11 +2,14 @@
 import { build, context } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link
-	ellipsis file-text globe history house image info laptop layers layout-grid layout-template link list loader-circle lock
-	monitor moon palette pencil phone plus redo-2 refresh-cw rocket search settings shield-check smartphone sparkles
-	sun tablet trash-2 triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag grip-vertical panel-top panel-bottom panel-left-open panel-left-close download store heading pilcrow mouse-pointer-click hash quote circle-play minus move-vertical code package newspaper
-	briefcase-business utensils flower-2 hammer graduation-cap plane calendar-days heart-pulse users bed-double megaphone`.split( /\s+/ );
+const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link ellipsis
+	file-text globe history house image info laptop layers layout-grid layout-template link list loader-circle lock monitor moon
+	palette pencil phone plus redo-2 refresh-cw rocket search settings shield-check smartphone sparkles sun tablet trash-2
+	triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag
+	grip-vertical panel-top panel-bottom panel-left-open panel-left-close download store heading pilcrow mouse-pointer-click hash
+	quote circle-play minus move-vertical code package newspaper briefcase-business utensils flower-2 hammer graduation-cap plane
+	calendar-days heart-pulse users bed-double megaphone user calendar inbox square-check circle-dot list-checks chevrons-up-down
+	mail-open rotate-ccw ban text-cursor-input`.split( /\s+/ );
 
 const list = icons.map( ( name ) => {
 	const svg = readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' );
