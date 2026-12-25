@@ -183,7 +183,7 @@ final class Rest {
 		$text = static function ( $name ) use ( $request ) {
 			return is_string( $request[ $name ] ) ? sanitize_text_field( $request[ $name ] ) : '';
 		};
-		$list = Lists::make( sanitize_key( (string) $request['kind'] ), array( 'one' => $text( 'one' ), 'many' => $text( 'many' ) ) );
+		$list = Lists::make( sanitize_key( $request['kind'] ), array( 'one' => $text( 'one' ), 'many' => $text( 'many' ) ) );
 
 		return is_wp_error( $list ) ? $list : self::one( $list );
 	}
@@ -283,6 +283,8 @@ final class Rest {
 	}
 
 	public static function undo_import( $request, $list ) {
-		return array( 'left' => Entries::undo_import( $list, $request['batch'] ), 'list' => self::one( $list ) );
+		$left = Entries::undo_import( $list, $request['batch'] );
+
+		return is_wp_error( $left ) ? $left : array( 'left' => $left, 'list' => self::one( $list ) );
 	}
 }

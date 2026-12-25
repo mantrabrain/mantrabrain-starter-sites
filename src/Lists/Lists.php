@@ -191,7 +191,7 @@ final class Lists {
 			}
 
 			// The type of a field stays: what is stored already would not fit another one.
-			$type  = $known ? $old['fields'][ $key ]['type'] : ( isset( $field['type'], Values::types()[ $field['type'] ] ) ? $field['type'] : 'text' );
+			$type  = $known ? $old['fields'][ $key ]['type'] : ( isset( $field['type'] ) && is_string( $field['type'] ) && isset( Values::types()[ $field['type'] ] ) ? $field['type'] : 'text' );
 			$clean = array(
 				'label'  => $label,
 				'type'   => $type,
@@ -892,7 +892,7 @@ final class Lists {
 			$rows .= "\t\t" . $quote( Values::PREFIX . $key ) . ' => ' . $quote( $field['label'] ) . ",\n";
 		}
 
-		return "<?php\n/**\n * Plugin Name: " . str_replace( '*/', '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Blocklify AI, with their pages and facts.\n */\n\n"
+		return "<?php\n/**\n * Plugin Name: " . str_replace( array( '*', '?>' ), '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Blocklify AI, with their pages and facts.\n */\n\n"
 			. "add_action( 'init', function () {\n"
 			. "\tif ( post_type_exists( $type ) ) {\n\t\treturn;\n\t}\n"
 			. "\tregister_taxonomy( $group, $type, array( 'label' => " . $quote( $list['group'] ) . ", 'hierarchical' => true, 'show_in_rest' => true, 'rewrite' => array( 'slug' => " . $quote( $list['slug'] . '/category' ) . ", 'with_front' => false ) ) );\n"

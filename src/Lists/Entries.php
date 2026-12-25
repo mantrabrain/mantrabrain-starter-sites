@@ -279,6 +279,16 @@ final class Entries {
 	}
 
 	/**
+	 * What a file says about a text of the block editor.
+	 *
+	 * @param string $content
+	 * @return string
+	 */
+	private static function words( $content ) {
+		return trim( wp_strip_all_tags( $content ) );
+	}
+
+	/**
 	 * @param string $text
 	 * @return string
 	 */
@@ -349,7 +359,7 @@ final class Entries {
 		$data = array( 'post_type' => $type );
 
 		if ( isset( $input['title'] ) ) {
-			$data['post_title'] = mb_substr( sanitize_text_field( (string) $input['title'] ), 0, 200 );
+			$data['post_title'] = mb_substr( sanitize_text_field( $input['title'] ), 0, 200 );
 		}
 		if ( ( ! $id || isset( $input['title'] ) ) && ( ! isset( $data['post_title'] ) || '' === $data['post_title'] ) ) {
 			return new \WP_Error( 'no_name', __( 'Give it a name.', 'blocklify-ai' ), array( 'status' => 400 ) );
@@ -358,8 +368,12 @@ final class Entries {
 			$data['post_content'] = self::to_blocks( mb_substr( sanitize_textarea_field( $input['text'] ), 0, 20000 ) );
 		}
 		if ( isset( $input['visible'] ) || ! $id ) {
-			$is_visible          = ! isset( $input['visible'] ) || $input['visible'];
-			$data['post_status'] = ! $is_visible ? 'draft' : ( current_user_can( 'publish_pages' ) ? 'publish' : 'pending' );
+			$is_visible = ! isset( $input['visible'] ) || $input['visible'];
+
+			// What is scheduled, private or waiting for a look is hidden already and stays what it is.
+			if ( $is_visible || ! $post || 'publish' === $post->post_status ) {
+				$data['post_status'] = ! $is_visible ? 'draft' : ( current_user_can( 'publish_pages' ) ? 'publish' : 'pending' );
+			}
 		}
 
 		if ( $id ) {
@@ -435,7 +449,12 @@ final class Entries {
 			$term = is_array( $found ) ? (int) $found['term_id'] : 0;
 		}
 
-		wp_set_object_terms( $id, $term ? array( $term ) : array(), $taxonomy );
+		// The form and the file show the first category. When it is the same as before, the others stay, too.
+		$now = get_the_terms( $id, $taxonomy );
+
+		if ( ! $term || ! is_array( $now ) || $now[0]->term_id !== $term ) {
+			wp_set_object_terms( $id, $term ? array( $term ) : array(), $taxonomy );
+		}
 	}
 
 	/*
@@ -552,6 +571,12 @@ final class Entries {
 
 			if ( $old && get_post_type( $old ) === $type && current_user_can( 'edit_post', $old ) ) {
 				$input['id'] = $old;
+				$now         = get_post_field( 'post_content', $old, 'raw' );
+
+				// The file has only the words of what was made in the block editor. When nobody changed them there, the rest stays.
+				if ( isset( $input['text'] ) && null === self::to_plain( $now ) && preg_split( '/\s+/', trim( $input['text'] ) ) === preg_split( '/\s+/', self::words( $now ) ) ) {
+					unset( $input['text'] );
+				}
 			}
 			if ( empty( $input['id'] ) && ( ! isset( $input['title'] ) || '' === trim( $input['title'] ) ) ) {
 				/* translators: %d: number of a line in a file */
@@ -612,18 +637,23 @@ final class Entries {
 	 *
 	 * @param array  $list
 	 * @param string $batch
-	 * @return int How many are left.
+	 * @return int|\WP_Error How many are left.
 	 */
 	public static function undo_import( $list, $batch ) {
 		$query = array( 'post_type' => Lists::type( $list['id'] ), 'post_status' => 'any', 'fields' => 'ids', 'meta_key' => self::BATCH, 'meta_value' => $batch ); // phpcs:ignore WordPress.DB.SlowDBQuery -- A rare request.
 
+		$gone = 0;
+
 		foreach ( get_posts( $query + array( 'numberposts' => 50 ) ) as $id ) {
 			if ( current_user_can( 'delete_post', $id ) ) {
-				wp_delete_post( $id, true );
+				$gone += wp_delete_post( $id, true ) ? 1 : 0;
 			}
 		}
 
-		return count( get_posts( $query + array( 'numberposts' => 1 ) ) );
+		$left = count( get_posts( $query + array( 'numberposts' => 1 ) ) );
+
+		// The screen asks again until nothing is left.
+		return $left && ! $gone ? new \WP_Error( 'no_access', __( 'You are not allowed to remove these entries.', 'blocklify-ai' ), array( 'status' => 403 ) ) : $left;
 	}
 
 	/**
@@ -699,7 +729,7 @@ final class Entries {
 	private static function to_cell( $text ) {
 		$text = (string) $text;
 
-		return preg_match( '/^[=+\-@\t]/', $text ) && ! is_numeric( $text ) ? "'" . $text : $text;
+		return preg_match( '/^[=+\-@\t\r\n]/', $text ) && ! is_numeric( $text ) ? "'" . $text : $text;
 	}
 
 	/**
@@ -707,7 +737,7 @@ final class Entries {
 	 * @return string
 	 */
 	private static function from_cell( $text ) {
-		return preg_match( "/^'[=+\-@\t]/", $text ) ? substr( $text, 1 ) : $text;
+		return preg_match( "/^'[=+\-@\t\r\n]/", $text ) ? substr( $text, 1 ) : $text;
 	}
 
 	/**
@@ -751,7 +781,7 @@ final class Entries {
 					$item['id'],
 					$item['title'],
 					$item['group'],
-					null === $text ? trim( wp_strip_all_tags( get_post_field( 'post_content', $item['id'], 'raw' ) ) ) : $text,
+					null === $text ? self::words( get_post_field( 'post_content', $item['id'], 'raw' ) ) : $text,
 					$item['photo'] ? wp_get_attachment_url( $item['photo'] ) : '',
 				);
 
