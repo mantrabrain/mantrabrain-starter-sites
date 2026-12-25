@@ -23,6 +23,11 @@ if ( Preview::is_on() ) {
 	}
 }
 
+// A front page made of stories has no main title of its own.
+if ( false === stripos( $blocklify_ai_main, '<h1' ) ) {
+	$blocklify_ai_main = '<h1 class="screen-reader-text">' . esc_html( is_front_page() ? get_bloginfo( 'name', 'raw' ) : wp_strip_all_tags( get_the_title() ) ) . '</h1>' . $blocklify_ai_main;
+}
+
 Frame::open( 'bk-canvas', 'bk-canvas' );
 echo $blocklify_ai_main; // phpcs:ignore WordPress.Security.EscapeOutput -- Rendered blocks.
 Frame::close();

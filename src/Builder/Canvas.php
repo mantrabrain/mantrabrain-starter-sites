@@ -84,7 +84,7 @@ final class Canvas {
 	 * @return bool
 	 */
 	public static function is_canvas() {
-		return ( is_page() && self::TEMPLATE === get_page_template_slug( get_queried_object_id() ) ) || Preview::is_on();
+		return ( is_page() && self::TEMPLATE === get_page_template_slug( get_queried_object_id() ) ) || ( Preview::is_on() && ! Preview::view() );
 	}
 
 	/**

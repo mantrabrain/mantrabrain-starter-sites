@@ -7,6 +7,7 @@ import { Canvas } from './canvas.js';
 import { JobView, startJob } from './job.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
+import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
 import { KindDialog, kindIcons, newPiece, blank, listAt } from './pieces.jsx';
 
 const getAt = ( data, path ) => path.split( '.' ).reduce( ( v, k ) => ( v === undefined || v === null ? undefined : v[ k ] ), data );
@@ -569,6 +570,7 @@ const Workshop = ( { first } ) => {
 		ready === true && canvas.current.setScale( scale );
 	}, [ scale, ready ] );
 	const current = selected ? findItem( doc, selected ).item : null;
+	useNews( page, draw );
 	const todo = useTodo( doc, ( p, id ) => {
 		show( p, id );
 		setSide( id ? 'section' : 'pages' );
@@ -635,6 +637,7 @@ const Workshop = ( { first } ) => {
 						canvas.current?.select( id, true );
 					} } move={ moveSection } add={ () => setDialog( { type: 'add', at: page.sections.length } ) } setDialog={ setDialog } /> }
 					{ side === 'look' && <><LookPanel doc={ doc } setStyles={ setStyles } />
+						{ doc.frame === 'own' && doc.scope === 'site' && <ArticlesRow doc={ doc } change={ change } save={ save } /> }
 						<h3>{ __( 'Header and footer', 'blocklify-ai' ) }</h3>
 						<Choice label={ __( 'Header and footer', 'blocklify-ai' ) } hideLabel value={ doc.frame } onChange={ ( v ) => {
 							change( ( d ) => {
@@ -861,7 +864,7 @@ const LookPanel = ( { doc, setStyles } ) => {
 
 /* The way to a finished website: what is left, one click from the place where it is done. */
 const useTodo = ( doc, show, facts, openShop ) => {
-	const { shop } = useStore();
+	const { shop, news } = useStore();
 	const sells = shop.plugin && ! shop.total && doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ) );
 	const todo = useMemo( () => check( doc ), [ doc ] );
 	const names = boot.fact_labels;
@@ -871,6 +874,7 @@ const useTodo = ( doc, show, facts, openShop ) => {
 		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
 		sells && { key: 'shop', icon: 'shopping-bag', text: __( 'Put the first product in your shop', 'blocklify-ai' ), run: openShop },
+		! news.total && news.add && hasNews( doc ) && { key: 'news', icon: 'newspaper', text: __( 'Write your first article', 'blocklify-ai' ), run: () => window.open( news.add, '_blank' ) },
 	].filter( Boolean );
 };
 
@@ -1033,6 +1037,9 @@ const Fields = ( { fields, data, path = '', set, doc, focus } ) => Object.entrie
 	}
 	if ( field.type === 'category' || field.type === 'product' ) {
 		return <ShopField key={ name } label={ label } what={ field.type } value={ value } onChange={ ( v ) => set( here, v ) } />;
+	}
+	if ( field.type === 'term' ) {
+		return <TermField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( field.type === 'address' ) {
 		return <VideoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v, 'text' ) } />;
@@ -1209,6 +1216,7 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, draw, setDi
 		<div className="bk-studio__scroll" ref={ box }>
 			{ item.sample && <Notice action={ <Button small onClick={ () => edit( item.id, () => {} ) }>{ __( 'It is right', 'blocklify-ai' ) }</Button> }>{ __( 'This is a sample. Put in your own words and numbers.', 'blocklify-ai' ) }</Notice> }
 			{ section.frame && tab === 'content' && <p className="bk-muted">{ __( 'It stands on every page. The menu shows your pages by itself: their order, names and what belongs in it are under Pages.', 'blocklify-ai' ) }</p> }
+			{ tab === 'content' && section.category === 'blog' && <NewsBar /> }
 			{ tab === 'content' ? <Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /> : <>
 				<Tones colors={ doc.styles.colors } value={ d.tone } onChange={ ( v ) => design( { tone: v } ) } />
 				{ ! section.frame && <Choice label={ __( 'Space above and below', 'blocklify-ai' ) } value={ d.space } onChange={ ( v ) => design( { space: v } ) } options={ [ [ 'small', __( 'Little', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'large', __( 'Much', 'blocklify-ai' ) ] ] } /> }
@@ -1336,7 +1344,7 @@ const check = ( doc ) => {
 };
 
 const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
-	const { job } = useStore();
+	const { job, news } = useStore();
 	const own = doc.scope === 'site' && doc.frame === 'own';
 	const [ plan, setPlan ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -1414,6 +1422,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 						{ doc.scope === 'site' && doc.frame !== 'own' && plan.can_menu && ( plan.menu_spot || plan.block_theme ) && <Toggle label={ __( 'Make the menu', 'blocklify-ai' ) } help={ plan.block_theme ? ( plan.menu_fixed ? __( 'Your theme shows a certain menu; you may have to choose the new one in the site editor.', 'blocklify-ai' ) : __( 'It appears in the header of your theme.', 'blocklify-ai' ) ) : sprintf( /* translators: %s: name of a place for menus */ __( 'It takes the place "%s". Your present menu is kept.', 'blocklify-ai' ), plan.menu_spot ) } checked={ o.menu && o.publish } disabled={ ! o.publish } onChange={ toggle( 'menu' ) } /> }
 						{ plan.can_front && doc.facts.name && <Toggle label={ sprintf( /* translators: %s: name of the business */ __( 'Name the site "%s"', 'blocklify-ai' ), doc.facts.name ) } help={ __( 'Changes the site title and the tagline of WordPress.', 'blocklify-ai' ) } checked={ o.identity } onChange={ toggle( 'identity' ) } /> }
 						{ plan.can_menu && <Toggle label={ own ? __( 'Use this design on the whole site', 'blocklify-ai' ) : __( 'Use the fonts on the whole site', 'blocklify-ai' ) } help={ own ? __( 'Posts, search, shop and your other pages get this header, footer, colours and fonts, too.', 'blocklify-ai' ) : plan.block_theme ? __( 'Also gives all other pages, the header and the footer these colours and fonts.', 'blocklify-ai' ) : __( 'Also gives your theme the fonts you have chosen. Its colours stay as they are.', 'blocklify-ai' ) } checked={ o.whole_site } onChange={ toggle( 'whole_site' ) } /> }
+						{ ! news.total && news.add && hasNews( doc ) && <Toggle label={ __( 'Add three sample articles as drafts', 'blocklify-ai' ) } help={ __( 'They show how an article is built. Visitors do not see them, and undoing the launch removes them.', 'blocklify-ai' ) } checked={ !! o.samples } onChange={ toggle( 'samples' ) } /> }
 						<p className="bk-muted"><Icon name="shield-check" size={ 15 } /> { __( 'How your site is set up now is saved first. An administrator can undo the launch under History.', 'blocklify-ai' ) }</p>
 					</> }
 				</section>

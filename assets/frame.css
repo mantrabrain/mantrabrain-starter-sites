@@ -110,3 +110,21 @@
 .bk-head .ambikly-mini-cart__trigger{color:var(--h)}
 /* A short page: the footer stays at the lower edge of the screen. */
 body.bk-own{min-height:100vh}.bk-own>.bk-foot{position:sticky;top:100vh}
+/* Front page of a newspaper: date, large name, categories. */
+.bk-today{display:grid;gap:2px;font-size:14px;line-height:1.45}.bk-today strong{color:var(--h);font-weight:600}
+.is-news .bk-logo{font-size:clamp(34px,4.2vw,58px)!important;line-height:1.04!important;letter-spacing:-.025em}.is-news .bk-logo.is-small{font-size:clamp(26px,3vw,38px)!important}.is-news .bk-logo.is-large{font-size:clamp(40px,6vw,84px)!important}
+.is-news .bk-logo img{height:72px;max-width:min(520px,60vw)}
+@media (min-width:901px){
+	.is-news>.bk-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 32px;padding-block:0}
+	.is-news .bk-today,.is-news .bk-end,.is-news .bk-logo{padding-block:26px 24px}
+	.is-news .bk-logo{max-width:720px;text-align:center;text-wrap:balance}
+	.is-news .bk-end{grid-area:1/3;justify-content:flex-end}
+	.bk-head.is-news .bk-nav{grid-area:2/1/3/-1;justify-content:center;margin:0;border-top:2px solid var(--h)}
+	.is-news .bk-nav ul{justify-content:center}.is-news .bk-nav a{padding:13px 0;font-size:15.5px;font-weight:600}
+}
+@media (max-width:900px){
+	.is-news>.bk-bar{flex-wrap:wrap;gap:0 12px}
+	.is-news .bk-today{display:flex;flex:1 0 100%;justify-content:space-between;gap:4px 16px;margin:-4px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--l);font-size:13.5px}.is-news .bk-today:empty{display:none}
+	.is-news .bk-logo{flex:1;font-size:clamp(25px,6.6vw,38px)!important}.is-news .bk-logo img{height:44px}
+}
+@media (max-width:560px){.is-news .bk-today span{display:none}}

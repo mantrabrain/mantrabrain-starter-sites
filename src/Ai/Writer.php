@@ -185,6 +185,14 @@ final class Writer {
 					// What needs an address or a code comes from the owner, not from the AI.
 					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_values( array_diff( $field['choices'], array( 'video', 'shortcode' ) ) ) );
 					break;
+				case 'term':
+					// Only categories that exist, by name; the numbers stay here.
+					$names = 'category' === $field['taxonomy'] ? \Blocklify\News\Stories::names() : array();
+
+					if ( $names ) {
+						$schema[ $name ] = array( 'type' => 'string', 'enum' => array_merge( array( '' ), $names ), 'description' => 'Category of the posts, or empty for all' );
+					}
+					break;
 				case 'category':
 				case 'product':
 				case 'address':
@@ -304,6 +312,7 @@ final class Writer {
 		$data = self::ask(
 			'Plan ' . ( $is_one ? 'one single landing page with five to eight sections that leads to one action' : 'a small website: three to six pages, each with three to seven sections' ) . ". The first page is the home page. Its id is \"home\"; other ids are short words in lower case with hyphens.\n"
 				. "Begin each page with a section of the category hero. Choose the sections by what visitors of this business want to know, and do not use the same section twice on a page.\n"
+				. "The front page of a news portal, a magazine or a blog is the exception: build it from four to seven sections of the category blog and begin with one of them. They show the posts of the site by themselves.\n"
 				. "Leave out reviews, team, prices and key numbers unless the brief gives a reason for them.\n\nSections:\n" . self::catalogue()
 				. "\nLooks:\n" . implode( ', ', array_keys( $looks ) ),
 			$text,
@@ -439,7 +448,15 @@ final class Writer {
 	 */
 	private static function item( $slug, $data ) {
 		$section = Library::get( $slug );
-		$clean   = Library::clean_data( $data, $section['fields'] );
+
+		// What the AI is not asked about begins as in the example.
+		foreach ( $section['fields'] as $name => $field ) {
+			if ( 'toggle' === $field['type'] && is_array( $data ) && ! isset( $data[ $name ] ) ) {
+				$data[ $name ] = $field['default'];
+			}
+		}
+
+		$clean = Library::clean_data( $data, $section['fields'] );
 
 		return array(
 			'section' => $slug,
@@ -554,6 +571,8 @@ final class Writer {
 			$was = isset( $old[ $name ] ) ? $old[ $name ] : null;
 
 			if ( ( 'photo' === $field['type'] && is_int( $was ) && $was ) || ( 'url' === $field['type'] && $was && ! in_array( $was, $links, true ) ) || in_array( $field['type'], array( 'shortcode', 'toggle', 'pattern', 'address', 'category', 'product' ), true ) ) {
+				$new[ $name ] = $was;
+			} elseif ( 'term' === $field['type'] && $was && ! $new[ $name ] ) {
 				$new[ $name ] = $was;
 			} elseif ( 'items' === $field['type'] && is_array( $was ) ) {
 				// Videos and shortcodes in a free layout are not known to the AI either.

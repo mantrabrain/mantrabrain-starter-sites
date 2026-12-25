@@ -106,6 +106,7 @@ final class Styles {
 				'coast'   => $look( __( 'Coast', 'blocklify-ai' ), array( '#0b6e88', '#ffffff', '#0c2530', '#48606a', '#ffffff', '#edf6f8', '#cfe2e7', '#0c2f3c' ), 'dm-sans', 'dm-sans', 700, 22, 999 ),
 				'sunny'   => $look( __( 'Sunny', 'blocklify-ai' ), array( '#ffc531', '#1c1a12', '#1c1a12', '#57533f', '#ffffff', '#fff8e3', '#efe4bf', '#1c1a12' ), 'space-grotesk', 'dm-sans', 700, 16, 12 ),
 				'plum'    => $look( __( 'Plum', 'blocklify-ai' ), array( '#7a2e5d', '#ffffff', '#27131f', '#614c58', '#ffffff', '#f9f0f5', '#ead7e1', '#2f1526' ), 'lora', 'inter', 600, 10, 8 ),
+				'paper'   => $look( __( 'Paper', 'blocklify-ai' ), array( '#a3271c', '#ffffff', '#16130f', '#4d4843', '#ffffff', '#f7f4ee', '#ddd8ce', '#16130f' ), 'lora', 'inter', 700, 2, 4 ),
 				'night'   => $look( __( 'Night', 'blocklify-ai' ), array( '#8ee06a', '#0d1410', '#f4f7f5', '#a9b5ae', '#0d1410', '#151f19', '#2a372f', '#060a08' ), 'space-grotesk', 'inter', 600, 12, 8 ),
 			)
 		);
@@ -275,7 +276,8 @@ final class Styles {
 			. '.bk-section .wp-block-columns{margin-left:0;margin-right:0}'
 			. '.bk-section .wp-block-column{padding-left:0;padding-right:0}'
 			. '.bk-section .wp-block-cover p{padding:0}'
-			. '.bk-section summary{cursor:pointer}';
+			. '.bk-section summary{cursor:pointer}'
+			. \Blocklify\News\Stories::css();
 	}
 
 	/**

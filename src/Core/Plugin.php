@@ -53,6 +53,7 @@ final class Plugin {
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'design'   => \Blocklify\Design\Styles::class,
 			'cart'     => \Blocklify\Shop\Cart::class,
+			'stories'  => \Blocklify\News\Stories::class,
 			'rest'     => \Blocklify\Rest\Api::class,
 		);
 

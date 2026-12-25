@@ -171,6 +171,21 @@ final class Fields {
 			'email'       => __( 'Email', 'blocklify-ai' ),
 			'address'     => __( 'Address', 'blocklify-ai' ),
 			'hours'       => __( 'Opening hours', 'blocklify-ai' ),
+			'topic'       => __( 'Category', 'blocklify-ai' ),
+			'topics'      => __( 'Categories', 'blocklify-ai' ),
+			'more'        => __( 'Link to all of them', 'blocklify-ai' ),
+			'showtopic'   => __( 'Show the category', 'blocklify-ai' ),
+			'showdate'    => __( 'Show the date', 'blocklify-ai' ),
+			'showauthor'  => __( 'Show the author', 'blocklify-ai' ),
+			'showexcerpt' => __( 'Show a few sentences', 'blocklify-ai' ),
+			'fresh'       => __( 'Leave out stories that stand further up', 'blocklify-ai' ),
+			'pages'       => __( 'Older stories', 'blocklify-ai' ),
+			'nopages'     => __( 'None', 'blocklify-ai' ),
+			'numbers'     => __( 'Page numbers', 'blocklify-ai' ),
+			'older'       => __( 'A link', 'blocklify-ai' ),
+			'menutopics'  => __( 'Categories in the menu', 'blocklify-ai' ),
+			'showtoday'   => __( 'Date of today', 'blocklify-ai' ),
+			'slogan'      => __( 'Below the date', 'blocklify-ai' ),
 		);
 	}
 }

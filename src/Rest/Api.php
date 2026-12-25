@@ -55,6 +55,7 @@ final class Api {
 			array( 'GET', '/starter/inspect', 'inspect', 'import' ),
 			array( 'POST', '/plugins', 'plugins', 'import' ),
 			array( 'GET', '/shop', 'shop', 'build' ),
+			array( 'GET', '/news', 'news', 'build' ),
 			array( 'POST', '/shop/products', 'shop_add', 'build' ),
 			array( 'POST', '/shop/install', 'shop_install', 'manage' ),
 			array( 'POST', '/theme', 'theme', 'import' ),
@@ -175,6 +176,13 @@ final class Api {
 	/*
 	 * Shop.
 	 */
+
+	/**
+	 * Posts and categories, after someone wrote an article in another tab.
+	 */
+	public static function news() {
+		return self::answer( array( 'news' => \Blocklify\News\Stories::for_screen() ) );
+	}
 
 	public static function shop() {
 		return self::answer( array( 'shop' => Shop::for_screen(), 'facts' => Sites::default_facts(), 'sections' => Library::for_screen() ) );
@@ -357,7 +365,7 @@ final class Api {
 			Sites::write( $site );
 		} else {
 			unset( $input['id'] );
-			$site = Sites::create( $input );
+			$site = Sites::create( \Blocklify\News\Stories::dress( $input ) );
 		}
 
 		if ( $links ) {
@@ -458,6 +466,7 @@ final class Api {
 				'menu'       => (bool) $request['menu'],
 				'identity'   => (bool) $request['identity'],
 				'whole_site' => (bool) $request['whole_site'],
+				'samples'    => (bool) $request['samples'],
 				'overwrite'  => array_map( 'sanitize_key', (array) $request['overwrite'] ),
 			)
 		);

@@ -9,6 +9,7 @@
 
 use Blocklify\Shop\Cart;
 use Blocklify\Builder\Frame;
+use Blocklify\News\Stories;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
 
@@ -40,6 +41,15 @@ $logo = static function ( $d, $c, $size = '' ) use ( $plain ) {
 
 $menu = static function ( $d, $c ) use ( $link ) {
 	$list = '';
+
+	// The categories stand after the front page, before the other pages.
+	if ( ! empty( $d['menutopics'] ) ) {
+		$topics = array();
+		foreach ( array_slice( Stories::topics(), 0, 6 ) as $term ) {
+			$topics[] = array( 'id' => 'topic-' . $term->term_id, 'title' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ), 'url' => Stories::url( $term->term_id ), 'here' => false );
+		}
+		array_splice( $c['menu'], 1, 0, $topics );
+	}
 
 	foreach ( $c['menu'] as $row ) {
 		$list .= '<li><a href="' . esc_url( $row['url'] ) . '" data-bk-nav="' . esc_attr( $row['id'] ) . '"' . ( $row['here'] ? ' aria-current="page"' : '' ) . '>' . esc_html( $row['title'] ) . '</a></li>';
@@ -90,6 +100,13 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 			$info = $info ? '<div class="bk-info"><div>' . $info . '</div></div>' : '';
 		}
 
+		$date = '';
+
+		if ( 'news' === $layout ) {
+			$date = ( $d['showtoday'] ? '<strong>' . ( Library::is_marked() ? Stories::today() : Stories::TODAY ) . '</strong>' : '' ) . ( '' !== $d['slogan'] ? '<span>' . $d['slogan'] . '</span>' : '' );
+			$date = '<div class="bk-today">' . $date . '</div>';
+		}
+
 		$button = $link( $d['button_url'], $d['button'], 'bk-button' );
 		$list   = $menu( $d, $c );
 		$again  = '' !== $plain( $d['button'] ) ? $link( $d['button_url'], esc_html( $plain( $d['button'] ) ), 'bk-button' ) : '';
@@ -107,7 +124,7 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 
 		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );
 
-		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( $d['sticky'] ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
+		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
 	};
 };
 
@@ -205,6 +222,14 @@ return array(
 		'description' => __( 'A rounded bar that stands above the page.', 'blocklify-ai' ),
 		'fields'      => $top,
 		'render'      => $header( 'float' ),
+	),
+	'top-news'       => array(
+		'title'       => __( 'Front page of a newspaper', 'blocklify-ai' ),
+		'category'    => 'top',
+		'frame'       => 'header',
+		'description' => __( 'The date, a large name in the middle, and your categories below it.', 'blocklify-ai' ),
+		'fields'      => array_merge( array_diff_key( $top, array( 'sticky' => 1 ) ), array( 'button' => F::text( '' ), 'button_url' => F::url( '' ), 'search' => $toggle( true ), 'slogan' => F::text( '{tagline}' ), 'showtoday' => $toggle( true ), 'menutopics' => $toggle( true ) ) ),
+		'render'      => $header( 'news' ),
 	),
 	'bottom-columns' => array(
 		'title'       => __( 'Columns with contact', 'blocklify-ai' ),

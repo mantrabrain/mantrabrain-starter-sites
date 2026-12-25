@@ -39,6 +39,13 @@ final class Preview {
 	private static $here = '';
 
 	/**
+	 * What of the website is shown: nothing for a page of the document, or post or archive for a real one of the site.
+	 *
+	 * @var string
+	 */
+	private static $view = '';
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
@@ -84,6 +91,20 @@ final class Preview {
 	 */
 	public static function is_own() {
 		return self::is_on() && 'own' === self::$site['frame'];
+	}
+
+	/**
+	 * @return string
+	 */
+	public static function view() {
+		return self::$view;
+	}
+
+	/**
+	 * @return array|null
+	 */
+	public static function document() {
+		return self::$site;
 	}
 
 	/**
@@ -138,6 +159,24 @@ final class Preview {
 		}
 		nocache_headers();
 
+		$view = isset( $_GET['bk_view'] ) ? sanitize_key( $_GET['bk_view'] ) : '';
+
+		add_filter( 'show_admin_bar', '__return_false' );
+		add_filter( 'redirect_canonical', '__return_false' );
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+		add_filter( 'blocklify_ai_current_styles', array( __CLASS__, 'styles' ) );
+		add_filter( 'pre_option_blogname', array( __CLASS__, 'name' ) );
+		add_filter( 'pre_option_blogdescription', array( __CLASS__, 'tagline' ) );
+
+		// An article or a category as they are, in the design that is not launched yet.
+		if ( in_array( $view, array( 'post', 'archive' ), true ) ) {
+			self::$view = $view;
+			self::$here = '';
+			add_filter( 'request', array( \Blocklify\News\Article::class, 'example' ) );
+
+			return;
+		}
+
 		$post = self::post();
 		wp_cache_set( self::POST_ID, $post, 'posts' );
 		add_action(
@@ -147,10 +186,8 @@ final class Preview {
 			}
 		);
 
-		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 		add_filter( 'should_load_block_assets_on_demand', '__return_false' );
-		add_filter( 'redirect_canonical', '__return_false' );
 		// A section for the shop may come later, when the page is long there.
 		add_action(
 			'wp_enqueue_scripts',
@@ -161,16 +198,12 @@ final class Preview {
 			},
 			50
 		);
-		add_filter( 'wp_robots', 'wp_robots_no_robots' );
 		add_action( 'parse_query', array( __CLASS__, 'query' ) );
 		add_filter( 'posts_pre_query', array( __CLASS__, 'posts' ), 10, 2 );
-		add_filter( 'blocklify_ai_current_styles', array( __CLASS__, 'styles' ) );
 		add_filter( 'theme_mod_nav_menu_locations', array( __CLASS__, 'locations' ) );
 		add_filter( 'wp_get_nav_menu_object', array( __CLASS__, 'menu' ), 10, 2 );
 		add_filter( 'wp_get_nav_menu_items', array( __CLASS__, 'menu_items' ), 10, 2 );
 		add_filter( 'render_block_data', array( __CLASS__, 'navigation' ), 10, 2 );
-		add_filter( 'pre_option_blogname', array( __CLASS__, 'name' ) );
-		add_filter( 'pre_option_blogdescription', array( __CLASS__, 'tagline' ) );
 		add_filter( 'pre_option_show_on_front', array( __CLASS__, 'show_on_front' ) );
 		add_filter( 'pre_option_page_on_front', array( __CLASS__, 'page_on_front' ) );
 		add_filter( 'pre_option_page_for_posts', '__return_zero' );
@@ -495,6 +528,7 @@ final class Preview {
 		$html       = array();
 
 		foreach ( $items as $item ) {
+			\Blocklify\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
 			$html[ $item['id'] ] = self::section( $site, $item );
 		}
 

@@ -274,6 +274,7 @@ final class App {
 			'sections'    => Library::for_screen(),
 			'kinds'       => Fields::kinds(),
 			'shop'        => Shop::for_screen(),
+			'news'        => \Blocklify\News\Stories::for_screen(),
 			'categories'  => $categories,
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),

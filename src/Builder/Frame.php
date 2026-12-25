@@ -236,6 +236,8 @@ final class Frame {
 				'footer' => $site['footer'],
 				'facts'  => Sites::facts( $site ),
 				'styles' => $site['styles'],
+				'type'   => $site['type'],
+				'articles' => \Blocklify\News\Article::clean( isset( $site['articles'] ) ? $site['articles'] : array() ),
 				'pages'  => array_map(
 					static function ( $page ) {
 						return array_intersect_key( $page, array_flip( array( 'id', 'slug', 'menu', 'post_id' ) ) );
@@ -297,6 +299,24 @@ final class Frame {
 	}
 
 	/**
+	 * Something the launch has kept about the website of this request.
+	 *
+	 * @param string $name type or articles.
+	 * @return mixed
+	 */
+	public static function about( $name ) {
+		$site = Preview::document();
+
+		if ( ! $site ) {
+			$all  = get_option( self::OPTION );
+			$id   = self::site_id();
+			$site = $id && isset( $all['sites'][ $id ] ) ? $all['sites'][ $id ] : array();
+		}
+
+		return isset( $site[ $name ] ) ? $site[ $name ] : null;
+	}
+
+	/**
 	 * Whether this request has the own header and footer.
 	 *
 	 * @return bool
@@ -332,13 +352,14 @@ final class Frame {
 		$html = isset( $all['sites'][ $id ]['html'][ $which ] ) ? $all['sites'][ $id ]['html'][ $which ] : '';
 		$here = is_page() ? get_queried_object_id() : 0;
 
+		$here = is_category() ? 'topic-' . get_queried_object_id() : $here;
 		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
 		$link = $here ? get_permalink( $here ) : ( function_exists( 'is_shop' ) && is_shop() ? wc_get_page_permalink( 'shop' ) : '' );
 
 		// Links beside the pages of the website, for example to the shop.
 		$html = $link ? str_replace( '<li><a href="' . esc_url( $link ) . '">', '<li><a href="' . esc_url( $link ) . '" aria-current="page">', $html ) : $html;
 
-		return Cart::fill( $html );
+		return \Blocklify\News\Stories::fill( Cart::fill( $html ) );
 	}
 
 	/**
@@ -687,6 +708,20 @@ final class Frame {
 		<?php
 		echo $header; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 		echo '<main class="' . esc_attr( $class ) . '" id="' . esc_attr( $id ) . '" tabindex="-1">';
+	}
+
+	/**
+	 * Comments in the design of the website.
+	 */
+	public static function comments() {
+		add_filter(
+			'comments_template',
+			static function () {
+				return BLOCKLIFY_AI_DIR . 'templates/parts/comments.php';
+			},
+			PHP_INT_MAX
+		);
+		comments_template();
 	}
 
 	/**

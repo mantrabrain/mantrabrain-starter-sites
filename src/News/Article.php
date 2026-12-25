@@ -1,0 +1,448 @@
+<?php
+/**
+ * Articles and lists of articles on a website that does not need the theme: what they show, and what search engines and
+ * networks read about them.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\News;
+
+use Blocklify\Builder\Frame;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Article class.
+ */
+final class Article {
+
+	const WIDTHS = array( 'normal', 'narrow', 'wide' );
+	const SHOW   = array( 'author', 'share', 'related', 'comments' );
+
+	/**
+	 * Settings of the studio, checked. Everything is on until someone turns it off.
+	 *
+	 * @param mixed $input
+	 * @return array
+	 */
+	public static function clean( $input ) {
+		$input = is_array( $input ) ? $input : array();
+		$clean = array( 'width' => isset( $input['width'] ) && in_array( $input['width'], self::WIDTHS, true ) ? $input['width'] : 'normal' );
+
+		foreach ( self::SHOW as $name ) {
+			$clean[ $name ] = ! isset( $input[ $name ] ) || (bool) $input[ $name ];
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Settings of the website this request belongs to.
+	 *
+	 * @return array
+	 */
+	public static function settings() {
+		return self::clean( Frame::about( 'articles' ) );
+	}
+
+	/**
+	 * For the look at an article in the studio: the newest one with a photo, or its category.
+	 *
+	 * @return array Query.
+	 */
+	public static function example() {
+		// phpcs:ignore WordPress.Security.NonceVerification -- The preview has checked it.
+		$is_archive = isset( $_GET['bk_view'] ) && 'archive' === $_GET['bk_view'];
+		$topics     = $is_archive ? Stories::topics() : array();
+
+		if ( $topics ) {
+			return array( 'cat' => $topics[0]->term_id );
+		}
+		if ( $is_archive ) {
+			return array( 'post_type' => 'post' );
+		}
+
+		$ask   = array( 'numberposts' => 1, 'fields' => 'ids', 'has_password' => false );
+		$found = get_posts( $ask + array( 'meta_key' => '_thumbnail_id' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery -- Only in the studio.
+		$found = $found ? $found : get_posts( $ask );
+
+		return array( 'p' => $found ? $found[0] : 0 );
+	}
+
+	/*
+	 * Pieces of the templates.
+	 */
+
+	/**
+	 * Minutes to read a text. Languages without spaces are counted by letters.
+	 *
+	 * @param string $content
+	 * @return int
+	 */
+	public static function minutes( $content ) {
+		$text    = trim( wp_strip_all_tags( strip_shortcodes( $content ) ) );
+		$words   = '' === $text ? 0 : count( (array) preg_split( '/\s+/u', $text ) );
+		$letters = mb_strlen( $text );
+
+		return (int) max( 1, round( $words && $letters / $words > 14 ? $letters / 480 : $words / 220 ) );
+	}
+
+	/**
+	 * Author, date and time to read.
+	 *
+	 * @param bool $is_large With the picture of the author and the time to read.
+	 */
+	public static function byline( $is_large = false ) {
+		$settings = self::settings();
+		$author   = (int) get_the_author_meta( 'ID' );
+
+		echo '<div class="bk-by' . ( $is_large ? ' is-large' : '' ) . '">';
+
+		if ( $is_large && $settings['author'] && $author && get_option( 'show_avatars' ) ) {
+			echo get_avatar( $author, 44, '', '', array( 'class' => 'bk-by__photo' ) );
+		}
+
+		echo '<div>';
+
+		if ( $settings['author'] && $author ) {
+			echo '<a class="bk-by__name" rel="author" href="' . esc_url( get_author_posts_url( $author ) ) . '">' . esc_html( get_the_author() ) . '</a>';
+		}
+
+		echo '<span><time datetime="' . esc_attr( get_the_date( 'c' ) ) . '">' . esc_html( get_the_date() ) . '</time></span>';
+
+		if ( $is_large ) {
+			// A corrected comma a minute later is no news.
+			if ( get_post_modified_time( 'U', true ) - get_post_time( 'U', true ) > DAY_IN_SECONDS ) {
+				/* translators: %s: date */
+				echo '<span>' . esc_html( sprintf( __( 'Updated %s', 'blocklify-ai' ), get_the_modified_date() ) ) . '</span>';
+			}
+
+			$minutes = self::minutes( get_the_content() );
+			/* translators: %d: number of minutes */
+			echo '<span>' . esc_html( sprintf( _n( '%d minute to read', '%d minutes to read', $minutes, 'blocklify-ai' ), $minutes ) ) . '</span>';
+		}
+
+		echo '</div></div>';
+	}
+
+	/**
+	 * Categories of a post as links.
+	 *
+	 * @param int $most
+	 */
+	public static function topics( $most = 1 ) {
+		$terms = get_the_category();
+		$terms = array_filter(
+			$terms,
+			static function ( $term ) {
+				return 'uncategorized' !== $term->slug;
+			}
+		);
+
+		if ( ! $terms ) {
+			return;
+		}
+
+		echo '<p class="bk-topic">';
+		foreach ( array_slice( $terms, 0, $most ) as $term ) {
+			echo '<a href="' . esc_url( get_category_link( $term ) ) . '" rel="category tag">' . esc_html( $term->name ) . '</a> ';
+		}
+		echo '</p>';
+	}
+
+	/**
+	 * Links to share an article. Plain links: nobody is followed around, and nothing is loaded for them.
+	 */
+	public static function share() {
+		$url   = rawurlencode( get_permalink() );
+		$title = rawurlencode( html_entity_decode( get_the_title(), ENT_QUOTES, 'UTF-8' ) );
+		$ways  = array(
+			'https://www.facebook.com/sharer/sharer.php?u=' . $url,
+			'https://x.com/intent/post?url=' . $url . '&text=' . $title,
+			'https://wa.me/?text=' . $title . '%20' . $url,
+			'https://www.linkedin.com/sharing/share-offsite/?url=' . $url,
+		);
+
+		echo '<ul class="bk-share" aria-label="' . esc_attr__( 'Share this article', 'blocklify-ai' ) . '"><li class="bk-share__label" aria-hidden="true">' . esc_html__( 'Share', 'blocklify-ai' ) . '</li>';
+
+		foreach ( (array) apply_filters( 'blocklify_ai_share_links', $ways, get_the_ID() ) as $way ) {
+			list( $name, $svg ) = Frame::social( $way );
+			/* translators: %s: name of a network */
+			echo '<li><a href="' . esc_url( $way ) . '" rel="nofollow noopener" target="_blank" aria-label="' . esc_attr( sprintf( __( 'Share on %s, in a new tab', 'blocklify-ai' ), $name ) ) . '">' . $svg . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Icon of WordPress.
+		}
+
+		echo '<li><a href="' . esc_url( 'mailto:?subject=' . $title . '&body=' . $url ) . '" aria-label="' . esc_attr__( 'Send by email', 'blocklify-ai' ) . '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></a></li></ul>';
+	}
+
+	/**
+	 * Other articles of the same category, the newest first.
+	 *
+	 * @return \WP_Query|null
+	 */
+	public static function related() {
+		$topics = wp_get_post_categories( get_the_ID() );
+
+		$query = new \WP_Query(
+			array(
+				'post_type'           => 'post',
+				'post_status'         => 'publish',
+				'posts_per_page'      => 3,
+				'post__not_in'        => array( get_the_ID() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+				'category__in'        => $topics,
+				'ignore_sticky_posts' => true,
+				'no_found_rows'       => true,
+			)
+		);
+
+		if ( ! $query->have_posts() ) {
+			return null;
+		}
+
+		update_post_thumbnail_cache( $query );
+
+		return $query;
+	}
+
+	/**
+	 * How many cards stand next to each other, so that no row ends with a hole.
+	 *
+	 * @param int $count
+	 * @return int
+	 */
+	public static function columns( $count ) {
+		return $count % 3 && 0 === $count % 2 ? 2 : 3;
+	}
+
+	/**
+	 * A story in a list.
+	 *
+	 * @param string $kind  card, lead or row.
+	 * @param int    $level Of the title.
+	 */
+	public static function story( $kind = 'card', $level = 2 ) {
+		$tag   = 'h' . $level;
+		$sizes = array( 'card' => 'medium_large', 'lead' => 'large', 'row' => 'medium' );
+		$image = has_post_thumbnail() && ! post_password_required() ? get_the_post_thumbnail( null, $sizes[ $kind ], 'lead' === $kind ? array( 'loading' => false, 'fetchpriority' => 'high', 'alt' => '' ) : array( 'alt' => '' ) ) : '';
+
+		echo '<article class="' . esc_attr( implode( ' ', get_post_class( 'bk-post is-' . $kind . ( $image ? '' : ' is-plain' ) ) ) ) . '">';
+		echo $image ? '<a class="bk-post__photo" href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $image . '</a>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- Made by WordPress.
+		echo '<div class="bk-post__words">';
+
+		if ( ! is_category() && 'post' === get_post_type() ) {
+			self::topics();
+		} elseif ( is_search() && 'post' !== get_post_type() ) {
+			$type = get_post_type_object( get_post_type() );
+			echo $type ? '<p class="bk-topic">' . esc_html( $type->labels->singular_name ) . '</p>' : '';
+		}
+
+		$title = get_the_title();
+		echo '<' . $tag . '><a href="' . esc_url( get_permalink() ) . '">' . ( '' !== $title ? $title : esc_html__( '(no title)', 'blocklify-ai' ) ) . '</a></' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Title as WordPress prints it.
+		echo '<p class="bk-post__text">' . esc_html( wp_trim_words( get_the_excerpt(), 'lead' === $kind ? 40 : 22 ) ) . '</p>';
+
+		if ( 'post' === get_post_type() ) {
+			self::byline();
+		}
+
+		echo '</div></article>';
+	}
+
+	/*
+	 * For search engines and networks.
+	 */
+
+	/**
+	 * Whether a plugin for search engines does this already.
+	 *
+	 * @return bool
+	 */
+	public static function has_seo() {
+		$found = defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' );
+
+		return (bool) apply_filters( 'blocklify_ai_has_seo_plugin', $found );
+	}
+
+	/**
+	 * Print it into the head of this page.
+	 */
+	public static function describe() {
+		if ( ! self::has_seo() ) {
+			add_action( 'wp_head', array( __CLASS__, 'head' ), 2 );
+		}
+	}
+
+	/**
+	 * Description, data for networks, structured data.
+	 */
+	public static function head() {
+		$graph = array();
+		$crumb = array( array( get_bloginfo( 'name', 'raw' ), home_url( '/' ) ) );
+		$text  = '';
+
+		if ( is_singular( 'post' ) ) {
+			$post   = get_queried_object();
+			$locked = '' !== $post->post_password;
+			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( $post->post_content ), 30, ' …' ) );
+			$title  = self::plain( get_the_title( $post ) );
+			$url    = get_permalink( $post );
+			$image  = $locked ? false : wp_get_attachment_image_src( (int) get_post_thumbnail_id( $post ), 'large' );
+			$topics = array_values(
+				array_filter(
+					get_the_category( $post->ID ),
+					static function ( $term ) {
+						return 'uncategorized' !== $term->slug;
+					}
+				)
+			);
+			$types  = array( 'magazine' => 'NewsArticle', 'blog' => 'BlogPosting' );
+			$type   = Frame::about( 'type' );
+			$data   = array(
+				'@type'            => isset( $types[ $type ] ) ? $types[ $type ] : 'Article',
+				'headline'         => $title,
+				'mainEntityOfPage' => $url,
+				'datePublished'    => get_the_date( 'c', $post ),
+				'dateModified'     => get_the_modified_date( 'c', $post ),
+				'author'           => array( '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', $post->post_author ), 'url' => get_author_posts_url( $post->post_author ) ),
+				'publisher'        => array( '@type' => 'Organization', 'name' => get_bloginfo( 'name', 'raw' ), 'url' => home_url( '/' ) ),
+			);
+			$logo   = self::logo();
+
+			if ( $logo ) {
+				$data['publisher']['logo'] = array( '@type' => 'ImageObject', 'url' => $logo );
+			}
+			if ( $text ) {
+				$data['description'] = $text;
+			}
+			if ( $image ) {
+				$data['image'] = array( $image[0] );
+			}
+			if ( $topics ) {
+				$data['articleSection'] = $topics[0]->name;
+				$crumb[]                = array( $topics[0]->name, get_category_link( $topics[0] ) );
+			}
+
+			$crumb[] = array( $title, $url );
+			$graph[] = $data;
+			$tags    = array( 'og:type' => 'article', 'og:title' => $title, 'og:url' => $url, 'og:site_name' => get_bloginfo( 'name', 'raw' ), 'og:description' => $text, 'article:published_time' => $data['datePublished'], 'article:modified_time' => $data['dateModified'] );
+
+			if ( $image ) {
+				$tags += array( 'og:image' => $image[0], 'og:image:width' => $image[1], 'og:image:height' => $image[2] );
+			}
+
+			foreach ( array_filter( $tags ) as $name => $value ) {
+				echo '<meta property="' . esc_attr( $name ) . '" content="' . esc_attr( $value ) . '">' . "\n";
+			}
+
+			echo '<meta name="twitter:card" content="' . ( $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
+		} elseif ( is_category() || is_tag() || is_tax() ) {
+			$term    = get_queried_object();
+			$text    = self::plain( $term->description );
+			$url     = get_term_link( $term );
+			$crumb[] = array( $term->name, is_string( $url ) ? $url : '' );
+		} elseif ( is_author() ) {
+			$text    = self::plain( get_the_author_meta( 'description', get_queried_object_id() ) );
+			$crumb[] = array( get_the_author_meta( 'display_name', get_queried_object_id() ), get_author_posts_url( get_queried_object_id() ) );
+		}
+
+		if ( $text ) {
+			echo '<meta name="description" content="' . esc_attr( wp_html_excerpt( $text, 160, ' …' ) ) . '">' . "\n";
+		}
+
+		if ( count( $crumb ) > 1 ) {
+			$list = array();
+			foreach ( $crumb as $i => $row ) {
+				$list[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $row[0], 'item' => $row[1] );
+			}
+			$graph[] = array( '@type' => 'BreadcrumbList', 'itemListElement' => $list );
+		}
+
+		$graph = (array) apply_filters( 'blocklify_ai_structured_data', $graph );
+
+		if ( $graph ) {
+			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON with < and & as codes.
+		}
+	}
+
+	/**
+	 * @param string $text
+	 * @return string
+	 */
+	private static function plain( $text ) {
+		return trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' ) ) );
+	}
+
+	/**
+	 * Logo in the header, or the icon of the site.
+	 *
+	 * @return string
+	 */
+	private static function logo() {
+		$header = Frame::about( 'header' );
+		$photo  = isset( $header['data']['logo'] ) ? \Blocklify\Builder\Photos::get( $header['data']['logo'] ) : null;
+
+		return $photo ? $photo['url'] : (string) get_site_icon_url( 512 );
+	}
+
+	/*
+	 * Three drafts to begin with, only when someone asks for them at the launch.
+	 */
+
+	/**
+	 * They are part of the launch, so its undo removes those that nobody has changed.
+	 *
+	 * @param int $author
+	 * @return int Number of drafts.
+	 */
+	public static function samples( $author ) {
+		if ( Stories::count() || get_posts( array( 'numberposts' => 1, 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'meta_key' => '_blocklify_ai_sample', 'fields' => 'ids' ) ) ) { // phpcs:ignore WordPress.DB.SlowDBQuery -- Once, at a launch.
+			return 0;
+		}
+
+		$paragraph = static function ( $text ) {
+			return "<!-- wp:paragraph -->\n<p>" . esc_html( $text ) . "</p>\n<!-- /wp:paragraph -->\n\n";
+		};
+		$heading   = static function ( $text ) {
+			return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . esc_html( $text ) . "</h2>\n<!-- /wp:heading -->\n\n";
+		};
+		$rows      = array(
+			array(
+				__( 'Sample: how to write a news story', 'blocklify-ai' ),
+				__( 'This is the summary. It stands below the title and in lists. Write it under "Excerpt".', 'blocklify-ai' ),
+				$paragraph( __( 'The first paragraph says who did what, where and when. Someone who stops reading here should know the most important thing.', 'blocklify-ai' ) ) . $heading( __( 'Then the details', 'blocklify-ai' ) ) . $paragraph( __( 'Go on with how and why. Say where you know it from. Short paragraphs are easier to read on a phone.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				'library',
+			),
+			array(
+				__( 'Sample: a story with photos', 'blocklify-ai' ),
+				__( 'The featured image stands above the article and in every list. Its caption comes from the media library.', 'blocklify-ai' ),
+				$paragraph( __( 'Choose a photo that shows what happened, at least 1200 pixels wide. Write below it who and what it shows, and who took it.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				'hills',
+			),
+			array(
+				__( 'Sample: a short note without a photo', 'blocklify-ai' ),
+				'',
+				$paragraph( __( 'Not every story needs a photo. The lists show it with a larger title instead.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				'',
+			),
+		);
+		$made      = 0;
+
+		foreach ( $rows as $row ) {
+			$id = wp_insert_post( wp_slash( array( 'post_type' => 'post', 'post_status' => 'draft', 'post_author' => $author, 'post_title' => $row[0], 'post_excerpt' => $row[1], 'post_content' => $row[2] ) ) );
+
+			if ( ! $id || is_wp_error( $id ) ) {
+				continue;
+			}
+
+			update_post_meta( $id, '_blocklify_ai_sample', 1 );
+			$photo = $row[3] ? \Blocklify\Builder\Photos::attach( $row[3] ) : 0;
+
+			if ( $photo && ! is_wp_error( $photo ) ) {
+				set_post_thumbnail( $id, $photo );
+			}
+
+			$made++;
+		}
+
+		return $made;
+	}
+}

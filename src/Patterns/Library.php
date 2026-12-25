@@ -211,6 +211,10 @@ final class Library {
 					$clean[ $name ] = is_numeric( $value ) ? absint( $value ) : 0;
 					break;
 
+				case 'term':
+					$clean[ $name ] = \Blocklify\News\Stories::clean( $value, $field['taxonomy'] );
+					break;
+
 				case 'kind':
 				case 'choice':
 					$clean[ $name ] = in_array( $value, $field['choices'], true ) ? $value : ( isset( $field['default'] ) && in_array( $field['default'], $field['choices'], true ) ? $field['default'] : $field['choices'][0] );
@@ -386,6 +390,7 @@ final class Library {
 				case 'address':
 				case 'product':
 				case 'category':
+				case 'term':
 				case 'kind':
 				case 'choice':
 				case 'toggle':

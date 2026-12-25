@@ -15,6 +15,7 @@ export const store = {
 	job: boot.job || null,
 	ai: boot.ai || {},
 	shop: boot.shop || { plugin: '' },
+	news: boot.news || { total: 0, topics: [], top: [] },
 	settings: boot.settings || {},
 	theme: boot.admin_theme || 'light',
 };
@@ -179,6 +180,7 @@ export const typeNames = {
 	community: __( 'Community', 'blocklify-ai' ),
 	magazine: __( 'News and magazine', 'blocklify-ai' ),
 	landing: __( 'Landing page', 'blocklify-ai' ),
+	blog: __( 'Blog', 'blocklify-ai' ),
 };
 
 export { __, sprintf };

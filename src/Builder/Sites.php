@@ -147,6 +147,7 @@ final class Sites {
 			'frame'   => isset( $input['frame'] ) ? ( 'theme' === $input['frame'] ? 'theme' : 'own' ) : 'own',
 			'header'  => Frame::clean( 'header', isset( $input['header'] ) ? $input['header'] : null, isset( $old['header'] ) ? $old['header'] : null ),
 			'footer'  => Frame::clean( 'footer', isset( $input['footer'] ) ? $input['footer'] : null, isset( $old['footer'] ) ? $old['footer'] : null ),
+			'articles' => \Blocklify\News\Article::clean( isset( $input['articles'] ) ? $input['articles'] : array() ),
 			'pages'   => array(),
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',

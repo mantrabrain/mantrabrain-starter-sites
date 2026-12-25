@@ -294,6 +294,15 @@ final class Composer {
 			Styles::to_site_editor( $styles );
 		}
 
+		if ( ! empty( $args['samples'] ) && user_can( $job['user'], 'edit_posts' ) ) {
+			$samples = \Blocklify\News\Article::samples( $job['user'] );
+
+			if ( $samples ) {
+				/* translators: %d: number of drafts */
+				$job['notes'][] = sprintf( __( '%d sample articles are waiting as drafts under Posts.', 'blocklify-ai' ), $samples );
+			}
+		}
+
 		$everywhere = ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' );
 		Frame::save( $site, $everywhere );
 		$site['styles']['whole_site'] = $everywhere;
