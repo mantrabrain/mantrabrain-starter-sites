@@ -1,6 +1,6 @@
 import { createRoot, useEffect, Component } from '@wordpress/element';
 import { useRoute, useStore, __, sprintf, boot } from './core.js';
-import { Logo, Toasts, cx, Notice, Button } from './ui.jsx';
+import { Logo, Toasts, cx, Notice, Button, Empty } from './ui.jsx';
 import { Home, Websites, History, Help } from './screens.jsx';
 import { Starter } from './starter.jsx';
 import { Create } from './create.jsx';
@@ -76,6 +76,7 @@ const App = () => {
 		} );
 	}, [ screen, rest[ 0 ] ] );
 
+	const closed = tabs.find( ( t ) => t[ 0 ] === screen && t[ 2 ] && ! boot.can[ t[ 2 ] ] );
 	const Screen = { '': Home, websites: Websites, sites: Starter, history: History, messages: boot.messages ? Messages : Home, settings: Settings, help: Help, job: JobScreen, new: Create, studio: Studio }[ screen ] || Home;
 
 	return (
@@ -91,7 +92,9 @@ const App = () => {
 				</header>
 			) }
 			{ ! full && screen !== 'job' && <JobBar /> }
-			<Guard key={ screen + ( full ? rest[ 0 ] : '' ) }><Screen args={ rest } /></Guard>
+			<Guard key={ screen + ( full ? rest[ 0 ] : '' ) }>{ closed
+				? <div className="bk-page"><Empty icon="lock" title={ closed[ 1 ] } action={ <Button href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> }>{ __( 'Only an administrator of this site can open this. Ask one if something should be different.', 'blocklify-ai' ) }</Empty></div>
+				: <Screen args={ rest } /> }</Guard>
 			<Toasts />
 		</div>
 	);

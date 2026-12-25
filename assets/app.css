@@ -45,6 +45,7 @@ body.toplevel_page_blocklify-ai #wpfooter,body.appearance_page_starter-sites #wp
 .bk-logo__mark{fill:none;stroke:var(--on-accent);stroke-width:2.6;stroke-linejoin:round}
 .bk-top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-self:stretch}
 .bk-top nav a{display:flex;align-items:center;padding:0 12px;color:var(--soft-ink);text-decoration:none;font-weight:500;white-space:nowrap;border-block:2px solid transparent}
+@media (max-width:960px){.bk-top{gap:18px;padding:0 24px}.bk-top nav a{padding:0 9px}}
 .bk-top nav a:hover{color:var(--ink)}
 .bk-top nav a[aria-current]{color:var(--ink);border-bottom-color:var(--accent)}
 .bk-top nav a:focus-visible{outline-offset:-3px}
