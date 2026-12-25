@@ -493,6 +493,9 @@ final class Api {
 		foreach ( array_intersect( array( 'header', 'footer' ), $want ) as $which ) {
 			$items[] = $site[ $which ];
 		}
+		if ( in_array( 'announce', $want, true ) ) {
+			$items[] = $site['announce'] ? $site['announce'] : array( 'id' => 'announce' );
+		}
 
 		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 
@@ -658,7 +661,7 @@ final class Api {
 				}
 			}
 		}
-		if ( isset( $input['section'] ) && in_array( $input['section'], array( 'header', 'footer' ), true ) ) {
+		if ( isset( $input['section'] ) && in_array( $input['section'], array( 'header', 'footer', 'announce' ), true ) ) {
 			$found = $site[ $input['section'] ];
 		}
 

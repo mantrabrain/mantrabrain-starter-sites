@@ -305,6 +305,7 @@ final class Composer {
 
 		$everywhere = ! empty( $args['whole_site'] ) && user_can( $job['user'], 'edit_theme_options' );
 		Frame::save( $site, $everywhere );
+		Announce::save( $site, $everywhere );
 		$site['styles']['whole_site'] = $everywhere;
 
 		$site['status'] = 'live';

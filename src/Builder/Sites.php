@@ -50,7 +50,27 @@ final class Sites {
 		$site = preg_match( '/^[a-z0-9]{6,20}$/', (string) $id ) ? get_option( self::ITEM . $id ) : null;
 
 		// Websites from before there were headers.
-		return is_array( $site ) ? ( isset( $site['header'], $site['footer'] ) ? $site : self::clean( $site, $site ) ) : null;
+		return is_array( $site ) ? self::upgrade( isset( $site['header'], $site['footer'] ) ? $site : self::clean( $site, $site ) ) : null;
+	}
+
+	/**
+	 * What came later: announcements, and forms with questions of their own.
+	 *
+	 * @param array $site
+	 * @return array
+	 */
+	private static function upgrade( $site ) {
+		$site += array( 'announce' => null );
+
+		foreach ( $site['pages'] as $i => $page ) {
+			foreach ( $page['sections'] as $n => $item ) {
+				if ( 'contact-form' === $item['section'] && ! isset( $item['data']['fields'] ) ) {
+					$site['pages'][ $i ]['sections'][ $n ]['data'] = Library::clean_data( $item['data'], Library::get( 'contact-form' )['fields'] );
+				}
+			}
+		}
+
+		return $site;
 	}
 
 	/**
@@ -148,6 +168,7 @@ final class Sites {
 			'header'  => Frame::clean( 'header', isset( $input['header'] ) ? $input['header'] : null, isset( $old['header'] ) ? $old['header'] : null ),
 			'footer'  => Frame::clean( 'footer', isset( $input['footer'] ) ? $input['footer'] : null, isset( $old['footer'] ) ? $old['footer'] : null ),
 			'articles' => \Blocklify\News\Article::clean( isset( $input['articles'] ) ? $input['articles'] : array() ),
+			'announce' => Announce::clean( isset( $input['announce'] ) ? $input['announce'] : null, isset( $old['announce'] ) ? $old['announce'] : null ),
 			'pages'   => array(),
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',

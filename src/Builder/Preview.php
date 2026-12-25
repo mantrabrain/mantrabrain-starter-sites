@@ -114,7 +114,17 @@ final class Preview {
 	 * @return string
 	 */
 	public static function part( $which ) {
-		return self::section( self::$site, self::$site[ $which ] );
+		return empty( self::$site[ $which ] ) ? self::gap( $which ) : self::section( self::$site, self::$site[ $which ] );
+	}
+
+	/**
+	 * The place of a part that is not there yet.
+	 *
+	 * @param string $which
+	 * @return string
+	 */
+	private static function gap( $which ) {
+		return '<div class="bk-slot" data-bk-section="' . esc_attr( $which ) . '" data-bk-hide=""></div>';
 	}
 
 	/**
@@ -528,8 +538,10 @@ final class Preview {
 		$html       = array();
 
 		foreach ( $items as $item ) {
-			\Blocklify\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
-			$html[ $item['id'] ] = self::section( $site, $item );
+			if ( isset( $item['section'] ) ) {
+				\Blocklify\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
+			}
+			$html[ $item['id'] ] = isset( $item['section'] ) ? self::section( $site, $item ) : self::gap( $item['id'] );
 		}
 
 		$css = function_exists( 'wp_style_engine_get_stylesheet_from_context' ) ? wp_style_engine_get_stylesheet_from_context( 'block-supports', array( 'prettify' => false ) ) : '';

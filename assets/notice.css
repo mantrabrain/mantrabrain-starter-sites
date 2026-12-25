@@ -1,0 +1,45 @@
+/* The announcement: bar, card, window. Printed into the head of pages that have one. */
+.bk-announce{--g:var(--bk-base,#fff);--h:var(--bk-ink,#10131a);--t:var(--bk-text,#4a5160);--l:var(--bk-line,#dfe3ea);--b:var(--bk-primary,#1f5eff);--o:var(--bk-on-primary,#fff);box-sizing:border-box;background:var(--g);color:var(--t);font-family:var(--bk-font,inherit);font-size:16px;font-weight:400;line-height:1.6;text-align:start}
+.bk-announce.is-tone-soft{--g:var(--bk-soft,#f4f6fa)}
+.bk-announce.is-tone-dark{--g:var(--bk-dark,#10131a);--h:#fff;--t:rgba(255,255,255,.8);--l:rgba(255,255,255,.18);--b:#fff;--o:var(--bk-dark,#10131a)}
+.bk-announce.is-tone-brand{--g:var(--bk-primary,#1f5eff);--h:var(--bk-on-primary,#fff);--t:var(--bk-on-primary,#fff);--l:color-mix(in srgb,var(--bk-on-primary,#fff) 28%,transparent);--b:var(--bk-on-primary,#fff);--o:var(--bk-primary,#1f5eff)}
+.bk-announce *{box-sizing:border-box}
+.bk-announce p{margin:0;color:inherit;font:inherit}
+.bk-announce :is(a,button,h2):focus-visible{outline:2px solid var(--h);outline-offset:2px;border-radius:4px}
+.bk-announce h2{margin:0 0 10px;padding:0;color:var(--h);font-family:var(--bk-font-heading,inherit);font-size:26px;font-weight:var(--bk-weight,700);line-height:1.2;letter-spacing:-.012em;text-wrap:balance}
+.bk-announce h2:focus{outline:none}
+.bk-announce .bk-announce__x{all:unset;box-sizing:border-box;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--h);cursor:pointer}
+.bk-announce .bk-announce__x[hidden]{display:none}
+.bk-announce .bk-announce__x:hover{background:color-mix(in srgb,var(--h) 10%,transparent)}
+.bk-announce .bk-announce__x:focus-visible{outline:2px solid var(--h);outline-offset:-3px}
+.bk-announce__in>.bk-announce__go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:20px;padding:10px 22px;border-radius:var(--bk-button-radius,10px);background:var(--b);color:var(--o);font-weight:600;line-height:1.3;text-decoration:none}
+.bk-announce__in>.bk-announce__go:hover{opacity:.88}
+.bk-announce .bk-form{margin-top:20px;color:var(--h)}
+
+.bk-announce.is-bar{position:relative;z-index:91;display:flex;align-items:center;gap:4px;padding:4px 8px;border-bottom:1px solid var(--l);font-size:15px;line-height:1.45}
+.bk-announce__line{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;min-width:0;min-height:36px;padding:4px 12px;text-align:center}
+.bk-announce__line strong{color:var(--h);font-weight:650}
+.bk-announce__line .bk-announce__go{color:var(--h);font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+
+.bk-announce:is(.is-card,.is-window){margin:0;padding:0;border:1px solid var(--l);border-radius:var(--bk-radius,14px);box-shadow:0 2px 8px rgba(10,16,24,.1),0 24px 70px rgba(10,16,24,.28);overflow:auto;overscroll-behavior:contain}
+.bk-announce:is(.is-card,.is-window) .bk-announce__x{position:absolute;top:8px;inset-inline-end:8px;background:var(--g)}
+.bk-announce:is(.is-card,.is-window) .bk-announce__x:hover{background:color-mix(in srgb,var(--h) 12%,var(--g))}
+.bk-announce__photo{display:block;width:100%;height:auto;object-fit:cover}
+.bk-announce__in{padding:26px}
+.bk-announce__in>h2{padding-inline-end:30px}
+.bk-announce.is-card{position:fixed;inset:auto 20px 20px auto;width:min(380px,calc(100vw - 32px));height:auto;max-height:calc(100dvh - 40px)}
+[dir=rtl] .bk-announce.is-card{inset:auto auto 20px 20px}
+.is-card .bk-announce__photo{aspect-ratio:16/9}
+.is-card h2{font-size:21px}
+.bk-announce.is-window{position:fixed;inset:0;width:min(520px,calc(100vw - 32px));height:fit-content;max-width:none;max-height:calc(100dvh - 32px);margin:auto}
+.bk-announce.is-window.has-photo{width:min(820px,calc(100vw - 32px))}
+.bk-announce.is-window::backdrop{background:rgba(10,16,24,.55)}
+.is-window .bk-announce__in{padding:clamp(26px,5vw,44px)}
+.is-window h2{font-size:clamp(25px,4vw,32px)}
+.is-window .bk-announce__photo{aspect-ratio:16/9;max-height:34dvh}
+@media (min-width:700px){.has-photo .bk-announce__box{display:grid;grid-template-columns:42fr 58fr}.has-photo .bk-announce__photo{height:100%;max-height:none;min-height:340px;aspect-ratio:auto}.has-photo .bk-announce__in{align-self:center}}
+@media (max-width:480px){.bk-announce.is-card{inset:auto 12px 12px;width:auto}[dir=rtl] .bk-announce.is-card{inset:auto 12px 12px}.is-card .bk-announce__photo{display:none}.bk-announce__in{padding:22px}}
+@media (prefers-reduced-motion:no-preference){.bk-announce.is-window[open],.bk-announce.is-card:popover-open{animation:bk-announce .28s cubic-bezier(.2,.7,.2,1)}@keyframes bk-announce{from{opacity:0;transform:translateY(18px)}}}
+/* Without scripts a button can still lead to it: it stands at the end of the page. */
+@media (scripting:none){.bk-announce:is(.is-card,.is-window):target{display:block;position:static;margin:24px auto}.bk-announce:target .bk-announce__x{display:none}}
+@media print{.bk-announce{display:none!important}}
