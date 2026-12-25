@@ -3,7 +3,7 @@
  * Quick check of the whole plugin, without PHPUnit:
  *
  *     wp eval-file tests/smoke.php
- *     wp eval-file tests/smoke.php sections kits launch rest
+ *     wp eval-file tests/smoke.php sections kits launch keep input rest
  *
  * Exits with 1 when something is wrong. It launches every kit and undoes it, makes one user for each role and deletes
  * them, and puts its own options back. Use a test site all the same. Nothing goes over the network.
@@ -45,7 +45,7 @@ $smoke = new class() {
 	private $users = array();
 
 	/**
-	 * Who may do what: route => right. What is not here is only checked for those who may do nothing.
+	 * Who may do what: route => right. A new route has to be added here.
 	 */
 	const RIGHTS = array(
 		'GET /boot'               => 'build',
@@ -71,6 +71,49 @@ $smoke = new class() {
 		'POST /settings'          => 'manage',
 		'POST /keys'              => 'manage',
 		'GET /ai/models'          => 'manage',
+		'GET /news'               => 'build',
+		'GET /patterns'           => 'build',
+		'POST /render'            => 'build',
+		'POST /styles'            => 'build',
+		'POST /convert'           => 'build',
+		'POST /blocks'            => 'build',
+		'POST /read'              => 'build',
+		'GET /saved'              => 'build',
+		'POST /saved'             => 'build',
+		'PUT /saved/*'            => 'build',
+		'DELETE /saved/*'         => 'build',
+		'GET /sites/*/versions'   => 'build',
+		'POST /sites/*/versions'  => 'build',
+		'GET /sites/*/versions/*' => 'build',
+		'PUT /sites/*/versions/*' => 'build',
+		'DELETE /sites/*/versions/*' => 'build',
+		'POST /fonts'             => 'manage',
+		'DELETE /fonts/*'         => 'manage',
+		'POST /ai/assist'         => 'ai',
+		'POST /ai/plan'           => 'ai',
+		'POST /ai/page'           => 'ai',
+		'POST /ai/text'           => 'ai',
+		'POST /ai/section'        => 'ai',
+		'POST /ai/seo'            => 'ai',
+		'POST /ai/styles'         => 'ai',
+		// Messages need edit_others_pages, which editors have.
+		'GET /messages'           => 'build',
+		'GET /messages/*'         => 'build',
+		'POST /messages'          => 'build',
+		'GET /lists'              => 'build',
+		'POST /lists'             => 'manage',
+		'PUT /lists/*'            => 'manage',
+		'DELETE /lists/*'         => 'manage',
+		'POST /lists/*/samples'   => 'manage',
+		'DELETE /lists/*/samples' => 'build',
+		'GET /lists/*/code'       => 'manage',
+		'GET /lists/*/entries'    => 'build',
+		'POST /lists/*/entries'   => 'build',
+		'GET /lists/*/entries/*'  => 'build',
+		'DELETE /lists/*/entries/*' => 'build',
+		'POST /lists/*/entries/*/restore' => 'build',
+		'POST /lists/*/import'    => 'build',
+		'DELETE /lists/*/import/*' => 'build',
 	);
 
 	public function run( $parts ) {
@@ -91,7 +134,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'kits', 'launch', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'kits', 'launch', 'keep', 'input', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -273,6 +316,106 @@ $smoke = new class() {
 		return $count . ' kits';
 	}
 
+	/**
+	 * What the owner does after a launch survives its undo, and so does what somebody saves while it goes on.
+	 */
+	private function keep() {
+		$kits = $this->all_kits();
+		$site = Sites::from_kit( reset( $kits ), array( 'name' => 'Smoke' ) );
+		$id   = $site['id'];
+		$name = get_option( 'blogname' );
+		$go   = function ( $title ) use ( $id ) {
+			Sites::update(
+				$id,
+				static function ( $now ) use ( $title ) {
+					$now['pages'][0]['title'] = $title;
+
+					return $now;
+				}
+			);
+			$this->rest( 'POST', "/sites/$id/launch", array( 'publish' => true ) );
+
+			return $this->finish()['record'];
+		};
+		$undo = function ( $record ) {
+			$this->rest( 'POST', '/undo', array( 'record' => $record ) );
+			$this->finish();
+		};
+		$did  = false;
+		$save = static function ( $post_id, $post ) use ( $id, &$did ) {
+			if ( ! $did && 'page' === $post->post_type ) {
+				$did             = true;
+				$other           = Sites::get( $id );
+				$other['title']  = 'Saved meanwhile';
+				Sites::save( $id, $other, $other['rev'] );
+			}
+		};
+
+		Sites::write( $site );
+		add_action( 'wp_insert_post', $save, 99, 2 );
+		$one = $go( 'Smoke one' );
+		remove_action( 'wp_insert_post', $save, 99 );
+		$site = Sites::get( $id );
+		$page = $site['pages'][0]['post_id'];
+		$this->check( 'Saved meanwhile' === $site['title'] && $page && 'live' === $site['status'], 'A launch overwrites what somebody saves in the meantime.' );
+
+		$two   = $go( 'Smoke two' );
+		$three = $go( 'Smoke three' );
+		$undo( $two );
+		$this->check( 'Smoke three' === get_post( $page )->post_title, 'The undo of an older launch takes the newer one back.' );
+		$undo( $three );
+		$this->check( 'Smoke one' === get_post( $page )->post_title, 'The undo of a second launch does not lead back to the first.' );
+
+		$four = $go( 'Smoke four' );
+		$text = get_post( $page )->post_content . '<!-- wp:paragraph --><p>By hand</p><!-- /wp:paragraph -->';
+		wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $text ) ) );
+		update_option( 'blogname', 'Smoke by hand' );
+		$undo( $four );
+		$this->check( get_post( $page )->post_content === $text, 'The undo of a launch takes away what somebody wrote on the page since.' );
+		$this->check( 'Smoke by hand' === get_option( 'blogname' ), 'The undo of a launch takes away settings it never changed.' );
+		update_option( 'blogname', $name );
+
+		$undo( $one );
+		$this->check( (bool) get_post( $page ), 'The undo of the first launch deletes a page somebody has changed.' );
+		wp_delete_post( $page, true );
+		Sites::delete( $id );
+
+		foreach ( array( $one, $two, $three, $four ) as $record ) {
+			History::remove( $record );
+		}
+
+		return 'launches, changes by hand and undo';
+	}
+
+	/**
+	 * Values of a wrong type, and texts that are too long.
+	 */
+	private function input() {
+		$odd = array( array( 1 ) );
+
+		foreach ( array(
+			'/styles' => array( 'styles' => array( 'font_heading' => $odd, 'colors' => array( 'primary' => $odd ) ) ),
+			'/render' => array( 'site' => array( 'title' => $odd, 'pages' => array( 'x', array( 'slug' => $odd, 'seo' => 'x', 'sections' => array( 'x', array( 'section' => $odd ) ) ) ) ), 'sections' => array( 'header' ) ),
+		) as $path => $data ) {
+			try {
+				$this->check( 500 > $this->rest( 'POST', $path, $data )->get_status(), "$path does not stand wrong types." );
+			} catch ( Throwable $error ) {
+				$this->check( false, "$path does not stand wrong types: " . $error->getMessage() );
+			}
+		}
+
+		$field = array( 't' => array( 'type' => 'text' ) );
+
+		foreach ( array( '<a href="https://example.org/x">link</a>', '<strong>words that go on</strong>', '&amp;&amp;&amp;' ) as $end ) {
+			foreach ( array( 280, 290, 297, 299 ) as $length ) {
+				$text = Library::clean_data( array( 't' => str_repeat( 'a', $length ) . $end ), $field )['t'];
+				$this->check( ! preg_match( '/<[^>]*$|&[a-z]*$/', $text ) && substr_count( $text, '<' ) % 2 === 0, "A text is cut inside of $end." );
+			}
+		}
+
+		return 'wrong types and long texts';
+	}
+
 	private function finish() {
 		$until = time() + 300;
 
@@ -401,8 +544,8 @@ $smoke = new class() {
 
 					if ( isset( self::RIGHTS[ $name ] ) ) {
 						$this->check( in_array( self::RIGHTS[ $name ], $rights, true ) === $may, "$name: wrong answer for $role." );
-					} elseif ( ! $rights ) {
-						$this->check( ! $may, "$name is open for $role." );
+					} else {
+						$this->check( false, "$name is missing in the table RIGHTS." );
 					}
 				}
 
