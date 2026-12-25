@@ -78,7 +78,7 @@ final class Tone {
 		// A pale main colour is fine for a button, but not for a small line of text.
 		$plain  = $this->tokens['colors'];
 		$accent = static function ( $ground ) use ( $plain, $c ) {
-			return Styles::contrast( $plain['primary'], $plain[ $ground ] ) >= 3.5 ? $c['primary'] : $c['ink'];
+			return Styles::contrast( $plain['primary'], $plain[ $ground ] ) >= 4.5 ? $c['primary'] : $c['ink'];
 		};
 
 		// Lines and boxes on the main colour: light on a strong one, dark on a pale one.
@@ -162,7 +162,7 @@ final class Tone {
 		if ( isset( $look['color'] ) ) {
 			$color = isset( $this->color[ $look['color'] ] ) ? $this->color[ $look['color'] ] : Palette::css( $look['color'], $this->tokens );
 			if ( $color ) {
-				$attrs['style']['color']['text'] = $color;
+				$attrs['style']['color']['text'] = $this->readable( $look['color'], $color );
 			}
 		}
 		if ( isset( $look['below'] ) ) {
@@ -173,6 +173,37 @@ final class Tone {
 		}
 
 		return $attrs;
+	}
+
+	/**
+	 * The main colour as a text on a dark box, or a pale one on white: moved towards the colour of the titles until people
+	 * can read it. A colour somebody mixed stays as it is.
+	 *
+	 * @param string $ref   What was chosen.
+	 * @param string $color The css of it.
+	 * @return string
+	 */
+	private function readable( $ref, $color ) {
+		if ( $this->paint || '#' === $ref[0] || isset( $this->color[ $ref ] ) ) {
+			return $color;
+		}
+
+		$hex = array();
+		foreach ( array( $color, $this->color['background'], $this->color['heading'] ) as $css ) {
+			if ( ! preg_match( '/#[0-9a-f]{6}(?=\)?$)/i', $css, $found ) ) {
+				return $color;
+			}
+			$hex[] = $found[0];
+		}
+
+		for ( $part = 1; $part > 0; $part -= 0.15 ) {
+			$mix = Palette::mix( $hex[0], $part, $hex[2] );
+			if ( Styles::contrast( $mix, $hex[1] ) >= 4.5 ) {
+				return 1 === $part ? $color : $mix;
+			}
+		}
+
+		return $this->color['heading'];
 	}
 
 	/**
@@ -476,7 +507,8 @@ final class Tone {
 		list( $tall, $wide, $font ) = $sizes[ $this->tokens['button_size'] ];
 		$pad    = array( 'top' => $tall, 'bottom' => $tall, 'left' => $wide, 'right' => $wide );
 		$type   = array( 'fontSize' => $font, 'fontWeight' => '600' );
-		$line   = array( 'border' => $this->color['line'], 'text' => $this->color['heading'], 'back' => 'transparent' );
+		// On a photo or a dark ground the quiet line of the cards is not enough for a button.
+		$line   = array( 'border' => '#ffffff' === $this->color['heading'] || ! empty( $this->paint['photo'] ) && empty( $this->paint['light'] ) ? '#ffffff80' : $this->color['line'], 'text' => $this->color['heading'], 'back' => 'transparent' );
 		$full   = array( 'border' => $this->color['button'], 'text' => $this->color['on-button'], 'back' => $this->color['button'] );
 		$thick  = '1px';
 

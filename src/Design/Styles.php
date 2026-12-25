@@ -133,7 +133,7 @@ final class Styles {
 				'press'   => $look( __( 'Press', 'blocklify-ai' ), array( '#a3271c', '#ffffff', '#16130f', '#4d4843', '#ffffff', '#f7f4ee', '#ddd8ce', '#16130f' ), 'lora', 'inter', 700, 2, 4 ),
 				'night'   => $look( __( 'Night', 'blocklify-ai' ), array( '#8ee06a', '#0d1410', '#f4f7f5', '#a9b5ae', '#0d1410', '#151f19', '#2a372f', '#060a08' ), 'space-grotesk', 'inter', 600, 12, 8 ),
 				'paper'   => $look( __( 'Paper', 'blocklify-ai' ), array( '#8a3b12', '#ffffff', '#1f1b16', '#574f45', '#fbf8f2', '#f3eee4', '#d9d0c0', '#26211b' ), 'lora', 'lora', 500, 0, 0, array( 'title_scale' => 112, 'text_scale' => 106, 'text_line' => 1.75, 'button_style' => 'underline', 'card_style' => 'flat' ) ),
-				'poster'  => $look( __( 'Poster', 'blocklify-ai' ), array( '#d7261e', '#ffffff', '#0a0a0a', '#3d3d3d', '#ffffff', '#f1f0ec', '#0a0a0a', '#0a0a0a' ), 'space-grotesk', 'space-grotesk', 700, 0, 0, array( 'title_scale' => 124, 'title_line' => 88, 'title_case' => 'upper', 'title_space' => 'tight', 'button_size' => 'large' ) ),
+				'poster'  => $look( __( 'Poster', 'blocklify-ai' ), array( '#cf231b', '#ffffff', '#0a0a0a', '#3d3d3d', '#ffffff', '#f1f0ec', '#0a0a0a', '#0a0a0a' ), 'space-grotesk', 'space-grotesk', 700, 0, 0, array( 'title_scale' => 124, 'title_line' => 88, 'title_case' => 'upper', 'title_space' => 'tight', 'button_size' => 'large' ) ),
 				'cloud'   => $look( __( 'Cloud', 'blocklify-ai' ), array( '#5b45d6', '#ffffff', '#1d1838', '#565170', '#ffffff', '#f3f1fd', '#e2ddf7', '#1d1838' ), 'dm-sans', 'dm-sans', 600, 28, 999, array( 'card_style' => 'shadow', 'gap' => 'large', 'text_line' => 1.7 ) ),
 			)
 		);
