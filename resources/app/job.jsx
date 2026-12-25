@@ -45,7 +45,7 @@ export const undoRecord = async ( record ) => {
 const headline = ( job ) => {
 	const isUndo = job.type === 'undo';
 	if ( job.status === 'done' ) {
-		return isUndo ? __( 'Everything is back as it was', 'blocklify-ai' ) : __( 'Your site is ready', 'blocklify-ai' );
+		return isUndo ? __( 'It is undone', 'blocklify-ai' ) : __( 'Your site is ready', 'blocklify-ai' );
 	}
 	if ( job.status === 'failed' ) {
 		return __( 'It stopped on the way', 'blocklify-ai' );
@@ -118,7 +118,7 @@ export const JobView = ( { job, onDone } ) => {
 
 			{ done && <Counts counts={ job.counts } /> }
 			{ job.notes.length > 0 && ( done || job.status === 'failed' ) && (
-				<details className="bk-job__notes" open={ job.notes.length < 4 }>
+				<details className="bk-job__notes" open={ isUndo || job.notes.length < 4 }>
 					<summary>{ sprintf( /* translators: %d: number */ __( 'Good to know (%d)', 'blocklify-ai' ), job.notes.length ) }</summary>
 					<ul>{ job.notes.map( ( n, i ) => <li key={ i }>{ n }</li> ) }</ul>
 				</details>

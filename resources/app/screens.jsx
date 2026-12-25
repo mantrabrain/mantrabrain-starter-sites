@@ -157,7 +157,7 @@ export const History = () => {
 	return (
 		<main className="bk-page">
 			<header className="bk-page__head">
-				<div><h1>{ __( 'History', 'blocklify-ai' ) }</h1><p>{ __( 'Every import and every launch, with what it made. The newest can be taken back completely.', 'blocklify-ai' ) }</p></div>
+				<div><h1>{ __( 'History', 'blocklify-ai' ) }</h1><p>{ __( 'Every import and every launch, with what it made. You can undo them. What you changed yourself afterwards stays.', 'blocklify-ai' ) }</p></div>
 				{ history.length > 0 && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
 			</header>
 			{ ! history.length && <Empty icon="history" title={ __( 'Nothing has happened yet', 'blocklify-ai' ) }>{ __( 'When you import a demo or launch a website, you see it here and can undo it.', 'blocklify-ai' ) }</Empty> }
@@ -200,7 +200,7 @@ export const History = () => {
 export const UndoDialog = ( { item, onClose } ) => (
 	<Confirm title={ sprintf( [ 'kit', 'ai' ].includes( item.type ) ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
 		<p>{ __( 'The content it made is removed, and menus, front page and design go back to how they were before.', 'blocklify-ai' ) }{ [ 'kit', 'ai' ].includes( item.type ) && ' ' + __( 'Your work in the studio stays.', 'blocklify-ai' ) }</p>
-		<p>{ __( 'Pages and posts you have changed since then stay.', 'blocklify-ai' ) }</p>
+		<p>{ __( 'What you have changed on your site since then stays as it is. You are told afterwards what that was.', 'blocklify-ai' ) }</p>
 	</Confirm>
 );
 
@@ -209,7 +209,7 @@ export const Help = () => {
 		[ __( 'How do I change a text?', 'blocklify-ai' ), __( 'Open the website in the studio and click the text. Write, then click somewhere else. It is saved by itself.', 'blocklify-ai' ) ],
 		[ __( 'What are the facts?', 'blocklify-ai' ), __( 'Name, phone, email, address and opening hours. You write them once. When you change one, it changes in every place on every page.', 'blocklify-ai' ) ],
 		[ __( 'Can visitors see what I am doing?', 'blocklify-ai' ), __( 'No. Visitors see it only after you press Launch and choose to publish.', 'blocklify-ai' ) ],
-		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it.', 'blocklify-ai' ) ],
+		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it. What you changed on those pages after the launch stays.', 'blocklify-ai' ) ],
 		[ __( 'Can I still use the block editor?', 'blocklify-ai' ), __( 'Yes. Every page is made of normal WordPress blocks. If you change a page there, the studio notices and does not overwrite it without asking.', 'blocklify-ai' ) ],
 		[ __( 'What if I remove this plugin?', 'blocklify-ai' ), __( 'Your pages stay, with their texts, photos, colours and layout. The title of the page may appear again, because your theme shows it.', 'blocklify-ai' ) ],
 		[ __( 'What does the AI know about me?', 'blocklify-ai' ), __( 'Only what you write for it and the texts of the website you work on. They go to the provider chosen in the settings, and only when you press an AI button.', 'blocklify-ai' ) ],
