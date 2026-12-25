@@ -108,7 +108,7 @@
 }
 .bk-list.has-side::after{content:"";display:table;clear:both}
 .bk-list__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
-.bk-list .bk-list__sum{color:var(--h);font-weight:600}
+.bk-list .bk-list__sum{margin:0;color:var(--h);font:inherit;font-weight:600;letter-spacing:0}
 .bk-list__sort{position:relative}
 .bk-list .bk-list__sort>summary{padding:6px 0;font-weight:500}
 .bk-list .bk-list__sort ul{position:absolute;z-index:5;top:100%;inset-inline-end:0;min-width:230px;padding:8px;border:1px solid var(--bk-line,#dfe3ea);border-radius:min(var(--r),14px);background:var(--bk-base,#fff);box-shadow:0 14px 40px rgba(10,16,24,.16)}

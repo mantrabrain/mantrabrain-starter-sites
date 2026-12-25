@@ -244,6 +244,9 @@ final class Page {
 		if ( $text && ! \Blocklify\News\Article::has_seo() ) {
 			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
 		}
+		if ( ! \Blocklify\News\Article::has_seo() ) {
+			\Blocklify\Builder\Meta::tags( \Blocklify\News\Article::plain( get_the_title( $post ) ), $text, get_permalink( $post ), \Blocklify\News\Article::photo( (int) get_post_thumbnail_id( $post ) ) );
+		}
 
 		$data = Schema::of( Entries::item( $post->ID, $list ), $list, $post );
 

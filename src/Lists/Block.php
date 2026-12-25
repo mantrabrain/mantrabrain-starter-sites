@@ -814,7 +814,7 @@ final class Block {
 		/* translators: %s: a number */
 		$sum = sprintf( _n( '%s result', '%s results', $total, 'blocklify-ai' ), number_format_i18n( $total ) );
 
-		return '<div class="bk-list__head"><p class="bk-list__sum">' . esc_html( $sum ) . '</p>'
+		return '<div class="bk-list__head"><h2 class="bk-list__sum">' . esc_html( $sum ) . '</h2>'
 			. ( $total > 1 ? '<details class="bk-list__sort"><summary><span class="bk-hide">' . esc_html__( 'Order:', 'blocklify-ai' ) . ' </span>' . esc_html( isset( $orders[ $now ] ) ? $orders[ $now ] : $orders['newest'] ) . '</summary><ul>' . $links . '</ul></details>' : '' )
 			. ( $chips ? '<ul class="bk-list__chips" aria-label="' . esc_attr__( 'Chosen filters', 'blocklify-ai' ) . '">' . $chips . '<li><a class="is-all" href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'blocklify-ai' ) . '</a></li></ul>' : '' ) . '</div>';
 	}

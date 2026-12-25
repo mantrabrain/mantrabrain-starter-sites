@@ -51,12 +51,28 @@ final class Meta {
 			$title = is_front_page() ? $name : Article::plain( get_the_title( $post ) );
 		}
 
+		self::tags( $title, $text, get_permalink( $post ), $image );
+
+		if ( is_front_page() ) {
+			self::structure( $name, $text );
+		}
+	}
+
+	/**
+	 * What networks show when somebody shares the page.
+	 *
+	 * @param string      $title
+	 * @param string      $text
+	 * @param string      $url
+	 * @param array|false $image Address, width, height.
+	 */
+	public static function tags( $title, $text, $url, $image ) {
 		$tags = array(
 			'og:type'        => 'website',
 			'og:title'       => $title,
 			'og:description' => $text,
-			'og:url'         => get_permalink( $post ),
-			'og:site_name'   => $name,
+			'og:url'         => $url,
+			'og:site_name'   => Article::plain( get_bloginfo( 'name', 'raw' ) ),
 		);
 
 		if ( $image ) {
@@ -72,10 +88,6 @@ final class Meta {
 		}
 
 		echo '<meta name="twitter:card" content="' . ( $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
-
-		if ( is_front_page() ) {
-			self::structure( $name, $text );
-		}
 	}
 
 	/**
