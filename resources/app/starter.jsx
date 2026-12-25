@@ -76,12 +76,12 @@ export const Starter = ( { args } ) => {
 					<option value="free">{ __( 'Free ones', 'blocklify-ai' ) }</option>
 				</select>
 				<select value={ sort } onChange={ ( e ) => setSort( e.target.value ) } aria-label={ __( 'Order', 'blocklify-ai' ) }>
-					<option value="fit">{ __( 'Best for my site first', 'blocklify-ai' ) }</option>
+					<option value="fit">{ __( 'Best for my site', 'blocklify-ai' ) }</option>
 					<option value="name">{ __( 'By name', 'blocklify-ai' ) }</option>
 				</select>
 			</div>
 
-			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: error */ __( 'Some theme demos could not be loaded: %s', 'blocklify-ai' ), error ) }</Notice> }
+			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: error */ __( 'The demos of some themes could not be loaded. The answer was: %s', 'blocklify-ai' ), error ) }</Notice> }
 
 			{ ! list && <div className="bk-grid" aria-busy="true">{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-card is-skeleton"><i /><b /><b /></div> ) }</div> }
 

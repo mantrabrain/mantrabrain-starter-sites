@@ -536,8 +536,28 @@ export class Canvas {
 			collect( this.list( from ), parts.slice( 0, -1 ).join( '.' ), this.beside );
 		}
 		let target = null;
+		let last = null;
+		let frame = 0;
+		// The places were measured before the page began to scroll.
+		const view = this.doc.defaultView;
+		const start = view.scrollY;
+		const scroll = () => {
+			const y = last.clientY;
+			const by = y < 90 ? y - 90 : y > view.innerHeight - 70 ? y - view.innerHeight + 70 : 0;
+			frame = by ? view.requestAnimationFrame( scroll ) : 0;
+			if ( by ) {
+				view.scrollBy( { top: Math.max( -16, Math.min( 16, by / 4 ) ), behavior: 'instant' } );
+				aim( last );
+			}
+		};
 		const move = ( m ) => {
+			last = m;
+			aim( m );
+			frame = frame || view.requestAnimationFrame( scroll );
+		};
+		const aim = ( e ) => {
 			let best = Infinity;
+			const m = { clientX: e.clientX, clientY: e.clientY + view.scrollY - start };
 			places.forEach( ( p ) => {
 				const dx = Math.max( p.r.left - m.clientX, 0, m.clientX - p.r.right );
 				const dy = Math.max( p.r.top - m.clientY, 0, m.clientY - p.r.bottom );
@@ -550,7 +570,8 @@ export class Canvas {
 			} );
 			if ( target ) {
 				const h = this.host.getBoundingClientRect();
-				const t = target.r;
+				const q = target.r;
+				const t = { left: q.left, right: q.right, width: q.width, height: q.height, top: q.top + start - view.scrollY, bottom: q.bottom + start - view.scrollY };
 				this.el.drop.hidden = false;
 				Object.assign( this.el.drop.style, target.beside
 					? { left: ( target.after ? t.right + 6 : t.left - 10 ) - h.left + 'px', top: t.top - h.top + 'px', width: '4px', height: t.height + 'px' }
@@ -559,6 +580,7 @@ export class Canvas {
 		};
 		const end = ( u ) => {
 			grip.removeEventListener( 'pointermove', move );
+			view.cancelAnimationFrame( frame );
 			this.el.drop.hidden = true;
 			if ( u.type === 'pointerup' && target ) {
 				this.on.entry( this.selected, from, 'to', { path: target.path, at: target.to } );
