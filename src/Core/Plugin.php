@@ -52,6 +52,7 @@ final class Plugin {
 			'messages' => \Blocklify\Forms\Messages::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
 			'frame'    => \Blocklify\Builder\Frame::class,
+			'menu'     => \Blocklify\Builder\Menu::class,
 			'announce' => \Blocklify\Builder\Announce::class,
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'share'    => \Blocklify\Builder\Share::class,

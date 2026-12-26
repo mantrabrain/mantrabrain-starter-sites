@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { __, sprintf, boot, api, update, store, useStore, clone, uid, sectionBySlug, useKey } from './core.js';
 import { Button, Icon, Notice, Spinner, cx } from './ui.jsx';
+import { partOf, framesHere, seen } from './parts.jsx';
 
 const ideas = [
 	[ 'review', __( 'Find the weak points of my website', 'blocklify-ai' ) ],
@@ -13,7 +14,7 @@ const ideas = [
 
 const allSections = ( doc, pageId ) => [
 	...doc.pages.filter( ( p ) => ! pageId || p.id === pageId ).flatMap( ( p ) => p.sections ),
-	...( ! pageId && doc.frame === 'own' ? [ doc.header, doc.footer ] : [] ),
+	...( ! pageId && doc.frame === 'own' ? [ partOf( doc, 'header' ), partOf( doc, 'footer' ) ].filter( Boolean ) : [] ),
 ].filter( ( s ) => sectionBySlug[ s.section ] && ! sectionBySlug[ s.section ].by_hand );
 
 export const Assistant = ( { now, change, show, setStyles, changeLayout, selected, page, travelTo } ) => {
@@ -59,7 +60,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 		if ( ! before ) {
 			throw new Error( __( 'This section is not here any more.', 'blocklify-ai' ) );
 		}
-		const { section } = await ask( '/ai/section', { site: now.current.doc, section: id, wish: text } );
+		const { section } = await ask( '/ai/section', { site: seen( now.current.doc ), section: id, wish: text } );
 		change( ( d ) => {
 			const item = allSections( d ).find( ( s ) => s.id === id );
 			if ( ! item || item.section !== section.section ) {
@@ -232,7 +233,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 		setBusy( id );
 		stop.current = new AbortController();
 		try {
-			const { plan } = await ask( '/ai/assist', { site: now.current.doc, wish: review ? '' : text, page: now.current.pageId, section: now.current.selected, talk, review: !! review } );
+			const { plan } = await ask( '/ai/assist', { site: seen( now.current.doc ), wish: review ? '' : text, page: now.current.pageId, section: now.current.selected, talk, review: !! review } );
 			setRound( id, { busy: false, say: plan.say, lost: plan.lost, steps: plan.steps } );
 			if ( ! review ) {
 				await carry( id, plan.steps.map( ( s, i ) => i ) );
@@ -255,7 +256,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 		setRound( r.id, { undone: true, before: null, after: null, changed: false, steps: r.steps.map( ( s ) => ( { ...s, state: s.state === 'done' ? 'undone' : s.state } ) ) } );
 	};
 
-	const where = selected ? sectionBySlug[ [ ...page.sections, now.current.doc.header, now.current.doc.footer ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
+	const where = selected ? sectionBySlug[ [ ...page.sections, ...framesHere( now.current.doc ) ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
 		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) } onKeyDown={ ( e ) => {

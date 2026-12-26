@@ -11,7 +11,7 @@ const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down che
 	calendar-days heart-pulse users bed-double megaphone user calendar inbox square-check circle-dot list-checks chevrons-up-down
 	mail-open rotate-ccw ban text-cursor-input arrow-down-right arrow-up-right scissors clipboard-copy clipboard-paste bookmark keyboard
 	sliders-horizontal paintbrush command briefcase car cooking-pot list-plus
-	monitor-smartphone share-2 message-square replace text-search files`.split( /\s+/ );
+	images table chart-bar monitor-smartphone share-2 message-square replace text-search files`.split( /\s+/ );
 
 /* Icons people can put on their pages. They are drawn by CSS, see src/Design/Classes.php. */
 const shown = `star heart check circle-check shield-check award badge-check thumbs-up sparkles zap flame leaf sun moon droplet

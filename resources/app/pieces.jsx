@@ -2,7 +2,7 @@
 import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
-export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'code', form: 'inbox', icon: 'star', answer: 'circle-help',
+export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'code', form: 'inbox', icon: 'star', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
 	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
@@ -14,6 +14,12 @@ const starts = {
 	number: { text: '100', label: 'What the number means' },
 	quote: { text: 'What somebody said about you.', label: 'Name, place' },
 	icon: { icon: 'star', iconlook: 'disc' },
+	gallery: { photos: [ { photo: 'corner' }, { photo: 'lounge' }, { photo: 'pots' } ], across: 'col3', shape: 'square' },
+	note: { icon: 'lightbulb', label: 'Good to know', text: 'What people should know before they decide.' },
+	stars: { stars: '5', label: 'Your real rating, and where it stands' },
+	bar: { label: 'What this share means', percent: '60%' },
+	table: { cells: 'What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30', heads: true },
+	social: { networks: [ { url: 'https://instagram.com/' }, { url: 'https://facebook.com/' } ] },
 	answer: { question: 'A question people ask', text: 'The answer in two or three sentences.' },
 	person: { label: 'Your name', need: true },
 	mail: { label: 'Your email', need: true },

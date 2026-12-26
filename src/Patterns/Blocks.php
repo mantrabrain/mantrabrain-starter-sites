@@ -638,6 +638,80 @@ final class Blocks {
 	}
 
 	/**
+	 * Photos in the gallery of WordPress.
+	 *
+	 * @param array[] $photos
+	 * @param int     $columns
+	 * @param string  $ratio
+	 * @param string  $radius
+	 * @return string
+	 */
+	public static function gallery( $photos, $columns, $ratio, $radius ) {
+		$html = '';
+		foreach ( $photos as $photo ) {
+			$html .= self::image( $photo, $ratio, $radius );
+		}
+
+		return $html ? self::block( 'gallery', array( 'columns' => $columns, 'linkTo' => 'none' ), '<figure class="wp-block-gallery has-nested-images columns-' . $columns . ' is-cropped">' . trim( $html ) . '</figure>' ) : '';
+	}
+
+	/**
+	 * @param array[] $rows  Texts, cell by cell.
+	 * @param bool    $heads The first row is the heading.
+	 * @param string  $color
+	 * @return string
+	 */
+	public static function table( $rows, $heads, $color ) {
+		if ( ! $rows ) {
+			return '';
+		}
+
+		$width = max( array_map( 'count', $rows ) );
+		$draw  = static function ( $rows, $tag ) use ( $width ) {
+			$html = '';
+			foreach ( $rows as $row ) {
+				$html .= '<tr>';
+				foreach ( array_pad( $row, $width, '' ) as $cell ) {
+					$html .= "<$tag>" . self::text( $cell ) . "</$tag>";
+				}
+				$html .= '</tr>';
+			}
+
+			return $html;
+		};
+		$head  = $heads && count( $rows ) > 1 ? array_splice( $rows, 0, 1 ) : array();
+
+		list( $css, $classes ) = self::style( array( 'color' => array( 'text' => $color ) ) );
+
+		return self::block(
+			'table',
+			array( 'hasFixedLayout' => false, 'className' => 'bk-cells', 'style' => array( 'color' => array( 'text' => $color ) ) ),
+			'<figure class="wp-block-table bk-cells"><table' . self::html_attrs( $classes, $css ) . '>' . ( $head ? '<thead>' . $draw( $head, 'th' ) . '</thead>' : '' ) . '<tbody>' . $draw( $rows, 'td' ) . '</tbody></table></figure>'
+		);
+	}
+
+	/**
+	 * Signs of networks, in one colour.
+	 *
+	 * @param string[] $urls
+	 * @param string   $color
+	 * @param string   $justify
+	 * @return string
+	 */
+	public static function social( $urls, $color, $justify ) {
+		$html = '';
+		foreach ( array_filter( $urls ) as $url ) {
+			$html .= self::block( 'social-link', array( 'url' => $url, 'service' => \Blocklify\Builder\Frame::service( $url ) ) );
+		}
+
+		return $html ? self::block(
+			'social-links',
+			array( 'customIconColor' => $color, 'iconColorValue' => $color, 'className' => 'is-style-logos-only', 'layout' => array( 'type' => 'flex', 'justifyContent' => $justify ) ),
+			'<ul class="wp-block-social-links has-icon-color is-style-logos-only">' . trim( $html ) . '</ul>'
+		) : '';
+	}
+
+	/**
 	 * Content on a photo.
 	 *
 	 * @param array  $photo

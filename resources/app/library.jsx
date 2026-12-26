@@ -189,7 +189,7 @@ export const renameAnchor = ( doc, id, name ) => {
 		return false;
 	}
 	const old = item.design.anchor;
-	const all = [ ...doc.pages.flatMap( ( p ) => p.sections ), doc.header, doc.footer ].filter( Boolean );
+	const all = [ ...doc.pages.flatMap( ( p ) => p.sections ), doc.header, doc.footer, ...( doc.parts || [] ) ].filter( Boolean );
 	old && all.forEach( ( s ) => each( sectionBySlug[ s.section ]?.fields, s.data, ( value, field ) => ( field.type === 'url' && [ `page:${ page.id }#${ old }`, `page:${ page.slug }#${ old }` ].includes( value ) ? `page:${ page.id }${ name ? '#' + name : '' }` : value ) ) );
 	delete item.design.anchor;
 	if ( name ) {

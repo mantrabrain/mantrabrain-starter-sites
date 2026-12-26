@@ -283,7 +283,7 @@ final class Library {
 	 * @param mixed $url
 	 * @return string
 	 */
-	private static function clean_url( $url ) {
+	public static function clean_url( $url ) {
 		$url = is_string( $url ) ? trim( $url ) : '';
 
 		if ( preg_match( '/^page:[a-z0-9-]+(#[a-z0-9-]+)?$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) ) {
@@ -478,7 +478,7 @@ final class Library {
 					break;
 
 				case 'url':
-					$value = self::link( self::facts( $value, $facts, true ), $context );
+					$value = self::address( $value, $context );
 					break;
 
 				case 'pattern':
@@ -593,6 +593,17 @@ final class Library {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Where a link leads, with the facts and pages of the website put in.
+	 *
+	 * @param string $url
+	 * @param array  $context facts, links.
+	 * @return string
+	 */
+	public static function address( $url, $context ) {
+		return self::link( self::facts( $url, isset( $context['facts'] ) ? $context['facts'] : array(), true ), $context );
 	}
 
 	/**

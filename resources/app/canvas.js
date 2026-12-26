@@ -340,7 +340,7 @@ export class Canvas {
 		}
 		Object.entries( html ).forEach( ( [ id, code ] ) => {
 			const slot = this.slot( id );
-			if ( ! slot || slot.contains( this.doc.activeElement ) ) {
+			if ( ! slot || ( slot.contains( this.doc.activeElement ) && ! this.doc.activeElement.matches( 'button' ) ) ) {
 				return;
 			}
 			const box = this.doc.createElement( 'template' );
@@ -348,12 +348,22 @@ export class Canvas {
 			const fresh = box.content.firstElementChild;
 			fresh.toggleAttribute( 'data-bk-off', slot.hasAttribute( 'data-bk-off' ) );
 			this.prepare( fresh );
+			// A menu that is open stays open.
+			const opened = [ ...slot.querySelectorAll( ':popover-open' ) ].map( ( x ) => x.id );
 			slot.replaceWith( fresh );
+			opened.forEach( ( x ) => x && fresh.querySelector( '#' + CSS.escape( x ) )?.showPopover() );
 		} );
+		this.peek( this.peeked );
 		this.photo = null;
 		this.el.photo.hidden = true;
 		this.watch();
 		this.place();
+	}
+
+	/* Show what opens below an entry of the menu while it is edited. */
+	peek( id ) {
+		this.peeked = id;
+		this.slot( 'header' )?.querySelectorAll( '.bk-has' ).forEach( ( li ) => li.classList.toggle( 'is-peek', !! id && li.dataset.bkItem === id ) );
 	}
 
 	setCss( css ) {
@@ -827,8 +837,14 @@ export class Canvas {
 		const link = e.target.closest( 'a[href]' );
 		const slot = e.target.closest( '.bk-slot' );
 		// A label would put the cursor into its field, away from the words.
-		if ( link || e.target.closest( 'label,button' ) ) {
+		const opener = slot?.dataset.bkSection === 'header' && e.target.closest( '.bk-nav,.bk-burger' ) && e.target.closest( 'button[popovertarget]' );
+		if ( ( link || e.target.closest( 'label,button' ) ) && ! opener ) {
 			e.preventDefault();
+		}
+		if ( opener ) {
+			// The menu of the phone and what is below an entry can be opened here, too.
+			this.on.select( 'header' );
+			return;
 		}
 		const page = link && link.getAttribute( 'href' ).split( '#bk-page:' )[ 1 ];
 		if ( page && slot && link.dataset.bkNav ) {

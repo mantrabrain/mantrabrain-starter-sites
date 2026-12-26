@@ -261,7 +261,7 @@ final class Messages {
 			/* translators: %s: address of a page */
 			. sprintf( __( 'Sent from %s', 'blocklify-ai' ), $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' ) )
 			. "\n" . ( $files ? __( 'The files are kept safely with the message:', 'blocklify-ai' ) . "\n" : '' ) . blocklify_ai_url( 'messages/' . $id );
-		$title = $form['subject'] ? $form['subject'] : (
+		$title = ! empty( $form['subject'] ) ? $form['subject'] : (
 			$form['name']
 				/* translators: 1: name of the site, 2: name of the form, 3: name of the sender */
 				? sprintf( __( '[%1$s] %2$s: %3$s', 'blocklify-ai' ), $site, $form['name'], $name )

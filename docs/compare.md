@@ -28,7 +28,8 @@ change and redraw all of it.
 | Classes and variables of your own | Elementor 4, Divi 5, Bricks | Look of the website (colours, fonts, corners) and "copy the design". No classes of your own |
 | Animations on a timeline, reactions to clicks | Divi 5, Elementor | Movement when a section appears, three effects under the mouse |
 | Loops over any content | Divi 5, Bricks | Lists with fields, search and filters; news; products; trips; courses. Not over foreign post types |
-| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Announcements only |
+| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Header, footer and announcements by page. Sections not yet |
+| Tabs, counters that run, maps as widgets | All of them | Questions that open instead of tabs. A map or anything else through a section with your own blocks, or a shortcode |
 | Templates and add-ons | Elementor, Divi | 21 websites and 89 sections, each in four colourings. Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
 
@@ -37,6 +38,9 @@ change and redraw all of it.
 - Drawing widths directly on the page (Divi, Elementor): handles between boxes, with the keyboard too.
 - Boxes with their own ground, photo, line, shadow, height and link (Elementor containers).
 - Icons, opening questions and effects under the mouse without a script (widgets elsewhere).
+- Menus with wide areas (Elementor Pro, Divi, Bricks), without a script: with the mouse, the keyboard and on phones.
+- Header and footer by page and by kind of page (theme builders of Elementor Pro, Divi, Bricks).
+- Galleries, tables, notes, stars, bars and networks as parts of the free layout.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).
 

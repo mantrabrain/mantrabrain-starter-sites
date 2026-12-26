@@ -9,6 +9,7 @@
 
 use Blocklify\Shop\Cart;
 use Blocklify\Builder\Frame;
+use Blocklify\Builder\Photos;
 use Blocklify\News\Stories;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
@@ -39,20 +40,61 @@ $logo = static function ( $d, $c, $size = '' ) use ( $plain ) {
 	return $name ? '<a class="bk-logo' . ( $size ? ' is-' . $size : '' ) . '" href="' . esc_url( $c['home'] ) . '" rel="home">' . $name . '</a>' : '';
 };
 
-$menu = static function ( $d, $c ) use ( $link ) {
+// One entry of the menu, and what opens below it. A visitor without a mouse gets a button for that.
+$entry = static function ( $row, $deep ) use ( &$entry, $icon ) {
+	$text = esc_html( $row['title'] );
+	$name = $row['url'] ? '<a href="' . esc_url( $row['url'] ) . '"' . ( '' !== (string) $row['id'] ? ' data-bk-nav="' . esc_attr( $row['id'] ) . '"' : '' ) . ( $row['here'] ? ' aria-current="page"' : '' ) . '>' . $text . '</a>' : '';
+
+	if ( $deep ) {
+		$below = '';
+		foreach ( $row['items'] as $item ) {
+			$below .= $entry( $item, $deep + 1 );
+		}
+
+		return '<li' . ( $below ? ' class="bk-group"' : '' ) . '>' . ( $name ? $name : '<span>' . $text . '</span>' ) . ( ! empty( $row['note'] ) ? '<small>' . esc_html( $row['note'] ) . '</small>' : '' ) . ( $below ? '<ul>' . $below . '</ul>' : '' ) . '</li>';
+	}
+
+	if ( empty( $row['items'] ) ) {
+		return '<li>' . ( $name ? $name : '<span class="bk-text">' . $text . '</span>' ) . '</li>';
+	}
+
+	$id    = 'bk-sub-' . $row['row'];
+	$arrow = $icon( '<path d="m6 9 6 6 6-6"/>', 16 );
+	$items = '';
+	foreach ( $row['items'] as $item ) {
+		$items .= $entry( $item, 1 );
+	}
+
+	$photo = $row['wide'] ? Photos::get( $row['photo'] ) : null;
+	$promo = $photo ? '<img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( '' !== $row['promo'] ? '' : $photo['alt'] ) . '" loading="lazy">' . ( '' !== $row['promo'] ? '<strong>' . esc_html( $row['promo'] ) . '</strong>' : '' ) : '';
+	$promo = $promo ? ( $row['url'] ? '<a class="bk-promo" href="' . esc_url( $row['url'] ) . '">' . $promo . '</a>' : '<div class="bk-promo">' . $promo . '</div>' ) : '';
+	/* translators: %s: entry of a menu */
+	$more = '<button type="button" class="bk-more' . ( $name ? '' : ' is-text' ) . '" popovertarget="' . esc_attr( $id ) . '"' . ( $name ? ' aria-label="' . esc_attr( sprintf( __( 'More below %s', 'blocklify-ai' ), $row['title'] ) ) . '"' : '' ) . '>' . ( $name ? '' : '<span>' . $text . '</span>' ) . $arrow . '</button>';
+
+	return '<li class="bk-has' . ( $row['wide'] ? ' is-wide' : '' ) . '" data-bk-item="' . esc_attr( $row['row'] ) . '" style="anchor-name:--' . esc_attr( $id ) . '">' . $name . $more
+		. '<div class="bk-sub" id="' . esc_attr( $id ) . '" popover style="position-anchor:--' . esc_attr( $id ) . '"><button type="button" class="bk-back" popovertarget="' . esc_attr( $id ) . '" popovertargetaction="hide">' . $icon( '<path d="m15 18-6-6 6-6"/>', 20 ) . esc_html__( 'Back', 'blocklify-ai' ) . '</button>'
+		. '<p class="bk-here">' . ( $name ? $name : $text ) . '</p><div class="bk-panel"><ul>' . $items . '</ul>' . $promo . '</div></div></li>';
+};
+
+$menu = static function ( $d, $c, $is_flat = false ) use ( $link, $entry ) {
 	$list = '';
 
 	// The categories stand after the front page, before the other pages.
 	if ( ! empty( $d['menutopics'] ) ) {
 		$topics = array();
 		foreach ( array_slice( Stories::topics(), 0, 6 ) as $term ) {
-			$topics[] = array( 'id' => 'topic-' . $term->term_id, 'title' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ), 'url' => Stories::url( $term->term_id ), 'here' => false );
+			$topics[] = array( 'id' => 'topic-' . $term->term_id, 'title' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ), 'url' => Stories::url( $term->term_id ), 'here' => false, 'items' => array() );
 		}
 		array_splice( $c['menu'], 1, 0, $topics );
 	}
 
 	foreach ( $c['menu'] as $row ) {
-		$list .= '<li><a href="' . esc_url( $row['url'] ) . '" data-bk-nav="' . esc_attr( $row['id'] ) . '"' . ( $row['here'] ? ' aria-current="page"' : '' ) . '>' . esc_html( $row['title'] ) . '</a></li>';
+		// At the bottom of the page nothing opens. What stands below a heading takes its place there.
+		foreach ( $is_flat ? ( $row['url'] ? array( array( 'items' => array() ) + $row ) : array_filter( $row['items'], static function ( $item ) {
+			return $item['url'];
+		} ) ) : array( $row ) as $one ) {
+			$list .= $entry( $is_flat ? array( 'items' => array() ) + $one : $one, 0 );
+		}
 	}
 	foreach ( isset( $d['links'] ) ? $d['links'] : array() as $row ) {
 		$list .= '' !== $row['label'] && $row['url'] ? '<li>' . $link( $row['url'], $row['label'] ) . '</li>' : '';
@@ -128,7 +170,7 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 
 		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );
 
-		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
+		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
 	};
 };
 
@@ -149,6 +191,7 @@ $top = array(
 	'search'     => $toggle( false ),
 	'cart'       => $toggle( true ),
 	'account'    => $toggle( false ),
+	'over'       => $toggle( false ) + array( 'help' => __( 'Without a ground of its own, above the photo of the first section. Under Design, the dark colouring makes its words white.', 'blocklify-ai' ) ),
 );
 
 $bottom = array(
@@ -182,7 +225,7 @@ $footer = static function ( $layout, $inside ) use ( $link, $social ) {
 };
 
 $pages = static function ( $c ) use ( $menu ) {
-	$list = $menu( array(), $c );
+	$list = $menu( array(), $c, true );
 
 	return $list ? '<nav aria-label="' . esc_attr__( 'Menu at the bottom', 'blocklify-ai' ) . '">' . $list . '</nav>' : '';
 };
@@ -233,7 +276,7 @@ return array(
 		'category'    => 'top',
 		'frame'       => 'header',
 		'description' => __( 'The date, a large name in the middle, and your categories below it.', 'blocklify-ai' ),
-		'fields'      => array_merge( array_diff_key( $top, array( 'sticky' => 1 ) ), array( 'button' => F::text( '' ), 'button_url' => F::url( '' ), 'search' => $toggle( true ), 'slogan' => F::text( '{tagline}' ), 'showtoday' => $toggle( true ), 'menutopics' => $toggle( true ) ) ),
+		'fields'      => array_merge( array_diff_key( $top, array( 'sticky' => 1, 'over' => 1 ) ), array( 'button' => F::text( '' ), 'button_url' => F::url( '' ), 'search' => $toggle( true ), 'slogan' => F::text( '{tagline}' ), 'showtoday' => $toggle( true ), 'menutopics' => $toggle( true ) ) ),
 		'render'      => $header( 'news' ),
 	),
 	'bottom-columns' => array(

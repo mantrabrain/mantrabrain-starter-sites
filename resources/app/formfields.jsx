@@ -84,7 +84,7 @@ export const AnnounceNote = ( { doc, item } ) => {
 	const { from, until, when } = item.data;
 	const now = new Date();
 	const today = `${ now.getFullYear() }-${ String( now.getMonth() + 1 ).padStart( 2, '0' ) }-${ String( now.getDate() ).padStart( 2, '0' ) }`;
-	const uses = when === 'click' && ! JSON.stringify( [ doc.pages, doc.header, doc.footer ] ).includes( '#bk-announce' );
+	const uses = when === 'click' && ! JSON.stringify( [ doc.pages, doc.header, doc.footer, doc.parts ] ).includes( '#bk-announce' );
 	return <>
 		{ until && until < today && <Notice kind="warning">{ __( 'The last day is over. Visitors do not see it any more.', 'blocklify-ai' ) }</Notice> }
 		{ from && until && until < from && <Notice kind="warning">{ __( 'The last day is before the first one.', 'blocklify-ai' ) }</Notice> }

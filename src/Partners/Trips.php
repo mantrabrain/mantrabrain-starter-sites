@@ -132,7 +132,7 @@ final class Trips {
 	 * @param string $name Of the repository.
 	 * @return array[] id, name.
 	 */
-	private static function groups( $name ) {
+	public static function groups( $name ) {
 		return Partners::ask(
 			static function () use ( $name ) {
 				$class = 'Yatra\Repositories\\' . $name . 'Repository';

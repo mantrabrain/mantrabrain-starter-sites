@@ -4,6 +4,7 @@ import { __, _n, sprintf, api, sectionBySlug, toPlain } from './core.js';
 import { Button, Dialog, Icon, Notice, Spinner, Text, toast } from './ui.jsx';
 import { isShown } from './formfields.jsx';
 import { weakColors } from './colors.js';
+import { allFrames, placeOfPart } from './parts.jsx';
 
 const MOST = { title: 60, text: 160 };
 
@@ -21,7 +22,7 @@ export const eachField = ( doc, fn ) => {
 	} );
 	const one = ( item, page ) => item && walk( sectionBySlug[ item.section ]?.fields, item.data, { item, page } );
 	doc.pages.forEach( ( page ) => page.sections.forEach( ( item ) => one( item, page ) ) );
-	doc.frame === 'own' && [ doc.header, doc.footer ].forEach( ( item ) => one( item, null ) );
+	allFrames( doc ).forEach( ( item ) => one( item, item.key ? placeOfPart( item ) : null ) );
 	one( doc.announce, null );
 };
 

@@ -115,7 +115,7 @@ final class Frame {
 	/**
 	 * What header and footer have to know beside their own fields.
 	 *
-	 * @param array[] $menu Rows of id, title, url, here.
+	 * @param array[] $menu Entries of Menu::tree().
 	 * @param string  $name Name of the business.
 	 * @param string  $home
 	 * @return array
@@ -154,6 +154,26 @@ final class Frame {
 	 * @return string[]
 	 */
 	public static function social( $url ) {
+		$name = self::service( $url );
+		$host = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+
+		if ( ! function_exists( 'block_core_social_link_services' ) ) {
+			return array( $host, '' );
+		}
+
+		$service = block_core_social_link_services( $name );
+		$service = $service ? $service : block_core_social_link_services( 'chain' );
+
+		return array( 'chain' === $name ? $host : $service['name'], $service['icon'] );
+	}
+
+	/**
+	 * Name WordPress has for the network of an address.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
+	public static function service( $url ) {
 		$host  = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
 		$names = array( 'facebook.com' => 'facebook', 'fb.com' => 'facebook', 'instagram.com' => 'instagram', 'x.com' => 'x', 'twitter.com' => 'x', 'linkedin.com' => 'linkedin', 'youtube.com' => 'youtube', 'youtu.be' => 'youtube', 'tiktok.com' => 'tiktok', 'wa.me' => 'whatsapp', 'whatsapp.com' => 'whatsapp', 't.me' => 'telegram', 'pinterest.com' => 'pinterest', 'github.com' => 'github', 'threads.net' => 'threads', 'threads.com' => 'threads', 'bsky.app' => 'bluesky', 'vimeo.com' => 'vimeo', 'behance.net' => 'behance', 'dribbble.com' => 'dribbble', 'medium.com' => 'medium', 'reddit.com' => 'reddit', 'snapchat.com' => 'snapchat', 'spotify.com' => 'spotify', 'soundcloud.com' => 'soundcloud', 'tripadvisor.com' => 'tripadvisor', 'yelp.com' => 'yelp', 'discord.gg' => 'discord', 'discord.com' => 'discord', 'mastodon.social' => 'mastodon', 'patreon.com' => 'patreon', 'twitch.tv' => 'twitch' );
 		$name  = 'chain';
@@ -164,14 +184,7 @@ final class Frame {
 			}
 		}
 
-		if ( ! function_exists( 'block_core_social_link_services' ) ) {
-			return array( $host, '' );
-		}
-
-		$service = block_core_social_link_services( $name );
-		$service = $service ? $service : block_core_social_link_services( 'chain' );
-
-		return array( 'chain' === $name ? $host : $service['name'], $service['icon'] );
+		return $name;
 	}
 
 	/**
@@ -195,15 +208,20 @@ final class Frame {
 
 			if ( $page['menu'] ) {
 				// Titles changed in the block editor count, too.
-				$menu[] = array( 'id' => $page['post_id'], 'title' => html_entity_decode( get_the_title( $page['post_id'] ), ENT_QUOTES, 'UTF-8' ), 'url' => $url, 'here' => false );
+				$menu[ $page['id'] ] = array( 'id' => $page['post_id'], 'title' => html_entity_decode( get_the_title( $page['post_id'] ), ENT_QUOTES, 'UTF-8' ), 'url' => $url, 'here' => false );
 			}
 		}
 
-		$context = array( 'facts' => $frame['facts'], 'links' => $links, 'styles' => $frame['styles'], 'frame' => self::context( $menu, $frame['facts']['name'] ) );
+		$context = array( 'facts' => $frame['facts'], 'links' => $links, 'styles' => $frame['styles'] );
+		$menu    = Menu::tree( isset( $frame['menu'] ) ? $frame['menu'] : array(), $menu, $context );
+		$context['frame'] = self::context( $menu, $frame['facts']['name'] );
 		$html    = array();
 
 		foreach ( array( 'header', 'footer' ) as $which ) {
 			$html[ $which ] = Library::render( $frame[ $which ]['section'], $frame[ $which ]['data'], $frame[ $which ]['design'], $context );
+		}
+		foreach ( isset( $frame['parts'] ) ? $frame['parts'] : array() as $part ) {
+			$html[ 'part-' . $part['key'] ] = Library::render( $part['section'], $part['data'], $part['design'], $context );
 		}
 
 		return $html;
@@ -288,10 +306,13 @@ final class Frame {
 				'facts'  => Sites::facts( $site ),
 				'styles' => $site['styles'],
 				'type'   => $site['type'],
+				'parts'  => isset( $site['parts'] ) ? $site['parts'] : array(),
+				'areas'  => isset( $site['areas'] ) ? $site['areas'] : array(),
+				'menu'   => isset( $site['menu'] ) ? $site['menu'] : array(),
 				'articles' => \Blocklify\News\Article::clean( isset( $site['articles'] ) ? $site['articles'] : array() ),
 				'pages'  => array_map(
 					static function ( $page ) {
-						return array_intersect_key( $page, array_flip( array( 'id', 'slug', 'menu', 'post_id' ) ) );
+						return array_intersect_key( $page, array_flip( array( 'id', 'slug', 'menu', 'post_id', 'header', 'footer' ) ) );
 					},
 					$site['pages']
 				),
@@ -299,7 +320,7 @@ final class Frame {
 
 			if ( null === $everywhere && $all['everywhere'] === $site['id'] && $now ) {
 				// The header and the footer of the whole site are no matter for somebody who only writes pages.
-				$all['sites'][ $site['id'] ] = array_merge( $all['sites'][ $site['id'] ], array_intersect_key( $now, array_flip( array( 'header', 'footer', 'facts', 'styles' ) ) ) );
+				$all['sites'][ $site['id'] ] = array_merge( $all['sites'][ $site['id'] ], array_intersect_key( $now, array_flip( array( 'header', 'footer', 'facts', 'styles', 'menu', 'parts', 'areas' ) ) ) );
 			}
 		} elseif ( null !== $everywhere || $all['everywhere'] !== $site['id'] ) {
 			unset( $all['sites'][ $site['id'] ] );
@@ -426,8 +447,17 @@ final class Frame {
 			);
 		}
 
-		$html = isset( $all['sites'][ $id ]['html'][ $which ] ) ? $all['sites'][ $id ]['html'][ $which ] : '';
 		$here = is_page() ? get_queried_object_id() : 0;
+		$page = $here ? current( wp_list_filter( $all['sites'][ $id ]['pages'], array( 'post_id' => $here ) ) ) : false;
+		// The pages of the website are no "other pages": without a choice of their own they take the standard.
+		$key  = Parts::key( $all['sites'][ $id ], $which, $page ? $page['id'] : '', $page ? '' : Parts::area() );
+
+		if ( Parts::NONE === $key ) {
+			return '';
+		}
+
+		$name = $key && isset( $all['sites'][ $id ]['html'][ 'part-' . $key ] ) ? 'part-' . $key : $which;
+		$html = isset( $all['sites'][ $id ]['html'][ $name ] ) ? $all['sites'][ $id ]['html'][ $name ] : '';
 
 		$here = is_category() ? 'topic-' . get_queried_object_id() : $here;
 		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;

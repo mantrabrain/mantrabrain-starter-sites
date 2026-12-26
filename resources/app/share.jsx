@@ -84,7 +84,7 @@ export const Notes = ( { doc, share, act, show } ) => {
 		{ ! shown.length && <p className="bk-muted">{ __( 'All notes are done.', 'blocklify-ai' ) }</p> }
 		<ul>{ shown.map( ( n ) => {
 			const page = doc.pages.find( ( p ) => p.id === n.page );
-			const item = page?.sections.find( ( s ) => s.id === n.section ) || ( [ 'header', 'footer' ].includes( n.section ) && doc[ n.section ] );
+			const item = page?.sections.find( ( s ) => s.id === n.section ) || ( [ 'header', 'footer' ].includes( n.section ) && ( doc.parts?.find( ( p ) => p.key === page?.[ n.section ] ) || doc[ n.section ] ) );
 			const place = item ? toPlain( item.data.title || '' ).split( '\n' )[ 0 ] || sectionBySlug[ item.section ]?.title : '';
 			return <li key={ n.id } className={ cx( n.done && 'is-done' ) }>
 				<header><strong>{ n.name || __( 'Somebody', 'blocklify-ai' ) }</strong><small>{ n.ago }</small>

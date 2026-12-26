@@ -12,16 +12,23 @@ use Blocklify\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
-$words = array( 'title', 'text', 'list', 'number', 'quote', 'answer' );
+$words = array( 'title', 'text', 'list', 'number', 'quote', 'answer', 'note' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
 	'question'   => F::text() + array( 'for' => array( 'answer' ) ),
 	'text'       => F::long() + array( 'for' => $words ),
-	'label'      => F::text() + array( 'for' => array( 'number', 'quote' ) ),
-	'icon'       => array( 'type' => 'choice', 'choices' => array_keys( \Blocklify\Design\Classes::icons() ), 'default' => 'star', 'for' => array( 'icon' ) ),
+	'stars'      => array( 'type' => 'choice', 'choices' => array( '5', '4', '3', '2', '1' ), 'default' => '5', 'for' => array( 'stars' ) ),
+	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar' ) ),
+	'percent'    => F::text() + array( 'for' => array( 'bar' ) ),
+	'photos'     => F::items( array( 'photo' => F::photo() ), array(), 24 ) + array( 'for' => array( 'gallery' ) ),
+	'across'     => array( 'type' => 'choice', 'choices' => array( 'col2', 'col3', 'col4' ), 'default' => 'col3', 'for' => array( 'gallery' ) ),
+	'cells'      => F::long() + array( 'for' => array( 'table' ), 'help' => __( 'One row in each line, with | between the columns: Monday | 9 to 5', 'blocklify-ai' ) ),
+	'heads'      => array( 'type' => 'toggle', 'default' => true, 'for' => array( 'table' ) ),
+	'networks'   => F::items( array( 'url' => F::url() ), array(), 12 ) + array( 'for' => array( 'social' ) ),
+	'icon'       => array( 'type' => 'choice', 'choices' => array_keys( \Blocklify\Design\Classes::icons() ), 'default' => 'star', 'for' => array( 'icon', 'note' ) ),
 	'iconlook'   => array( 'type' => 'choice', 'choices' => array( 'plain', 'disc' ), 'default' => 'plain', 'for' => array( 'icon' ) ),
 	'photo'      => F::photo() + array( 'for' => array( 'photo' ) ),
-	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo' ) ),
+	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery' ) ),
 	'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
@@ -141,6 +148,78 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 				)
 			);
 
+		case 'gallery':
+			$shapes = array( 'wide' => '16/9', 'flat' => '4/3', 'square' => '1', 'tall' => '3/4', 'asitis' => '' );
+			$html   = Blocks::gallery( array_column( $p['photos'], 'photo' ), (int) substr( $p['across'], 3 ), $shapes[ $p['shape'] ], $t->radius() );
+			$html   = $html || ! Library::is_marked() ? $html : $t->text( __( 'Add photos in the panel.', 'blocklify-ai' ), 's', $center );
+
+			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
+
+		case 'note':
+			$t->part();
+			$html = $t->text( $p['label'], 'm', false, '2px', 'heading' ) . $t->text( $p['text'], 's', false, '0' );
+
+			return $html ? Blocks::group(
+				$t->card(
+					Blocks::row(
+						Blocks::group( Blocks::icon( $p['icon'], 24 ), array( 'style' => array( 'color' => array( 'text' => $t->ink( 'accent' ) ) ) ) ) . Blocks::group( $html ),
+						'left',
+						array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) )
+					),
+					'20px'
+				),
+				( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
+			) : '';
+
+		case 'stars':
+			$html = Blocks::paragraph(
+				str_repeat( '★', (int) $p['stars'] ) . str_repeat( '☆', 5 - (int) $p['stars'] ),
+				( $own ? array( 'className' => $own ) : array() ) + array(
+					'center' => $aside,
+					'style'  => array(
+						'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => '2px' ) ),
+						'color'      => array( 'text' => $t->ink( 'accent' ) ),
+						'typography' => array( 'fontSize' => $t->size( '24px' ), 'letterSpacing' => '3px', 'lineHeight' => '1.3' ),
+					),
+				)
+			);
+			$t->part( array_diff_key( $look, array( 'size' => 1, 'color' => 1 ) ) );
+
+			return Blocks::group( $html . $t->small( $p['label'], 's', $center ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) );
+
+		case 'bar':
+			$t->part();
+			$part  = max( 2, min( 100, (int) preg_replace( '/\D.*$/', '', ltrim( Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['percent'] ) ) ) ) ) );
+			$thick = static function ( $color, $inner, $more = array() ) {
+				$pad = $inner ? '0' : '5px';
+
+				return Blocks::group( $inner, $more + array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => $pad, 'bottom' => $pad ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ), 'border' => array( 'radius' => '99px' ), 'color' => array( 'background' => $color ) ) ) );
+			};
+
+			return Blocks::group(
+				Blocks::row( $t->text( $p['label'], 's', false, '0', 'heading' ) . $t->text( $p['percent'], 's', false, '0' ), 'space-between', array( 'nowrap' => true, 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '8px' ) ) ) ) )
+				. $thick( $t->color( 'line' ), $thick( $t->color( 'accent' ), '' ), array( 'layout' => array( 'type' => 'constrained', 'contentSize' => $part . '%', 'justifyContent' => 'left' ) ) ),
+				( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
+			);
+
+		case 'table':
+			$rows = array();
+			foreach ( explode( '<br>', preg_replace( '/\{\{bk:.*?\}\}|\{\{\/bk\}\}/', '', $p['cells'] ) ) as $line ) {
+				if ( '' !== trim( $line ) ) {
+					$rows[] = array_map( 'trim', array_slice( explode( '|', $line ), 0, 8 ) );
+				}
+			}
+			$html = Blocks::table( $rows, $p['heads'], $t->ink( 'text' ) );
+			$html = $html || ! Library::is_marked() ? $html : $t->text( __( 'Write the rows in the panel.', 'blocklify-ai' ), 's', $center );
+
+			return $html ? Blocks::group( $html, ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
+
+		case 'social':
+			$html = Blocks::social( array_column( $p['networks'], 'url' ), $t->ink( 'heading' ), true === $aside ? 'center' : ( $aside ? 'right' : 'left' ) );
+			$html = $html || ! Library::is_marked() ? $html : $t->text( __( 'Paste the addresses of your pages in the panel.', 'blocklify-ai' ), 's', $center );
+
+			return $html ? Blocks::group( $html, ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
+
 		case 'line':
 			return Blocks::line( $t->color( 'line' ) );
 
@@ -177,7 +256,7 @@ return array(
 	'free' => array(
 		'title'       => __( 'Free layout', 'blocklify-ai' ),
 		'category'    => 'free',
-		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, videos, lists, icons, questions, numbers, quotes and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
+		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, galleries, videos, lists, tables, icons, notes, stars, bars, questions, numbers, quotes, networks and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
 		'fields'      => array_merge(
 			F::intro( '', '', '' ),
 			array(
@@ -228,6 +307,21 @@ return array(
 				__( 'Photo with questions', 'blocklify-ai' ),
 				__( 'A photo, and beside it answers that open with a click.', 'blocklify-ai' ),
 				array( 'columns' => 'col2', 'middle' => true, 'boxes' => array( $box( $p( 'photo', '', array( 'photo' => 'studio', 'shape' => 'flat' ) ) ), $box( $p( 'title', 'Before you ask', array( 'size' => 'large' ) ), $p( 'answer', 'Answer in two or three sentences.', array( 'question' => 'How do we begin?' ) ), $p( 'answer', 'Say it plainly, with a number if you can.', array( 'question' => 'What does it cost?' ) ), $p( 'answer', 'Name the usual time.', array( 'question' => 'How long does it take?' ) ) ) ) ),
+			),
+			'gallery' => array(
+				__( 'Photos with a few words', 'blocklify-ai' ),
+				__( 'A small gallery, and beside it what it shows.', 'blocklify-ai' ),
+				array( 'columns' => 'wideright', 'middle' => true, 'boxes' => array( $box( $p( 'title', 'A look around', array( 'size' => 'large' ) ), $p( 'text', 'Two sentences about what people see in the photos.' ), $p( 'button', '', array( 'button' => 'Come and see', 'button_url' => 'page:contact' ) ) ), $box( $p( 'gallery', '', array( 'across' => 'col3', 'shape' => 'square', 'photos' => array( array( 'photo' => 'lounge' ), array( 'photo' => 'corner' ), array( 'photo' => 'pots' ), array( 'photo' => 'library' ), array( 'photo' => 'studio' ), array( 'photo' => 'tower' ) ) ) ) ) ) ),
+			),
+			'table'   => array(
+				__( 'Table with a note', 'blocklify-ai' ),
+				__( 'Rows and columns, such as sizes, times or prices.', 'blocklify-ai' ),
+				array( 'columns' => 'wideleft', 'boxes' => array( $box( $p( 'title', 'At a glance', array( 'size' => 'large' ) ), $p( 'table', '', array( 'heads' => true, 'cells' => "What | How long | Price\nFirst talk | 30 minutes | Free\nHalf a day | 4 hours | On request\nFull day | 8 hours | On request" ) ) ), $box( $p( 'note', 'What people should know before they decide.', array( 'label' => 'Good to know', 'icon' => 'lightbulb' ) ), $p( 'stars', '', array( 'stars' => '5', 'label' => 'Your real rating, and where it stands' ) ) ) ) ),
+			),
+			'bars'    => array(
+				__( 'Text with bars', 'blocklify-ai' ),
+				__( 'Shares and progress, drawn as bars.', 'blocklify-ai' ),
+				array( 'columns' => 'col2', 'middle' => true, 'boxes' => array( $box( $p( 'title', 'Where your money goes', array( 'size' => 'large' ) ), $p( 'text', 'Say in two sentences what the numbers mean.' ) ), $box( $p( 'bar', '', array( 'label' => 'First share', 'percent' => '60%' ) ), $p( 'bar', '', array( 'label' => 'Second share', 'percent' => '30%' ) ), $p( 'bar', '', array( 'label' => 'Third share', 'percent' => '10%' ) ) ) ) ),
 			),
 			'text'    => array( __( 'Long text', 'blocklify-ai' ), __( 'One narrow column, for terms, an article or a letter.', 'blocklify-ai' ), array( 'columns' => 'col1', 'boxes' => array( $box( $p( 'title', 'A heading' ), $p( 'text', 'Write as much as you like here. Add more headings and texts below.' ), $p( 'title', 'Another heading' ), $p( 'text', 'A text of its own under every heading makes long pages easy to read.' ) ) ) ), array( 'width' => 'narrow' ) ),
 		),

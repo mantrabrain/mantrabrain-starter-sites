@@ -14,6 +14,7 @@ use Blocklify\Ai\Providers;
 use Blocklify\Ai\Usage;
 use Blocklify\Ai\Writer;
 use Blocklify\Builder\Composer;
+use Blocklify\Builder\Parts;
 use Blocklify\Builder\Preview;
 use Blocklify\Builder\Reader;
 use Blocklify\Builder\Sites;
@@ -541,7 +542,8 @@ final class Api {
 			}
 		}
 		foreach ( array_intersect( array( 'header', 'footer' ), $want ) as $which ) {
-			$items[] = $site[ $which ];
+			$part    = Parts::of( $site, $which, isset( $input['page'] ) && is_string( $input['page'] ) ? $input['page'] : '' );
+			$items[] = $part ? $part : array( 'id' => $which );
 		}
 		if ( in_array( 'announce', $want, true ) ) {
 			$items[] = $site['announce'] ? $site['announce'] : array( 'id' => 'announce' );

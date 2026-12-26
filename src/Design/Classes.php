@@ -44,7 +44,7 @@ final class Classes {
 	 * @return string
 	 */
 	public static function css( $html ) {
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|box)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -77,6 +77,9 @@ final class Classes {
 				$css .= self::hover( $class, $parts[2] );
 			} elseif ( 'bk-box' === $class ) {
 				$css .= '.wp-block-column>.bk-box:only-child{height:100%;box-sizing:border-box}.bk-box>.wp-block-cover__inner-container{width:100%}';
+			} elseif ( 'bk-cells' === $class ) {
+				// Lines between the rows instead of a frame around every cell.
+				$css .= '.bk-cells.bk-cells{margin:6px 0 0;overflow-x:auto}.bk-cells table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px}.bk-cells.bk-cells :is(th,td){padding:13px 20px 13px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);background:none;text-align:start;vertical-align:top}.bk-cells.bk-cells thead{border:0}.bk-cells.bk-cells th{font-size:14px;font-weight:600;border-bottom-color:currentColor}';
 			} elseif ( 'bk-whole' === $class ) {
 				// The first button of the box is its link; its area reaches to the edges.
 				$css .= '.bk-whole{position:relative}.bk-whole .wp-block-button:first-child .wp-block-button__link{position:static}.bk-whole .wp-block-button:first-child .wp-block-button__link::after{content:"";position:absolute;inset:0;z-index:1}';

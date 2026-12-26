@@ -33,13 +33,15 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
 * Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, icons, buttons, lists, videos and questions that open into the boxes, in any order.
+* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, links to networks, videos and questions that open into the boxes, in any order.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
 * Click with the right button on anything to move, copy, change or remove it.
 * Find a word on all pages and replace it everywhere in one step.
 * Undo every step. Your work is saved while you go.
 * Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
 * Header and footer from the studio, or those of your theme.
+* Menus in up to three levels: a list that opens, or a wide area with columns, a photo and a few words. Categories of the shop, trips and courses can fill in by themselves. On phones the menu becomes a list with a way back.
+* Another header or footer, or none, for a single page, the shop, the checkout, articles and more. A header can lie over the first photo.
 * Set colours, spaces, edges, photos behind the text and movement for one section, also for phones only. Use your own fonts from your own site.
 * Go back to earlier versions, and keep sections you like for other pages and websites.
 
@@ -145,7 +147,7 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 
 * The header, the footer and the announcement from the studio. Those of your theme show again, and so does its title above the page.
 * Fonts: the page takes those of the theme.
-* Icons in the free layout, and what moves under the mouse.
+* Icons in the free layout, the plain lines of its tables, and what moves under the mouse.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
@@ -266,6 +268,8 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
+* New: menus with lists and wide areas below an entry, made for phones, too.
+* New: versions of header and footer for single pages and for parts of the site, such as the checkout.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
 * New: sections for news and blogs, article pages and pages of categories.
 * New: lists of homes, jobs, places, events and more, with search, filters, a page for each entry, and import and export as CSV.

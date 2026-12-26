@@ -3,7 +3,7 @@
  * Quick check of the whole plugin, without PHPUnit:
  *
  *     wp eval-file tests/smoke.php
- *     wp eval-file tests/smoke.php sections kits launch keep input rest
+ *     wp eval-file tests/smoke.php sections frames kits launch keep input rest
  *
  * Exits with 1 when something is wrong. It launches every kit and undoes it, makes one user for each role and deletes
  * them, and puts its own options back. Use a test site all the same. Nothing goes over the network.
@@ -139,7 +139,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'kits', 'launch', 'keep', 'input', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -216,6 +216,62 @@ $smoke = new class() {
 		}
 
 		return $count . ' drawn';
+	}
+
+	/**
+	 * The menu in levels, and which header stands where.
+	 */
+	private function frames() {
+		$long = str_repeat( 'x', 900 );
+		$rows = \Blocklify\Builder\Menu::clean(
+			array(
+				array( 'id' => 'a', 'kind' => 'page', 'page' => 'one', 'level' => 7 ),
+				array( 'id' => 'b', 'kind' => 'link', 'label' => '<script>x</script>B', 'url' => 'javascript:alert(1)', 'level' => 9 ),
+				array( 'id' => 'c', 'kind' => 'page', 'page' => 'gone', 'level' => 0 ),
+				array( 'id' => 'd', 'kind' => 'link', 'label' => $long, 'url' => 'https://example.com/', 'level' => 1 ),
+				array( 'id' => 'e', 'kind' => 'evil' ),
+				'nonsense',
+			)
+		);
+		$this->check( 0 === $rows[0]['level'], 'Menu: the first entry has to stand at the top.' );
+		$this->check( false === strpos( wp_json_encode( $rows ), 'javascript' ) && false === strpos( wp_json_encode( $rows ), '<script' ), 'Menu: a script came through.' );
+		$this->check( ! array_filter( $rows, static function ( $r ) {
+			return $r['level'] > 2 || ! in_array( $r['kind'], array( 'page', 'link', 'title', 'fill' ), true );
+		} ), 'Menu: an unknown kind or a level that is too deep.' );
+
+		$now = array_values( \Blocklify\Builder\Menu::rows( $rows, array( 'one', 'two' ) ) );
+		$this->check( ! wp_list_filter( $now, array( 'page' => 'gone' ) ), 'Menu: a page that is gone is still there.' );
+		$this->check( (bool) wp_list_filter( $now, array( 'page' => 'two' ) ), 'Menu: a new page is missing.' );
+		$lifted = current( wp_list_filter( $now, array( 'id' => 'd' ) ) );
+		$this->check( $lifted && 0 === $lifted['level'], 'Menu: what stood below a page that is gone has to move up.' );
+
+		$kit  = current( Registry::sites() );
+		$site = Sites::from_kit( $kit, array( 'name' => 'Frames' ) );
+		$this->check( array() === $site['parts'] && array() === $site['areas'] && array() === $site['menu'], 'Frames: a new website begins without versions.' );
+
+		$quiet         = array( 'key' => 'quiet', 'name' => '<b>Quiet</b>', 'id' => 'header' ) + $site['header'];
+		$site['parts'] = array( $quiet, $quiet, array( 'key' => 'none', 'id' => 'header' ), array( 'key' => 'odd', 'id' => 'sidebar' ), 7 );
+		$site['areas'] = array( 'checkout' => array( 'header' => 'quiet', 'footer' => 'none' ), 'lost' => array( 'header' => 'missing' ), 'posts' => array( 'footer' => 'quiet' ), 'moon' => array( 'header' => 'none' ) );
+		$site['pages'][0]['header'] = 'quiet';
+		$site['pages'][0]['footer'] = 'none';
+		$site  = Sites::clean( $site, $site );
+		$first = $site['pages'][0]['id'];
+		$of    = static function ( $which, $page, $area = '' ) use ( &$site ) {
+			$part = \Blocklify\Builder\Parts::of( $site, $which, $page, $area );
+
+			return $part ? ( isset( $part['key'] ) ? $part['key'] : 'standard' ) : 'none';
+		};
+		$this->check( 1 === count( $site['parts'] ) && 'Quiet' === $site['parts'][0]['name'], 'Frames: versions are not cleaned.' );
+		$this->check( array( 'checkout' ) === array_keys( $site['areas'] ), 'Frames: rules for versions or areas that do not exist.' );
+		$this->check( 'quiet' === $of( 'header', $first ) && 'none' === $of( 'footer', $first ), 'Frames: the choice of a page does not count.' );
+		$this->check( 'quiet' === $of( 'header', '', 'checkout' ) && 'none' === $of( 'footer', '', 'checkout' ), 'Frames: the choice of an area does not count.' );
+		$this->check( 'standard' === $of( 'header', '', 'shop' ) && 'standard' === $of( 'footer', '' ), 'Frames: the standard is missing.' );
+
+		$site['parts'] = array();
+		$site          = Sites::clean( $site, $site );
+		$this->check( 'standard' === $of( 'header', $first ) && 'standard' === $of( 'header', '', 'checkout' ), 'Frames: a version that was removed is still used.' );
+
+		return 'menu and versions of header and footer';
 	}
 
 	/**

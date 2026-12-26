@@ -62,7 +62,7 @@ final class Sites {
 	 * @return array
 	 */
 	private static function upgrade( $site ) {
-		$site += array( 'announce' => null );
+		$site += array( 'announce' => null, 'menu' => array(), 'parts' => array(), 'areas' => array() );
 
 		foreach ( $site['pages'] as $i => $page ) {
 			foreach ( $page['sections'] as $n => $item ) {
@@ -171,6 +171,9 @@ final class Sites {
 			'footer'  => Frame::clean( 'footer', isset( $input['footer'] ) ? $input['footer'] : null, isset( $old['footer'] ) ? $old['footer'] : null ),
 			'articles' => \Blocklify\News\Article::clean( isset( $input['articles'] ) ? $input['articles'] : array() ),
 			'announce' => Announce::clean( isset( $input['announce'] ) ? $input['announce'] : null, isset( $old['announce'] ) ? $old['announce'] : null ),
+			'parts'   => Parts::clean( isset( $input['parts'] ) ? $input['parts'] : array(), isset( $old['parts'] ) ? $old['parts'] : array() ),
+			'areas'   => array(),
+			'menu'    => Menu::clean( isset( $input['menu'] ) ? $input['menu'] : array() ),
 			'pages'   => array(),
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',
@@ -184,6 +187,8 @@ final class Sites {
 		if ( '' === $site['title'] ) {
 			$site['title'] = $site['facts']['name'] ? $site['facts']['name'] : __( 'My website', 'blocklify-ai' );
 		}
+
+		$site['areas'] = Parts::rules( isset( $input['areas'] ) ? $input['areas'] : array(), $site['parts'] );
 
 		$before = array();
 		foreach ( isset( $old['pages'] ) ? $old['pages'] : array() as $page ) {
@@ -224,7 +229,7 @@ final class Sites {
 				// Only the launch writes these.
 				'post_id'  => isset( $stored['post_id'] ) ? $stored['post_id'] : 0,
 				'hash'     => isset( $stored['hash'] ) ? $stored['hash'] : '',
-			);
+			) + Parts::choice( $row, $site['parts'] );
 			$home   = $home || $page['home'];
 			$known  = array();
 

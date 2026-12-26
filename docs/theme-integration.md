@@ -196,6 +196,7 @@ Filters:
 | `blocklify_ai_import_options` | Beginnings of the option names a customizer file may set |
 | `blocklify_ai_menu_location` | Place of the main menu, found by its name |
 | `blocklify_ai_leave_theme` | `true`, name of the action, function: whether something the theme prints is left out on pages with their own header and footer |
+| `blocklify_ai_area` | Kind of the page that is shown, which decides about its header and footer: `posts`, `archives`, `shop`, `checkout`, `trips`, `courses`, `entries`, `pages` or `lost` |
 | `blocklify_ai_wide_page` | Whether a page (cart, checkout) gets the full width, and the post |
 
 | `blocklify_ai_form_limit` | Messages one browser may send in ten minutes |

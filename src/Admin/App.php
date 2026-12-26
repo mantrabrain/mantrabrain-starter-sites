@@ -302,6 +302,8 @@ final class App {
 			'news'        => \Blocklify\News\Stories::for_screen(),
 			'lists'       => Rest::for_screen(),
 			'categories'  => $categories,
+			'areas'       => \Blocklify\Builder\Parts::areas(),
+			'menu_fills'  => \Blocklify\Builder\Menu::for_screen(),
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),
 			'roles'       => $roles,

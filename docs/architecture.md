@@ -26,6 +26,15 @@ and existing sites get their update by it. Everything else is called `blocklify_
 `Blocklify\Core\Plugin::boot()` starts the modules. Each has a static function `hooks()`. The filter `blocklify_ai_modules`
 can take one away or add one.
 
+## Header, footer and menu
+
+`header` and `footer` of a website are the standard. `parts` holds versions with a key and a name. A page (`header`, `footer`) and
+an area (`areas`) name a key, `none`, or nothing for the standard. Pages of the website do not follow the areas. `Builder\Parts`
+decides, `resources/app/parts.jsx` does the same in the studio.
+
+`menu` is a flat list of rows with a level from 0 to 2. Pages that are not in it are put at the end, so that an old website
+without rows has the menu it always had. `Builder\Menu` makes the tree, `assets/frame.css` opens it with popovers, without a script.
+
 ## What is stored
 
 | Option | Content | Loaded on every page |

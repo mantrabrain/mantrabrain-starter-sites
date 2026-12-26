@@ -143,14 +143,17 @@ final class Preview {
 	 * @return string
 	 */
 	public static function part( $which ) {
+		$views = array( 'post' => 'posts', 'archive' => 'archives' );
+		$item  = Parts::of( self::$site, $which, self::$here, isset( $views[ self::$view ] ) ? $views[ self::$view ] : '' );
+
 		if ( self::$plain ) {
-			$html = empty( self::$site[ $which ] ) ? '' : self::section( self::$site, self::$site[ $which ] );
+			$html = $item ? self::section( self::$site, $item ) : '';
 
 			// The launch keeps the places of what changes with each visit, and so does this.
 			return \Blocklify\News\Stories::fill( \Blocklify\Shop\Cart::fill( $html ) );
 		}
 
-		return empty( self::$site[ $which ] ) ? self::gap( $which ) : self::section( self::$site, self::$site[ $which ] );
+		return $item ? self::section( self::$site, $item ) : self::gap( $which );
 	}
 
 	/**
@@ -468,33 +471,29 @@ final class Preview {
 
 		$items = array();
 
-		foreach ( self::$site['pages'] as $i => $page ) {
-			if ( ! $page['menu'] ) {
-				continue;
-			}
-
-			$is_here = $page['id'] === self::$page['id'];
+		foreach ( Menu::flat( self::tree( self::$site ) ) as $i => $item ) {
+			$is_here = $item['id'] === self::$page['id'];
 			$items[] = new \WP_Post(
 				(object) array(
 					'ID'               => self::MENU_ID + 1 + $i,
 					'db_id'            => self::MENU_ID + 1 + $i,
-					'menu_item_parent' => '0',
+					'menu_item_parent' => $item['parent'] < 0 ? '0' : (string) ( self::MENU_ID + 1 + $item['parent'] ),
 					'post_parent'      => 0,
 					'object_id'        => (string) ( $is_here ? self::POST_ID : self::MENU_ID + 1 + $i ),
 					'object'           => 'custom',
 					'type'             => 'custom',
 					'type_label'       => '',
-					'title'            => $page['title'],
-					'url'              => self::to( $page['id'] ),
+					'title'            => $item['title'],
+					'url'              => '' === $item['url'] ? '#' : $item['url'],
 					'target'           => '',
 					'attr_title'       => '',
-					'description'      => '',
-					'classes'          => array_filter( array( $is_here ? 'current-menu-item' : '' ) ),
+					'description'      => $item['note'],
+					'classes'          => array_values( array_filter( array( $is_here ? 'current-menu-item' : '', $item['items'] ? 'menu-item-has-children' : '' ) ) ),
 					'xfn'              => '',
 					'menu_order'       => $i + 1,
 					'post_type'        => 'nav_menu_item',
 					'post_status'      => 'publish',
-					'post_title'       => $page['title'],
+					'post_title'       => $item['title'],
 					'post_content'     => '',
 					'post_excerpt'     => '',
 					'filter'           => 'raw',
@@ -517,25 +516,8 @@ final class Preview {
 			return $block;
 		}
 
-		$block['innerBlocks']  = array();
-		$block['innerContent'] = array();
-
-		foreach ( self::$site['pages'] as $page ) {
-			if ( $page['menu'] ) {
-				$block['innerBlocks'][]  = array(
-					'blockName'    => 'core/navigation-link',
-					'attrs'        => array(
-						'label' => $page['title'],
-						'url'   => self::to( $page['id'] ),
-						'kind'  => 'custom',
-					),
-					'innerBlocks'  => array(),
-					'innerHTML'    => '',
-					'innerContent' => array(),
-				);
-				$block['innerContent'][] = null;
-			}
-		}
+		$block['innerBlocks']  = Menu::blocks( self::tree( self::$site ) );
+		$block['innerContent'] = array_fill( 0, count( $block['innerBlocks'] ), null );
 
 		return $block;
 	}
@@ -543,6 +525,24 @@ final class Preview {
 	/*
 	 * Sections.
 	 */
+
+	/**
+	 * The menu with addresses of the preview.
+	 *
+	 * @param array $site
+	 * @return array[]
+	 */
+	private static function tree( $site ) {
+		$pages = array();
+
+		foreach ( $site['pages'] as $page ) {
+			if ( $page['menu'] ) {
+				$pages[ $page['id'] ] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => self::to( $page['id'] ), 'here' => $page['id'] === self::$here );
+			}
+		}
+
+		return Menu::tree( isset( $site['menu'] ) ? $site['menu'] : array(), $pages, array( 'facts' => Sites::facts( $site ), 'links' => self::links( $site ) ), ! self::$plain );
+	}
 
 	/**
 	 * Links between the pages; the studio opens the page in place of a link.
@@ -578,12 +578,7 @@ final class Preview {
 			$design['hide'] = array();
 		}
 
-		$menu = array();
-		foreach ( isset( Frame::PARTS[ $item['id'] ] ) ? $site['pages'] : array() as $page ) {
-			if ( $page['menu'] ) {
-				$menu[] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => self::to( $page['id'] ), 'here' => $page['id'] === self::$here );
-			}
-		}
+		$menu = isset( Frame::PARTS[ $item['id'] ] ) ? self::tree( $site ) : array();
 
 		$home = current( wp_list_filter( $site['pages'], array( 'home' => true ) ) );
 		$html = Library::render(

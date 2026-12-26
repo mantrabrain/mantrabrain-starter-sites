@@ -14,6 +14,8 @@ import { KindDialog, IconField, kindIcons, newPiece, blank, listAt, withSpans } 
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, roles } from './design.jsx';
 import { weakColors } from './colors.js';
+import { MenuEditor } from './menu.jsx';
+import { here, isFrame, partOf, framesHere, allFrames, seen, placeOfPart, PartBar, PartSelect, PartsDialog } from './parts.jsx';
 import { KeepDialog, KeptList, renameAnchor, places, placeOf, leadsNowhere, unpack } from './library.jsx';
 import { Versions } from './history.jsx';
 import { Palette, Shortcuts, chord } from './palette.jsx';
@@ -47,8 +49,11 @@ const setField = ( data, path, value ) => {
 };
 
 const findItem = ( doc, id ) => {
-	if ( id === 'header' || id === 'footer' || id === 'announce' ) {
-		return { item: doc[ id ] };
+	if ( id === 'announce' ) {
+		return { item: doc.announce };
+	}
+	if ( isFrame( id ) ) {
+		return { item: partOf( doc, id ) || undefined };
 	}
 	for ( const page of doc.pages ) {
 		const item = page.sections.find( ( s ) => s.id === id );
@@ -121,6 +126,10 @@ const Workshop = ( { first } ) => {
 	const twinFrame = useRef();
 	const mirror = useRef( null );
 	const now = useLatest( { doc, pageId, selected, device, dialog } );
+	here.page = pageId;
+	useEffect( () => () => {
+		here.show = {};
+	}, [] );
 	const past = useRef( [] );
 	const future = useRef( [] );
 	const mark = useRef( { key: '', time: 0 } );
@@ -208,7 +217,7 @@ const Workshop = ( { first } ) => {
 			canvas.current.slot( id )?.classList.add( 'is-busy' );
 		} );
 		try {
-			const data = await api( 'POST', '/render', { site: now.current.doc, sections: ids, page: now.current.pageId } );
+			const data = await api( 'POST', '/render', { site: seen( now.current.doc ), sections: ids, page: now.current.pageId } );
 			Object.keys( data.html ).forEach( ( id ) => run[ id ] !== drawing.current[ id ] && delete data.html[ id ] );
 			canvas.current?.draw( data );
 			mirror.current?.draw( data );
@@ -263,7 +272,7 @@ const Workshop = ( { first } ) => {
 		restyled && loadCss( next.styles );
 		draw( [
 			...shown( next ).filter( ( s ) => before[ s.id ] && ( restyled || before[ s.id ] !== JSON.stringify( s ) ) ).map( ( s ) => s.id ),
-			...[ 'header', 'footer', 'announce' ].filter( ( id ) => JSON.stringify( old[ id ] ) !== JSON.stringify( next[ id ] ) ),
+			...[ 'header', 'footer', 'announce' ].filter( ( id ) => JSON.stringify( findItem( old, id ).item ) !== JSON.stringify( findItem( next, id ).item ) ),
 		] );
 		old.frame !== next.frame && reloadFrame();
 	};
@@ -331,6 +340,7 @@ const Workshop = ( { first } ) => {
 		}
 		setReady( false );
 		setSelected( '' );
+		here.show = {};
 		setPageId( id );
 		await save();
 		setFrameUrl( previewUrl( first.id, id ) + '&t=' + Date.now() );
@@ -423,7 +433,9 @@ const Workshop = ( { first } ) => {
 			return;
 		}
 		flipping.current = true;
-		const mine = spare.current[ id ] = spare.current[ id ] || {};
+		// Each version of the header remembers its own.
+		const kept = item.key || id;
+		const mine = spare.current[ kept ] = spare.current[ kept ] || {};
 		mine[ item.section ] = clone( item.data );
 		try {
 			const { data } = await api( 'POST', '/convert', { from: item.section, to: slug, data: item.data } );
@@ -458,7 +470,21 @@ const Workshop = ( { first } ) => {
 
 	/* Go to a section, also on another page. */
 	const waiting = useRef( '' );
+	const showPart = ( key, which ) => {
+		here.show = { ...here.show, [ which ]: key };
+		setSelected( '' );
+		draw( [ which ] );
+		setTimeout( () => {
+			pick( which );
+			canvas.current?.select( which, true );
+			setSide( 'section' );
+		}, 0 );
+	};
 	const show = async ( p, id ) => {
+		if ( p?.startsWith( 'part:' ) ) {
+			showPart( p.slice( 5 ), id );
+			return;
+		}
 		if ( p && p !== now.current.pageId ) {
 			waiting.current = id;
 			await openPage( p );
@@ -689,7 +715,7 @@ const Workshop = ( { first } ) => {
 
 	useEffect( () => {
 		if ( ready === true && canvas.current ) {
-			const missing = canvas.current.sync( page.sections, device, [ ...( doc.frame === 'own' ? [ doc.header, doc.footer ] : [] ), doc.announce ].filter( Boolean ) );
+			const missing = canvas.current.sync( page.sections, device, [ ...framesHere( doc ), doc.announce ].filter( Boolean ) );
 			canvas.current.setFacts( facts );
 			syncMirror();
 			draw( missing );
@@ -699,7 +725,7 @@ const Workshop = ( { first } ) => {
 	const syncMirror = () => {
 		const m = mirror.current;
 		if ( m?.root ) {
-			m.sync( shown(), [ ...( now.current.doc.frame === 'own' ? [ now.current.doc.header, now.current.doc.footer ] : [] ), now.current.doc.announce ].filter( Boolean ) );
+			m.sync( shown(), [ ...framesHere( now.current.doc ), now.current.doc.announce ].filter( Boolean ) );
 			m.setFacts( facts );
 		}
 	};
@@ -722,7 +748,7 @@ const Workshop = ( { first } ) => {
 	}, [ selected ] );
 
 	/* The menu follows the pages at once. */
-	const menuKey = JSON.stringify( doc.pages.map( ( p ) => [ p.id, p.title, p.menu, p.home ] ) );
+	const menuKey = JSON.stringify( [ doc.menu, doc.pages.map( ( p ) => [ p.id, p.title, p.menu, p.home ] ) ] );
 	const menuShown = useRef( menuKey );
 	useEffect( () => {
 		if ( menuShown.current === menuKey || ready !== true ) {
@@ -825,17 +851,17 @@ const Workshop = ( { first } ) => {
 			{ side && <aside className="bk-studio__panel" aria-label={ __( 'Panel', 'blocklify-ai' ) }>
 				<div className="bk-panel__head">
 					{ [ 'page', 'section' ].includes( side ) && <Button kind="ghost" small icon="arrow-left" label={ __( 'Back to the pages', 'blocklify-ai' ) } onClick={ () => setSide( 'pages' ) } /> }
-					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), lists: __( 'Lists', 'blocklify-ai' ), todo: __( 'To do', 'blocklify-ai' ), trips: partnerWords.trips.title, courses: partnerWords.courses.title }[ side ] }</h2>
+					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : { header: __( 'Header', 'blocklify-ai' ), footer: __( 'Footer', 'blocklify-ai' ) }[ selected ] || __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), lists: __( 'Lists', 'blocklify-ai' ), todo: __( 'To do', 'blocklify-ai' ), trips: partnerWords.trips.title, courses: partnerWords.courses.title }[ side ] }</h2>
 					{ side === 'section' && current && ! sectionBySlug[ current.section ]?.frame && <Menu label={ __( 'More for this section', 'blocklify-ai' ) } items={ actions.ofSection( current.id ) } /> }
 					<Button kind="ghost" small icon="x" label={ __( 'Close the panel', 'blocklify-ai' ) } onClick={ () => setSide( '' ) } />
 				</div>
 				{ side === 'section' && ( current
-					? <Screen.Provider value={ { device, setDevice, styles: doc.styles, design: current.design, data: current.data } }><ToFacts.Provider value={ () => setSide( 'facts' ) }><Inspector key={ current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } setFocus={ ( f ) => {
+					? <Screen.Provider value={ { device, setDevice, styles: doc.styles, design: current.design, data: current.data } }><ToFacts.Provider value={ () => setSide( 'facts' ) }><Inspector key={ current.key || current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } setFocus={ ( f ) => {
 						setFocus( f );
 						canvas.current?.setEntry( entryOf( current.section, f ) );
-					} } edit={ editSection } rename={ ( id, name ) => change( ( d ) => renameAnchor( d, id, name ), { draw: [ id ] } ) } draw={ draw } setDialog={ setDialog } changeLayout={ changeLayout } /></ToFacts.Provider></Screen.Provider>
-					: <div className="bk-studio__scroll"><p className="bk-muted">{ __( 'Click a section on the page.', 'blocklify-ai' ) }</p></div> ) }
-				{ side === 'page' && <PagePanel page={ page } doc={ doc } change={ change } /> }
+					} } edit={ editSection } rename={ ( id, name ) => change( ( d ) => renameAnchor( d, id, name ), { draw: [ id ] } ) } draw={ draw } setDialog={ setDialog } changeLayout={ changeLayout } change={ change } showPart={ showPart } peek={ ( id ) => canvas.current?.peek( id ) } /></ToFacts.Provider></Screen.Provider>
+					: <div className="bk-studio__scroll">{ isFrame( selected ) && doc.frame === 'own' ? <PartBar doc={ doc } which={ selected } change={ change } setDialog={ setDialog } showPart={ showPart } /> : <p className="bk-muted">{ __( 'Click a section on the page.', 'blocklify-ai' ) }</p> }</div> ) }
+				{ side === 'page' && <PagePanel page={ page } doc={ doc } change={ change } setDialog={ setDialog } /> }
 				{ [ 'pages', 'look', 'facts', 'shop', 'trips', 'courses', 'lists', 'todo' ].includes( side ) && <div className="bk-studio__scroll">
 					{ side === 'pages' && ! knows && <p className="bk-tip"><Icon name="pencil" size={ 16 } />{ __( 'Click any text or photo on the page to change it.', 'blocklify-ai' ) }</p> }
 						{ side === 'pages' && <Pages doc={ doc } page={ page } change={ change } open={ openPage } settings={ async ( id ) => {
@@ -885,6 +911,8 @@ const Workshop = ( { first } ) => {
 				setDialog( null );
 				addSection( slug, dialog.at, data, own );
 			} } /> }
+			{ dialog?.type === 'menu' && <Dialog title={ __( 'Menu', 'blocklify-ai' ) } onClose={ () => setDialog( null ) }><MenuEditor doc={ doc } change={ change } peek={ () => {} } LinkField={ LinkField } PhotoField={ PhotoField } /></Dialog> }
+			{ dialog?.type === 'parts' && <PartsDialog doc={ doc } change={ change } onClose={ () => setDialog( null ) } showPart={ showPart } /> }
 			{ dialog?.type === 'announce' && <AnnounceDialog onClose={ () => setDialog( null ) } onPick={ ( slug ) => {
 				setDialog( null );
 				addAnnounce( slug );
@@ -1051,6 +1079,11 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 			} );
 			open( id );
 		} }>{ __( 'New page', 'blocklify-ai' ) }</Button>
+		{ doc.scope === 'site' && <div className="bk-every">
+			<h3>{ __( 'Menu', 'blocklify-ai' ) }</h3>
+			<p className="bk-muted">{ __( 'Put entries below others, add links, or open a wide area with columns and a photo.', 'blocklify-ai' ) }</p>
+			<Button small icon="menu" onClick={ () => ( doc.frame === 'own' ? pick( 'header' ) : setDialog( { type: 'menu' } ) ) }>{ __( 'Arrange the menu', 'blocklify-ai' ) }</Button>
+		</div> }
 		<div className="bk-every">
 			<h3>{ __( 'Announcement', 'blocklify-ai' ) }</h3>
 			{ doc.announce ? <div className={ cx( 'bk-pages__row', selected === 'announce' && 'is-on' ) }>
@@ -1154,7 +1187,7 @@ const Left = ( { rows } ) => rows.length
 
 const Todo = ( { count, on, onClick } ) => <button type="button" className={ cx( 'bk-todo', ! count && 'is-done' ) } aria-pressed={ on } onClick={ onClick }>{ count ? <b>{ count }</b> : <Icon name="check" size={ 15 } /> }<span>{ count ? __( 'to do', 'blocklify-ai' ) : __( 'Ready', 'blocklify-ai' ) }</span></button>;
 
-const PagePanel = ( { page, doc, change } ) => {
+const PagePanel = ( { page, doc, change, setDialog } ) => {
 	const { ai } = useStore();
 	const [ state, setState ] = useState( {} );
 	const set = ( fn, key ) => change( ( d ) => fn( d.pages.find( ( p ) => p.id === page.id ) ), { key: page.id + key } );
@@ -1166,6 +1199,10 @@ const PagePanel = ( { page, doc, change } ) => {
 		<Text label={ __( 'Last part of the address', 'blocklify-ai' ) } value={ page.slug } onChange={ ( v ) => set( ( p ) => {
 			p.slug = v.toLowerCase().replace( /\s+/g, '-' );
 		}, 'slug' ) } help={ page.home ? __( 'As the front page it stands at the main address of your site.', 'blocklify-ai' ) : '' } />
+		{ doc.frame === 'own' && <><h3>{ __( 'Header and footer', 'blocklify-ai' ) }</h3>
+			<PartSelect doc={ doc } spot={ { page: page.id } } which="header" label={ __( 'Header', 'blocklify-ai' ) } change={ change } />
+			<PartSelect doc={ doc } spot={ { page: page.id } } which="footer" label={ __( 'Footer', 'blocklify-ai' ) } change={ change } />
+			<Button small icon="layout-grid" onClick={ () => setDialog( { type: 'parts' } ) }>{ __( 'All pages at a glance', 'blocklify-ai' ) }</Button></> }
 		<h3>{ __( 'In search results', 'blocklify-ai' ) }</h3>
 		<div className="bk-serp"><small>{ boot.urls.home.replace( /^https?:\/\//, '' ) }{ page.home ? '' : page.slug }</small><strong>{ title }</strong><p>{ page.seo.description || __( 'Search engines choose a text from the page until you write one here.', 'blocklify-ai' ) }</p></div>
 		<Text label={ __( 'Title', 'blocklify-ai' ) } value={ page.seo.title } onChange={ ( v ) => set( ( p ) => {
@@ -1470,7 +1507,7 @@ const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
 	);
 };
 
-const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, draw, setDialog, changeLayout } ) => {
+const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, draw, setDialog, changeLayout, change, showPart, peek } ) => {
 	const section = sectionBySlug[ item.section ];
 	const kin = kinOf( item.section );
 	const timer = useRef( 0 );
@@ -1522,9 +1559,11 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			<button type="button" role="tab" aria-selected={ tab === 'design' } onClick={ () => setTab( 'design' ) }>{ __( 'Design', 'blocklify-ai' ) }</button>
 		</div>
 		<div className="bk-studio__scroll" ref={ box }>
+			{ isFrame( section.frame ) && tab === 'content' && <PartBar doc={ doc } which={ section.frame } change={ change } setDialog={ setDialog } showPart={ showPart } /> }
 			{ item.sample && <Notice action={ <Button small onClick={ () => edit( item.id, () => {} ) }>{ __( 'Keep it as it is', 'blocklify-ai' ) }</Button> }>{ __( 'This is a sample. Put in your own words and numbers.', 'blocklify-ai' ) }</Notice> }
 			{ section.frame === 'announce' && tab === 'content' && <AnnounceNote doc={ doc } item={ item } /> }
-			{ section.frame && section.frame !== 'announce' && tab === 'content' && <p className="bk-muted">{ __( 'It stands on every page. The menu shows your pages by itself: their order, names and what belongs in it are under Pages.', 'blocklify-ai' ) }</p> }
+			{ section.frame === 'footer' && tab === 'content' && <p className="bk-muted">{ __( 'It shows the first level of the menu. What belongs in the menu is set in the header.', 'blocklify-ai' ) }</p> }
+			{ section.frame === 'header' && tab === 'content' && <MenuEditor doc={ doc } change={ change } peek={ peek } LinkField={ LinkField } PhotoField={ PhotoField } /> }
 			{ tab === 'content' && section.category === 'blog' && <NewsBar /> }
 			{ tab === 'content' ? <Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /> : <>
 				<SectionDesign item={ item } doc={ doc } edit={ edit } draw={ draw } rename={ rename } />
@@ -1595,7 +1634,7 @@ const AiDialog = ( { doc, id, onClose, onDone } ) => {
 	const run = async ( text ) => {
 		setState( { busy: true } );
 		try {
-			const data = await api( 'POST', '/ai/section', { site: doc, section: id, wish: text } );
+			const data = await api( 'POST', '/ai/section', { site: seen( doc ), section: id, wish: text } );
 			update( { ai: { ...store.ai, usage: data.usage } } );
 			onDone( data.section );
 		} catch ( e ) {
@@ -1648,9 +1687,9 @@ const check = ( doc ) => {
 		section && walk( section.fields, item.data, item, page );
 		item.sample && samples.push( { page, item } );
 	} ) );
-	doc.frame === 'own' && [ doc.header, doc.footer ].forEach( ( item ) => {
+	allFrames( doc ).forEach( ( item ) => {
 		const section = sectionBySlug[ item.section ];
-		section && walk( section.fields, item.data, item, { id: '', title: item.id === 'header' ? __( 'Header', 'blocklify-ai' ) : __( 'Footer', 'blocklify-ai' ) } );
+		section && walk( section.fields, item.data, item, placeOfPart( item ) );
 	} );
 	if ( doc.announce && sectionBySlug[ doc.announce.section ] ) {
 		const page = { id: '', title: __( 'Announcement', 'blocklify-ai' ) };

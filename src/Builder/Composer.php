@@ -680,40 +680,34 @@ final class Composer {
 	 * @return string Note for the user, or nothing.
 	 */
 	private static function menu( $site, $links ) {
-		$pages = array_filter(
-			$site['pages'],
-			static function ( $page ) {
-				return $page['menu'] && $page['post_id'] && 'publish' === get_post_status( $page['post_id'] );
+		$pages = array();
+
+		foreach ( $site['pages'] as $page ) {
+			if ( $page['menu'] && $page['post_id'] && 'publish' === get_post_status( $page['post_id'] ) ) {
+				$pages[ $page['id'] ] = array(
+					'id'    => $page['id'],
+					'title' => $page['title'],
+					'url'   => isset( $links[ $page['id'] ] ) ? $links[ $page['id'] ] : get_permalink( $page['post_id'] ),
+					'here'  => false,
+					'post'  => $page['post_id'],
+				);
 			}
-		);
+		}
 
 		if ( ! $pages ) {
 			return __( 'No menu was made, because no page of it is published yet.', 'blocklify-ai' );
 		}
 
+		$tree = Menu::tree( isset( $site['menu'] ) ? $site['menu'] : array(), $pages, array( 'facts' => Sites::facts( $site ), 'links' => $links ) );
+
 		if ( wp_is_block_theme() ) {
-			$html = '';
-
-			foreach ( $pages as $page ) {
-				$html .= '<!-- wp:navigation-link ' . serialize_block_attributes(
-					array(
-						'label'          => $page['title'],
-						'type'           => 'page',
-						'id'             => (int) $page['post_id'],
-						'url'            => isset( $links[ $page['id'] ] ) ? $links[ $page['id'] ] : get_permalink( $page['post_id'] ),
-						'kind'           => 'post-type',
-						'isTopLevelLink' => true,
-					)
-				) . " /-->\n";
-			}
-
 			wp_insert_post(
 				wp_slash(
 					array(
 						'post_type'    => 'wp_navigation',
 						'post_status'  => 'publish',
 						'post_title'   => $site['title'],
-						'post_content' => $html,
+						'post_content' => serialize_blocks( Menu::blocks( $tree ) ),
 					)
 				)
 			);
@@ -739,18 +733,26 @@ final class Composer {
 			return $menu->get_error_message();
 		}
 
-		foreach ( array_values( $pages ) as $i => $page ) {
-			wp_update_nav_menu_item(
+		$made = array();
+
+		foreach ( Menu::flat( $tree ) as $i => $item ) {
+			$made[ $i ] = wp_update_nav_menu_item(
 				$menu,
 				0,
 				array(
-					'menu-item-title'     => wp_slash( $page['title'] ),
+					'menu-item-title'       => wp_slash( $item['title'] ),
+					'menu-item-description' => wp_slash( $item['note'] ),
+					'menu-item-parent-id'   => $item['parent'] >= 0 && is_int( $made[ $item['parent'] ] ) ? $made[ $item['parent'] ] : 0,
+					'menu-item-status'      => 'publish',
+					'menu-item-position'    => $i + 1,
+				) + ( ! empty( $item['post'] ) ? array(
 					'menu-item-object'    => 'page',
-					'menu-item-object-id' => $page['post_id'],
+					'menu-item-object-id' => $item['post'],
 					'menu-item-type'      => 'post_type',
-					'menu-item-status'    => 'publish',
-					'menu-item-position'  => $i + 1,
-				)
+				) : array(
+					'menu-item-type' => 'custom',
+					'menu-item-url'  => '' === $item['url'] ? '#' : $item['url'],
+				) )
 			);
 		}
 
