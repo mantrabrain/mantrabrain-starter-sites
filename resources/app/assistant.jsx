@@ -259,7 +259,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const where = selected ? sectionBySlug[ [ ...page.sections, ...framesHere( now.current.doc ) ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
-		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) } onKeyDown={ ( e ) => {
+		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) } onKeyDown={ ( e ) => {
 			if ( open && e.key === 'Escape' ) {
 				e.stopPropagation();
 				document.activeElement.blur();

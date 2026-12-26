@@ -1917,7 +1917,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 				<section className="bk-launch__how">
 					<h3>{ __( 'How it goes live', 'blocklify-ai' ) }</h3>
 					{ plan && <>
-						{ doc.status === 'live' ? <details className="bk-more"><summary>{ __( 'More choices', 'blocklify-ai' ) }</summary>{ choices() }</details> : choices() }
+						{ doc.status === 'live' ? <details className="bk-more" open={ doc.scope === 'site' && plan.can_front && ! plan.front_same }><summary>{ __( 'More choices', 'blocklify-ai' ) }</summary>{ choices() }</details> : choices() }
 						<p className="bk-muted"><Icon name="shield-check" size={ 15 } /> { __( 'How your site is set up now is saved first. An administrator can undo the launch under History.', 'blocklify-ai' ) }</p>
 					</> }
 				</section>

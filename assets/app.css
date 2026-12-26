@@ -585,6 +585,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-outline .is-frame button{color:var(--soft-ink)}
 .bk-bring{display:grid;gap:10px}.bk-bring>.bk-btn{justify-self:start}
 .bk-assist{grid-area:2/3;align-self:end;justify-self:center;z-index:5;display:flex;flex-direction:column;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);margin-bottom:32px;border:1px solid var(--line);border-radius:var(--r-4);background:var(--card);box-shadow:var(--shadow-3);transition:width .18s}
+.bk-assist.is-away{display:none}
 .bk-assist:not(.is-open){width:min(340px,calc(100% - 32px))}
 .bk-assist form{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 14px;color:var(--accent)}
 .bk-app .bk-assist form input{flex:1;min-width:0;height:36px;padding:0;border:0;background:none;box-shadow:none;outline:none;font-size:var(--t);color:var(--ink)}

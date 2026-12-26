@@ -170,7 +170,7 @@ final class Form {
 			. '@container (min-width:420px){.bk-form .bk-form__grid>.is-half{grid-column:auto}}'
 			. '.bk-form p,.bk-form fieldset{margin:0;padding:0;border:0;min-width:0}'
 			. '.bk-form label,.bk-form legend{display:block;margin:0 0 6px;padding:0;font-size:.95rem;font-weight:600;line-height:1.4;color:inherit}'
-			. '.bk-form .bk-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:48px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background-color:transparent;color:inherit;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
+			. '.bk-form .bk-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:50px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background-color:transparent;color:inherit;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
 			. '.bk-form textarea.bk-form__in{min-height:132px;resize:vertical}'
 			. '.bk-form select.bk-form__in{appearance:none;padding-inline-end:42px;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23808080\' stroke-width=\'2.4\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 13px center/18px}[dir=rtl] .bk-form select.bk-form__in{background-position:left 13px center}'
 			. '.bk-form select option{background:#fff;color:#16181d}'

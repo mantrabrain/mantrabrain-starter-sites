@@ -402,7 +402,10 @@ export const parseCsv = ( text ) => {
 		row.push( cell );
 		rows.push( row );
 	}
-	return rows.filter( ( r ) => r.some( ( c ) => c.trim() !== '' ) );
+	const full = rows.filter( ( r ) => r.some( ( c ) => c.trim() !== '' ) );
+	// A quotation mark that is never closed swallows all lines after it.
+	full.open = quoted;
+	return full;
 };
 const readFile = async ( file ) => {
 	const data = await file.arrayBuffer();
@@ -433,6 +436,10 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 			return;
 		}
 		const all = parseCsv( await readFile( file ) );
+		if ( all.open ) {
+			setState( { error: sprintf( /* translators: %d: number of a line */ __( 'A quotation mark in line %d of the table is never closed, so the lines after it cannot be told apart. Close it in the file and choose it again.', 'blocklify-ai' ), all.length ) } );
+			return;
+		}
 		if ( all.length < 2 ) {
 			setState( { error: __( 'There is nothing in this file. The first line has the names of the columns, and every line after it is one entry.', 'blocklify-ai' ) } );
 			return;
@@ -453,6 +460,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 		setRows( all );
 	};
 	const idAt = rows ? rows[ 0 ].findIndex( ( c ) => c.trim() === 'ID' ) : -1;
+	const unused = rows ? rows[ 0 ].filter( ( name, i ) => name.trim() && i !== idAt && ! Object.values( match ).includes( i ) ) : [];
 	const cell = ( row, key ) => ( match[ key ] === undefined ? '' : row[ match[ key ] ] || '' );
 	const start = async () => {
 		const body = rows.slice( 1 ).map( ( row, i ) => ( {
@@ -536,6 +544,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 					setMatch( next );
 				} }><option value="">{ __( 'Leave out', 'blocklify-ai' ) }</option>{ rows[ 0 ].map( ( name, i ) => <option key={ i } value={ i }>{ name || sprintf( /* translators: %d: number */ __( 'Column %d', 'blocklify-ai' ), i + 1 ) }</option> ) }</select></td><td>{ rows.slice( 1, 4 ).map( ( r ) => cell( r, key ) ).filter( Boolean ).map( ( v, i ) => <span key={ i }>{ v.slice( 0, 60 ) }</span> ) }</td></tr> ) }</tbody>
 			</table></div>
+			{ unused.length > 0 && <p className="bk-muted">{ sprintf( /* translators: %s: names of columns */ __( 'Not taken in: %s', 'blocklify-ai' ), unused.join( ', ' ) ) }</p> }
 			{ match.photo !== undefined && <Toggle label={ __( 'Fetch the photos', 'blocklify-ai' ) } help={ __( 'They are copied from their addresses to your media library. Take only photos you may use.', 'blocklify-ai' ) } checked={ photos } onChange={ setPhotos } /> }
 		</> }
 		{ running && <div className="bk-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'blocklify-ai' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'blocklify-ai' ), state.at, state.of ) }</p></div> }
