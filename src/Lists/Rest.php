@@ -120,6 +120,7 @@ final class Rest {
 			'can_change' => Lists::can_change(),
 			'can_edit'   => Lists::can_edit(),
 			'lists'      => $lists,
+			'gone'       => (object) Lists::gone(),
 			'kinds'      => $kinds,
 			'types'      => $types,
 			'currencies' => $money,
@@ -198,6 +199,10 @@ final class Rest {
 	public static function delete( $request, $list ) {
 		$left = Lists::delete( $list['id'], (bool) $request['entries'] );
 
+		if ( ! $left ) {
+			Lists::mark_gone( $list );
+		}
+
 		return array_merge( (array) self::for_screen(), array( 'left' => $left ) );
 	}
 
@@ -234,7 +239,14 @@ final class Rest {
 	}
 
 	public static function write( $request, $list ) {
-		$id = Entries::save( $list, (array) $request->get_json_params() );
+		$input = (array) $request->get_json_params();
+		$notes = Values::doubts( isset( $input['values'] ) ? $input['values'] : array(), $list['fields'] );
+
+		if ( $notes ) {
+			return new \WP_Error( 'unclear', __( 'Something does not fit its field yet. Nothing was saved.', 'blocklify-ai' ), array( 'status' => 400, 'fields' => $notes ) );
+		}
+
+		$id = Entries::save( $list, $input );
 
 		return is_wp_error( $id ) ? $id : array( 'row' => Entries::row( $id, $list ), 'list' => self::one( $list ) );
 	}

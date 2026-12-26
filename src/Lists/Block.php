@@ -35,7 +35,14 @@ final class Block {
 	 *
 	 * @var bool
 	 */
-	private static $has_filters = false;
+	private static $turns = array();
+
+	/**
+	 * Which of the filtered lists of the page is drawn now, from 1.
+	 *
+	 * @var int
+	 */
+	private static $turn = 1;
 
 	/**
 	 * Hooks.
@@ -342,21 +349,28 @@ final class Block {
 			$class .= ' align' . sanitize_html_class( $attrs['align'] );
 		}
 		if ( 'find' === $show ) {
+			self::$turn = 1;
+
 			return '<div class="' . esc_attr( $class ) . '">' . self::finder( $list, $is_virtual ) . '</div>';
 		}
 
-		// Only one list of a page can follow the address.
-		$can_ask = $filters && ! self::$has_filters && ! $is_virtual;
+		// The address speaks to one list of the page.
+		if ( $filters ) {
+			// Some plugins draw a page more than once. The same list keeps its turn.
+			$print                 = md5( (string) wp_json_encode( $attrs ) );
+			self::$turns[ $print ] = isset( self::$turns[ $print ] ) ? self::$turns[ $print ] : count( self::$turns ) + 1;
+			self::$turn            = self::$turns[ $print ];
+		}
+
+		$can_ask = $filters && ! $is_virtual && self::$turn === ( isset( $_GET['l_list'] ) && is_scalar( $_GET['l_list'] ) ? max( 1, absint( $_GET['l_list'] ) ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification -- A search.
 		$asked   = $can_ask ? self::asked( $list, (int) $attrs['group'] ) : array( 'words' => '', 'group' => 0, 'where' => array(), 'sort' => '', 'page' => 1, 'query' => array() );
 		$count   = max( 1, min( 60, (int) $attrs['count'] ) );
-
-		self::$has_filters = self::$has_filters || $filters;
 
 		if ( $is_virtual ) {
 			$items = array_slice( Entries::virtual_items( $list ), 0, $count );
 			$found = array( 'total' => count( $items ), 'pages' => 1, 'page' => 1 );
 		} else {
-			$sort  = $asked['sort'] ? $asked['sort'] : ( isset( self::orders( $list )[ $attrs['order'] ] ) || 'soonest' === $attrs['order'] ? $attrs['order'] : '' );
+			$sort  = $asked['sort'] ? $asked['sort'] : ( isset( self::orders( $list )[ $attrs['order'] ] ) || in_array( $attrs['order'], array( 'soonest', 'starfirst' ), true ) ? $attrs['order'] : '' );
 			$found = Index::find(
 				$list,
 				array(
@@ -385,7 +399,7 @@ final class Block {
 
 		$here = self::here( $list );
 
-		return '<div class="' . esc_attr( $class ) . '" id="bk-list">'
+		return '<div class="' . esc_attr( $class ) . '" id="' . self::anchor() . '">'
 			. self::form( $list, $asked, $filters, $here, $is_virtual, ! empty( $attrs['group'] ) )
 			. '<div class="bk-list__main">' . self::head( $list, $asked, $found['total'], $here, (string) $attrs['order'] )
 			. ( $html ? $html : self::nothing( $list, $asked, $here ) )
@@ -420,7 +434,18 @@ final class Block {
 	 * @return string Not escaped.
 	 */
 	private static function address( $here, $query ) {
-		return '#' === $here ? '#' : ( $query ? $here . ( strpos( $here, '?' ) ? '&' : '?' ) . http_build_query( $query, '', '&' ) : $here ) . '#bk-list';
+		$query += $query && self::$turn > 1 ? array( 'l_list' => self::$turn ) : array();
+
+		return '#' === $here ? '#' : ( $query ? $here . ( strpos( $here, '?' ) ? '&' : '?' ) . http_build_query( $query, '', '&' ) : $here ) . '#' . self::anchor();
+	}
+
+	/**
+	 * Where on the page the list is that is drawn now.
+	 *
+	 * @return string
+	 */
+	private static function anchor() {
+		return 'bk-list' . ( self::$turn > 1 ? '-' . self::$turn : '' );
 	}
 
 	/*
@@ -643,11 +668,11 @@ final class Block {
 			}
 		}
 
-		$words  = '<div class="bk-filter is-words"><label for="bk-l-q">' . esc_html__( 'Search', 'blocklify-ai' ) . '</label><input type="search" id="bk-l-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'blocklify-ai' ) . '" maxlength="100"></div>';
+		$words  = '<div class="bk-filter is-words"><label for="' . self::anchor() . '-q">' . esc_html__( 'Search', 'blocklify-ai' ) . '</label><input type="search" id="' . self::anchor() . '-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'blocklify-ai' ) . '" maxlength="100"></div>';
 		$button = '<button type="submit">' . esc_html__( 'Show', 'blocklify-ai' ) . '</button>';
 		$count  = count( array_diff_key( $asked['query'], array( 'l_q' => 1 ) ) );
 		$label  = esc_html__( 'Filters', 'blocklify-ai' ) . ( $count ? ' <b>' . $count . '</b>' : '' );
-		$html   = '<form class="bk-list__form" role="search" method="get" action="' . esc_url( strtok( '#' === $here ? '#' : $here, '?' ) ) . '#bk-list" aria-label="' . esc_attr( $list['many'] ) . '">' . self::hidden( $here, $asked['sort'] );
+		$html   = '<form class="bk-list__form" role="search" method="get" action="' . esc_url( strtok( '#' === $here ? '#' : $here, '?' ) ) . '#' . self::anchor() . '" aria-label="' . esc_attr( $list['many'] ) . '">' . self::hidden( $here, $asked['sort'] );
 
 		if ( 'top' === $where ) {
 			$first = array_splice( $parts, 0, 2 );
@@ -671,7 +696,7 @@ final class Block {
 		$html = '';
 		wp_parse_str( (string) wp_parse_url( $here, PHP_URL_QUERY ), $query );
 
-		foreach ( array_filter( $query + array( 'l_sort' => $sort ), 'is_string' ) as $name => $value ) {
+		foreach ( array_filter( $query + array( 'l_sort' => $sort, 'l_list' => self::$turn > 1 ? (string) self::$turn : '' ), 'is_string' ) as $name => $value ) {
 			$html .= '' !== $value ? '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">' : '';
 		}
 
@@ -710,7 +735,7 @@ final class Block {
 	 * @return string
 	 */
 	private static function select( $name, $label, $options, $now ) {
-		$id   = 'bk-' . sanitize_html_class( strtr( $name, '_[]', '-  ' ) );
+		$id   = self::anchor() . '-' . sanitize_html_class( strtr( $name, '_[]', '-  ' ) );
 		$html = '<option value="">' . esc_html__( 'All', 'blocklify-ai' ) . '</option>';
 
 		foreach ( $options as $value => $text ) {

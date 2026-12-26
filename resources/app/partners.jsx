@@ -47,6 +47,18 @@ export const partnerPlaces = () => [
 	...( partnerKinds().length || store.shop.plugin ? [ [ '{account}', __( 'Account of the visitor', 'blocklify-ai' ) ] ] : [] ),
 ];
 
+/* Can people buy here? What only the settings of another plugin can put right. */
+export const saleNotes = ( doc ) => {
+	const { shop, partners } = store;
+	const has = ( kind ) => doc.pages.some( ( p ) => p.sections.some( isPartner( kind ) ) );
+	const sells = shop.plugin && ( has( 'shop' ) || JSON.stringify( [ doc.pages, doc.header, doc.footer, doc.menu ] ).includes( '{shop}' ) );
+	return [
+		sells && shop.closed && { key: 'closed', kind: 'shop', url: shop.closed, title: __( 'Your shop is not open yet', 'blocklify-ai' ), text: __( 'WooCommerce shows visitors "coming soon" in place of your shop. Only you see the products. Set it to "Live" before you launch.', 'blocklify-ai' ) },
+		...partnerKinds().filter( ( k ) => partners[ k ].clash?.length && ( sells || has( k ) ) ).map( ( k ) => ( { key: 'clash' + k, kind: k, url: partners[ k ].settings, title: __( 'Two carts at one address', 'blocklify-ai' ), text: sprintf( /* translators: 1: name of a plugin, 2: list of addresses such as /cart/ */ __( '%1$s and your shop use the same address: %2$s. Only one of them can open there. Give %1$s another one.', 'blocklify-ai' ), partners[ k ].name, partners[ k ].clash.join( ', ' ) ) } ) ),
+		partners.courses?.closed && doc.pages.some( ( p ) => p.sections.some( ( x ) => x.section === 'courses-join' ) ) && { key: 'join', kind: 'courses', url: partners.courses.closed, title: __( 'Nobody can join yet', 'blocklify-ai' ), text: __( 'Nobody can open an account yet. Allow it with "Anyone can register" in the settings of WordPress.', 'blocklify-ai' ) },
+	].filter( Boolean );
+};
+
 /* Back from the other tab: a new trip or course stands on the page at once. */
 export const usePartners = ( page, draw, side ) => {
 	const latest = useRef();
@@ -95,8 +107,7 @@ export const PartnerPanel = ( { kind, doc, change, add } ) => {
 	const menu = doc.header?.data?.links;
 	const url = `{${ kind }}`;
 	return <>
-		{ data.clash?.length > 0 && <Notice kind="warning" action={ <Button small href={ data.settings } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: 1: name of a plugin, 2: list of addresses such as /cart/ */ __( '%1$s and your shop use the same address: %2$s. Only one of them can open there. Give %1$s another one.', 'blocklify-ai' ), data.name, data.clash.join( ', ' ) ) }</Notice> }
-		{ data.closed && doc.pages.some( ( p ) => p.sections.some( ( x ) => x.section === 'courses-join' ) ) && <Notice kind="warning" action={ <Button small href={ data.closed } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ __( 'Nobody can open an account yet. Allow it with "Anyone can register" in the settings of WordPress.', 'blocklify-ai' ) }</Notice> }
+		{ saleNotes( doc ).filter( ( n ) => n.kind === kind ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ n.text }</Notice> ) }
 		{ data.total
 			? <Button icon="plus" href={ create.url } target="_blank">{ create.title }</Button>
 			: <div className="bk-soon"><Icon name={ words.icon } /><div><strong>{ words.empty }</strong><p>{ words.text }</p><Button small kind="primary" icon="plus" href={ create.url } target="_blank">{ words.first }</Button></div></div> }

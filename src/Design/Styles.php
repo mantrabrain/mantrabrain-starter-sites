@@ -705,6 +705,21 @@ final class Styles {
 			),
 		);
 
+		// The width of the design, so that shop and articles stand in line with header and footer.
+		$data['settings']['layout']['wideSize'] = $styles['width'] . 'px';
+
+		// The fonts of the website that was launched before. A font somebody chose in the site editor stays.
+		$is_ours = static function ( $font ) use ( $fonts ) {
+			return is_string( $font ) && in_array( $font, array_filter( array_column( $fonts, 2 ) ), true );
+		};
+
+		if ( isset( $data['styles']['typography']['fontFamily'] ) && $is_ours( $data['styles']['typography']['fontFamily'] ) ) {
+			unset( $data['styles']['typography']['fontFamily'] );
+		}
+		if ( isset( $data['styles']['elements']['heading']['typography']['fontFamily'] ) && $is_ours( $data['styles']['elements']['heading']['typography']['fontFamily'] ) ) {
+			unset( $data['styles']['elements']['heading']['typography']['fontFamily'] );
+		}
+
 		if ( $fonts[ $styles['font_body'] ][2] ) {
 			$new['typography']['fontFamily'] = $fonts[ $styles['font_body'] ][2];
 		}

@@ -34,6 +34,11 @@ $fields = static function ( $title, $count, $columns ) {
 	);
 };
 
+/** WordPress would show articles where it does not know the type. */
+$needs = static function ( $d ) {
+	return array( 'type-' . $d['type'] );
+};
+
 /** Colour and size of a block that is filled for each entry. */
 $look = static function ( $color, $size, $bottom, $more = array() ) {
 	return array(
@@ -114,6 +119,7 @@ return array(
 		'title'       => __( 'Anything as cards', 'blocklify-ai' ),
 		'category'    => 'posts',
 		'description' => __( 'Articles, products, events or whatever your plugins add, with a photo and the fields you choose.', 'blocklify-ai' ),
+		'needs'       => $needs,
 		'fields'      => $fields( 'The latest from us', 6, 'col3' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {
 			$entry = Blocks::group( ( $d['showphoto'] ? $photo( $t, '3/2' ) : '' ) . $words( $d, $t, '21px' ), array( 'className' => 'bk-story', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ) ) ) );
@@ -125,6 +131,7 @@ return array(
 		'title'       => __( 'Anything as a list', 'blocklify-ai' ),
 		'category'    => 'posts',
 		'description' => __( 'The same in little room: small photos, titles and fields below each other.', 'blocklify-ai' ),
+		'needs'       => $needs,
 		'fields'      => $fields( 'At a glance', 8, 'col1' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {
 			$entry = Blocks::row(

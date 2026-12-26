@@ -146,7 +146,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'move', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -558,6 +558,85 @@ $smoke = new class() {
 		}
 
 		return 'wrong types and long texts';
+	}
+
+	/**
+	 * Sections that wait for a first entry, and lists the owner removed.
+	 */
+	private function needs() {
+		$lists = 'Blocklify\\Lists\\Lists';
+		$gone  = get_option( 'blocklify_ai_lists_gone', null );
+		$list  = $lists::make( 'recipe', array( 'many' => 'Smoke' ) );
+
+		if ( is_wp_error( $list ) ) {
+			return $list->get_error_message();
+		}
+
+		$data = array( 'title' => 'Smoke title', 'list' => $list['id'] );
+		$html = Library::render( 'list-search', $data );
+		$draw = static function () use ( $html ) {
+			\Blocklify\Design\Needs::forget();
+
+			return do_blocks( $html );
+		};
+
+		$this->check( false !== strpos( $draw(), 'Smoke title' ), 'A section with a list is not drawn.' );
+		$lists::delete( $list['id'], true );
+		$lists::mark_gone( $list );
+		$this->check( '' === trim( $draw() ), 'A section stays after its list was removed.' );
+		$this->check( $list['id'] === $lists::clean_field( 'list', $list['id'] ), 'A section forgets which list was removed.' );
+		$this->check( ! $lists::used_by( array( 'pages' => array( array( 'id' => 'a', 'sections' => array( array( 'section' => 'list-search', 'data' => $data ) ) ) ) ) ), 'The launch makes a removed list again.' );
+
+		$again = $lists::make( 'recipe' );
+		$this->check( ! $lists::is_gone( $again['id'] ) && false !== strpos( $draw(), 'Smoke title' ), 'A list that begins again does not come back.' );
+		$lists::delete( $again['id'], true );
+
+		$this->check( '' === trim( do_blocks( '<!-- wp:group {"className":"bk-needs-type-nothing"} --><div class="wp-block-group bk-needs-type-nothing">Smoke</div><!-- /wp:group -->' ) ), 'A section of a type that is not there is drawn.' );
+		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
+		$kinds = 0;
+
+		foreach ( Library::all() as $slug => $section ) {
+			$kinds += empty( $section['needs'] ) ? 0 : 1;
+		}
+
+		return "$kinds sections that wait for something";
+	}
+
+	/**
+	 * Pages of other builders, each with a title, a text, a button and two columns.
+	 */
+	private function move() {
+		$item = static function ( $type, $set, $in = array() ) {
+			return array( 'id' => substr( md5( $type . wp_json_encode( $set ) . count( $in ) ), 0, 7 ), 'elType' => in_array( $type, array( 'container', 'section', 'column' ), true ) ? $type : 'widget', 'widgetType' => $type, 'settings' => $set, 'elements' => $in );
+		};
+		$node = static function ( $id, $type, $parent, $at, $set = array() ) {
+			return (object) array( 'node' => $id, 'type' => $type, 'parent' => $parent, 'position' => $at, 'settings' => (object) $set );
+		};
+		$code = static function ( $p, $title, $text, $button ) {
+			return "[{$p}row][{$p}column width=\"1/2\"]$title{$text}[/{$p}column][{$p}column width=\"1/2\"]{$button}[/{$p}column][/{$p}row]";
+		};
+		$all  = array(
+			'Elementor'      => array( '', array( '_elementor_edit_mode' => 'builder', '_elementor_data' => wp_slash( wp_json_encode( array( $item( 'section', array(), array( $item( 'column', array( '_column_size' => 50 ), array( $item( 'heading', array( 'title' => 'Smoke title' ) ), $item( 'text-editor', array( 'editor' => '<p>Smoke text</p>' ) ) ) ), $item( 'column', array( '_column_size' => 50 ), array( $item( 'button', array( 'text' => 'Smoke button', 'link' => array( 'url' => 'https://example.com/' ) ) ) ) ) ) ) ) ) ) ) ),
+			'Beaver Builder' => array( '', array( '_fl_builder_enabled' => 1, '_fl_builder_data' => array( 'r' => $node( 'r', 'row', null, 0 ), 'g' => $node( 'g', 'column-group', 'r', 0 ), 'c' => $node( 'c', 'column', 'g', 0, array( 'size' => 50 ) ), 'd' => $node( 'd', 'column', 'g', 1, array( 'size' => 50 ) ), 'h' => $node( 'h', 'module', 'c', 0, array( 'type' => 'heading', 'heading' => 'Smoke title', 'tag' => 'h2' ) ), 't' => $node( 't', 'module', 'c', 1, array( 'type' => 'rich-text', 'text' => '<p>Smoke text</p>' ) ), 'b' => $node( 'b', 'module', 'd', 0, array( 'type' => 'button', 'text' => 'Smoke button', 'link' => 'https://example.com/' ) ) ) ) ),
+			'Bricks'         => array( '', array( '_bricks_page_content_2' => array( array( 'id' => 's', 'name' => 'section', 'parent' => 0, 'children' => array( 'h', 't', 'b' ), 'settings' => array() ), array( 'id' => 'h', 'name' => 'heading', 'parent' => 's', 'children' => array(), 'settings' => array( 'text' => 'Smoke title', 'tag' => 'h2' ) ), array( 'id' => 't', 'name' => 'text', 'parent' => 's', 'children' => array(), 'settings' => array( 'text' => '<p>Smoke text</p>' ) ), array( 'id' => 'b', 'name' => 'button', 'parent' => 's', 'children' => array(), 'settings' => array( 'text' => 'Smoke button', 'link' => array( 'type' => 'external', 'url' => 'https://example.com/' ) ) ) ) ) ),
+			'Divi'           => array( '[et_pb_section]' . $code( 'et_pb_', '[et_pb_heading title="Smoke title"][/et_pb_heading]', '[et_pb_text]<p>Smoke text</p>[/et_pb_text]', '[et_pb_button button_text="Smoke button" button_url="https://example.com/"][/et_pb_button]' ) . '[/et_pb_section]', array() ),
+			'WPBakery'       => array( $code( 'vc_', '[vc_custom_heading text="Smoke title"]', '[vc_column_text]<p>Smoke text</p>[/vc_column_text]', '[vc_btn title="Smoke button" link="url:https%3A%2F%2Fexample.com%2F"]' ), array() ),
+			''               => array( '<!-- wp:heading --><h2>Smoke title</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Smoke text</p><!-- /wp:paragraph --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link" href="https://example.com/">Smoke button</a></div><!-- /wp:button --></div><!-- /wp:buttons -->', array() ),
+		);
+
+		foreach ( $all as $name => $page ) {
+			$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => wp_slash( $page[0] ), 'meta_input' => $page[1] ) );
+			$post = get_post( $id );
+			$made = wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( $post ) ), JSON_UNESCAPED_SLASHES );
+
+			$this->check( \Blocklify\Move\Builders::of( $post ) === $name, "A page of $name is not known." );
+			foreach ( array( 'Smoke title', 'Smoke text', 'Smoke button', 'https://example.com/' ) as $text ) {
+				$this->check( false !== strpos( $made, $text ), "Moving in from $name loses: $text" );
+			}
+			wp_delete_post( $id, true );
+		}
+
+		return count( $all ) . ' ways a page can be built';
 	}
 
 	/**

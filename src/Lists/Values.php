@@ -119,6 +119,14 @@ final class Values {
 	 * @return string
 	 */
 	public static function number( $text ) {
+		// "250 m2" is 250, not 2502.
+		$text = preg_replace( '/(\d\s*(?:km|cm|mm|m|ft|in|yd))[23]\b/i', '$1', $text );
+
+		// "500k" and "3 or 4" say something else than their digits.
+		if ( preg_match( '/\d\s*(k|tsd|thousand|lakhs?|lacs?|crores?|cr|mn|mio|million|bn|billion)\b/i', $text ) || preg_match( '~\d\s*[^\d\s.,\'’-][^\d]*\d~u', $text ) ) {
+			return '';
+		}
+
 		if ( \Blocklify\Core\Settings::has_comma() ) {
 			return \Blocklify\Core\Settings::with_points( static function () use ( $text ) {
 				return self::number( $text );
@@ -153,9 +161,89 @@ final class Values {
 			return checkdate( (int) $m[2], (int) $m[1], (int) $m[3] ) ? sprintf( '%04d-%02d-%02d', $m[3], $m[2], $m[1] ) : '';
 		}
 
-		$time = '' === $text ? false : strtotime( $text );
+		if ( preg_match( '~^(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})$~', $text, $m ) ) {
+			$is_day = (int) $m[1] > 12 || ( (int) $m[2] <= 12 && self::day_first() );
+			$day    = (int) $m[ $is_day ? 1 : 2 ];
+			$month  = (int) $m[ $is_day ? 2 : 1 ];
+			$year   = (int) $m[3] + ( strlen( $m[3] ) < 3 ? 2000 : 0 );
+
+			return checkdate( $month, $day, $year ) ? sprintf( '%04d-%02d-%02d', $year, $month, $day ) : '';
+		}
+
+		// Without a day there is no date: "2027", "soon".
+		$time = preg_match( '/^\d{1,7}$|^\D*$/', $text ) ? false : strtotime( $text );
 
 		return $time ? gmdate( 'Y-m-d', $time ) : '';
+	}
+
+	/**
+	 * Whether 03/04 is the third of April here. The website says it with the way it writes dates.
+	 *
+	 * @return bool
+	 */
+	public static function day_first() {
+		$format = (string) get_option( 'date_format' );
+		$day    = strcspn( $format, 'dj' );
+		$month  = strcspn( $format, 'mnFM' );
+
+		return $month < $day ? false : ( $month > $day ? true : 'en_US' !== get_locale() );
+	}
+
+	/**
+	 * Whether a date can be read in two ways.
+	 *
+	 * @param string $text
+	 * @return bool
+	 */
+	public static function is_unclear( $text ) {
+		return (bool) ( preg_match( '~^(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})$~', trim( $text ), $m ) && $m[1] <= 12 && $m[2] <= 12 && (int) $m[1] !== (int) $m[2] );
+	}
+
+	/**
+	 * What was typed and does not fit its field, to say so before anything gets lost.
+	 *
+	 * @param mixed $input
+	 * @param array $fields
+	 * @return string[] key => what to do
+	 */
+	public static function doubts( $input, $fields ) {
+		$notes = array();
+		$words = array(
+			'number' => __( 'Write a number, such as 3 or 2.5.', 'blocklify-ai' ),
+			'price'  => __( 'Write the full number, such as 500000. The currency stands there by itself.', 'blocklify-ai' ),
+			'date'   => __( 'Choose a date.', 'blocklify-ai' ),
+			'email'  => __( 'This is no full email address.', 'blocklify-ai' ),
+			'link'   => __( 'This is no web address. It looks like https://example.com.', 'blocklify-ai' ),
+			'phone'  => __( 'There is no phone number in it.', 'blocklify-ai' ),
+		);
+
+		foreach ( $fields as $key => $field ) {
+			$text = is_array( $input ) && isset( $input[ $key ], $words[ $field['type'] ] ) && is_scalar( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
+
+			if ( '' === $text ) {
+				continue;
+			}
+
+			$value = self::clean( $text, $field );
+
+			if ( '' === $value || ( 'phone' === $field['type'] && ! preg_match( '/\d{2}/', $value ) ) ) {
+				$notes[ $key ] = $words[ $field['type'] ];
+			}
+		}
+
+		return $notes;
+	}
+
+	/**
+	 * A phone number as it is dialled: without the (0) that only counts inside a country, and without the extension.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	public static function dial( $text ) {
+		$text = preg_replace( array( '/^(\s*(?:\+|00)[\d\s.-]*)\(0\)/', '/\s*(?:ext\.?|extension|x|#)\s*\d.*$/i' ), array( '$1', '' ), (string) $text );
+
+		return preg_replace( '/[^\d+]/', '', $text );
 	}
 
 	/**
@@ -419,7 +507,7 @@ final class Values {
 			case 'email':
 				return '<a href="' . esc_url( 'mailto:' . antispambot( $value ) ) . '">' . esc_html( antispambot( $value ) ) . '</a>';
 			case 'phone':
-				return '<a href="' . esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', $value ) ) . '">' . $text . '</a>';
+				return '<a href="' . esc_url( 'tel:' . self::dial( $value ) ) . '">' . $text . '</a>';
 			case 'date':
 				return '<time datetime="' . esc_attr( $value ) . '">' . $text . '</time>';
 			default:

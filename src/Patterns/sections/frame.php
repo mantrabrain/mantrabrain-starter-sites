@@ -111,7 +111,7 @@ $way = static function ( $d, $name ) use ( $plain ) {
 	$text = $plain( $d[ $name ] );
 
 	if ( 'phone' === $name ) {
-		return '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $text ) ) . '">' . $d[ $name ] . '</a>';
+		return '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $text ) ) . '">' . $d[ $name ] . '</a>';
 	}
 
 	return 'email' === $name && is_email( $text ) ? '<a href="mailto:' . esc_attr( $text ) . '">' . $d[ $name ] . '</a>' : '<span>' . $d[ $name ] . '</span>';

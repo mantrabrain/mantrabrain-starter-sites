@@ -580,7 +580,16 @@ final class Frame {
 		$part = get_block_template( ( isset( $block['attrs']['theme'] ) ? $block['attrs']['theme'] : get_stylesheet() ) . '//' . $slug, 'wp_template_part' );
 		$area = $part && isset( $part->area ) ? $part->area : '';
 
-		return in_array( $area, array( 'header', 'footer' ), true ) ? self::html( $area ) : $html;
+		if ( ! in_array( $area, array( 'header', 'footer' ), true ) ) {
+			return $html;
+		}
+
+		if ( ! wp_style_is( 'blocklify-ai-frame', 'registered' ) ) {
+			// Some plugins draw a page of their own before it is known which template there is: "coming soon" of WooCommerce.
+			self::enqueue_parts();
+		}
+
+		return self::html( $area );
 	}
 
 	/**

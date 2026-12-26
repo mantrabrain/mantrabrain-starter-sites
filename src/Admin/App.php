@@ -321,6 +321,7 @@ final class App {
 			'urls'        => array(
 				'home'       => home_url( '/' ),
 				'pages'      => admin_url( 'edit.php?post_type=page' ),
+				'plugins'    => admin_url( 'plugins.php' ),
 				'admin'      => admin_url(),
 				'app'        => blocklify_ai_url(),
 				'connectors' => admin_url( 'options-connectors.php' ),

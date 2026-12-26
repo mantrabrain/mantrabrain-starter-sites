@@ -2,7 +2,7 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf, boot, api, update, useStore, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
-import { MoreToSell } from './partners.jsx';
+import { MoreToSell, saleNotes } from './partners.jsx';
 
 const NewProduct = ( { shop, onDone, onClose } ) => {
 	const empty = { name: '', price: '', text: '', photo: '', category: '' };
@@ -70,6 +70,7 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 	const missing = shop.pages.filter( ( p ) => ! p.url );
 	const ways = [ 'shop-new', 'shop-popular', 'shop-sale', 'shop-row', 'shop-product', 'shop-categories' ].filter( ( s ) => sectionBySlug[ s ] );
 	return <>
+		{ saleNotes( doc ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ n.text }</Notice> ) }
 		{ missing.length > 0 && <Notice kind="warning" action={ <Button small href={ shop.links.settings } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: names of pages */ __( 'Your shop still needs these pages: %s.', 'blocklify-ai' ), missing.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
 		{ shop.can_add && ( open ? <NewProduct shop={ shop } onDone={ redraw } onClose={ () => setOpen( false ) } /> : shop.total
 			? <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'blocklify-ai' ) }</Button>

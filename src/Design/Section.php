@@ -244,6 +244,9 @@ final class Section {
 		if ( isset( $d['when'] ) ) {
 			$classes = array_merge( $classes, When::classes( $d['when'] ) );
 		}
+		if ( isset( $d['needs'] ) ) {
+			$classes = array_merge( $classes, array_map( array( Needs::class, 'name' ), $d['needs'] ) );
+		}
 
 		return implode( ' ', $classes );
 	}

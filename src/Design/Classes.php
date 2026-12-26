@@ -50,7 +50,7 @@ final class Classes {
 			} );
 		}
 
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 

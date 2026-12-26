@@ -153,6 +153,10 @@ final class Sites {
 		if ( '' === $facts['name'] ) {
 			$facts['name'] = $site['title'];
 		}
+		if ( empty( $facts['shop'] ) ) {
+			// The shop may be younger than the website.
+			$facts['shop'] = self::default_facts()['shop'];
+		}
 
 		return $facts;
 	}
@@ -358,7 +362,13 @@ final class Sites {
 
 		$site = self::keep_css( self::clean( $input ), array() );
 
-		return self::write( $site ) ? $site : Settings::not_stored();
+		if ( ! self::write( $site ) ) {
+			return Settings::not_stored();
+		}
+
+		\Blocklify\Lists\Lists::expect( $site );
+
+		return $site;
 	}
 
 	/**

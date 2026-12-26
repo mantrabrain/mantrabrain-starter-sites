@@ -127,6 +127,17 @@ final class Trips {
 	}
 
 	/**
+	 * The newest one.
+	 *
+	 * @return int
+	 */
+	public static function first() {
+		$found = self::newest( 1 )['trips'];
+
+		return $found ? (int) $found[0]->id : 0;
+	}
+
+	/**
 	 * Destinations, activities or categories.
 	 *
 	 * @param string $name Of the repository.

@@ -41,16 +41,21 @@ final class Entries {
 	 */
 	public static function hooks() {
 		add_action( 'admin_post_' . self::EXPORT, array( __CLASS__, 'export' ) );
-		add_action( 'post_updated', array( __CLASS__, 'own' ), 10, 1 );
+		add_action( 'post_updated', array( __CLASS__, 'own' ), 10, 3 );
 	}
 
 	/**
 	 * Whoever changes a sample makes it an entry of their own.
 	 *
-	 * @param int $id
+	 * @param int           $id
+	 * @param \WP_Post|null $now
+	 * @param \WP_Post|null $before
 	 */
-	public static function own( $id ) {
-		if ( ! self::$is_busy && Lists::of_type( (string) get_post_type( $id ) ) ) {
+	public static function own( $id, $now = null, $before = null ) {
+		// To hide it, to remove it and to bring it back does not make it anybody's own.
+		$is_same = $now && $before && $now->post_title === $before->post_title && $now->post_content === $before->post_content && $now->post_excerpt === $before->post_excerpt;
+
+		if ( ! self::$is_busy && ! $is_same && Lists::of_type( (string) get_post_type( $id ) ) ) {
 			delete_post_meta( $id, self::SAMPLE );
 		}
 	}
@@ -357,6 +362,15 @@ final class Entries {
 			return new \WP_Error( 'no_access', __( 'You are not allowed to change this entry.', 'blocklify-ai' ), array( 'status' => 403 ) );
 		}
 
+		$facts = static function () use ( $id, $list ) {
+			$post  = get_post( $id );
+			$terms = get_the_terms( $id, Lists::taxonomy( $list['id'] ) );
+
+			return array( $post->post_title, $post->post_content, get_post_thumbnail_id( $id ), is_array( $terms ) ? wp_list_pluck( $terms, 'term_id' ) : array(), Values::read( $id, $list['fields'] ) );
+		};
+		$is_sample = $id && get_post_meta( $id, self::SAMPLE, true );
+		$before    = $is_sample ? $facts() : null;
+
 		$data = array( 'post_type' => $type );
 
 		if ( isset( $input['title'] ) ) {
@@ -402,7 +416,7 @@ final class Entries {
 		if ( array_key_exists( 'group', $input ) ) {
 			self::set_group( $id, $input['group'], $list );
 		}
-		if ( ! self::$is_busy ) {
+		if ( ! self::$is_busy && $is_sample && $facts() !== $before ) {
 			delete_post_meta( $id, self::SAMPLE );
 		}
 
@@ -597,6 +611,9 @@ final class Entries {
 				if ( '' !== trim( $value ) && ( '' === $clean || array() === $clean ) && 'yes' !== $list['fields'][ $key ]['type'] ) {
 					/* translators: 1: number of a line in a file, 2: name of a field, 3: what stands there */
 					$result['notes'][] = sprintf( __( 'Line %1$d: "%3$s" does not fit the field "%2$s" and was left out.', 'blocklify-ai' ), $line, $list['fields'][ $key ]['label'], mb_substr( $value, 0, 40 ) );
+				} elseif ( 'date' === $list['fields'][ $key ]['type'] && Values::is_unclear( $value ) && empty( $result['date'] ) ) {
+					/* translators: 1: a date in a file, 2: the same date in words */
+					$result['date'] = sprintf( __( 'Dates such as %1$s were read as %2$s. If that is wrong, take the import back and write them as 2027-12-31 in the file.', 'blocklify-ai' ), $value, wp_date( 'j F Y', strtotime( $clean . ' 12:00:00 UTC' ), new \DateTimeZone( 'UTC' ) ) );
 				}
 			}
 

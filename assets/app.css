@@ -534,7 +534,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-wish{display:flex;align-items:center;gap:10px}.bk-wish>.bk-icon{color:var(--accent)}
 .bk-add{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px}
 .bk-dialog.is-add{height:min(780px,calc(100dvh - 32px))}
-.bk-add nav{display:grid;gap:2px;align-content:start}
+.bk-add__side{display:flex;flex-direction:column;gap:10px;min-height:0}.bk-add nav{display:grid;gap:2px;align-content:start}
 .bk-add nav button{all:unset;box-sizing:border-box;padding:8px 12px;border-radius:var(--r-2);cursor:pointer}
 .bk-add nav button:hover{background:var(--hover)}
 .bk-add nav button[aria-pressed=true]{background:var(--tint)}
@@ -807,3 +807,4 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-days input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
 .bk-part p .bk-icon{vertical-align:-3px;color:var(--accent)}
 .bk-checks{max-height:240px;overflow:auto;padding:2px}.bk-checks small{color:var(--soft-ink)}
+@media (min-width:961px){.bk-dialog.is-add:has(.bk-add__main) .bk-dialog__body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding-bottom:0}.is-add .bk-dialog__box{height:100%}.bk-add:has(.bk-add__main){flex:1;min-height:0}.bk-add__main,.bk-add__side nav{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 2px 24px;scrollbar-width:thin}}

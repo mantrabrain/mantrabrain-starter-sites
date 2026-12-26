@@ -1,15 +1,15 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf } from './core.js';
+import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
 import { JobDialog, startJob } from './job.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
-import { PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
+import { saleNotes, PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
 import { ArticlesRow, NewsBar, EntryBar, EntryField, EntryContext, TermField, useNews, hasNews } from './news.jsx';
-import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList } from './lists.jsx';
+import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList, isGone } from './lists.jsx';
 import { IconField } from './icons.jsx';
 import { KindDialog, kindIcons, newPiece, blank, listAt, withSpans } from './pieces.jsx';
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
@@ -1207,6 +1207,10 @@ const useTodo = ( doc, show, facts, openShop, open ) => {
 		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), titleOf( item ), page.title ), run: () => show( page.id, item.id ) } ) ),
 		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
+		...todo.gone.map( ( { page, item } ) => ( { key: 'g' + item.id, icon: 'list', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'The list of "%1$s" (%2$s) was removed. Choose another one.', 'blocklify-ai' ), titleOf( item ), page.title ), run: () => show( page.id, item.id ) } ) ),
+		...todo.mails.map( ( { page, item, text } ) => ( { key: 'm' + item.id, icon: 'mail', text: sprintf( /* translators: %s: what was written as an email address */ __( 'Check where the mail of a form goes: %s', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
+		...todo.off.map( ( [ name, all ] ) => ( { key: 'o' + name, icon: 'plug', text: offText( name, all.length ), run: () => ( boot.can.plugins ? window.open( boot.urls.plugins, '_blank' ) : show( all[ 0 ].page.id, all[ 0 ].item.id ) ) } ) ),
+		...saleNotes( doc ).map( ( n ) => ( { key: n.key, icon: 'triangle-alert', text: n.text, run: () => window.open( n.url, '_blank' ) } ) ),
 		sells && { key: 'shop', icon: 'shopping-bag', text: __( 'Put the first product in your shop', 'blocklify-ai' ), run: openShop },
 		...emptyPartners( doc ).map( ( k ) => ( { key: k, icon: partnerWords[ k ].icon, text: partnerWords[ k ].first, run: () => open( k ) } ) ),
 		! news.total && news.add && hasNews( doc ) && { key: 'news', icon: 'newspaper', text: __( 'Write your first article', 'blocklify-ai' ), run: () => window.open( news.add, '_blank' ) },
@@ -1641,6 +1645,20 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 	const [ wish, setWish ] = useState( '' );
 	const [ state, setState ] = useState( {} );
 	const [ list, setList ] = useState( () => firstList( store.lists, doc ) );
+	const [ find, setFind ] = useState( '' );
+	const top = useRef();
+	const choose = ( slug ) => {
+		setCat( slug );
+		setFind( '' );
+		top.current?.scrollTo( 0, 0 );
+	};
+	const words = find.trim().toLowerCase().split( /\s+/ ).filter( Boolean );
+	const fits = ( ...texts ) => words.every( ( w ) => texts.join( ' ' ).toLowerCase().includes( w ) );
+	const cards = ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( s.category === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] );
+	const found = words.length ? studioSections.flatMap( ( s ) => {
+		const c = cats.find( ( x ) => x.slug === s.category );
+		return cards( s ).filter( ( x ) => fits( x.title, x.description || '', s.title, s.description, c?.title || '', c?.text || '' ) );
+	} ) : studioSections.filter( ( s ) => s.category === cat ).flatMap( cards );
 	const ask = async ( e ) => {
 		e.preventDefault();
 		setState( { busy: true } );
@@ -1660,14 +1678,24 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 			</form> }
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			<div className="bk-add">
-				<nav aria-label={ __( 'Purpose', 'blocklify-ai' ) }>{ cats.map( ( c ) => <button key={ c.slug } type="button" aria-pressed={ cat === c.slug } onClick={ () => setCat( c.slug ) }><strong>{ c.title }</strong><span>{ c.text }</span></button> ) }<button type="button" className="is-kept" aria-pressed={ cat === 'kept' } onClick={ () => setCat( 'kept' ) }><strong>{ __( 'Kept for later', 'blocklify-ai' ) }</strong><span>{ __( 'Sections you have put aside', 'blocklify-ai' ) }</span></button>{ hasTwins( doc ) && <button type="button" aria-pressed={ cat === 'twins' } onClick={ () => setCat( 'twins' ) }><strong>{ __( 'On several pages', 'blocklify-ai' ) }</strong><span>{ __( 'Change it once, and all pages follow', 'blocklify-ai' ) }</span></button> }</nav>
-				{ cat === 'twins' ? <TwinList doc={ doc } page={ page } Thumb={ Thumb } onAdd={ ( s ) => {
+				<div className="bk-add__side"><input type="search" value={ find } onChange={ ( e ) => {
+					setFind( e.target.value );
+					top.current?.scrollTo( 0, 0 );
+				} } placeholder={ __( 'Search sections', 'blocklify-ai' ) } aria-label={ __( 'Search sections', 'blocklify-ai' ) } />
+				<nav aria-label={ __( 'Purpose', 'blocklify-ai' ) }>{ cats.map( ( c ) => <button key={ c.slug } type="button" aria-pressed={ ! words.length && cat === c.slug } onClick={ () => choose( c.slug ) }><strong>{ c.title }</strong><span>{ c.text }</span></button> ) }<button type="button" className="is-kept" aria-pressed={ ! words.length && cat === 'kept' } onClick={ () => choose( 'kept' ) }><strong>{ __( 'Kept for later', 'blocklify-ai' ) }</strong><span>{ __( 'Sections you have put aside', 'blocklify-ai' ) }</span></button>{ hasTwins( doc ) && <button type="button" aria-pressed={ ! words.length && cat === 'twins' } onClick={ () => choose( 'twins' ) }><strong>{ __( 'On several pages', 'blocklify-ai' ) }</strong><span>{ __( 'Change it once, and all pages follow', 'blocklify-ai' ) }</span></button> }</nav></div>
+				<div className="bk-add__main" ref={ top }>
+				{ ! words.length && cat === 'twins' ? <TwinList doc={ doc } page={ page } Thumb={ Thumb } onAdd={ ( s ) => {
 					const { section, data, ...own } = twinCopy( s );
 					onAdd( section, data, own );
-				} } /> : cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
+				} } /> : ! words.length && cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
 					const { data, design, sample } = unpack( doc, page, s );
 					onAdd( s.section, data, { design, sample } );
-				} } /> : <div className="bk-add__list">{ cat === 'lists' && <ListPick value={ list } onChange={ setList } /> }{ studioSections.filter( ( s ) => s.category === cat ).flatMap( ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( cat === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] ) ).map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div> }
+				} } /> : <div className="bk-add__list">
+						{ ! words.length && cat === 'lists' && <ListPick value={ list } onChange={ setList } /> }
+						{ found.map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }
+						{ ! found.length && <p className="bk-muted">{ __( 'Nothing has this name. Try a simpler word, or choose a purpose on the left.', 'blocklify-ai' ) }</p> }
+					</div> }
+				</div>
 			</div>
 		</Dialog>
 	);
@@ -1712,11 +1740,26 @@ const AiDialog = ( { doc, id, onClose, onDone } ) => {
 	);
 };
 
+const offText = ( name, count ) => ( name
+	? sprintf( /* translators: 1: number, 2: name of a plugin */ _n( '%1$d section needs %2$s, which is switched off. Visitors do not see it.', '%1$d sections need %2$s, which is switched off. Visitors do not see them.', count, 'blocklify-ai' ), count, name )
+	: sprintf( /* translators: %d: number */ _n( '%d section belongs to a plugin that is switched off. Visitors do not see it.', '%d sections belong to a plugin that is switched off. Visitors do not see them.', count, 'blocklify-ai' ), count ) );
+
+/* Sections that wait for a first product, trip, course or article. */
+const waiting = ( doc ) => {
+	const { shop, news } = store;
+	const kinds = [ ...emptyPartners( doc ), ...( shop.plugin && ! shop.total ? [ 'shop' ] : [] ), ...( ! news.total ? [ 'news' ] : [] ) ];
+	return doc.pages.flatMap( ( page ) => page.sections.filter( ( s ) => kinds.includes( sectionBySlug[ s.section ]?.category ) ).map( ( item ) => ( { page, item } ) ) );
+};
+
 /* What a visitor would trip over. */
 const check = ( doc ) => {
 	const facts = {};
 	const samples = [];
 	const nowhere = [];
+	const mails = [];
+	const gone = [];
+	const off = {};
+	const { lists, shop } = store;
 	const walk = ( fields, data, item, page ) => Object.entries( fields ).forEach( ( [ name, field ] ) => {
 		const value = data[ name ];
 		if ( ! isShown( field, data ) || field.only ) {
@@ -1725,12 +1768,16 @@ const check = ( doc ) => {
 		if ( field.type === 'items' ) {
 			( value || [] ).forEach( ( x ) => walk( field.fields, x, item, page ) );
 		} else if ( typeof value === 'string' ) {
+			// Others than these fill themselves in: {year}, {trips}.
 			( value.match( /\{([a-z]+)\}/g ) || [] ).forEach( ( m ) => {
 				const f = m.slice( 1, -1 );
-				if ( ! doc.facts[ f ] && ! ( f === 'name' && doc.title ) ) {
+				if ( ( f in boot.fact_labels || ( f === 'shop' && ! shop.plugin ) ) && ! doc.facts[ f ] && ! ( f === 'name' && doc.title ) ) {
 					facts[ f ] = true;
 				}
 			} );
+			if ( name === 'mailto' && toPlain( value ).replace( /\{[a-z]+\}/g, 'a@b.cd' ).split( /[\s,;<>]+/ ).some( ( x ) => x && ! /^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test( x ) ) ) {
+				mails.push( { page, item, text: toPlain( value ) } );
+			}
 			if ( field.type === 'url' ) {
 				const button = data[ name.replace( '_url', '' ) ] || ( name === 'url' && data.button );
 				const target = leadsNowhere( doc, value );
@@ -1745,6 +1792,12 @@ const check = ( doc ) => {
 		const section = sectionBySlug[ item.section ];
 		section && walk( section.fields, item.data, item, page );
 		item.sample && samples.push( { page, item } );
+		section?.category === 'lists' && isGone( lists, item.data.list ) && gone.push( { page, item } );
+		if ( ! section ) {
+			const kind = item.section.split( '-' )[ 0 ];
+			const name = { trips: 'Yatra', courses: 'Sikshya', shop: shop.plugin === 'woocommerce' ? 'Ambikly' : shop.plugin ? 'WooCommerce' : 'Ambikly / WooCommerce' }[ kind ] || '';
+			( off[ name ] = off[ name ] || [] ).push( { page, item } );
+		}
 	} ) );
 	allFrames( doc ).forEach( ( item ) => {
 		const section = sectionBySlug[ item.section ];
@@ -1755,7 +1808,7 @@ const check = ( doc ) => {
 		walk( sectionBySlug[ doc.announce.section ].fields, doc.announce.data, doc.announce, page );
 		doc.announce.sample && samples.push( { page, item: doc.announce } );
 	}
-	return { facts: Object.keys( facts ), samples, nowhere, empty: doc.pages.filter( ( p ) => ! p.sections.length ) };
+	return { facts: Object.keys( facts ), samples, nowhere, mails, gone, off: Object.entries( off ), empty: doc.pages.filter( ( p ) => ! p.sections.length ) };
 };
 
 /* A long list shows its first rows. */
@@ -1824,7 +1877,9 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 		{ plan.can_menu && <Toggle label={ own ? __( 'Use this design on the whole site', 'blocklify-ai' ) : __( 'Use the fonts on the whole site', 'blocklify-ai' ) } help={ own ? __( 'Posts, search, shop and your other pages get this header, footer, colours and fonts, too.', 'blocklify-ai' ) : plan.block_theme ? __( 'Also gives all other pages, the header and the footer these colours and fonts.', 'blocklify-ai' ) : __( 'Also gives your theme the fonts you have chosen. Its colours stay as they are.', 'blocklify-ai' ) } checked={ o.whole_site } onChange={ toggle( 'whole_site' ) } /> }
 		{ ! news.total && news.add && hasNews( doc ) && <Toggle label={ __( 'Add three sample articles as drafts', 'blocklify-ai' ) } help={ __( 'They show how an article is built. Visitors do not see them, and undoing the launch removes them.', 'blocklify-ai' ) } checked={ !! o.samples } onChange={ toggle( 'samples' ) } /> }
 	</>;
-	const issues = todo.facts.length + todo.samples.length + todo.nowhere.length + todo.empty.length;
+	const sale = saleNotes( doc );
+	const wait = waiting( doc );
+	const issues = todo.facts.length + todo.samples.length + todo.nowhere.length + todo.empty.length + todo.mails.length + todo.gone.length + todo.off.length + sale.length + wait.length;
 	const where = ( { page, item }, i, text ) => <li key={ i }><button type="button" onClick={ () => show( page.id, item.id ) }>{ page.title }: { text || titleOf( item ) }</button></li>;
 	return (
 		<Dialog title={ doc.status === 'live' ? __( 'Launch your changes', 'blocklify-ai' ) : __( 'Ready to launch?', 'blocklify-ai' ) } onClose={ onClose } wide footer={ <>
@@ -1840,6 +1895,11 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><Some rows={ todo.samples.map( ( x, i ) => where( x, i ) ) } /></div></div> }
 					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><Some rows={ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
 					{ todo.empty.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Empty pages', 'blocklify-ai' ) }</strong><p>{ todo.empty.map( ( p ) => p.title ).join( ', ' ) }</p></div></div> }
+					{ sale.map( ( n ) => <div key={ n.key } className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ n.title }</strong><p>{ n.text }</p><Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button></div></div> ) }
+					{ todo.off.map( ( [ name, all ] ) => <div key={ name } className="bk-issue"><Icon name="plug" /><div><strong>{ __( 'A plugin is switched off', 'blocklify-ai' ) }</strong><p>{ offText( name, all.length ) }</p></div></div> ) }
+					{ todo.gone.length > 0 && <div className="bk-issue"><Icon name="list" /><div><strong>{ __( 'Their list was removed', 'blocklify-ai' ) }</strong><Some rows={ todo.gone.map( ( x, i ) => where( x, i ) ) } /></div></div> }
+					{ todo.mails.length > 0 && <div className="bk-issue"><Icon name="mail" /><div><strong>{ __( 'Not an email address', 'blocklify-ai' ) }</strong><Some rows={ todo.mails.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
+					{ wait.length > 0 && <div className="bk-issue"><Icon name="clock" /><div><strong>{ __( 'They wait for a first entry', 'blocklify-ai' ) }</strong><p>{ __( 'Visitors do not see these sections yet. Each one appears by itself when there is something in it.', 'blocklify-ai' ) }</p><Some rows={ wait.map( ( x, i ) => where( x, i ) ) } /></div></div> }
 					<h3>{ __( 'What is made', 'blocklify-ai' ) }</h3>
 					{ ! plan && ! error && <Spinner /> }
 					{ plan && <>

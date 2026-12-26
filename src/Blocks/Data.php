@@ -137,7 +137,7 @@ final class Data {
 				$text  = isset( $facts[ $fact ] ) ? trim( (string) $facts[ $fact ] ) : '';
 
 				if ( '' !== $text && 'call' === $name ) {
-					return 'tel:' . preg_replace( '/[^\d+]/', '', $text );
+					return 'tel:' . \Blocklify\Lists\Values::dial( $text );
 				}
 
 				return '' !== $text && 'write' === $name ? 'mailto:' . sanitize_email( $text ) : $text;

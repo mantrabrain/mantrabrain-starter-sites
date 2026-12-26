@@ -62,6 +62,7 @@ final class Shop {
 			'categories' => self::categories(),
 			'currency'   => self::currency(),
 			'pages'      => self::pages(),
+			'closed'     => $is_woo && 'yes' === get_option( 'woocommerce_coming_soon' ) && current_user_can( 'manage_woocommerce' ) ? admin_url( 'admin.php?page=wc-settings&tab=site-visibility' ) : '',
 			'links'      => $is_woo ? array(
 				'products' => admin_url( 'edit.php?post_type=product' ),
 				'orders'   => admin_url( 'admin.php?page=wc-orders' ),
@@ -244,6 +245,15 @@ final class Shop {
 	 */
 	public static function is_product() {
 		return ! empty( $_GET['ambikly_product'] ) && 'ambikly' === self::active() && is_page() && ( has_block( 'ambikly/shop', get_queried_object() ) || has_shortcode( get_queried_object()->post_content, 'ambikly_shop' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only asks which page this is.
+	}
+
+	/**
+	 * Whether there is a product to show.
+	 *
+	 * @return bool
+	 */
+	public static function has() {
+		return 'woocommerce' === self::active() ? (bool) wp_count_posts( 'product' )->publish : (bool) self::newest();
 	}
 
 	/**

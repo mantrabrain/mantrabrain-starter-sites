@@ -44,7 +44,7 @@ return array(
 				if ( 'email' === $way && is_email( $email ) ) {
 					$value = '<a href="mailto:' . esc_attr( $email ) . '">' . $value . '</a>';
 				} elseif ( 'phone' === $way ) {
-					$value = '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $plain( $value ) ) ) . '">' . $value . '</a>';
+					$value = '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $plain( $value ) ) ) . '">' . $value . '</a>';
 				}
 
 				$left .= Blocks::group( $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '22px' ) ) ) ) );

@@ -258,6 +258,7 @@ return array(
 		'title'       => __( 'Large story with a list', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'The newest story with a photo large, the next ones beside it. A post you pin in WordPress comes first.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '4', '5', '6', '7' ), '6' ), array( 'showtopic', 'showdate', 'showauthor', 'showexcerpt' ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $line, $story, $number ) {
 			$empty = $waiting( $d, $t, 3 );
@@ -278,6 +279,7 @@ return array(
 		'title'       => __( 'One category', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'One large story and four small ones, all from the same category.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '3', '5' ), '5' ), array( 'showdate', 'showexcerpt' ), 'See all' ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story, $number ) {
 			$empty = $waiting( $d, $t, 3 );
@@ -299,6 +301,7 @@ return array(
 		'title'       => __( 'Categories side by side', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'Two to four categories, each with its newest stories below each other.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => array(
 			'title'     => F::text( '' ),
 			'topics'    => F::items( array( 'topic' => $topic ), array( array( 'top:1' ), array( 'top:2' ), array( 'top:3' ) ), 4 ),
@@ -354,6 +357,7 @@ return array(
 		'title'       => __( 'Short list', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'Many stories in little room, with small photos.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => $fields( 'More stories', $many( array( '4', '6', '8', '10', '12' ), '6' ), array( 'showtopic', 'showdate' ), 'See all', array( 'columns' => $many( array( 'col1', 'col2', 'col3' ), 'col2' ) ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $line ) {
 			$top     = $head( $d, $t );
@@ -367,6 +371,7 @@ return array(
 		'title'       => __( 'Line of headlines', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'A thin band with the newest headlines, for the top of the front page.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'tone'        => 'soft',
 		'fields'      => array( 'title' => F::text( 'Just in' ), 'topic' => $topic, 'count' => $many( array( '3', '4' ), '4' ), 'showdate' => $switch( true ) ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $waiting ) {
@@ -386,6 +391,7 @@ return array(
 		'title'       => __( 'All stories in a grid', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'Cards with photos, and page numbers to go further back.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => $fields( 'Latest stories', $many( array( '3', '4', '6', '8', '9', '12' ), '6' ), array( 'showtopic', 'showdate', 'showexcerpt' ), '', array( 'columns' => $many( array( 'col2', 'col3', 'col4' ), 'col3' ), 'pages' => $pages ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story ) {
 			$top     = $head( $d, $t );
@@ -400,6 +406,7 @@ return array(
 		'title'       => __( 'One story after the other', 'blocklify-ai' ),
 		'category'    => 'blog',
 		'description' => __( 'Large photos and a few sentences, like a diary. Good for a personal blog.', 'blocklify-ai' ),
+		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '3', '5', '8' ), '5' ), array( 'showdate', 'showexcerpt' ), '', array( 'pages' => array( 'default' => 'older' ) + $pages ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story ) {
 			$top   = $head( $d, $t );

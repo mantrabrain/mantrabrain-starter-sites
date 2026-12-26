@@ -30,15 +30,15 @@ final class Partners {
 	);
 
 	/**
-	 * Until its setup is done, Yatra sends every screen of the dashboard there. The studio opens all the same; the setup
-	 * waits on the pages of Yatra.
+	 * Until its setup is done, Yatra sends every screen of the dashboard there, and with them messages of forms, downloads and
+	 * the block editor. The setup waits on the pages of Yatra.
 	 */
 	public static function hooks() {
 		add_filter(
 			'yatra_enable_setup_wizard',
 			static function ( $on ) {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which screen it is.
-				return $on && ! ( is_admin() && isset( $_GET['page'] ) && 'blocklify-ai' === $_GET['page'] );
+				return $on && ( ! is_admin() || ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) && 0 === strpos( $_GET['page'], 'yatra' ) ) );
 			}
 		);
 
@@ -221,6 +221,21 @@ final class Partners {
 		}
 
 		return false;
+	}
+
+	/**
+	 * In the studio, where a section stands whose plugin is switched off.
+	 *
+	 * @param string $slug
+	 * @return string
+	 */
+	public static function missing( $slug ) {
+		$names = array( 'trips' => 'Yatra', 'courses' => 'Sikshya', 'shop' => 'Ambikly' );
+		$kind  = strtok( $slug, '-' );
+		/* translators: %s: name of a plugin */
+		$text = isset( $names[ $kind ] ) ? sprintf( __( 'This section needs the plugin %s, which is switched off. Visitors do not see it until it is back.', 'blocklify-ai' ), 'shop' === $kind ? 'Ambikly / WooCommerce' : $names[ $kind ] ) : __( 'This section belongs to a plugin or theme that is switched off. Visitors do not see it until it is back.', 'blocklify-ai' );
+
+		return '<div style="padding:48px 24px;text-align:center;background:repeating-linear-gradient(45deg,#f4f4f5 0 12px,#ececee 12px 24px);color:#3f3f46;font:16px/1.6 system-ui,sans-serif">' . esc_html( $text ) . '</div>';
 	}
 
 	/**

@@ -18,6 +18,7 @@ use Blocklify\Core\Settings;
 use Blocklify\Design\Classes;
 use Blocklify\Design\Part;
 use Blocklify\Design\Section;
+use Blocklify\Design\Needs;
 use Blocklify\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
@@ -385,17 +386,34 @@ final class Library {
 		$section = self::get( $slug );
 
 		if ( ! $section ) {
-			return '';
+			return empty( $context['mark'] ) ? '' : \Blocklify\Partners\Partners::missing( $slug );
 		}
 
 		self::$marked = ! empty( $context['mark'] );
 
 		$design = self::clean_design( $design, $section );
+		$needs  = isset( $section['needs'] ) ? ( is_callable( $section['needs'] ) ? call_user_func( $section['needs'], self::clean_data( $data, $section['fields'] ) ) : $section['needs'] ) : array();
+
+		if ( $needs && ! self::$marked ) {
+			$design['needs'] = $needs;
+		}
+
 		$styles = array_merge( Styles::defaults(), ! empty( $context['styles'] ) ? $context['styles'] : Styles::get() );
 		$tone   = ( new Tone( $design, $styles ) )->paint( ! empty( $section['cover'] ) );
 
 		Blocks::$rules = isset( $section['frame'] ) ? array() : self::rules( $design, $styles );
 		$data = self::prepare( self::clean_data( $data, $section['fields'] ), $section['fields'], $context );
+
+		foreach ( self::$marked ? $needs : array() as $word ) {
+			// Nobody but the studio sees the note.
+			if ( Needs::note( $word ) && ! Needs::is_met( $word ) ) {
+				self::$marked  = false;
+				Blocks::$rules = array();
+
+				return $tone->section( $tone->text( Needs::note( $word ), 'l', true ) );
+			}
+		}
+
 		$html = call_user_func( $section['render'], $data, $tone, isset( $context['frame'] ) ? $context['frame'] : array( 'menu' => array(), 'site' => '', 'home' => home_url( '/' ), 'cart' => '' ) );
 
 		self::$marked  = false;

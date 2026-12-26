@@ -45,6 +45,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'The newest products of your shop, or of one category.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Shop', 'New in the shop', '' ), array( 'category' => $category, 'count' => $count ), F::buttons( 'See all products', '{shop}' ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
 			return $t->section( $t->intro( $d ) . $products( $d, array() ) . $t->buttons( $d, true, '32px' ) );
@@ -55,6 +56,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'The bestsellers of WooCommerce, or the products marked as featured in Ambikly.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'products', 'filled' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Shop', 'What customers love', '' ), array( 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
@@ -66,6 +68,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'Products of your shop with a lower price.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Sale', 'For a better price', '' ), array( 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
 			return $t->section( $t->intro( $d ) . $products( $d, array( 'woocommerceOnSale' => true ), array( 'onSale' => true ) ) );
@@ -76,6 +79,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'One row of products that moves sideways.', 'blocklify-ai' ),
 		'when'        => $has_ambikly,
+		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Shop', 'Have a look around', '' ), array( 'category' => $category, 'count' => array( 'default' => '8' ) + $count ), F::buttons( 'See all products', '{shop}' ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
 			return $t->section( $t->intro( $d ) . $products( $d, array(), array( 'columns' => 4, 'layout' => 'carousel' ) ) . $t->buttons( $d, true, '32px' ) );
@@ -86,16 +90,14 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'A single product with its photo, price and the button for the cart.', 'blocklify-ai' ),
 		'when'        => $has_ambikly,
+		'needs'       => array( 'products' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( '', '', '' ), array( 'product' => array( 'type' => 'product', 'default' => 0 ), 'photoside' => array( 'type' => 'choice', 'choices' => array( 'left', 'right' ), 'default' => 'left' ) ) ),
 		'render'      => static function ( $d, $t ) {
-			$id = $d['product'] ? $d['product'] : Shop::newest();
+			// Where none was chosen it is the newest one at the time of the visit.
+			$product = $d['product'] ? array( 'productId' => $d['product'] ) : array( 'productId' => Shop::newest(), 'className' => 'bk-newest' );
 
-			if ( ! $id ) {
-				return Library::is_marked() ? $t->section( $t->text( __( 'Your shop has no products yet. Add the first one under Shop.', 'blocklify-ai' ), 'l', true ) ) : '';
-			}
-
-			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/featured-product', array( 'productId' => $id, 'mediaPosition' => $d['photoside'] ) ) );
+			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/featured-product', $product + array( 'mediaPosition' => $d['photoside'] ) ) );
 		},
 	),
 	'shop-categories' => array(
@@ -103,6 +105,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'The categories of your shop with their photos.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'products', 'filled' ),
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
 		'render'      => static function ( $d, $t ) {
 			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'bk-cats' ) ) ) );
@@ -113,6 +116,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'A large search field for the shop.', 'blocklify-ai' ),
 		'when'        => $has_ambikly,
+		'needs'       => array( 'products' ),
 		'tone'        => 'soft',
 		'fields'      => F::intro( '', 'What are you looking for?', '' ),
 		'render'      => static function ( $d, $t ) {
@@ -124,6 +128,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'All products of your Ambikly shop, with search, filters and pages.', 'blocklify-ai' ),
 		'when'        => $has_ambikly,
+		'needs'       => array( 'products' ),
 		'fields'      => F::intro( 'Shop', 'Our products', '' ),
 		'render'      => static function ( $d, $t ) {
 			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/shop' ) );
@@ -134,6 +139,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'A clock counts down to the end of the sale, above the reduced products.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'products', 'filled' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Sale', 'Only for a few days', '' ), array( 'ends' => array( 'type' => 'day', 'default' => '' ), 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
@@ -167,6 +173,7 @@ return array(
 		'category'    => 'shop',
 		'description' => __( 'A banner that leads to the shop.', 'blocklify-ai' ),
 		'when'        => $has_shop,
+		'needs'       => array( 'shop' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( $offer, array( 'photo' => F::photo( 'bowls' ) ) ),
 		'render'      => static function ( $d, $t ) {

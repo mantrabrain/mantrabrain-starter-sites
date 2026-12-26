@@ -1,24 +1,27 @@
 /* Lists in the studio: homes, jobs, places. Make one, write its entries, choose its fields, and show it on a page. */
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, sectionBySlug, clone } from './core.js';
+import { __, _n, sprintf, boot, api, update, store, useStore, sectionBySlug, clone } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Field, Dialog, Confirm, PhotoPicker, usePhoto, photoCache, toast, cx, Menu, Badge } from './ui.jsx';
 
 const put = ( list ) => update( { lists: { ...store.lists, lists: store.lists.lists.some( ( l ) => l.id === list.id ) ? store.lists.lists.map( ( l ) => ( l.id === list.id ? list : l ) ) : [ ...store.lists.lists, list ] } } );
 const isList = ( slug ) => sectionBySlug[ slug ]?.category === 'lists';
 
+/* The owner took it away, and no other list may stand in its place. */
+export const isGone = ( lists, id ) => !! id && !! lists.gone?.[ id ] && ! lists.lists.some( ( l ) => l.id === id );
+
 /* Lists the pages name that are not made yet. */
 const planned = ( doc, lists ) => {
 	const names = new Set( doc.pages.flatMap( ( p ) => p.sections ).filter( ( s ) => isList( s.section ) ).map( ( s ) => s.data.list ) );
-	return lists.kinds.filter( ( k ) => names.has( k.id ) && ! lists.lists.some( ( l ) => l.id === k.id ) );
+	return lists.kinds.filter( ( k ) => names.has( k.id ) && ! isGone( lists, k.id ) && ! lists.lists.some( ( l ) => l.id === k.id ) );
 };
 export const usesLists = ( doc, lists ) => lists.lists.length > 0 || planned( doc, lists ).length > 0;
 
 /* What a section can show: lists that are there, and ready-made kinds. */
 const choices = ( lists ) => [
 	...lists.lists.map( ( l ) => [ l.id, l.many ] ),
-	...( lists.can_change ? lists.kinds.filter( ( k ) => k.fields.length && ! lists.lists.some( ( l ) => l.id === k.id ) ).map( ( k ) => [ k.id, sprintf( /* translators: %s: name of a list, for example Properties */ __( '%s (new)', 'blocklify-ai' ), k.many ) ] ) : [] ),
+	...( lists.can_change ? lists.kinds.filter( ( k ) => k.fields.length && ! isGone( lists, k.id ) && ! lists.lists.some( ( l ) => l.id === k.id ) ).map( ( k ) => [ k.id, sprintf( /* translators: %s: name of a list, for example Properties */ __( '%s (new)', 'blocklify-ai' ), k.many ) ] ) : [] ),
 ];
-export const firstList = ( lists, doc ) => planned( doc, lists )[ 0 ]?.id || lists.lists[ 0 ]?.id || 'property';
+export const firstList = ( lists, doc ) => planned( doc, lists )[ 0 ]?.id || lists.lists[ 0 ]?.id || lists.kinds.find( ( k ) => ! isGone( lists, k.id ) )?.id || 'property';
 
 export const ListPick = ( { value, onChange } ) => {
 	const { lists } = useStore();
@@ -33,8 +36,12 @@ export const ListPick = ( { value, onChange } ) => {
 export const ListField = ( { type, label, data, value, onChange } ) => {
 	const { lists } = useStore();
 	const list = lists.lists.find( ( l ) => l.id === data.list ) || lists.kinds.find( ( k ) => k.id === data.list ) || lists.lists[ 0 ] || lists.kinds[ 0 ];
+	const gone = isGone( lists, data.list );
 	if ( type === 'list' ) {
-		return <Select label={ label } value={ value || list.id } onChange={ onChange } options={ choices( lists ) } />;
+		return <Select label={ label } error={ gone ? sprintf( /* translators: %s: name of a list */ __( 'The list "%s" was removed. Choose another one, or remove this section.', 'blocklify-ai' ), lists.gone[ data.list ] ) : '' } value={ value || list.id } onChange={ onChange } options={ [ ...( gone ? [ [ data.list, '–' ] ] : [] ), ...choices( lists ) ] } />;
+	}
+	if ( gone ) {
+		return null;
 	}
 	if ( type === 'listcat' ) {
 		return list.groups?.length ? <Select label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'Only from: %s', 'blocklify-ai' ), list.group ) } value={ value || 0 } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ [ 0, __( 'All', 'blocklify-ai' ) ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> : null;
@@ -153,7 +160,7 @@ const Gallery = ( { label, value, onChange } ) => <fieldset className="bk-listga
 
 const inputs = { date: { type: 'date' }, link: { type: 'url', placeholder: 'https://' }, email: { type: 'email' }, phone: { type: 'tel' }, number: { inputMode: 'decimal' }, price: { inputMode: 'decimal' } };
 
-const EntryValue = ( { field, value, list, onChange } ) => {
+const EntryValue = ( { field, value, list, onChange, error } ) => {
 	const sign = boot.lists.currencies.find( ( c ) => c.id === list.currency )?.sign || list.currency;
 	const hint = field.type === 'price' ? [ sign, field.unit ].filter( Boolean ).join( ' ' ) : field.unit;
 	const label = hint && ! field.label.toLowerCase().includes( hint.toLowerCase() ) ? `${ field.label } (${ hint })` : field.label;
@@ -171,7 +178,7 @@ const EntryValue = ( { field, value, list, onChange } ) => {
 		case 'gallery':
 			return <Gallery label={ label } value={ value || [] } onChange={ onChange } />;
 		default:
-			return <Text label={ label } value={ value || '' } onChange={ onChange } { ...( inputs[ field.type ] || {} ) } />;
+			return <Text label={ label } error={ error } value={ value || '' } onChange={ onChange } { ...( inputs[ field.type ] || {} ) } />;
 	}
 };
 
@@ -224,7 +231,8 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 				onClose();
 			}
 		} catch ( x ) {
-			setState( { error: x.message } );
+			setState( { error: x.message, fields: x.data?.fields } );
+			x.data?.fields && window.setTimeout( () => form.current?.querySelector( '[aria-invalid=true]' )?.focus(), 50 );
 		}
 	};
 	return <Dialog title={ id ? list.one : sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'blocklify-ai' ), list.one ) } onClose={ close } wide className="is-entry" footer={ e && <>
@@ -248,7 +256,7 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 					? <div className="bk-newgroup">{ list.groups.length > 0 && <Select label={ list.group } value={ e.group || 0 } onChange={ ( v ) => set( 'group' )( Number( v ) ) } options={ [ [ 0, '–' ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> }<Button small icon="plus" onClick={ () => setFresh( '' ) }>{ list.groups.length ? __( 'New', 'blocklify-ai' ) : list.group }</Button></div>
 					: <div className="bk-newgroup"><Text label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'New: %s', 'blocklify-ai' ), list.group ) } value={ fresh } onChange={ setFresh } maxLength={ 100 } /><Button small icon="x" label={ __( 'Cancel', 'blocklify-ai' ) } onClick={ () => setFresh( null ) } /></div> }
 			</div>
-			<div className="bk-entryform__fields">{ list.fields.map( ( f ) => <div key={ f.key } className={ [ 'long', 'gallery', 'choices', 'place' ].includes( f.type ) ? 'is-wide' : '' }><EntryValue field={ f } list={ list } value={ e.values[ f.key ] } onChange={ ( v ) => setE( ( old ) => ( { ...old, values: { ...old.values, [ f.key ]: v } } ) ) } /></div> ) }</div>
+			<div className="bk-entryform__fields">{ list.fields.map( ( f ) => <div key={ f.key } className={ [ 'long', 'gallery', 'choices', 'place' ].includes( f.type ) ? 'is-wide' : '' }><EntryValue field={ f } list={ list } error={ state.fields?.[ f.key ] } value={ e.values[ f.key ] } onChange={ ( v ) => setE( ( old ) => ( { ...old, values: { ...old.values, [ f.key ]: v } } ) ) } /></div> ) }</div>
 			{ e.is_rich
 				? <Notice action={ <Button small href={ e.edit } target="_blank">{ __( 'Open it', 'blocklify-ai' ) }</Button> }>{ __( 'The description was made in the block editor, with more than text. Change it there.', 'blocklify-ai' ) }</Notice>
 				: <Text long rows={ 6 } label={ __( 'Description', 'blocklify-ai' ) } value={ e.text } onChange={ set( 'text' ) } help={ __( 'An empty line begins a new paragraph.', 'blocklify-ai' ) } /> }
@@ -294,6 +302,10 @@ const SettingsDialog = ( { list, onClose, onSaved } ) => {
 	const [ l, setL ] = useState( () => ( { ...clone( list ), fields: list.fields.map( ( f ) => ( { ...f, id: f.key } ) ) } ) );
 	const [ state, setState ] = useState( {} );
 	const [ gone, setGone ] = useState( false );
+	const [ leave, setLeave ] = useState( false );
+	const start = useRef( '' );
+	start.current = start.current || JSON.stringify( l );
+	const close = () => ( JSON.stringify( l ) !== start.current ? setLeave( true ) : onClose() );
 	const set = ( key ) => ( v ) => setL( ( old ) => ( { ...old, [ key ]: v } ) );
 	const fields = ( fn ) => setL( ( old ) => ( { ...old, fields: fn( [ ...old.fields ] ) } ) );
 	const lost = list.fields.filter( ( f ) => ! l.fields.some( ( x ) => x.key === f.key ) );
@@ -310,8 +322,8 @@ const SettingsDialog = ( { list, onClose, onSaved } ) => {
 			setGone( false );
 		}
 	};
-	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s: names and fields', 'blocklify-ai' ), list.many ) } onClose={ onClose } wide footer={ <>
-		<Button onClick={ onClose }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
+	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s: names and fields', 'blocklify-ai' ), list.many ) } onClose={ close } wide footer={ <>
+		<Button onClick={ close }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
 		<Button kind="primary" busy={ state.busy } disabled={ ! l.one.trim() || ! l.many.trim() } onClick={ () => ( lost.length ? setGone( true ) : save() ) }>{ __( 'Save', 'blocklify-ai' ) }</Button>
 	</> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
@@ -343,6 +355,7 @@ const SettingsDialog = ( { list, onClose, onSaved } ) => {
 			</section>
 		</div>
 		{ gone && <Confirm title={ sprintf( /* translators: %s: names of fields */ __( 'Take away: %s?', 'blocklify-ai' ), lost.map( ( f ) => f.label ).join( ', ' ) ) } yes={ __( 'Take away', 'blocklify-ai' ) } danger onClose={ () => setGone( false ) } onYes={ save }><p>{ __( 'The entries do not show it any more. What was written there stays stored and comes back with a field of the same name.', 'blocklify-ai' ) }</p></Confirm> }
+		{ leave && <Confirm title={ __( 'Close without saving?', 'blocklify-ai' ) } yes={ __( 'Close', 'blocklify-ai' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'Your changes to the names and fields are lost.', 'blocklify-ai' ) }</p></Confirm> }
 	</Dialog>;
 };
 
@@ -462,6 +475,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 				const part = await api( 'POST', `/lists/${ list.id }/import`, { rows: body.slice( i, i + size ), batch: batch.current, photos } );
 				sum.added += part.added;
 				sum.changed += part.changed;
+				sum.date = sum.date || part.date;
 				sum.notes.push( ...part.notes );
 				put( part.list );
 			} catch ( e ) {
@@ -496,7 +510,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 		: running ? <Button onClick={ () => {
 			stop.current = true;
 		} }>{ __( 'Stop', 'blocklify-ai' ) }</Button>
-			: rows && <><Button onClick={ () => setRows( null ) }>{ __( 'Another file', 'blocklify-ai' ) }</Button><Button kind="primary" disabled={ match.title === undefined && idAt < 0 } onClick={ start }>{ sprintf( /* translators: %d: number of entries */ __( 'Bring in %d entries', 'blocklify-ai' ), rows.length - 1 ) }</Button></> }>
+			: rows && <><Button onClick={ () => setRows( null ) }>{ __( 'Another file', 'blocklify-ai' ) }</Button><Button kind="primary" disabled={ match.title === undefined && idAt < 0 } onClick={ start }>{ sprintf( /* translators: %d: number of entries */ _n( 'Bring in %d entry', 'Bring in %d entries', rows.length - 1, 'blocklify-ai' ), rows.length - 1 ) }</Button></> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ ! rows && <>
 			<p>{ __( 'Save your table as CSV: every spreadsheet program can do it. The first line has the names of the columns.', 'blocklify-ai' ) }</p>
@@ -526,7 +540,8 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 		</> }
 		{ running && <div className="bk-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'blocklify-ai' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'blocklify-ai' ), state.at, state.of ) }</p></div> }
 		{ done && <>
-			<Notice kind={ done.stopped ? 'warning' : 'success' }>{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d new entries, %2$d changed.', 'blocklify-ai' ), done.added, done.changed ) }</Notice>
+			<Notice kind={ done.stopped ? 'warning' : 'success' }>{ sprintf( /* translators: %d: number */ _n( '%d new entry', '%d new entries', done.added, 'blocklify-ai' ), done.added ) + ( done.changed ? ', ' + sprintf( /* translators: %d: number */ __( '%d changed', 'blocklify-ai' ), done.changed ) : '' ) + '.' }</Notice>
+			{ done.date && <Notice>{ done.date }</Notice> }
 			{ done.notes.length > 0 && <><h3>{ __( 'What did not fit', 'blocklify-ai' ) }</h3><ul className="bk-importnotes">{ done.notes.slice( 0, 100 ).map( ( n, i ) => <li key={ i }>{ n }</li> ) }{ done.notes.length > 100 && <li>{ sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), done.notes.length - 100 ) }</li> }</ul></> }
 			{ done.changed > 0 && <p className="bk-muted">{ __( '"Take it back" removes the new entries. Changed ones have their earlier versions in the block editor.', 'blocklify-ai' ) }</p> }
 		</> }
@@ -557,7 +572,7 @@ const CodeDialog = ( { list, onClose } ) => {
 
 /* ---- The panel ---- */
 
-const OneList = ( { list, add, redraw, onGone, isNew } ) => {
+const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 	const { lists } = useStore();
 	const [ data, setData ] = useState( null );
 	const [ find, setFind ] = useState( '' );
@@ -645,11 +660,12 @@ const OneList = ( { list, add, redraw, onGone, isNew } ) => {
 		{ dialog?.type === 'settings' && <SettingsDialog list={ list } onClose={ () => setDialog( null ) } onSaved={ fresh } /> }
 		{ dialog?.type === 'import' && <ImportDialog list={ list } onClose={ () => setDialog( null ) } onDone={ fresh } /> }
 		{ dialog?.type === 'code' && <CodeDialog list={ list } onClose={ () => setDialog( null ) } /> }
-		{ dialog?.type === 'remove' && <RemoveDialog list={ list } onClose={ () => setDialog( null ) } onGone={ onGone } /> }
+		{ dialog?.type === 'remove' && <RemoveDialog list={ list } doc={ doc } onClose={ () => setDialog( null ) } onGone={ onGone } /> }
 	</>;
 };
 
-const RemoveDialog = ( { list, onClose, onGone } ) => {
+const RemoveDialog = ( { list, doc, onClose, onGone } ) => {
+	const used = doc.pages.filter( ( p ) => p.sections.some( ( s ) => isList( s.section ) && ( s.data.list === list.id || ( ! s.data.list && store.lists.lists[ 0 ].id === list.id ) ) ) ).map( ( p ) => p.title );
 	const [ entries, setEntries ] = useState( list.total === list.samples );
 	return <Confirm title={ sprintf( /* translators: %s: name of a list */ __( 'Remove the list "%s"?', 'blocklify-ai' ), list.many ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ async () => {
 		let answer;
@@ -659,7 +675,7 @@ const RemoveDialog = ( { list, onClose, onGone } ) => {
 		update( { lists: answer } );
 		onGone();
 	} }>
-		<p>{ __( 'Its pages and the sections that show it are empty from then on.', 'blocklify-ai' ) }</p>
+		<p>{ __( 'The page of each entry goes, and visitors do not see the sections with this list any more.', 'blocklify-ai' ) }{ used.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'On this website it stands on: %s.', 'blocklify-ai' ), used.join( ', ' ) ) }</p>
 		{ list.total > 0 && <Toggle label={ sprintf( /* translators: %d: number of entries */ __( 'Also delete its %d entries for good', 'blocklify-ai' ), list.total ) } help={ __( 'Off keeps them stored. They come back when you make the same kind of list again.', 'blocklify-ai' ) } checked={ entries } onChange={ setEntries } /> }
 	</Confirm>;
 };
@@ -690,7 +706,7 @@ export const ListsPanel = ( { doc, add, redraw } ) => {
 		{ many && <ul className="bk-listtabs">{ all.map( ( l ) => <li key={ l.id }><button type="button" aria-expanded={ list?.id === l.id } onClick={ () => setOpen( list?.id === l.id ? '' : l.id ) }><Icon name={ l.icon } size={ 17 } /><span>{ l.many }</span><small>{ l.total }</small></button></li> ) }</ul> }
 		{ ! list && soon.map( ( k ) => <div key={ k.id } className="bk-soon"><Icon name={ k.icon } size={ 20 } /><div><strong>{ k.many }</strong><p>{ __( 'Your pages show samples so far. Start the list to write your own entries, or leave it to the launch.', 'blocklify-ai' ) }</p>
 			<div className="bk-row"><Button small kind="primary" busy={ busy === k.id } disabled={ !! busy } onClick={ () => begin( k, true ) }>{ __( 'Start this list', 'blocklify-ai' ) }</Button><Button small kind="ghost" disabled={ !! busy } onClick={ () => begin( k, false ) }>{ __( 'Without samples', 'blocklify-ai' ) }</Button></div></div></div> ) }
-		{ list && <OneList key={ list.id } list={ list } add={ add } redraw={ redraw } isNew={ fresh === list.id } onGone={ () => {
+		{ list && <OneList key={ list.id } list={ list } doc={ doc } add={ add } redraw={ redraw } isNew={ fresh === list.id } onGone={ () => {
 			setOpen( '' );
 			redraw();
 		} } /> }

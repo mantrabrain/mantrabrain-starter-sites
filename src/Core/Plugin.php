@@ -58,6 +58,7 @@ final class Plugin {
 			'share'    => \Blocklify\Builder\Share::class,
 			'design'   => \Blocklify\Design\Styles::class,
 			'when'     => \Blocklify\Design\When::class,
+			'needs'    => \Blocklify\Design\Needs::class,
 			'cart'     => \Blocklify\Shop\Cart::class,
 			'partners' => \Blocklify\Partners\Partners::class,
 			'blocks'   => \Blocklify\Blocks\Group::class,

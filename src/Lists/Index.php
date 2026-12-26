@@ -483,6 +483,8 @@ final class Index {
 		}
 		if ( 'byname' === $order ) {
 			$by = 'e.title, e.post_id';
+		} elseif ( 'starfirst' === $order ) {
+			$by = 'e.star DESC, e.day DESC, e.post_id DESC';
 		} elseif ( preg_match( '/^([+-])([a-z0-9_]+)$/', $order, $m ) && isset( $list['fields'][ $m[2] ] ) ) {
 			// Entries without this value come last.
 			$join = " LEFT JOIN $values s ON s.post_id = e.post_id AND " . $wpdb->prepare( 's.field = %s', $m[2] ) . ' AND s.n = 0';

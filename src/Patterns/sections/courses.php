@@ -33,15 +33,6 @@ $grid = static function ( $d, $attrs = array() ) {
 	return Blocks::block( 'sikshya/course-grid', array_merge( array( 'perPage' => $many, 'columns' => $many % 4 ? 3 : 4 ), ! empty( $d['coursegroup'] ) ? array( 'categories' => array( $d['coursegroup'] ) ) : array(), $attrs ) );
 };
 
-/** What stands in the studio while there is nothing to show. */
-$or_none = static function ( $t, $html ) {
-	if ( Courses::newest() ) {
-		return $t->section( $html );
-	}
-
-	return Library::is_marked() ? $t->section( $t->text( __( 'There are no courses yet. Add the first one under Courses.', 'blocklify-ai' ), 'l', true ) ) : '';
-};
-
 $search = Blocks::block( 'sikshya/course-search', array( 'className' => 'bk-partner-search' ) );
 
 return array(
@@ -50,6 +41,7 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'A large photo with the title and a search field for your courses.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses' ),
 		'tone'        => 'dark',
 		'cover'       => true,
 		'fields'      => array_merge( F::intro( '', 'What would you like to be able to do?', 'Lessons you take when you have time, with a teacher who answers.' ), array( 'photo' => F::photo( 'classroom' ) ) ),
@@ -81,9 +73,10 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'The newest courses, or those of one category.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Courses', 'Start this week', '' ), array( 'coursegroup' => $group, 'count' => $count ), F::buttons( 'See all courses', '{courses}' ) ),
-		'render'      => static function ( $d, $t ) use ( $grid, $or_none ) {
-			return $or_none( $t, $t->intro( $d ) . $grid( $d ) . $t->buttons( $d, true, '32px' ) );
+		'render'      => static function ( $d, $t ) use ( $grid ) {
+			return $t->section( $t->intro( $d ) . $grid( $d ) . $t->buttons( $d, true, '32px' ) );
 		},
 	),
 	'courses-free'        => array(
@@ -91,10 +84,11 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'Courses that cost nothing, to get to know you.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses', 'filled' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Free', 'Try a lesson first', '' ), array( 'count' => array( 'default' => '3' ) + $count ) ),
-		'render'      => static function ( $d, $t ) use ( $grid, $or_none ) {
-			return $or_none( $t, $t->intro( $d ) . $grid( $d, array( 'priceFilter' => 'free' ) ) );
+		'render'      => static function ( $d, $t ) use ( $grid ) {
+			return $t->section( $t->intro( $d ) . $grid( $d, array( 'priceFilter' => 'free' ) ) );
 		},
 	),
 	'courses-one'         => array(
@@ -102,13 +96,13 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'Say why this course, and show its card next to it.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'New', 'The course people ask for', 'Write here for whom it is and what they can do afterwards.' ), array( 'course' => array( 'type' => 'pick', 'from' => 'courses.items', 'default' => 0 ) ), F::buttons( 'See all courses', '{courses}' ) ),
-		'render'      => static function ( $d, $t ) use ( $or_none ) {
-			$card = Blocks::block( 'sikshya/course-grid', array( 'perPage' => 1, 'columns' => 1, 'columnsTablet' => 1, 'includeIds' => array( $d['course'] ? $d['course'] : Courses::newest() ) ) );
+		'render'      => static function ( $d, $t ) {
+			$card = Blocks::block( 'sikshya/course-grid', array( 'perPage' => 1, 'columns' => 1, 'columnsTablet' => 1, 'includeIds' => array( $d['course'] ? $d['course'] : Courses::newest() ) ) + ( $d['course'] ? array() : array( 'className' => 'bk-newest' ) ) );
 
-			return $or_none(
-				$t,
+			return $t->section(
 				Blocks::columns(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l' ) . $t->buttons( $d ), array( 'width' => '55%' ) ),
@@ -124,9 +118,10 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'The categories of your courses.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses' ),
 		'fields'      => F::intro( 'Subjects', 'What do you want to learn?', '' ),
-		'render'      => static function ( $d, $t ) use ( $or_none ) {
-			return $or_none( $t, $t->intro( $d ) . Blocks::block( 'sikshya/course-categories', array( 'columns' => 4, 'limit' => 8 ) ) );
+		'render'      => static function ( $d, $t ) {
+			return $t->section( $t->intro( $d ) . Blocks::block( 'sikshya/course-categories', array( 'columns' => 4, 'limit' => 8 ) ) );
 		},
 	),
 	'courses-search'      => array(
@@ -134,6 +129,7 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'A search field in a quiet section.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'courses' ),
 		'tone'        => 'soft',
 		'fields'      => F::intro( '', 'Find your course', '' ),
 		'render'      => static function ( $d, $t ) use ( $search ) {
@@ -145,13 +141,14 @@ return array(
 		'category'    => 'courses',
 		'description' => __( 'Your words on one side, the form to open an account on the other.', 'blocklify-ai' ),
 		'when'        => $has,
+		'needs'       => array( 'join' ),
 		'fields'      => array_merge( F::intro( 'Join', 'Your place is free', 'Open an account, choose a course and begin today.' ), array( 'who' => array( 'type' => 'choice', 'choices' => array( 'student', 'instructor' ), 'default' => 'student' ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$note = '';
 
 			// The owner is signed in and would see no form.
 			if ( Library::is_marked() ) {
-				$note = $t->text( Courses::is_open() ? __( 'Visitors who are not signed in see the form here.', 'blocklify-ai' ) : __( 'The form stands here once "Anyone can register" is on in the settings of WordPress.', 'blocklify-ai' ) );
+				$note = $t->text( __( 'Visitors who are not signed in see the form here.', 'blocklify-ai' ) );
 			}
 
 			return $t->section(

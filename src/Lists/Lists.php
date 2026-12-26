@@ -27,6 +27,9 @@ final class Lists {
 
 	const OPTION = 'blocklify_ai_lists';
 
+	/** Lists the owner removed: id => name. Sections that name one stay empty instead of showing another list. */
+	const GONE = 'blocklify_ai_lists_gone';
+
 	/**
 	 * Hooks.
 	 */
@@ -93,6 +96,53 @@ final class Lists {
 		$all = self::all();
 
 		return is_string( $id ) && isset( $all[ $id ] ) ? $all[ $id ] : null;
+	}
+
+	/**
+	 * Whether the owner removed this list, and did not begin it again.
+	 *
+	 * @param string $id
+	 * @return bool
+	 */
+	public static function is_gone( $id ) {
+		return is_string( $id ) && '' !== $id && isset( self::gone()[ $id ] );
+	}
+
+	/**
+	 * @return string[] id => name
+	 */
+	public static function gone() {
+		return array_diff_key( array_filter( (array) get_option( self::GONE, array() ), 'is_string' ), self::all() );
+	}
+
+	/**
+	 * Remember that the owner removed a list.
+	 *
+	 * @param array $list
+	 */
+	public static function mark_gone( $list ) {
+		update_option( self::GONE, array_slice( array( $list['id'] => $list['many'] ) + self::gone(), 0, 50, true ), true );
+	}
+
+	/**
+	 * A new website may have the lists again that were removed before.
+	 *
+	 * @param array $site
+	 */
+	public static function expect( $site ) {
+		$gone = self::gone();
+		$rest = $gone;
+
+		foreach ( $gone ? $site['pages'] : array() as $page ) {
+			foreach ( $page['sections'] as $item ) {
+				if ( isset( $item['data']['list'] ) && is_string( $item['data']['list'] ) && Kinds::get( $item['data']['list'] ) ) {
+					unset( $rest[ $item['data']['list'] ] );
+				}
+			}
+		}
+		if ( $rest !== $gone ) {
+			update_option( self::GONE, $rest, true );
+		}
 	}
 
 	/**
@@ -187,6 +237,8 @@ final class Lists {
 			if ( ! $known && ( '' === $key || ! preg_match( '/^[a-z][a-z0-9_]{0,19}$/', $key ) || isset( $fields[ $key ] ) ) ) {
 				$base = substr( trim( preg_replace( '/[^a-z0-9]+/', '_', strtolower( remove_accents( $label ) ) ), '_' ), 0, 16 );
 				$base = preg_match( '/^[a-z]/', $base ) ? $base : 'field';
+				// These names stand for something else in the address of a filtered list.
+				$base = in_array( $base, array( 'q', 'cat', 'sort', 'page', 'list' ), true ) ? 'my_' . $base : $base;
 
 				for ( $key = $base, $n = 2; isset( $fields[ $key ] ) || isset( $old['fields'][ $key ] ); $n++ ) {
 					$key = $base . '_' . $n;
@@ -333,6 +385,11 @@ final class Lists {
 		$is_first = ! self::all();
 		self::write( $list );
 
+		if ( isset( get_option( self::GONE, array() )[ $id ] ) ) {
+			// Without the ones that are there again.
+			update_option( self::GONE, self::gone(), true );
+		}
+
 		if ( $is_first ) {
 			// The rest of the plugin looks after lists only when there is one.
 			Index::hooks();
@@ -440,18 +497,12 @@ final class Lists {
 		$is_changed = false;
 
 		foreach ( $new['fields'] as $key => $field ) {
-			if ( empty( $field['choices'] ) || empty( $old['fields'][ $key ]['choices'] ) || count( $field['choices'] ) !== count( $old['fields'][ $key ]['choices'] ) ) {
+			if ( empty( $field['choices'] ) || empty( $old['fields'][ $key ]['choices'] ) ) {
 				continue;
 			}
 
-			$before = $old['fields'][ $key ]['choices'];
-
-			foreach ( $before as $i => $name ) {
-				$now = $field['choices'][ $i ];
-
-				if ( $now === $name || in_array( $name, $field['choices'], true ) || in_array( $now, $before, true ) ) {
-					continue;
-				}
+			foreach ( self::new_names( $old['fields'][ $key ]['choices'], $field['choices'] ) as $name => $now ) {
+				$name = (string) $name;
 
 				$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM $wpdb->posts p JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = %s AND m.meta_value = %s WHERE p.post_type = %s", Values::PREFIX . $key, $name, self::type( $new['id'] ) ) ); // phpcs:ignore WordPress.DB
 
@@ -467,6 +518,65 @@ final class Lists {
 		}
 
 		return $is_changed;
+	}
+
+	/**
+	 * Which choice got which new name.
+	 *
+	 * Choices that stay divide the list into parts. In a part with as many old names as new ones, they belong together
+	 * in their order. Otherwise something was added or taken away, too, and only a similar name counts.
+	 *
+	 * @param string[] $before
+	 * @param string[] $after
+	 * @return string[] old => new
+	 */
+	private static function new_names( $before, $after ) {
+		$names = array();
+		$parts = static function ( $all, $other ) {
+			$parts = array( '' => array() );
+			$last  = '';
+
+			foreach ( $all as $one ) {
+				if ( in_array( $one, $other, true ) ) {
+					$last           = 'k' . $one;
+					$parts[ $last ] = array();
+				} else {
+					$parts[ $last ][] = $one;
+				}
+			}
+
+			return $parts;
+		};
+		$new   = $parts( $after, $before );
+
+		foreach ( $parts( $before, $after ) as $part => $gone ) {
+			$come = isset( $new[ $part ] ) ? $new[ $part ] : array();
+
+			if ( count( $come ) === count( $gone ) ) {
+				$names += $gone ? array_combine( $gone, $come ) : array();
+				continue;
+			}
+
+			foreach ( $gone as $one ) {
+				$best = 60;
+				$pick = null;
+
+				foreach ( $come as $i => $text ) {
+					similar_text( mb_strtolower( $one ), mb_strtolower( $text ), $same );
+
+					if ( $same > $best ) {
+						$best = $same;
+						$pick = $i;
+					}
+				}
+				if ( null !== $pick ) {
+					$names[ $one ] = $come[ $pick ];
+					unset( $come[ $pick ] );
+				}
+			}
+		}
+
+		return $names;
 	}
 
 	/**
@@ -507,6 +617,10 @@ final class Lists {
 		$all = self::all();
 		unset( $all[ $id ] );
 		update_option( self::OPTION, $all, true );
+
+		// So that the name is free again at once.
+		unregister_taxonomy( self::taxonomy( $id ) );
+		unregister_post_type( self::type( $id ) );
 
 		self::fresh_addresses();
 
@@ -641,7 +755,7 @@ final class Lists {
 			return preg_match( '/^(newest|byname|soonest|[a-z][a-z0-9_]{0,23}-(up|down))$/', $value ) ? $value : '';
 		}
 
-		return self::get( $value ) || Kinds::get( $value ) ? $value : '';
+		return self::get( $value ) || Kinds::get( $value ) || self::is_gone( $value ) ? $value : '';
 	}
 
 	/**
@@ -738,7 +852,7 @@ final class Lists {
 				$list = self::pick( $item['data']['list'] );
 				$id   = $list ? $list['id'] : $item['data']['list'];
 
-				if ( ! $list && ! Kinds::get( $id ) ) {
+				if ( ! $list && ( ! Kinds::get( $id ) || self::is_gone( $id ) ) ) {
 					continue;
 				}
 

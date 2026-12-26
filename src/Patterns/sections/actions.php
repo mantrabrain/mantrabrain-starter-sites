@@ -32,7 +32,7 @@ $ways = static function ( $d, $t ) {
 		if ( 'email' === $way && is_email( $plain ) ) {
 			$value = '<a href="mailto:' . esc_attr( $plain ) . '">' . $value . '</a>';
 		} elseif ( 'phone' === $way ) {
-			$value = '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $plain ) ) . '">' . $value . '</a>';
+			$value = '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $plain ) ) . '">' . $value . '</a>';
 		}
 
 		$list[] = $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' );

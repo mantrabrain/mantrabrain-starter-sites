@@ -219,6 +219,11 @@ final class Stories {
 
 		$id = isset( $block->context['queryId'] ) ? (int) $block->context['queryId'] : 0;
 
+		// WordPress shows articles in place of a type it does not know, for example products while the shop is switched off.
+		if ( isset( $block->context['query']['postType'] ) && is_string( $block->context['query']['postType'] ) && ! post_type_exists( $block->context['query']['postType'] ) ) {
+			return array_merge( $args, array( 'post__in' => array( 0 ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+		}
+
 		if ( ! isset( self::$before[ $id ] ) ) {
 			self::$before[ $id ] = self::$shown;
 		}
@@ -341,7 +346,7 @@ final class Stories {
 	 * @return string
 	 */
 	public static function without_nothing( $html, $block ) {
-		if ( false === strpos( $html, self::NOTHING ) || ! isset( $block['attrs']['className'] ) || 'bk-section' !== $block['attrs']['className'] ) {
+		if ( false === strpos( $html, self::NOTHING ) || ! isset( $block['attrs']['className'] ) || ! preg_match( '/(?<!\S)bk-section(?!\S)/', (string) $block['attrs']['className'] ) ) {
 			return $html;
 		}
 
