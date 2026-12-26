@@ -9,6 +9,8 @@
 
 namespace Blocklify\Lists;
 
+use Blocklify\Core\Text;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -58,7 +60,7 @@ final class Values {
 
 		switch ( $field['type'] ) {
 			case 'long':
-				return mb_substr( sanitize_textarea_field( $text ), 0, 10000 );
+				return mb_substr( Text::lines( $text ), 0, 10000 );
 
 			case 'number':
 			case 'price':
@@ -105,7 +107,7 @@ final class Values {
 				return array_slice( array_values( $ids ), 0, 40 );
 
 			default:
-				return mb_substr( sanitize_text_field( $text ), 0, 300 );
+				return mb_substr( Text::line( $text ), 0, 300 );
 		}
 	}
 
@@ -117,6 +119,12 @@ final class Values {
 	 * @return string
 	 */
 	public static function number( $text ) {
+		if ( \Blocklify\Core\Settings::has_comma() ) {
+			return \Blocklify\Core\Settings::with_points( static function () use ( $text ) {
+				return self::number( $text );
+			} );
+		}
+
 		$text = preg_replace( '/[^\d.,-]/u', '', $text );
 		$dot  = strrpos( $text, '.' );
 		$coma = strrpos( $text, ',' );

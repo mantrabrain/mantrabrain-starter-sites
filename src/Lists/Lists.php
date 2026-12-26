@@ -13,6 +13,8 @@
 
 namespace Blocklify\Lists;
 
+use Blocklify\Core\Settings;
+use Blocklify\Core\Text;
 use Blocklify\Builder\Sites;
 use Blocklify\Shop\Shop;
 
@@ -164,7 +166,7 @@ final class Lists {
 	public static function clean( $input, $old = array() ) {
 		$input = array_merge( $old, is_array( $input ) ? $input : array() );
 		$text  = static function ( $name, $most = 60 ) use ( $input ) {
-			return isset( $input[ $name ] ) && is_scalar( $input[ $name ] ) ? mb_substr( sanitize_text_field( (string) $input[ $name ] ), 0, $most ) : '';
+			return isset( $input[ $name ] ) && is_scalar( $input[ $name ] ) ? mb_substr( Text::line( (string) $input[ $name ] ), 0, $most ) : '';
 		};
 
 		$many   = $text( 'many' ) ? $text( 'many' ) : __( 'Entries', 'blocklify-ai' );
@@ -175,7 +177,7 @@ final class Lists {
 				continue;
 			}
 
-			$label = isset( $field['label'] ) && is_scalar( $field['label'] ) ? mb_substr( sanitize_text_field( (string) $field['label'] ), 0, 60 ) : '';
+			$label = isset( $field['label'] ) && is_scalar( $field['label'] ) ? mb_substr( Text::line( (string) $field['label'] ), 0, 60 ) : '';
 			$key   = isset( $field['key'] ) && is_string( $field['key'] ) ? $field['key'] : ( is_string( $key ) ? $key : '' );
 			$known = isset( $old['fields'][ $key ] );
 
@@ -207,7 +209,7 @@ final class Lists {
 
 				foreach ( array_slice( $choices, 0, 60 ) as $choice ) {
 					// These signs separate choices in a file.
-					$choice = mb_substr( trim( str_replace( array( '|', ';', ',' ), ' ', sanitize_text_field( (string) $choice ) ) ), 0, 80 );
+					$choice = mb_substr( trim( str_replace( array( '|', ';', ',' ), ' ', Text::line( (string) $choice ) ) ), 0, 80 );
 
 					if ( '' !== $choice && ! in_array( $choice, $clean['choices'], true ) ) {
 						$clean['choices'][] = $choice;
@@ -215,7 +217,7 @@ final class Lists {
 				}
 			}
 			if ( in_array( $type, array( 'number', 'price' ), true ) ) {
-				$clean['unit'] = isset( $field['unit'] ) && is_scalar( $field['unit'] ) ? mb_substr( sanitize_text_field( (string) $field['unit'] ), 0, 20 ) : '';
+				$clean['unit'] = isset( $field['unit'] ) && is_scalar( $field['unit'] ) ? mb_substr( Text::line( (string) $field['unit'] ), 0, 20 ) : '';
 			}
 
 			$fields[ $key ] = $clean;
@@ -283,9 +285,14 @@ final class Lists {
 	 * @param array $list
 	 */
 	private static function write( $list ) {
-		$all                = self::all();
-		$all[ $list['id'] ] = $list;
-		update_option( self::OPTION, $all, true );
+		Settings::alone(
+			array( self::OPTION ),
+			static function () use ( $list ) {
+				$all                = self::all();
+				$all[ $list['id'] ] = $list;
+				Settings::put( self::OPTION, $all, true );
+			}
+		);
 	}
 
 	/**
@@ -472,13 +479,18 @@ final class Lists {
 		$list = self::get( $id );
 
 		if ( ! $list ) {
-			return;
+			return 0;
 		}
 
 		if ( $entries ) {
 			$ids = get_posts( array( 'post_type' => self::type( $id ), 'post_status' => array_keys( get_post_stati() ), 'numberposts' => -1, 'fields' => 'ids' ) );
 
-			foreach ( $ids as $post ) {
+			// Thousands of entries take longer than one request may last.
+			$until = microtime( true ) + 8;
+			foreach ( $ids as $done => $post ) {
+				if ( microtime( true ) > $until ) {
+					return count( $ids ) - $done;
+				}
 				wp_delete_post( $post, true );
 			}
 
@@ -497,6 +509,8 @@ final class Lists {
 		update_option( self::OPTION, $all, true );
 
 		self::fresh_addresses();
+
+		return 0;
 	}
 
 	/**
@@ -528,8 +542,8 @@ final class Lists {
 		$one   = $list['one'];
 		$many  = $list['many'];
 
-		// Before the launch only people with an account can read them, also through the REST interface.
-		$is_known = $list['live'] || is_user_logged_in();
+		// Before the launch only people who look after them can read them, also through the REST interface.
+		$is_known = $list['live'] || self::can_edit();
 
 		register_taxonomy(
 			$group,

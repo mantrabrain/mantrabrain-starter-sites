@@ -7,6 +7,8 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Settings;
+use Blocklify\Core\Text;
 use Blocklify\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
@@ -35,38 +37,43 @@ final class Saved {
 	 * @return array added, unknown.
 	 */
 	public static function add( $rows ) {
-		$list    = self::all();
-		$new     = array();
-		$unknown = 0;
+		return Settings::alone(
+			array( self::OPTION ),
+			static function () use ( $rows ) {
+				$list    = self::all();
+				$new     = array();
+				$unknown = 0;
 
-		foreach ( array_slice( array_values( $rows ), 0, self::MOST ) as $row ) {
-			$slug    = is_array( $row ) && isset( $row['section'] ) && is_string( $row['section'] ) ? sanitize_key( $row['section'] ) : '';
-			$section = $slug ? Library::get( $slug ) : null;
+				foreach ( array_slice( array_values( $rows ), 0, self::MOST ) as $row ) {
+					$slug    = is_array( $row ) && isset( $row['section'] ) && is_string( $row['section'] ) ? sanitize_key( $row['section'] ) : '';
+					$section = $slug ? Library::get( $slug ) : null;
 
-			if ( ! $section || isset( $section['frame'] ) || ! empty( $section['site_editor'] ) ) {
-				$unknown++;
-				continue;
+					if ( ! $section || isset( $section['frame'] ) || ! empty( $section['site_editor'] ) ) {
+						$unknown++;
+						continue;
+					}
+
+					$name  = isset( $row['name'] ) && is_string( $row['name'] ) ? mb_substr( Text::line( $row['name'] ), 0, 80 ) : '';
+					$new[] = array(
+						'id'      => strtolower( wp_generate_password( 8, false ) ),
+						'name'    => '' !== $name ? $name : $section['title'],
+						'time'    => time(),
+						'section' => $slug,
+						'data'    => Library::clean_data( isset( $row['data'] ) ? $row['data'] : array(), $section['fields'] ),
+						'design'  => Library::clean_design( isset( $row['design'] ) ? $row['design'] : array(), $section ),
+						'sample'  => ! empty( $row['sample'] ),
+					);
+				}
+
+				$new = array_slice( $new, 0, max( 0, self::MOST - count( $list ) ) );
+
+				if ( $new ) {
+					update_option( self::OPTION, array_merge( $new, $list ), false );
+				}
+
+				return array( 'added' => count( $new ), 'unknown' => $unknown );
 			}
-
-			$name  = isset( $row['name'] ) && is_string( $row['name'] ) ? mb_substr( sanitize_text_field( $row['name'] ), 0, 80 ) : '';
-			$new[] = array(
-				'id'      => strtolower( wp_generate_password( 8, false ) ),
-				'name'    => '' !== $name ? $name : $section['title'],
-				'time'    => time(),
-				'section' => $slug,
-				'data'    => Library::clean_data( isset( $row['data'] ) ? $row['data'] : array(), $section['fields'] ),
-				'design'  => Library::clean_design( isset( $row['design'] ) ? $row['design'] : array(), $section ),
-				'sample'  => ! empty( $row['sample'] ),
-			);
-		}
-
-		$new = array_slice( $new, 0, max( 0, self::MOST - count( $list ) ) );
-
-		if ( $new ) {
-			update_option( self::OPTION, array_merge( $new, $list ), false );
-		}
-
-		return array( 'added' => count( $new ), 'unknown' => $unknown );
+		);
 	}
 
 	/**
@@ -74,33 +81,43 @@ final class Saved {
 	 * @param string $name
 	 */
 	public static function rename( $id, $name ) {
-		$list = self::all();
-		$name = mb_substr( sanitize_text_field( $name ), 0, 80 );
+		return Settings::alone(
+			array( self::OPTION ),
+			static function () use ( $id, $name ) {
+				$list = self::all();
+				$name = mb_substr( Text::line( $name ), 0, 80 );
 
-		foreach ( $list as $i => $row ) {
-			if ( $row['id'] === $id && '' !== $name ) {
-				$list[ $i ]['name'] = $name;
+				foreach ( $list as $i => $row ) {
+					if ( $row['id'] === $id && '' !== $name ) {
+						$list[ $i ]['name'] = $name;
+					}
+				}
+
+				update_option( self::OPTION, $list, false );
 			}
-		}
-
-		update_option( self::OPTION, $list, false );
+		);
 	}
 
 	/**
 	 * @param string $id
 	 */
 	public static function remove( $id ) {
-		update_option(
-			self::OPTION,
-			array_values(
-				array_filter(
-					self::all(),
-					static function ( $row ) use ( $id ) {
-						return $row['id'] !== $id;
-					}
-				)
-			),
-			false
+		return Settings::alone(
+			array( self::OPTION ),
+			static function () use ( $id ) {
+				update_option(
+					self::OPTION,
+					array_values(
+						array_filter(
+							self::all(),
+							static function ( $row ) use ( $id ) {
+								return $row['id'] !== $id;
+							}
+						)
+					),
+					false
+				);
+			}
 		);
 	}
 }

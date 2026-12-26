@@ -64,6 +64,7 @@ export const JobView = ( { job, onDone } ) => {
 	const [ undo, setUndo ] = useState( false );
 	// A launch runs as an import, too; only the history knows the difference.
 	const imported = ! onDone && ( store.history || [] ).some( ( i ) => i.id === job.record && i.type === 'import' );
+	const mine = boot.can.import || ( store.history || [] ).some( ( i ) => i.id === job.record );
 	const [ error, setError ] = useState( '' );
 	useEffect( () => {
 		drive();
@@ -131,9 +132,9 @@ export const JobView = ( { job, onDone } ) => {
 					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button>
 					{ imported && job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
 					{ imported && job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
-					{ boot.can.import && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
+					{ mine && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				</> }
-				{ job.status === 'cancelled' && ! isUndo && boot.can.import && ( store.history || [] ).some( ( i ) => i.id === job.record && i.undo ) && <Button kind="primary" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
+				{ job.status === 'cancelled' && ! isUndo && ( store.history || [] ).some( ( i ) => i.id === job.record && i.undo ) && <Button kind="primary" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button onClick={ onDone }>{ __( 'Go on in the studio', 'blocklify-ai' ) }</Button> : <Button kind={ isUndo ? 'primary' : 'ghost' } href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
 			</div>
 			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ __( 'What was made so far stays, and you can undo it in the history.', 'blocklify-ai' ) }</p></Confirm> }

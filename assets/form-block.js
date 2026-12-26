@@ -25,7 +25,17 @@
 		].filter( Boolean );
 	};
 
+	var said = function ( words ) {
+		return el( 'p', { style: { margin: '-8px 0 16px', color: '#a4400e', fontSize: 12 } }, words );
+	};
 	var Question = function ( props ) {
+		var box = element.useRef();
+		/* Who adds a question goes on in it. */
+		element.useEffect( function () {
+			var field = props.isNew && box.current && box.current.querySelector( 'input' );
+			field && field.focus();
+			field && field.select();
+		}, [] );
 		var q = props.q;
 		var put = function ( name ) {
 			return function ( value ) {
@@ -37,14 +47,15 @@
 		var icon = function ( name, label, run, disabled ) {
 			return el( components.Button, { size: 'small', icon: name, label: label, disabled: disabled, accessibleWhenDisabled: true, onClick: run } );
 		};
-		return el( components.PanelBody, { title: q.label || about.kinds[ q.kind ], initialOpen: !! props.isNew },
+		return el( components.PanelBody, { ref: box, title: q.label || about.kinds[ q.kind ], initialOpen: !! props.isNew },
 			el( components.SelectControl, mix( next, { label: __( 'Kind of answer', 'blocklify-ai' ), value: q.kind, options: kinds, onChange: put( 'kind' ) } ) ),
 			el( components.TextControl, mix( next, { label: __( 'Question', 'blocklify-ai' ), value: q.label || '', onChange: put( 'label' ) } ) ),
 			picks.indexOf( q.kind ) > -1 && el( components.TextareaControl, { __nextHasNoMarginBottom: true, label: __( 'Answers to choose from, one in each line', 'blocklify-ai' ), value: ( q.options || [] ).join( '\n' ), onChange: function ( value ) {
 				props.put( { options: value.split( '\n' ) } );
 			} } ),
+			picks.indexOf( q.kind ) > -1 && ! ( q.options || [] ).join( '' ).trim() && said( __( 'Without answers nobody can choose anything. Write at least two.', 'blocklify-ai' ) ),
 			q.kind !== 'consent' && el( components.TextControl, mix( next, { label: __( 'Hint', 'blocklify-ai' ), value: q.hint || '', onChange: put( 'hint' ) } ) ),
-			el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Has to be answered', 'blocklify-ai' ), checked: !! q.need, onChange: put( 'need' ) } ),
+			el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Required', 'blocklify-ai' ), checked: !! q.need, onChange: put( 'need' ) } ),
 			[ 'longtext', 'consent' ].indexOf( q.kind ) < 0 && el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Half as wide', 'blocklify-ai' ), checked: !! q.half, onChange: put( 'half' ) } ),
 			el( components.Flex, { justify: 'flex-start' },
 				icon( 'arrow-up-alt2', __( 'Move up', 'blocklify-ai' ), function () {
@@ -60,11 +71,28 @@
 
 	blocks.registerBlockType( 'blocklify-ai/form', {
 		variations: about.starts.map( function ( start ) {
-			return { name: start.name, title: start.title + ': ' + __( 'form', 'blocklify-ai' ), description: start.description, attributes: start.attributes, scope: [ 'inserter' ] };
+			return { name: start.name, title: start.title, description: start.description, attributes: start.attributes, scope: [ 'inserter' ] };
 		} ),
 		edit: function ( props ) {
 			var fresh = element.useState( -1 );
 			var list = questions( props.attributes );
+			/* Each question keeps its panel when it moves. */
+			var ids = element.useRef( { next: 0, list: [] } );
+			while ( ids.current.list.length < list.length ) {
+				ids.current.list.push( ids.current.next++ );
+			}
+			ids.current.list.length = list.length;
+			var wrong = String( props.attributes.mailto || '' ).split( ',' ).map( function ( one ) {
+				return one.trim();
+			} ).filter( function ( one ) {
+				return one && ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( one );
+			} );
+			var isForeign = false;
+			try {
+				isForeign = !! props.attributes.goto && new URL( props.attributes.goto, window.location.href ).host !== window.location.host;
+			} catch ( e ) {
+				isForeign = true;
+			}
 			var set = function ( name ) {
 				return function ( value ) {
 					var part = {};
@@ -72,25 +100,27 @@
 					props.setAttributes( part );
 				};
 			};
-			var text = function ( name, label, help ) {
-				return el( components.TextControl, mix( next, { label: label, help: help, value: props.attributes[ name ], onChange: set( name ) } ) );
+			var text = function ( name, label, help, more ) {
+				return el( components.TextControl, mix( mix( next, more || {} ), { label: label, help: help, value: props.attributes[ name ], onChange: set( name ) } ) );
 			};
 			return el( 'div', blockEditor.useBlockProps(),
 				el( blockEditor.InspectorControls, null,
 					el( components.PanelBody, { title: __( 'Form', 'blocklify-ai' ) },
-						text( 'button', __( 'Button', 'blocklify-ai' ) ),
-						el( components.TextareaControl, { __nextHasNoMarginBottom: true, label: __( 'Thanks after sending', 'blocklify-ai' ), value: props.attributes.thanks, onChange: set( 'thanks' ) } )
+						text( 'button', __( 'Button', 'blocklify-ai' ), '', { placeholder: __( 'Send', 'blocklify-ai' ) } ),
+						el( components.TextareaControl, { __nextHasNoMarginBottom: true, label: __( 'Thanks after sending', 'blocklify-ai' ), placeholder: __( 'Thank you. Your message has arrived, and we will answer soon.', 'blocklify-ai' ), value: props.attributes.thanks, onChange: set( 'thanks' ) } )
 					),
 					list.map( function ( q, i ) {
-						return el( Question, { key: i, q: q, at: i, count: list.length, isNew: fresh[ 0 ] === i, put: function ( part ) {
+						return el( Question, { key: ids.current.list[ i ], q: q, at: i, count: list.length, isNew: fresh[ 0 ] === i, put: function ( part ) {
 							props.setAttributes( { fields: list.map( function ( x, n ) {
 								return n === i ? mix( x, part ) : x;
 							} ) } );
 						}, move: function ( by ) {
+							ids.current.list.splice( i + by, 0, ids.current.list.splice( i, 1 )[ 0 ] );
 							var moved = list.slice();
 							moved.splice( i + by, 0, moved.splice( i, 1 )[ 0 ] );
 							props.setAttributes( { fields: moved } );
 						}, remove: function () {
+							ids.current.list.splice( i, 1 );
 							props.setAttributes( { fields: list.filter( function ( x, n ) {
 								return n !== i;
 							} ) } );
@@ -103,8 +133,10 @@
 					el( components.PanelBody, { title: __( 'After somebody has sent it', 'blocklify-ai' ), initialOpen: false },
 						text( 'formname', __( 'Name of this form', 'blocklify-ai' ), __( 'Only you see it. Messages are sorted by it.', 'blocklify-ai' ) ),
 						text( 'mailto', __( 'Send the mail to', 'blocklify-ai' ), __( 'Empty: the address in the settings. Several are possible, with commas between them.', 'blocklify-ai' ) ),
+						wrong.length > 0 && said( i18n.sprintf( /* translators: %s: what somebody has typed */ __( 'This is no email address, so nothing goes there: %s', 'blocklify-ai' ), wrong.join( ', ' ) ) ),
 						text( 'subject', __( 'Subject of the mail', 'blocklify-ai' ) ),
-						text( 'goto', __( 'Address of a page of thanks', 'blocklify-ai' ), __( 'Empty: the text above. Only pages of this site.', 'blocklify-ai' ) ),
+						el( 'div', { style: { marginBottom: 16 } }, blockEditor.URLInput ? el( components.BaseControl, { __nextHasNoMarginBottom: true, label: __( 'Thank-you page', 'blocklify-ai' ), id: 'bk-goto', help: __( 'Empty: the text above. Write a word to find a page of this site.', 'blocklify-ai' ) }, el( blockEditor.URLInput, { value: props.attributes.goto, onChange: set( 'goto' ), disableSuggestions: false, isFullWidth: true, hasBorder: true, __nextHasNoMarginBottom: true } ) ) : text( 'goto', __( 'Thank-you page', 'blocklify-ai' ), __( 'Empty: the text above. Only pages of this site.', 'blocklify-ai' ) ) ),
+						isForeign && said( __( 'This page is not on your site, so people see the text instead.', 'blocklify-ai' ) ),
 						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Send a copy to the sender', 'blocklify-ai' ), checked: props.attributes.copy, onChange: set( 'copy' ) } ),
 						text( 'email', __( 'Your email address', 'blocklify-ai' ), __( 'Shown as a link if this plugin is ever removed.', 'blocklify-ai' ) )
 					)

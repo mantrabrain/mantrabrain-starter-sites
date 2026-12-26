@@ -9,6 +9,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Text;
 use Blocklify\Core\Settings;
 use Blocklify\Rest\Api;
 
@@ -223,8 +224,8 @@ final class Share {
 	 */
 	public static function take( $request ) {
 		$site = self::site( $request['link'] );
-		$text = is_string( $request['text'] ) ? trim( mb_substr( sanitize_textarea_field( $request['text'] ), 0, 1500 ) ) : '';
-		$name = is_string( $request['name'] ) ? trim( mb_substr( sanitize_text_field( $request['name'] ), 0, 60 ) ) : '';
+		$text = is_string( $request['text'] ) ? trim( mb_substr( Text::lines( $request['text'] ), 0, 1500 ) ) : '';
+		$name = is_string( $request['name'] ) ? trim( mb_substr( Text::line( $request['name'] ), 0, 60 ) ) : '';
 
 		if ( ! $site ) {
 			return self::gone();

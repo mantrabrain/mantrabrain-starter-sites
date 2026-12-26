@@ -10,6 +10,7 @@
 
 namespace Blocklify\Ai;
 
+use Blocklify\Core\Text;
 use Blocklify\Builder\Frame;
 use Blocklify\Builder\Sites;
 use Blocklify\Design\Styles;
@@ -56,7 +57,7 @@ final class Assistant {
 	 * @return array|\WP_Error say, steps.
 	 */
 	public static function plan( $site, $wish, $where, $talk = array(), $is_review = false ) {
-		$wish = mb_substr( sanitize_textarea_field( $wish ), 0, 2000 );
+		$wish = mb_substr( Text::lines( $wish ), 0, 2000 );
 
 		if ( '' === $wish && ! $is_review ) {
 			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
@@ -126,7 +127,7 @@ final class Assistant {
 			}
 		}
 
-		$say = mb_substr( sanitize_textarea_field( $data['say'] ), 0, 2000 );
+		$say = mb_substr( Text::lines( $data['say'] ), 0, 2000 );
 
 		if ( '' === $say && ! $steps ) {
 			return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Nothing was changed. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
@@ -151,7 +152,7 @@ final class Assistant {
 		$clean = array();
 
 		foreach ( array( 'do', 'label', 'page', 'section', 'kind', 'after', 'value', 'wish' ) as $name ) {
-			$clean[ $name ] = isset( $step[ $name ] ) && is_string( $step[ $name ] ) ? trim( mb_substr( sanitize_textarea_field( $step[ $name ] ), 0, 2000 ) ) : '';
+			$clean[ $name ] = isset( $step[ $name ] ) && is_string( $step[ $name ] ) ? trim( mb_substr( Text::lines( $step[ $name ] ), 0, 2000 ) ) : '';
 		}
 
 		$sections = Writer::sections();
@@ -326,7 +327,7 @@ final class Assistant {
 			$text .= ( $size > 40000 ? mb_substr( $part, 0, 160 ) : $part ) . "\n";
 		}
 
-		$text .= "\nThe owner looks at the page " . ( isset( $where['page'] ) ? sanitize_text_field( $where['page'] ) : '' ) . ( ! empty( $where['section'] ) ? ' and has selected the section ' . sanitize_text_field( $where['section'] ) : ', and no section is selected' ) . ".\n";
+		$text .= "\nThe owner looks at the page " . ( isset( $where['page'] ) ? Text::line( $where['page'] ) : '' ) . ( ! empty( $where['section'] ) ? ' and has selected the section ' . Text::line( $where['section'] ) : ', and no section is selected' ) . ".\n";
 
 		return $text;
 	}

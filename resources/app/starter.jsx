@@ -55,7 +55,7 @@ export const Starter = ( { args } ) => {
 	return (
 		<main className="bk-page">
 			<header className="bk-page__head">
-				<div><h1>{ __( 'Starter sites', 'blocklify-ai' ) }</h1><p>{ sprintf( /* translators: %s: name of a theme */ __( 'Whole websites to start from. The ones for %s come first.', 'blocklify-ai' ), boot.theme.name ) }</p></div>
+				<div><h1>{ __( 'Starter sites', 'blocklify-ai' ) }</h1><p>{ boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Whole websites to start from. The ones for %s come first.', 'blocklify-ai' ), boot.theme.name ) : __( 'Whole websites to start from. The designs for every theme work with yours.', 'blocklify-ai' ) }</p></div>
 				<Button icon="refresh-cw" busy={ busy && !! list } onClick={ () => load( true ) }>{ __( 'Look for new ones', 'blocklify-ai' ) }</Button>
 			</header>
 
@@ -67,7 +67,7 @@ export const Starter = ( { args } ) => {
 				</select>
 				<select value={ origin } onChange={ ( e ) => setOrigin( e.target.value ) } aria-label={ __( 'Which sites', 'blocklify-ai' ) }>
 					<option value="all">{ __( 'All sites', 'blocklify-ai' ) }</option>
-					<option value="theme">{ __( 'Made for my theme', 'blocklify-ai' ) }</option>
+					{ boot.theme.known && <option value="theme">{ __( 'Made for my theme', 'blocklify-ai' ) }</option> }
 					<option value="any">{ __( 'For every theme', 'blocklify-ai' ) }</option>
 					<option value="free">{ __( 'Free ones', 'blocklify-ai' ) }</option>
 				</select>

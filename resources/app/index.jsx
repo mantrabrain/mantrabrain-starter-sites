@@ -41,7 +41,9 @@ const tabs = [
 
 const App = () => {
 	const [ screen, ...rest ] = useRoute();
-	const { theme, unread } = useStore();
+	const { theme, unread, history = [] } = useStore();
+	// Everybody sees the launches they have made; only administrators see all.
+	const allowed = ( t ) => ! t[ 2 ] || boot.can[ t[ 2 ] ] || ( t[ 0 ] === 'history' && history.length > 0 );
 	const full = [ 'new', 'studio' ].includes( screen );
 
 	useEffect( () => {
@@ -76,7 +78,7 @@ const App = () => {
 		} );
 	}, [ screen, rest[ 0 ] ] );
 
-	const closed = tabs.find( ( t ) => t[ 0 ] === screen && t[ 2 ] && ! boot.can[ t[ 2 ] ] );
+	const closed = tabs.find( ( t ) => t[ 0 ] === screen && ! allowed( t ) );
 	const Screen = { '': Home, websites: Websites, sites: Starter, history: History, messages: boot.messages ? Messages : Home, settings: Settings, help: Help, job: JobScreen, new: Create, studio: Studio }[ screen ] || Home;
 
 	return (
@@ -85,7 +87,7 @@ const App = () => {
 				<header className="bk-top">
 					<a className="bk-top__name" href="#/"><Logo />Blocklify AI</a>
 					<nav aria-label={ __( 'Blocklify AI', 'blocklify-ai' ) }>
-						{ tabs.filter( ( t ) => ! t[ 2 ] || boot.can[ t[ 2 ] ] ).map( ( [ id, name ] ) => (
+						{ tabs.filter( allowed ).map( ( [ id, name ] ) => (
 							<a key={ id } href={ '#/' + id } aria-current={ screen === id ? 'page' : undefined }>{ name }{ id === 'messages' && unread > 0 && <b className="bk-count"><span aria-hidden="true">{ unread > 99 ? '99+' : unread }</span><span className="screen-reader-text">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</span></b> }</a>
 						) ) }
 					</nav>

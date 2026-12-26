@@ -35,7 +35,8 @@ final class Data {
 	 */
 	public static function hooks() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
-		add_action( 'save_post', array( __CLASS__, 'allow' ), 10, 2 );
+		add_action( 'post_updated', array( __CLASS__, 'allow' ), 10, 3 );
+		add_action( 'save_post', array( __CLASS__, 'allow_new' ), 10, 3 );
 		add_filter( 'render_block', array( __CLASS__, 'words' ), 9, 2 );
 		add_filter( 'render_block', array( __CLASS__, 'without_empty' ), 10, 2 );
 	}
@@ -297,7 +298,21 @@ final class Data {
 		if ( isset( $ours['url'] ) ) {
 			$tag = new \WP_HTML_Tag_Processor( $html );
 
-			return $tag->next_tag( 'core/image' === $block['blockName'] ? 'img' : 'a' ) && $tag->get_attribute( 'core/image' === $block['blockName'] ? 'src' : 'href' ) ? $html : '';
+			if ( ! $tag->next_tag( 'core/image' === $block['blockName'] ? 'img' : 'a' ) || ! $tag->get_attribute( 'core/image' === $block['blockName'] ? 'src' : 'href' ) ) {
+				return '';
+			}
+
+			// The photo of an entry brings its description along.
+			if ( 'core/image' === $block['blockName'] && 'entry:photo' === ( isset( $binds['url']['args']['key'] ) ? $binds['url']['args']['key'] : '' ) && ! $tag->get_attribute( 'alt' ) ) {
+				$alt = get_post_meta( (int) get_post_thumbnail_id( (int) get_the_ID() ), '_wp_attachment_image_alt', true );
+
+				if ( is_string( $alt ) && '' !== $alt ) {
+					$tag->set_attribute( 'alt', $alt );
+					return $tag->get_updated_html();
+				}
+			}
+
+			return $html;
 		}
 
 		return $html;
@@ -305,14 +320,52 @@ final class Data {
 
 	/**
 	 * Somebody who may build websites has chosen these fields for visitors. Everybody else who writes on this site cannot
-	 * show what others have kept in the fields of an entry.
+	 * show what others have kept in the fields of an entry. Only what this person has added counts: whoever publishes the post
+	 * of somebody else has not chosen the fields that stand in it.
 	 *
-	 * @param int      $id
-	 * @param \WP_Post $post
+	 * @param int           $id
+	 * @param \WP_Post      $post
+	 * @param \WP_Post|null $before As it was before.
 	 */
-	public static function allow( $id, $post = null ) {
+	public static function allow( $id, $post = null, $before = null ) {
 		if ( ! $post instanceof \WP_Post || false === strpos( $post->post_content, 'field:' ) || ! Access::build() || ! current_user_can( 'edit_others_posts' ) ) {
 			return;
+		}
+
+		$found = self::fields_in( $post->post_content );
+
+		if ( $before instanceof \WP_Post ) {
+			$found = array_diff( $found, self::fields_in( $before->post_content ) );
+		}
+
+		$known = (array) get_option( Types::OPTION, array() );
+		$all   = array_values( array_unique( array_merge( $known, $found ) ) );
+
+		if ( count( $all ) > count( $known ) ) {
+			update_option( Types::OPTION, $all );
+		}
+	}
+
+	/**
+	 * @param int      $id
+	 * @param \WP_Post $post
+	 * @param bool     $update
+	 */
+	public static function allow_new( $id, $post, $update ) {
+		if ( ! $update ) {
+			self::allow( $id, $post );
+		}
+	}
+
+	/**
+	 * Custom fields that stand in a text.
+	 *
+	 * @param string $text
+	 * @return string[]
+	 */
+	private static function fields_in( $text ) {
+		if ( false === strpos( $text, 'field:' ) ) {
+			return array();
 		}
 
 		$found = array();
@@ -331,9 +384,8 @@ final class Data {
 				$walk( $block['innerBlocks'] );
 			}
 		};
-		$walk( parse_blocks( $post->post_content ) );
+		$walk( parse_blocks( $text ) );
 
-		$known  = (array) get_option( Types::OPTION, array() );
 		$fields = array();
 
 		foreach ( $found as $key ) {
@@ -342,9 +394,6 @@ final class Data {
 			}
 		}
 
-		$all = array_values( array_unique( array_merge( $known, $fields ) ) );
-		if ( count( $all ) > count( $known ) ) {
-			update_option( Types::OPTION, $all );
-		}
+		return array_unique( $fields );
 	}
 }

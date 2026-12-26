@@ -9,6 +9,7 @@
 
 namespace Blocklify\Design;
 
+use Blocklify\Core\Text;
 use Blocklify\Builder\Canvas;
 
 defined( 'ABSPATH' ) || exit;
@@ -39,6 +40,8 @@ final class Styles {
 	 */
 	public static function hooks() {
 		add_filter( 'render_block_core/group', array( __CLASS__, 'slider' ), 10, 2 );
+		add_filter( 'render_block', array( __CLASS__, 'collect' ), 10, 2 );
+		add_action( 'wp_footer', array( __CLASS__, 'late' ), 5 );
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue' ) );
 	}
 
@@ -243,7 +246,7 @@ final class Styles {
 			$color = $id && isset( $row['color'] ) && is_string( $row['color'] ) ? sanitize_hex_color( $row['color'] ) : '';
 
 			if ( $color && ! isset( $list[ $id ] ) && count( $list ) < 12 ) {
-				$list[ $id ] = array( 'id' => $id, 'name' => mb_substr( sanitize_text_field( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ), 'color' => $color );
+				$list[ $id ] = array( 'id' => $id, 'name' => mb_substr( Text::line( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ), 'color' => $color );
 			}
 		}
 
@@ -265,7 +268,7 @@ final class Styles {
 			if ( $id && ! isset( $list[ $id ] ) && count( $list ) < 20 ) {
 				$list[ $id ] = array(
 					'id'   => $id,
-					'name' => mb_substr( sanitize_text_field( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ),
+					'name' => mb_substr( Text::line( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ),
 					'look' => array_intersect_key( Part::clean( isset( $row['look'] ) ? $row['look'] : array() ), Part::NAMED ),
 				);
 			}
@@ -333,6 +336,12 @@ final class Styles {
 	 * @return string
 	 */
 	public static function css( $styles ) {
+		if ( \Blocklify\Core\Settings::has_comma() ) {
+			return \Blocklify\Core\Settings::with_points( static function () use ( $styles ) {
+				return self::css( $styles );
+			} );
+		}
+
 		$fonts = self::fonts();
 		$css   = '';
 		$vars  = '';
@@ -440,7 +449,8 @@ final class Styles {
 	 */
 	public static function sections_css() {
 		return '.bk-section .wp-block-image{margin:0}'
-			. '.bk-section .wp-block-image:is(.alignwide,.has-custom-border) img[style*="aspect-ratio"]{width:100%}'
+			. '.bk-section .wp-block-image:is(.alignwide,.has-custom-border):not(.is-resized) img[style*="aspect-ratio"]{width:100%}'
+			. '.bk-section .wp-block-gallery.has-nested-images figure.wp-block-image{flex-grow:0}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
 			. '.bk-section .wp-block-column>.wp-block-group:only-child>.wp-block-buttons:last-child{margin-bottom:0}'
 			. '.bk-section .wp-block-columns{margin-left:0;margin-right:0}'
@@ -521,6 +531,7 @@ final class Styles {
 				wp_enqueue_style( 'blocklify-ai-styles' );
 				wp_add_inline_style( 'blocklify-ai-styles', $css );
 			}
+			self::is_given( $content );
 
 			return;
 		}
@@ -528,6 +539,65 @@ final class Styles {
 		wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_enqueue_style( 'blocklify-ai-styles' );
 		wp_add_inline_style( 'blocklify-ai-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( $content ) . ( is_admin() || \Blocklify\Builder\Preview::is_on() || preg_match( '/bk-(?:slide|logo|time|compare)\b/', $content ) ? self::trust_css() : '' ) );
+		self::is_given( $content );
+	}
+
+	/**
+	 * Classes of Blocklify in the blocks drawn so far, and those whose rules are already on their way.
+	 *
+	 * @var bool[]
+	 */
+	private static $seen  = array();
+	private static $given = array();
+
+	/**
+	 * Blocks also stand in patterns, widgets, templates and parts of them, and not only in the text of a page.
+	 *
+	 * @param string $html
+	 * @param array  $block
+	 * @return string
+	 */
+	public static function collect( $html, $block ) {
+		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+
+		if ( is_string( $class ) && false !== strpos( $class, 'bk-' ) ) {
+			foreach ( preg_split( '/\s+/', $class ) as $one ) {
+				if ( 0 === strpos( $one, 'bk-' ) ) {
+					self::$seen[ $one ] = true;
+				}
+			}
+		}
+
+		return $html;
+	}
+
+	/**
+	 * The rules of these classes are on the page.
+	 *
+	 * @param string $html
+	 */
+	public static function is_given( $html ) {
+		if ( preg_match_all( '/\bbk-[a-z0-9-]+/', $html, $m ) ) {
+			self::$given += array_fill_keys( $m[0], true );
+		}
+	}
+
+	/**
+	 * Rules for blocks that were not known when the head of the page was written.
+	 */
+	public static function late() {
+		$new = implode( ' ', array_keys( array_diff_key( self::$seen, self::$given ) ) );
+
+		if ( '' === $new ) {
+			return;
+		}
+
+		$css = Classes::css( $new ) . ( preg_match( '/\bbk-(?:slide|logo|time|compare)(?![\w-])/', $new ) ? self::trust_css() : '' );
+		self::is_given( $new );
+
+		if ( $css ) {
+			echo '<style>' . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- Our own rules; the names in them are letters, digits and hyphens.
+		}
 	}
 
 	/**
@@ -540,7 +610,41 @@ final class Styles {
 		$html  = '';
 
 		foreach ( $posts as $post ) {
-			$html .= $post instanceof \WP_Post ? $post->post_content : '';
+			$html .= $post instanceof \WP_Post ? self::with_patterns( $post->post_content ) : '';
+		}
+		if ( false !== strpos( $html, '"blockVisibility"' ) && has_filter( 'render_block', array( When::class, 'on_screens' ) ) ) {
+			$html .= ' bk-gone-mobile bk-gone-tablet bk-gone-desktop';
+		}
+
+		if ( ! is_admin() ) {
+			$widgets = \Blocklify\Core\Settings::loaded( 'widget_block' );
+
+			foreach ( is_array( $widgets ) ? $widgets : array() as $widget ) {
+				if ( is_array( $widget ) && isset( $widget['content'] ) && is_string( $widget['content'] ) && preg_match( '/bk-|wp:block /', $widget['content'] ) ) {
+					$html .= self::with_patterns( $widget['content'] );
+				}
+			}
+
+			// Themes made of blocks draw the page before its head.
+			$html .= ' ' . implode( ' ', array_keys( array_diff_key( self::$seen, self::$given ) ) );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * A text with the synced patterns that stand in it.
+	 *
+	 * @param string $html
+	 * @param int    $depth
+	 * @return string
+	 */
+	private static function with_patterns( $html, $depth = 0 ) {
+		if ( $depth < 3 && false !== strpos( $html, 'wp:block ' ) && preg_match_all( '/<!-- wp:block \{[^>]*"ref":(\d+)/', $html, $m ) ) {
+			foreach ( array_slice( array_unique( $m[1] ), 0, 30 ) as $id ) {
+				$pattern = get_post( (int) $id );
+				$html   .= $pattern && 'wp_block' === $pattern->post_type ? self::with_patterns( $pattern->post_content, $depth + 1 ) : '';
+			}
 		}
 
 		return $html;

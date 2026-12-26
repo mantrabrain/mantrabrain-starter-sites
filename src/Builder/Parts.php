@@ -10,6 +10,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Text;
 use Blocklify\Partners\Courses;
 use Blocklify\Partners\Partners;
 use Blocklify\Partners\Trips;
@@ -64,7 +65,7 @@ final class Parts {
 				continue;
 			}
 
-			$name          = isset( $row['name'] ) && is_scalar( $row['name'] ) ? mb_substr( sanitize_text_field( (string) $row['name'] ), 0, 60 ) : '';
+			$name          = isset( $row['name'] ) && is_scalar( $row['name'] ) ? mb_substr( Text::line( (string) $row['name'] ), 0, 60 ) : '';
 			$parts[ $key ] = array(
 				'key'  => $key,
 				'name' => '' === $name ? __( 'Version', 'blocklify-ai' ) : $name,

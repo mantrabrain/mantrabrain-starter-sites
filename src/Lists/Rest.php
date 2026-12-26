@@ -7,6 +7,7 @@
 
 namespace Blocklify\Lists;
 
+use Blocklify\Core\Text;
 use Blocklify\Core\Access;
 use Blocklify\Rest\Api;
 
@@ -181,7 +182,7 @@ final class Rest {
 
 	public static function make( $request ) {
 		$text = static function ( $name ) use ( $request ) {
-			return is_string( $request[ $name ] ) ? sanitize_text_field( $request[ $name ] ) : '';
+			return is_string( $request[ $name ] ) ? Text::line( $request[ $name ] ) : '';
 		};
 		$list = Lists::make( sanitize_key( $request['kind'] ), array( 'one' => $text( 'one' ), 'many' => $text( 'many' ) ) );
 
@@ -195,9 +196,9 @@ final class Rest {
 	}
 
 	public static function delete( $request, $list ) {
-		Lists::delete( $list['id'], (bool) $request['entries'] );
+		$left = Lists::delete( $list['id'], (bool) $request['entries'] );
 
-		return self::for_screen();
+		return array_merge( (array) self::for_screen(), array( 'left' => $left ) );
 	}
 
 	public static function add_samples( $request, $list ) {
@@ -221,7 +222,7 @@ final class Rest {
 	 */
 
 	public static function entries( $request, $list ) {
-		$find = is_string( $request['find'] ) ? mb_substr( sanitize_text_field( $request['find'] ), 0, 100 ) : '';
+		$find = is_string( $request['find'] ) ? mb_substr( Text::line( $request['find'] ), 0, 100 ) : '';
 
 		return Entries::rows( $list, $find, absint( $request['page'] ) );
 	}

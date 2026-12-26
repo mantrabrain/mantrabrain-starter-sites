@@ -20,6 +20,7 @@ $part  = array(
 	'text'       => F::long() + array( 'for' => $words ),
 	'stars'      => array( 'type' => 'choice', 'choices' => array( '5', '4', '3', '2', '1' ), 'default' => '5', 'for' => array( 'stars' ) ),
 	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share' ) ),
+	'face'       => F::photo() + array( 'for' => array( 'quote' ) ),
 	'percent'    => F::text() + array( 'for' => array( 'bar' ) ),
 	'photos'     => F::items( array( 'photo' => F::photo() ), array(), 24 ) + array( 'for' => array( 'gallery' ) ),
 	'across'     => array( 'type' => 'choice', 'choices' => array( 'col2', 'col3', 'col4' ), 'default' => 'col3', 'for' => array( 'gallery' ) ),
@@ -116,7 +117,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
 		case 'quote':
-			$html = $t->text( $p['text'], 'l', $center, '10px', 'heading' ) . $t->small( $p['label'], 's', $center );
+			$html = $t->text( $p['text'], 'l', $center, '10px', 'heading' ) . $t->person( $p['face'], $t->small( $p['label'], 's', $center && ! $p['face'] ), true === $center );
 
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
@@ -190,7 +191,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			);
 			$t->part( array_diff_key( $look, array( 'size' => 1, 'color' => 1 ) ) );
 
-			return Blocks::group( $html . $t->small( $p['label'], 's', $center ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) );
+			return Blocks::group( $html . $t->small( $p['label'], 's', $center ), array( 'className' => 'bk-rating', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) );
 
 		case 'bar':
 			$t->part();
@@ -204,7 +205,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return Blocks::group(
 				Blocks::row( $t->text( $p['label'], 's', false, '0', 'heading' ) . $t->text( $p['percent'], 's', false, '0' ), 'space-between', array( 'nowrap' => true, 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '8px' ) ) ) ) )
 				. $thick( $t->color( 'line' ), $thick( $t->color( 'accent' ), '' ), array( 'layout' => array( 'type' => 'constrained', 'contentSize' => $part . '%', 'justifyContent' => 'left' ) ) ),
-				( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
+				array( 'className' => trim( 'bk-level ' . $own ) ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
 			);
 
 		case 'table':

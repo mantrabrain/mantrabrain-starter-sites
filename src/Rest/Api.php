@@ -68,7 +68,7 @@ final class Api {
 			array( 'POST', '/import', 'import', 'import' ),
 			array( 'GET', '/job', 'job', 'build' ),
 			array( 'POST', '/job/(?P<do>advance|resume|cancel)', 'job_do', 'build' ),
-			array( 'POST', '/undo', 'undo', 'import' ),
+			array( 'POST', '/undo', 'undo', 'build' ),
 			array( 'DELETE', '/history', 'forget', 'import' ),
 			array( 'POST', '/sites', 'site_create', 'build' ),
 			array( 'GET', '/sites/' . $id, 'site_get', 'build' ),
@@ -88,6 +88,8 @@ final class Api {
 			array( 'POST', '/keys', 'keys', 'manage' ),
 			array( 'GET', '/ai/models', 'ai_models', 'manage' ),
 			array( 'POST', '/read', 'read', 'build' ),
+			array( 'GET', '/move', 'move_pages', 'build' ),
+			array( 'POST', '/move', 'move', 'build' ),
 			array( 'POST', '/ai/assist', 'ai_assist', 'ai' ),
 			array( 'POST', '/ai/plan', 'ai_plan', 'ai' ),
 			array( 'POST', '/ai/page', 'ai_page', 'ai' ),
@@ -338,8 +340,9 @@ final class Api {
 		$job = Job::get();
 
 		// An import changes the whole site, so only those who may start one can go on with it.
-		if ( $job && empty( $job['args']['project'] ) && ! Access::import() ) {
-			return new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => 403 ) );
+		$is_own = $job && (int) $job['user'] === get_current_user_id();
+		if ( $job && ! Access::import() && ( empty( $job['args']['project'] ) && ! ( $is_own && 'undo' === $job['type'] ) || ! $is_own && 'cancel' === $request['do'] ) ) {
+			return self::not_allowed();
 		}
 
 		if ( 'advance' === $request['do'] ) {
@@ -355,7 +358,20 @@ final class Api {
 		return self::job();
 	}
 
+	/**
+	 * @return \WP_Error
+	 */
+	private static function not_allowed() {
+		return new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => 403 ) );
+	}
+
 	public static function undo( $request ) {
+		$item = \Blocklify\Core\History::get( sanitize_key( $request['record'] ) );
+
+		if ( ! Access::import() && ( ! $item || ! App::is_own( $item ) ) ) {
+			return self::not_allowed();
+		}
+
 		$done = Job::undo( sanitize_key( $request['record'] ) );
 
 		return is_wp_error( $done ) ? self::fail( $done ) : self::job();
@@ -396,10 +412,15 @@ final class Api {
 			}
 
 			$site = Sites::from_kit( $kit, isset( $input['facts'] ) ? $input['facts'] : array(), isset( $input['styles'] ) ? $input['styles'] : array() );
-			Sites::write( $site );
+			if ( ! Sites::write( $site ) ) {
+				return self::fail( Settings::not_stored() );
+			}
 		} else {
 			unset( $input['id'] );
 			$site = Sites::create( \Blocklify\News\Stories::dress( $input ) );
+			if ( is_wp_error( $site ) ) {
+				return self::fail( $site );
+			}
 		}
 
 		if ( $links ) {
@@ -461,7 +482,11 @@ final class Api {
 			return $site;
 		}
 
-		Sites::duplicate( $site );
+		$copy = Sites::duplicate( $site );
+
+		if ( is_wp_error( $copy ) ) {
+			return self::fail( $copy );
+		}
 
 		return self::answer( array( 'sites' => array_values( Sites::all() ) ) );
 	}
@@ -518,6 +543,7 @@ final class Api {
 				'identity'   => (bool) $request['identity'],
 				'whole_site' => (bool) $request['whole_site'],
 				'samples'    => (bool) $request['samples'],
+				'replace'    => (bool) $request['replace'],
 				'overwrite'  => array_map( 'sanitize_key', (array) $request['overwrite'] ),
 			)
 		);
@@ -738,6 +764,24 @@ final class Api {
 		}
 
 		return self::ai_answer( 'plan', Assistant::plan( self::unsaved( $input ), isset( $input['wish'] ) ? (string) $input['wish'] : '', array( 'page' => isset( $input['page'] ) ? (string) $input['page'] : '', 'section' => isset( $input['section'] ) ? (string) $input['section'] : '' ), $talk, ! empty( $input['review'] ) ) );
+	}
+
+	/**
+	 * Pages of this site that can be brought into the studio.
+	 */
+	public static function move_pages() {
+		return self::answer( array( 'pages' => \Blocklify\Move\Mover::pages(), 'most' => \Blocklify\Move\Mover::MOST ) );
+	}
+
+	public static function move( $request ) {
+		$done = \Blocklify\Move\Mover::make( (array) $request['pages'], 'own' === $request['frame'] ? 'own' : 'theme' );
+
+		if ( is_wp_error( $done ) ) {
+			return self::fail( $done );
+		}
+		$done['site'] = self::with_state( $done['site'] );
+
+		return self::answer( $done );
 	}
 
 	/**

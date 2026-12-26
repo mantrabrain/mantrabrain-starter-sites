@@ -7,6 +7,8 @@
 
 namespace Blocklify\Import;
 
+use Blocklify\Core\Text;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -248,7 +250,7 @@ final class Setup {
 		if ( $parts['identity'] ) {
 			foreach ( array( 'blogname', 'blogdescription' ) as $name ) {
 				if ( ! empty( $options[ $name ] ) ) {
-					update_option( $name, sanitize_text_field( $options[ $name ] ) );
+					update_option( $name, Text::line( $options[ $name ] ) );
 				}
 			}
 		}

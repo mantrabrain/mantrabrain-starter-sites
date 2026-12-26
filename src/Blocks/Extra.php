@@ -41,11 +41,19 @@ final class Extra {
 		$text = array( 'type' => 'string', 'default' => '' );
 		$own  = array( 'html' => false, 'align' => array( 'wide', 'full' ), 'color' => array( 'background' => false, 'text' => true ), 'spacing' => array( 'margin' => true ), 'typography' => array( 'fontSize' => true ) );
 
+		// What the list of blocks shows of them.
+		$examples = array(
+			'countdown' => array( 'day' => gmdate( 'Y-m-d', time() + 12 * DAY_IN_SECONDS ), 'label' => __( 'The sale ends in', 'blocklify-ai' ) ),
+			'map'       => array( 'address' => __( '12 Main Street, your town', 'blocklify-ai' ), 'height' => 260 ),
+			'share'     => array( 'label' => __( 'Share this page', 'blocklify-ai' ) ),
+			'contents'  => array( 'label' => __( 'On this page', 'blocklify-ai' ) ),
+		);
+
 		foreach (
 			array(
-				'countdown' => array( __( 'Countdown', 'blocklify-ai' ), __( 'Days, hours and minutes until something begins or ends.', 'blocklify-ai' ), 'clock', array( 'day' => $text, 'time' => $text, 'label' => $text, 'done' => $text, 'note' => $text, 'textAlign' => $text ), array( 'timer', 'sale', 'offer', 'event' ) ),
+				'countdown' => array( __( 'Countdown', 'blocklify-ai' ), __( 'Days, hours and minutes until something begins or ends.', 'blocklify-ai' ), 'clock', array( 'day' => $text, 'time' => $text, 'label' => $text, 'done' => $text, 'note' => $text, 'look' => $text, 'seconds' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'timer', 'sale', 'offer', 'event' ) ),
 				'map'       => array( __( 'Map', 'blocklify-ai' ), __( 'Shows where you are. The map is loaded when a visitor opens it, not before.', 'blocklify-ai' ), 'location-alt', array( 'address' => $text, 'zoom' => array( 'type' => 'number', 'default' => 15 ), 'height' => array( 'type' => 'number', 'default' => 380 ), 'link' => $text ), array( 'google', 'address', 'location' ) ),
-				'share'     => array( __( 'Share this page', 'blocklify-ai' ), __( 'Plain links to share the page. Nobody is followed.', 'blocklify-ai' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
+				'share'     => array( __( 'Share this page', 'blocklify-ai' ), __( 'Plain links to share the page. Nobody is followed.', 'blocklify-ai' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'icons' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
 				'contents'  => array( __( 'Contents of the page', 'blocklify-ai' ), __( 'Links to the headings of a long page or article.', 'blocklify-ai' ), 'editor-ol', array( 'label' => $text, 'deep' => array( 'type' => 'boolean', 'default' => false ) ), array( 'toc', 'table of contents', 'jump' ) ),
 			) as $name => $block
 		) {
@@ -58,6 +66,7 @@ final class Extra {
 					'icon'                  => $block[2],
 					'category'              => Group::SLUG,
 					'keywords'              => $block[4],
+					'example'               => array( 'attributes' => (object) $examples[ $name ] ),
 					'attributes'            => $block[3],
 					'supports'              => $own,
 					'style_handles'         => array( self::STYLE ),
@@ -117,12 +126,12 @@ final class Extra {
 	 * @return string
 	 */
 	public static function countdown( $a ) {
-		$a    = (array) $a + array( 'day' => '', 'time' => '', 'label' => '', 'done' => '' );
+		$a    = (array) $a + array( 'day' => '', 'time' => '', 'label' => '', 'done' => '', 'look' => '', 'seconds' => false );
 		$end  = preg_match( '/^\d{4}-\d\d-\d\d$/', $a['day'] ) ? date_create_immutable( $a['day'] . ' ' . ( preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $a['time'] ) ? $a['time'] : '00:00' ), wp_timezone() ) : false;
 		$here = Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
 
 		if ( ! $end ) {
-			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the panel.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-count' ) ) : '';
+			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the settings of the countdown.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-count' ) ) : '';
 		}
 
 		$left = $end->getTimestamp() - time();
@@ -134,21 +143,42 @@ final class Extra {
 
 		wp_enqueue_script( self::SCRIPT );
 
-		$parts = array(
-			array( floor( $left / DAY_IN_SECONDS ), __( 'days', 'blocklify-ai' ) ),
-			array( floor( $left / HOUR_IN_SECONDS ) % 24, __( 'hours', 'blocklify-ai' ) ),
-			array( floor( $left / MINUTE_IN_SECONDS ) % 60, __( 'minutes', 'blocklify-ai' ) ),
-		);
+		$parts = array( floor( $left / DAY_IN_SECONDS ), floor( $left / HOUR_IN_SECONDS ) % 24, floor( $left / MINUTE_IN_SECONDS ) % 60 );
+
+		if ( $a['seconds'] ) {
+			$parts[] = $left % 60;
+		}
+
 		$html  = '';
 
-		foreach ( $parts as $part ) {
-			$html .= '<span><b>' . (int) $part[0] . '</b> <small>' . esc_html( $part[1] ) . '</small></span> ';
+		foreach ( $parts as $i => $n ) {
+			$html .= '<span><b>' . (int) $n . '</b> <small>' . esc_html( self::unit( $i, (int) $n ) ) . '</small></span> ';
 		}
 
 		return self::wrap(
 			( '' !== $a['label'] ? '<p class="bk-count__label">' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<div class="bk-count__time" role="timer">' . trim( $html ) . '</div>' . $done,
-			array( 'class' => 'bk-count' . self::side( $a ), 'data-until' => $end->format( 'c' ) )
+			array( 'class' => 'bk-count' . ( 'boxes' === $a['look'] ? ' is-boxes' : '' ) . self::side( $a ), 'data-until' => $end->format( 'c' ) )
 		);
+	}
+
+	/**
+	 * What stands below a number.
+	 *
+	 * @param int $i 0 days, 1 hours, 2 minutes, 3 seconds.
+	 * @param int $n
+	 * @return string
+	 */
+	private static function unit( $i, $n ) {
+		switch ( $i ) {
+			case 0:
+				return _n( 'day', 'days', $n, 'blocklify-ai' );
+			case 1:
+				return _n( 'hour', 'hours', $n, 'blocklify-ai' );
+			case 2:
+				return _n( 'minute', 'minutes', $n, 'blocklify-ai' );
+			default:
+				return _n( 'second', 'seconds', $n, 'blocklify-ai' );
+		}
 	}
 
 	/*
@@ -172,7 +202,7 @@ final class Extra {
 		$address = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( array( '<br>', "\n" ), ' ', $a['address'] ) ) ) );
 
 		if ( '' === $address ) {
-			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the panel.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-map' ) ) : '';
+			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the settings of the map.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-map' ) ) : '';
 		}
 
 		$src    = 'https://maps.google.com/maps?q=' . rawurlencode( $address ) . '&z=' . max( 3, min( 20, (int) $a['zoom'] ) ) . '&output=embed';
@@ -182,8 +212,8 @@ final class Extra {
 
 		// A closed box loads no lazy frame. So no address of a visitor goes to Google before the click.
 		return self::wrap(
-			'<details style="--bk-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span>' . esc_html__( 'Show the map', 'blocklify-ai' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'blocklify-ai' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
-			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Plan the way there', 'blocklify-ai' ) . '</a></p>',
+			'<details style="--bk-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'blocklify-ai' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'blocklify-ai' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'blocklify-ai' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
+			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'blocklify-ai' ) . '</a></p>',
 			array( 'class' => 'bk-map' )
 		);
 	}
@@ -213,7 +243,7 @@ final class Extra {
 	 * @return string
 	 */
 	public static function share( $a ) {
-		$a     = (array) $a + array( 'label' => '', 'to' => array( 'facebook', 'x', 'whatsapp', 'email' ) );
+		$a     = (array) $a + array( 'label' => '', 'to' => array( 'facebook', 'x', 'whatsapp', 'email' ), 'icons' => false );
 		$post  = get_queried_object() instanceof \WP_Post ? get_queried_object() : get_post();
 		$url   = $post ? get_permalink( $post ) : home_url( '/' );
 		$title = $post ? wp_strip_all_tags( get_the_title( $post ) ) : get_bloginfo( 'name' );
@@ -221,10 +251,24 @@ final class Extra {
 
 		foreach ( array_intersect_key( self::networks(), array_flip( array_filter( (array) $a['to'], 'is_string' ) ) ) as $id => $row ) {
 			$to    = str_replace( array( '{url}', '{title}' ), array( rawurlencode( $url ), rawurlencode( html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) ) ), $row[1] );
-			$html .= '<li><a href="' . esc_url( $to, array( 'https', 'mailto' ) ) . '"' . ( 'email' === $id ? '' : ' target="_blank" rel="noopener nofollow"' ) . '>' . esc_html( $row[0] ) . '</a></li>';
+			$html .= '<li><a href="' . esc_url( $to, array( 'https', 'mailto' ) ) . '"' . ( 'email' === $id ? '' : ' target="_blank" rel="noopener nofollow"' ) . ( $a['icons'] ? ' aria-label="' . esc_attr( $row[0] ) . '" title="' . esc_attr( $row[0] ) . '">' . self::sign( $id ) : '>' . esc_html( $row[0] ) ) . '</a></li>';
 		}
 
-		return $html ? self::wrap( ( '' !== $a['label'] ? '<p>' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<ul>' . $html . '</ul>', array( 'class' => 'bk-share' . self::side( $a ) ) ) : '';
+		return $html ? self::wrap( ( '' !== $a['label'] ? '<p>' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<ul>' . $html . '</ul>', array( 'class' => 'bk-share' . ( $a['icons'] ? ' is-icons' : '' ) . self::side( $a ) ) ) : '';
+	}
+
+	/**
+	 * The sign of a network, from the social icons of WordPress.
+	 *
+	 * @param string $id
+	 * @return string
+	 */
+	private static function sign( $id ) {
+		if ( ! function_exists( 'block_core_social_link_get_icon' ) ) {
+			return '';
+		}
+
+		return str_replace( '<svg ', '<svg fill="currentColor" ', (string) block_core_social_link_get_icon( 'email' === $id ? 'mail' : $id ) );
 	}
 
 	/*
@@ -232,7 +276,7 @@ final class Extra {
 	 */
 
 	/**
-	 * Only a mark: the headings are known when the whole page is drawn.
+	 * The headings are known when the text of the page is drawn. Inside of it stands only a mark until then.
 	 *
 	 * @param array $a
 	 * @return string
@@ -240,13 +284,42 @@ final class Extra {
 	public static function contents( $a ) {
 		$a     = (array) $a + array( 'label' => '', 'deep' => false );
 		$label = '' !== $a['label'] ? wp_kses( $a['label'], 'data' ) : esc_html__( 'On this page', 'blocklify-ai' );
+		$deep  = $a['deep'] ? 3 : 2;
+		$box   = static function ( $inner ) use ( $label ) {
+			return self::wrap( '<p>' . $label . '</p>' . $inner, array( 'class' => 'bk-contents', 'aria-label' => wp_strip_all_tags( $label ) ), 'nav' );
+		};
 
+		// The block editor draws the real list itself; this is its picture in the list of blocks.
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return self::wrap( '<p>' . $label . '</p><ol><li>' . esc_html__( 'The headings of the page stand here.', 'blocklify-ai' ) . '</li></ol>', array( 'class' => 'bk-contents' ) );
+			return $box( '<ol><li>' . esc_html__( 'First heading', 'blocklify-ai' ) . '</li><li>' . esc_html__( 'Second heading', 'blocklify-ai' ) . '</li><li>' . esc_html__( 'Third heading', 'blocklify-ai' ) . '</li></ol>' );
+		}
+		if ( doing_filter( 'the_content' ) ) {
+			return $box( "<!--bk:contents-$deep-->" );
 		}
 
-		return self::wrap( '<p>' . $label . '</p><!--bk:contents-' . ( $a['deep'] ? 3 : 2 ) . '-->', array( 'class' => 'bk-contents', 'aria-label' => wp_strip_all_tags( $label ) ), 'nav' );
+		// In a template, a part of it or a widget: about the page that is shown.
+		$post = is_singular() ? get_queried_object() : null;
+
+		if ( ! $post instanceof \WP_Post || post_password_required( $post ) || self::$is_reading ) {
+			return '';
+		}
+
+		self::$is_reading = true;
+		$html             = do_blocks( $post->post_content );
+		self::$is_reading = false;
+		self::$names      = true;
+		$list             = self::headings( $html, $deep )[1];
+
+		return $list ? $box( $list ) : '';
 	}
+
+	/**
+	 * Whether the headings of the page need names although no contents stand in its text.
+	 *
+	 * @var bool
+	 */
+	private static $names      = false;
+	private static $is_reading = false;
 
 	/**
 	 * Fill the contents, and give the headings names to jump to.
@@ -255,18 +328,50 @@ final class Extra {
 	 * @return string
 	 */
 	public static function places( $html ) {
-		if ( false === strpos( $html, '<!--bk:contents-' ) || ! preg_match( '/<!--bk:contents-([23])-->/', $html, $m ) ) {
-			return $html;
+		if ( preg_match( '/<!--bk:contents-([23])-->/', $html, $m ) ) {
+			list( $html, $list ) = self::headings( $html, (int) $m[1] );
+
+			// A box without a list would only be in the way.
+			return $list
+				? preg_replace( '/<!--bk:contents-[23]-->/', strtr( $list, array( '\\' => '\\\\', '$' => '\\$' ) ), $html )
+				: preg_replace( '~<nav\b[^>]*\bbk-contents\b[^>]*>(?:(?!</nav>).)*<!--bk:contents-[23]-->\s*</nav>~s', '', $html );
 		}
 
-		$list = '';
+		return ( self::$names || self::is_in_widget() ) && is_singular() && get_the_ID() === get_queried_object_id() ? self::headings( $html, 3 )[0] : $html;
+	}
+
+	/**
+	 * A widget may be drawn after the text whose headings it names.
+	 *
+	 * @return bool
+	 */
+	private static function is_in_widget() {
+		static $is = null;
+
+		if ( null === $is ) {
+			$widgets = \Blocklify\Core\Settings::loaded( 'widget_block' );
+			$is      = is_array( $widgets ) && false !== strpos( (string) wp_json_encode( array_column( array_filter( $widgets, 'is_array' ), 'content' ), JSON_UNESCAPED_SLASHES ), 'wp:blocklify-ai/contents' );
+		}
+
+		return $is;
+	}
+
+	/**
+	 * Names for the headings, and the list of them.
+	 *
+	 * @param string $html
+	 * @param int    $deep 2 or 3.
+	 * @return string[] HTML, list.
+	 */
+	private static function headings( $html, $deep ) {
+		$list = array();
 		$used = array();
-		$html = preg_replace_callback(
+		$html = (string) preg_replace_callback(
 			'~<h([23])\b([^>]*)>(.*?)</h\1>~s',
-			static function ( $h ) use ( &$list, &$used, $m ) {
+			static function ( $h ) use ( &$list, &$used, $deep ) {
 				$text = trim( wp_strip_all_tags( $h[3] ) );
 
-				if ( '' === $text || $h[1] > $m[1] ) {
+				if ( '' === $text ) {
 					return $h[0];
 				}
 
@@ -282,14 +387,28 @@ final class Extra {
 					$h[2] .= ' id="' . esc_attr( $name ) . '"';
 				}
 				$used[ $name ] = true;
-				$list         .= '<li' . ( '3' === $h[1] ? ' class="is-inner"' : '' ) . '><a href="#' . esc_attr( $name ) . '">' . esc_html( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) . '</a></li>';
+
+				if ( $h[1] <= $deep ) {
+					$link = '<a href="#' . esc_attr( $name ) . '">' . esc_html( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) . '</a>';
+
+					if ( '3' === $h[1] && $list ) {
+						$list[ count( $list ) - 1 ][1] .= "<li>$link</li>";
+					} else {
+						$list[] = array( $link, '' );
+					}
+				}
 
 				return "<h$h[1]$h[2]>$h[3]</h$h[1]>";
 			},
 			$html
 		);
+		$rows = '';
 
-		return preg_replace( '/<!--bk:contents-[23]-->/', $list ? '<ol>' . str_replace( array( '\\', '$' ), array( '\\\\', '\\$' ), $list ) . '</ol>' : '', $html );
+		foreach ( $list as $row ) {
+			$rows .= '<li>' . $row[0] . ( $row[1] ? '<ul>' . $row[1] . '</ul>' : '' ) . '</li>';
+		}
+
+		return array( $html, $rows ? "<ol>$rows</ol>" : '' );
 	}
 
 	/**

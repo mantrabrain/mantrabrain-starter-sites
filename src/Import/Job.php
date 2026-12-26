@@ -264,7 +264,7 @@ final class Job {
 		$steps  = array( 'remove' );
 
 		// The setup only goes back when this import was the last one to change it.
-		if ( $backup && $backup['record'] === $record ) {
+		if ( $backup && $backup['record'] === $record && \Blocklify\Core\Access::import() ) {
 			$steps[] = 'restore';
 		}
 
@@ -1169,7 +1169,11 @@ final class Job {
 	 */
 	private static function step_remove( &$job, $until ) {
 		if ( ! $job['state'] ) {
-			$kept = Composer::undo( $job['record'] );
+			list( $kept, $back ) = Composer::undo( $job['record'] );
+
+			if ( $back ) {
+				$job['state']['back'] = $back;
+			}
 
 			if ( $kept ) {
 				/* translators: %d: number of pages */

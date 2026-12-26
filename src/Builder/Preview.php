@@ -597,6 +597,7 @@ final class Preview {
 		);
 
 		$css = Classes::css( $html );
+		\Blocklify\Design\Styles::is_given( $html );
 
 		if ( self::$plain ) {
 			// Nothing around it, so that it looks exactly as after the launch. The note says which section follows.

@@ -61,6 +61,7 @@ final class Plugin {
 			'cart'     => \Blocklify\Shop\Cart::class,
 			'partners' => \Blocklify\Partners\Partners::class,
 			'blocks'   => \Blocklify\Blocks\Group::class,
+			'tabs'     => \Blocklify\Blocks\Tabs::class,
 			'extra'    => \Blocklify\Blocks\Extra::class,
 			'data'     => \Blocklify\Blocks\Data::class,
 			'others'   => \Blocklify\Blocks\Others::class,

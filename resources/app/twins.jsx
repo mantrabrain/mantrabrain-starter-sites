@@ -1,6 +1,6 @@
 /* One section on several pages: the copies have the same "twin" and stay the same, except for the fields in "own". */
 import { useState } from '@wordpress/element';
-import { __, _n, sprintf, boot, clone, uid, sectionBySlug, toPlain } from './core.js';
+import { __, _n, sprintf, boot, clone, uid, sectionBySlug, toPlain, titleOf } from './core.js';
 import { Button, Choice, Dialog, Icon, Notice } from './ui.jsx';
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
@@ -45,7 +45,7 @@ export const follow = ( old, next, first = '' ) => {
 	return drawn;
 };
 
-export const nameOf = ( item ) => toPlain( item.data.title || '' ).split( '\n' )[ 0 ] || sectionBySlug[ item.section ]?.title || item.section;
+export const nameOf = ( item ) => titleOf( item );
 
 /* A copy for another place that goes on following. */
 export const twinCopy = ( item ) => {

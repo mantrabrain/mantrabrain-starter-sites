@@ -652,7 +652,11 @@ const OneList = ( { list, add, redraw, onGone, isNew } ) => {
 const RemoveDialog = ( { list, onClose, onGone } ) => {
 	const [ entries, setEntries ] = useState( list.total === list.samples );
 	return <Confirm title={ sprintf( /* translators: %s: name of a list */ __( 'Remove the list "%s"?', 'blocklify-ai' ), list.many ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ async () => {
-		update( { lists: await api( 'DELETE', `/lists/${ list.id }${ entries ? '?entries=1' : '' }` ) } );
+		let answer;
+		do {
+			answer = await api( 'DELETE', `/lists/${ list.id }${ entries ? '?entries=1' : '' }` );
+		} while ( answer.left > 0 );
+		update( { lists: answer } );
 		onGone();
 	} }>
 		<p>{ __( 'Its pages and the sections that show it are empty from then on.', 'blocklify-ai' ) }</p>

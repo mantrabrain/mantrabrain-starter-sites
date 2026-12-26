@@ -9,6 +9,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Text;
 use Blocklify\Core\Access;
 use Blocklify\Core\Settings;
 use Blocklify\Design\Styles;
@@ -24,6 +25,12 @@ final class Sites {
 	const INDEX = 'blocklify_ai_sites';
 	const ITEM  = 'blocklify_ai_site_';
 	const FACTS = array( 'name', 'tagline', 'phone', 'email', 'address', 'hours', 'shop' );
+
+	/**
+	 * Pages of a website, and sections of a page.
+	 */
+	const MOST_PAGES    = 120;
+	const MOST_SECTIONS = 60;
 
 	/**
 	 * Short entries, newest first.
@@ -92,10 +99,10 @@ final class Sites {
 		return array(
 			'name'    => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 			'tagline' => wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES ),
-			'phone'   => '',
-			'email'   => '',
-			'address' => '',
-			'hours'   => '',
+			'phone'   => (string) Settings::get( 'fact_phone' ),
+			'email'   => (string) Settings::get( 'fact_email' ),
+			'address' => (string) Settings::get( 'fact_address' ),
+			'hours'   => (string) Settings::get( 'fact_hours' ),
 			'shop'    => $shop ? $shop : '',
 		);
 	}
@@ -127,7 +134,7 @@ final class Sites {
 			if ( 'shop' === $name ) {
 				$facts[ $name ] = esc_url_raw( $value, array( 'http', 'https' ) );
 			} else {
-				$facts[ $name ] = mb_substr( in_array( $name, array( 'address', 'hours' ), true ) ? sanitize_textarea_field( $value ) : sanitize_text_field( $value ), 0, 300 );
+				$facts[ $name ] = mb_substr( in_array( $name, array( 'address', 'hours' ), true ) ? Text::lines( $value ) : Text::line( $value ), 0, 300 );
 			}
 		}
 
@@ -151,6 +158,30 @@ final class Sites {
 	}
 
 	/**
+	 * Nothing is cut off silently: whoever sends more than there is room for is told.
+	 *
+	 * @param array $input
+	 * @return \WP_Error|null
+	 */
+	private static function too_many( $input ) {
+		$pages = isset( $input['pages'] ) && is_array( $input['pages'] ) ? $input['pages'] : array();
+
+		if ( count( $pages ) > self::MOST_PAGES ) {
+			/* translators: %d: number */
+			return new \WP_Error( 'too_many', sprintf( __( 'A website in the studio can have up to %d pages.', 'blocklify-ai' ), self::MOST_PAGES ), array( 'status' => 400 ) );
+		}
+
+		foreach ( $pages as $page ) {
+			if ( isset( $page['sections'] ) && is_array( $page['sections'] ) && count( $page['sections'] ) > self::MOST_SECTIONS ) {
+				/* translators: %d: number */
+				return new \WP_Error( 'too_many', sprintf( __( 'A page can have up to %d sections.', 'blocklify-ai' ), self::MOST_SECTIONS ), array( 'status' => 400 ) );
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Check a whole document. Unknown sections stay as they are stored, so that nothing is lost while a plugin is off.
 	 *
 	 * @param array $input
@@ -161,7 +192,7 @@ final class Sites {
 		$site = array(
 			'id'      => isset( $old['id'] ) ? $old['id'] : strtolower( wp_generate_password( 10, false ) ),
 			'rev'     => isset( $old['rev'] ) ? $old['rev'] : 0,
-			'title'   => sanitize_text_field( isset( $input['title'] ) ? $input['title'] : '' ),
+			'title'   => Text::line( isset( $input['title'] ) ? $input['title'] : '' ),
 			'scope'   => isset( $input['scope'] ) && 'page' === $input['scope'] ? 'page' : 'site',
 			'type'    => sanitize_text_field( isset( $input['type'] ) ? $input['type'] : '' ),
 			'facts'   => self::clean_facts( isset( $input['facts'] ) ? $input['facts'] : array() ),
@@ -178,7 +209,7 @@ final class Sites {
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',
 			'source'  => isset( $old['source'] ) ? $old['source'] : ( isset( $input['source'] ) ? sanitize_text_field( $input['source'] ) : '' ),
-			'brief'   => sanitize_textarea_field( isset( $input['brief'] ) ? $input['brief'] : '' ),
+			'brief'   => Text::lines( isset( $input['brief'] ) ? $input['brief'] : '' ),
 			'created' => isset( $old['created'] ) ? $old['created'] : time(),
 			'updated' => time(),
 			'user'    => isset( $old['user'] ) ? $old['user'] : get_current_user_id(),
@@ -199,13 +230,13 @@ final class Sites {
 		$slugs = array();
 		$home  = false;
 
-		foreach ( array_slice( isset( $input['pages'] ) && is_array( $input['pages'] ) ? $input['pages'] : array(), 0, 60 ) as $row ) {
+		foreach ( array_slice( isset( $input['pages'] ) && is_array( $input['pages'] ) ? $input['pages'] : array(), 0, self::MOST_PAGES ) as $row ) {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
 
 			$id    = self::clean_id( isset( $row['id'] ) ? $row['id'] : '', $ids );
-			$title = sanitize_text_field( isset( $row['title'] ) ? $row['title'] : '' );
+			$title = Text::line( isset( $row['title'] ) ? $row['title'] : '' );
 			$title = '' === $title ? __( 'New page', 'blocklify-ai' ) : $title;
 			$slug  = sanitize_title( ! empty( $row['slug'] ) && is_string( $row['slug'] ) ? $row['slug'] : $title );
 			$slug  = $slug ? $slug : $id;
@@ -222,18 +253,20 @@ final class Sites {
 				'home'     => ! $home && ! empty( $row['home'] ),
 				'menu'     => ! empty( $row['menu'] ),
 				'seo'      => array(
-					'title'       => mb_substr( sanitize_text_field( isset( $row['seo']['title'] ) ? $row['seo']['title'] : '' ), 0, 200 ),
-					'description' => mb_substr( sanitize_text_field( isset( $row['seo']['description'] ) ? $row['seo']['description'] : '' ), 0, 400 ),
+					'title'       => mb_substr( Text::line( isset( $row['seo']['title'] ) ? $row['seo']['title'] : '' ), 0, 200 ),
+					'description' => mb_substr( Text::line( isset( $row['seo']['description'] ) ? $row['seo']['description'] : '' ), 0, 400 ),
 				),
 				'sections' => array(),
 				// Only the launch writes these.
 				'post_id'  => isset( $stored['post_id'] ) ? $stored['post_id'] : 0,
 				'hash'     => isset( $stored['hash'] ) ? $stored['hash'] : '',
+				// The page of this site it was made from, see src/Move.
+				'from'     => isset( $stored['from'] ) ? $stored['from'] : ( isset( $row['from'] ) && ! $stored ? absint( $row['from'] ) : 0 ),
 			) + Parts::choice( $row, $site['parts'] );
 			$home   = $home || $page['home'];
 			$known  = array();
 
-			foreach ( array_slice( isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array(), 0, 40 ) as $item ) {
+			foreach ( array_slice( isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array(), 0, self::MOST_SECTIONS ) as $item ) {
 				$slug    = isset( $item['section'] ) ? sanitize_key( $item['section'] ) : '';
 				$section = Library::get( $slug );
 
@@ -314,13 +347,18 @@ final class Sites {
 	 * Start a website.
 	 *
 	 * @param array $input
-	 * @return array
+	 * @return array|\WP_Error
 	 */
 	public static function create( $input ) {
-		$site = self::keep_css( self::clean( $input ), array() );
-		self::write( $site );
+		$many = self::too_many( $input );
 
-		return $site;
+		if ( $many ) {
+			return $many;
+		}
+
+		$site = self::keep_css( self::clean( $input ), array() );
+
+		return self::write( $site ) ? $site : Settings::not_stored();
 	}
 
 	/**
@@ -377,12 +415,17 @@ final class Sites {
 			return new \WP_Error( 'conflict', __( 'This website was changed in another window.', 'blocklify-ai' ), array( 'status' => 409, 'rev' => $old['rev'] ) );
 		}
 
+		$many = self::too_many( $input );
+
+		if ( $many ) {
+			return $many;
+		}
+
 		$site = self::keep_css( self::clean( $input, $old ), $old );
 		Versions::keep( $old, $site );
 		$site['rev']++;
-		self::write( $site );
 
-		return $site;
+		return self::write( $site ) ? $site : Settings::not_stored();
 	}
 
 	/**
@@ -407,9 +450,12 @@ final class Sites {
 	 * Store a document and its short entry.
 	 *
 	 * @param array $site
+	 * @return bool Whether the database has taken it.
 	 */
 	public static function write( $site ) {
-		update_option( self::ITEM . $site['id'], $site, false );
+		if ( ! Settings::put( self::ITEM . $site['id'], $site ) ) {
+			return false;
+		}
 
 		$live = array_filter( wp_list_pluck( $site['pages'], 'post_id' ) );
 		$item = array(
@@ -432,6 +478,8 @@ final class Sites {
 				update_option( self::INDEX, array( $item['id'] => $item ) + self::all(), false );
 			}
 		);
+
+		return true;
 	}
 
 	/**

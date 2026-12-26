@@ -29,6 +29,11 @@ final class Settings {
 			'admin_theme'       => array( 'choice', 'light', array( 'light', 'dark', 'auto' ) ),
 			'form_email'        => array( 'email', '' ),
 			'form_days'         => array( 'int', 0, array( 0, 3650 ) ),
+			// What is known about the business, until a website that was launched says more.
+			'fact_phone'        => array( 'text', '' ),
+			'fact_email'        => array( 'email', '' ),
+			'fact_address'      => array( 'lines', '' ),
+			'fact_hours'        => array( 'lines', '' ),
 			// AI.
 			'ai_provider'       => array( 'key', '' ),
 			'ai_model'          => array( 'map', array() ),
@@ -86,6 +91,68 @@ final class Settings {
 		$all = wp_load_alloptions();
 
 		return isset( $all[ $name ] ) ? get_option( $name ) : null;
+	}
+
+	/**
+	 * Store an option and make sure it is stored. The database may refuse it: it is full, the value is too large, or its
+	 * tables are so old that they know no emoji.
+	 *
+	 * @param string $name
+	 * @param mixed  $value
+	 * @param bool   $autoload
+	 * @return bool
+	 */
+	public static function put( $name, $value, $autoload = false ) {
+		global $wpdb;
+
+		$wpdb->last_error = '';
+		$quiet            = $wpdb->suppress_errors();
+		$done             = update_option( $name, $value, $autoload );
+
+		// "Not changed" is false, too, but no error.
+		if ( ! $done && $wpdb->last_error && 'utf8mb4' !== $wpdb->get_col_charset( $wpdb->options, 'option_value' ) ) {
+			$wpdb->last_error = '';
+			$done             = update_option( $name, map_deep( $value, static function ( $one ) {
+				return is_string( $one ) ? wp_encode_emoji( $one ) : $one;
+			} ), $autoload );
+		}
+		$wpdb->suppress_errors( $quiet );
+
+		return $done || ! $wpdb->last_error;
+	}
+
+	/**
+	 * Do some work with a point in numbers. Before PHP 8 a number in a text looks as the language of the server wants it,
+	 * and "1,5em" is no CSS.
+	 *
+	 * @param callable $work
+	 * @return mixed
+	 */
+	public static function with_points( $work ) {
+		$was = setlocale( LC_NUMERIC, 0 );
+		setlocale( LC_NUMERIC, 'C' );
+
+		try {
+			return call_user_func( $work );
+		} finally {
+			setlocale( LC_NUMERIC, $was );
+		}
+	}
+
+	/**
+	 * @return bool
+	 */
+	public static function has_comma() {
+		return PHP_VERSION_ID < 80000 && '1.5' !== (string) 1.5;
+	}
+
+	/**
+	 * What to say when something could not be stored.
+	 *
+	 * @return \WP_Error
+	 */
+	public static function not_stored() {
+		return new \WP_Error( 'not_stored', __( 'The database of your site did not take it. It may be full; ask your host. Keep this window open, so that nothing is lost.', 'blocklify-ai' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -181,6 +248,12 @@ final class Settings {
 				continue;
 			}
 
+			// In a network the address decides which servers this one talks to, so the owner of the network sets it.
+			if ( 'ai_base_url' === $name && is_multisite() && ! is_super_admin() && untrailingslashit( (string) $input[ $name ] ) !== $all[ $name ] ) {
+				$errors[ $name ] = __( 'Only an administrator of the network can set this address.', 'blocklify-ai' );
+				continue;
+			}
+
 			$value = self::clean( $input[ $name ], $field );
 
 			if ( is_wp_error( $value ) ) {
@@ -248,8 +321,11 @@ final class Settings {
 				// The administrator cannot be locked out.
 				return array_values( array_unique( array_merge( array( 'administrator' ), $roles ) ) );
 
+			case 'lines':
+				return mb_substr( Text::lines( $value ), 0, 300 );
+
 			default:
-				return sanitize_text_field( $value );
+				return Text::line( $value );
 		}
 	}
 }

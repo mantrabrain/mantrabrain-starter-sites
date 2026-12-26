@@ -376,6 +376,12 @@ final class Library {
 	 * @return string Empty for an unknown section.
 	 */
 	public static function render( $slug, $data, $design = array(), $context = array() ) {
+		if ( \Blocklify\Core\Settings::has_comma() ) {
+			return \Blocklify\Core\Settings::with_points( static function () use ( $slug, $data, $design, $context ) {
+				return self::render( $slug, $data, $design, $context );
+			} );
+		}
+
 		$section = self::get( $slug );
 
 		if ( ! $section ) {

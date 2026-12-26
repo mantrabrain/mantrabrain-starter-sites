@@ -147,6 +147,19 @@ final class Others {
 	}
 
 	/**
+	 * Plugins with tables of their own answer for themselves.
+	 *
+	 * @param string $id
+	 * @param int    $form
+	 * @return bool
+	 */
+	private static function is_there( $id, $form ) {
+		$type = self::FORMS[ $id ][2];
+
+		return ! $type || ( $type === get_post_type( $form ) && 'trash' !== get_post_status( $form ) );
+	}
+
+	/**
 	 * @param array $a part.
 	 * @return string
 	 */
@@ -165,6 +178,11 @@ final class Others {
 			$more = ' id="' . (int) $bits[2] . '"' . ( 'gravity' === $bits[1] ? ' title="false" description="false" ajax="true"' : '' );
 		}
 
-		return shortcode_exists( $tag ) ? trim( do_shortcode( "[$tag$more]" ) ) : '';
+		// A form somebody has deleted shows visitors nothing, and not the error of its plugin.
+		if ( ! shortcode_exists( $tag ) || ( isset( $bits ) && ! self::is_there( $bits[1], (int) $bits[2] ) ) ) {
+			return '';
+		}
+
+		return trim( do_shortcode( "[$tag$more]" ) );
 	}
 }

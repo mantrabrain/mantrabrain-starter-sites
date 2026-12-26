@@ -10,7 +10,7 @@ use Blocklify\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
-$quote_fields = array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text() );
+$quote_fields = array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text(), 'face' => F::photo() );
 $quotes       = array(
 	array( 'Replace this with the words of a real customer. Two or three sentences are enough.', 'Name of the customer', 'Company or place' ),
 	array( 'The best reviews say what was better afterwards, not only that everything was fine.', 'Name of the customer', 'Company or place' ),
@@ -59,7 +59,7 @@ return array(
 		'render'      => static function ( $d, $t ) {
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ), '30px' );
+				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) ), '30px' );
 			}
 
 			return $t->section( $t->intro( $d ) . Blocks::grid( $cards, 2 === count( $cards ) || 4 === count( $cards ) ? 2 : 3 ) );
@@ -75,7 +75,7 @@ return array(
 			$html = '';
 			foreach ( $d['items'] as $item ) {
 				$html .= Blocks::group(
-					$t->title( $item['text'], 'l', 2, true, '26px' ) . $t->text( $item['name'], 'm', true, '0', 'heading' ) . $t->text( $item['role'], 's', true ),
+					$t->title( $item['text'], 'l', 2, true, '26px' ) . $t->person( $item['face'], $t->text( $item['name'], 'm', ! $item['face'], '0', 'heading' ) . $t->text( $item['role'], 's', ! $item['face'] ), true ),
 					array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '860px' ) )
 				);
 			}

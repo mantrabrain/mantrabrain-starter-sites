@@ -5,6 +5,7 @@ import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Conf
 
 const tabs = [
 	[ 'general', __( 'General', 'blocklify-ai' ), 'sliders-horizontal', __( 'How the studio looks, what a launch does, and where messages go.', 'blocklify-ai' ) ],
+	[ 'business', __( 'Your business', 'blocklify-ai' ), 'store', __( 'New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own.', 'blocklify-ai' ) ],
 	[ 'ai', __( 'AI', 'blocklify-ai' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) ],
 	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) ],
 	[ 'import', __( 'Import', 'blocklify-ai' ), 'download', __( 'How the demo of a theme comes to your site.', 'blocklify-ai' ) ],
@@ -73,6 +74,12 @@ export const Settings = ( { args } ) => {
 						<Text type="email" label={ __( 'Send messages from forms to', 'blocklify-ai' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'blocklify-ai' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
 						{ number( 'form_days', __( 'Days to keep messages', 'blocklify-ai' ), __( '0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it.', 'blocklify-ai' ) ) }
 						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
+					</> }
+					{ tab === 'business' && <>
+						<Text label={ __( 'Phone', 'blocklify-ai' ) } value={ draft.fact_phone } onChange={ set( 'fact_phone' ) } />
+						<Text type="email" label={ __( 'Email', 'blocklify-ai' ) } help={ __( 'Visitors see it.', 'blocklify-ai' ) } error={ errors.fact_email } value={ draft.fact_email } onChange={ set( 'fact_email' ) } />
+						<Text long rows={ 3 } label={ __( 'Address', 'blocklify-ai' ) } value={ draft.fact_address } onChange={ set( 'fact_address' ) } />
+						<Text long rows={ 3 } label={ __( 'Opening hours', 'blocklify-ai' ) } value={ draft.fact_hours } onChange={ set( 'fact_hours' ) } />
 					</> }
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
 					{ tab === 'theme' && <>

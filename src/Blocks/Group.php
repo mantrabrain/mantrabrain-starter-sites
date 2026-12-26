@@ -81,7 +81,11 @@ final class Group {
 	 * @return array[]
 	 */
 	public static function category( $all ) {
-		array_unshift( $all, array( 'slug' => self::SLUG, 'title' => 'Blocklify', 'icon' => null ) );
+		array_unshift(
+			$all,
+			array( 'slug' => self::SLUG, 'title' => 'Blocklify', 'icon' => null ),
+			array( 'slug' => self::SLUG . '-data', 'title' => 'Blocklify: ' . __( 'dynamic data', 'blocklify-ai' ), 'icon' => null )
+		);
 
 		return $all;
 	}
@@ -122,24 +126,24 @@ final class Group {
 
 		$all = array(
 			'section'  => array( __( 'Section', 'blocklify-ai' ), __( 'A part of the page over the full width, with its content in the middle. It can be shown only on some days.', 'blocklify-ai' ), 'container row wrapper', $t->section( $t->title( $title ) . $t->text( $text, 'l' ) ) ),
-			'hero'     => array( __( 'Opening', 'blocklify-ai' ), __( 'Large title, text and buttons at the top of a page.', 'blocklify-ai' ), 'hero banner', $t->section( $t->title( __( 'Say what you do in one line', 'blocklify-ai' ), 'xl', 1, true ) . $t->text( $text, 'l', true ) . $t->buttons( $go + array( 'button2' => __( 'Contact', 'blocklify-ai' ), 'button2_url' => '#' ), true ) ) ),
+			'hero'     => array( __( 'Opening (hero)', 'blocklify-ai' ), __( 'Large title, text and buttons at the top of a page.', 'blocklify-ai' ), 'hero banner', $t->section( $t->title( __( 'Say what you do in one line', 'blocklify-ai' ), 'xl', 1, true ) . $t->text( $text, 'l', true ) . $t->buttons( $go + array( 'button2' => __( 'Contact', 'blocklify-ai' ), 'button2_url' => '#' ), true ) ) ),
 			'cards'    => array( __( 'Three cards', 'blocklify-ai' ), __( 'Boxes next to each other, each with an icon, a title and a text.', 'blocklify-ai' ), 'grid features boxes services', $three( $part( 'icon', array( 'icon' => 'sparkles', 'iconlook' => 'disc' ) ) . Blocks::space( 14 ) . $t->title( $title, 's', 3 ) . $t->text( $text ) ) ),
 			'iconbox'  => array( __( 'Icon with a text', 'blocklify-ai' ), __( 'An icon, a title and a sentence.', 'blocklify-ai' ), 'feature icon box', Blocks::group( $part( 'icon', array( 'icon' => 'star' ) ) . Blocks::space( 12 ) . $t->title( $title, 's', 3 ) . $t->text( $text ) ) ),
-			'icon'     => array( __( 'Icon', 'blocklify-ai' ), __( 'More than 1,500 icons to choose from, in the colour of the text around it.', 'blocklify-ai' ), 'symbol picture', $part( 'icon', array( 'icon' => 'heart' ) ) ),
-			'tabs'     => array( __( 'Tabs', 'blocklify-ai' ), __( 'Several texts in one place. On a phone they open below each other.', 'blocklify-ai' ), 'tab switch', Blocks::tabs( array( array( __( 'First tab', 'blocklify-ai' ), $t->text( $text ) ), array( __( 'Second tab', 'blocklify-ai' ), $t->text( $text ) ), array( __( 'Third tab', 'blocklify-ai' ), $t->text( $text ) ) ), $t ) ),
+			'icon'     => array( __( 'Icon (1,500+)', 'blocklify-ai' ), __( 'More than 1,500 icons to choose from, in the colour of the text around it.', 'blocklify-ai' ), 'symbol picture', $part( 'icon', array( 'icon' => 'heart' ) ) ),
+			'tabs'     => array( __( 'Tabs in a row', 'blocklify-ai' ), __( 'Several texts in one place. On a phone they open below each other.', 'blocklify-ai' ), 'tab switch', Blocks::tabs( array( array( __( 'First tab', 'blocklify-ai' ), $t->text( $text ) ), array( __( 'Second tab', 'blocklify-ai' ), $t->text( $text ) ), array( __( 'Third tab', 'blocklify-ai' ), $t->text( $text ) ) ), $t ) ),
 			'answers'  => array( __( 'Questions and answers', 'blocklify-ai' ), __( 'Answers that open with a click.', 'blocklify-ai' ), 'faq accordion toggle', Blocks::group( str_repeat( $part( 'answer', array( 'question' => __( 'A question people ask', 'blocklify-ai' ), 'text' => __( 'The answer in two or three sentences.', 'blocklify-ai' ) ) ), 3 ) ) ),
 			'slider'   => array( __( 'Slider', 'blocklify-ai' ), __( 'Boxes that move sideways, without a script.', 'blocklify-ai' ), 'carousel slideshow', $t->section( Blocks::group( str_repeat( $slide( $box( $t->title( $title, 's', 3 ) . $t->text( $text ) ) ), 5 ), array( 'className' => 'bk-slide', 'layout' => array( 'type' => 'grid', 'minimumColumnWidth' => '18rem' ) ) ) ) ),
 			'price'    => array( __( 'Price', 'blocklify-ai' ), __( 'A card with a price, what is included and a button.', 'blocklify-ai' ), 'pricing table plan', $box( $t->title( __( 'Name of the offer', 'blocklify-ai' ), 's', 3 ) . $part( 'number', array( 'text' => '100', 'label' => __( 'per month', 'blocklify-ai' ) ) ) . Blocks::space( 14 ) . $part( 'list', array( 'text' => __( 'First point<br>Second point<br>Third point', 'blocklify-ai' ) ) ) . $t->buttons( $go, false, '22px' ) ) ),
 			'number'   => array( __( 'Large number', 'blocklify-ai' ), __( 'A number and what it means.', 'blocklify-ai' ), 'counter statistic fact', $part( 'number', array( 'text' => '100', 'label' => __( 'What the number means', 'blocklify-ai' ) ) ) ),
-			'bar'      => array( __( 'Bar with a share', 'blocklify-ai' ), __( 'Draws a share as a bar.', 'blocklify-ai' ), 'progress skill percent', $part( 'bar', array( 'label' => __( 'What this share means', 'blocklify-ai' ), 'percent' => '60%' ) ) ),
+			'bar'      => array( __( 'Progress bar', 'blocklify-ai' ), __( 'Draws a share of a hundred as a bar.', 'blocklify-ai' ), 'progress skill percent', $part( 'bar', array( 'label' => __( 'What this share means', 'blocklify-ai' ), 'percent' => '60%' ) ) ),
 			'stars'    => array( __( 'Stars', 'blocklify-ai' ), __( 'A rating, and where it comes from.', 'blocklify-ai' ), 'rating review', $part( 'stars', array( 'stars' => '5', 'label' => __( 'Your real rating, and where it stands', 'blocklify-ai' ) ) ) ),
 			'review'   => array( __( 'Review', 'blocklify-ai' ), __( 'What a customer said, with the name.', 'blocklify-ai' ), 'testimonial quote', $box( $part( 'quote', array( 'text' => __( 'What somebody said about you.', 'blocklify-ai' ), 'label' => __( 'Name, place', 'blocklify-ai' ) ) ) ) ),
 			'note'     => array( __( 'Note', 'blocklify-ai' ), __( 'A box for what people must not miss.', 'blocklify-ai' ), 'alert notice callout info box', $part( 'note', array( 'icon' => 'lightbulb', 'label' => __( 'Good to know', 'blocklify-ai' ), 'text' => $text ) ) ),
 			'action'   => array( __( 'Next step', 'blocklify-ai' ), __( 'A box that asks visitors to act.', 'blocklify-ai' ), 'cta call to action', $box( $t->title( __( 'Shall we talk?', 'blocklify-ai' ), 'm', 2, true ) . $t->text( $text, 'm', true ) . $t->buttons( $go, true, '22px' ) ) ),
 			'person'   => array( __( 'Person', 'blocklify-ai' ), __( 'Name, role and a few words about somebody in the team.', 'blocklify-ai' ), 'team member profile', $box( $part( 'icon', array( 'icon' => 'user', 'iconlook' => 'disc' ) ) . Blocks::space( 14 ) . $t->title( __( 'Name', 'blocklify-ai' ), 's', 3 ) . $t->text( __( 'What this person does', 'blocklify-ai' ) ) ) ),
 			'steps'    => array( __( 'Steps', 'blocklify-ai' ), __( 'What happens one after the other.', 'blocklify-ai' ), 'timeline process history', Blocks::group( implode( '', array_map( static function ( $n ) use ( $t, $title, $text ) {
-				return Blocks::row( Blocks::group( $t->title( (string) $n, 'm', 3 ) ) . Blocks::group( $t->title( $title, 's', 3 ) . $t->text( $text, 'm', false, '18px' ) ), 'left', array( 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'blockGap' => '20px' ) ) ) );
-			}, array( 1, 2, 3 ) ) ) ) ),
+				return Blocks::row( Blocks::group( $t->text( (string) $n, 'l', false, '0', 'heading' ) ) . Blocks::group( $t->title( $title, 's', 3 ) . $t->text( $text, 'm', false, '18px' ) ), 'left', array( 'className' => 'bk-order-step', 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'blockGap' => '20px' ) ) ) );
+			}, array( 1, 2, 3 ) ) ), array( 'className' => 'bk-order' ) ) ),
 			'table'    => array( __( 'Table with lines', 'blocklify-ai' ), __( 'Rows with thin lines between them. It scrolls on a phone.', 'blocklify-ai' ), 'compare prices hours', $part( 'table', array( 'heads' => true, 'cells' => __( 'What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30', 'blocklify-ai' ) ) ) ),
 		);
 
@@ -194,11 +198,18 @@ final class Group {
 			}
 		}
 
-		$now = array();
+		$now  = array();
+		$here = array();
+		$post = get_post();
 		foreach ( Data::choices() as $row ) {
-			if ( ! preg_match( '/^(?:entry|field):/', $row[0] ) ) {
+			if ( 0 !== strpos( $row[0], 'entry:' ) ) {
 				$now[ $row[0] ] = Data::value( $row[0] );
+			} elseif ( $post ) {
+				$here[ $row[0] ] = Data::value( $row[0], $post->ID );
 			}
+		}
+		foreach ( $post ? $fields : array() as $key ) {
+			$here[ 'field:' . $key ] = Data::value( 'field:' . $key, $post->ID );
 		}
 
 		$networks = array();
@@ -215,7 +226,10 @@ final class Group {
 					'drawn'    => array_map( array( Classes::class, 'drawing' ), self::ICONS ),
 					'icons'    => add_query_arg( 'ver', BLOCKLIFY_AI_VERSION, plugins_url( 'assets/icons.json', BLOCKLIFY_AI_FILE ) ),
 					'data'     => Data::choices(),
-					'now'      => array_filter( $now ),
+					'now'      => (object) array_filter( $now ),
+					'here'     => (object) array_filter( $here ),
+					'post'     => $post ? $post->ID : 0,
+					'facts'    => \Blocklify\Core\Access::manage() ? admin_url( 'admin.php?page=blocklify-ai#/settings/business' ) : '',
 					'parts'    => Others::choices(),
 					'fields'   => array_values( $fields ),
 					'networks' => $networks,
@@ -227,6 +241,20 @@ final class Group {
 	}
 
 	/**
+	 * What only the editor needs: dynamic words can be told from others, blocks with a time carry a note, and small things
+	 * stand as they do on the page.
+	 *
+	 * @return string
+	 */
+	private static function editor_css() {
+		return '.bk-data{background:color-mix(in srgb,#0f7a55 14%,transparent);box-shadow:0 1px 0 #0f7a55;border-radius:3px 3px 0 0}'
+			. '.bk-level .block-list-appender,.bk-level .block-editor-button-block-appender{display:none!important}.bk-level .wp-block-group .wp-block-group:empty,.bk-level [data-block] [data-block]{min-height:0}'
+			. ':is(.wp-block-group,.wp-block-column,.wp-block-group__inner-container)>.wp-block-spacer[data-block]{margin-top:0;margin-bottom:0}'
+			. '[data-bk-when]{outline:1px dashed #0f7a5599;outline-offset:3px}[data-bk-when]::after{content:attr(data-bk-when);position:absolute;inset-block-start:0;inset-inline-end:0;z-index:2;width:auto!important;height:auto!important;padding:3px 9px;background:#0f7a55;color:#fff;font:500 12px/1.5 system-ui,sans-serif;pointer-events:none}'
+			. '.bk-share a,.bk-contents a{pointer-events:none}';
+	}
+
+	/**
 	 * The rules of every class the blocks can get, inside the editor. Pages only get those they use.
 	 */
 	public static function styles() {
@@ -234,12 +262,12 @@ final class Group {
 			return;
 		}
 
-		$names = 'bk-pic bk-pic-disc bk-line bk-cells bk-box bk-whole ' . implode( ' ', array_map( static function ( $n ) {
+		$names = 'bk-pic bk-pic-disc bk-line bk-cells bk-box bk-whole bk-opens bk-order ' . implode( ' ', array_map( static function ( $n ) {
 			return 'bk-tabs-' . $n;
 		}, range( 1, 8 ) ) );
 
 		wp_register_style( self::SCRIPT, false, array(), BLOCKLIFY_AI_VERSION );
 		wp_enqueue_style( self::SCRIPT );
-		wp_add_inline_style( self::SCRIPT, Classes::css( $names ) );
+		wp_add_inline_style( self::SCRIPT, Classes::css( $names ) . self::editor_css() );
 	}
 }

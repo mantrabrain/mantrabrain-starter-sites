@@ -237,6 +237,22 @@ final class Tone {
 	}
 
 	/**
+	 * Name and place of a person below their words, with a small round photo if there is one.
+	 *
+	 * @param array|null $face
+	 * @param string     $words
+	 * @param bool       $center
+	 * @return string
+	 */
+	public function person( $face, $words, $center = false ) {
+		if ( empty( $face['url'] ) || '' === $words ) {
+			return $words;
+		}
+
+		return Blocks::row( Blocks::face( $face ) . Blocks::group( $words ), $center ? 'center' : 'left', array( 'nowrap' => true, 'vertical' => 'center', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) ) );
+	}
+
+	/**
 	 * The small text that goes with a larger one: it stands where that stands, but keeps its own size and colour.
 	 *
 	 * @param string $text

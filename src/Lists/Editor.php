@@ -68,10 +68,11 @@ final class Editor {
 				'fields' => $fields,
 				'orders' => (object) Block::orders( $list ),
 				'url'    => Lists::url( $list ),
+				'live'   => (bool) $list['live'],
 			);
 		}
 
-		wp_add_inline_script( 'blocklify-ai-list-block', 'window.blocklifyAiLists=' . wp_json_encode( $lists, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'blocklify-ai-list-block', 'window.blocklifyAiLists=' . wp_json_encode( array( 'lists' => $lists, 'can' => \Blocklify\Core\Access::build() && Lists::can_change() ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**

@@ -14,6 +14,7 @@
 
 namespace Blocklify\Forms;
 
+use Blocklify\Core\Text;
 use Blocklify\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -186,11 +187,13 @@ final class Form {
 			. '.bk-form__note{font-size:.875rem;font-weight:400}.bk-form label+.bk-form__note,.bk-form legend+.bk-form__note{margin:-2px 0 8px;opacity:.85}'
 			. '.bk-form .bk-form__bad{margin:6px 0 0;padding:5px 10px;border-radius:6px;background:#fbe9e6;color:#8c1f15;font-size:.9rem;font-weight:600}'
 			. '.bk-form [aria-invalid=true]{border:2px solid #c0362c}'
-			. '.bk-form .bk-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.bk-form__error a{color:inherit}.bk-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
+			. '.bk-form .bk-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.bk-form .bk-form__error a{color:inherit;text-decoration:underline}.bk-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
 			. '.bk-form .bk-form__done{padding:20px;border-radius:var(--bk-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
 			. '.bk-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
 			. '@container (min-width:420px){.bk-form.is-inline .bk-form__grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.bk-form.is-inline .bk-form__grid>:is(.is-first,.bk-form__send){grid-column:auto}}'
-			. '.bk-form__send{display:grid}';
+			. '.bk-form__send{display:grid}'
+			// Between other blocks, in themes that leave no room. Sections have their own.
+			. ':where(.entry-content,.wp-block-post-content,.is-layout-constrained)>.bk-form.bk-form:where(:not(.bk-section *)){margin-block:24px}';
 	}
 
 	/*
@@ -219,16 +222,16 @@ final class Form {
 		}
 
 		$text = static function ( $name, $most ) use ( $attrs ) {
-			return isset( $attrs[ $name ] ) && is_string( $attrs[ $name ] ) ? mb_substr( sanitize_textarea_field( self::bare( $attrs[ $name ] ) ), 0, $most ) : '';
+			return isset( $attrs[ $name ] ) && is_string( $attrs[ $name ] ) ? mb_substr( Text::lines( self::bare( $attrs[ $name ] ) ), 0, $most ) : '';
 		};
 
 		return array(
-			'name'    => sanitize_text_field( $text( 'formname', 100 ) ),
+			'name'    => Text::line( $text( 'formname', 100 ) ),
 			'fields'  => $fields,
 			'button'  => isset( $attrs['button'] ) && is_string( $attrs['button'] ) && '' !== $attrs['button'] ? $attrs['button'] : __( 'Send', 'blocklify-ai' ),
 			'thanks'  => $text( 'thanks', 1000 ),
-			'mailto'  => sanitize_text_field( $text( 'mailto', 300 ) ),
-			'subject' => sanitize_text_field( $text( 'subject', 200 ) ),
+			'mailto'  => Text::line( $text( 'mailto', 300 ) ),
+			'subject' => Text::line( $text( 'subject', 200 ) ),
 			'goto'    => esc_url_raw( $text( 'goto', 500 ), array( 'http', 'https' ) ),
 			'copy'    => ! empty( $attrs['copy'] ),
 		);
@@ -436,7 +439,7 @@ final class Form {
 			'person' => array( 'text', ' autocomplete="name"' ),
 			'mail'   => array( 'email', ' autocomplete="email"' ),
 			'tel'    => array( 'tel', ' autocomplete="tel"' ),
-			'amount' => array( 'number', ' step="any" inputmode="decimal"' ),
+			'amount' => array( 'number', ' min="0" step="any" inputmode="decimal"' ),
 			'date'   => array( 'date', '' ),
 			'clock'  => array( 'time', '' ),
 			'file'   => array( 'file', ' accept=".' . implode( ',.', array_keys( Files::types() ) ) . '"' ),

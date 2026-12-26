@@ -13,6 +13,7 @@ use Blocklify\Design\Styles;
 use Blocklify\Import\Backup;
 use Blocklify\Import\Content;
 use Blocklify\Lists\Lists;
+use Blocklify\Move\Takeover;
 use Blocklify\Patterns\Library;
 use Blocklify\Patterns\Older;
 
@@ -139,10 +140,11 @@ final class Composer {
 
 		foreach ( $site['pages'] as $page ) {
 			$there   = self::is_there( $page );
+			$old     = ! $there || Takeover::is_next( $page ) ? Takeover::old( $page ) : null;
 			$pages[] = array(
 				'id'     => $page['id'],
 				'title'  => $page['title'],
-				'action' => ! $there ? 'new' : ( self::is_changed( $page ) ? 'changed' : 'update' ),
+				'action' => $old && current_user_can( 'edit_post', $old->ID ) ? 'replace' : ( ! $there ? 'new' : ( self::is_changed( $page ) ? 'changed' : 'update' ) ),
 				'edit'   => $there ? get_edit_post_link( $page['post_id'], 'raw' ) : '',
 				'url'    => $there ? get_permalink( $page['post_id'] ) : '',
 			);
@@ -156,12 +158,37 @@ final class Composer {
 			'can_front'   => current_user_can( 'manage_options' ),
 			'can_menu'    => current_user_can( 'edit_theme_options' ),
 			'can_publish' => current_user_can( 'publish_pages' ),
+			'front_same'  => self::is_front( $site, $front ),
+			'named'       => $site['facts']['name'] === wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
 			'front_now'   => 'page' === get_option( 'show_on_front' ) && $front ? get_the_title( $front ) : __( 'Your latest posts', 'blocklify-ai' ),
 			'menu_spot'   => self::menu_spot_label(),
 			'block_theme' => wp_is_block_theme(),
 			'menu_fixed'  => wp_is_block_theme() && self::has_fixed_navigation(),
 			'relaunch'    => 'live' === $site['status'],
 		);
+	}
+
+	/**
+	 * Whether the home page is, or takes the place of, the page that is the front page already.
+	 *
+	 * @param array $site
+	 * @param int   $front
+	 * @return bool
+	 */
+	private static function is_front( $site, $front ) {
+		if ( ! $front || 'page' !== get_option( 'show_on_front' ) ) {
+			return false;
+		}
+
+		foreach ( $site['pages'] as $page ) {
+			if ( ! empty( $page['home'] ) ) {
+				$old = self::is_there( $page ) ? null : Takeover::old( $page );
+
+				return $front === (int) ( $old ? $old->ID : $page['post_id'] );
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -207,8 +234,19 @@ final class Composer {
 			return false;
 		}
 
+		// Pages brought from another builder: only a public page takes the place of the old one.
+		$replace = 'publish' === $status && ! empty( $args['replace'] );
+
 		for ( ; $state['made'] < count( $site['pages'] ); $state['made']++ ) {
 			$page = $site['pages'][ $state['made'] ];
+			$old  = $replace && ! self::is_there( $page ) ? Takeover::old( $page ) : null;
+
+			if ( $old && user_can( $job['user'], 'edit_post', $old->ID ) ) {
+				$page['post_id']                 = $old->ID;
+				$page['hash']                    = '';
+				$site['pages'][ $state['made'] ] = $page;
+				self::note( $site['id'], $page['id'], array( 'post_id' => $old->ID, 'hash' => '' ) );
+			}
 
 			if ( ! self::is_there( $page ) ) {
 				$id = wp_insert_post(
@@ -252,7 +290,8 @@ final class Composer {
 			$i    = $state['filled'];
 			$page = $site['pages'][ $i ];
 			$post = $page['post_id'] ? get_post( $page['post_id'] ) : null;
-			$new  = '' === $page['hash'];
+			$take = $post && Takeover::is_next( $page );
+			$new  = '' === $page['hash'] && ! $take;
 
 			if ( ! $post ) {
 				// Somebody has added it in the studio, or deleted it on the site, while this launch was going on.
@@ -266,7 +305,10 @@ final class Composer {
 				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'blocklify-ai' ), $page['title'] );
 			} else {
 				if ( ! $new ) {
-					self::remember( $record, $post, $page['hash'] );
+					self::remember( $record, $post, $page['hash'], $take ? Takeover::marks( $post->ID ) : array() );
+				}
+				if ( $take ) {
+					Takeover::begin( $post->ID );
 				}
 
 				$content = self::content( $site, $page, $links );
@@ -275,7 +317,8 @@ final class Composer {
 						array(
 							'ID'           => $post->ID,
 							'post_title'   => $page['title'],
-							'post_name'    => $page['slug'],
+							// Two pages below different ones may share a name; the studio has given one of them a number.
+							'post_name'    => $take || ( ! empty( $page['from'] ) && preg_match( '/^' . preg_quote( $post->post_name, '/' ) . '-\d+$/', $page['slug'] ) ) ? $post->post_name : $page['slug'],
 							'post_content' => $content,
 							// A page that is live already does not go back to a draft.
 							'post_status'  => 'publish' === $post->post_status ? 'publish' : $status,
@@ -467,9 +510,10 @@ final class Composer {
 	 *
 	 * @param string   $record
 	 * @param \WP_Post $post
-	 * @param string   $hash Of the content of the last launch.
+	 * @param string   $hash  Of the content of the last launch.
+	 * @param array    $marks Of another builder, whose page this was.
 	 */
-	private static function remember( $record, $post, $hash ) {
+	private static function remember( $record, $post, $hash, $marks = array() ) {
 		$before = get_option( self::BEFORE . $record );
 		$before = is_array( $before ) ? $before : array();
 
@@ -477,7 +521,7 @@ final class Composer {
 			$before[ $post->ID ] = array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) + array(
 				'hash'   => $hash,
 				'sealed' => Content::is_untouched( $post->ID ),
-			);
+			) + ( $marks ? array( 'marks' => $marks ) : array() );
 			update_option( self::BEFORE . $record, $before, false );
 		}
 	}
@@ -546,7 +590,9 @@ final class Composer {
 		$before = get_option( self::BEFORE . $record );
 		$before = is_array( $before ) ? $before : array();
 		$hashes = array();
+		$given  = array();
 		$kept   = 0;
+		$back   = 0;
 
 		foreach ( $before as $id => $was ) {
 			$post = get_post( $id );
@@ -569,6 +615,14 @@ final class Composer {
 			}
 
 			wp_update_post( wp_slash( array( 'ID' => $id ) + $fields ) );
+			$back++;
+
+			if ( isset( $was['marks'] ) ) {
+				// The page belongs to the other builder again, and the website of the studio is as before its launch.
+				Takeover::back( $id, $was['marks'] );
+				$given[ $id ] = true;
+				continue;
+			}
 
 			// Changes by hand that the launch was allowed to replace are back, and the next launch has to ask again.
 			$hashes[ $id ] = ! empty( $was['hash'] ) ? $was['hash'] : md5( get_post( $id )->post_content );
@@ -588,7 +642,9 @@ final class Composer {
 			$pages = array();
 
 			foreach ( $site ? $site['pages'] : array() as $page ) {
-				if ( isset( $hashes[ $page['post_id'] ] ) ) {
+				if ( isset( $given[ $page['post_id'] ] ) ) {
+					$pages[ $page['id'] ] = array( 'post_id' => 0, 'hash' => '' );
+				} elseif ( isset( $hashes[ $page['post_id'] ] ) ) {
 					$pages[ $page['id'] ] = array( 'hash' => $hashes[ $page['post_id'] ] );
 				} elseif ( $page['post_id'] && ( ! get_post( $page['post_id'] ) || get_post_meta( $page['post_id'], Content::META, true ) === $record ) ) {
 					$pages[ $page['id'] ] = array( 'post_id' => 0, 'hash' => '' );
@@ -617,7 +673,7 @@ final class Composer {
 			);
 		}
 
-		return $kept;
+		return array( $kept, $back );
 	}
 
 	/*

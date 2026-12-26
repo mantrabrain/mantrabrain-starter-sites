@@ -44,7 +44,13 @@ final class Classes {
 	 * @return string
 	 */
 	public static function css( $html ) {
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( \Blocklify\Core\Settings::has_comma() ) {
+			return \Blocklify\Core\Settings::with_points( static function () use ( $html ) {
+				return self::css( $html );
+			} );
+		}
+
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -76,7 +82,18 @@ final class Classes {
 			} elseif ( 'hover' === $parts[1] ) {
 				$css .= self::hover( $class, $parts[2] );
 			} elseif ( 'tabs' === $parts[1] ) {
-				$css .= self::tabs( $class, (int) $parts[2] );
+				$css .= self::tabs( $class );
+			} elseif ( 'gone' === $parts[1] ) {
+				$sizes = array( 'mobile' => '(max-width:480px)', 'tablet' => '(min-width:480.02px) and (max-width:782px)', 'desktop' => '(min-width:782.02px)' );
+				$css  .= '@media ' . $sizes[ $parts[2] ] . "{.$class.$class{display:none!important}}";
+			} elseif ( 'bk-opens' === $class ) {
+				// Some themes take the sign away that says "this opens".
+				$css .= '.bk-opens.bk-opens>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;list-style:none;cursor:pointer}.bk-opens>summary::-webkit-details-marker{display:none}'
+					. '.bk-opens.bk-opens>summary::after{content:"";flex:none;width:9px;height:9px;margin:.42em 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.bk-opens.bk-opens[open]>summary::after{margin-top:.7em;transform:rotate(225deg)}'
+					. '@media (prefers-reduced-motion:reduce){.bk-opens.bk-opens>summary::after{transition:none}}';
+			} elseif ( 'bk-order' === $class ) {
+				// The numbers are as wide as each other, so that the titles stand in one line.
+				$css .= '.bk-order :is(.bk-order-step,.bk-order-step>.wp-block-group__inner-container){gap:20px}.bk-order .bk-order-step>:first-child:not(.wp-block-group__inner-container),.bk-order .bk-order-step>.wp-block-group__inner-container>:first-child{flex:0 0 1.6em;min-width:34px}.bk-order .bk-order-step :is(h2,h3,h4):first-child{margin-top:0}';
 			} elseif ( 'bk-box' === $class ) {
 				$css .= '.wp-block-column>.bk-box:only-child{height:100%;box-sizing:border-box}.bk-box>.wp-block-cover__inner-container{width:100%}';
 			} elseif ( 'bk-cells' === $class ) {
@@ -186,33 +203,37 @@ final class Classes {
 	}
 
 	/**
-	 * Details as tabs, on screens with room for it and in browsers that can style their content on its own.
+	 * Details as tabs, where there is room for it and in browsers that can style their content on its own. It works for up to
+	 * twelve tabs, whatever number the name says: people add tabs later.
 	 *
 	 * @param string $class
-	 * @param int    $count
 	 * @return string
 	 */
-	private static function tabs( $class, $count ) {
+	private static function tabs( $class ) {
 		// Themes without theme.json get another box of WordPress inside each group.
-		$s = ":is(.$class,.$class>.wp-block-group__inner-container)>";
+		$at    = static function ( $c ) {
+			$s      = ":is($c,$c>.wp-block-group__inner-container)>";
+			$places = '';
 
-		$places = '';
+			foreach ( range( 1, 12 ) as $n ) {
+				$places .= "{$s}details:nth-of-type($n)>summary{grid-column:$n}";
+			}
 
-		foreach ( range( 1, max( 1, min( 12, $count ) ) ) as $n ) {
-			$places .= "{$s}details:nth-of-type($n)>summary{grid-column:$n}";
-		}
+			return "$c$c{display:grid;grid-template-columns:repeat(12,minmax(min-content,max-content)) 1fr;align-items:end}"
+				. "$c>.wp-block-group__inner-container{display:contents}"
+				. "$c::before{content:\"\";grid-area:1/1/2/-1;align-self:end;height:1px;background:color-mix(in srgb,currentColor 18%,transparent)}"
+				. "{$s}details.wp-block-details{display:contents}"
+				. "{$s}details>summary{grid-row:1;display:block!important;padding:14px 26px 16px 0;margin-inline-end:20px;list-style:none;border-bottom:3px solid transparent;cursor:pointer}"
+				. "{$s}details>summary::-webkit-details-marker{display:none}{$s}details>summary::after{content:none!important}"
+				. "{$s}details>summary{padding-inline:4px}{$s}details[open]>summary{border-bottom-color:var(--bk-primary,currentColor);pointer-events:none}{$s}details:not([open])>summary{opacity:.72}{$s}details>summary:hover{opacity:1}"
+				. "{$s}details::details-content{grid-area:2/1/3/-1;align-self:start}{$s}details>:not(summary){margin-top:0!important;padding-top:28px}"
+				. $places;
+		};
+		$class = '.' . $class;
 
-		return '@media (min-width:782px){@supports selector(::details-content){'
-			. ".$class.$class{display:grid;grid-template-columns:repeat(" . max( 1, min( 12, $count ) ) . ',minmax(0,max-content)) 1fr;align-items:end}'
-			. ".$class>.wp-block-group__inner-container{display:contents}"
-			. ".$class::before{content:\"\";grid-area:1/1/2/-1;align-self:end;height:1px;background:color-mix(in srgb,currentColor 18%,transparent)}"
-			. "{$s}details.wp-block-details{display:contents}"
-			. "{$s}details>summary{grid-row:1;display:block!important;padding:14px 26px 16px 0;margin-inline-end:20px;list-style:none;border-bottom:3px solid transparent;cursor:pointer}"
-			. "{$s}details>summary::-webkit-details-marker{display:none}{$s}details>summary::after{content:none!important}"
-			. "{$s}details>summary{padding-inline:4px}{$s}details[open]>summary{border-bottom-color:var(--bk-primary,currentColor);pointer-events:none}{$s}details:not([open])>summary{opacity:.72}{$s}details>summary:hover{opacity:1}"
-			. "{$s}details::details-content{grid-area:2/1/3/-1;align-self:start}{$s}details>:not(summary){margin-top:0!important;padding-top:28px}"
-			. $places
-			. '}}';
+		// In a column its width decides, everywhere else that of the window.
+		return '@supports selector(::details-content){@media (min-width:782px){' . $at( "$class:not(.wp-block-column>*)" ) . '}'
+			. ".wp-block-column:has(>$class){container:bk-col/inline-size}@container bk-col (min-width:460px){" . $at( ".wp-block-column>$class" ) . '}}';
 	}
 
 	/**

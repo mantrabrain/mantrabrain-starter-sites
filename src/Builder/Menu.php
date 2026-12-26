@@ -11,6 +11,7 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Text;
 use Blocklify\News\Stories;
 use Blocklify\Partners\Partners;
 use Blocklify\Patterns\Library;
@@ -73,7 +74,7 @@ final class Menu {
 			}
 
 			$text = static function ( $name, $most ) use ( $row ) {
-				return isset( $row[ $name ] ) && is_scalar( $row[ $name ] ) ? mb_substr( sanitize_text_field( (string) $row[ $name ] ), 0, $most ) : '';
+				return isset( $row[ $name ] ) && is_scalar( $row[ $name ] ) ? mb_substr( Text::line( (string) $row[ $name ] ), 0, $most ) : '';
 			};
 			$id   = substr( preg_replace( '/[^a-z0-9]/', '', $text( 'id', 40 ) ), 0, 20 );
 			$kind = $text( 'kind', 10 );

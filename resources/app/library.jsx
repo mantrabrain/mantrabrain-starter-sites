@@ -1,6 +1,6 @@
 /* Sections on the move: copied and pasted, also to another website, and kept for later. */
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, _n, sprintf, api, clone, uid, sectionBySlug, toPlain, ago } from './core.js';
+import { __, _n, sprintf, api, clone, uid, sectionBySlug, toPlain, ago, titleOf } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Dialog, Confirm, Menu, toast } from './ui.jsx';
 import { hexOf } from './colors.js';
 
@@ -97,7 +97,7 @@ export const fromClipboard = async () => {
 /* ---- Kept sections ---- */
 
 let kept = null;
-const nameOf = ( item ) => toPlain( item.data.title || '' ).split( '\n' )[ 0 ] || sectionBySlug[ item.section ]?.title || '';
+const nameOf = ( item ) => titleOf( item );
 
 export const KeepDialog = ( { doc, item, onClose } ) => {
 	const [ name, setName ] = useState( () => nameOf( item ) );

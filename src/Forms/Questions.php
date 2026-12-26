@@ -7,6 +7,7 @@
 
 namespace Blocklify\Forms;
 
+use Blocklify\Core\Text;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
 
@@ -255,7 +256,7 @@ final class Questions {
 
 			$options = array();
 			foreach ( in_array( $kind, self::PICK, true ) && isset( $row['options'] ) && is_array( $row['options'] ) ? $row['options'] : array() as $option ) {
-				$option = is_scalar( $option ) ? trim( sanitize_text_field( $option ) ) : '';
+				$option = is_scalar( $option ) ? trim( Text::line( $option ) ) : '';
 				if ( '' !== $option ) {
 					$options[] = mb_substr( $option, 0, 200 );
 				}
@@ -264,9 +265,9 @@ final class Questions {
 			$out[] = array(
 				'key'     => isset( $row['key'] ) ? sanitize_key( $row['key'] ) : 'q' . $i,
 				'kind'    => $kind,
-				'label'   => isset( $row['label'] ) && is_scalar( $row['label'] ) && '' !== trim( $row['label'] ) ? mb_substr( sanitize_textarea_field( $row['label'] ), 0, 500 ) : $kinds[ $kind ],
+				'label'   => isset( $row['label'] ) && is_scalar( $row['label'] ) && '' !== trim( $row['label'] ) ? mb_substr( Text::lines( $row['label'] ), 0, 500 ) : $kinds[ $kind ],
 				'options' => array_slice( array_values( array_unique( $options ) ), 0, 60 ),
-				'hint'    => isset( $row['hint'] ) && is_scalar( $row['hint'] ) ? mb_substr( sanitize_text_field( $row['hint'] ), 0, 300 ) : '',
+				'hint'    => isset( $row['hint'] ) && is_scalar( $row['hint'] ) ? mb_substr( Text::line( $row['hint'] ), 0, 300 ) : '',
 				'need'    => ! empty( $row['need'] ),
 				'half'    => ! empty( $row['half'] ),
 			);
@@ -291,13 +292,13 @@ final class Questions {
 		$error = '';
 
 		if ( 'checks' === $kind ) {
-			$value = array_values( array_intersect( $q['options'], array_map( 'sanitize_text_field', array_filter( (array) $value, 'is_string' ) ) ) );
+			$value = array_values( array_intersect( $q['options'], array_map( array( Text::class, 'line' ), array_filter( (array) $value, 'is_string' ) ) ) );
 
 			return array( $value, $q['need'] && $q['options'] && ! $value ? __( 'Choose at least one.', 'blocklify-ai' ) : '' );
 		}
 
 		$value = is_string( $value ) ? $value : '';
-		$value = 'longtext' === $kind ? mb_substr( sanitize_textarea_field( $value ), 0, 5000 ) : mb_substr( sanitize_text_field( $value ), 0, 200 );
+		$value = 'longtext' === $kind ? mb_substr( Text::lines( $value ), 0, 5000 ) : mb_substr( Text::line( $value ), 0, 200 );
 
 		if ( 'consent' === $kind ) {
 			$value = $value ? 'yes' : '';

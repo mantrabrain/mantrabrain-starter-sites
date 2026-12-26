@@ -93,7 +93,7 @@ return array(
 			F::intro( 'Reviews', 'In the words of our customers', '' ),
 			array(
 				'items' => F::items(
-					array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text() ),
+					array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text(), 'face' => F::photo() ),
 					array_fill( 0, 5, array( 'Replace this with the words of a real customer. Two or three sentences are enough.', 'Name of the customer', 'Company or place' ) ),
 					20
 				),
@@ -102,7 +102,7 @@ return array(
 		'render'      => static function ( $d, $t ) use ( $slides ) {
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ), '30px' );
+				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) ), '30px' );
 			}
 
 			return $t->section( $t->intro( $d ) . $slides( $cards ) );

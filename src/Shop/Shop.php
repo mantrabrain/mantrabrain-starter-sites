@@ -8,6 +8,7 @@
 
 namespace Blocklify\Shop;
 
+use Blocklify\Core\Text;
 use Blocklify\Builder\Photos;
 use Blocklify\Import\Plugins;
 
@@ -105,7 +106,7 @@ final class Shop {
 			return $response->as_error();
 		}
 		if ( ! is_array( $answer ) || empty( $answer['success'] ) ) {
-			return new \WP_Error( 'shop_failed', is_array( $answer ) && ! empty( $answer['message'] ) ? sanitize_text_field( $answer['message'] ) : __( 'The shop did not accept this.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'shop_failed', is_array( $answer ) && ! empty( $answer['message'] ) ? Text::line( $answer['message'] ) : __( 'The shop did not accept this.', 'blocklify-ai' ), array( 'status' => 400 ) );
 		}
 
 		return $answer;
@@ -274,8 +275,8 @@ final class Shop {
 	 */
 	public static function add( $input ) {
 		$input = array_filter( $input, 'is_scalar' );
-		$name  = isset( $input['name'] ) ? mb_substr( sanitize_text_field( (string) $input['name'] ), 0, 200 ) : '';
-		$text  = isset( $input['text'] ) ? mb_substr( sanitize_textarea_field( (string) $input['text'] ), 0, 1000 ) : '';
+		$name  = isset( $input['name'] ) ? mb_substr( Text::line( (string) $input['name'] ), 0, 200 ) : '';
+		$text  = isset( $input['text'] ) ? mb_substr( Text::lines( (string) $input['text'] ), 0, 1000 ) : '';
 		$price = isset( $input['price'] ) ? str_replace( ',', '.', trim( (string) $input['price'] ) ) : '';
 		$group = isset( $input['category'] ) ? absint( $input['category'] ) : 0;
 		$photo = isset( $input['photo'] ) ? $input['photo'] : '';

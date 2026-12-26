@@ -11,6 +11,9 @@
 
 namespace Blocklify\Builder;
 
+use Blocklify\Core\Settings;
+use Blocklify\Core\Text;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -107,37 +110,40 @@ final class Versions {
 	 * @return bool False when this is the newest version already.
 	 */
 	public static function add( $site, $kind, $name = '' ) {
-		$list = self::read( $site['id'] );
-		$json = wp_json_encode( self::body( $site ) );
-		$hash = md5( (string) $json );
+		return Settings::alone(
+			array( self::OPTION . $site['id'] ),
+			static function () use ( $site, $kind, $name ) {
+				$list = self::read( $site['id'] );
+				$json = wp_json_encode( self::body( $site ) );
+				$hash = md5( (string) $json );
 
-		if ( ! $json || $list && $list[0]['hash'] === $hash && 'named' !== $kind ) {
-			return false;
-		}
+				if ( ! $json || $list && $list[0]['hash'] === $hash && 'named' !== $kind ) {
+					return false;
+				}
 
-		$sections = 0;
-		foreach ( $site['pages'] as $page ) {
-			$sections += count( $page['sections'] );
-		}
+				$sections = 0;
+				foreach ( $site['pages'] as $page ) {
+					$sections += count( $page['sections'] );
+				}
 
-		array_unshift(
-			$list,
-			array(
-				'id'       => strtolower( wp_generate_password( 8, false ) ),
-				'time'     => time(),
-				'kind'     => $kind,
-				'name'     => mb_substr( sanitize_text_field( $name ), 0, 80 ),
-				'user'     => get_current_user_id(),
-				'pages'    => count( $site['pages'] ),
-				'sections' => $sections,
-				'hash'     => $hash,
-				'doc'      => base64_encode( gzcompress( $json, 6 ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An option holds text.
-			)
+				array_unshift(
+					$list,
+					array(
+						'id'       => strtolower( wp_generate_password( 8, false ) ),
+						'time'     => time(),
+						'kind'     => $kind,
+						'name'     => mb_substr( Text::line( $name ), 0, 80 ),
+						'user'     => get_current_user_id(),
+						'pages'    => count( $site['pages'] ),
+						'sections' => $sections,
+						'hash'     => $hash,
+						'doc'      => base64_encode( gzcompress( $json, 6 ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An option holds text.
+					)
+				);
+
+				return Settings::put( self::OPTION . $site['id'], self::thin( $list ) );
+			}
 		);
-
-		update_option( self::OPTION . $site['id'], self::thin( $list ), false );
-
-		return true;
 	}
 
 	/**
@@ -146,15 +152,20 @@ final class Versions {
 	 * @param string $name Empty takes the name away.
 	 */
 	public static function rename( $site_id, $id, $name ) {
-		$list = self::read( $site_id );
+		return Settings::alone(
+			array( self::OPTION . $site_id ),
+			static function () use ( $site_id, $id, $name ) {
+				$list = self::read( $site_id );
 
-		foreach ( $list as $i => $row ) {
-			if ( $row['id'] === $id ) {
-				$list[ $i ]['name'] = mb_substr( sanitize_text_field( $name ), 0, 80 );
+				foreach ( $list as $i => $row ) {
+					if ( $row['id'] === $id ) {
+						$list[ $i ]['name'] = mb_substr( Text::line( $name ), 0, 80 );
+					}
+				}
+
+				update_option( self::OPTION . $site_id, $list, false );
 			}
-		}
-
-		update_option( self::OPTION . $site_id, $list, false );
+		);
 	}
 
 	/**
@@ -162,17 +173,22 @@ final class Versions {
 	 * @param string $id
 	 */
 	public static function remove( $site_id, $id ) {
-		update_option(
-			self::OPTION . $site_id,
-			array_values(
-				array_filter(
-					self::read( $site_id ),
-					static function ( $row ) use ( $id ) {
-						return $row['id'] !== $id;
-					}
-				)
-			),
-			false
+		return Settings::alone(
+			array( self::OPTION . $site_id ),
+			static function () use ( $site_id, $id ) {
+				update_option(
+					self::OPTION . $site_id,
+					array_values(
+						array_filter(
+							self::read( $site_id ),
+							static function ( $row ) use ( $id ) {
+								return $row['id'] !== $id;
+							}
+						)
+					),
+					false
+				);
+			}
 		);
 	}
 

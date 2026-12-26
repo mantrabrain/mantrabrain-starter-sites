@@ -69,7 +69,7 @@ final class Fields {
 		$default = array();
 
 		foreach ( $rows as $row ) {
-			$default[] = array_combine( array_keys( $fields ), (array) $row );
+			$default[] = array_combine( array_keys( $fields ), array_pad( (array) $row, count( $fields ), '' ) );
 		}
 
 		return array( 'type' => 'items', 'fields' => $fields, 'default' => $default, 'max' => $max );
@@ -136,6 +136,7 @@ final class Fields {
 			'button2'     => __( 'Second button', 'blocklify-ai' ),
 			'button2_url' => __( 'Second button goes to', 'blocklify-ai' ),
 			'photo'       => __( 'Photo', 'blocklify-ai' ),
+			'face'        => __( 'Photo of the person', 'blocklify-ai' ),
 			'photo2'      => __( 'Second photo', 'blocklify-ai' ),
 			'photo3'      => __( 'Third photo', 'blocklify-ai' ),
 			'items'       => __( 'Entries', 'blocklify-ai' ),

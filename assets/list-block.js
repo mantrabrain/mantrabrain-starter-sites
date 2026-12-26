@@ -2,12 +2,16 @@
 ( function ( blocks, element, i18n, blockEditor, components, ServerSideRender ) {
 	var el = element.createElement;
 	var __ = i18n.__;
-	var lists = window.blocklifyAiLists || [];
+	var about = window.blocklifyAiLists || {};
+	var lists = about.lists || [];
+	/* Lists that were shown to visitors since this editor is open. */
+	var made = {};
 
 	blocks.registerBlockType( 'blocklify-ai/list', {
-		supports: { html: false, align: [ 'wide', 'full' ], inserter: lists.length > 0 },
+		supports: { html: false, align: [ 'wide', 'full' ], },
 		edit: function ( props ) {
 			var a = props.attributes;
+			var redraw = element.useState( 0 );
 			var list = lists.filter( function ( one ) {
 				return one.id === a.list;
 			} )[ 0 ] || lists[ 0 ];
@@ -34,7 +38,9 @@
 				return el( 'div', blockEditor.useBlockProps(), el( components.Placeholder, { icon: 'list-view', label: __( 'List', 'blocklify-ai' ), instructions: __( 'This website has no lists yet. Make one in the Blocklify studio, under Pages.', 'blocklify-ai' ) } ) );
 			}
 
-			var shown = a.fields.length ? a.fields : list.fields.filter( function ( field ) {
+			var shown = a.fields.length ? a.fields.filter( function ( key ) {
+				return key !== '-';
+			} ) : list.fields.filter( function ( field ) {
 				return field.card;
 			} ).map( function ( field ) {
 				return field.key;
@@ -53,7 +59,7 @@
 						} } ),
 						select( 'show', __( 'Layout', 'blocklify-ai' ), [ [ 'cards', __( 'Cards', 'blocklify-ai' ) ], [ 'rows', __( 'Rows', 'blocklify-ai' ) ], [ 'table', __( 'Table', 'blocklify-ai' ) ], [ 'lead', __( 'One large, others beside it', 'blocklify-ai' ) ], [ 'find', __( 'Only a search field', 'blocklify-ai' ) ] ] ),
 						a.show !== 'find' && a.show !== 'lead' ? select( 'filters', __( 'Search and filters', 'blocklify-ai' ), [ [ '', __( 'None', 'blocklify-ai' ) ], [ 'top', __( 'Above the entries', 'blocklify-ai' ) ], [ 'side', __( 'Beside the entries', 'blocklify-ai' ) ] ] ) : null,
-						a.show === 'cards' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: __( 'Next to each other', 'blocklify-ai' ), min: 1, max: 4, value: a.columns, onChange: set( 'columns' ) } ) : null,
+						a.show === 'cards' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: __( 'Columns', 'blocklify-ai' ), min: 1, max: 4, value: a.columns, onChange: set( 'columns' ) } ) : null,
 						a.show !== 'find' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: a.filters ? __( 'How many on a page', 'blocklify-ai' ) : __( 'How many', 'blocklify-ai' ), min: 1, max: 60, value: a.count, onChange: set( 'count' ) } ) : null
 					) ),
 					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Which entries', 'blocklify-ai' ), initialOpen: false }, el( 'div', { style: { display: 'grid', gap: 16 } },
@@ -67,15 +73,25 @@
 						} ) ) ),
 						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Only recommended entries', 'blocklify-ai' ), checked: a.star, onChange: set( 'star' ) } )
 					) ) : null,
-					a.show !== 'find' ? el( components.PanelBody, { title: __( 'What stands on it', 'blocklify-ai' ), initialOpen: false }, list.fields.map( function ( field ) {
+					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Fields to show', 'blocklify-ai' ), initialOpen: false }, list.fields.map( function ( field ) {
 						return el( 'div', { key: field.key, style: { marginBottom: 8 } }, el( components.CheckboxControl, { __nextHasNoMarginBottom: true, label: field.label, checked: shown.indexOf( field.key ) >= 0, onChange: function ( on ) {
-							props.setAttributes( { fields: on ? shown.concat( [ field.key ] ) : shown.filter( function ( key ) {
+							var left = on ? shown.concat( [ field.key ] ) : shown.filter( function ( key ) {
 								return key !== field.key;
-							} ) } );
+							} );
+							/* An empty list means "as set for the list", so "none" has a sign of its own. */
+							props.setAttributes( { fields: left.length ? left : [ '-' ] } );
 						} } ) );
 					} ) ) : null
 				),
-				el( components.Disabled, null, el( ServerSideRender, { block: 'blocklify-ai/list', attributes: a } ) )
+				! list.live && ! made[ list.id ] ? el( components.Notice, { status: 'warning', isDismissible: false, actions: about.can ? [ { label: __( 'Show it to visitors', 'blocklify-ai' ), onClick: function () {
+					window.wp.apiFetch( { path: '/blocklify-ai/v1/lists/' + list.id, method: 'PUT', data: { live: true } } ).then( function () {
+						made[ list.id ] = true;
+						redraw[ 1 ]( redraw[ 0 ] + 1 );
+					}, function ( e ) {
+						window.wp.data.dispatch( 'core/notices' ).createErrorNotice( e.message, { type: 'snackbar' } );
+					} );
+				} } ] : [] }, __( 'Only you see this list so far. Visitors see nothing here.', 'blocklify-ai' ) ) : null,
+				el( components.Disabled, null, el( ServerSideRender, { block: 'blocklify-ai/list', attributes: a, httpMethod: 'POST' } ) )
 			);
 		},
 		save: function ( props ) {

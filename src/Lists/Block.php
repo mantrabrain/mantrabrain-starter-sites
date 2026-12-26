@@ -51,7 +51,7 @@ final class Block {
 	 * The block.
 	 */
 	public static function register() {
-		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION, true );
+		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION, true );
 		wp_set_script_translations( 'blocklify-ai-list-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
 		wp_register_style( self::STYLE, false, array(), BLOCKLIFY_AI_VERSION );
 
@@ -334,7 +334,7 @@ final class Block {
 		$show    = in_array( $attrs['show'], self::LAYOUTS, true ) ? $attrs['show'] : 'cards';
 		$filters = in_array( $attrs['filters'], array( 'side', 'top' ), true ) && 'find' !== $show && 'lead' !== $show ? $attrs['filters'] : '';
 		$fields  = array_values( array_intersect( (array) $attrs['fields'], array_keys( $list['fields'] ) ) );
-		$fields  = $fields ? $fields : array_keys( array_filter( wp_list_pluck( $list['fields'], 'card' ) ) );
+		$fields  = $fields || array( '-' ) === $attrs['fields'] ? $fields : array_keys( array_filter( wp_list_pluck( $list['fields'], 'card' ) ) );
 		$tone    = in_array( $attrs['tone'], array( 'light', 'soft', 'dark', 'brand' ), true ) ? $attrs['tone'] : 'light';
 		$class   = 'bk-list is-tone-' . $tone . ( $filters ? ' has-' . $filters : '' );
 
@@ -377,7 +377,7 @@ final class Block {
 
 		if ( ! $filters ) {
 			if ( '' === $html ) {
-				return self::$is_studio ? '<div class="' . esc_attr( $class ) . '"><p class="bk-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'blocklify-ai' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'blocklify-ai' ) ) . '</p></div>' : '';
+				return self::$is_studio || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<div class="' . esc_attr( $class ) . '"><p class="bk-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'blocklify-ai' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'blocklify-ai' ) ) . '</p></div>' : '';
 			}
 
 			return '<div class="' . esc_attr( $class ) . '">' . $html . '</div>';

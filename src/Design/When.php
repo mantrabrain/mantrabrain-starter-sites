@@ -26,6 +26,12 @@ final class When {
 		// Late: WordPress has a filter of its own at 10 that always answers null and would undo the rule.
 		add_filter( 'pre_render_block', array( __CLASS__, 'leave_out' ), 99, 2 );
 		add_action( 'save_post', array( __CLASS__, 'plan' ), 20, 2 );
+
+		// Since 7.0 WordPress can leave a block out on some screens. Before, the plugin does it from the same attribute.
+		if ( version_compare( get_bloginfo( 'version' ), '7.0-alpha', '<' ) ) {
+			add_filter( 'render_block', array( __CLASS__, 'on_screens' ), 9, 2 );
+		}
+
 		add_action( self::EVENT, array( __CLASS__, 'turn' ) );
 	}
 
@@ -120,6 +126,32 @@ final class When {
 			&& ! ( isset( $when['until'] ) && $today > $when['until'] )
 			&& ! ( isset( $when['days'] ) && ! in_array( (int) wp_date( 'N' ), $when['days'], true ) )
 			&& ! ( isset( $when['who'] ) && ( 'in' === $when['who'] ) !== is_user_logged_in() );
+	}
+
+	/**
+	 * @param string $html
+	 * @param array  $block
+	 * @return string
+	 */
+	public static function on_screens( $html, $block ) {
+		$screens = isset( $block['attrs']['metadata']['blockVisibility']['viewport'] ) ? $block['attrs']['metadata']['blockVisibility']['viewport'] : null;
+
+		if ( ! is_array( $screens ) || '' === trim( $html ) ) {
+			return $html;
+		}
+
+		$tags = new \WP_HTML_Tag_Processor( $html );
+
+		if ( $tags->next_tag() ) {
+			foreach ( array( 'mobile', 'tablet', 'desktop' ) as $screen ) {
+				if ( isset( $screens[ $screen ] ) && false === $screens[ $screen ] ) {
+					$tags->add_class( 'bk-gone-' . $screen );
+					Styles::collect( '', array( 'attrs' => array( 'className' => 'bk-gone-' . $screen ) ) );
+				}
+			}
+		}
+
+		return $tags->get_updated_html();
 	}
 
 	/**

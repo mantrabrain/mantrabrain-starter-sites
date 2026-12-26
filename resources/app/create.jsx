@@ -5,6 +5,7 @@ import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } f
 import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
 import { Kinds } from './kinds.jsx';
+import { FromPages } from './move.jsx';
 import { KitNeeds, needOf } from './partners.jsx';
 
 /* An error stands where people look, even when the page is long. */
@@ -180,6 +181,9 @@ export const Create = ( { args } ) => {
 	}
 	if ( way === 'ai' && boot.can.ai ) {
 		return <FromAi />;
+	}
+	if ( way === 'pages' ) {
+		return <FromPages />;
 	}
 	return (
 		<div className="bk-create is-choice">

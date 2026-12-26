@@ -157,6 +157,14 @@ export const toPlain = ( html ) => {
 	box.innerHTML = String( html || '' ).replace( /<br\s*\/?>/g, '\n' );
 	return box.content.textContent;
 };
+
+/* What a section is called in lists: by its title, or by the first title in its boxes. */
+export const titleOf = ( item ) => {
+	const pieces = ( item.data.boxes || [] ).flatMap( ( b ) => b.pieces || [] );
+	const words = item.data.title || pieces.find( ( p ) => p.kind === 'title' && p.text )?.text || pieces.find( ( p ) => p.text )?.text || '';
+	const line = toPlain( words ).trim().split( '\n' )[ 0 ];
+	return ( line.length > 60 ? line.slice( 0, 58 ).trim() + ' …' : line ) || sectionBySlug[ item.section ]?.title || item.section;
+};
 export const toHtml = ( text ) => String( text || '' ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /\r?\n/g, '<br>' );
 
 export const ago = ( time ) => {

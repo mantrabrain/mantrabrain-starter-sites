@@ -10,6 +10,7 @@
 
 namespace Blocklify\Ai;
 
+use Blocklify\Core\Text;
 use Blocklify\Builder\Photos;
 use Blocklify\Builder\Sites;
 use Blocklify\Core\Settings;
@@ -441,7 +442,7 @@ final class Writer {
 		$text  = '';
 
 		foreach ( $names as $key => $name ) {
-			$value = isset( $brief[ $key ] ) && is_scalar( $brief[ $key ] ) ? sanitize_textarea_field( $brief[ $key ] ) : '';
+			$value = isset( $brief[ $key ] ) && is_scalar( $brief[ $key ] ) ? Text::lines( $brief[ $key ] ) : '';
 
 			if ( '' !== $value ) {
 				$text .= $name . ': ' . mb_substr( $value, 0, 'old' === $key ? 7000 : ( 'about' === $key || 'extra' === $key ? 2000 : 300 ) ) . "\n";
@@ -499,7 +500,7 @@ final class Writer {
 		$used     = array();
 
 		foreach ( array_slice( (array) $data['pages'], 0, $is_one ? 1 : 10 ) as $page ) {
-			$title = mb_substr( sanitize_text_field( isset( $page['title'] ) ? $page['title'] : '' ), 0, 80 );
+			$title = mb_substr( Text::line( isset( $page['title'] ) ? $page['title'] : '' ), 0, 80 );
 			$id    = ! $pages ? 'home' : trim( substr( sanitize_title( ! empty( $page['id'] ) && is_string( $page['id'] ) ? $page['id'] : $title ), 0, 40 ), '-' );
 			$list  = array_values( array_intersect( array_unique( array_filter( (array) ( isset( $page['sections'] ) ? $page['sections'] : array() ), 'is_string' ) ), array_keys( $sections ) ) );
 
@@ -515,7 +516,7 @@ final class Writer {
 			$pages[]     = array(
 				'id'       => $id,
 				'title'    => $title,
-				'purpose'  => mb_substr( sanitize_text_field( isset( $page['purpose'] ) ? $page['purpose'] : '' ), 0, 400 ),
+				'purpose'  => mb_substr( Text::line( isset( $page['purpose'] ) ? $page['purpose'] : '' ), 0, 400 ),
 				'sections' => array_slice( $list, 0, 12 ),
 			);
 		}
@@ -525,7 +526,7 @@ final class Writer {
 		}
 
 		return array(
-			'tagline' => mb_substr( sanitize_text_field( $data['tagline'] ), 0, 160 ),
+			'tagline' => mb_substr( Text::line( $data['tagline'] ), 0, 160 ),
 			'look'    => is_string( $data['look'] ) && isset( $looks[ $data['look'] ] ) ? $data['look'] : 'clear',
 			'pages'   => $pages,
 		);
@@ -564,13 +565,13 @@ final class Writer {
 
 		$map = '';
 		foreach ( $pages as $row ) {
-			$map .= '- page:' . sanitize_title( $row['id'] ) . ' ' . sanitize_text_field( $row['title'] ) . ( ! empty( $row['purpose'] ) ? ': ' . sanitize_text_field( $row['purpose'] ) : '' ) . "\n";
+			$map .= '- page:' . sanitize_title( $row['id'] ) . ' ' . Text::line( $row['title'] ) . ( ! empty( $row['purpose'] ) ? ': ' . Text::line( $row['purpose'] ) : '' ) . "\n";
 		}
 
 		$data = self::ask(
 			'Write one page. The sections stand below each other in this order, so do not repeat yourself. Three entries are right for most lists. Link buttons only to the pages of the website or to contact. Choose photos that fit; an empty string is better than a photo that does not.'
 				. "\n\nPhotos:\n" . self::photo_list(),
-			self::brief( $brief ) . "\nPages of the website:\n" . $map . "\nWrite the page: " . sanitize_text_field( $page['title'] ) . ( ! empty( $page['purpose'] ) ? "\nPurpose: " . sanitize_text_field( $page['purpose'] ) : '' ) . "\n\nSections:\n" . $about,
+			self::brief( $brief ) . "\nPages of the website:\n" . $map . "\nWrite the page: " . Text::line( $page['title'] ) . ( ! empty( $page['purpose'] ) ? "\nPurpose: " . Text::line( $page['purpose'] ) : '' ) . "\n\nSections:\n" . $about,
 			$fields
 		);
 
@@ -591,12 +592,12 @@ final class Writer {
 
 		return array(
 			'id'       => sanitize_title( $page['id'] ),
-			'title'    => sanitize_text_field( $page['title'] ),
+			'title'    => Text::line( $page['title'] ),
 			'home'     => 'home' === $page['id'],
 			'menu'     => true,
 			'seo'      => array(
-				'title'       => mb_substr( sanitize_text_field( $data['seo_title'] ), 0, 200 ),
-				'description' => mb_substr( sanitize_text_field( $data['seo_description'] ), 0, 400 ),
+				'title'       => mb_substr( Text::line( $data['seo_title'] ), 0, 200 ),
+				'description' => mb_substr( Text::line( $data['seo_description'] ), 0, 400 ),
 			),
 			'sections' => $items,
 		);
@@ -655,7 +656,7 @@ final class Writer {
 	 */
 	public static function text( $text, $action, $wish = '', $about = '' ) {
 		$orders = self::orders();
-		$order  = isset( $orders[ $action ] ) ? $orders[ $action ] : 'Follow this wish of the author: ' . mb_substr( sanitize_textarea_field( $wish ), 0, 500 );
+		$order  = isset( $orders[ $action ] ) ? $orders[ $action ] : 'Follow this wish of the author: ' . mb_substr( Text::lines( $wish ), 0, 500 );
 
 		if ( ! isset( $orders[ $action ] ) && '' === trim( $wish ) ) {
 			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
@@ -670,7 +671,7 @@ final class Writer {
 
 		$data = self::ask(
 			'Change one text of a website. ' . $order . ' Keep placeholders in curly brackets as they are. Answer with the new text only.',
-			( $about ? 'The website: ' . mb_substr( sanitize_textarea_field( $about ), 0, 1000 ) . "\n\n" : '' ) . "Text:\n" . $text,
+			( $about ? 'The website: ' . mb_substr( Text::lines( $about ), 0, 1000 ) . "\n\n" : '' ) . "Text:\n" . $text,
 			array( 'text' => self::string() )
 		);
 
@@ -700,7 +701,7 @@ final class Writer {
 	public static function section( $site, $wish, $item = null, $kind = '' ) {
 		$links = self::targets( $site['pages'] );
 		$about = self::about( $site );
-		$wish  = mb_substr( sanitize_textarea_field( $wish ), 0, 1000 );
+		$wish  = mb_substr( Text::lines( $wish ), 0, 1000 );
 
 		if ( '' === $wish ) {
 			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
@@ -938,8 +939,8 @@ final class Writer {
 		}
 
 		$seo = array(
-			'title'       => mb_substr( sanitize_text_field( $data['title'] ), 0, 200 ),
-			'description' => mb_substr( sanitize_text_field( $data['description'] ), 0, 400 ),
+			'title'       => mb_substr( Text::line( $data['title'] ), 0, 200 ),
+			'description' => mb_substr( Text::line( $data['description'] ), 0, 400 ),
 		);
 
 		return '' !== $seo['title'] && '' !== $seo['description'] ? $seo : self::unreadable();
@@ -953,7 +954,7 @@ final class Writer {
 	 * @return array|\WP_Error Styles.
 	 */
 	public static function styles( $site, $wish ) {
-		$wish = mb_substr( sanitize_textarea_field( $wish ), 0, 500 );
+		$wish = mb_substr( Text::lines( $wish ), 0, 500 );
 
 		if ( '' === $wish ) {
 			return new \WP_Error( 'no_wish', __( 'Describe the mood you want.', 'blocklify-ai' ), array( 'status' => 400 ) );

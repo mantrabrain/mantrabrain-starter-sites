@@ -1,6 +1,6 @@
 /* Show the website to others with a link, and read what they write about it. */
 import { useState, useEffect, useCallback } from '@wordpress/element';
-import { __, sprintf, api, sectionBySlug, toPlain } from './core.js';
+import { __, sprintf, api, sectionBySlug, toPlain, titleOf } from './core.js';
 import { Button, Icon, Notice, Spinner, Select, Toggle, Dialog, Menu, toast, cx } from './ui.jsx';
 
 export const useShare = ( id ) => {
@@ -85,7 +85,7 @@ export const Notes = ( { doc, share, act, show } ) => {
 		<ul>{ shown.map( ( n ) => {
 			const page = doc.pages.find( ( p ) => p.id === n.page );
 			const item = page?.sections.find( ( s ) => s.id === n.section ) || ( [ 'header', 'footer' ].includes( n.section ) && ( doc.parts?.find( ( p ) => p.key === page?.[ n.section ] ) || doc[ n.section ] ) );
-			const place = item ? toPlain( item.data.title || '' ).split( '\n' )[ 0 ] || sectionBySlug[ item.section ]?.title : '';
+			const place = item ? titleOf( item ) : '';
 			return <li key={ n.id } className={ cx( n.done && 'is-done' ) }>
 				<header><strong>{ n.name || __( 'Somebody', 'blocklify-ai' ) }</strong><small>{ n.ago }</small>
 					<Menu label={ __( 'More for this note', 'blocklify-ai' ) } items={ [

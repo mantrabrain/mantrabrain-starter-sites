@@ -7,6 +7,7 @@
 
 namespace Blocklify\Lists;
 
+use Blocklify\Core\Text;
 use Blocklify\Builder\Photos;
 use Blocklify\Import\Importer;
 
@@ -359,13 +360,13 @@ final class Entries {
 		$data = array( 'post_type' => $type );
 
 		if ( isset( $input['title'] ) ) {
-			$data['post_title'] = mb_substr( sanitize_text_field( $input['title'] ), 0, 200 );
+			$data['post_title'] = mb_substr( Text::line( $input['title'] ), 0, 200 );
 		}
 		if ( ( ! $id || isset( $input['title'] ) ) && ( ! isset( $data['post_title'] ) || '' === $data['post_title'] ) ) {
 			return new \WP_Error( 'no_name', __( 'Give it a name.', 'blocklify-ai' ), array( 'status' => 400 ) );
 		}
 		if ( isset( $input['text'] ) && is_string( $input['text'] ) ) {
-			$data['post_content'] = self::to_blocks( mb_substr( sanitize_textarea_field( $input['text'] ), 0, 20000 ) );
+			$data['post_content'] = self::to_blocks( mb_substr( Text::lines( $input['text'] ), 0, 20000 ) );
 		}
 		if ( isset( $input['visible'] ) || ! $id ) {
 			$is_visible = ! isset( $input['visible'] ) || $input['visible'];
@@ -439,7 +440,7 @@ final class Entries {
 		if ( is_int( $group ) ) {
 			$term = term_exists( $group, $taxonomy ) ? $group : 0;
 		} elseif ( is_string( $group ) && '' !== trim( $group ) ) {
-			$name  = mb_substr( sanitize_text_field( $group ), 0, 100 );
+			$name  = mb_substr( Text::line( $group ), 0, 100 );
 			$found = term_exists( $name, $taxonomy );
 
 			if ( ! $found && current_user_can( 'edit_others_pages' ) ) {

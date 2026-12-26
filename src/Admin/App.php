@@ -175,10 +175,32 @@ final class App {
 	}
 
 	/**
+	 * A launch the present user has made.
+	 *
+	 * @param array $item Entry of the history.
+	 * @return bool
+	 */
+	public static function is_own( $item ) {
+		return get_current_user_id() && (int) $item['user'] === get_current_user_id() && in_array( $item['type'], array( 'kit', 'ai' ), true );
+	}
+
+	/**
 	 * @return array[]
 	 */
 	public static function history() {
 		$all = History::all();
+
+		// Whoever may not change the whole site sees the launches they have made, and can take those back.
+		if ( ! Access::import() ) {
+			$all = array_values(
+				array_filter(
+					$all,
+					static function ( $item ) {
+						return self::is_own( $item );
+					}
+				)
+			);
+		}
 		$ids = array();
 
 		foreach ( $all as $item ) {
@@ -254,6 +276,7 @@ final class App {
 		return array(
 			'version'     => BLOCKLIFY_AI_VERSION,
 			'wp'          => get_bloginfo( 'version' ),
+			'most'        => array( 'pages' => \Blocklify\Builder\Sites::MOST_PAGES, 'sections' => \Blocklify\Builder\Sites::MOST_SECTIONS ),
 			'can'         => array(
 				'import' => Access::import(),
 				'manage' => Access::manage(),
@@ -286,7 +309,7 @@ final class App {
 			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'clean' => Settings::get( 'import_clean' ) ),
 			'ai'          => self::ai(),
 			'sites'       => array_values( Sites::all() ),
-			'history'     => Access::import() ? self::history() : array(),
+			'history'     => self::history(),
 			'job'         => Job::status(),
 			'facts'       => Sites::default_facts(),
 			'fact_labels' => Library::fact_labels(),
@@ -297,6 +320,7 @@ final class App {
 				'address' => __( 'Address', 'blocklify-ai' ),
 				'hours'   => __( 'Opening hours', 'blocklify-ai' ),
 			),
+			'builders'    => \Blocklify\Move\Mover::builders(),
 			'plugin_forms' => \Blocklify\Blocks\Others::choices( true ),
 			'looks'       => $looks,
 			'fonts'       => $fonts,

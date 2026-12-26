@@ -6,7 +6,7 @@
 	var C = wp.components;
 	var E = wp.blockEditor;
 	var SSR = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
-	var about = window.blocklifyAiBlocks || { ready: [], drawn: {}, icons: '', data: [], now: {}, fields: [], parts: [], networks: [] };
+	var about = window.blocklifyAiBlocks || { ready: [], drawn: {}, icons: '', data: [], now: {}, here: {}, post: 0, facts: '', fields: [], parts: [], networks: [] };
 	var next = { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true };
 	var mix = function ( a, b ) {
 		return Object.assign( {}, a, b );
@@ -81,7 +81,11 @@
 			var inner = block.innerBlocks.map( template );
 			/* Many themes leave no room between blocks. A section over the full width has its own. */
 			var style = block.attributes.style || {};
-			var room = block.attributes.align === 'full' || ( style.spacing && style.spacing.margin ) ? block.attributes : mix( block.attributes, { style: mix( style, { spacing: mix( style.spacing || {}, { margin: { top: '24px', bottom: '24px' } } ) } ) } );
+			var room = block.attributes.align === 'full' ? block.attributes : mix( block.attributes, { style: mix( style, { spacing: mix( style.spacing || {}, { margin: { top: '24px', bottom: '24px' } } ) } ) } );
+			/* So that the list of blocks says "Price", and not "Group". WordPress gives each query a number of its own. */
+			room = mix( room, { metadata: mix( room.metadata || {}, { name: row.title.replace( / \(.*$/, '' ) } ) } );
+			delete room.queryId;
+			delete room.anchor;
 			wp.blocks.registerBlockVariation( block.name, {
 				name: 'blocklify-' + row.name,
 				title: row.title,
@@ -96,7 +100,7 @@
 			} );
 		} );
 		/* So that the settings say "Icon", and not "Spacer". */
-		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'blocklify-ai' ), description: __( 'Choose another icon, and how large it is. Its colour is that of the text around it.', 'blocklify-ai' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
+		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'blocklify-ai' ), description: __( 'Choose another icon, how large it is, and its colour.', 'blocklify-ai' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
 			return !! iconOf( a.className );
 		} } );
 		wp.blocks.updateCategory && wp.blocks.updateCategory( 'blocklify', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ), el( 'path', { d: 'M8 7h6.5a3.5 3.5 0 0 1 0 7H8zM8 14h8.5a3.5 3.5 0 0 1 0 7H8z', fill: 'none', stroke: '#fff', strokeWidth: 2.4, strokeLinejoin: 'round' } ) ) } );
@@ -111,7 +115,7 @@
 			Object.keys( row[ 4 ] ).forEach( function ( key ) {
 				bindings[ key ] = { source: SOURCE, args: { key: row[ 4 ][ key ] } };
 			} );
-			wp.blocks.registerBlockVariation( row[ 0 ], { name: 'blocklify-' + row[ 1 ], title: row[ 2 ], description: row[ 3 ], category: 'blocklify', icon: drawn( row[ 1 ] ), keywords: [ 'blocklify', 'dynamic', 'custom field', 'meta' ], scope: [ 'inserter' ], attributes: { metadata: { bindings: bindings } } } );
+			wp.blocks.registerBlockVariation( row[ 0 ], { name: 'blocklify-' + row[ 1 ], title: row[ 2 ], description: row[ 3 ], category: 'blocklify-data', icon: drawn( row[ 1 ] ), keywords: [ 'blocklify', 'dynamic', 'custom field', 'meta' ], scope: [ 'inserter' ], attributes: { metadata: { bindings: bindings } } } );
 		} );
 	};
 	/* The blocks of WordPress are registered when the editor starts, after this script. */
@@ -151,11 +155,15 @@
 			} else if ( key === 'entry:date' || key === 'entry:changed' ) {
 				value = wp.date ? wp.date.dateI18n( wp.date.getSettings().formats.date, key === 'entry:date' ? post.date : post.modified ) : '';
 			} else if ( key === 'entry:photo' ) {
-				var media = post.featured_media ? store.getMedia ? store.getMedia( post.featured_media, { context: 'view' } ) : null : null;
+				var media = post.featured_media ? store.getEntityRecord( 'postType', 'attachment', post.featured_media, { context: 'view' } ) : null;
 				value = media ? media.source_url : '';
 			} else if ( key.indexOf( 'field:' ) === 0 && post.meta && typeof post.meta[ key.slice( 6 ) ] === 'string' ) {
 				value = post.meta[ key.slice( 6 ) ];
 			}
+		}
+		/* Author, categories, protected fields: what they said when the editor was opened. */
+		if ( ! value && ( ! id || id === about.post ) ) {
+			value = about.here[ key ];
 		}
 		return value ? String( value ) : '';
 	};
@@ -168,7 +176,7 @@
 				Object.keys( o.bindings ).forEach( function ( name ) {
 					var a = o.bindings[ name ].args || {};
 					var value = sample( a.key, o.select, o.context );
-					values[ name ] = name === 'content' || name === 'text' ? ( a.before || '' ) + ( value ? wp.escapeHtml ? wp.escapeHtml.escapeHTML( value ) : value : '[' + labelOf( a.key ) + ']' ) + ( a.after || '' ) : value || undefined;
+					values[ name ] = name === 'content' || name === 'text' ? value ? ( a.before || '' ) + ( wp.escapeHtml ? wp.escapeHtml.escapeHTML( value ) : value ) + ( a.after || '' ) : a.other || '[' + labelOf( a.key ) + ']' : value || undefined;
 				} );
 				return values;
 			},
@@ -195,6 +203,15 @@
 		'core/heading': [ [ 'content', __( 'Text', 'blocklify-ai' ), 'text' ] ],
 		'core/button': [ [ 'text', __( 'Text', 'blocklify-ai' ), 'text' ], [ 'url', __( 'Link', 'blocklify-ai' ), 'url' ] ],
 		'core/image': [ [ 'url', __( 'Picture', 'blocklify-ai' ), 'image' ] ],
+	};
+
+	/* A fact nobody has written yet: visitors would see nothing. */
+	var Missing = function ( props ) {
+		var fact = { 'fact:call': 'fact:phone', 'fact:write': 'fact:email' }[ props.of ] || props.of;
+		return /^fact:/.test( fact || '' ) && ! about.now[ fact ] ? el( C.Notice, { status: 'warning', isDismissible: false },
+			wp.i18n.sprintf( /* translators: %s: for example Phone */ __( '%s: nothing is written yet, so visitors see nothing here.', 'blocklify-ai' ), labelOf( fact ) ), ' ',
+			about.facts ? el( 'a', { href: about.facts, target: '_blank', rel: 'noreferrer' }, __( 'Write it in the settings', 'blocklify-ai' ) ) : __( 'An administrator writes it in the settings of Blocklify.', 'blocklify-ai' )
+		) : null;
 	};
 
 	var Filled = function ( props ) {
@@ -247,7 +264,8 @@
 					word( 'before', __( 'Before it, such as "Price:"', 'blocklify-ai' ) ),
 					word( 'after', __( 'After it, such as "per person"', 'blocklify-ai' ) ),
 					word( 'other', __( 'When there is none', 'blocklify-ai' ) )
-				) : null
+				) : null,
+				el( Missing, { of: args.key } )
 			);
 		} );
 		return el( C.PanelBody, { title: __( 'Dynamic data', 'blocklify-ai' ), initialOpen: isOn }, rows, el( 'p', { style: { margin: 0, color: '#757575', fontSize: 12 } }, props.name === 'core/paragraph' || props.name === 'core/heading' ? __( 'WordPress fills it in when the page is read. For one word in a sentence, use "Dynamic word" in the toolbar.', 'blocklify-ai' ) : __( 'WordPress fills it in when the page is read.', 'blocklify-ai' ) ) );
@@ -263,6 +281,7 @@
 		attributes: { key: 'data-bk-data', other: 'data-bk-other' },
 		edit: function ( props ) {
 			var state = wp.element.useState( false );
+			var draft = wp.element.useState( { key: '', other: '' } );
 			var context = wp.data.useSelect( function ( select ) {
 				var editor = select( 'core/editor' );
 				return editor ? { postType: editor.getCurrentPostType(), postId: editor.getCurrentPostId() } : {};
@@ -291,10 +310,15 @@
 				}
 				return [ from, to ];
 			};
-			var put = function ( key ) {
+			/* Without the plugin this stays in the text, so the name of somebody who writes does not belong there. */
+			var put = function ( key, other ) {
 				var where = range();
-				var words = sample( key, wp.data.select, context ) || '[' + labelOf( key ) + ']';
-				var word = R.applyFormat( R.create( { text: words } ), { type: WORD, attributes: { key: key } }, 0, words.length );
+				var words = key === 'visitor:name' ? other || __( 'friend', 'blocklify-ai' ) : sample( key, wp.data.select, context ) || other || labelOf( key );
+				var attributes = { key: key };
+				if ( other ) {
+					attributes.other = other;
+				}
+				var word = R.applyFormat( R.create( { text: words } ), { type: WORD, attributes: attributes }, 0, words.length );
 				props.onChange( R.insert( props.value, word, where[ 0 ], where[ 1 ] ) );
 				state[ 1 ]( false );
 				props.onFocus();
@@ -308,14 +332,19 @@
 				props.onChange( R.applyFormat( props.value, { type: WORD, attributes: attributes }, where[ 0 ], where[ 1 ] ) );
 			};
 			return el( Fragment, null,
-				el( E.RichTextToolbarButton, { icon: svg( about.drawn.data ), title: __( 'Dynamic word', 'blocklify-ai' ), isActive: props.isActive, onClick: function () {
+				el( E.RichTextToolbarButton, { icon: svg( about.drawn.data, 20 ), title: __( 'Dynamic word', 'blocklify-ai' ), isActive: props.isActive, onClick: function () {
+					draft[ 1 ]( { key: '', other: '' } );
 					state[ 1 ]( ! state[ 0 ] );
 				} } ),
-				state[ 0 ] && el( C.Popover, { anchor: anchor, placement: 'bottom', onClose: function () {
+				state[ 0 ] && el( C.Popover, { anchor: anchor, placement: 'bottom-start', offset: 8, onClose: function () {
 					state[ 1 ]( false );
 				} }, el( 'div', { style: { width: 280, padding: 16, display: 'grid', gap: 16 } },
-					el( C.SelectControl, mix( next, { label: __( 'What stands here', 'blocklify-ai' ), value: now.key || '', onChange: function ( v ) {
-						v && put( v );
+					el( C.SelectControl, mix( next, { label: __( 'What stands here', 'blocklify-ai' ), value: props.isActive ? now.key || '' : draft[ 0 ].key, onChange: function ( v ) {
+						if ( props.isActive ) {
+							v && put( v, now.other );
+						} else {
+							draft[ 1 ]( mix( draft[ 0 ], { key: v } ) );
+						}
 					} } ),
 						el( 'option', { value: '' }, __( 'Choose one', 'blocklify-ai' ) ),
 						Object.keys( groups ).map( function ( name ) {
@@ -324,7 +353,13 @@
 							} ) );
 						} )
 					),
-					props.isActive && text( __( 'When there is none', 'blocklify-ai' ), now.other || '', change, { help: __( 'For example "friend" in place of a name.', 'blocklify-ai' ) } ),
+					text( __( 'When there is none', 'blocklify-ai' ), props.isActive ? now.other || '' : draft[ 0 ].other, props.isActive ? change : function ( v ) {
+						draft[ 1 ]( mix( draft[ 0 ], { other: v } ) );
+					}, { help: __( 'For example "friend" in place of a name.', 'blocklify-ai' ) } ),
+					el( Missing, { of: props.isActive ? now.key : draft[ 0 ].key } ),
+					! props.isActive && el( C.Button, { variant: 'primary', disabled: ! draft[ 0 ].key, accessibleWhenDisabled: true, onClick: function () {
+						put( draft[ 0 ].key, draft[ 0 ].other );
+					} }, __( 'Insert', 'blocklify-ai' ) ),
 					props.isActive && el( C.Button, { variant: 'secondary', isDestructive: true, onClick: function () {
 						var where = range();
 						props.onChange( R.remove( props.value, where[ 0 ], where[ 1 ] ) );
@@ -338,6 +373,21 @@
 
 	/* ---- Small blocks ---- */
 
+	var Nothing = function () {
+		return el( C.Placeholder, { icon: svg( about.drawn.note ), label: __( 'Visitors see nothing here', 'blocklify-ai' ), instructions: __( 'What this block shows is empty or not here any more. Choose something else in its settings.', 'blocklify-ai' ) } );
+	};
+	/* An empty block asks for the one thing it needs. */
+	var Ask = function ( props ) {
+		var state = wp.element.useState( '' );
+		var give = function ( e ) {
+			e.preventDefault();
+			state[ 0 ].trim() && props.onGive( state[ 0 ].trim() );
+		};
+		return el( C.Placeholder, { icon: svg( about.drawn[ props.icon ] ), label: props.title, instructions: props.about }, el( 'form', { onSubmit: give, style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end', width: '100%' } },
+			el( 'div', { style: { flex: '1 1 220px', maxWidth: 420 } }, text( props.label, state[ 0 ], state[ 1 ], props.more ) ),
+			el( C.Button, { type: 'submit', variant: 'primary', __next40pxDefaultSize: true, disabled: ! state[ 0 ].trim(), accessibleWhenDisabled: true }, __( 'Show it', 'blocklify-ai' ) )
+		) );
+	};
 	var small = function ( name, saved, fields, empty ) {
 		wp.blocks.registerBlockType( 'blocklify-ai/' + name, {
 			edit: function ( props ) {
@@ -354,7 +404,7 @@
 					a.textAlign !== undefined && el( E.BlockControls, { group: 'block' }, el( E.AlignmentControl, { value: a.textAlign, onChange: function ( v ) {
 						props.setAttributes( { textAlign: v || '' } );
 					} } ) ),
-					( empty && empty( a ) ) || el( C.Disabled, null, el( SSR, { block: 'blocklify-ai/' + name, attributes: a, skipBlockSupportAttributes: true } ) )
+					( empty && empty( a, set, props ) ) || el( C.Disabled, null, el( SSR, { block: 'blocklify-ai/' + name, attributes: a, httpMethod: 'POST', skipBlockSupportAttributes: true, EmptyResponsePlaceholder: Nothing } ) )
 				);
 			},
 			save: function ( props ) {
@@ -362,45 +412,88 @@
 			},
 		} );
 	};
+	var countNote = function ( b ) {
+		var day = b.day ? new Date( b.day + 'T12:00:00Z' ).toLocaleDateString( document.documentElement.lang || undefined, { dateStyle: 'long', timeZone: 'UTC' } ) : '';
+		return { note: ( ( b.label || '' ) + ' ' + day ).trim() };
+	};
 	small( 'countdown', function ( a ) {
 		return a.note ? el( 'p', null, a.note ) : null;
 	}, function ( a, set ) {
-		var note = function ( b ) {
-			var day = b.day ? new Date( b.day + 'T12:00:00Z' ).toLocaleDateString( document.documentElement.lang || undefined, { dateStyle: 'long', timeZone: 'UTC' } ) : '';
-			return { note: ( b.label + ' ' + day ).trim() };
-		};
 		return el( Fragment, null,
-			text( __( 'Day', 'blocklify-ai' ), a.day, set( 'day', note ), { type: 'date' } ),
-			text( __( 'Time', 'blocklify-ai' ), a.time, set( 'time' ), { type: 'time' } ),
-			text( __( 'Above it', 'blocklify-ai' ), a.label, set( 'label', note ) ),
-			text( __( 'What stands there when the time is over', 'blocklify-ai' ), a.done, set( 'done' ), { help: __( 'Empty: the countdown goes away.', 'blocklify-ai' ) } )
+			text( __( 'Day', 'blocklify-ai' ), a.day, set( 'day', countNote ), { type: 'date' } ),
+			text( __( 'Time', 'blocklify-ai' ), a.time, set( 'time' ), { type: 'time', help: __( 'Empty is midnight. It follows the clock of your site.', 'blocklify-ai' ) } ),
+			text( __( 'Text above', 'blocklify-ai' ), a.label, set( 'label', countNote ) ),
+			text( __( 'Text when it is over', 'blocklify-ai' ), a.done, set( 'done' ), { help: __( 'Empty: the countdown goes away.', 'blocklify-ai' ) } ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Numbers in boxes', 'blocklify-ai' ), checked: a.look === 'boxes', onChange: function ( on ) {
+				set( 'look' )( on ? 'boxes' : '' );
+			} } ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Seconds, too', 'blocklify-ai' ), checked: a.seconds, onChange: set( 'seconds' ) } )
 		);
+	}, function ( a, set ) {
+		return a.day ? null : el( Ask, { icon: 'countdown', title: __( 'Countdown', 'blocklify-ai' ), about: __( 'Until which day does it count?', 'blocklify-ai' ), label: __( 'Day', 'blocklify-ai' ), more: { type: 'date' }, onGive: set( 'day', countNote ) } );
 	} );
+	var mapLink = function ( b ) {
+		return { link: b.address.trim() ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent( b.address.trim() ) : '' };
+	};
 	small( 'map', function ( a ) {
 		return a.link ? el( 'p', null, el( 'a', { href: a.link }, a.address ) ) : null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Address', 'blocklify-ai' ), a.address, set( 'address', function ( b ) {
-				return { link: b.address.trim() ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent( b.address.trim() ) : '' };
-			} ) ),
-			el( C.RangeControl, mix( next, { label: __( 'How close', 'blocklify-ai' ), min: 3, max: 20, value: a.zoom, onChange: set( 'zoom' ) } ) ),
+			text( __( 'Address', 'blocklify-ai' ), a.address, set( 'address', mapLink ) ),
+			el( C.RangeControl, mix( next, { label: __( 'Zoom', 'blocklify-ai' ), min: 3, max: 20, value: a.zoom, onChange: set( 'zoom' ) } ) ),
 			el( C.RangeControl, mix( next, { label: __( 'Height', 'blocklify-ai' ), min: 180, max: 900, step: 10, value: a.height, onChange: set( 'height' ) } ) )
 		);
+	}, function ( a, set ) {
+		return a.address.trim() ? null : el( Ask, { icon: 'map', title: __( 'Map', 'blocklify-ai' ), about: __( 'Write the address as you would write it on a letter.', 'blocklify-ai' ), label: __( 'Address', 'blocklify-ai' ), onGive: set( 'address', mapLink ) } );
 	} );
 	small( 'share', function () {
 		return null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Before the links', 'blocklify-ai' ), a.label, set( 'label' ) ),
-			about.networks.map( function ( n ) {
+			text( __( 'Text before the links', 'blocklify-ai' ), a.label, set( 'label' ) ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Signs in place of names', 'blocklify-ai' ), checked: a.icons, onChange: set( 'icons' ) } ),
+			el( 'fieldset', null, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'Share on', 'blocklify-ai' ) ), about.networks.map( function ( n ) {
 				return el( C.CheckboxControl, { __nextHasNoMarginBottom: true, key: n.value, label: n.label, checked: a.to.indexOf( n.value ) > -1, onChange: function ( on ) {
 					set( 'to' )( on ? a.to.concat( n.value ) : a.to.filter( function ( x ) {
 						return x !== n.value;
 					} ) );
 				} } );
-			} )
+			} ) )
 		);
+	}, function ( a ) {
+		return a.to.length ? null : el( C.Placeholder, { icon: svg( about.drawn.share ), label: __( 'Share this page', 'blocklify-ai' ), instructions: __( 'Tick at least one network in the settings. Until then visitors see nothing here.', 'blocklify-ai' ) } );
 	} );
+	/* The headings of the page as they are now. */
+	var Headings = function ( props ) {
+		var list = wp.data.useSelect( function ( select ) {
+			var found = [];
+			var walk = function ( blocks ) {
+				blocks.forEach( function ( b ) {
+					var level = b.name === 'core/heading' ? b.attributes.level || 2 : 0;
+					if ( level === 2 || ( level === 3 && props.a.deep ) ) {
+						var words = wp.richText.create( { html: String( b.attributes.content || '' ) } ).text.trim();
+						words && found.push( level + words );
+					}
+					walk( b.innerBlocks );
+				} );
+			};
+			walk( select( 'core/block-editor' ).getBlocks() );
+			return found.join( '\n' );
+		}, [ props.a.deep ] ).split( '\n' ).filter( Boolean );
+		var rows = [];
+		list.forEach( function ( one ) {
+			if ( one[ 0 ] === '3' && rows.length ) {
+				rows[ rows.length - 1 ][ 1 ].push( one.slice( 1 ) );
+			} else {
+				rows.push( [ one.slice( 1 ), [] ] );
+			}
+		} );
+		return el( 'div', { className: 'bk-contents' }, el( 'p', null, props.a.label || __( 'On this page', 'blocklify-ai' ) ), rows.length ? el( 'ol', null, rows.map( function ( row, i ) {
+			return el( 'li', { key: i }, el( 'a', null, row[ 0 ] ), row[ 1 ].length > 0 && el( 'ul', null, row[ 1 ].map( function ( one, n ) {
+				return el( 'li', { key: n }, el( 'a', null, one ) );
+			} ) ) );
+		} ) ) : el( 'p', { style: { fontWeight: 400 } }, __( 'The headings of the page stand here. As long as there are none, visitors do not see this box.', 'blocklify-ai' ) ) );
+	};
 	small( 'contents', function () {
 		return null;
 	}, function ( a, set ) {
@@ -408,6 +501,8 @@
 			text( __( 'Title', 'blocklify-ai' ), a.label, set( 'label' ), { placeholder: __( 'On this page', 'blocklify-ai' ) } ),
 			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Smaller headings, too', 'blocklify-ai' ), checked: a.deep, onChange: set( 'deep' ) } )
 		);
+	}, function ( a ) {
+		return el( Headings, { a: a } );
 	} );
 
 	small( 'plugin', function () {
@@ -424,6 +519,8 @@
 	/* ---- More settings for blocks of WordPress ---- */
 
 	var RULE = /(?:^|\s)bk-(?:from-\d{8}|until-\d{8}|days-\d{1,7}|who-(?:in|out))(?=\s|$)/g;
+	/* Blocks that can be shown only at some times or to some people. */
+	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'blocklify-ai/countdown', 'blocklify-ai/map', 'blocklify-ai/share', 'blocklify-ai/contents', 'blocklify-ai/form', 'blocklify-ai/list' ];
 	var read = function ( name ) {
 		var when = {};
 		( String( name || '' ).match( RULE ) || [] ).forEach( function ( one ) {
@@ -443,6 +540,24 @@
 		return new Intl.DateTimeFormat( document.documentElement.lang || undefined, { weekday: 'long', timeZone: 'UTC' } ).format( new Date( Date.UTC( 2024, 0, n ) ) );
 	};
 
+	/* The same in a few words, for the note on the block. */
+	var inWords = function ( when ) {
+		var date = function ( v ) {
+			return new Date( v.replace( /^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3' ) + 'T12:00:00Z' ).toLocaleDateString( document.documentElement.lang || undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' } );
+		};
+		var words = [];
+		when.from && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'from %s', 'blocklify-ai' ), date( when.from ) ) );
+		when.until && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'until %s', 'blocklify-ai' ), date( when.until ) ) );
+		when.days && words.push( when.days.split( '' ).map( function ( n ) {
+			return new Intl.DateTimeFormat( document.documentElement.lang || undefined, { weekday: 'short', timeZone: 'UTC' } ).format( new Date( Date.UTC( 2024, 0, n ) ) );
+		} ).join( ', ' ) );
+		when.who && words.push( when.who === 'in' ? __( 'logged in', 'blocklify-ai' ) : __( 'not logged in', 'blocklify-ai' ) );
+		return words.join( ' · ' );
+	};
+	var isNever = function ( when ) {
+		return when.from && when.until && when.until < when.from;
+	};
+
 	var When = function ( props ) {
 		var when = read( props.attributes.className );
 		var set = function ( key, value ) {
@@ -457,9 +572,10 @@
 		};
 		var days = when.days || '1234567';
 		return el( C.PanelBody, { title: __( 'When it is shown', 'blocklify-ai' ), initialOpen: Object.keys( when ).length > 0 },
+			isNever( when ) && el( C.Notice, { status: 'warning', isDismissible: false }, __( 'Like this nobody ever sees it: the last day is before the first one.', 'blocklify-ai' ) ),
 			date( 'from', __( 'From', 'blocklify-ai' ) ),
 			date( 'until', __( 'Until, that day included', 'blocklify-ai' ) ),
-			el( 'fieldset', { style: { marginBottom: 16 } }, [ 1, 2, 3, 4, 5, 6, 7 ].map( function ( n ) {
+			el( 'fieldset', { style: { marginBottom: 16 } }, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'On these days', 'blocklify-ai' ) ), [ 1, 2, 3, 4, 5, 6, 7 ].map( function ( n ) {
 				var on = days.indexOf( n ) > -1;
 				return el( C.CheckboxControl, { __nextHasNoMarginBottom: true, key: n, label: dayName( n ), checked: on, disabled: on && days.length === 1, onChange: function () {
 					var list = on ? days.replace( String( n ), '' ) : ( days + n ).split( '' ).sort().join( '' );
@@ -478,6 +594,15 @@
 		var find = wp.element.useState( '' );
 		var topic = wp.element.useState( 'popular' );
 		var most = wp.element.useState( 160 );
+		var field = wp.element.useRef();
+		wp.element.useEffect( function () {
+			var wait = setTimeout( function () {
+				field.current && field.current.focus();
+			}, 60 );
+			return function () {
+				clearTimeout( wait );
+			};
+		}, [] );
 		var names = [];
 		if ( set ) {
 			var words = find[ 0 ].toLowerCase().split( /\s+/ ).filter( Boolean );
@@ -493,7 +618,7 @@
 		}
 		return el( C.Modal, { title: __( 'Choose an icon', 'blocklify-ai' ), onRequestClose: props.onClose, size: 'large' },
 			el( 'div', { style: { display: 'grid', gap: 16, minHeight: 420, alignContent: 'start' } },
-				el( C.SearchControl, { __nextHasNoMarginBottom: true, label: __( 'Search', 'blocklify-ai' ), placeholder: __( 'For example: coffee, delivery, heart', 'blocklify-ai' ), value: find[ 0 ], onChange: function ( v ) {
+				el( C.SearchControl, { ref: field, __nextHasNoMarginBottom: true, label: __( 'Search', 'blocklify-ai' ), placeholder: __( 'For example: coffee, delivery, heart', 'blocklify-ai' ), value: find[ 0 ], onChange: function ( v ) {
 					find[ 1 ]( v );
 					most[ 1 ]( 160 );
 				} } ),
@@ -523,6 +648,23 @@
 		return el( 'div', E.useBlockProps( { style: { height: props.attributes.height || '40px' } } ) );
 	};
 
+	/* An icon has the colour of the text around it: of the row it stands in alone. */
+	var Colour = function ( props ) {
+		var row = wp.data.useSelect( function ( select ) {
+			var store = select( 'core/block-editor' );
+			var id = store.getBlockRootClientId( props.id );
+			return id && store.getBlockName( id ) === 'core/group' && store.getBlockOrder( id ).length === 1 ? id : '';
+		}, [ props.id ] );
+		var style = wp.data.useSelect( function ( select ) {
+			return row ? select( 'core/block-editor' ).getBlockAttributes( row ).style : null;
+		}, [ row ] ) || {};
+		var update = wp.data.useDispatch( 'core/block-editor' ).updateBlockAttributes;
+		var colors = E.useSettings ? E.useSettings( 'color.palette' )[ 0 ] : [];
+		return row ? el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'bk-icon-colour' }, el( C.BaseControl.VisualLabel, null, __( 'Colour', 'blocklify-ai' ) ), el( C.ColorPalette, { 'aria-label': __( 'Colour', 'blocklify-ai' ), colors: colors || [], value: style.color && /^#/.test( style.color.text || '' ) ? style.color.text : undefined, onChange: function ( v ) {
+			update( row, { textColor: undefined, style: mix( style, { color: mix( style.color || {}, { text: v || undefined } ) } ) } );
+		} } ) ) : null;
+	};
+
 	var Icons = function ( props ) {
 		var name = props.attributes.className;
 		var now = iconOf( name );
@@ -544,7 +686,8 @@
 				el( C.RangeControl, mix( next, { label: __( 'Size', 'blocklify-ai' ), min: 16, max: 240, value: parseInt( props.attributes.height, 10 ) || 40, onChange: function ( v ) {
 					props.setAttributes( { height: v + 'px' } );
 				} } ) ),
-				el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'On a coloured ground', 'blocklify-ai' ), checked: disc, onChange: function ( v ) {
+				el( Colour, { id: props.clientId } ),
+				el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Coloured background', 'blocklify-ai' ), checked: disc, onChange: function ( v ) {
 					put( now, v );
 				} } )
 			) ) ),
@@ -556,19 +699,99 @@
 		);
 	};
 
+	/* Somebody selects the row, and means the icon in it. */
+	var IconOfRow = function ( props ) {
+		var child = wp.data.useSelect( function ( select ) {
+			var inner = select( 'core/block-editor' ).getBlocks( props.clientId );
+			return inner.length === 1 && inner[ 0 ].name === 'core/spacer' && iconOf( inner[ 0 ].attributes.className ) ? inner[ 0 ] : null;
+		}, [ props.clientId ] );
+		var update = wp.data.useDispatch( 'core/block-editor' ).updateBlockAttributes;
+		return child ? el( Icons, { clientId: child.clientId, attributes: child.attributes, setAttributes: function ( part ) {
+			update( child.clientId, part );
+		} } ) : null;
+	};
+
+	/* One control for what is spread over several blocks: a bar, a rating, the tabs. */
+	var Simple = function ( props ) {
+		var name = String( props.attributes.className || '' );
+		var kind = ( name.match( /(?:^|\s)bk-(level|rating|tabs)(?=\s|$)/ ) || [] )[ 1 ];
+		var inner = wp.data.useSelect( function ( select ) {
+			return kind ? select( 'core/block-editor' ).getBlocks( props.clientId ) : null;
+		}, [ props.clientId, kind ] );
+		var act = wp.data.useDispatch( 'core/block-editor' );
+		if ( ! kind || ! inner || ! inner.length ) {
+			return null;
+		}
+		var panel = function ( title, control ) {
+			return el( E.InspectorControls, null, el( C.PanelBody, { title: title }, control ) );
+		};
+		if ( kind === 'level' ) {
+			var bar = inner.filter( function ( b ) {
+				return b.attributes.layout && /%$/.test( b.attributes.layout.contentSize || '' );
+			} )[ 0 ];
+			var row = inner[ 0 ].innerBlocks || [];
+			var says = row[ row.length - 1 ];
+			return bar ? panel( __( 'Progress bar', 'blocklify-ai' ), el( C.RangeControl, mix( next, { label: __( 'Percent', 'blocklify-ai' ), min: 0, max: 100, value: parseInt( bar.attributes.layout.contentSize, 10 ) || 0, onChange: function ( v ) {
+				v = v || 0;
+				act.updateBlockAttributes( bar.clientId, { layout: mix( bar.attributes.layout, { contentSize: v + '%' } ) } );
+				if ( says && says.name === 'core/paragraph' && row.length > 1 ) {
+					var old = String( says.attributes.content || '' );
+					act.updateBlockAttributes( says.clientId, { content: /\d+\s*%/.test( old ) ? old.replace( /\d+\s*%/, v + '%' ) : v + '%' } );
+				}
+			} } ) ) ) : null;
+		}
+		if ( kind === 'rating' ) {
+			var stars = inner[ 0 ];
+			var text = String( stars.attributes.content || '' );
+			return /^[★☆]+$/.test( text ) ? panel( __( 'Stars', 'blocklify-ai' ), el( C.RangeControl, mix( next, { label: __( 'Stars', 'blocklify-ai' ), min: 0, max: 5, value: ( text.match( /★/g ) || [] ).length, onChange: function ( v ) {
+				v = v || 0;
+				act.updateBlockAttributes( stars.clientId, { content: '★'.repeat( v ) + '☆'.repeat( 5 - v ) } );
+			} } ) ) ) : null;
+		}
+		var add = function () {
+			var last = inner.filter( function ( b ) {
+				return b.name === 'core/details';
+			} ).pop();
+			if ( last ) {
+				var copy = wp.blocks.cloneBlock( last, { summary: __( 'New tab', 'blocklify-ai' ), showContent: false } );
+				act.insertBlock( copy, inner.length, props.clientId );
+			}
+		};
+		var full = inner.length > 11;
+		return el( Fragment, null,
+			el( E.BlockControls, { group: 'other' }, el( C.ToolbarButton, { onClick: add, disabled: full }, __( 'Add a tab', 'blocklify-ai' ) ) ),
+			panel( __( 'Tabs', 'blocklify-ai' ), el( Fragment, null,
+				el( C.Button, { variant: 'secondary', onClick: add, disabled: full, accessibleWhenDisabled: true }, __( 'Add a tab', 'blocklify-ai' ) ),
+				el( 'p', { style: { margin: '12px 0 0', color: '#757575', fontSize: 12 } }, __( 'Click a title to change it. To remove a tab, select it and press the delete key.', 'blocklify-ai' ) )
+			) )
+		);
+	};
+
 	wp.hooks.addFilter( 'editor.BlockEdit', 'blocklify-ai/more', wp.compose.createHigherOrderComponent( function ( Edit ) {
 		return function ( props ) {
 			var pic = props.name === 'core/spacer' && iconOf( props.attributes.className );
-			var more = props.isSelected && (
-				( [ 'core/group', 'core/cover' ].indexOf( props.name ) > -1 && el( When, props ) ) ||
-				( FILLED[ props.name ] && wp.blocks.getBlockBindingsSource && el( Filled, props ) )
-			);
-			return pic || more ? el( Fragment, null,
-				pic && el( Shape, { name: pic } ),
+			var fills = FILLED[ props.name ] && wp.blocks.getBlockBindingsSource;
+			var timed = TIMED.indexOf( props.name ) > -1;
+			if ( ! pic && ! fills && ! timed ) {
+				return el( Edit, props );
+			}
+			/* The same places whether it is selected or not, so that the block itself is not drawn anew by a click. */
+			return el( Fragment, null,
+				pic ? el( Shape, { name: pic } ) : null,
 				pic ? el( Pic, props ) : el( Edit, props ),
-				pic && props.isSelected && el( Icons, props ),
-				more && el( E.InspectorControls, null, more )
-			) : el( Edit, props );
+				pic && props.isSelected ? el( Icons, props ) : null,
+				props.isSelected && props.name === 'core/group' ? el( Fragment, null, el( IconOfRow, props ), el( Simple, props ) ) : null,
+				props.isSelected && ( fills || timed ) ? el( E.InspectorControls, null, fills ? el( Filled, props ) : null, timed ? el( When, props ) : null ) : null
+			);
 		};
 	}, 'withBlocklify' ) );
+
+	/* A note on blocks that not everybody sees. */
+	wp.hooks.addFilter( 'editor.BlockListBlock', 'blocklify-ai/when', wp.compose.createHigherOrderComponent( function ( One ) {
+		return function ( props ) {
+			var name = props.attributes && props.attributes.className;
+			var words = name && TIMED.indexOf( props.name ) > -1 && /bk-(?:from|until|days|who)-/.test( name ) ? inWords( read( name ) ) : '';
+			return el( One, words ? mix( props, { wrapperProps: mix( props.wrapperProps || {}, { 'data-bk-when': words } ) } ) : props );
+		};
+	}, 'withBlocklifyNote' ) );
 }( window.wp ) );

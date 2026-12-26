@@ -1,6 +1,6 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest } from './core.js';
+import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
@@ -240,6 +240,16 @@ const Workshop = ( { first } ) => {
 		const old = now.current.doc;
 		const next = clone( old );
 		if ( fn( next ) === false ) {
+			return;
+		}
+		// What is too much is told now, and not lost at the next saving.
+		const most = boot.most;
+		if ( next.pages.length > most.pages && next.pages.length > old.pages.length ) {
+			toast( sprintf( /* translators: %d: number */ __( 'A website in the studio can have up to %d pages.', 'blocklify-ai' ), most.pages ), { kind: 'error' } );
+			return;
+		}
+		if ( next.pages.some( ( p ) => p.sections.length > most.sections && p.sections.length > ( old.pages.find( ( x ) => x.id === p.id )?.sections.length || 0 ) ) ) {
+			toast( sprintf( /* translators: %d: number */ __( 'A page can have up to %d sections.', 'blocklify-ai' ), most.sections ), { kind: 'error' } );
 			return;
 		}
 		const others = follow( old, next, now.current.selected );
@@ -1078,7 +1088,7 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 									const from = Number( e.dataTransfer.getData( 'text/plain' ) );
 									p.sections[ from ] && from !== n && move( p.sections[ from ].id, n - from );
 								} }>
-									<button type="button" onClick={ () => pick( s.id ) }><Icon name="grip-vertical" size={ 14 } /><span>{ toPlain( s.data.title || '' ) || sectionBySlug[ s.section ]?.title || s.section }</span>{ s.twin && <b title={ __( 'Stands on several pages', 'blocklify-ai' ) }><Icon name="layers" size={ 13 } /></b> }{ s.design.when && <b title={ sprintf( /* translators: %s: for example: until May 3, 2027 */ __( 'Not always shown: %s', 'blocklify-ai' ), whenWords( s.design.when ) ) }><Icon name="clock" size={ 13 } /></b> }{ s.sample && <i title={ __( 'Still has sample text', 'blocklify-ai' ) } /> }</button>
+									<button type="button" onClick={ () => pick( s.id ) }><Icon name="grip-vertical" size={ 14 } /><span>{ titleOf( s ) }</span>{ s.twin && <b title={ __( 'Stands on several pages', 'blocklify-ai' ) }><Icon name="layers" size={ 13 } /></b> }{ s.design.when && <b title={ sprintf( /* translators: %s: for example: until May 3, 2027 */ __( 'Not always shown: %s', 'blocklify-ai' ), whenWords( s.design.when ) ) }><Icon name="clock" size={ 13 } /></b> }{ s.sample && <i title={ __( 'Still has sample text', 'blocklify-ai' ) } /> }</button>
 								</li>
 							) ) }
 							<li><Button small kind="ghost" icon="plus" onClick={ add }>{ __( 'Add section', 'blocklify-ai' ) }</Button></li>
@@ -1109,7 +1119,7 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 		<div className="bk-every">
 			<h3>{ __( 'Announcement', 'blocklify-ai' ) }</h3>
 			{ doc.announce ? <div className={ cx( 'bk-pages__row', selected === 'announce' && 'is-on' ) }>
-				<button type="button" onClick={ () => pick( 'announce' ) }><Icon name="megaphone" size={ 16 } /><span>{ toPlain( doc.announce.data.title || '' ) || sectionBySlug[ doc.announce.section ]?.title || __( 'Announcement', 'blocklify-ai' ) }</span><small>{ sectionBySlug[ doc.announce.section ]?.title }</small></button>
+				<button type="button" onClick={ () => pick( 'announce' ) }><Icon name="megaphone" size={ 16 } /><span>{ titleOf( doc.announce ) || __( 'Announcement', 'blocklify-ai' ) }</span><small>{ sectionBySlug[ doc.announce.section ]?.title }</small></button>
 				<span><Button small kind="ghost" icon="trash-2" label={ __( 'Remove the announcement', 'blocklify-ai' ) } onClick={ removeAnnounce } /></span>
 			</div> : <>
 				<p className="bk-muted">{ __( 'News, an offer or a sign-up, as a bar or a small window on your pages.', 'blocklify-ai' ) }</p>
@@ -1194,7 +1204,7 @@ const useTodo = ( doc, show, facts, openShop, open ) => {
 	const names = boot.fact_labels;
 	return [
 		todo.facts.length && { key: 'facts', icon: 'info', text: sprintf( /* translators: %s: list such as "Phone, Email" */ __( 'Fill in: %s', 'blocklify-ai' ), todo.facts.map( ( f ) => names[ f ] || f ).join( ', ' ) ), run: facts },
-		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), toPlain( item.data.title || '' ) || sectionBySlug[ item.section ].title, page.title ), run: () => show( page.id, item.id ) } ) ),
+		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), titleOf( item ), page.title ), run: () => show( page.id, item.id ) } ) ),
 		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
 		sells && { key: 'shop', icon: 'shopping-bag', text: __( 'Put the first product in your shop', 'blocklify-ai' ), run: openShop },
@@ -1748,6 +1758,12 @@ const check = ( doc ) => {
 	return { facts: Object.keys( facts ), samples, nowhere, empty: doc.pages.filter( ( p ) => ! p.sections.length ) };
 };
 
+/* A long list shows its first rows. */
+const Some = ( { rows } ) => <>
+	<ul>{ rows.slice( 0, 4 ) }</ul>
+	{ rows.length > 4 && <details className="bk-more"><summary>{ sprintf( /* translators: %d: number */ __( '%d more', 'blocklify-ai' ), rows.length - 4 ) }</summary><ul>{ rows.slice( 4 ) }</ul></details> }
+</>;
+
 const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 	const { job, news } = useStore();
 	const own = doc.scope === 'site' && doc.frame === 'own';
@@ -1755,7 +1771,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
 	const [ started, setStarted ] = useState( '' );
-	const [ o, setO ] = useState( { publish: boot.page_status === 'publish', front: doc.scope === 'site' && doc.status !== 'live', menu: doc.scope === 'site' && doc.status !== 'live', identity: doc.scope === 'site' && doc.status !== 'live' && !! doc.facts.name, whole_site: doc.status === 'live' ? doc.styles.whole_site : own, overwrite: [] } );
+	const [ o, setO ] = useState( { publish: boot.page_status === 'publish', front: doc.scope === 'site' && doc.status !== 'live', menu: doc.scope === 'site' && doc.status !== 'live' && doc.source !== 'move', identity: doc.scope === 'site' && doc.status !== 'live' && !! doc.facts.name, whole_site: doc.status === 'live' ? doc.styles.whole_site : own, replace: true, overwrite: [] } );
 	const todo = useMemo( () => check( doc ), [ doc ] );
 	const names = Object.fromEntries( Object.entries( boot.fact_labels ).concat( [ [ 'shop', __( 'Address of your shop page', 'blocklify-ai' ) ] ] ) );
 	const load = async () => {
@@ -1785,7 +1801,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 			if ( ! await save() ) {
 				throw new Error( __( 'Your last changes are not saved yet. Check your connection and try again.', 'blocklify-ai' ) );
 			}
-			await startJob( api( 'POST', `/sites/${ doc.id }/launch`, { ...o, front: o.front && o.publish, menu: o.menu && o.publish } ) );
+			await startJob( api( 'POST', `/sites/${ doc.id }/launch`, { ...o, front: o.front && o.publish, menu: o.menu && o.publish, replace: o.replace && o.publish } ) );
 			setStarted( store.job.id );
 		} catch ( e ) {
 			setError( e.message );
@@ -1797,16 +1813,19 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 		return <JobDialog job={ job } live={ o.publish } onClose={ onClose } />;
 	}
 	const toggle = ( name ) => ( v ) => setO( { ...o, [ name ]: v } );
+	const old = plan ? plan.pages.filter( ( p ) => p.action === 'replace' ).length : 0;
+	const instead = o.replace && o.publish && plan?.can_publish;
 	const choices = () => <>
 		<Toggle label={ __( 'Make the pages public', 'blocklify-ai' ) } help={ plan.can_publish ? __( 'Off makes drafts that only you can see.', 'blocklify-ai' ) : __( 'Your account may only make drafts.', 'blocklify-ai' ) } checked={ o.publish && plan.can_publish } disabled={ ! plan.can_publish } onChange={ toggle( 'publish' ) } />
-		{ doc.scope === 'site' && plan.can_front && <Toggle label={ __( 'Make the home page the front page', 'blocklify-ai' ) } help={ sprintf( /* translators: %s: title of the present front page */ __( 'Now it is: %s', 'blocklify-ai' ), plan.front_now ) } checked={ o.front && o.publish } disabled={ ! o.publish } onChange={ toggle( 'front' ) } /> }
+		{ old > 0 && <Toggle label={ __( 'Put the new pages in place of the old ones', 'blocklify-ai' ) } help={ __( 'Their addresses stay, so links and search results lead to the new pages. Undo brings the old pages back. Off makes new pages beside them.', 'blocklify-ai' ) } checked={ instead } disabled={ ! o.publish } onChange={ toggle( 'replace' ) } /> }
+		{ doc.scope === 'site' && plan.can_front && ! ( plan.front_same && ( instead || ! old ) ) && <Toggle label={ __( 'Make the home page the front page', 'blocklify-ai' ) } help={ sprintf( /* translators: %s: title of the present front page */ __( 'Now it is: %s', 'blocklify-ai' ), plan.front_now ) } checked={ o.front && o.publish } disabled={ ! o.publish } onChange={ toggle( 'front' ) } /> }
 		{ doc.scope === 'site' && doc.frame !== 'own' && plan.can_menu && ( plan.menu_spot || plan.block_theme ) && <Toggle label={ __( 'Make the menu', 'blocklify-ai' ) } help={ plan.block_theme ? ( plan.menu_fixed ? __( 'Your theme shows a certain menu; you may have to choose the new one in the site editor.', 'blocklify-ai' ) : __( 'It appears in the header of your theme.', 'blocklify-ai' ) ) : sprintf( /* translators: %s: name of a place for menus */ __( 'It takes the place "%s". Your present menu is kept.', 'blocklify-ai' ), plan.menu_spot ) } checked={ o.menu && o.publish } disabled={ ! o.publish } onChange={ toggle( 'menu' ) } /> }
-		{ plan.can_front && doc.facts.name && <Toggle label={ sprintf( /* translators: %s: name of the business */ __( 'Name the site "%s"', 'blocklify-ai' ), doc.facts.name ) } help={ __( 'Changes the site title and the tagline of WordPress.', 'blocklify-ai' ) } checked={ o.identity } onChange={ toggle( 'identity' ) } /> }
+		{ plan.can_front && doc.facts.name && ! plan.named && <Toggle label={ sprintf( /* translators: %s: name of the business */ __( 'Name the site "%s"', 'blocklify-ai' ), doc.facts.name ) } help={ __( 'Changes the site title and the tagline of WordPress.', 'blocklify-ai' ) } checked={ o.identity } onChange={ toggle( 'identity' ) } /> }
 		{ plan.can_menu && <Toggle label={ own ? __( 'Use this design on the whole site', 'blocklify-ai' ) : __( 'Use the fonts on the whole site', 'blocklify-ai' ) } help={ own ? __( 'Posts, search, shop and your other pages get this header, footer, colours and fonts, too.', 'blocklify-ai' ) : plan.block_theme ? __( 'Also gives all other pages, the header and the footer these colours and fonts.', 'blocklify-ai' ) : __( 'Also gives your theme the fonts you have chosen. Its colours stay as they are.', 'blocklify-ai' ) } checked={ o.whole_site } onChange={ toggle( 'whole_site' ) } /> }
 		{ ! news.total && news.add && hasNews( doc ) && <Toggle label={ __( 'Add three sample articles as drafts', 'blocklify-ai' ) } help={ __( 'They show how an article is built. Visitors do not see them, and undoing the launch removes them.', 'blocklify-ai' ) } checked={ !! o.samples } onChange={ toggle( 'samples' ) } /> }
 	</>;
 	const issues = todo.facts.length + todo.samples.length + todo.nowhere.length + todo.empty.length;
-	const where = ( { page, item }, i, text ) => <li key={ i }><button type="button" onClick={ () => show( page.id, item.id ) }>{ page.title }: { text || toPlain( item.data.title || '' ) || sectionBySlug[ item.section ].title }</button></li>;
+	const where = ( { page, item }, i, text ) => <li key={ i }><button type="button" onClick={ () => show( page.id, item.id ) }>{ page.title }: { text || titleOf( item ) }</button></li>;
 	return (
 		<Dialog title={ doc.status === 'live' ? __( 'Launch your changes', 'blocklify-ai' ) : __( 'Ready to launch?', 'blocklify-ai' ) } onClose={ onClose } wide footer={ <>
 			<Button onClick={ onClose }>{ __( 'Not yet', 'blocklify-ai' ) }</Button>
@@ -1818,14 +1837,14 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 					<h3>{ __( 'A last look', 'blocklify-ai' ) }</h3>
 					{ ! issues && <Notice kind="success">{ __( 'Nothing is missing.', 'blocklify-ai' ) }</Notice> }
 					{ todo.facts.length > 0 && <div className="bk-issue"><Icon name="info" /><div><strong>{ __( 'Facts you have not filled in', 'blocklify-ai' ) }</strong><p>{ todo.facts.map( ( f ) => names[ f ] || f ).join( ', ' ) }. { __( 'Lines with them are left out.', 'blocklify-ai' ) }</p><Button small onClick={ facts }>{ __( 'Fill in', 'blocklify-ai' ) }</Button></div></div> }
-					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><ul>{ todo.samples.map( ( x, i ) => where( x, i ) ) }</ul></div></div> }
-					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><ul>{ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) }</ul></div></div> }
+					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><Some rows={ todo.samples.map( ( x, i ) => where( x, i ) ) } /></div></div> }
+					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><Some rows={ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
 					{ todo.empty.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Empty pages', 'blocklify-ai' ) }</strong><p>{ todo.empty.map( ( p ) => p.title ).join( ', ' ) }</p></div></div> }
 					<h3>{ __( 'What is made', 'blocklify-ai' ) }</h3>
 					{ ! plan && ! error && <Spinner /> }
 					{ plan && <>
 						<ul className="bk-planned">{ plan.pages.map( ( p ) => (
-							<li key={ p.id }><span>{ p.title }</span>{ p.action === 'new' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'blocklify-ai' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'blocklify-ai' ) }</label> }</li>
+							<li key={ p.id }><span>{ p.title }</span>{ p.action === 'replace' && instead ? <Badge kind="info">{ __( 'In place of the old page', 'blocklify-ai' ) }</Badge> : p.action === 'new' || p.action === 'replace' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'blocklify-ai' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'blocklify-ai' ) }</label> }</li>
 						) ) }</ul>
 						<LaunchLists rows={ plan.lists } />
 					</> }

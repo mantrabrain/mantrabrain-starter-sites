@@ -49,7 +49,8 @@ export const Ways = () => {
 	const ways = [
 		[ 'layout-template', __( 'Start with a design', 'blocklify-ai' ), __( 'Choose your kind of business, write your name, and see your site at once.', 'blocklify-ai' ), '#/new/design' ],
 		boot.can.ai && [ 'sparkles', __( 'Let the AI write it', 'blocklify-ai' ), ai.ready ? __( 'Describe your business. You get a plan first, and change what you like.', 'blocklify-ai' ) : __( 'Describe your business and get pages with your own texts. Needs an AI provider.', 'blocklify-ai' ), '#/new/ai' ],
-		boot.can.import && [ 'layout-grid', __( 'Import a theme demo', 'blocklify-ai' ), sprintf( /* translators: %s: name of a theme */ __( 'Get the whole demo of %s, with all its content and settings.', 'blocklify-ai' ), boot.theme.name ), '#/sites' ],
+		[ 'file-input', __( 'Bring your own pages', 'blocklify-ai' ), boot.builders.length ? sprintf( /* translators: %s: names of page builders */ __( 'You have pages made with %s. Take them into the studio and keep their addresses.', 'blocklify-ai' ), boot.builders.join( ', ' ) ) : __( 'Take pages from Elementor, Divi, Bricks, Beaver Builder or the block editor into the studio, and keep their addresses.', 'blocklify-ai' ), '#/new/pages' ],
+		boot.can.import && boot.theme.known && [ 'layout-grid', __( 'Import a theme demo', 'blocklify-ai' ), sprintf( /* translators: %s: name of a theme */ __( 'Get the whole demo of %s, with all its content and settings.', 'blocklify-ai' ), boot.theme.name ), '#/sites' ],
 	].filter( Boolean );
 	return (
 		<ul className="bk-ways">
@@ -80,10 +81,11 @@ const FirstDesigns = () => {
 	</Card>;
 };
 
-/* Why this and not another builder: four things people can check themselves. */
+/* Why this and not another builder: things people can check themselves. */
 const Why = () => (
 	<Card className="is-bare" title={ __( 'What is different here', 'blocklify-ai' ) }>
 		<ul className="bk-why">{ [
+			[ 'file-input', __( 'You can move in, and out', 'blocklify-ai' ), __( 'Pages from Elementor, Divi, Bricks or Beaver Builder come along with one click. Their addresses stay, and you can undo it.', 'blocklify-ai' ) ],
 			[ 'layers', __( 'It stays yours', 'blocklify-ai' ), __( 'Your pages are normal WordPress blocks. They stay, texts, photos and all, even without this plugin.', 'blocklify-ai' ) ],
 			[ 'rocket', __( 'Light for visitors', 'blocklify-ai' ), __( 'Sections, forms and lists load no script of this plugin, so pages open fast on a phone, too.', 'blocklify-ai' ) ],
 			[ 'check', __( 'All of it is free', 'blocklify-ai' ), __( 'Header and footer, forms, lists, announcements and own fonts. There is no paid version with the rest.', 'blocklify-ai' ) ],
@@ -162,6 +164,7 @@ export const countNames = {
 	nav_menu_item: __( 'Menu entries', 'blocklify-ai' ),
 	widgets: __( 'Widgets', 'blocklify-ai' ),
 	updated: __( 'Updated pages', 'blocklify-ai' ),
+	back: __( 'Pages as they were before', 'blocklify-ai' ),
 	removed: __( 'Removed', 'blocklify-ai' ),
 	kept: __( 'Kept, because you changed them', 'blocklify-ai' ),
 	terms: __( 'Categories and tags', 'blocklify-ai' ),
@@ -195,7 +198,7 @@ export const History = () => {
 		<main className="bk-page">
 			<header className="bk-page__head">
 				<div><h1>{ __( 'History', 'blocklify-ai' ) }</h1><p>{ __( 'Every import and every launch, with what it made. You can undo them. What you changed yourself afterwards stays.', 'blocklify-ai' ) }</p></div>
-				{ history.length > 0 && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
+				{ history.length > 0 && boot.can.import && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
 			</header>
 			{ ! history.length && <Empty icon="history" title={ __( 'Nothing has happened yet', 'blocklify-ai' ) }>{ __( 'When you import a demo or launch a website, you see it here and can undo it.', 'blocklify-ai' ) }</Empty> }
 			{ history.length > 0 && <ul className="bk-log">
@@ -218,7 +221,7 @@ export const History = () => {
 									{ item.pages.length > 0 && <ul className="bk-list">{ item.pages.map( ( p ) => <li key={ p.edit }><a href={ p.url } target="_blank" rel="noreferrer">{ p.title }</a><a href={ p.edit }>{ __( 'Edit', 'blocklify-ai' ) }</a></li> ) }</ul> }
 									<LogLines log={ item.log } />
 									{ ! item.log.length && ! item.pages.length && ! Object.keys( item.counts ).length && <p>{ __( 'There is nothing more to tell about this entry.', 'blocklify-ai' ) }</p> }
-									<Button small kind="ghost" icon="trash-2" onClick={ () => forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button>
+									{ boot.can.import && <Button small kind="ghost" icon="trash-2" onClick={ () => forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button> }
 								</div>
 							) }
 						</li>

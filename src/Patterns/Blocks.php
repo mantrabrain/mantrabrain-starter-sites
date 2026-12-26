@@ -638,6 +638,33 @@ final class Blocks {
 	}
 
 	/**
+	 * A small round photo of a person.
+	 *
+	 * @param array $photo url, alt, id.
+	 * @return string
+	 */
+	public static function face( $photo ) {
+		$id    = empty( $photo['id'] ) ? 0 : (int) $photo['id'];
+		$small = $id ? wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
+		// The studio finds the photo by what stands behind its address.
+		$url   = $small ? $small . strstr( $photo['url'], '#' ) : $photo['url'];
+		$css   = 'border-radius:999px;aspect-ratio:1;object-fit:cover;width:52px';
+
+		return self::block(
+			'image',
+			array_filter( array( 'id' => $id ) ) + array(
+				'width'           => '52px',
+				'aspectRatio'     => '1',
+				'scale'           => 'cover',
+				'sizeSlug'        => 'thumbnail',
+				'linkDestination' => 'none',
+				'style'           => array( 'border' => array( 'radius' => '999px' ) ),
+			),
+			'<figure class="wp-block-image size-thumbnail is-resized has-custom-border"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( $id ? ' class="wp-image-' . $id . '"' : '' ) . ' style="' . $css . '"/></figure>'
+		);
+	}
+
+	/**
 	 * Photos in the gallery of WordPress.
 	 *
 	 * @param array[] $photos
@@ -780,7 +807,7 @@ final class Blocks {
 	public static function details( $question, $inner, $style ) {
 		list( $css, $classes ) = self::style( $style );
 
-		return self::block( 'details', array( 'style' => $style ), '<details' . self::html_attrs( array_merge( array( 'wp-block-details' ), $classes ), $css ) . '><summary>' . self::text( $question ) . '</summary>' . trim( $inner ) . '</details>' );
+		return self::block( 'details', array( 'className' => 'bk-opens', 'style' => $style ), '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'bk-opens' ), $classes ), $css ) . '><summary>' . self::text( $question ) . '</summary>' . trim( $inner ) . '</details>' );
 	}
 
 	/**
@@ -813,8 +840,8 @@ final class Blocks {
 		list( $css, $classes ) = self::style( $style );
 
 		foreach ( $tabs as $i => $tab ) {
-			$attrs = ( $i ? array() : array( 'showContent' => true ) ) + array( 'style' => $style );
-			$html .= self::block( 'details', $attrs, '<details' . self::html_attrs( array_merge( array( 'wp-block-details' ), $classes ), $css ) . ( $knows ? ' name="' . $name . '"' : '' ) . ( $i ? '' : ' open' ) . '><summary>' . self::text( $tab[0] ) . '</summary>' . trim( self::group( $tab[1], array( 'style' => array( 'typography' => array( 'fontWeight' => '400' ) ) ) ) ) . '</details>' );
+			$attrs = ( $i ? array() : array( 'showContent' => true ) ) + array( 'className' => 'bk-opens', 'style' => $style );
+			$html .= self::block( 'details', $attrs, '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'bk-opens' ), $classes ), $css ) . ( $knows ? ' name="' . $name . '"' : '' ) . ( $i ? '' : ' open' ) . '><summary>' . self::text( $tab[0] ) . '</summary>' . trim( self::group( $tab[1], array( 'style' => array( 'typography' => array( 'fontWeight' => '400' ) ) ) ) ) . '</details>' );
 		}
 
 		return $html ? self::group( $html, $knows ? array( 'className' => 'bk-tabs bk-tabs-' . count( $tabs ) ) : array() ) : '';
