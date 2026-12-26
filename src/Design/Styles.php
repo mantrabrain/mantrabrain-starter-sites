@@ -38,6 +38,7 @@ final class Styles {
 	 * Hooks.
 	 */
 	public static function hooks() {
+		add_filter( 'render_block_core/group', array( __CLASS__, 'slider' ), 10, 2 );
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue' ) );
 	}
 
@@ -435,6 +436,9 @@ final class Styles {
 			. '.bk-section .bk-slide>*{scroll-snap-align:start;scroll-margin-inline:4px;margin:0}'
 			. '.bk-section .bk-slide>*>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
 			. '@media (prefers-reduced-motion:no-preference){.bk-section .bk-slide{scroll-behavior:smooth}}'
+			. '.bk-section .bk-slide:focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}'
+			// Without arrows the next one looks in at the edge.
+			. '@supports not selector(::scroll-button(right)){.bk-section .bk-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}}'
 			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.bk-section .bk-slide{anchor-name:--bk-slide;anchor-scope:--bk-slide}'
 			. '.bk-section .bk-slide::scroll-button(*){position:absolute;position-anchor:--bk-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
 			. '.bk-section .bk-slide::scroll-button(inline-start){content:"\\2190"/"' . esc_attr( _x( 'Back', 'slider', 'blocklify-ai' ) ) . '";left:calc(anchor(left) - 12px)}'
@@ -446,6 +450,29 @@ final class Styles {
 			. '.bk-section .bk-compare :is(th,td){padding:16px 14px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:center;overflow-wrap:anywhere}'
 			. '.bk-section .bk-compare thead{border:0}.bk-section .bk-compare th{font-size:19px;font-weight:600}.bk-section .bk-compare td:first-child{text-align:start;font-weight:500}'
 			. '@media (max-width:600px){.bk-section .bk-compare table{font-size:15px}.bk-section .bk-compare th{font-size:16px}.bk-section .bk-compare :is(th,td){padding:13px 6px}.bk-section .bk-compare :is(th,td):first-child{width:34%}}';
+	}
+
+	/**
+	 * A slider can be reached and moved with the keys in every browser.
+	 *
+	 * @param string $html
+	 * @param array  $block
+	 * @return string
+	 */
+	public static function slider( $html, $block ) {
+		if ( ! isset( $block['attrs']['className'] ) || ! preg_match( '/\bbk-slide\b/', (string) $block['attrs']['className'] ) ) {
+			return $html;
+		}
+
+		$tags = new \WP_HTML_Tag_Processor( $html );
+
+		if ( $tags->next_tag( array( 'class_name' => 'bk-slide' ) ) ) {
+			$tags->set_attribute( 'tabindex', '0' );
+			$tags->set_attribute( 'role', 'group' );
+			$tags->set_attribute( 'aria-label', __( 'Slider: move with the arrow keys', 'blocklify-ai' ) );
+		}
+
+		return $tags->get_updated_html();
 	}
 
 	/**
