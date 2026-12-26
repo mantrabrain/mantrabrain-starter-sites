@@ -16,8 +16,9 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 = Why Blocklify =
 
-* **It stays yours.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos and colours are still there.
-* **It is light.** The sections, forms, lists and articles load no script of this plugin.
+* **You are never stuck in it.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos, columns and colours are still there.
+* **Visitors load no script of it.** Not for sections, forms, lists, sliders or questions that open.
+* **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
 * **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch.
 * **It works with what you sell.** Products, trips and courses of other plugins stand in your design. See below.
@@ -31,6 +32,8 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 = The studio =
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
+* Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
+* Put titles, texts, photos, icons, buttons, lists, videos and questions that open into the boxes, in any order.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
 * Click with the right button on anything to move, copy, change or remove it.
 * Find a word on all pages and replace it everywhere in one step.
@@ -112,6 +115,10 @@ This is the same plugin with a new name. Your website stays as it is. The starte
 
 No. Websites from the studio work with every theme. Starter sites that are made for one theme say so.
 
+= Can I build any website with it? =
+
+Most of what a business, a school, a shop or a club needs: complete websites, sections, layouts you draw yourself, forms, lists with their own pages, and shops, trips and courses with the plugins for them. Boxes stand in a grid of twelve columns. You cannot put things freely on the page to the pixel, put boxes into boxes without end, or build animations on a timeline. For a single page of that kind, a page made with another builder works beside those of Blocklify AI.
+
 = Do I need the AI? =
 
 No. All websites and sections can be used and changed by hand.
@@ -138,6 +145,7 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 
 * The header, the footer and the announcement from the studio. Those of your theme show again, and so does its title above the page.
 * Fonts: the page takes those of the theme.
+* Icons in the free layout, and what moves under the mouse.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
@@ -256,6 +264,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
 * New: 21 complete websites to start with.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
+* New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
 * New: sections for news and blogs, article pages and pages of categories.

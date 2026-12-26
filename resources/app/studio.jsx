@@ -10,7 +10,7 @@ import { ShopPanel } from './shop.jsx';
 import { PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
 import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
 import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList } from './lists.jsx';
-import { KindDialog, kindIcons, newPiece, blank, listAt } from './pieces.jsx';
+import { KindDialog, IconField, kindIcons, newPiece, blank, listAt, withSpans } from './pieces.jsx';
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, roles } from './design.jsx';
 import { weakColors } from './colors.js';
@@ -497,6 +497,16 @@ const Workshop = ( { first } ) => {
 		}
 		let next = path;
 		const put = ( fn ) => editSection( id, fn, { sample: item.sample, draw: [ id ] } );
+		if ( what === 'focus' ) {
+			setFocus( path + '.' );
+			return;
+		}
+		if ( what === 'share' ) {
+			put( ( s ) => {
+				s.data.boxes = withSpans( s.data, more );
+			} );
+			return;
+		}
 		if ( what === 'remove' ) {
 			next = '';
 			put( ( s ) => getAt( s.data, base ).splice( at, 1 ) );
@@ -1313,7 +1323,15 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		return <OwnField key={ name } field={ field } label={ label } value={ value } data={ data } doc={ doc } onChange={ ( v, kind ) => set( here, v, kind ) } onMany={ ( part ) => set( Object.fromEntries( Object.entries( part ).map( ( [ k, v ] ) => [ path + k, v ] ) ) ) } />;
 	}
 	if ( field.type === 'look' ) {
-		return <PartDesign key={ here } path={ here } value={ value } kind={ data.kind } box={ field.box } onChange={ ( v, live ) => set( here, v, live ? 'live' : 'look' ) } />;
+		return <PartDesign key={ here } path={ here } value={ value } kind={ data.kind } box={ field.box } onBoxes={ ( v ) => set( { boxes: v } ) } onChange={ ( v, live ) => set( here, v, live ? 'live' : 'look' ) } />;
+	}
+	if ( name === 'icon' ) {
+		return <IconField key={ name } label={ label } names={ field.choices } value={ value } onChange={ ( v ) => set( here, v ) } />;
+	}
+	if ( name === 'columns' && data.boxes ) {
+		// Boxes with a width of their own go back to the same width when another number is chosen.
+		const own = data.boxes.some( ( b ) => b.look?.span || b.look?.under );
+		return <Choice key={ name } label={ label } value={ own ? '' : value } options={ field.choices.map( ( c ) => [ c, boot.labels[ c ] || c ] ) } onChange={ ( v ) => set( { columns: v, boxes: data.boxes.map( ( { look: { span, under, ...look } = {}, ...b } ) => ( { ...b, look } ) ) } ) } help={ own ? __( 'The boxes have widths of their own now. Choose a number to make them the same again.', 'blocklify-ai' ) : __( 'Pull the line between two boxes on the page to give them other widths.', 'blocklify-ai' ) } />;
 	}
 	if ( field.type === 'category' || field.type === 'product' ) {
 		return <ShopField key={ name } label={ label } what={ field.type } value={ value } onChange={ ( v ) => set( here, v ) } />;

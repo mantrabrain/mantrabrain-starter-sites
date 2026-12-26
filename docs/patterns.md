@@ -73,12 +73,20 @@ arrives as an array with `url`, `alt` and `id`; an address as a complete URL.
 Use `Tone` for everything with a colour, a size or a space, so that the section follows the look of the website:
 `section`, `intro`, `eyebrow`, `title`, `text`, `buttons`, `card`, `badge`, `link`, and `$tone->color['line']` for single
 colours. Use `Blocks` for the rest: `group`, `row`, `columns`, `grid`, `heading`, `paragraph`, `items`, `image`, `cover`,
-`details`, `video`, `space`, `line`, `shortcode`, `maybe`.
+`details`, `video`, `space`, `line`, `shortcode`, `maybe`, and:
+
+- `mosaic`: boxes with their own widths in twelfths of a row. It writes a normal columns block with the widths in percent, and
+  the classes `bk-mosaic-<gap>` and `bk-span-<n>` make the gaps even.
+- `icon`: an icon of `src/Design/icons.php`. That file and the list for the studio come from `resources/build.mjs`; add a name to
+  `shown` there and run `npm run build`. The block is an empty spacer with a class, so nothing is left over without the plugin.
+
+`$tone->box()` gives the look of one box of the free layout; `Blocklify\Design\Part` says which values a box and a part may have.
 
 If you write blocks of your own, write exactly what the block editor saves, or it calls the block damaged. Two rules help:
 
 - No `rgba()` in inline styles. WordPress removes it when somebody without the right `unfiltered_html` saves the page. Write
   `#ffffffc2` instead.
+- CSS for a class goes to `Blocklify\Design\Classes`. It is printed only on pages that use the class.
 - No class or script of the plugin that the section needs to be readable. `bk-slide` (a row to swipe), `bk-logo`, `bk-time`
   and `bk-compare` in `src/Patterns/sections/trust.php` are examples: without the plugin they are a normal grid or table.
 

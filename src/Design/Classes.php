@@ -44,7 +44,7 @@ final class Classes {
 	 * @return string
 	 */
 	public static function css( $html ) {
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?)\b/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|box)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -57,7 +57,9 @@ final class Classes {
 			$parts = explode( '-', $class );
 			$value = isset( $parts[3] ) ? $parts[3] : '';
 
-			if ( isset( $screens[ $parts[1] ] ) ) {
+			if ( 'pic' === $parts[1] ) {
+				$css .= self::icon( (string) substr( $class, 7 ) );
+			} elseif ( isset( $screens[ $parts[1] ] ) ) {
 				$screens[ $parts[1] ] .= self::small( $class, $parts[2], $value );
 			} elseif ( 'edge' === $parts[1] ) {
 				$css .= self::edge( $class, $parts[2], $value );
@@ -67,6 +69,17 @@ final class Classes {
 			} elseif ( 'gap' === $parts[1] ) {
 				// Some themes do not let blocks set the space between them.
 				$css .= '.' . $class . '{gap:' . ( $parts[2] > 20 ? 'clamp(20px,4vw,' . (int) $parts[2] . 'px) clamp(14px,4vw,' . (int) $parts[2] . 'px)' : (int) $parts[2] . 'px' ) . '!important}';
+			} elseif ( 'mosaic' === $parts[1] ) {
+				$css .= self::mosaic( $class, (int) $parts[2] );
+			} elseif ( 'span' === $parts[1] ) {
+				$css .= '@media (min-width:782px){[class*="bk-mosaic-"]>.' . $class . '.' . $class . '{flex:0 0 calc((100% + var(--bk-g))*' . max( 1, min( 12, (int) $parts[2] ) ) . '/12 - var(--bk-g))!important}}';
+			} elseif ( 'hover' === $parts[1] ) {
+				$css .= self::hover( $class, $parts[2] );
+			} elseif ( 'bk-box' === $class ) {
+				$css .= '.wp-block-column>.bk-box:only-child{height:100%;box-sizing:border-box}.bk-box>.wp-block-cover__inner-container{width:100%}';
+			} elseif ( 'bk-whole' === $class ) {
+				// The first button of the box is its link; its area reaches to the edges.
+				$css .= '.bk-whole{position:relative}.bk-whole .wp-block-button:first-child .wp-block-button__link{position:static}.bk-whole .wp-block-button:first-child .wp-block-button__link::after{content:"";position:absolute;inset:0;z-index:1}';
 			} elseif ( 'bk-grid' === $class ) {
 				$css .= '.bk-grid>.wp-block-group>.wp-block-group:only-child{height:100%;box-sizing:border-box}';
 			} elseif ( 'bk-grid-middle' === $class ) {
@@ -85,6 +98,83 @@ final class Classes {
 		}
 
 		return $css . self::moves( $moves );
+	}
+
+	/**
+	 * Icons of Lucide: name => what stands in the SVG.
+	 *
+	 * @return string[]
+	 */
+	public static function icons() {
+		static $icons = null;
+
+		if ( null === $icons ) {
+			$icons = require __DIR__ . '/icons.php';
+		}
+
+		return $icons;
+	}
+
+	/**
+	 * An icon is a shape through which the colour of the text is seen. Only the icons of a page are sent with it.
+	 *
+	 * @param string $name Empty for what all of them share.
+	 * @return string
+	 */
+	private static function icon( $name ) {
+		if ( '' === $name ) {
+			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}'
+				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>.wp-block-group:has(>.bk-pic){flex:none}';
+		}
+		if ( 'disc' === $name ) {
+			return '.bk-pic.bk-pic-disc{border-radius:min(var(--bk-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.bk-pic-disc::before{width:50%;height:50%}';
+		}
+
+		$icons = self::icons();
+
+		return isset( $icons[ $name ] ) ? '.bk-pic-' . $name . '{--bk-i:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $icons[ $name ] . '</svg>' ) . '")}' : '';
+	}
+
+	/**
+	 * Rows with boxes of different width.
+	 *
+	 * @param string $class
+	 * @param int    $gap
+	 * @return string
+	 */
+	private static function mosaic( $class, $gap ) {
+		$gap = min( 200, $gap );
+
+		return ".$class.$class{--bk-g:" . ( $gap > 14 ? 'clamp(14px,' . round( $gap / 10, 1 ) . "vw,{$gap}px)" : $gap . 'px' ) . ";gap:var(--bk-g)!important}.$class+.$class{margin-top:var(--bk-g)!important}"
+			. ".$class>.bk-stack{display:flex;flex-direction:column;gap:var(--bk-g)}.$class>.bk-stack>*{display:grid;flex:1 1 auto;margin:0!important}.$class>.bk-stack>*>.wp-block-group__inner-container{display:grid}.$class:has(+.$class){margin-bottom:0!important}"
+			. "@media (max-width:781px){.$class.$class>.bk-m-half.bk-m-half{flex:0 0 calc(50% - var(--bk-g)/2 - .5px)!important}}";
+	}
+
+	/**
+	 * What a card or a photo does under the pointer.
+	 *
+	 * @param string $class
+	 * @param string $what
+	 * @return string
+	 */
+	private static function hover( $class, $what ) {
+		$cards = ".$class :is(.wp-block-column,.bk-stack>.wp-block-group,.bk-stack>.wp-block-group>.wp-block-group__inner-container,.bk-grid>.wp-block-group,.bk-grid>.wp-block-group>.wp-block-group__inner-container)>:is(.wp-block-group,.bk-box):is(.has-border-color,.has-background,.wp-block-cover):only-child";
+
+		switch ( $what ) {
+			case 'lift':
+				$css = "$cards{transition:transform .25s,box-shadow .25s}$cards:hover{transform:translateY(-6px);box-shadow:0 2px 4px #1018280f,0 22px 44px -16px #10182842}";
+				break;
+			case 'glow':
+				$css = "$cards{transition:box-shadow .25s}$cards:hover{box-shadow:0 0 0 2px var(--bk-primary,#1f5eff),0 14px 36px -14px var(--bk-primary,#1f5eff)}";
+				break;
+			case 'zoom':
+				$css = ".$class :is(.wp-block-image,.bk-box.wp-block-cover){overflow:clip}.$class .wp-block-image{border-radius:var(--bk-radius,14px)}.$class :is(.wp-block-image img,.bk-box>.wp-block-cover__image-background){transition:transform .5s}.$class :is(.wp-block-image:hover img,.bk-box:hover>.wp-block-cover__image-background){transform:scale(1.05)}";
+				break;
+			default:
+				return '';
+		}
+
+		return '@media (hover:hover) and (prefers-reduced-motion:no-preference){' . $css . '}';
 	}
 
 	/**

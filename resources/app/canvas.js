@@ -1,6 +1,7 @@
 /* Editing inside the preview: the real page in the active theme, with a thin layer of tools in a shadow root. */
-import { __, boot, toHtml, kinOf, entryOf } from './core.js';
+import { __, sprintf, boot, toHtml, kinOf, entryOf } from './core.js';
 import icons from './icons.js';
+import { spansOf } from './pieces.jsx';
 
 const svg = ( name, size = 16 ) => `<svg width="${ size }" height="${ size }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ icons[ name ] }</svg>`;
 
@@ -15,6 +16,7 @@ const pageCss = `
 [data-bk-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
 [data-bk-missing]{opacity:.55;border-bottom:1.5px dashed currentColor}
 .bk-slot a{cursor:default}
+.bk-slot .bk-whole .wp-block-button__link::after{content:none!important}
 .bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
 img[src*="#bk:"]{cursor:pointer}
 .bk-form :is(input,select,textarea){pointer-events:none}
@@ -50,6 +52,11 @@ button[disabled]{opacity:.35;cursor:default}
 .entrybar .grip{cursor:grab;touch-action:none}
 .plus{position:absolute;z-index:2147480001;width:30px;height:30px;padding:0;justify-content:center;border-radius:50%;background:#fff;color:#0f7a55;box-shadow:0 0 0 1.5px #0f7a55,0 3px 10px rgba(10,20,16,.18);transform:translate(-50%,-50%) scale(var(--k,1))}
 .plus:hover{background:#0f7a55;color:#fff}
+.pull{all:unset;position:absolute;z-index:2147480001;width:18px;cursor:col-resize;touch-action:none;transform:translateX(-50%)}
+.pull::before{content:"";position:absolute;inset-block:0;left:50%;width:calc(2px*var(--k,1));translate:-50% 0;border-radius:9px;background:#0f7a55;opacity:0;transition:opacity .15s}
+.pull::after{content:"";position:absolute;top:50%;left:50%;width:calc(7px*var(--k,1));height:calc(34px*var(--k,1));translate:-50% -50%;border-radius:9px;background:#0f7a55;box-shadow:0 0 0 calc(2px*var(--k,1)) #fff,0 2px 8px rgba(10,20,16,.35)}
+.pull:is(:hover,:focus-visible,.is-on)::before{opacity:1}.pull:is(:hover,.is-on)::after{background:#0b6245}.pull:focus-visible::after{box-shadow:0 0 0 calc(2px*var(--k,1)) #fff,0 0 0 calc(5px*var(--k,1)) #1fa377}
+.pull b{position:absolute;top:50%;left:50%;translate:-50% calc(-50% - 40px*var(--k,1));scale:var(--k,1);padding:6px 10px;border-radius:7px;background:#12211c;color:#fff;font:600 13px/1.2 "BK Inter",system-ui,sans-serif;white-space:nowrap}
 .drop{position:absolute;z-index:2147480004;background:#0f7a55;border-radius:4px;pointer-events:none}
 [hidden]{display:none!important}
 `;
@@ -196,9 +203,9 @@ export class Canvas {
 		host.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;z-index:2147480000';
 		this.doc.body.append( host );
 		this.tools = host.attachShadow( { mode: 'open' } );
-		this.tools.innerHTML = `<style>${ toolCss }</style><div class="frame hover" hidden></div><div class="frame on" hidden></div><div class="frame entry" hidden></div><div class="adds"></div><div class="pluses"></div><div class="drop" hidden></div>
+		this.tools.innerHTML = `<style>${ toolCss }</style><div class="frame hover" hidden></div><div class="frame on" hidden></div><div class="frame entry" hidden></div><div class="adds"></div><div class="pluses"></div><div class="pulls"></div><div class="drop" hidden></div>
 			<div class="bar" role="toolbar" aria-label="${ __( 'Section', 'blocklify-ai' ) }" hidden></div><div class="entrybar" role="toolbar" aria-label="${ __( 'Entry', 'blocklify-ai' ) }" hidden></div><button class="photo" type="button" hidden>${ svg( 'image' ) }${ __( 'Change photo', 'blocklify-ai' ) }</button>`;
-		this.el = Object.fromEntries( [ '.hover', '.on', '.entry', '.adds', '.pluses', '.drop', '.bar', '.entrybar', '.photo' ].map( ( s ) => [ s.slice( 1 ), this.tools.querySelector( s ) ] ) );
+		this.el = Object.fromEntries( [ '.hover', '.on', '.entry', '.adds', '.pluses', '.pulls', '.drop', '.bar', '.entrybar', '.photo' ].map( ( s ) => [ s.slice( 1 ), this.tools.querySelector( s ) ] ) );
 		this.host = host;
 
 		const d = this.doc;
@@ -225,6 +232,7 @@ export class Canvas {
 			if ( b.dataset.do === 'out' ) {
 				this.entry = this.entry.split( '.' ).slice( 0, -2 ).join( '.' );
 				this.place();
+				this.on.entry( this.selected, this.entry, 'focus' );
 				return;
 			}
 			this.on.entry( this.selected, this.entry, b.dataset.do );
@@ -500,7 +508,9 @@ export class Canvas {
 			const note = notes.currentNode;
 			if ( note.data === 'bk:' + path ) {
 				if ( path.split( '.' ).length === 2 ) {
-					return note.parentElement;
+					const holder = note.parentElement;
+					// Older themes put one more element into a group.
+					return holder.matches( '.wp-block-cover__inner-container,.wp-block-group__inner-container' ) ? holder.parentElement : holder;
 				}
 				let next = note.nextSibling;
 				while ( next && next.nodeType !== 1 && next.nodeType !== 8 ) {
@@ -599,6 +609,87 @@ export class Canvas {
 			plus.style.top = ( end ? end.top + end.height + 24 : q.top + q.height / 2 ) + 'px';
 			plus.onclick = () => this.on.entry( this.selected, `boxes.${ i }.pieces.${ box.pieces.length - 1 }`, 'add' );
 			pluses.append( plus );
+		} );
+		this.placePulls( slot, boxes );
+	}
+
+	/* The line between two boxes of a free layout: pull it, or move it with the arrow keys, to make one wider and the other
+	   narrower. A row has twelve parts. */
+	placePulls( slot, boxes ) {
+		const { pulls } = this.el;
+		if ( pulls.querySelector( '.is-on' ) ) {
+			return;
+		}
+		const was = this.tools.activeElement?.dataset?.pull;
+		pulls.innerHTML = '';
+		if ( ! Array.isArray( boxes ) || boxes.length < 2 || this.win.innerWidth < 782 ) {
+			return;
+		}
+		const spans = spansOf( this.sectionOf( this.selected ).data );
+		const columns = boxes.map( ( b, i ) => spans[ i ] && this.entryEl( slot, 'boxes.' + i )?.closest( '.wp-block-column' ) );
+		boxes.forEach( ( box, i ) => {
+			const next = boxes.findIndex( ( b, n ) => n > i && spans[ n ] );
+			const [ left, right ] = [ columns[ i ], columns[ next ] ];
+			if ( ! left || ! right || left.parentElement !== right.parentElement ) {
+				return;
+			}
+			const [ a, b ] = [ this.rect( left ), this.rect( right ) ];
+			const row = this.rect( left.parentElement );
+			const both = spans[ i ] + spans[ next ];
+			const pull = this.doc.createElement( 'button' );
+			pull.type = 'button';
+			pull.className = 'pull';
+			pull.dataset.pull = i;
+			pull.title = __( 'Pull to change the widths', 'blocklify-ai' );
+			pull.setAttribute( 'aria-label', sprintf( /* translators: 1, 2: numbers of twelfths */ __( 'Widths %1$d to %2$d. Change them with the arrow keys.', 'blocklify-ai' ), spans[ i ], spans[ next ] ) );
+			Object.assign( pull.style, { left: ( a.left + a.width + b.left ) / 2 + 'px', top: a.top + 'px', height: Math.max( a.height, b.height ) + 'px' } );
+			const done = ( v ) => v !== spans[ i ] && this.on.entry( this.selected, 'boxes.' + i, 'share', { [ i ]: v, [ next ]: both - v } );
+			const keep = ( v ) => Math.max( 2, Math.min( both - 2, v ) );
+			pull.onkeydown = ( e ) => {
+				const by = { ArrowLeft: -1, ArrowRight: 1 }[ e.key ];
+				if ( by ) {
+					e.preventDefault();
+					e.stopPropagation();
+					done( keep( spans[ i ] + by ) );
+				}
+			};
+			pull.onpointerdown = ( e ) => {
+				e.preventDefault();
+				pull.setPointerCapture( e.pointerId );
+				pull.classList.add( 'is-on' );
+				const sign = this.doc.createElement( 'b' );
+				pull.append( sign );
+				const gap = b.left - a.left - a.width;
+				const host = this.host.getBoundingClientRect().left;
+				let v = spans[ i ];
+				const show = () => {
+					const wide = ( n ) => ( row.width + gap ) * n / 12 - gap;
+					left.style.setProperty( 'flex', `0 0 ${ wide( v ) }px`, 'important' );
+					right.style.setProperty( 'flex', `0 0 ${ wide( both - v ) }px`, 'important' );
+					pull.style.left = a.left + wide( v ) + gap / 2 + 'px';
+					sign.textContent = `${ v } : ${ both - v }`;
+				};
+				show();
+				pull.onpointermove = ( m ) => {
+					v = keep( Math.round( ( m.clientX - host - a.left + gap / 2 ) / ( row.width + gap ) * 12 ) );
+					show();
+				};
+				pull.onpointerup = pull.onpointercancel = ( u ) => {
+					pull.onpointermove = pull.onpointerup = pull.onpointercancel = null;
+					pull.classList.remove( 'is-on' );
+					sign.remove();
+					if ( u.type === 'pointerup' && v !== spans[ i ] ) {
+						done( v );
+						return;
+					}
+					[ left, right ].forEach( ( c ) => c.style.removeProperty( 'flex' ) );
+					// The share as it was saved stands in the same attribute.
+					[ [ left, spans[ i ] ], [ right, spans[ next ] ] ].forEach( ( [ c, n ] ) => c.style.setProperty( 'flex-basis', n / 0.12 + '%' ) );
+					this.place();
+				};
+			};
+			pulls.append( pull );
+			was === String( i ) && pull.focus( { preventScroll: true } );
 		} );
 	}
 

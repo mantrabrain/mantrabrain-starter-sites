@@ -7,12 +7,33 @@
 
 namespace Blocklify\Design;
 
+use Blocklify\Builder\Photos;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Part class.
  */
 final class Part {
+
+	/**
+	 * Numbers of a box and their limits.
+	 */
+	const BOX = array(
+		'span'  => array( 2, 12 ),
+		'pad'   => array( 0, 120 ),
+		'round' => array( 0, 120 ),
+		'high'  => array( 60, 1000 ),
+		'veil'  => array( 0, 90 ),
+		'x'     => array( 0, 100 ),
+		'y'     => array( 0, 100 ),
+	);
+
+	const CHOICES = array(
+		'line'  => array( 'none', 'thin', 'thick' ),
+		'shade' => array( 'none', 'soft', 'strong' ),
+		'at'    => array( 'top', 'middle', 'bottom' ),
+	);
 
 	/**
 	 * @param mixed $input
@@ -40,6 +61,26 @@ final class Part {
 			if ( $ground ) {
 				$clean['ground'] = $ground;
 			}
+		}
+
+		// How wide a box is, in twelfths of the row, and how it looks.
+		foreach ( self::BOX as $name => $limits ) {
+			if ( isset( $input[ $name ] ) && is_numeric( $input[ $name ] ) ) {
+				$clean[ $name ] = (int) max( $limits[0], min( $limits[1], $input[ $name ] ) );
+			}
+		}
+		foreach ( self::CHOICES as $name => $values ) {
+			if ( isset( $input[ $name ] ) && in_array( $input[ $name ], $values, true ) ) {
+				$clean[ $name ] = $input[ $name ];
+			}
+		}
+		foreach ( array( 'under', 'half', 'whole', 'beside' ) as $name ) {
+			if ( ! empty( $input[ $name ] ) ) {
+				$clean[ $name ] = true;
+			}
+		}
+		if ( ! empty( $input['photo'] ) && ( is_numeric( $input['photo'] ) || is_string( $input['photo'] ) && isset( Photos::all()[ $input['photo'] ] ) ) ) {
+			$clean['photo'] = is_numeric( $input['photo'] ) ? absint( $input['photo'] ) : $input['photo'];
 		}
 
 		foreach ( array( 't', 'm' ) as $screen ) {

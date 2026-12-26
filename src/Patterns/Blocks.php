@@ -275,7 +275,10 @@ final class Blocks {
 		$inner = '';
 		$pair  = array_values( $columns );
 
-		if ( 2 === count( $pair ) && isset( $pair[0][1]['width'], $pair[1][1]['width'] ) && is_array( $pair[0] ) && is_array( $pair[1] ) ) {
+		$is_fixed = ! empty( $attrs['fixed'] );
+		unset( $attrs['fixed'] );
+
+		if ( ! $is_fixed && 2 === count( $pair ) && isset( $pair[0][1]['width'], $pair[1][1]['width'] ) && is_array( $pair[0] ) && is_array( $pair[1] ) ) {
 			self::$seen['split'] = (int) $pair[0][1]['width'];
 
 			$columns = self::pair( $pair );
@@ -400,6 +403,74 @@ final class Blocks {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Boxes of different width, in twelfths. Rows of native columns: without the plugin they keep their places, too.
+	 *
+	 * @param array[] $boxes   html, span, under (stands below the one before it), half (two in a row on a phone).
+	 * @param array   $attrs   "vertical" for the columns.
+	 * @return string
+	 */
+	public static function mosaic( $boxes, $attrs = array() ) {
+		$gap  = isset( self::$rules['gap'] ) ? self::$rules['gap'] : 24;
+		$rows = array();
+		$full = 12;
+
+		foreach ( $boxes as $box ) {
+			if ( ! empty( $box['under'] ) && $rows ) {
+				$row = count( $rows ) - 1;
+				$rows[ $row ][ count( $rows[ $row ] ) - 1 ]['html'][] = $box['html'];
+				continue;
+			}
+			if ( $full + $box['span'] > 12 ) {
+				$rows[] = array();
+				$full   = 0;
+			}
+			$full                      += $box['span'];
+			$rows[ count( $rows ) - 1 ][] = array( 'html' => array( $box['html'] ) ) + $box;
+		}
+
+		$html = '';
+
+		foreach ( $rows as $i => $row ) {
+			$columns = array();
+			foreach ( $row as $box ) {
+				$class = 'bk-span-' . $box['span'] . ( ! empty( $box['half'] ) ? ' bk-m-half' : '' );
+				$inner = $box['html'][0];
+
+				if ( count( $box['html'] ) > 1 ) {
+					$class .= ' bk-stack';
+					$inner  = implode( '', array_map( static function ( $part ) {
+						return self::group( $part );
+					}, $box['html'] ) );
+				}
+				$columns[] = array( $inner, array( 'width' => round( $box['span'] / 0.12, 2 ) . '%', 'className' => $class ) );
+			}
+
+			$own                                = $attrs + array( 'fixed' => true, 'className' => 'bk-mosaic-' . $gap );
+			$own['style']['spacing']['blockGap'] = array( 'top' => $gap . 'px', 'left' => $gap . 'px' );
+			if ( $i ) {
+				$own['style']['spacing']['margin']['top'] = $gap . 'px';
+			}
+			$html .= self::columns( $columns, $own );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * A small picture in the colour of its text. It is a decoration: without the plugin there is a little room instead.
+	 *
+	 * @param string $name
+	 * @param int    $size
+	 * @param string $class
+	 * @return string
+	 */
+	public static function icon( $name, $size, $class = '' ) {
+		$class = trim( 'bk-pic bk-pic-' . $name . ' ' . $class );
+
+		return self::block( 'spacer', array( 'height' => $size . 'px', 'className' => $class ), '<div style="height:' . $size . 'px" aria-hidden="true" class="wp-block-spacer ' . $class . '"></div>' );
 	}
 
 	/**

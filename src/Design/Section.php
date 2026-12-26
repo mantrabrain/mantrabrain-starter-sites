@@ -22,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
 final class Section {
 
 	const EDGES = array( 'wave', 'curve', 'hollow', 'slant', 'slope', 'peak' );
+	const HOVERS = array( 'lift', 'glow', 'zoom' );
 	const MOVES = array( 'none', 'rise', 'fade', 'left', 'right', 'zoom' );
 
 	/**
@@ -53,6 +54,7 @@ final class Section {
 			'edge_top'    => self::EDGES,
 			'edge_bottom' => self::EDGES,
 			'move'        => self::MOVES,
+			'hover'       => self::HOVERS,
 		) as $name => $values ) {
 			if ( isset( $input[ $name ] ) && in_array( $input[ $name ], $values, true ) ) {
 				$clean[ $name ] = $input[ $name ];
@@ -228,6 +230,9 @@ final class Section {
 		if ( isset( $d['move'] ) ) {
 			$classes[] = 'bk-move-' . $d['move'];
 		}
+		if ( isset( $d['hover'] ) ) {
+			$classes[] = 'bk-hover-' . $d['hover'];
+		}
 		if ( isset( $d['cls'] ) ) {
 			$classes[] = $d['cls'];
 		}
@@ -329,7 +334,7 @@ final class Section {
 		$x       = isset( $bg['x'] ) ? $bg['x'] : 50;
 		$y       = isset( $bg['y'] ) ? $bg['y'] : 50;
 		$classes = array();
-		$tag     = 'section';
+		$tag     = isset( $attrs['tagName'] ) ? $attrs['tagName'] : 'section';
 		$own     = array( 'url' => esc_url_raw( $photo['url'] ) );
 		$focus   = '';
 
@@ -359,7 +364,9 @@ final class Section {
 			$classes[]     = 'is-light';
 		}
 
-		$own['tagName'] = $tag;
+		if ( 'div' !== $tag ) {
+			$own['tagName'] = $tag;
+		}
 		foreach ( array( 'align', 'className', 'anchor', 'style', 'layout', 'metadata' ) as $name ) {
 			if ( isset( $attrs[ $name ] ) ) {
 				$own[ $name ] = $attrs[ $name ];

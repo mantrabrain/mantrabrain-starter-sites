@@ -64,6 +64,9 @@ final class Canvas {
 			return;
 		}
 
+		// WordPress lists templates of plugins by name, and then looks for the first one under number 0.
+		add_filter( 'get_block_templates', 'array_values' );
+
 		register_block_template(
 			'blocklify-ai//' . self::TEMPLATE,
 			array(

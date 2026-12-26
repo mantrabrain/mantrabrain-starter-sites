@@ -12,11 +12,14 @@ use Blocklify\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
-$words = array( 'title', 'text', 'list', 'number', 'quote' );
+$words = array( 'title', 'text', 'list', 'number', 'quote', 'answer' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'question'   => F::text() + array( 'for' => array( 'answer' ) ),
 	'text'       => F::long() + array( 'for' => $words ),
 	'label'      => F::text() + array( 'for' => array( 'number', 'quote' ) ),
+	'icon'       => array( 'type' => 'choice', 'choices' => array_keys( \Blocklify\Design\Classes::icons() ), 'default' => 'star', 'for' => array( 'icon' ) ),
+	'iconlook'   => array( 'type' => 'choice', 'choices' => array( 'plain', 'disc' ), 'default' => 'plain', 'for' => array( 'icon' ) ),
 	'photo'      => F::photo() + array( 'for' => array( 'photo' ) ),
 	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo' ) ),
 	'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
@@ -115,6 +118,29 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
+		case 'icon':
+			$size = isset( $look['size'] ) ? $look['size'] : ( 'disc' === $p['iconlook'] ? 56 : 40 );
+
+			return Blocks::row(
+				Blocks::icon( $p['icon'], $size, trim( ( 'disc' === $p['iconlook'] ? 'bk-pic-disc ' : '' ) . $own ) ),
+				true === $aside ? 'center' : ( $aside ? 'right' : 'left' ),
+				array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'accent' ) ) ) )
+			);
+
+		case 'answer':
+			$t->part();
+
+			return '' === $p['question'] ? '' : Blocks::details(
+				$p['question'],
+				$t->text( $p['text'], 'm', false, '0' ),
+				array(
+					'spacing'    => array( 'padding' => array( 'top' => '18px', 'bottom' => '18px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
+					'border'     => array( 'bottom' => array( 'color' => $t->color( 'line' ), 'width' => '1px', 'style' => 'solid' ) ),
+					'color'      => array( 'text' => $t->color( 'heading' ) ),
+					'typography' => array( 'fontSize' => '18px', 'fontWeight' => '600' ),
+				)
+			);
+
 		case 'line':
 			return Blocks::line( $t->color( 'line' ) );
 
@@ -140,11 +166,18 @@ $words = static function ( $title, $text ) use ( $p, $box ) {
 	return $box( $p( 'title', $title ), $p( 'text', $text ) );
 };
 
+$look  = static function ( $box, $look ) {
+	return $box + array( 'look' => $look );
+};
+$tile  = static function ( $title, $photo, $span ) use ( $p, $box, $look ) {
+	return $look( $box( $p( 'title', $title ), $p( 'button', '', array( 'button' => 'Have a look', 'button_url' => 'page:contact' ) ) ), array( 'span' => $span, 'photo' => $photo, 'ground' => 'dark', 'high' => 340, 'at' => 'bottom', 'whole' => true ) );
+};
+
 return array(
 	'free' => array(
 		'title'       => __( 'Free layout', 'blocklify-ai' ),
 		'category'    => 'free',
-		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, videos, lists, numbers, quotes and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
+		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, videos, lists, icons, questions, numbers, quotes and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
 		'fields'      => array_merge(
 			F::intro( '', '', '' ),
 			array(
@@ -165,33 +198,95 @@ return array(
 			'mixed'   => array( __( 'Photos and texts', 'blocklify-ai' ), __( 'Three columns, each with a photo and more.', 'blocklify-ai' ), array( 'columns' => 'col3', 'boxes' => array( $box( $p( 'photo', '', array( 'photo' => 'corner', 'shape' => 'tall' ) ), $p( 'title', 'First' ), $p( 'text', 'Say in one or two sentences what this is.' ) ), $box( $p( 'title', 'Second' ), $p( 'text', 'The parts of a box can stand in any order.' ), $p( 'space', '', array( 'size' => 'small' ) ), $p( 'photo', '', array( 'photo' => 'pots', 'shape' => 'tall' ) ) ), $box( $p( 'photo', '', array( 'photo' => 'lounge', 'shape' => 'tall' ) ), $p( 'title', 'Third' ), $p( 'text', 'Add, move and remove whatever you like.' ) ) ) ) ),
 			'cards'   => array( __( 'Cards with lists', 'blocklify-ai' ), __( 'Boxes with a border, a list and a button.', 'blocklify-ai' ), array( 'columns' => 'col3', 'boxed' => true, 'boxes' => array( $box( $p( 'title', 'Before' ), $p( 'list', "Tell us what you need\nPick a date\nGet a price" ), $p( 'button', '', array( 'button' => 'Ask now', 'button_url' => 'page:contact' ) ) ), $box( $p( 'title', 'On the day' ), $p( 'list', "We arrive on time\nYou choose what comes first\nQuestions are welcome" ) ), $box( $p( 'title', 'Afterwards' ), $p( 'list', "Everything in writing\nA call after one week\nHelp when you need it" ) ) ) ) ),
 			'numbers' => array( __( 'Numbers and a quote', 'blocklify-ai' ), __( 'Figures on one side, a voice on the other.', 'blocklify-ai' ), array( 'columns' => 'wideright', 'middle' => true, 'boxes' => array( $box( $p( 'number', '12', array( 'label' => 'years of work' ) ), $p( 'line' ), $p( 'number', '300', array( 'label' => 'finished projects' ) ) ), $box( $p( 'quote', 'Put a sentence here that somebody really said about you.', array( 'label' => 'Name, place' ) ) ) ) ) ),
+			'bento'   => array(
+				__( 'Boxes of every size', 'blocklify-ai' ),
+				__( 'A large photo, small boxes beside and below it. Pull their edges to change the widths.', 'blocklify-ai' ),
+				array(
+					'boxes' => array(
+						$look( $box( $p( 'title', 'The most important thing first', array( 'size' => 'large' ) ), $p( 'text', 'One sentence that makes people want to know more.' ), $p( 'button', '', array( 'button' => 'Read more', 'button_url' => 'page:contact' ) ) ), array( 'span' => 7, 'photo' => 'tower', 'ground' => 'dark', 'high' => 440, 'at' => 'bottom' ) ),
+						$look( $box( $p( 'number', '98%', array( 'label' => 'of our customers come back' ) ) ), array( 'span' => 5, 'ground' => 'brand', 'at' => 'middle' ) ),
+						$look( $box( $p( 'icon', '', array( 'icon' => 'shield-check', 'iconlook' => 'disc' ) ), $p( 'title', 'Safe with us' ), $p( 'text', 'Say what people do not have to worry about.' ) ), array( 'under' => true, 'ground' => 'soft' ) ),
+						$look( $box( $p( 'icon', '', array( 'icon' => 'clock' ) ), $p( 'title', 'On time' ), $p( 'text', 'A short promise that you keep.' ) ), array( 'span' => 4, 'line' => 'thin' ) ),
+						$look( $box( $p( 'icon', '', array( 'icon' => 'heart' ) ), $p( 'title', 'Made with care' ), $p( 'text', 'What makes your work different.' ) ), array( 'span' => 4, 'line' => 'thin' ) ),
+						$look( $box( $p( 'icon', '', array( 'icon' => 'map-pin' ) ), $p( 'title', 'Close to you' ), $p( 'text', 'Where people find you, and when.' ) ), array( 'span' => 4, 'line' => 'thin' ) ),
+					),
+				),
+				array( 'hover' => 'lift' ),
+			),
+			'tiles'   => array(
+				__( 'Photos with words on them', 'blocklify-ai' ),
+				__( 'Each photo is a link. Good for areas, rooms or subjects.', 'blocklify-ai' ),
+				array( 'boxes' => array( $tile( 'First subject', 'lounge', 5 ), $tile( 'Second subject', 'corner', 7 ), $tile( 'Third subject', 'pots', 7 ), $tile( 'Fourth subject', 'library', 5 ) ) ),
+				array( 'hover' => 'zoom' ),
+			),
+			'icons'   => array(
+				__( 'Small pictures and texts', 'blocklify-ai' ),
+				__( 'Three reasons, each with an icon.', 'blocklify-ai' ),
+				array( 'columns' => 'col3', 'boxes' => array( $box( $p( 'icon', '', array( 'icon' => 'sparkles', 'iconlook' => 'disc' ) ), $p( 'title', 'First reason' ), $p( 'text', 'Say in one or two sentences what people get.' ) ), $box( $p( 'icon', '', array( 'icon' => 'users', 'iconlook' => 'disc' ) ), $p( 'title', 'Second reason' ), $p( 'text', 'Write it as you would say it to a customer.' ) ), $box( $p( 'icon', '', array( 'icon' => 'leaf', 'iconlook' => 'disc' ) ), $p( 'title', 'Third reason' ), $p( 'text', 'Three reasons are enough. More are not read.' ) ) ) ),
+			),
+			'answers' => array(
+				__( 'Photo with questions', 'blocklify-ai' ),
+				__( 'A photo, and beside it answers that open with a click.', 'blocklify-ai' ),
+				array( 'columns' => 'col2', 'middle' => true, 'boxes' => array( $box( $p( 'photo', '', array( 'photo' => 'studio', 'shape' => 'flat' ) ) ), $box( $p( 'title', 'Before you ask', array( 'size' => 'large' ) ), $p( 'answer', 'Answer in two or three sentences.', array( 'question' => 'How do we begin?' ) ), $p( 'answer', 'Say it plainly, with a number if you can.', array( 'question' => 'What does it cost?' ) ), $p( 'answer', 'Name the usual time.', array( 'question' => 'How long does it take?' ) ) ) ) ),
+			),
 			'text'    => array( __( 'Long text', 'blocklify-ai' ), __( 'One narrow column, for terms, an article or a letter.', 'blocklify-ai' ), array( 'columns' => 'col1', 'boxes' => array( $box( $p( 'title', 'A heading' ), $p( 'text', 'Write as much as you like here. Add more headings and texts below.' ), $p( 'title', 'Another heading' ), $p( 'text', 'A text of its own under every heading makes long pages easy to read.' ) ) ) ), array( 'width' => 'narrow' ) ),
 		),
 		'render'      => static function ( $d, $t ) use ( $draw ) {
 			$center = 'center' === $d['align'];
 			$titled = '' !== $d['title'];
-			$boxes  = array();
+			$widths = array( 'col1' => array( 12 ), 'col2' => array( 6 ), 'col3' => array( 4 ), 'col4' => array( 3 ), 'wideleft' => array( 8, 4 ), 'wideright' => array( 4, 8 ) )[ $d['columns'] ];
+			$places = array();
+			$own    = false;
+			$turn   = 0;
 
 			foreach ( $d['boxes'] as $i => $box ) {
-				$html = '';
-				$last = count( $box['pieces'] ) - 1;
-				$look = $box['look'];
-				$own  = isset( $look['ground'] ) ? $t->box( $look['ground'] ) : $t;
-				$side = isset( $look['align'] ) ? array( 'left' => false, 'center' => true, 'right' => 'right' )[ $look['align'] ] : $center;
+				$look    = $box['look'];
+				$photo   = isset( $look['photo'] ) ? array_intersect_key( $look, array( 'veil' => 1 ) ) + array( 'kind' => 'photo', 'photo' => $look['photo'], 'x' => isset( $look['x'] ) ? $look['x'] : 50, 'y' => isset( $look['y'] ) ? $look['y'] : 50 ) : null;
+				$has_own = isset( $look['ground'] ) || $photo;
+				$tone    = $has_own ? $t->box( isset( $look['ground'] ) ? $look['ground'] : '', $photo ) : $t;
+				$side    = isset( $look['align'] ) ? array( 'left' => false, 'center' => true, 'right' => 'right' )[ $look['align'] ] : $center;
+				$spot    = Library::spot( "boxes.$i" );
+				$parts   = array();
 
 				foreach ( $box['pieces'] as $n => $piece ) {
-					$own->part( $piece['look'] );
-					$html .= Library::spot( "boxes.$i.pieces.$n" ) . $draw( $piece, $own, $side, $n === $last, ! $titled );
-				}
-				$own->part();
+					// What stands beside another part ends the line with it.
+					$next = isset( $box['pieces'][ $n + 1 ]['look']['beside'] );
+					$tone->part( $piece['look'] );
+					$html = $draw( $piece, $tone, $side, $n === count( $box['pieces'] ) - 1 || $next || isset( $piece['look']['beside'] ), ! $titled );
+					$html = $html ? Library::spot( "boxes.$i.pieces.$n" ) . $html : '';
 
-				$html    = Library::spot( "boxes.$i" ) . $html;
-				$boxes[] = isset( $look['ground'] ) ? $own->filled( $html, 'clamp(22px,2.6vw,34px)' ) : ( $d['boxed'] ? $t->card( $html, 'clamp(22px,2.6vw,34px)' ) : $html );
+					if ( isset( $piece['look']['beside'] ) && $parts ) {
+						$parts[ count( $parts ) - 1 ][] = $html;
+					} else {
+						$parts[] = array( $html );
+					}
+				}
+				$tone->part();
+
+				$html = '';
+				foreach ( $parts as $n => $line ) {
+					$line  = array_filter( $line );
+					$html .= count( $line ) < 2 ? implode( '', $line ) : Blocks::row( implode( '', $line ), true === $side ? 'center' : ( $side ? 'right' : 'left' ), array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px', 'margin' => array( 'top' => '0', 'bottom' => $n === count( $parts ) - 1 ? '0' : '18px' ) ) ) ) );
+				}
+
+				$is_box   = $d['boxed'] || $has_own || isset( $look['line'] ) || isset( $look['shade'] );
+				$is_under = isset( $look['under'] ) && $places;
+				$own      = $own || isset( $look['span'] ) || $is_under;
+				$places[] = array(
+					'html'  => $is_box ? $tone->shaped( $html, $look, $has_own, $spot ) : $spot . $html,
+					'span'  => isset( $look['span'] ) ? $look['span'] : $widths[ $turn % count( $widths ) ],
+					'under' => $is_under,
+					'half'  => isset( $look['half'] ),
+				);
+				$turn    += $is_under ? 0 : 1;
 			}
+			$boxes = array_column( $places, 'html' );
 
 			$attrs = $d['middle'] ? array( 'vertical' => 'center' ) : array();
 
-			if ( in_array( $d['columns'], array( 'wideleft', 'wideright' ), true ) ) {
+			if ( $own ) {
+				$html = Blocks::mosaic( $places, $attrs );
+			} elseif ( in_array( $d['columns'], array( 'wideleft', 'wideright' ), true ) ) {
 				$sizes = 'wideleft' === $d['columns'] ? array( '62%', '38%' ) : array( '38%', '62%' );
 				$html  = '';
 

@@ -2,7 +2,7 @@
 import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
-export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'code', form: 'inbox',
+export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'code', form: 'inbox', icon: 'star', answer: 'circle-help',
 	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
@@ -13,6 +13,8 @@ const starts = {
 	list: { text: 'First point<br>Second point<br>Third point' },
 	number: { text: '100', label: 'What the number means' },
 	quote: { text: 'What somebody said about you.', label: 'Name, place' },
+	icon: { icon: 'star', iconlook: 'disc' },
+	answer: { question: 'A question people ask', text: 'The answer in two or three sentences.' },
 	person: { label: 'Your name', need: true },
 	mail: { label: 'Your email', need: true },
 	tel: { label: 'Your phone number' },
@@ -30,6 +32,25 @@ const starts = {
 
 /* A form begins with the questions of a contact form. */
 const ownStart = ( fields ) => clone( { ...Object.fromEntries( Object.entries( fields ).filter( ( [ , f ] ) => f.for?.includes( 'form' ) ).map( ( [ k, f ] ) => [ k, f.default ?? '' ] ) ), button: boot.starts.contact.button } );
+
+/* Width of each box of a free layout in twelfths, as the server counts them: 0 for one that stands below another. */
+export const spansOf = ( data ) => {
+	const widths = { col1: [ 12 ], col2: [ 6 ], col3: [ 4 ], col4: [ 3 ], wideleft: [ 8, 4 ], wideright: [ 4, 8 ] }[ data.columns ] || [ 6 ];
+	let turn = 0;
+	return data.boxes.map( ( b, i ) => {
+		if ( b.look?.under && i ) {
+			return 0;
+		}
+		const standard = widths[ turn % widths.length ];
+		turn++;
+		return b.look?.span || standard;
+	} );
+};
+/* The same boxes with their widths written down, so that one can change without the others. */
+export const withSpans = ( data, change = {} ) => {
+	const spans = spansOf( data );
+	return data.boxes.map( ( b, i ) => ( spans[ i ] ? { ...b, look: { ...( Array.isArray( b.look ) ? {} : b.look ), span: change[ i ] || spans[ i ] } } : b ) );
+};
 
 /* An empty entry of a list. */
 export const blank = ( fields ) => Object.fromEntries( Object.entries( fields ).map( ( [ k, f ] ) => [ k, f.type === 'items' ? [] : f.default ?? '' ] ) );
@@ -56,3 +77,8 @@ export const KindDialog = ( { field, onPick, onClose } ) => (
 		<div className="bk-parts">{ Object.entries( boot.kinds ).filter( ( [ id ] ) => ! field || field.fields.kind.choices.includes( id ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
 	</Dialog>
 );
+
+/* The icon of a part. */
+export const IconField = ( { label, names, value, onChange } ) => <fieldset className="bk-icons"><legend>{ label }</legend>
+	<div>{ names.map( ( name ) => <button key={ name } type="button" title={ name.replace( /-/g, ' ' ) } aria-label={ name.replace( /-/g, ' ' ) } aria-pressed={ name === value } onClick={ () => onChange( name ) }><Icon name={ name } size={ 20 } /></button> ) }</div>
+</fieldset>;

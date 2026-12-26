@@ -114,11 +114,16 @@ final class Tone {
 	/**
 	 * Colours for a box with a background of its own inside of the section.
 	 *
-	 * @param string $ground One of the four tones, or a colour.
+	 * @param string     $ground One of the four tones, or a colour.
+	 * @param array|null $photo  Background with a photo, as for a section. The tone is the colour over it.
 	 * @return Tone
 	 */
-	public function box( $ground ) {
-		$design = array_merge( $this->design, in_array( $ground, array( 'light', 'soft', 'dark', 'brand' ), true ) ? array( 'tone' => $ground, 'bg' => null ) : array( 'bg' => array( 'kind' => 'color', 'color' => $ground ) ) );
+	public function box( $ground, $photo = null ) {
+		$design = array_merge( $this->design, '' === $ground ? array() : ( in_array( $ground, array( 'light', 'soft', 'dark', 'brand' ), true ) ? array( 'tone' => $ground, 'bg' => null ) : array( 'bg' => array( 'kind' => 'color', 'color' => $ground ) ) ) );
+
+		if ( $photo ) {
+			$design = array_merge( $design, array( 'tone' => in_array( $ground, array( 'light', 'soft', 'brand' ), true ) ? $ground : 'dark', 'bg' => $photo ) );
+		}
 
 		return ( new self( array_filter( $design ), $this->tokens ) )->paint();
 	}
@@ -262,6 +267,70 @@ final class Tone {
 	 */
 	public function filled( $inner, $padding ) {
 		return $this->card( $inner, $padding, array( 'border' => array( 'color' => 'transparent' ), 'color' => array( 'background' => $this->color['background'] ) ) );
+	}
+
+	/**
+	 * A box of the free layout with everything that was chosen for it.
+	 *
+	 * @param string $inner
+	 * @param array  $look  See Part.
+	 * @param bool   $is_own Its colours were made with box().
+	 * @param string $spot  Note for the studio, right inside of the box.
+	 * @return string
+	 */
+	public function shaped( $inner, $look, $is_own, $spot = '' ) {
+		$pad   = isset( $look['pad'] ) ? Section::fluid( $look['pad'] ) : 'clamp(22px,2.6vw,34px)';
+		$at    = isset( $look['at'] ) ? $look['at'] : '';
+		$class = 'bk-box' . ( isset( $look['whole'] ) ? ' bk-whole' : '' );
+		$style = array();
+
+		if ( isset( $look['round'] ) ) {
+			$style['border']['radius'] = $look['round'] . 'px';
+		}
+		if ( isset( $look['line'] ) ) {
+			$style['border']['width'] = array( 'none' => '0px', 'thin' => '1px', 'thick' => '2px' )[ $look['line'] ];
+			$style['border']['color'] = $this->color[ 'thick' === $look['line'] ? 'accent' : 'line' ];
+		} elseif ( $is_own ) {
+			$style['border']['color'] = 'transparent';
+		}
+		if ( isset( $look['shade'] ) && 'none' !== $look['shade'] ) {
+			$style['shadow'] = 'strong' === $look['shade'] ? '0 2px 4px #10182814,0 28px 60px -16px #10182859' : '0 1px 2px #1018280f,0 14px 36px -12px #1018282e';
+		}
+		if ( $is_own ) {
+			$style['color']['background'] = $this->color['background'];
+		}
+
+		if ( ! empty( $this->paint['photo'] ) ) {
+			$bg = $this->design['bg'];
+
+			return Section::cover(
+				$this->paint['photo'],
+				$spot . $inner,
+				array(
+					'tagName'   => 'div',
+					'className' => $class,
+					'style'     => array(
+						'spacing' => array( 'padding' => array( 'top' => $pad, 'bottom' => $pad, 'left' => $pad, 'right' => $pad ) ),
+						'border'  => array( 'radius' => isset( $look['round'] ) ? $look['round'] . 'px' : $this->radius() ),
+					) + array_intersect_key( $style, array( 'shadow' => 1 ) ),
+					'layout'    => array( 'type' => 'default' ),
+				),
+				array_filter( array( 'bg' => $bg, 'height' => ( isset( $look['high'] ) ? $look['high'] : 280 ) . 'px', 'at' => 'middle' === $at ? '' : $at ) ),
+				$this->paint
+			);
+		}
+
+		$attrs = array( 'className' => $class );
+
+		if ( isset( $look['high'] ) ) {
+			$style['dimensions']['minHeight'] = $look['high'] . 'px';
+		}
+		if ( $at && 'top' !== $at ) {
+			$inner           = Blocks::group( $inner );
+			$attrs['layout'] = array( 'type' => 'flex', 'orientation' => 'vertical', 'justifyContent' => 'stretch', 'verticalAlignment' => 'middle' === $at ? 'center' : 'bottom', 'flexWrap' => 'nowrap' );
+		}
+
+		return $this->card( $spot . $inner, $pad, $style, $attrs );
 	}
 
 	/**
@@ -548,9 +617,10 @@ final class Tone {
 	 * @param string $inner
 	 * @param string $padding
 	 * @param array  $style   Changes to its style.
+	 * @param array  $attrs   More for the block.
 	 * @return string
 	 */
-	public function card( $inner, $padding = '30px', $style = array() ) {
+	public function card( $inner, $padding = '30px', $style = array(), $attrs = array() ) {
 		$kind = $this->tokens['card_style'];
 
 		if ( 'line' !== $kind ) {
@@ -563,7 +633,7 @@ final class Tone {
 
 		return Blocks::group(
 			$inner,
-			array(
+			$attrs + array(
 				'style' => array_replace_recursive(
 					array(
 						'spacing' => array(

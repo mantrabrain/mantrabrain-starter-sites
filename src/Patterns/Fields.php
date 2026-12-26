@@ -90,6 +90,8 @@ final class Fields {
 			'number'    => __( 'Large number', 'blocklify-ai' ),
 			'quote'     => __( 'Quote', 'blocklify-ai' ),
 			'video'     => __( 'Video or sound', 'blocklify-ai' ),
+			'icon'      => __( 'Icon', 'blocklify-ai' ),
+			'answer'    => __( 'Question that opens', 'blocklify-ai' ),
 			'line'      => __( 'Line', 'blocklify-ai' ),
 			'space'     => __( 'Space', 'blocklify-ai' ),
 			'form'      => __( 'Form', 'blocklify-ai' ),
@@ -104,6 +106,11 @@ final class Fields {
 	 */
 	public static function labels() {
 		return array(
+			'icon'        => __( 'Icon', 'blocklify-ai' ),
+			'iconlook'    => __( 'Look', 'blocklify-ai' ),
+			'plain'       => __( 'Plain', 'blocklify-ai' ),
+			'disc'        => __( 'On a coloured ground', 'blocklify-ai' ),
+			'question'    => __( 'Question', 'blocklify-ai' ),
 			'eyebrow'     => __( 'Small line above the title', 'blocklify-ai' ),
 			'title'       => __( 'Title', 'blocklify-ai' ),
 			'text'        => __( 'Text', 'blocklify-ai' ),

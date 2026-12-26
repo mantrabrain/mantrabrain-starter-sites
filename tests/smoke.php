@@ -184,7 +184,7 @@ $smoke = new class() {
 		foreach ( Library::for_screen() as $row ) {
 			foreach ( $row['presets'] ? $row['presets'] : array( $row ) as $start ) {
 				// Those of the site editor and empty ones cannot have one.
-				$this->check( ! empty( $start['thumb'] ) || $row['site_editor'] || $row['by_hand'] || 'free' === $row['category'], "Section {$row['slug']} {$start['title']} has no picture in assets/sections." );
+				$this->check( ! empty( $start['thumb'] ) || $row['site_editor'] || $row['by_hand'] || 'blank' === ( isset( $start['slug'] ) ? $start['slug'] : '' ), "Section {$row['slug']} {$start['title']} has no picture in assets/sections." );
 			}
 		}
 

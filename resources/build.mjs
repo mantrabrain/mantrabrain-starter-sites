@@ -13,6 +13,18 @@ const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down che
 	sliders-horizontal paintbrush command briefcase car cooking-pot list-plus
 	monitor-smartphone share-2 message-square replace text-search files`.split( /\s+/ );
 
+/* Icons people can put on their pages. They are drawn by CSS, see src/Design/Classes.php. */
+const shown = `star heart check circle-check shield-check award badge-check thumbs-up sparkles zap flame leaf sun moon droplet
+	clock calendar-days map-pin map compass globe phone mail message-circle users user baby smile hand-heart handshake
+	house building-2 store shopping-bag shopping-cart gift tag percent credit-card wallet coins package truck plane car bike bus ship
+	utensils coffee wine cake-slice wrench hammer paintbrush scissors ruler lightbulb plug laptop smartphone camera image music
+	book-open graduation-cap briefcase-business trophy target chart-line lock key-round eye stethoscope heart-pulse dumbbell paw-print
+	tree-pine flower-2 mountain waves tent recycle headphones wifi download file-text arrow-right quote circle-help`.split( /\s+/ );
+
+const inner = ( name ) => readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' ).replace( /<!--[\s\S]*?-->/g, '' ).replace( /<svg[\s\S]*?>|<\/svg>/g, '' ).replace( /\s+/g, ' ' ).replace( /> </g, '><' ).trim();
+writeFileSync( new URL( '../src/Design/icons.php', import.meta.url ), `<?php\n/**\n * Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev).\n *\n * @package Blocklify\n */\n\ndefined( 'ABSPATH' ) || exit;\n\nreturn array(\n${ shown.map( ( name ) => `\t'${ name }' => '${ inner( name ) }',` ).join( '\n' ) }\n);\n` );
+icons.push( ...shown.filter( ( name ) => ! icons.includes( name ) ) );
+
 const list = icons.map( ( name ) => {
 	const svg = readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' );
 	return `\t'${ name }': '${ svg.replace( /<!--[\s\S]*?-->/g, '' ).replace( /<svg[\s\S]*?>|<\/svg>/g, '' ).replace( /\s+/g, ' ' ).replace( /> </g, '><' ).trim() }',`;

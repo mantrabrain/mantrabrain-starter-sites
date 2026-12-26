@@ -272,7 +272,7 @@ final class Messages {
 		$sent = wp_mail( Form::receivers( $form ), $title, $body, $email ? array( 'Reply-To: ' . $email ) : array() );
 		update_post_meta( $id, '_mailed', $sent ? 'yes' : 'no' );
 
-		if ( $form['copy'] && $email ) {
+		if ( ! empty( $form['copy'] ) && $email ) {
 			// Nobody can use the form to send links to other people.
 			$own = preg_replace( '~(?:https?://|www\.)\S+~i', __( '(link)', 'blocklify-ai' ), $text );
 			/* translators: %s: name of the site */

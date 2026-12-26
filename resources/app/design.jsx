@@ -3,6 +3,7 @@
 import { useState, useId, createContext, useContext, useRef, useEffect } from '@wordpress/element';
 import { __, _n, sprintf, boot, api, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Toggle, Choice, Dialog, Confirm, PhotoPicker, usePhoto, toast } from './ui.jsx';
+import { spansOf, withSpans } from './pieces.jsx';
 import { hexOf, veilOf, groundsOf, readable, readableAs } from './colors.js';
 
 /* Which screen is changed right now, and what the fields need to know of the website. */
@@ -270,7 +271,8 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 				{ ( d.edge_top || d.edge_bottom ) && <Amount label={ __( 'Height of the shape', 'blocklify-ai' ) } value={ d.edge } standard={ 64 } min={ 16 } max={ 200 } onChange={ ( v ) => set( { edge: v }, 'edge' ) } /> }
 				<p className="bk-muted">{ __( 'The shape reaches into the section next to it. It is best seen between two different backgrounds.', 'blocklify-ai' ) }</p>
 			</Fold> }
-			<Fold title={ __( 'Movement', 'blocklify-ai' ) } count={ count( d, [ 'move' ] ) }>
+			<Fold title={ __( 'Movement', 'blocklify-ai' ) } count={ count( d, [ 'move', 'hover' ] ) }>
+				<Pick label={ __( 'Cards and photos under the pointer', 'blocklify-ai' ) } value={ d.hover } onChange={ ( v ) => set( { hover: v } ) } options={ [ [ '', __( 'Stand still', 'blocklify-ai' ) ], [ 'lift', __( 'Cards rise', 'blocklify-ai' ) ], [ 'glow', __( 'Cards glow', 'blocklify-ai' ) ], [ 'zoom', __( 'Photos grow', 'blocklify-ai' ) ] ] } />
 				<Pick label={ __( 'As people scroll to it', 'blocklify-ai' ) } value={ d.move } onChange={ ( v ) => set( { move: v } ) } options={ [ [ '', styles.motion ? __( 'As in the look: rise a little', 'blocklify-ai' ) : __( 'As in the look: stand still', 'blocklify-ai' ) ], [ 'none', __( 'Stand still', 'blocklify-ai' ) ], [ 'rise', __( 'Rise', 'blocklify-ai' ) ], [ 'fade', __( 'Fade in', 'blocklify-ai' ) ], [ 'left', __( 'Come from the left', 'blocklify-ai' ) ], [ 'right', __( 'Come from the right', 'blocklify-ai' ) ], [ 'zoom', __( 'Grow', 'blocklify-ai' ) ] ] } help={ __( 'It needs no script. People who have switched off movement on their device see none.', 'blocklify-ai' ) } />
 			</Fold>
 			<Fold title={ __( 'Links and class', 'blocklify-ai' ) } count={ count( d, [ 'anchor', 'cls' ] ) }>
@@ -287,7 +289,43 @@ export const plainDesign = ( slugOf ) => ( { tone: sectionBySlug[ slugOf ]?.tone
 
 /* ---- A part of the free layout, or one of its boxes ---- */
 
-export const PartDesign = ( { value, kind, box, path, onChange } ) => {
+/* Place, ground and edge of a box. */
+const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
+	const { styles: { radius } } = useContext( Screen );
+	const [ photo, setPhoto ] = useState( false );
+	const url = usePhoto( look.photo );
+	const span = data?.boxes ? spansOf( data )[ at ] : 0;
+	const is = data?.boxed || look.ground || look.photo || look.line || look.shade;
+	if ( own ) {
+		return own === 'm' ? <Toggle label={ __( 'Two next to each other on a phone', 'blocklify-ai' ) } help={ __( 'This box takes half of the width there. Switch it on for its neighbour, too.', 'blocklify-ai' ) } checked={ !! look.half } onChange={ ( v ) => set( { half: v || undefined }, false, true ) } /> : <p className="bk-muted">{ __( 'On a tablet a box looks as on a computer.', 'blocklify-ai' ) }</p>;
+	}
+	return <>
+		{ span > 0 && <Amount label={ __( 'Width, in twelfths of the row', 'blocklify-ai' ) } value={ look.span } standard={ span } min={ 2 } max={ 12 } unit="" onChange={ ( v ) => ( v === undefined ? set( { span: undefined } ) : onBoxes( withSpans( data, { [ at ]: v } ) ) ) } /> }
+		{ at > 0 && <Toggle label={ __( 'Below the box before it', 'blocklify-ai' ) } help={ __( 'The two share one place in the row, for example beside a tall photo.', 'blocklify-ai' ) } checked={ !! look.under } onChange={ ( v ) => {
+			const boxes = withSpans( data );
+			boxes[ at ] = { ...boxes[ at ], look: lean( { ...boxes[ at ].look, under: v || undefined, span: v ? undefined : span || 4 } ) };
+			onBoxes( boxes );
+		} } /> }
+		<div className="bk-field"><span className="bk-field__label">{ __( 'Photo behind it', 'blocklify-ai' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ look.photo ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button>
+			{ look.photo && <button type="button" className="bk-linkish" onClick={ () => set( { photo: undefined, veil: undefined, x: undefined, y: undefined } ) }>{ __( 'Without a photo', 'blocklify-ai' ) }</button> }</div>
+		{ look.photo && <>
+			<Amount label={ __( 'Strength of the colour', 'blocklify-ai' ) } value={ look.veil } standard={ veilOf( { tone: [ 'light', 'soft' ].includes( look.ground ) ? look.ground : 'dark' } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => set( { veil: v }, true ) } />
+			<FocusPoint photo={ look.photo } x={ look.x ?? 50 } y={ look.y ?? 50 } onChange={ ( x, y ) => set( { x, y }, true ) } />
+		</> }
+		{ ! look.photo && <Pick label={ __( 'Line around it', 'blocklify-ai' ) } value={ look.line } onChange={ ( v ) => set( { line: v } ) } options={ [ [ '', __( 'As in the look', 'blocklify-ai' ) ], [ 'none', __( 'None', 'blocklify-ai' ) ], [ 'thin', __( 'Thin', 'blocklify-ai' ) ], [ 'thick', __( 'Thick, in the accent colour', 'blocklify-ai' ) ] ] } /> }
+		<Pick label={ __( 'Shadow', 'blocklify-ai' ) } value={ look.shade } onChange={ ( v ) => set( { shade: v } ) } options={ [ [ '', __( 'As in the look', 'blocklify-ai' ) ], [ 'none', __( 'None', 'blocklify-ai' ) ], [ 'soft', __( 'Soft', 'blocklify-ai' ) ], [ 'strong', __( 'Strong', 'blocklify-ai' ) ] ] } />
+		{ is && <>
+			<Amount label={ __( 'Space inside', 'blocklify-ai' ) } value={ look.pad } standard={ 34 } min={ 0 } max={ 120 } onChange={ ( v ) => set( { pad: v }, true ) } />
+			<Amount label={ __( 'Round corners', 'blocklify-ai' ) } value={ look.round } standard={ radius } min={ 0 } max={ 120 } onChange={ ( v ) => set( { round: v }, true ) } />
+			<Amount label={ __( 'At least so high', 'blocklify-ai' ) } value={ look.high } standard={ look.photo ? 280 : 0 } min={ 60 } max={ 1000 } step={ 10 } onChange={ ( v ) => set( { high: v }, true ) } />
+			<Choice label={ __( 'Where the content stands', 'blocklify-ai' ) } value={ look.at || ( look.photo ? 'middle' : 'top' ) } onChange={ ( v ) => set( { at: v } ) } options={ [ [ 'top', __( 'Top', 'blocklify-ai' ) ], [ 'middle', __( 'Middle', 'blocklify-ai' ) ], [ 'bottom', __( 'Bottom', 'blocklify-ai' ) ] ] } />
+			<Toggle label={ __( 'The whole box is a link', 'blocklify-ai' ) } help={ __( 'It leads where its first button leads.', 'blocklify-ai' ) } checked={ !! look.whole } onChange={ ( v ) => set( { whole: v || undefined } ) } />
+		</> }
+		{ photo && <PhotoPicker value={ look.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { photo: v, ground: look.ground || 'dark' } ) } /> }
+	</>;
+};
+
+export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 	const { device, styles, design, data } = useContext( Screen );
 	const look = value && ! Array.isArray( value ) ? value : {};
 	const own = short[ device ];
@@ -295,26 +333,32 @@ export const PartDesign = ( { value, kind, box, path, onChange } ) => {
 	const set = ( part, live ) => onChange( lean( own ? { ...look, [ own ]: lean( { ...small, ...part } ) } : { ...look, ...part } ), live );
 	const words = [ 'title', 'text', 'list', 'number', 'quote' ].includes( kind );
 	const wide = [ 'photo', 'video' ].includes( kind );
-	if ( ! box && ( ! words && ! wide && kind !== 'button' ) ) {
+	const icon = kind === 'icon';
+	const at = Number( path.split( '.' )[ 1 ] );
+	// What has a design of its own; the others can still stand beside the part before them.
+	const plain = ! box && ! words && ! wide && ! icon && kind !== 'button';
+	const can = ! box && ! own && Number( path.split( '.' )[ 3 ] ) > 0 && ! [ 'line', 'space', 'answer', 'form' ].includes( kind );
+	if ( plain && ! can ) {
 		return null;
 	}
-	const sizes = { title: 28, text: 17, list: 17, number: 58, quote: 20 };
+	const sizes = { icon: data?.boxes?.[ at ]?.pieces?.[ Number( path.split( '.' )[ 3 ] ) ]?.iconlook === 'disc' ? 56 : 40, title: 28, text: 17, list: 17, number: 58, quote: 20 };
 	// Colours somebody has chosen for a part do not follow the background, so say when they stop fitting.
-	const mine = data?.boxes?.[ Number( path.split( '.' )[ 1 ] ) ];
-	const grounds = ! mine || ! design.tone ? null : mine.look?.ground ? [ hexOf( mine.look.ground, styles ) || '#ffffff' ] : groundsOf( design, styles );
-	const weak = ( p ) => p.look?.color && sizes[ p.kind ] && readableAs( p.look.color, grounds, styles ) < ( ( p.look.size || sizes[ p.kind ] ) >= 24 ? 3 : 4.5 );
+	const mine = data?.boxes?.[ at ];
+	const grounds = ! mine || ! design.tone ? null : mine.look?.photo ? groundsOf( { tone: [ 'light', 'soft', 'brand' ].includes( mine.look.ground ) ? mine.look.ground : 'dark', bg: { kind: 'photo', veil: mine.look.veil } }, styles ) : mine.look?.ground ? [ hexOf( mine.look.ground, styles ) || '#ffffff' ] : groundsOf( design, styles );
+	const weak = ( p ) => p.look?.color && p.kind !== 'icon' && sizes[ p.kind ] && readableAs( p.look.color, grounds, styles ) < ( ( p.look.size || sizes[ p.kind ] ) >= 24 ? 3 : 4.5 );
 	const hard = grounds && ( box ? mine.pieces.some( weak ) : weak( { kind, look } ) );
 	const sides = [ [ '', box ? __( 'As in the section', 'blocklify-ai' ) : __( 'As in the box', 'blocklify-ai' ) ], [ 'left', __( 'Left', 'blocklify-ai' ) ], [ 'center', __( 'In the middle', 'blocklify-ai' ) ], [ 'right', __( 'Right', 'blocklify-ai' ) ] ];
 	return <Fold title={ box ? __( 'Design of the box', 'blocklify-ai' ) : __( 'Design', 'blocklify-ai' ) } name={ box ? 'box' : 'part' } count={ Object.keys( look ).length }>
 		{ own && ! box && <ScreenSign>{ __( 'What you change here does not touch the other screens.', 'blocklify-ai' ) }</ScreenSign> }
 		{ box && <ColorPick label={ __( 'Background', 'blocklify-ai' ) } value={ look.ground } onBack={ () => set( { ground: undefined } ) } onChange={ ( v, live ) => set( { ground: v }, live ) } /> }
-		{ words && <Amount label={ __( 'Exact size', 'blocklify-ai' ) } value={ small.size } standard={ ( own && look.size ) || sizes[ kind ] } min={ 11 } max={ 200 } onChange={ ( v ) => set( { size: v }, true ) } /> }
+		{ box && <BoxDesign look={ look } set={ ( part, live, always ) => ( always ? onChange( lean( { ...look, ...part } ) ) : set( part, live ) ) } own={ own } at={ at } data={ data } onBoxes={ onBoxes } /> }
+		{ can && <Toggle label={ __( 'Beside the part before it', 'blocklify-ai' ) } checked={ !! look.beside } onChange={ ( v ) => set( { beside: v || undefined } ) } /> }
+		{ ( words && kind !== 'answer' || icon ) && <Amount label={ __( 'Exact size', 'blocklify-ai' ) } value={ small.size } standard={ ( own && look.size ) || sizes[ kind ] } min={ 11 } max={ 200 } onChange={ ( v ) => set( { size: v }, true ) } /> }
 		{ wide && <Amount label={ __( 'Width', 'blocklify-ai' ) } value={ small.width } standard={ ( own && look.width ) || 100 } min={ 10 } max={ 100 } unit="%" onChange={ ( v ) => set( { width: v }, true ) } /> }
-		{ kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'blocklify-ai' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
-		{ words && ! own && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
+		{ ! plain && ! icon && kind !== 'answer' && kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'blocklify-ai' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
+		{ ( words && kind !== 'answer' || icon ) && ! own && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
 		{ hard && <Notice kind="warning">{ box ? __( 'A text in this box has a colour of its own that is hard to read here.', 'blocklify-ai' ) : __( 'This colour is hard to read on this background.', 'blocklify-ai' ) }</Notice> }
-		{ ! box && ! own && kind !== 'button' && <Amount label={ __( 'Space below', 'blocklify-ai' ) } value={ look.below } standard={ wide ? 20 : 18 } min={ 0 } max={ 160 } onChange={ ( v ) => set( { below: v }, true ) } /> }
-		{ box && own && <p className="bk-muted">{ __( 'A box looks the same on every screen. Size and place of its parts can differ.', 'blocklify-ai' ) }</p> }
+		{ ! box && ! own && ! plain && kind !== 'button' && kind !== 'answer' && <Amount label={ __( 'Space below', 'blocklify-ai' ) } value={ look.below } standard={ wide ? 20 : 18 } min={ 0 } max={ 160 } onChange={ ( v ) => set( { below: v }, true ) } /> }
 		{ ! own && ! box && <OtherScreens t={ !! look.t } m={ !! look.m } /> }
 	</Fold>;
 };

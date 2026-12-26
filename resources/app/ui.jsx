@@ -107,7 +107,7 @@ export const Toggle = ( { label, help, checked, onChange, disabled } ) => {
 };
 
 /* One of a few: looks like a row of buttons, works like radio buttons. */
-export const Choice = ( { label, value, onChange, options, hideLabel } ) => {
+export const Choice = ( { label, value, onChange, options, hideLabel, help } ) => {
 	const name = useId();
 	return (
 		<div className="bk-choice" role="radiogroup" aria-labelledby={ name + 'l' }>
@@ -120,6 +120,7 @@ export const Choice = ( { label, value, onChange, options, hideLabel } ) => {
 					</label>
 				) ) }
 			</div>
+			{ help && <p className="bk-field__help">{ help }</p> }
 		</div>
 	);
 };

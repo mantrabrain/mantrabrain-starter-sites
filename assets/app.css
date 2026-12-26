@@ -428,7 +428,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-app .bk-tones input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .bk-tones :checked+b{outline:2px solid var(--accent);outline-offset:2px}.bk-tones :focus-visible+b{outline:2px solid var(--accent);outline-offset:4px}.bk-tones :checked~span{color:var(--ink);font-weight:500}
 .bk-studio__stage{grid-area:2/3;position:relative;display:grid;place-items:center;overflow:hidden;min-width:0}
-.bk-studio__frame{overflow:hidden;background:#fff;border-radius:var(--r-2);box-shadow:0 0 0 1px var(--line),var(--shadow-2)}
+.bk-studio__frame{overflow:hidden;overflow:clip;background:#fff;border-radius:var(--r-2);box-shadow:0 0 0 1px var(--line),var(--shadow-2)}
 .bk-studio__stage:not([data-device=desktop]) .bk-studio__frame{border-radius:22px}
 .bk-studio__frame iframe{display:block;border:0;transform-origin:0 0}
 .bk-studio__stage[data-twin]{grid-auto-flow:column;justify-content:center;gap:24px}.bk-app .bk-studio__frame.is-phone{align-self:center;border-radius:20px;box-shadow:0 0 0 6px var(--card),0 0 0 7px var(--line-strong),var(--shadow-2)}
@@ -656,6 +656,8 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-fold>summary>span{flex:1;min-width:0}.bk-fold>summary em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:400;font-size:var(--t-xs);color:var(--soft-ink);white-space:nowrap}
 .bk-fold>div{display:grid;gap:15px;padding:6px 8px 20px}.bk-fold>div>*{min-width:0}
 .bk-items__body>.bk-fold,.bk-studio__scroll>.bk-fold{margin:0 -8px}
+.bk-icons{min-width:0}.bk-icons>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;max-height:204px;overflow-y:auto;padding:4px;border:1px solid var(--line);border-radius:var(--r-2)}
+.bk-icons button{all:unset;display:grid;place-items:center;height:38px;border-radius:var(--r-1);cursor:pointer}.bk-icons button:hover{background:var(--hover)}.bk-icons button[aria-pressed=true]{background:var(--tint);color:var(--accent-ink)}.bk-icons button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .bk-swatches{display:flex;flex-wrap:wrap;gap:7px}
 .bk-swatches>*{all:unset;position:relative;box-sizing:border-box;display:grid;place-items:center;width:30px;height:30px;border-radius:var(--r-2);box-shadow:inset 0 0 0 1px rgba(120,140,130,.45);cursor:pointer}
 .bk-swatches>:is([aria-pressed=true],.is-on){outline:2px solid var(--accent);outline-offset:2px}.bk-swatches>:is(button:focus-visible,label:focus-within){outline:2px solid var(--ink);outline-offset:2px}
