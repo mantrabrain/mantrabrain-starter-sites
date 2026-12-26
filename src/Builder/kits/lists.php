@@ -94,7 +94,7 @@ return array(
 				array(
 					$s( 'hero-plain', array( 'eyebrow' => '', 'title' => 'Add your business', 'text' => 'Send us the facts and a photo, and we add your place to the guide.' ) ),
 					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'How it works', 'text' => '', 'items' => $items( $reason, array( array( 'Write to us', 'Name, address, phone and opening hours are enough to begin.' ), array( 'We have a look', 'We check the facts and ask when something is missing.' ), array( 'You are in the guide', 'Your place gets its own page, and you tell us when something changes.' ) ) ) ) ),
-					$s( 'contact-form', array( 'eyebrow' => '', 'title' => 'Tell us about your place', 'text' => '', 'button' => 'Send it' ), 'soft' ),
+					$form( 'New place', array( 'eyebrow' => '', 'title' => 'Tell us about your place', 'text' => '', 'button' => 'Send it' ), array( array( 'short', 'Name of the place' ), array( 'short', 'Address', false ), array( 'longtext', 'What is there, and when is it open?' ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ) ), 'soft' ),
 				),
 				'How your business gets into the guide.',
 				false
@@ -131,7 +131,7 @@ return array(
 				'For employers',
 				array(
 					$s( 'about-split', array( 'eyebrow' => '', 'title' => 'Find people from around here', 'text' => 'A good job ad says what someone does all day, not how dynamic the team is. We help you write it, and take it down when the date is over.', 'text2' => '', 'button' => '', 'button_url' => '', 'photo' => 'lounge' ) ),
-					$s( 'contact-form', array( 'eyebrow' => '', 'title' => 'Send us your job', 'text' => 'What is the work, where is it, and when does it start?', 'button' => 'Send it' ), 'soft' ),
+					$form( 'New job', array( 'eyebrow' => '', 'title' => 'Send us your job', 'text' => 'We read it and put it on the list.', 'button' => 'Send it' ), array( array( 'short', 'What is the work?', true, true ), array( 'short', 'Where is it?', true, true ), array( 'longtext', 'What should people know and be able to do?' ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ) ), 'soft' ),
 				),
 				'How your open position gets into the list.',
 				false

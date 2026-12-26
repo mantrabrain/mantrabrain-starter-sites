@@ -41,7 +41,7 @@ const tabs = [
 
 const App = () => {
 	const [ screen, ...rest ] = useRoute();
-	const { theme, unread, history = [] } = useStore();
+	const { theme, unread, history = [], lists } = useStore();
 	// Everybody sees the launches they have made; only administrators see all.
 	const allowed = ( t ) => ! t[ 2 ] || boot.can[ t[ 2 ] ] || ( t[ 0 ] === 'history' && history.length > 0 );
 	const full = [ 'new', 'studio' ].includes( screen );
@@ -77,6 +77,14 @@ const App = () => {
 			nav.scrollLeft = a.offsetLeft - nav.offsetLeft - ( nav.clientWidth - a.offsetWidth ) / 2;
 		} );
 	}, [ screen, rest[ 0 ] ] );
+
+	// A list that is gone leaves the menu of WordPress, too, without loading the page again.
+	useEffect( () => {
+		( boot.lists?.lists || [] ).forEach( ( { id } ) => {
+			const entry = document.getElementById( 'menu-posts-bk_' + id );
+			entry && ( entry.hidden = ! lists.lists.some( ( l ) => l.id === id ) );
+		} );
+	}, [ lists ] );
 
 	const closed = tabs.find( ( t ) => t[ 0 ] === screen && ! allowed( t ) );
 	const Screen = { '': Home, websites: Websites, sites: Starter, history: History, messages: boot.messages ? Messages : Home, settings: Settings, help: Help, job: JobScreen, new: Create, studio: Studio }[ screen ] || Home;

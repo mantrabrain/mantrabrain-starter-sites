@@ -264,7 +264,7 @@ export const UndoDialog = ( { item, onClose } ) => {
 		}
 	};
 	const names = ( list ) => list.slice( 0, 4 ).map( ( t ) => `“${ t || __( '(no title)', 'blocklify-ai' ) }”` ).join( ', ' ) + ( list.length > 4 ? ' ' + sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), list.length - 4 ) : '' );
-	const gone = look ? Object.entries( look.gone ).filter( ( [ , n ] ) => n ).map( ( [ k, n ] ) => `${ countNames[ k ] || __( 'Other content', 'blocklify-ai' ) }: ${ n }` ) : [];
+	const gone = look ? Object.entries( look.gone ).filter( ( [ , n ] ) => n ).map( ( [ k, n ] ) => `${ countNames[ k ] || look.names[ k ] || __( 'Other content', 'blocklify-ai' ) }: ${ n }` ) : [];
 	const stay = look ? [ ...( look.stay.length ? [ names( look.stay ) ] : [] ), ...look.own ] : [];
 	return (
 		<Confirm title={ sprintf( isLaunch ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger disabled={ ! look || !! look.theme } onClose={ onClose } onYes={ () => undoRecord( item.id ) }>

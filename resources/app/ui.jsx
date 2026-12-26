@@ -7,7 +7,7 @@ import { useKey, boot, photoByName } from './core.js';
 const cx = ( ...names ) => names.filter( Boolean ).join( ' ' );
 
 export const Icon = ( { name, size = 18 } ) => (
-	<svg className="bk-icon" width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={ { __html: icons[ name ] || '' } } />
+	<svg className={ /^(arrow|chevron)-(left|right)$/.test( name ) ? 'bk-icon is-way' : 'bk-icon' } width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={ { __html: icons[ name ] || '' } } />
 );
 
 export const Spinner = ( { size = 18 } ) => <span className="bk-spin"><Icon name="loader-circle" size={ size } /></span>;

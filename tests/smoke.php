@@ -342,6 +342,9 @@ $smoke = new class() {
 				$this->check( ! $gone, "Kit $id, page {$page['title']}: lost " . implode( ', ', $gone ) );
 			}
 
+			// People can write to the owner before a phone number or an email address is filled in.
+			$this->check( (bool) preg_match( '~"section":"(contact-form|form-[a-z]+)"~', wp_json_encode( $site['pages'] ) ), "Kit $id has no form." );
+
 			$again = Sites::clean( $site, $site );
 			unset( $site['updated'], $again['updated'] );
 			$this->check( $again === $site, "Kit $id changes when it is saved a second time." );

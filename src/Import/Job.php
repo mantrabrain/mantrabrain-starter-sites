@@ -266,11 +266,21 @@ final class Job {
 			$gone[ $kind ] = isset( $gone[ $kind ] ) ? $gone[ $kind ] + 1 : 1;
 		}
 
+		// Entries of a list are called what the list is called.
+		$names = array();
+		foreach ( array_keys( $gone ) as $type ) {
+			$object = get_post_type_object( $type );
+			if ( $object ) {
+				$names[ $type ] = $object->labels->name;
+			}
+		}
+
 		$setup = \Blocklify\Core\Access::import() ? Backup::outlook( $record ) : null;
 		$theme = \Blocklify\Core\Access::import() ? Backup::theme( $record ) : '';
 
 		return array(
 			'gone'  => $gone,
+			'names' => $names,
 			'back'  => array_values( $pages['back'] ),
 			'stay'  => array_values( $stay ),
 			'later' => count( $pages['later'] ),
@@ -1290,7 +1300,12 @@ final class Job {
 				Backup::look( $job['record'] );
 			}
 
+			$entries             = "LEFT( p.post_type, 3 ) = 'bk_'";
+			$before              = count( Content::ids( $entries, 0, $job['record'] ) );
 			list( $kept, $back ) = Composer::undo( $job['record'] );
+
+			// A list takes its entries along.
+			$job['state']['removed'] = $before - count( Content::ids( $entries, 0, $job['record'] ) );
 
 			if ( $back ) {
 				$job['state']['back'] = $back;
