@@ -181,6 +181,10 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 
 When you switch the plugin on again, everything is back.
 
+= Are the ready websites accessible? =
+
+An automatic check for WCAG 2.2, levels A and AA (axe-core), finds nothing to object to on all 76 pages of the 21 ready websites. An automatic check cannot see everything, and your own texts, colours and photos matter as much: the look before the launch tells you about photos without a description and colours that are hard to read.
+
 = I use a cache plugin. Do visitors see my changes at once? =
 
 Yes. A new menu, colour, announcement or entry of a list changes many pages at once, so Blocklify tells your cache plugin to forget all saved pages. This works with WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, Speed Optimizer, Hummingbird, Breeze and Nginx Helper. Forms work on saved pages, too. A cache of your host that none of them knows can join with the action `blocklify_ai_clear_cache`.

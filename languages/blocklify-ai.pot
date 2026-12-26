@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:17:58+00:00\n"
+"POT-Creation-Date: 2026-12-26T15:23:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -376,6 +376,7 @@ msgstr ""
 #: src/Blocks/Data.php:75
 #: src/Patterns/Fields.php:85
 #: src/Patterns/Fields.php:131
+#: assets/app.js:59
 #: assets/app.js:62
 #: assets/blocks.js:501
 msgid "Title"
@@ -1550,6 +1551,7 @@ msgstr ""
 #: src/Design/Styles.php:670
 #: src/Patterns/Fields.php:86
 #: src/Patterns/Fields.php:132
+#: assets/app.js:59
 #: assets/app.js:62
 #: assets/blocks.js:202
 #: assets/blocks.js:203
@@ -3565,6 +3567,7 @@ msgstr ""
 #: src/Patterns/Fields.php:88
 #: src/Patterns/Fields.php:134
 #: assets/app.js:4
+#: assets/app.js:59
 #: assets/form-block.js:109
 msgid "Button"
 msgstr ""

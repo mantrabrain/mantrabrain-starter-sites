@@ -116,7 +116,7 @@ export const Home = () => {
 							<div><dt>{ __( 'Theme', 'blocklify-ai' ) }</dt><dd>{ boot.theme.name }</dd></div>
 							<div><dt>{ __( 'AI', 'blocklify-ai' ) }</dt><dd>{ ai.ready ? sprintf( /* translators: %d: number */ __( 'Ready, %d requests this month', 'blocklify-ai' ), ai.usage.requests ) : boot.can.manage ? <a href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</a> : __( 'Not set up', 'blocklify-ai' ) }</dd></div>
 							{ unread > 0 && <div><dt>{ __( 'Messages', 'blocklify-ai' ) }</dt><dd><a href="#/messages">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</a></dd></div> }
-							{ history[ 0 ] && <div><dt>{ __( 'Last change', 'blocklify-ai' ) }</dt><dd><a href="#/history">{ history[ 0 ].title }</a>, { ago( history[ 0 ].started ) }</dd></div> }
+							{ history[ 0 ] && <div><dt>{ __( 'Last change', 'blocklify-ai' ) }</dt><dd><a href="#/history" className="bk-under">{ history[ 0 ].title }</a>, { ago( history[ 0 ].started ) }</dd></div> }
 						</dl></Card>
 						{ others.length > 0 && <Card title={ __( 'Other websites', 'blocklify-ai' ) } action={ others.length > 4 && <a href="#/websites">{ __( 'All', 'blocklify-ai' ) }</a> }>
 							<ul className="bk-list">

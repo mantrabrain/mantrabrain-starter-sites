@@ -14,7 +14,7 @@ const pageCss = `
 [data-bk-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
 [data-bk-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
 [data-bk-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
-[data-bk-missing]{opacity:.55;border-bottom:1.5px dashed currentColor}
+[data-bk-missing]{opacity:.72;border-bottom:1.5px dashed currentColor}
 .bk-slot a{cursor:default}
 .bk-slot .bk-whole .wp-block-button__link::after{content:none!important}
 .bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
@@ -109,7 +109,7 @@ export class Mirror {
 			return;
 		}
 		const style = this.doc.createElement( 'style' );
-		style.textContent = '.bk-slot[data-bk-off]{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.55}html{scrollbar-width:none}';
+		style.textContent = '.bk-slot[data-bk-off]{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.72}html{scrollbar-width:none}';
 		this.live = this.doc.createElement( 'style' );
 		this.doc.head.append( style, this.live );
 		this.doc.addEventListener( 'click', ( e ) => {
@@ -295,6 +295,8 @@ export class Canvas {
 		root.querySelectorAll( '[data-bk-field]' ).forEach( ( el ) => {
 			el.setAttribute( 'contenteditable', 'true' );
 			el.setAttribute( 'role', 'textbox' );
+			// Screen readers say what this is before they read it.
+			el.setAttribute( 'aria-label', el.closest( 'h1,h2,h3,h4' ) ? __( 'Title', 'blocklify-ai' ) : el.closest( '.wp-block-button,button' ) ? __( 'Button', 'blocklify-ai' ) : __( 'Text', 'blocklify-ai' ) );
 			el.spellcheck = true;
 		} );
 	}

@@ -44,7 +44,7 @@ body.toplevel_page_blocklify-ai #wpfooter,body.appearance_page_starter-sites #wp
 .bk-app h2{font-size:var(--t-md);letter-spacing:-.011em}
 .bk-app h3{font-size:var(--t)}
 .bk-app p{font-size:var(--t);color:var(--soft-ink);max-width:68ch}
-.bk-app a{color:var(--accent-ink)}
+.bk-app a{color:var(--accent-ink)}.bk-app .bk-under{text-underline-offset:.18em}
 .bk-app :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
 .bk-app a:focus{box-shadow:none}
 .bk-app :is(h1,h2):focus{outline:none}
@@ -197,7 +197,7 @@ body:has(.bk-studio) .bk-toasts{inset-block:68px auto}
 .bk-facts dt{color:var(--soft-ink)}.bk-facts dd{text-align:end}
 .bk-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .bk-list a{display:inline-flex;align-items:center;gap:10px;font-weight:500}
-:is(.bk-list,.bk-facts) a:not(:hover){text-decoration:none}
+:is(.bk-list,.bk-facts) a:not(:hover,.bk-under){text-decoration:none}
 .bk-list i{width:12px;height:12px;border-radius:4px}
 .bk-list span{color:var(--soft-ink);font-size:var(--t-sm)}
 .bk-sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}

@@ -76,6 +76,13 @@ What this does not say: it is one page on a local server without a cache, and mo
 Elementor's newer elements, with other themes or with a cache can come out differently. Beaver Builder, Divi and Bricks were not
 measured.
 
+## Accessibility, measured
+
+December 2026, axe-core, WCAG 2.2 levels A and AA, in Firefox with the theme Twenty Twenty-Five: no violations on the 76 pages of the
+21 ready websites, and none on the screens of Blocklify itself, light and dark, on a computer; on a phone, the screens in light.
+An automatic check finds only a part of the barriers. Nobody has tested with a screen reader so far, and other builders were not
+measured.
+
 ## Next, in this order
 
 1. Drawing the card of a list of entries freely.
