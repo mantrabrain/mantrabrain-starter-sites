@@ -89,7 +89,7 @@ export const Home = () => {
 				{ last && <Button icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
 			</header>
 
-			{ last ? (
+			{ last ? ( <>
 				<div className="bk-home">
 					<SiteCard site={ last } large />
 					<aside>
@@ -106,7 +106,8 @@ export const Home = () => {
 						</Card> }
 					</aside>
 				</div>
-			) : <><Ways /><FirstDesigns /></> }
+				<Card className="is-bare" title={ __( 'Start another one', 'blocklify-ai' ) }><Ways /></Card>
+			</> ) : <><Ways /><FirstDesigns /></> }
 		</main>
 	);
 };
@@ -119,7 +120,7 @@ export const Websites = () => {
 				<div><h1>{ __( 'My websites', 'blocklify-ai' ) }</h1><p>{ __( 'Everything you work on in the studio. You can keep several versions and launch the one you like.', 'blocklify-ai' ) }</p></div>
 				<Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button>
 			</header>
-			{ sites.length ? <div className="bk-sites">{ sites.map( ( s ) => <SiteCard key={ s.id } site={ s } /> ) }</div> : (
+			{ sites.length ? <div className="bk-sites">{ sites.map( ( s ) => <SiteCard key={ s.id } site={ s } /> ) }<a className="bk-sites__new" href="#/new"><Icon name="plus" size={ 22 } />{ __( 'New website', 'blocklify-ai' ) }</a></div> : (
 				<Empty icon="globe" title={ __( 'No website yet', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/new">{ __( 'Make the first one', 'blocklify-ai' ) }</Button> }>
 					{ __( 'It takes three steps: the kind of business, your name, and a look.', 'blocklify-ai' ) }
 				</Empty>
@@ -149,10 +150,22 @@ export const countNames = {
 	kept: __( 'Kept, because you changed them', 'blocklify-ai' ),
 	terms: __( 'Categories and tags', 'blocklify-ai' ),
 	term: __( 'Categories and tags', 'blocklify-ai' ),
+	menus: __( 'Menus', 'blocklify-ai' ),
+	existing: __( 'Already there', 'blocklify-ai' ),
+	failed: __( 'Images that could not be loaded', 'blocklify-ai' ),
 };
 export const Counts = ( { counts } ) => {
 	const list = Object.entries( counts || {} ).filter( ( [ , n ] ) => n > 0 );
-	return list.length ? <ul className="bk-counts">{ list.map( ( [ k, n ] ) => <li key={ k }><strong>{ n }</strong> { countNames[ k ] || k }</li> ) }</ul> : null;
+	// What was made comes first, what was not made last.
+	const last = ( [ k ] ) => [ 'existing', 'failed' ].indexOf( k );
+	list.sort( ( a, b ) => last( a ) - last( b ) );
+	return list.length ? <ul className="bk-counts">{ list.map( ( [ k, n ] ) => <li key={ k } className={ k === 'failed' ? 'is-bad' : undefined }><strong>{ n }</strong> { countNames[ k ] || k }</li> ) }</ul> : null;
+};
+
+/* A few lines stand open. A long list is folded, so that it does not bury the pages. */
+const LogLines = ( { log } ) => {
+	const lines = log.map( ( [ type, text ], i ) => <p key={ i } className={ 'bk-log__line is-' + type }>{ text }</p> );
+	return lines.length > 3 ? <details className="bk-more"><summary>{ sprintf( /* translators: %d: number */ __( 'Good to know (%d)', 'blocklify-ai' ), lines.length ) }</summary><div className="bk-log__lines">{ lines }</div></details> : lines;
 };
 
 export const History = () => {
@@ -187,7 +200,7 @@ export const History = () => {
 								<div className="bk-log__more">
 									<Counts counts={ item.counts } />
 									{ item.pages.length > 0 && <ul className="bk-list">{ item.pages.map( ( p ) => <li key={ p.edit }><a href={ p.url } target="_blank" rel="noreferrer">{ p.title }</a><a href={ p.edit }>{ __( 'Edit', 'blocklify-ai' ) }</a></li> ) }</ul> }
-									{ item.log.map( ( [ type, text ], i ) => <p key={ i } className={ 'bk-log__line is-' + type }>{ text }</p> ) }
+									<LogLines log={ item.log } />
 									{ ! item.log.length && ! item.pages.length && ! Object.keys( item.counts ).length && <p>{ __( 'There is nothing more to tell about this entry.', 'blocklify-ai' ) }</p> }
 									<Button small kind="ghost" icon="trash-2" onClick={ () => forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button>
 								</div>
@@ -229,10 +242,8 @@ export const Help = () => {
 				<div><h1>{ __( 'Help', 'blocklify-ai' ) }</h1><p>{ __( 'Short answers to what people ask first.', 'blocklify-ai' ) }</p></div>
 				<Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button>
 			</header>
-			<div className="bk-home">
-			<Card title={ __( 'Questions', 'blocklify-ai' ) }><div className="bk-help">{ topics.map( ( [ q, a ] ) => <details key={ q }><summary>{ q }</summary><p>{ a }</p></details> ) }</div></Card>
-			<Card title={ __( 'Keys in the studio', 'blocklify-ai' ) }>			<dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl></Card>
-			</div>
+			<Card title={ __( 'Questions', 'blocklify-ai' ) }><dl className="bk-help">{ topics.map( ( [ q, a ] ) => <div key={ q }><dt>{ q }</dt><dd>{ a }</dd></div> ) }</dl></Card>
+			<Card title={ __( 'Keys in the studio', 'blocklify-ai' ) }><dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl></Card>
 		</main>
 	);
 };

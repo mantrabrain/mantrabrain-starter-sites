@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T09:03:33+00:00\n"
+"POT-Creation-Date: 2026-12-26T09:21:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -4552,6 +4552,10 @@ msgid "Other websites"
 msgstr ""
 
 #: assets/app.js:3
+msgid "Start another one"
+msgstr ""
+
+#: assets/app.js:3
 msgid "Everything you work on in the studio. You can keep several versions and launch the one you like."
 msgstr ""
 
@@ -4641,6 +4645,18 @@ msgstr ""
 
 #: assets/app.js:3
 msgid "Categories and tags"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Menus"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Already there"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Images that could not be loaded"
 msgstr ""
 
 #: assets/app.js:3
@@ -4889,10 +4905,6 @@ msgstr ""
 
 #: assets/app.js:3
 msgid "Images"
-msgstr ""
-
-#: assets/app.js:3
-msgid "Menus"
 msgstr ""
 
 #: assets/app.js:3
@@ -5299,7 +5311,7 @@ msgid "The AI needs a provider first"
 msgstr ""
 
 #: assets/app.js:3
-msgid "Blocklify AI works with your own account at an AI service, so that you decide what it costs. Until one is set up, there are no AI texts here, and no pretended ones either."
+msgid "Blocklify AI works with your own account at an AI service, so that you decide what it costs. Everything else works without it."
 msgstr ""
 
 #: assets/app.js:3

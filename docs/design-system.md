@@ -25,6 +25,8 @@ Space goes in steps of 4: 4, 8, 12, 16, 20, 24, 32.
 They are in `resources/app/ui.jsx`: `Button`, `Card`, `Notice`, `Empty`, `Badge`, `Field`, `Text`, `Select`, `Toggle`,
 `Choice`, `Range`, `Dialog`, `Confirm`, `Menu`, `Mini`, `Icon`.
 
+- A page uses the whole width of the window. Only running text and fields have a limit, so that lines stay readable; what
+  is left over goes to more columns and larger pictures.
 - One primary button on a screen or in a window. Everything else is plain or ghost.
 - Content stands on a `Card`, not on the ground. `is-rows` puts the question left and the answer right, and one below the
   other on a phone.

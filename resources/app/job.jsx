@@ -147,7 +147,7 @@ export const JobScreen = () => {
 	useEffect( () => {
 		! job && go( '' );
 	}, [ job ] );
-	return job ? <main className="bk-page is-narrow"><div className="bk-panel"><JobView job={ job } /></div></main> : null;
+	return job ? <main className="bk-page"><div className="bk-panel"><JobView job={ job } /></div></main> : null;
 };
 
 /* A line on the other screens while something runs or waits for an answer. */

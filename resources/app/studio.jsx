@@ -901,7 +901,12 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 			const id = uid();
 			const hero = sectionBySlug[ 'hero-plain' ];
 			change( ( d ) => {
-				d.pages.push( { id, title: __( 'New page', 'blocklify-ai' ), slug: '', home: false, menu: true, seo: { title: '', description: '' }, sections: [ { id: uid(), section: 'hero-plain', data: clone( hero.example ), design: { tone: hero.tone, space: 'normal', width: 'normal', hide: [] }, sample: true } ] } );
+				const name = __( 'New page', 'blocklify-ai' );
+				let title = name;
+				for ( let n = 2; d.pages.some( ( p ) => p.title === title ); n++ ) {
+					title = name + ' ' + n;
+				}
+				d.pages.push( { id, title, slug: '', home: false, menu: true, seo: { title: '', description: '' }, sections: [ { id: uid(), section: 'hero-plain', data: { ...clone( hero.example ), title }, design: { tone: hero.tone, space: 'normal', width: 'normal', hide: [] }, sample: true } ] } );
 			} );
 			open( id );
 		} }>{ __( 'New page', 'blocklify-ai' ) }</Button>
