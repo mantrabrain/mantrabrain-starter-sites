@@ -651,7 +651,51 @@ $smoke = new class() {
 			wp_delete_post( $id, true );
 		}
 
-		return count( $all ) . ' ways a page can be built';
+		// A very long tag, as page builders write them.
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => '[et_pb_section ' . str_repeat( 'some_setting="a value of a setting" ', 3000 ) . '][et_pb_row][et_pb_column][et_pb_text]<p>Smoke text</p>[/et_pb_text][/et_pb_column][/et_pb_row][/et_pb_section]' ) );
+		$this->check( false !== strpos( wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( get_post( $id ) ) ) ), 'Smoke text' ), 'A page with a very long tag is read as empty.' );
+		wp_delete_post( $id, true );
+
+		// The page of a launch that cannot be copied stays as it is, a private page stays private, and a live page is no draft.
+		foreach ( array( 'full' => 'publish', 'private' => 'private', 'draft' => 'publish' ) as $what => $status ) {
+			$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => $status, 'post_title' => 'Smoke', 'post_content' => '<!-- wp:paragraph --><p>Smoke before</p><!-- /wp:paragraph -->' ) );
+			$made = \Blocklify\Move\Mover::make( array( $id ), 'theme' );
+			$site = Sites::get( $made['site']['id'] );
+
+			if ( 'draft' === $what ) {
+				// As a launch leaves it that was stopped on the way.
+				$site['pages'][0]['post_id'] = $id;
+				$site['pages'][0]['hash']    = '';
+				Sites::write( $site );
+			}
+
+			$refuse = static function ( $sql ) {
+				return false !== strpos( $sql, 'blocklify_ai_before_' ) && preg_match( '/^\s*(INSERT|UPDATE)/i', $sql ) ? 'INSERT INTO there_is_no_such_table VALUES (1)' : $sql;
+			};
+			if ( 'full' === $what ) {
+				add_filter( 'query', $refuse );
+			}
+			$this->rest( 'POST', '/sites/' . $site['id'] . '/launch', array( 'publish' => 'draft' !== $what, 'replace' => 'draft' !== $what ) );
+			$job = $this->finish();
+			remove_filter( 'query', $refuse );
+			clean_post_cache( $id );
+			$post = get_post( $id );
+
+			$this->check( $status === $post->post_status, "Launch in place of a page ($what): it is {$post->post_status} now." );
+			$this->check( 'private' === $what || false !== strpos( $post->post_content, 'wp:paragraph --><p>Smoke before' ), "Launch in place of a page ($what): its text is gone." );
+			$this->check( ( 'full' === $what ? 'failed' : 'done' ) === $job['status'], "Launch in place of a page ($what): it ended with {$job['status']}." );
+
+			if ( 'failed' === $job['status'] ) {
+				Job::cancel();
+			}
+			$this->rest( 'POST', '/undo', array( 'record' => $job['record'] ) );
+			$this->finish();
+			History::remove( $job['record'] );
+			Sites::delete( $site['id'] );
+			wp_delete_post( $id, true );
+		}
+
+		return count( $all ) . ' ways a page can be built, 3 launches in place of a page';
 	}
 
 	/**

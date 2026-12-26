@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:06:16+00:00\n"
+"POT-Creation-Date: 2026-12-26T15:17:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -496,7 +496,7 @@ msgstr ""
 
 #: src/Blocks/Extra.php:55
 #: src/Lists/Page.php:384
-#: src/Move/Html.php:523
+#: src/Move/Html.php:538
 #: src/Patterns/Fields.php:102
 #: assets/blocks.js:447
 msgid "Map"
@@ -883,11 +883,11 @@ msgstr ""
 msgid "Header, the page without its title, footer."
 msgstr ""
 
-#: src/Builder/Composer.php:163
+#: src/Builder/Composer.php:165
 msgid "Your latest posts"
 msgstr ""
 
-#: src/Builder/Composer.php:208
+#: src/Builder/Composer.php:210
 #: src/Builder/Preview.php:209
 #: src/Builder/Sites.php:423
 #: src/Rest/Api.php:422
@@ -895,43 +895,53 @@ msgstr ""
 msgid "This website is not here any more."
 msgstr ""
 
-#: src/Builder/Composer.php:228
+#: src/Builder/Composer.php:230
 msgid "The colors and fonts of the whole site stay as they are. An administrator can change them with a launch."
 msgstr ""
 
 #. translators: %s: title of a page
-#: src/Builder/Composer.php:299
+#: src/Builder/Composer.php:306
 #, php-format
 msgid "\"%s\" was left out. Launch again to add it."
 msgstr ""
 
 #. translators: %s: title of a page
-#: src/Builder/Composer.php:302
+#: src/Builder/Composer.php:309
 #, php-format
 msgid "\"%s\" stays as it is, because your account may not change this page."
 msgstr ""
 
 #. translators: %s: title of a page
-#: src/Builder/Composer.php:305
+#: src/Builder/Composer.php:312
 #, php-format
 msgid "\"%s\" was changed in the block editor and stays as it is there."
 msgstr ""
 
+#: src/Builder/Composer.php:316
+msgid "The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host."
+msgstr ""
+
+#. translators: %s: title of a page
+#: src/Builder/Composer.php:327
+#, php-format
+msgid "\"%s\" stays private, as it was. You can make it public in the list of pages."
+msgstr ""
+
 #. translators: %d: number of drafts
-#: src/Builder/Composer.php:392
+#: src/Builder/Composer.php:408
 #, php-format
 msgid "%d sample articles are waiting as drafts under Posts."
 msgstr ""
 
-#: src/Builder/Composer.php:884
+#: src/Builder/Composer.php:904
 msgid "No menu was made, because no page of it is published yet."
 msgstr ""
 
-#: src/Builder/Composer.php:901
+#: src/Builder/Composer.php:921
 msgid "The header of your theme shows a certain menu. Choose the new menu there in the site editor."
 msgstr ""
 
-#: src/Builder/Composer.php:907
+#: src/Builder/Composer.php:927
 msgid "Your theme has no place for a menu, so none was made."
 msgstr ""
 
@@ -1586,7 +1596,7 @@ msgstr ""
 
 #: src/Forms/Form.php:59
 #: src/Forms/Messages.php:624
-#: src/Move/Html.php:289
+#: src/Move/Html.php:304
 #: src/Patterns/Fields.php:106
 #: assets/app.js:64
 #: assets/form-block.js:108
@@ -1971,7 +1981,7 @@ msgstr ""
 #. translators: 1: name of an image, 2: error
 #: src/Import/Ambikly.php:182
 #: src/Import/Importer.php:606
-#: src/Import/Job.php:1114
+#: src/Import/Job.php:1115
 #, php-format
 msgid "Could not fetch the image \"%1$s\": %2$s"
 msgstr ""
@@ -1984,53 +1994,53 @@ msgstr ""
 msgid "Could not import \"%1$s\": %2$s"
 msgstr ""
 
-#: src/Import/Backup.php:303
+#: src/Import/Backup.php:307
 msgid "the title of the site"
 msgstr ""
 
-#: src/Import/Backup.php:304
+#: src/Import/Backup.php:308
 msgid "the tagline"
 msgstr ""
 
-#: src/Import/Backup.php:305
-#: src/Import/Backup.php:306
+#: src/Import/Backup.php:309
+#: src/Import/Backup.php:310
 msgid "the front page"
 msgstr ""
 
-#: src/Import/Backup.php:307
+#: src/Import/Backup.php:311
 msgid "the page of the articles"
 msgstr ""
 
-#: src/Import/Backup.php:308
+#: src/Import/Backup.php:312
 msgid "the articles that stay on top"
 msgstr ""
 
-#: src/Import/Backup.php:321
+#: src/Import/Backup.php:325
 msgid "settings of the shop"
 msgstr ""
 
 #. translators: %d: number of settings
-#: src/Import/Backup.php:329
+#: src/Import/Backup.php:333
 #, php-format
 msgid "%d setting of the theme"
 msgid_plural "%d settings of the theme"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/Backup.php:336
+#: src/Import/Backup.php:340
 msgid "the menus you have put in place"
 msgstr ""
 
-#: src/Import/Backup.php:341
+#: src/Import/Backup.php:345
 msgid "the additional CSS"
 msgstr ""
 
-#: src/Import/Backup.php:346
+#: src/Import/Backup.php:350
 msgid "the styles in the site editor"
 msgstr ""
 
 #. translators: %d: number of widgets
-#: src/Import/Backup.php:371
+#: src/Import/Backup.php:375
 #, php-format
 msgid "%d widget"
 msgid_plural "%d widgets"
@@ -2038,18 +2048,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a theme
-#: src/Import/Backup.php:436
+#: src/Import/Backup.php:440
 #, php-format
 msgid "The earlier setup belongs to the theme %s. Activate that theme first. Nothing has been changed so far."
 msgstr ""
 
 #. translators: %s: name of a menu
-#: src/Import/Backup.php:574
+#: src/Import/Backup.php:578
 #, php-format
 msgid "%s (before import)"
 msgstr ""
 
-#: src/Import/Backup.php:599
+#: src/Import/Backup.php:603
 msgid "There is no earlier setup to go back to."
 msgstr ""
 
@@ -2135,103 +2145,103 @@ msgstr ""
 msgid "This import cannot be undone."
 msgstr ""
 
-#: src/Import/Job.php:404
+#: src/Import/Job.php:405
 msgid "Another import or launch has not ended yet. Continue it or stop it first."
 msgstr ""
 
-#: src/Import/Job.php:428
+#: src/Import/Job.php:429
 msgid "There is nothing to continue."
 msgstr ""
 
-#: src/Import/Job.php:449
+#: src/Import/Job.php:450
 msgid "There is nothing to stop."
 msgstr ""
 
 #. translators: %s: name of a step
-#: src/Import/Job.php:635
+#: src/Import/Job.php:636
 #, php-format
 msgid "The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP."
 msgstr ""
 
-#: src/Import/Job.php:740
+#: src/Import/Job.php:741
 msgid "A file of this site is missing."
 msgstr ""
 
 #. translators: %s: error
-#: src/Import/Job.php:753
+#: src/Import/Job.php:754
 #, php-format
 msgid "The demo server could not be reached: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: src/Import/Job.php:760
+#: src/Import/Job.php:761
 #: src/Import/Remote.php:54
 #, php-format
 msgid "The demo server answered with error %d."
 msgstr ""
 
-#: src/Import/Job.php:765
+#: src/Import/Job.php:766
 msgid "A file of this site is too large to import."
 msgstr ""
 
-#: src/Import/Job.php:864
-#: src/Import/Job.php:927
+#: src/Import/Job.php:865
+#: src/Import/Job.php:928
 msgid "The uploads folder cannot be written to."
 msgstr ""
 
-#: src/Import/Job.php:886
+#: src/Import/Job.php:887
 msgid "This site has no file with design settings, so the design of your theme stays."
 msgstr ""
 
-#: src/Import/Job.php:904
+#: src/Import/Job.php:905
 msgid "This site has no readable widgets file, so no widgets were placed."
 msgstr ""
 
-#: src/Import/Job.php:915
+#: src/Import/Job.php:916
 msgid "This site has no file with products, so none were added."
 msgstr ""
 
-#: src/Import/Job.php:938
+#: src/Import/Job.php:939
 msgid "Your current setup could not be saved, so nothing was changed."
 msgstr ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:980
+#: src/Import/Job.php:981
 #, php-format
 msgid "%d items of the earlier demo stay, because you changed them or still use them."
 msgstr ""
 
 #. translators: 1: number of items, 2: type of content, for example product
-#: src/Import/Job.php:999
-#: src/Import/Job.php:1098
+#: src/Import/Job.php:1000
+#: src/Import/Job.php:1099
 #, php-format
 msgid "%1$d items of the type \"%2$s\" were left out, because the plugin they belong to is not active."
 msgstr ""
 
-#: src/Import/Job.php:1050
+#: src/Import/Job.php:1051
 msgid "The downloaded files are gone. Undo this import and start again."
 msgstr ""
 
 #. translators: %d: number of menu entries
-#: src/Import/Job.php:1096
+#: src/Import/Job.php:1097
 #, php-format
 msgid "%d menu entries were left out, because their pages were not imported."
 msgstr ""
 
 #. translators: %d: number of images
-#: src/Import/Job.php:1129
+#: src/Import/Job.php:1130
 #, php-format
 msgid "%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there."
 msgstr ""
 
 #. translators: 1: name of a photo, 2: error
-#: src/Import/Job.php:1190
+#: src/Import/Job.php:1191
 #, php-format
 msgid "Could not add the photo \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Import/Job.php:1316
+#: src/Import/Job.php:1317
 #, php-format
 msgid "%d page stays as it is, because somebody changed it after the launch."
 msgid_plural "%d pages stay as they are, because somebody changed them after the launch."
@@ -2239,7 +2249,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:1329
+#: src/Import/Job.php:1330
 #, php-format
 msgid "%d item stays, because you changed it or still use it."
 msgid_plural "%d items stay, because you changed them or still use them."
@@ -2247,13 +2257,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products
-#: src/Import/Job.php:1333
+#: src/Import/Job.php:1334
 #, php-format
 msgid "%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there."
 msgstr ""
 
 #. translators: %s: list, for example "2 widgets, the tagline"
-#: src/Import/Job.php:1351
+#: src/Import/Job.php:1352
 #, php-format
 msgid "You have changed these since then, so they stay as they are: %s."
 msgstr ""
@@ -3384,15 +3394,19 @@ msgstr ""
 msgid "Photo or button in a tab"
 msgstr ""
 
-#: src/Move/Html.php:429
+#: src/Move/Html.php:50
+msgid "End of a very long text"
+msgstr ""
+
+#: src/Move/Html.php:444
 msgid "Photo in an answer"
 msgstr ""
 
-#: src/Move/Html.php:473
+#: src/Move/Html.php:488
 msgid "Photo that is not in your media library"
 msgstr ""
 
-#: src/Move/Html.php:530
+#: src/Move/Html.php:545
 msgid "Frame of another website"
 msgstr ""
 
@@ -3409,6 +3423,10 @@ msgstr ""
 
 #: src/Move/Mover.php:137
 msgid "Choose at least one page."
+msgstr ""
+
+#: src/Move/Mover.php:414
+msgid "Section at the end of a very long page"
 msgstr ""
 
 #. translators: %s: date
@@ -11226,6 +11244,10 @@ msgid "Make the pages public"
 msgstr ""
 
 #: assets/app.js:64
+msgid "These drafts will be pages of their own: later they stand beside the old pages and do not take their place. To look at everything first, use the preview or the link for guests."
+msgstr ""
+
+#: assets/app.js:64
 msgid "Off makes drafts that only you can see."
 msgstr ""
 
@@ -11239,6 +11261,11 @@ msgstr ""
 
 #: assets/app.js:64
 msgid "Their addresses stay, so links and search results lead to the new pages. Undo brings the old pages back. Off makes new pages beside them."
+msgstr ""
+
+#: assets/app.js:64
+#, js-format
+msgid "The old page stays public beside the new one: %s. When the new one is right, make the old one a draft in the list of pages."
 msgstr ""
 
 #: assets/app.js:64
@@ -11402,7 +11429,7 @@ msgid "More choices"
 msgstr ""
 
 #: assets/app.js:64
-msgid "How your site is set up now is saved first. An administrator can undo the launch under History."
+msgid "How your site is set up now is saved first. You can undo the launch under History."
 msgstr ""
 
 #: assets/app.js:64

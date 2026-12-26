@@ -43,8 +43,8 @@ final class Backup {
 			return true;
 		}
 
-		if ($backup) {
-			update_option(self::EARLIER . $record, $backup, false);
+		if ($backup && !\Blocklify\Core\Settings::put(self::EARLIER . $record, $backup)) {
+			return false;
 		}
 
 		$names = array(
@@ -68,9 +68,13 @@ final class Backup {
 			$backup['options'][$name] = self::read($name);
 		}
 
-		update_option(self::OPTION, $backup, false);
+		if (\Blocklify\Core\Settings::put(self::OPTION, $backup)) {
+			return true;
+		}
 
-		return (bool) self::get();
+		delete_option(self::EARLIER . $record);
+
+		return false;
 	}
 
 	/**

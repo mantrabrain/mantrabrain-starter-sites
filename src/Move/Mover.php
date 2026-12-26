@@ -410,7 +410,11 @@ final class Mover {
 			$out = array_merge( $out, self::section( array( 'in' => $loose, 'dir' => 'col', 'loose' => true ) ) );
 		}
 
-		return array_slice( $out, 0, 40 );
+		foreach ( array_slice( $out, Sites::MOST_SECTIONS ) as $ignored ) {
+			Html::leave( __( 'Section at the end of a very long page', 'blocklify-ai' ) );
+		}
+
+		return array_slice( $out, 0, Sites::MOST_SECTIONS );
 	}
 
 	/**

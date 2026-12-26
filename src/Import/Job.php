@@ -275,8 +275,8 @@ final class Job {
 			}
 		}
 
-		$setup = \Blocklify\Core\Access::import() ? Backup::outlook( $record ) : null;
-		$theme = \Blocklify\Core\Access::import() ? Backup::theme( $record ) : '';
+		$setup = Backup::outlook( $record );
+		$theme = Backup::theme( $record );
 
 		return array(
 			'gone'  => $gone,
@@ -324,7 +324,7 @@ final class Job {
 
 		$backup = Backup::get();
 		$steps  = array( 'remove' );
-		$theme  = \Blocklify\Core\Access::import() ? Backup::theme( $record ) : '';
+		$theme  = Backup::theme( $record );
 
 		if ( $theme ) {
 			self::unlock();
@@ -332,8 +332,9 @@ final class Job {
 			return Backup::other_theme( $theme );
 		}
 
-		// The setup only goes back when this import was the last one to change it.
-		if ( $backup && $backup['record'] === $record && \Blocklify\Core\Access::import() ) {
+		// The setup only goes back when this import was the last one to change it. Editors take back only their own launches, and
+		// the copy holds only what the launch itself has changed.
+		if ( $backup && $backup['record'] === $record ) {
 			$steps[] = 'restore';
 		}
 

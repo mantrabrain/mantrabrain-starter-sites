@@ -39,6 +39,21 @@ final class Html {
 	}
 
 	/**
+	 * Cut a text that is too long for its place, and say so.
+	 *
+	 * @param string $text
+	 * @param int    $most
+	 * @return string
+	 */
+	private static function shorten( $text, $most ) {
+		if ( mb_strlen( $text ) > $most ) {
+			self::leave( __( 'End of a very long text', 'blocklify-ai' ) );
+		}
+
+		return Blocks::cut( $text, $most );
+	}
+
+	/**
 	 * @param string $html
 	 * @return array[]
 	 */
@@ -208,7 +223,7 @@ final class Html {
 				$cite && $cite->parentNode->removeChild( $cite );
 				$text = self::inner( $el );
 				if ( '' !== trim( wp_strip_all_tags( $text ) ) ) {
-					$list[] = array( 'kind' => 'quote', 'text' => Blocks::cut( $text, self::MOST ), 'label' => $who );
+					$list[] = array( 'kind' => 'quote', 'text' => self::shorten( $text, self::MOST ), 'label' => $who );
 				}
 				return;
 
@@ -352,7 +367,7 @@ final class Html {
 	 */
 	public static function title( $html, $level = 2 ) {
 		$text = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/<br\s*\/?>/i', ' ', (string) $html ) ) );
-		$text = Blocks::cut( Blocks::text( wp_kses( $text, array( 'em' => array(), 'strong' => array(), 'a' => array( 'href' => true ) ) ) ), 280 );
+		$text = self::shorten( Blocks::text( wp_kses( $text, array( 'em' => array(), 'strong' => array(), 'a' => array( 'href' => true ) ) ) ), 280 );
 
 		return array( 'kind' => 'title', 'text' => $text, 'size' => $level < 3 ? 'large' : ( 3 === $level ? 'normal' : 'small' ) );
 	}
@@ -396,7 +411,7 @@ final class Html {
 		$now   = '';
 
 		foreach ( $rows as $row ) {
-			$row = Blocks::cut( str_replace( "\n", ' ', $row ), 900 );
+			$row = self::shorten( str_replace( "\n", ' ', $row ), 900 );
 			if ( '' !== $now && mb_strlen( $now . $row ) > self::MOST ) {
 				$parts[] = $now;
 				$now     = '';
@@ -431,7 +446,7 @@ final class Html {
 			$words[] = isset( $piece['text'] ) ? ( 'list' === $piece['kind'] ? '• ' . str_replace( array( "\n", '<br>' ), "\n• ", $piece['text'] ) : $piece['text'] ) : ( isset( $piece['button'] ) && $piece['button_url'] && 0 !== strpos( $piece['button_url'], 'page:' ) ? '<a href="' . esc_url( $piece['button_url'] ) . '">' . esc_html( $piece['button'] ) . '</a>' : '' );
 		}
 
-		return array( 'kind' => 'answer', 'question' => mb_substr( trim( wp_strip_all_tags( (string) $question ) ), 0, 280 ), 'text' => Blocks::cut( implode( "\n", array_filter( $words ) ), 1900 ) );
+		return array( 'kind' => 'answer', 'question' => mb_substr( trim( wp_strip_all_tags( (string) $question ) ), 0, 280 ), 'text' => self::shorten( implode( "\n", array_filter( $words ) ), 1900 ) );
 	}
 
 	/**

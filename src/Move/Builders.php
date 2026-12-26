@@ -612,7 +612,7 @@ final class Builders {
 
 			case 'slides':
 				$list = array();
-				foreach ( array_slice( $rows( 'slides' ), 0, 4 ) as $row ) {
+				foreach ( $rows( 'slides' ) as $row ) {
 					$list = array_merge( $list, self::reason( '', isset( $row['heading'] ) ? $row['heading'] : '', isset( $row['description'] ) ? $row['description'] : '' ), self::button( isset( $row['button_text'] ) ? $row['button_text'] : '', isset( $row['link'] ) ? $row['link'] : '' ) );
 				}
 
@@ -1027,7 +1027,8 @@ final class Builders {
 	private static function tree( $text, $prefix ) {
 		$root  = array( 'name' => '', 'attrs' => array(), 'in' => array(), 'text' => '' );
 		$stack = array( $root );
-		$parts = preg_split( '/(\[\/?' . $prefix . '[\w-]+(?:\s(?:[^\]"\']|"[^"]*"|\'[^\']*\')*)?\])/', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$parts = preg_split( '/(\[\/?' . $prefix . '[\w-]+(?:\s(?:[^\]"\']++|"[^"]*+"|\'[^\']*+\')*+)?\])/', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$parts = is_array( $parts ) ? $parts : array( $text );
 
 		foreach ( $parts as $part ) {
 			$last = count( $stack ) - 1;

@@ -1872,10 +1872,12 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 	}
 	const toggle = ( name ) => ( v ) => setO( { ...o, [ name ]: v } );
 	const old = plan ? plan.pages.filter( ( p ) => p.action === 'replace' ).length : 0;
+	const beside = plan ? plan.pages.filter( ( p ) => p.beside ) : [];
 	const instead = o.replace && o.publish && plan?.can_publish;
 	const choices = () => <>
-		<Toggle label={ __( 'Make the pages public', 'blocklify-ai' ) } help={ plan.can_publish ? __( 'Off makes drafts that only you can see.', 'blocklify-ai' ) : __( 'Your account may only make drafts.', 'blocklify-ai' ) } checked={ o.publish && plan.can_publish } disabled={ ! plan.can_publish } onChange={ toggle( 'publish' ) } />
+		<Toggle label={ __( 'Make the pages public', 'blocklify-ai' ) } help={ plan.can_publish ? ( old > 0 && ! o.publish ? __( 'These drafts will be pages of their own: later they stand beside the old pages and do not take their place. To look at everything first, use the preview or the link for guests.', 'blocklify-ai' ) : __( 'Off makes drafts that only you can see.', 'blocklify-ai' ) ) : __( 'Your account may only make drafts.', 'blocklify-ai' ) } checked={ o.publish && plan.can_publish } disabled={ ! plan.can_publish } onChange={ toggle( 'publish' ) } />
 		{ old > 0 && <Toggle label={ __( 'Put the new pages in place of the old ones', 'blocklify-ai' ) } help={ __( 'Their addresses stay, so links and search results lead to the new pages. Undo brings the old pages back. Off makes new pages beside them.', 'blocklify-ai' ) } checked={ instead } disabled={ ! o.publish } onChange={ toggle( 'replace' ) } /> }
+		{ beside.length > 0 && o.publish && plan.can_publish && <Notice>{ sprintf( /* translators: %s: titles of pages */ __( 'The old page stays public beside the new one: %s. When the new one is right, make the old one a draft in the list of pages.', 'blocklify-ai' ), beside.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
 		{ doc.scope === 'site' && plan.can_front && ! ( plan.front_same && ( instead || ! old ) ) && <Toggle label={ __( 'Make the home page the front page', 'blocklify-ai' ) } help={ sprintf( /* translators: %s: title of the present front page */ __( 'Now it is: %s', 'blocklify-ai' ), plan.front_now ) } checked={ o.front && o.publish } disabled={ ! o.publish } onChange={ toggle( 'front' ) } /> }
 		{ doc.scope === 'site' && doc.frame !== 'own' && plan.can_menu && ( plan.menu_spot || plan.block_theme ) && <Toggle label={ __( 'Make the menu', 'blocklify-ai' ) } help={ plan.block_theme ? ( plan.menu_fixed ? __( 'Your theme shows a certain menu; you may have to choose the new one in the site editor.', 'blocklify-ai' ) : __( 'It appears in the header of your theme.', 'blocklify-ai' ) ) : sprintf( /* translators: %s: name of a place for menus */ __( 'It takes the place "%s". Your present menu is kept.', 'blocklify-ai' ), plan.menu_spot ) } checked={ o.menu && o.publish } disabled={ ! o.publish } onChange={ toggle( 'menu' ) } /> }
 		{ plan.can_front && doc.facts.name && ! plan.named && <Toggle label={ sprintf( /* translators: %s: name of the business */ __( 'Name the site "%s"', 'blocklify-ai' ), doc.facts.name ) } help={ __( 'Changes the site title and the tagline of WordPress.', 'blocklify-ai' ) } checked={ o.identity } onChange={ toggle( 'identity' ) } /> }
@@ -1918,7 +1920,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 					<h3>{ __( 'How it goes live', 'blocklify-ai' ) }</h3>
 					{ plan && <>
 						{ doc.status === 'live' ? <details className="bk-more" open={ doc.scope === 'site' && plan.can_front && ! plan.front_same }><summary>{ __( 'More choices', 'blocklify-ai' ) }</summary>{ choices() }</details> : choices() }
-						<p className="bk-muted"><Icon name="shield-check" size={ 15 } /> { __( 'How your site is set up now is saved first. An administrator can undo the launch under History.', 'blocklify-ai' ) }</p>
+						<p className="bk-muted"><Icon name="shield-check" size={ 15 } /> { __( 'How your site is set up now is saved first. You can undo the launch under History.', 'blocklify-ai' ) }</p>
 					</> }
 				</section>
 			</div>

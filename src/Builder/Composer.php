@@ -145,6 +145,8 @@ final class Composer {
 				'id'     => $page['id'],
 				'title'  => $page['title'],
 				'action' => $old && current_user_can( 'edit_post', $old->ID ) ? 'replace' : ( ! $there ? 'new' : ( self::is_changed( $page ) ? 'changed' : 'update' ) ),
+				// The page is a draft or lives beside the old one, which visitors still see.
+				'beside' => $there && ! $old && Takeover::old( $page ) && (int) $page['post_id'] !== (int) $page['from'] && 'publish' === get_post_status( $page['from'] ),
 				'edit'   => $there ? get_edit_post_link( $page['post_id'], 'raw' ) : '',
 				'url'    => $there ? get_permalink( $page['post_id'] ) : '',
 			);
@@ -248,6 +250,11 @@ final class Composer {
 				self::note( $site['id'], $page['id'], array( 'post_id' => $old->ID, 'hash' => '' ) );
 			}
 
+			if ( ! $replace && Takeover::is_next( $page ) ) {
+				// A launch that was stopped wanted to take the place of the old page. This one leaves it alone.
+				$page['post_id'] = 0;
+			}
+
 			if ( ! self::is_there( $page ) ) {
 				$id = wp_insert_post(
 					wp_slash(
@@ -304,11 +311,20 @@ final class Composer {
 				/* translators: %s: title of a page */
 				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'blocklify-ai' ), $page['title'] );
 			} else {
-				if ( ! $new ) {
-					self::remember( $record, $post, $page['hash'], $take ? Takeover::marks( $post->ID ) : array() );
+				if ( ! $new && ! self::remember( $record, $post, $page['hash'], $take ? Takeover::marks( $post->ID ) : array() ) ) {
+					// Without a copy there is no way back, so the page is not touched.
+					return new \WP_Error( 'no_copy', __( 'The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host.', 'blocklify-ai' ) );
 				}
 				if ( $take ) {
 					Takeover::begin( $post->ID );
+				}
+
+				// A page for some people only stays that, unless it is to be the front page.
+				$is_private = 'private' === $post->post_status && ! ( $front && ! empty( $page['home'] ) );
+
+				if ( $is_private && 'publish' === $status ) {
+					/* translators: %s: title of a page */
+					$job['notes'][] = sprintf( __( '"%s" stays private, as it was. You can make it public in the list of pages.', 'blocklify-ai' ), $page['title'] );
 				}
 
 				$content = self::content( $site, $page, $links );
@@ -321,7 +337,7 @@ final class Composer {
 							'post_name'    => $take || ( ! empty( $page['from'] ) && preg_match( '/^' . preg_quote( $post->post_name, '/' ) . '-\d+$/', $page['slug'] ) ) ? $post->post_name : $page['slug'],
 							'post_content' => $content,
 							// A page that is live already does not go back to a draft.
-							'post_status'  => 'publish' === $post->post_status ? 'publish' : $status,
+							'post_status'  => $is_private ? 'private' : ( 'publish' === $post->post_status ? 'publish' : $status ),
 						)
 					),
 					true
@@ -536,19 +552,23 @@ final class Composer {
 	 * @param \WP_Post $post
 	 * @param string   $hash  Of the content of the last launch.
 	 * @param array    $marks Of another builder, whose page this was.
+	 * @return bool Whether there is a copy.
 	 */
 	private static function remember( $record, $post, $hash, $marks = array() ) {
 		$before = get_option( self::BEFORE . $record );
 		$before = is_array( $before ) ? $before : array();
 
-		if ( ! isset( $before[ $post->ID ] ) ) {
-			$before[ $post->ID ] = array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) + array(
-				'hash'   => $hash,
-				'sealed' => Content::is_untouched( $post->ID ),
-				'seo'    => self::seo_of( $post->ID ),
-			) + ( $marks ? array( 'marks' => $marks ) : array() );
-			update_option( self::BEFORE . $record, $before, false );
+		if ( isset( $before[ $post->ID ] ) ) {
+			return true;
 		}
+
+		$before[ $post->ID ] = array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) + array(
+			'hash'   => $hash,
+			'sealed' => Content::is_untouched( $post->ID ),
+			'seo'    => self::seo_of( $post->ID ),
+		) + ( $marks ? array( 'marks' => $marks ) : array() );
+
+		return Settings::put( self::BEFORE . $record, $before );
 	}
 
 	/**
