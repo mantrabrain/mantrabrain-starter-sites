@@ -75,6 +75,7 @@ final class Importer {
 			array(
 				'at'      => 0,
 				'tries'   => 0,
+				'misses'  => 0,
 				'terms'   => array(),
 				'posts'   => array(),
 				'urls'    => array(),
@@ -596,6 +597,14 @@ final class Importer {
 
 			$done = self::fetch( $url, $post );
 
+			// A short break in the connection should not cost a photo. When nothing comes at all, waiting twice each time helps nobody.
+			if ( is_wp_error( $done ) && self::may_pass( $done ) && $this->state['misses'] < 3 ) {
+				sleep( 2 );
+				$done = self::fetch( $url, $post );
+			}
+
+			$this->state['misses'] = is_wp_error( $done ) && self::may_pass( $done ) ? $this->state['misses'] + 1 : 0;
+
 			if ( $is_again ) {
 				remove_filter( 'intermediate_image_sizes_advanced', '__return_empty_array', 99 );
 				remove_filter( 'big_image_size_threshold', '__return_false', 99 );
@@ -621,6 +630,19 @@ final class Importer {
 
 		$this->state['posts'][ $post['id'] ]            = (int) $done;
 		$this->state['urls'][ self::url_key( $url ) ] = (int) $done;
+	}
+
+	/**
+	 * Whether the same request may work a moment later.
+	 *
+	 * @param \WP_Error $error
+	 * @return bool
+	 */
+	private static function may_pass( $error ) {
+		$data = $error->get_error_data();
+		$code = is_array( $data ) && isset( $data['code'] ) ? (int) $data['code'] : 0;
+
+		return 'no_answer' === $error->get_error_code() || 429 === $code || $code >= 500;
 	}
 
 	/**

@@ -42,6 +42,10 @@ final class Entries {
 	public static function hooks() {
 		add_action( 'admin_post_' . self::EXPORT, array( __CLASS__, 'export' ) );
 		add_action( 'post_updated', array( __CLASS__, 'own' ), 10, 3 );
+		foreach ( array( 'added', 'updated', 'deleted' ) as $what ) {
+			add_action( $what . '_post_meta', array( __CLASS__, 'own_fact' ), 10, 3 );
+		}
+		add_action( 'set_object_terms', array( __CLASS__, 'own_group' ), 10, 6 );
 	}
 
 	/**
@@ -57,6 +61,36 @@ final class Entries {
 
 		if ( ! self::$is_busy && ! $is_same && Lists::of_type( (string) get_post_type( $id ) ) ) {
 			delete_post_meta( $id, self::SAMPLE );
+		}
+	}
+
+	/**
+	 * A price or a photo changed in the block editor counts as well.
+	 *
+	 * @param int|int[] $rows
+	 * @param int       $id
+	 * @param string    $name
+	 */
+	public static function own_fact( $rows, $id, $name ) {
+		if ( '_thumbnail_id' === $name || self::STAR === $name || 0 === strpos( $name, 'bk_' ) ) {
+			self::own( (int) $id );
+		}
+	}
+
+	/**
+	 * @param int    $id
+	 * @param array  $terms
+	 * @param int[]  $now
+	 * @param string $taxonomy
+	 * @param bool   $append
+	 * @param int[]  $before
+	 */
+	public static function own_group( $id, $terms, $now, $taxonomy, $append, $before ) {
+		sort( $now );
+		sort( $before );
+
+		if ( array_map( 'intval', $now ) !== array_map( 'intval', $before ) ) {
+			self::own( (int) $id );
 		}
 	}
 
@@ -717,7 +751,7 @@ final class Entries {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
 		$temp  = wp_tempnam( 'blocklify-photo' );
-		$reply = wp_safe_remote_get( $url, array( 'timeout' => 10, 'stream' => true, 'filename' => $temp, 'limit_response_size' => 12 * MB_IN_BYTES ) );
+		$reply = \Blocklify\Core\Net::get( $url, array( 'timeout' => 10, 'stream' => true, 'filename' => $temp, 'limit_response_size' => 12 * MB_IN_BYTES ) );
 
 		if ( is_wp_error( $reply ) || 200 !== (int) wp_remote_retrieve_response_code( $reply ) ) {
 			wp_delete_file( $temp );

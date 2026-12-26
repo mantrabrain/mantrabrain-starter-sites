@@ -322,12 +322,20 @@ final class Block {
 	 */
 
 	/**
-	 * The block for visitors.
+	 * The block for visitors. The words they search for stand in it.
 	 *
 	 * @param array $attrs
 	 * @return string
 	 */
 	public static function render( $attrs ) {
+		return \Blocklify\Core\Text::still( self::draw( $attrs ) );
+	}
+
+	/**
+	 * @param array $attrs
+	 * @return string
+	 */
+	private static function draw( $attrs ) {
 		$list       = Lists::pick( $attrs['list'] );
 		$is_virtual = ! $list && self::$is_studio;
 		$list       = $is_virtual ? Lists::from_kind( $attrs['list'] ? $attrs['list'] : 'property' ) : $list;

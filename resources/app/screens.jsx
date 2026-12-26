@@ -21,7 +21,7 @@ const SiteCard = ( { site, large } ) => {
 			</a>
 			<div className="bk-site__text">
 				<div>
-					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a><Badge kind={ site.status === 'live' ? 'good' : 'plain' }>{ site.status === 'live' ? __( 'Launched', 'blocklify-ai' ) : __( 'Not launched', 'blocklify-ai' ) }</Badge></h3>
+					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a><Badge kind={ site.public ? 'good' : 'plain' }>{ site.public ? __( 'Launched', 'blocklify-ai' ) : site.live ? __( 'Launched as drafts', 'blocklify-ai' ) : __( 'Not launched', 'blocklify-ai' ) }</Badge></h3>
 					<p>{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'blocklify-ai' ), site.pages, ago( site.updated ) ) }</p>
 				</div>
 				{ large && <Button kind="primary" href={ '#/studio/' + site.id }>{ __( 'Open in the studio', 'blocklify-ai' ) }</Button> }

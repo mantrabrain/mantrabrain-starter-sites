@@ -27,11 +27,33 @@ final class Cache {
 	public static function hooks() {
 		foreach ( self::SEEN as $name ) {
 			add_action( "add_option_$name", array( __CLASS__, 'later' ), 10, 0 );
-			add_action( "update_option_$name", array( __CLASS__, 'later' ), 10, 0 );
+			add_action( "update_option_$name", array( __CLASS__, 'changed' ), 10, 2 );
 			add_action( "delete_option_$name", array( __CLASS__, 'later' ), 10, 0 );
 		}
 
 		add_action( 'transition_post_status', array( __CLASS__, 'entry' ), 10, 3 );
+	}
+
+	/**
+	 * Header and footer are drawn once for each language. To keep one more drawing changes nothing for visitors.
+	 *
+	 * @param mixed $old
+	 * @param mixed $new
+	 */
+	public static function changed( $old, $new ) {
+		$plain = static function ( $value ) {
+			foreach ( array( 'sites', 'notices' ) as $group ) {
+				foreach ( is_array( $value ) && isset( $value[ $group ] ) && is_array( $value[ $group ] ) ? $value[ $group ] : array() as $id => $row ) {
+					unset( $value[ $group ][ $id ]['html'] );
+				}
+			}
+
+			return $value;
+		};
+
+		if ( $plain( $old ) !== $plain( $new ) ) {
+			self::later();
+		}
 	}
 
 	/**

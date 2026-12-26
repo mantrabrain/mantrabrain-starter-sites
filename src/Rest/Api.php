@@ -497,7 +497,7 @@ final class Api {
 	public static function site_delete( $request ) {
 		Sites::delete( $request['id'] );
 
-		return self::answer( array( 'sites' => array_values( Sites::all() ) ) );
+		return self::answer( array( 'sites' => Sites::for_screen() ) );
 	}
 
 	public static function site_copy( $request ) {
@@ -513,7 +513,7 @@ final class Api {
 			return self::fail( $copy );
 		}
 
-		return self::answer( array( 'sites' => array_values( Sites::all() ) ) );
+		return self::answer( array( 'sites' => Sites::for_screen() ) );
 	}
 
 	/**

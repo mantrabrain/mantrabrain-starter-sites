@@ -419,6 +419,16 @@ final class Messages {
 	}
 
 	/**
+	 * WordPress keeps titles with "&amp;" in place of "&".
+	 *
+	 * @param \WP_Post $post
+	 * @return string
+	 */
+	private static function name( $post ) {
+		return html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
 	 * A message for the list.
 	 *
 	 * @param \WP_Post $post
@@ -429,7 +439,7 @@ final class Messages {
 
 		return array(
 			'id'      => $post->ID,
-			'name'    => $post->post_title,
+			'name'    => self::name( $post ),
 			'email'   => (string) get_post_meta( $post->ID, '_email', true ),
 			'phone'   => (string) get_post_meta( $post->ID, '_phone', true ),
 			'form'    => (string) get_post_meta( $post->ID, '_form', true ),
@@ -473,7 +483,7 @@ final class Messages {
 		if ( ! is_array( $list ) ) {
 			// A message of version 2.0.0.
 			$list = array(
-				array( 'label' => __( 'Name', 'blocklify-ai' ), 'kind' => 'person', 'value' => $post->post_title ),
+				array( 'label' => __( 'Name', 'blocklify-ai' ), 'kind' => 'person', 'value' => self::name( $post ) ),
 				array( 'label' => __( 'Email', 'blocklify-ai' ), 'kind' => 'mail', 'value' => (string) get_post_meta( $post->ID, '_email', true ) ),
 				array( 'label' => __( 'Phone', 'blocklify-ai' ), 'kind' => 'tel', 'value' => (string) get_post_meta( $post->ID, '_phone', true ) ),
 				array( 'label' => __( 'Message', 'blocklify-ai' ), 'kind' => 'longtext', 'value' => $post->post_content ),

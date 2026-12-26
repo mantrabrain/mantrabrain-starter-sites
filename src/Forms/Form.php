@@ -292,12 +292,20 @@ final class Form {
 	 */
 
 	/**
-	 * The form.
+	 * The form. What a visitor has typed stands in it again after a mistake.
 	 *
 	 * @param array $attrs
 	 * @return string
 	 */
 	public static function render( $attrs ) {
+		return Text::still( self::draw( $attrs ) );
+	}
+
+	/**
+	 * @param array $attrs
+	 * @return string
+	 */
+	private static function draw( $attrs ) {
 		static $count = 0;
 
 		$n      = ++$count;
@@ -349,11 +357,15 @@ final class Form {
 			}
 		}
 
+		// Whoever is signed in could draw a form of their own through the REST API and have the site send its mail. Such a form is only to look at.
+		$is_look = defined( 'REST_REQUEST' ) && REST_REQUEST && is_user_logged_in();
+		$ticket  = $is_look ? '' : implode( '.', array( $known, $post, $n, $time, self::sign( $known, $post, $n, $time ) ) );
+
 		$note = $policy && ! $agrees ? '<p class="bk-form__note">' . $policy . '</p>' : '';
 
 		return sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
-			. '<input type="hidden" name="bk_form" value="' . esc_attr( implode( '.', array( $known, $post, $n, $time, self::sign( $known, $post, $n, $time ) ) ) ) . '">'
+			. '<input type="hidden" name="bk_form" value="' . esc_attr( $ticket ) . '">'
 			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'blocklify-ai' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
 			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $note : $note . $send ) . '</div></form>';
 	}

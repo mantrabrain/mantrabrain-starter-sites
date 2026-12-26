@@ -188,6 +188,25 @@ final class When {
 			return $text;
 		}
 
+		$text = excerpt_remove_blocks( strip_shortcodes( self::for_all( $post->post_content ) ) );
+		$text = preg_replace( '~</(?:h[1-6]|p|li|div)>~', ' $0', $text );
+		$text = preg_replace( '~\s+(<span[^>]*></span>)?,~', ',', $text );
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- The settings of the theme for every excerpt.
+		return wp_trim_words( $text, (int) apply_filters( 'excerpt_length', 55 ), apply_filters( 'excerpt_more', ' [&hellip;]' ) );
+	}
+
+	/**
+	 * The blocks of a page that everybody sees today. Search engines and networks are told about nothing else.
+	 *
+	 * @param string $content
+	 * @return string
+	 */
+	public static function for_all( $content ) {
+		if ( ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $content ) ) {
+			return $content;
+		}
+
 		$walk = static function ( $blocks ) use ( &$walk ) {
 			foreach ( $blocks as $i => $block ) {
 				$when = self::read( isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '' );
@@ -202,12 +221,7 @@ final class When {
 			return $blocks;
 		};
 
-		$text = excerpt_remove_blocks( strip_shortcodes( serialize_blocks( $walk( parse_blocks( $post->post_content ) ) ) ) );
-		$text = preg_replace( '~</(?:h[1-6]|p|li|div)>~', ' $0', $text );
-		$text = preg_replace( '~\s+(<span[^>]*></span>)?,~', ',', $text );
-
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- The settings of the theme for every excerpt.
-		return wp_trim_words( $text, (int) apply_filters( 'excerpt_length', 55 ), apply_filters( 'excerpt_more', ' [&hellip;]' ) );
+		return serialize_blocks( $walk( parse_blocks( $content ) ) );
 	}
 
 	/*

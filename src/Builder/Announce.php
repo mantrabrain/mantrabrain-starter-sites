@@ -206,15 +206,17 @@ final class Announce {
 			return null;
 		}
 
-		$stamp = md5( BLOCKLIFY_AI_VERSION . home_url( '/' ) . get_option( 'permalink_structure' ) . get_locale() );
+		$stamp = md5( BLOCKLIFY_AI_VERSION . get_option( 'home' ) . get_option( 'permalink_structure' ) );
+		$locale = Frame::language();
+		$is_old = ! isset( $row['html'], $row['stamp'] ) || $row['stamp'] !== $stamp || ! is_array( $row['html'] );
 
-		if ( ! isset( $row['html'], $row['stamp'] ) || $row['stamp'] !== $stamp ) {
-			$row['html']  = self::draw( $row );
+		if ( $is_old || ! isset( $row['html'][ $locale ] ) ) {
+			$row['html']  = array( $locale => self::draw( $row ) ) + ( $is_old ? array() : $row['html'] );
 			$row['stamp'] = $stamp;
 
 			$old = array_diff_key( $row, array( 'html' => 1, 'stamp' => 1 ) );
 
-			Frame::change(
+			count( $row['html'] ) <= Frame::LANGUAGES && Frame::change(
 				static function ( $now ) use ( $found, $row, $old ) {
 					// Another launch was faster: what was drawn here is old.
 					if ( isset( $now['notices'][ $found ] ) && array_diff_key( $now['notices'][ $found ], array( 'html' => 1, 'stamp' => 1 ) ) === $old ) {
@@ -227,7 +229,7 @@ final class Announce {
 		}
 
 		$now = array(
-			'html'   => $row['html'],
+			'html'   => \Blocklify\Blocks\Data::fill( $row['html'][ $locale ] ),
 			'is_bar' => $is_bar,
 			'script' => ! $is_bar || ! empty( $row['item']['data']['close'] ),
 		);

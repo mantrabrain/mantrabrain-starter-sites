@@ -110,7 +110,7 @@ final class Article {
 
 		// Pages begin with titles and buttons. Their first real sentence says more.
 		if ( ! has_excerpt() && 'page' === get_post_type() ) {
-			preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', get_the_content(), $found );
+			preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Blocklify\Design\When::for_all( get_the_content() ), $found );
 
 			foreach ( $found[1] as $text ) {
 				$text = trim( wp_strip_all_tags( strip_shortcodes( $text ) ) );
@@ -321,7 +321,7 @@ final class Article {
 		if ( is_singular( 'post' ) ) {
 			$post   = get_queried_object();
 			$locked = '' !== $post->post_password;
-			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( $post->post_content ), 30, ' …' ) );
+			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( \Blocklify\Design\When::for_all( $post->post_content ) ), 30, ' …' ) );
 			$title  = self::plain( get_the_title( $post ) );
 			$url    = get_permalink( $post );
 			$image  = $locked ? false : self::photo( (int) get_post_thumbnail_id( $post ) );

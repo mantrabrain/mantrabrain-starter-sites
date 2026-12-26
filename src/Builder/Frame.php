@@ -26,6 +26,10 @@ final class Frame {
 
 	const OPTION = 'blocklify_ai_frame';
 	const META   = '_blocklify_ai_frame';
+
+	/** Drawings kept for one website. */
+	const LANGUAGES = 6;
+
 	const PARTS  = array(
 		'header' => 'top-bar',
 		'footer' => 'bottom-columns',
@@ -228,12 +232,21 @@ final class Frame {
 	}
 
 	/**
+	 * Language of this visit. Some plugins for languages give each one its own home address.
+	 *
+	 * @return string
+	 */
+	public static function language() {
+		return get_locale() . ' ' . md5( home_url( '/' ) );
+	}
+
+	/**
 	 * What the drawn parts depend on beside their document.
 	 *
 	 * @return string
 	 */
 	private static function stamp() {
-		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), \Blocklify\Shop\Shop::active(), Partners::stamp(), Partners::account() ) ) );
+		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, get_option( 'home' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), \Blocklify\Shop\Shop::active(), Partners::stamp(), Partners::account() ) ) );
 	}
 
 	/**
@@ -422,12 +435,22 @@ final class Frame {
 			return '';
 		}
 
-		if ( empty( $all['stamp'] ) || self::stamp() !== $all['stamp'] ) {
+		// Each language has its own drawing, so that a visitor of another one does not make the first one draw again.
+		$locale = self::language();
+		$is_new = false;
+		$is_old = empty( $all['stamp'] ) || self::stamp() !== $all['stamp'];
+
+		if ( $is_old || ! isset( $all['sites'][ $id ]['html'][ $locale ] ) ) {
 			foreach ( $all['sites'] as $key => $frame ) {
-				$all['sites'][ $key ]['html'] = self::draw( $frame );
+				$drawn                        = $is_old || ! isset( $frame['html'] ) ? array() : $frame['html'];
+				$all['sites'][ $key ]['html'] = array( $locale => self::draw( $frame ) ) + $drawn;
 			}
 			$all['stamp'] = self::stamp();
+			$is_new       = true;
+		}
 
+		// Every visit loads the option, so it holds only a few languages. Others are drawn when they are asked for.
+		if ( $is_new && count( $all['sites'][ $id ]['html'] ) <= self::LANGUAGES ) {
 			self::change(
 				static function ( $now ) use ( $all ) {
 					$plain = static function ( $sites ) {
@@ -456,8 +479,8 @@ final class Frame {
 			return '';
 		}
 
-		$name = $key && isset( $all['sites'][ $id ]['html'][ 'part-' . $key ] ) ? 'part-' . $key : $which;
-		$html = isset( $all['sites'][ $id ]['html'][ $name ] ) ? $all['sites'][ $id ]['html'][ $name ] : '';
+		$name = $key && isset( $all['sites'][ $id ]['html'][ $locale ][ 'part-' . $key ] ) ? 'part-' . $key : $which;
+		$html = isset( $all['sites'][ $id ]['html'][ $locale ][ $name ] ) ? $all['sites'][ $id ]['html'][ $locale ][ $name ] : '';
 
 		$here = is_category() ? 'topic-' . get_queried_object_id() : $here;
 		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
@@ -466,7 +489,7 @@ final class Frame {
 		// Links beside the pages of the website, for example to the shop.
 		$html = $link ? str_replace( '<li><a href="' . esc_url( $link ) . '">', '<li><a href="' . esc_url( $link ) . '" aria-current="page">', $html ) : $html;
 
-		return \Blocklify\News\Stories::fill( Cart::fill( $html ) );
+		return \Blocklify\Blocks\Data::fill( \Blocklify\News\Stories::fill( Cart::fill( $html ) ) );
 	}
 
 	/**

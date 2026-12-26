@@ -37,6 +37,7 @@ final class Needs {
 		add_filter( 'pre_render_block', array( __CLASS__, 'leave_out' ), 98, 2 );
 		add_filter( 'render_block', array( __CLASS__, 'is_filled' ), 9, 2 );
 		add_filter( 'render_block_data', array( __CLASS__, 'newest' ) );
+		add_filter( 'the_content', array( __CLASS__, 'never_blank' ), 90 );
 	}
 
 	/**
@@ -115,10 +116,10 @@ final class Needs {
 	 */
 	public static function note( $word ) {
 		$notes = array(
-			'trips'    => __( 'There are no trips yet. Add the first one under Trips, and this section appears by itself.', 'blocklify-ai' ),
-			'courses'  => __( 'There are no courses yet. Add the first one under Courses, and this section appears by itself.', 'blocklify-ai' ),
+			'trips'    => __( 'Visitors do not see this section yet. Add your first trip under Trips, and it appears by itself.', 'blocklify-ai' ),
+			'courses'  => __( 'Visitors do not see this section yet. Add your first course under Courses, and it appears by itself.', 'blocklify-ai' ),
 			'join'     => __( 'Nobody can open an account now, so visitors do not see this section. Switch on "Anyone can register" in the settings of WordPress.', 'blocklify-ai' ),
-			'products' => __( 'Your shop has no products yet. Add the first one under Shop, and this section appears by itself.', 'blocklify-ai' ),
+			'products' => __( 'Visitors do not see this section yet. Add your first product under Shop, and it appears by itself.', 'blocklify-ai' ),
 		);
 
 		if ( isset( $notes[ $word ] ) ) {
@@ -183,6 +184,42 @@ final class Needs {
 		$end = false === $end ? strrpos( $html, '</div>' ) : $end;
 
 		return substr( $html, 0, $end ) . '<p style="text-align:center">' . esc_html__( 'There is nothing to show here now, so visitors do not see this section. It appears by itself when there is.', 'blocklify-ai' ) . '</p>' . substr( $html, $end );
+	}
+
+	/**
+	 * A page that stands in the menu while all its sections still wait says so, and search engines come back later.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function never_blank( $html ) {
+		$post = get_post();
+
+		if ( ! $post || ! is_singular() || ! is_main_query() || get_queried_object_id() !== $post->ID || post_password_required( $post ) || \Blocklify\Builder\Preview::is_on()
+			|| ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $post->post_content )
+			|| preg_match( '/<(?:img|video|audio|iframe|form|canvas|input|svg|object)\b/i', $html )
+			|| '' !== trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ), " \n\r\t\0\x0B\xC2\xA0" ) ) {
+			return $html;
+		}
+
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+
+		$is_home = is_front_page();
+
+		return do_blocks(
+			\Blocklify\Patterns\Library::render(
+				'hero-plain',
+				array(
+					'eyebrow'     => '',
+					'title'       => $is_home ? get_bloginfo( 'name', 'raw' ) : wp_strip_all_tags( get_the_title( $post ) ),
+					'text'        => __( 'There is nothing here at the moment. Please look in again soon.', 'blocklify-ai' ),
+					'button'      => $is_home ? '' : __( 'Go to the home page', 'blocklify-ai' ),
+					'button_url'  => $is_home ? '' : home_url( '/' ),
+					'button2'     => '',
+					'button2_url' => '',
+				)
+			)
+		);
 	}
 
 	/**

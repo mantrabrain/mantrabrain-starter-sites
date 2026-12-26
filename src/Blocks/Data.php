@@ -151,7 +151,8 @@ final class Data {
 			case 'visitor':
 				$user = wp_get_current_user();
 
-				return $user->exists() ? (string) ( $user->first_name ? $user->first_name : $user->display_name ) : '';
+				// People choose this name themselves, so it must not be able to call a shortcode.
+				return $user->exists() ? strtr( (string) ( $user->first_name ? $user->first_name : $user->display_name ), '[]', '()' ) : '';
 		}
 
 		$post = $id ? get_post( $id ) : null;
@@ -286,6 +287,20 @@ final class Data {
 	 */
 	public static function words( $html, $block ) {
 		if ( empty( $block['innerHTML'] ) || false === strpos( $block['innerHTML'], self::WORD ) ) {
+			return $html;
+		}
+
+		return self::fill( $html );
+	}
+
+	/**
+	 * Fill the words in finished HTML. Header, footer and announcement are drawn once and kept.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function fill( $html ) {
+		if ( false === strpos( $html, self::WORD ) ) {
 			return $html;
 		}
 

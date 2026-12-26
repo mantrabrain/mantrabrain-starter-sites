@@ -407,10 +407,11 @@ final class Library {
 		foreach ( self::$marked ? $needs : array() as $word ) {
 			// Nobody but the studio sees the note.
 			if ( Needs::note( $word ) && ! Needs::is_met( $word ) ) {
+				$html          = self::waiting( $word, $section, $data, $tone );
 				self::$marked  = false;
 				Blocks::$rules = array();
 
-				return $tone->section( $tone->text( Needs::note( $word ), 'l', true ) );
+				return $html;
 			}
 		}
 
@@ -420,6 +421,54 @@ final class Library {
 		Blocks::$rules = array();
 
 		return isset( $section['frame'] ) ? $html : Type::scale( $html, $styles, $design );
+	}
+
+	/**
+	 * A section whose first trip, course or product is still to come, as the studio draws it: its own words and photo, empty
+	 * cards, and what to do. So a new website looks like one from the first minute.
+	 *
+	 * @param string $word    What is missing.
+	 * @param array  $section
+	 * @param array  $data    Prepared.
+	 * @param Tone   $tone
+	 * @return string
+	 */
+	private static function waiting( $word, $section, $data, $tone ) {
+		$words = array();
+		foreach ( array( 'eyebrow', 'title', 'text' ) as $name ) {
+			$words[ $name ] = isset( $data[ $name ] ) && is_string( $data[ $name ] ) ? $data[ $name ] : '';
+		}
+
+		$is_cover = ! empty( $section['cover'] );
+		$note     = Blocks::block( 'html', array(), '<p style="margin:28px auto 0;max-width:560px;padding:12px 18px;border:1px dashed currentColor;border-radius:10px;font-size:15px;line-height:1.5;text-align:center;opacity:.85">' . esc_html( Needs::note( $word ) ) . '</p>' );
+
+		if ( $is_cover ) {
+			$inner = $tone->eyebrow( $words['eyebrow'], true ) . $tone->title( $words['title'], 'xl', 1, true ) . $tone->text( $words['text'], 'l', true ) . $note;
+
+			return empty( $data['photo'] ) ? $tone->section( $inner ) : \Blocklify\Design\Section::on_photo(
+				$tone,
+				$data['photo'],
+				$inner,
+				array(
+					'overlay'   => $tone->color['background'],
+					'dim'       => in_array( $tone->name, array( 'light', 'soft' ), true ) ? 80 : 50,
+					'height'    => 560,
+					'align'     => 'full',
+					'width'     => '1080px',
+					'className' => 'bk-section',
+					'padding'   => array( 'top' => $tone->space(), 'bottom' => $tone->space(), 'left' => '24px', 'right' => '24px' ),
+				)
+			);
+		}
+
+		$cards = '';
+		if ( in_array( $word, array( 'trips', 'courses', 'products' ), true ) || 0 === strpos( $word, 'type-' ) ) {
+			$bar   = '<i style="display:block;height:%dpx;width:%d%%;margin-top:%dpx;border-radius:6px;background:currentColor;opacity:%s"></i>';
+			$card  = '<div>' . sprintf( $bar, 190, 100, 0, '.08' ) . sprintf( $bar, 14, 62, 18, '.16' ) . sprintf( $bar, 10, 86, 12, '.09' ) . sprintf( $bar, 10, 40, 8, '.09' ) . '</div>';
+			$cards = Blocks::block( 'html', array(), '<div aria-hidden="true" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;color:' . esc_attr( $tone->ink( 'text' ) ) . '">' . str_repeat( $card, 3 ) . '</div>' );
+		}
+
+		return $tone->section( $tone->intro( $words ) . $cards . $note );
 	}
 
 	/**

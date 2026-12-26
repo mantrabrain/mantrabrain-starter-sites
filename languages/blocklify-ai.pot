@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T15:23:51+00:00\n"
+"POT-Creation-Date: 2026-12-26T21:53:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -98,9 +98,9 @@ msgstr ""
 
 #: src/Admin/App.php:344
 #: src/Blocks/Group.php:143
-#: src/Forms/Messages.php:476
+#: src/Forms/Messages.php:486
 #: src/Forms/Questions.php:35
-#: src/Lists/Entries.php:795
+#: src/Lists/Entries.php:829
 #: src/Patterns/Fields.php:143
 #: assets/app.js:59
 #: assets/app.js:62
@@ -108,7 +108,7 @@ msgid "Name"
 msgstr ""
 
 #: src/Admin/App.php:345
-#: src/Forms/Messages.php:478
+#: src/Forms/Messages.php:488
 #: src/Forms/Questions.php:37
 #: src/Lists/Kinds.php:125
 #: src/Lists/Kinds.php:252
@@ -124,7 +124,7 @@ msgstr ""
 
 #: src/Admin/App.php:346
 #: src/Blocks/Extra.php:237
-#: src/Forms/Messages.php:477
+#: src/Forms/Messages.php:487
 #: src/Forms/Questions.php:36
 #: src/Lists/Kinds.php:126
 #: src/Lists/Kinds.php:251
@@ -388,8 +388,8 @@ msgid "Short text"
 msgstr ""
 
 #: src/Blocks/Data.php:77
-#: src/Forms/Messages.php:624
-#: src/Forms/Messages.php:756
+#: src/Forms/Messages.php:634
+#: src/Forms/Messages.php:766
 #: src/Forms/Questions.php:43
 #: src/Lists/Values.php:34
 #: assets/app.js:59
@@ -455,11 +455,11 @@ msgstr ""
 msgid "Name of who is logged in"
 msgstr ""
 
-#: src/Blocks/Data.php:232
+#: src/Blocks/Data.php:233
 msgid "In stock"
 msgstr ""
 
-#: src/Blocks/Data.php:232
+#: src/Blocks/Data.php:233
 msgid "Out of stock"
 msgstr ""
 
@@ -923,30 +923,30 @@ msgid "The database of your site did not take the copy of a page, so the launch 
 msgstr ""
 
 #. translators: %s: title of a page
-#: src/Builder/Composer.php:327
+#: src/Builder/Composer.php:330
 #, php-format
 msgid "\"%s\" stays private, as it was. You can make it public in the list of pages."
 msgstr ""
 
 #. translators: %d: number of drafts
-#: src/Builder/Composer.php:408
+#: src/Builder/Composer.php:412
 #, php-format
 msgid "%d sample articles are waiting as drafts under Posts."
 msgstr ""
 
-#: src/Builder/Composer.php:904
+#: src/Builder/Composer.php:908
 msgid "No menu was made, because no page of it is published yet."
 msgstr ""
 
-#: src/Builder/Composer.php:921
+#: src/Builder/Composer.php:925
 msgid "The header of your theme shows a certain menu. Choose the new menu there in the site editor."
 msgstr ""
 
-#: src/Builder/Composer.php:927
+#: src/Builder/Composer.php:931
 msgid "Your theme has no place for a menu, so none was made."
 msgstr ""
 
-#: src/Builder/Frame.php:945
+#: src/Builder/Frame.php:968
 msgid "Skip to content"
 msgstr ""
 
@@ -1104,19 +1104,19 @@ msgstr ""
 msgid "You, your stories below each other, and nothing in between."
 msgstr ""
 
-#: src/Builder/kits/partners.php:28
+#: src/Builder/kits/partners.php:32
 msgid "Tour operator with booking"
 msgstr ""
 
-#: src/Builder/kits/partners.php:30
+#: src/Builder/kits/partners.php:34
 msgid "Search, destinations, trips with dates and prices, and booking on your own website."
 msgstr ""
 
-#: src/Builder/kits/partners.php:62
+#: src/Builder/kits/partners.php:66
 msgid "Online academy"
 msgstr ""
 
-#: src/Builder/kits/partners.php:64
+#: src/Builder/kits/partners.php:68
 msgid "Courses with lessons, quizzes and certificates that people take on your own website."
 msgstr ""
 
@@ -1231,7 +1231,7 @@ msgid "Draft"
 msgstr ""
 
 #: src/Builder/Share.php:186
-#: src/Forms/Messages.php:624
+#: src/Forms/Messages.php:634
 msgid "Page"
 msgstr ""
 
@@ -1264,7 +1264,7 @@ msgstr ""
 #: src/Builder/Share.php:194
 #: src/Forms/Questions.php:200
 #: src/Move/Builders.php:843
-#: src/Patterns/Library.php:637
+#: src/Patterns/Library.php:686
 #: assets/form-block.js:21
 msgid "Your name"
 msgstr ""
@@ -1369,7 +1369,7 @@ msgid "This website was changed in another window."
 msgstr ""
 
 #. translators: %s: name of a website
-#: src/Builder/Sites.php:525
+#: src/Builder/Sites.php:548
 #: assets/app.js:62
 #, php-format,js-format
 msgid "%s (copy)"
@@ -1438,32 +1438,41 @@ msgstr ""
 msgid "The folder for uploads cannot be written."
 msgstr ""
 
-#: src/Design/Needs.php:118
-msgid "There are no trips yet. Add the first one under Trips, and this section appears by itself."
-msgstr ""
-
 #: src/Design/Needs.php:119
-msgid "There are no courses yet. Add the first one under Courses, and this section appears by itself."
+msgid "Visitors do not see this section yet. Add your first trip under Trips, and it appears by itself."
 msgstr ""
 
 #: src/Design/Needs.php:120
-msgid "Nobody can open an account now, so visitors do not see this section. Switch on \"Anyone can register\" in the settings of WordPress."
+msgid "Visitors do not see this section yet. Add your first course under Courses, and it appears by itself."
 msgstr ""
 
 #: src/Design/Needs.php:121
-msgid "Your shop has no products yet. Add the first one under Shop, and this section appears by itself."
+msgid "Nobody can open an account now, so visitors do not see this section. Switch on \"Anyone can register\" in the settings of WordPress."
 msgstr ""
 
-#: src/Design/Needs.php:128
+#: src/Design/Needs.php:122
+msgid "Visitors do not see this section yet. Add your first product under Shop, and it appears by itself."
+msgstr ""
+
+#: src/Design/Needs.php:129
 msgid "The plugin that brings these entries is switched off. Visitors do not see this section until it is back."
 msgstr ""
 
-#: src/Design/Needs.php:131
+#: src/Design/Needs.php:132
 msgid "This list was removed. Choose another one on the left, or remove the section."
 msgstr ""
 
-#: src/Design/Needs.php:185
+#: src/Design/Needs.php:186
 msgid "There is nothing to show here now, so visitors do not see this section. It appears by itself when there is."
+msgstr ""
+
+#: src/Design/Needs.php:215
+msgid "There is nothing here at the moment. Please look in again soon."
+msgstr ""
+
+#: src/Design/Needs.php:216
+#: templates/frame.php:26
+msgid "Go to the home page"
 msgstr ""
 
 #: src/Design/Styles.php:96
@@ -1597,7 +1606,7 @@ msgid "This file is not here any more."
 msgstr ""
 
 #: src/Forms/Form.php:59
-#: src/Forms/Messages.php:624
+#: src/Forms/Messages.php:634
 #: src/Move/Html.php:304
 #: src/Patterns/Fields.php:106
 #: assets/app.js:64
@@ -1610,61 +1619,61 @@ msgid "Contact, booking, sign-up and more. Works without scripts."
 msgstr ""
 
 #. translators: %s: name of the site
-#: src/Forms/Form.php:316
+#: src/Forms/Form.php:324
 #: src/Forms/Messages.php:279
 #: assets/form-block.js:110
 msgid "Thank you. Your message has arrived, and we will answer soon."
 msgstr ""
 
-#: src/Forms/Form.php:357
+#: src/Forms/Form.php:369
 msgid "Leave this empty"
 msgstr ""
 
-#: src/Forms/Form.php:385
+#: src/Forms/Form.php:397
 msgid "You also have to choose your file again."
 msgstr ""
 
-#: src/Forms/Form.php:387
+#: src/Forms/Form.php:399
 msgid "It was not sent yet. Please look at this again:"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:410
+#: src/Forms/Form.php:422
 #, php-format
 msgid "PDF, photo, Word, OpenDocument or text, up to %s."
 msgstr ""
 
-#: src/Forms/Form.php:415
+#: src/Forms/Form.php:427
 msgid "(optional)"
 msgstr ""
 
-#: src/Forms/Form.php:454
+#: src/Forms/Form.php:466
 msgid "Please choose"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:516
+#: src/Forms/Form.php:528
 #, php-format
 msgid "Your files are too large together. Go back and choose smaller ones, up to %s each."
 msgstr ""
 
-#: src/Forms/Form.php:534
+#: src/Forms/Form.php:546
 msgid "This form is not valid any more. Go back, reload the page and try again."
 msgstr ""
 
-#: src/Forms/Form.php:538
+#: src/Forms/Form.php:550
 msgid "There were too many tries from your address just now. Wait a few minutes and try again."
 msgstr ""
 
-#: src/Forms/Form.php:575
+#: src/Forms/Form.php:587
 msgid "The form is still empty."
 msgstr ""
 
-#: src/Forms/Form.php:577
+#: src/Forms/Form.php:589
 msgid "You have sent several messages just now. Try again in a few minutes."
 msgstr ""
 
-#: src/Forms/Form.php:579
+#: src/Forms/Form.php:591
 msgid "Your message could not be kept. Please try again."
 msgstr ""
 
@@ -1722,7 +1731,7 @@ msgid "This is what you sent us:"
 msgstr ""
 
 #: src/Forms/Messages.php:317
-#: src/Forms/Messages.php:615
+#: src/Forms/Messages.php:625
 #: src/Lists/Rest.php:75
 #: src/Rest/Api.php:113
 #: src/Rest/Api.php:371
@@ -1738,37 +1747,37 @@ msgid_plural "%s new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Forms/Messages.php:479
+#: src/Forms/Messages.php:489
 msgid "Message"
 msgstr ""
 
-#: src/Forms/Messages.php:513
+#: src/Forms/Messages.php:523
 #: src/Patterns/sections/more.php:22
 msgid "Contact form"
 msgstr ""
 
-#: src/Forms/Messages.php:533
+#: src/Forms/Messages.php:543
 msgid "This message is not here any more."
 msgstr ""
 
-#: src/Forms/Messages.php:723
+#: src/Forms/Messages.php:733
 msgid "When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP)."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Forms/Messages.php:725
+#: src/Forms/Messages.php:735
 #, php-format
 msgid "After %d days it is deleted here by itself."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Forms/Messages.php:725
+#: src/Forms/Messages.php:735
 msgid "We delete it when it is no longer needed."
 msgstr ""
 
-#: src/Forms/Messages.php:731
-#: src/Forms/Messages.php:737
-#: src/Forms/Messages.php:760
+#: src/Forms/Messages.php:741
+#: src/Forms/Messages.php:747
+#: src/Forms/Messages.php:770
 msgid "Messages from forms"
 msgstr ""
 
@@ -1897,13 +1906,13 @@ msgstr ""
 #: src/Forms/Questions.php:200
 #: src/Move/Builders.php:262
 #: src/Move/Builders.php:843
-#: src/Patterns/Library.php:640
+#: src/Patterns/Library.php:689
 #: assets/form-block.js:22
 msgid "Your email"
 msgstr ""
 
 #: src/Forms/Questions.php:203
-#: src/Patterns/Library.php:639
+#: src/Patterns/Library.php:688
 #: assets/form-block.js:23
 msgid "Your phone number"
 msgstr ""
@@ -1953,7 +1962,7 @@ msgid "Write the time like this: 14:30."
 msgstr ""
 
 #: src/Forms/Questions.php:361
-#: src/Lists/Entries.php:822
+#: src/Lists/Entries.php:856
 #: src/Lists/Values.php:482
 msgid "Yes"
 msgstr ""
@@ -1969,7 +1978,7 @@ msgstr ""
 
 #. translators: %s: name of a post or an image
 #: src/Import/Ambikly.php:127
-#: src/Import/Importer.php:174
+#: src/Import/Importer.php:175
 #, php-format
 msgid "Left out \"%s\": the server stopped while importing it."
 msgstr ""
@@ -1982,7 +1991,7 @@ msgstr ""
 
 #. translators: 1: name of an image, 2: error
 #: src/Import/Ambikly.php:182
-#: src/Import/Importer.php:606
+#: src/Import/Importer.php:615
 #: src/Import/Job.php:1115
 #, php-format
 msgid "Could not fetch the image \"%1$s\": %2$s"
@@ -1990,8 +1999,8 @@ msgstr ""
 
 #. translators: 1: title of a post, 2: error
 #: src/Import/Ambikly.php:210
-#: src/Import/Importer.php:191
-#: src/Import/Importer.php:440
+#: src/Import/Importer.php:192
+#: src/Import/Importer.php:441
 #, php-format
 msgid "Could not import \"%1$s\": %2$s"
 msgstr ""
@@ -2066,16 +2075,16 @@ msgid "There is no earlier setup to go back to."
 msgstr ""
 
 #. translators: 1: name of a menu, 2: its new name
-#: src/Import/Importer.php:349
+#: src/Import/Importer.php:350
 #, php-format
 msgid "Your menu \"%1$s\" is now called \"%2$s\"."
 msgstr ""
 
-#: src/Import/Importer.php:685
+#: src/Import/Importer.php:707
 msgid "This type of file is not allowed on your site."
 msgstr ""
 
-#: src/Import/Importer.php:693
+#: src/Import/Importer.php:715
 msgid "The server did not answer."
 msgstr ""
 
@@ -2348,16 +2357,16 @@ msgstr ""
 msgid "%s: high to low"
 msgstr ""
 
-#: src/Lists/Block.php:394
+#: src/Lists/Block.php:402
 msgid "This list has no entries yet. Add the first one under Lists."
 msgstr ""
 
-#: src/Lists/Block.php:394
+#: src/Lists/Block.php:402
 msgid "No entry is recommended yet. Mark some with the star under Lists."
 msgstr ""
 
-#: src/Lists/Block.php:528
-#: src/Lists/Block.php:597
+#: src/Lists/Block.php:536
+#: src/Lists/Block.php:605
 #: src/Lists/Editor.php:191
 #: templates/list-entry.php:56
 #: assets/app.js:62
@@ -2365,8 +2374,8 @@ msgid "Sample"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Lists/Block.php:682
-#: src/Lists/Block.php:924
+#: src/Lists/Block.php:690
+#: src/Lists/Block.php:932
 #: src/Lists/Lists.php:700
 #: src/News/Article.php:96
 #: src/News/Article.php:97
@@ -2379,22 +2388,22 @@ msgid "Search"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Lists/Block.php:682
-#: src/Lists/Block.php:924
+#: src/Lists/Block.php:690
+#: src/Lists/Block.php:932
 msgid "Name, place or word"
 msgstr ""
 
-#: src/Lists/Block.php:683
+#: src/Lists/Block.php:691
 #: assets/app.js:4
 #: assets/app.js:64
 msgid "Show"
 msgstr ""
 
-#: src/Lists/Block.php:685
+#: src/Lists/Block.php:693
 msgid "Filters"
 msgstr ""
 
-#: src/Lists/Block.php:750
+#: src/Lists/Block.php:758
 #: assets/app.js:4
 #: assets/app.js:59
 #: assets/app.js:62
@@ -2404,25 +2413,25 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: src/Lists/Block.php:792
-#: src/Lists/Block.php:834
+#: src/Lists/Block.php:800
+#: src/Lists/Block.php:842
 msgid "from"
 msgstr ""
 
-#: src/Lists/Block.php:792
-#: src/Lists/Block.php:834
+#: src/Lists/Block.php:800
+#: src/Lists/Block.php:842
 msgid "to"
 msgstr ""
 
 #. translators: %s: a filter, for example Garden
-#: src/Lists/Block.php:816
+#: src/Lists/Block.php:824
 #, php-format
 msgid "Remove: %s"
 msgstr ""
 
 #. translators: %s: a number
 #. translators: %s: number of results
-#: src/Lists/Block.php:851
+#: src/Lists/Block.php:859
 #: templates/parts/stories.php:55
 #, php-format
 msgid "%s result"
@@ -2430,46 +2439,46 @@ msgid_plural "%s results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Lists/Block.php:854
+#: src/Lists/Block.php:862
 msgid "Order:"
 msgstr ""
 
-#: src/Lists/Block.php:855
+#: src/Lists/Block.php:863
 msgid "Chosen filters"
 msgstr ""
 
-#: src/Lists/Block.php:855
-#: src/Lists/Block.php:866
+#: src/Lists/Block.php:863
+#: src/Lists/Block.php:874
 msgid "Show all"
 msgstr ""
 
-#: src/Lists/Block.php:866
+#: src/Lists/Block.php:874
 msgid "Nothing fits all of this."
 msgstr ""
 
-#: src/Lists/Block.php:866
+#: src/Lists/Block.php:874
 msgid "Take away one of the filters, or look at everything."
 msgstr ""
 
-#: src/Lists/Block.php:867
+#: src/Lists/Block.php:875
 msgid "There is nothing here at the moment."
 msgstr ""
 
-#: src/Lists/Block.php:889
+#: src/Lists/Block.php:897
 msgid "Page before"
 msgstr ""
 
 #. translators: %s: number of a page
-#: src/Lists/Block.php:896
+#: src/Lists/Block.php:904
 #, php-format
 msgid "Page %s"
 msgstr ""
 
-#: src/Lists/Block.php:901
+#: src/Lists/Block.php:909
 msgid "Next page"
 msgstr ""
 
-#: src/Lists/Block.php:903
+#: src/Lists/Block.php:911
 #: assets/app.js:4
 #: assets/app.js:59
 #: assets/app.js:62
@@ -2477,7 +2486,7 @@ msgid "Pages"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Lists/Block.php:924
+#: src/Lists/Block.php:932
 #, php-format
 msgid "Search: %s"
 msgstr ""
@@ -2494,89 +2503,89 @@ msgstr ""
 msgid "Recommended"
 msgstr ""
 
-#: src/Lists/Entries.php:113
+#: src/Lists/Entries.php:147
 msgid "(no name)"
 msgstr ""
 
-#: src/Lists/Entries.php:369
+#: src/Lists/Entries.php:403
 #: src/Lists/Rest.php:238
 msgid "This entry is not here any more."
 msgstr ""
 
-#: src/Lists/Entries.php:372
+#: src/Lists/Entries.php:406
 #: src/Lists/Rest.php:272
 msgid "You are not allowed to change this entry."
 msgstr ""
 
-#: src/Lists/Entries.php:390
+#: src/Lists/Entries.php:424
 msgid "Give it a name."
 msgstr ""
 
 #. translators: %d: number of a line in a file
-#: src/Lists/Entries.php:608
+#: src/Lists/Entries.php:642
 #, php-format
 msgid "Line %d has no name and was left out."
 msgstr ""
 
 #. translators: 1: number of a line in a file, 2: name of a field, 3: what stands there
-#: src/Lists/Entries.php:623
+#: src/Lists/Entries.php:657
 #, php-format
 msgid "Line %1$d: \"%3$s\" does not fit the field \"%2$s\" and was left out."
 msgstr ""
 
 #. translators: 1: a date in a file, 2: the same date in words
-#: src/Lists/Entries.php:626
+#: src/Lists/Entries.php:660
 #, php-format
 msgid "Dates such as %1$s were read as %2$s. If that is wrong, take the import back and write them as 2027-12-31 in the file."
 msgstr ""
 
-#: src/Lists/Entries.php:635
+#: src/Lists/Entries.php:669
 msgid "the server had no time left"
 msgstr ""
 
 #. translators: 1: number of a line in a file, 2: reason
-#: src/Lists/Entries.php:639
+#: src/Lists/Entries.php:673
 #, php-format
 msgid "Line %1$d: the photo could not be fetched (%2$s)."
 msgstr ""
 
 #. translators: 1: number of a line in a file, 2: reason
-#: src/Lists/Entries.php:649
+#: src/Lists/Entries.php:683
 #, php-format
 msgid "Line %1$d: %2$s"
 msgstr ""
 
-#: src/Lists/Entries.php:684
+#: src/Lists/Entries.php:718
 msgid "You are not allowed to remove these entries."
 msgstr ""
 
-#: src/Lists/Entries.php:695
+#: src/Lists/Entries.php:729
 msgid "your account may not upload files"
 msgstr ""
 
-#: src/Lists/Entries.php:706
+#: src/Lists/Entries.php:740
 msgid "this is no public web address"
 msgstr ""
 
-#: src/Lists/Entries.php:725
+#: src/Lists/Entries.php:759
 msgid "there is no photo at this address"
 msgstr ""
 
-#: src/Lists/Entries.php:735
+#: src/Lists/Entries.php:769
 msgid "this file is no photo"
 msgstr ""
 
-#: src/Lists/Entries.php:787
+#: src/Lists/Entries.php:821
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: src/Lists/Entries.php:795
+#: src/Lists/Entries.php:829
 #: assets/app.js:59
 #: assets/app.js:62
 msgid "Description"
 msgstr ""
 
-#: src/Lists/Entries.php:795
+#: src/Lists/Entries.php:829
 #: src/Lists/Values.php:42
 #: src/Patterns/Fields.php:87
 #: src/Patterns/Fields.php:138
@@ -3423,11 +3432,11 @@ msgstr ""
 msgid "WordPress"
 msgstr ""
 
-#: src/Move/Mover.php:137
+#: src/Move/Mover.php:138
 msgid "Choose at least one page."
 msgstr ""
 
-#: src/Move/Mover.php:414
+#: src/Move/Mover.php:415
 msgid "Section at the end of a very long page"
 msgstr ""
 
@@ -4392,16 +4401,16 @@ msgstr ""
 msgid "Bottom of the site"
 msgstr ""
 
-#: src/Patterns/Library.php:638
+#: src/Patterns/Library.php:687
 #: assets/app.js:4
 msgid "What you do, in a few words"
 msgstr ""
 
-#: src/Patterns/Library.php:641
+#: src/Patterns/Library.php:690
 msgid "Your address"
 msgstr ""
 
-#: src/Patterns/Library.php:642
+#: src/Patterns/Library.php:691
 msgid "Your opening hours"
 msgstr ""
 
@@ -5638,10 +5647,6 @@ msgstr ""
 msgid "It may have moved, or the address has a typing mistake."
 msgstr ""
 
-#: templates/frame.php:26
-msgid "Go to the home page"
-msgstr ""
-
 #. translators: %s: date
 #: templates/list-entry.php:65
 #, php-format
@@ -5989,6 +5994,10 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "Launched"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Launched as drafts"
 msgstr ""
 
 #: assets/app.js:4
@@ -7028,6 +7037,10 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "Private"
+msgstr ""
+
+#: assets/app.js:4
+msgid "With a password"
 msgstr ""
 
 #: assets/app.js:4

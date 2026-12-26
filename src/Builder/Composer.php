@@ -319,8 +319,11 @@ final class Composer {
 					Takeover::begin( $post->ID );
 				}
 
-				// A page for some people only stays that, unless it is to be the front page.
-				$is_private = 'private' === $post->post_status && ! ( $front && ! empty( $page['home'] ) );
+				// A page for some people only stays that, unless it is to be the front page. The same goes for one made from it.
+				$model      = $new && ! empty( $page['from'] ) ? get_post( $page['from'] ) : null;
+				$model      = $model ? $model : $post;
+				$is_private = 'private' === $model->post_status && ! ( $front && ! empty( $page['home'] ) );
+				$password   = $front && ! empty( $page['home'] ) ? $post->post_password : $model->post_password;
 
 				if ( $is_private && 'publish' === $status ) {
 					/* translators: %s: title of a page */
@@ -337,7 +340,8 @@ final class Composer {
 							'post_name'    => $take || ( ! empty( $page['from'] ) && preg_match( '/^' . preg_quote( $post->post_name, '/' ) . '-\d+$/', $page['slug'] ) ) ? $post->post_name : $page['slug'],
 							'post_content' => $content,
 							// A page that is live already does not go back to a draft.
-							'post_status'  => $is_private ? 'private' : ( 'publish' === $post->post_status ? 'publish' : $status ),
+							'post_status'   => $is_private && 'draft' !== $status ? 'private' : ( in_array( $post->post_status, array( 'publish', 'private' ), true ) ? $post->post_status : $status ),
+							'post_password' => $is_private ? '' : $password,
 						)
 					),
 					true

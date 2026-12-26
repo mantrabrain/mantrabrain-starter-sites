@@ -142,7 +142,7 @@ final class Meta {
 			return Article::plain( $post->post_excerpt );
 		}
 
-		preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', $post->post_content, $found );
+		preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Blocklify\Design\When::for_all( $post->post_content ), $found );
 
 		foreach ( $found[1] as $text ) {
 			$text = Article::plain( $text );
@@ -165,7 +165,7 @@ final class Meta {
 	private static function image( $post ) {
 		$id = (int) get_post_thumbnail_id( $post );
 
-		if ( ! $id && preg_match( '#<!-- wp:(?:image|cover|media-text) \{[^\n]*?"(?:id|mediaId)":(\d+)#', $post->post_content, $found ) ) {
+		if ( ! $id && preg_match( '#<!-- wp:(?:image|cover|media-text) \{[^\n]*?"(?:id|mediaId)":(\d+)#', \Blocklify\Design\When::for_all( $post->post_content ), $found ) ) {
 			$id = (int) $found[1];
 		}
 

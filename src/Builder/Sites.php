@@ -495,6 +495,29 @@ final class Sites {
 	}
 
 	/**
+	 * For the screens, which also say whether visitors can see it.
+	 *
+	 * @return array[]
+	 */
+	public static function for_screen() {
+		$list = self::all();
+		$ids  = array();
+
+		foreach ( $list as $item ) {
+			$ids = array_merge( $ids, isset( $item['posts'] ) ? array_values( (array) $item['posts'] ) : array() );
+		}
+		if ( $ids ) {
+			_prime_post_caches( $ids, false, false );
+		}
+
+		foreach ( $list as $id => $item ) {
+			$list[ $id ]['public'] = in_array( 'publish', array_map( 'get_post_status', isset( $item['posts'] ) ? (array) $item['posts'] : array() ), true );
+		}
+
+		return array_values( $list );
+	}
+
+	/**
 	 * Remove a website from the studio. Launched pages stay.
 	 *
 	 * @param string $id

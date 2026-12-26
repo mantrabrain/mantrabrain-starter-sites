@@ -146,7 +146,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'move', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'move', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -615,6 +615,50 @@ $smoke = new class() {
 		}
 
 		return "$kinds sections that wait for something";
+	}
+
+	/**
+	 * What a visitor types stays words, hidden text stays hidden, and what the owner changed is no sample any more.
+	 */
+	private function safe() {
+		$still = \Blocklify\Core\Text::still( '<p title="[gallery]">[gallery]</p><script>var a=[1];</script>[x]' );
+		$this->check( '<p title="&#091;gallery&#093;">&#091;gallery&#093;</p><script>var a=[1];</script>&#091;x&#093;' === $still, 'Words of a visitor can call a shortcode.' );
+
+		$part = static function ( $class, $text ) {
+			return '<!-- wp:group {"className":"' . $class . '"} --><div class="wp-block-group ' . $class . '"><!-- wp:paragraph --><p>' . $text . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+		};
+		$html = \Blocklify\Design\When::for_all( $part( 'bk-who-in', 'Smoke secret' ) . $part( 'bk-until-20200101', 'Smoke old' ) . $part( 'plain', 'Smoke open' ) );
+		$this->check( false === strpos( $html, 'secret' ), 'Text for members stands in descriptions.' );
+		$this->check( false === strpos( $html, 'Smoke old' ), 'Text whose time is over stands in descriptions.' );
+		$this->check( false !== strpos( $html, 'Smoke open' ), 'Open text is missing in descriptions.' );
+
+		$lists   = 'Blocklify\\Lists\\Lists';
+		$entries = 'Blocklify\\Lists\\Entries';
+		$gone    = get_option( 'blocklify_ai_lists_gone', null );
+		$list    = $lists::make( 'recipe', array( 'many' => 'Smoke' ) );
+
+		if ( is_wp_error( $list ) ) {
+			return $list->get_error_message();
+		}
+
+		$entries::add_samples( $list, 2 );
+		$ids = get_posts( array( 'post_type' => $lists::type( $list['id'] ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => $entries::SAMPLE ) );
+		$this->check( count( $ids ) > 1, 'A list gets no samples.' );
+
+		if ( $ids ) {
+			update_post_meta( $ids[0], 'bk_smoke', '12' );
+			$this->check( ! metadata_exists( 'post', $ids[0], $entries::SAMPLE ), 'A sample with a price of the owner is still a sample, and would be removed.' );
+			$entries::remove_samples( $list['id'] );
+			$this->check( (bool) get_post( $ids[0] ), 'An entry the owner changed is removed with the samples.' );
+		}
+
+		$lists::delete( $list['id'], true );
+		foreach ( $ids as $id ) {
+			wp_delete_post( $id, true );
+		}
+		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
+
+		return 'shortcodes, hidden text and samples';
 	}
 
 	/**

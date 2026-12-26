@@ -38,6 +38,37 @@ final class Text {
 	}
 
 	/**
+	 * Finished HTML in which no shortcode can run. WordPress looks for shortcodes after the blocks are drawn, so words a visitor
+	 * has typed into a search or a form could call one.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function still( $html ) {
+		if ( false === strpos( $html, '[' ) ) {
+			return $html;
+		}
+
+		$parts = preg_split( '~(<(script|style)\b.*?</\2\s*>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+
+		if ( ! is_array( $parts ) ) {
+			return str_replace( array( '[', ']' ), array( '&#091;', '&#093;' ), $html );
+		}
+
+		// Text, whole element, its name, text and so on.
+		$out = '';
+		foreach ( $parts as $i => $part ) {
+			if ( 0 === $i % 3 ) {
+				$out .= str_replace( array( '[', ']' ), array( '&#091;', '&#093;' ), $part );
+			} elseif ( 1 === $i % 3 ) {
+				$out .= $part;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Without tags and without signs nobody can see.
 	 *
 	 * @param mixed $value

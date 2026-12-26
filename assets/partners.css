@@ -10,7 +10,7 @@ body.bk-own .yatra-trip-search-shortcode{font-family:inherit}
 .bk-section .bk-partner-search .yatra-horizontal-search{max-width:100%;padding:0}
 /* A star with 0.0 says something bad about trips nobody has rated yet. */
 .bk-section .yatra-trip-category-shortcode .category-stat.rating{display:none}
-@media(min-width:1024px){body.bk-own .yatra-trip-search-shortcode :is(.yatra-search-keyword-segment,.yatra-search-dropdown){flex:1 1 0!important;min-width:0!important}body.bk-own .yatra-trip-search-shortcode .yatra-search-keyword-segment{flex-grow:1.5!important}}
+@media(min-width:1024px){body.bk-own .yatra-trip-search-shortcode :is(.yatra-search-keyword-segment,.yatra-search-dropdown){flex:1 1 0!important;min-width:0!important}body.bk-own .yatra-trip-search-shortcode .yatra-search-keyword-segment{flex-grow:1.5!important}body.bk-own .yatra-trip-search-shortcode .yatra-search-dropdown[data-dropdown=destination]{flex-grow:1.2!important}body.bk-own .yatra-trip-search-shortcode .yatra-search-dropdown[data-dropdown=duration]{flex-grow:1.1!important}}
 /* Their pages bring their own room at the top. */
 .bk-partner .bk-page{padding-top:clamp(8px,2vw,24px)}.bk-partner .bk-wrap{max-width:calc(var(--bk-width,1160px) + 40px)}
 /* One photo alone would fill the screen. */

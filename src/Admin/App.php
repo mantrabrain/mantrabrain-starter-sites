@@ -335,7 +335,7 @@ final class App {
 			'page_status' => Settings::get( 'page_status' ),
 			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'clean' => Settings::get( 'import_clean' ) ),
 			'ai'          => self::ai(),
-			'sites'       => array_values( Sites::all() ),
+			'sites'       => Sites::for_screen(),
 			'history'     => self::history(),
 			'job'         => Job::status(),
 			'facts'       => Sites::default_facts(),

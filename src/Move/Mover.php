@@ -83,6 +83,7 @@ final class Mover {
 				'builder' => $builder ? $builder : __( 'WordPress', 'blocklify-ai' ),
 				'other'   => '' !== $builder,
 				'status'  => $post->post_status,
+				'locked'  => '' !== $post->post_password,
 				'front'   => $post->ID === $front,
 				'url'     => (string) get_permalink( $post ),
 			);

@@ -133,6 +133,7 @@ export const FromPages = () => {
 										<strong>{ p.title }</strong>
 										{ p.front && <Badge kind="info">{ __( 'Front page', 'blocklify-ai' ) }</Badge> }
 										{ p.status !== 'publish' && <Badge>{ p.status === 'private' ? __( 'Private', 'blocklify-ai' ) : __( 'Draft', 'blocklify-ai' ) }</Badge> }
+										{ p.locked && <Badge>{ __( 'With a password', 'blocklify-ai' ) }</Badge> }
 										<span>{ p.builder }</span>
 									</label>
 									<a href={ p.url } target="_blank" rel="noreferrer" aria-label={ sprintf( /* translators: %s: title of a page */ __( 'Open %s in a new tab', 'blocklify-ai' ), p.title ) }><Icon name="external-link" size={ 16 } /></a>
