@@ -11,6 +11,7 @@
 namespace Blocklify\Builder;
 
 use Blocklify\Core\Settings;
+use Blocklify\Partners\Partners;
 use Blocklify\Shop\Cart;
 use Blocklify\Design\Styles;
 use Blocklify\Patterns\Library;
@@ -38,6 +39,13 @@ final class Frame {
 	private static $is_open = false;
 
 	/**
+	 * Whether this page does without the theme.
+	 *
+	 * @var bool
+	 */
+	private static $has_left = false;
+
+	/**
 	 * Folders of the theme while the own header or footer takes its place.
 	 *
 	 * @var array
@@ -49,7 +57,7 @@ final class Frame {
 	 */
 	public static function hooks() {
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
-		add_filter( 'template_include', array( __CLASS__, 'template' ), 95 );
+		add_filter( 'template_include', array( __CLASS__, 'template' ), 100 ); // After Yatra and Sikshya, which name their templates at 99.
 		add_filter( 'pre_render_block', array( __CLASS__, 'template_part' ), 10, 2 );
 
 		foreach ( array( 'save_post_page', 'deleted_post', 'permalink_structure_changed', 'edit_attachment', 'update_option_woocommerce_cart_page_id', 'update_option_ambikly_settings_pages' ) as $hook ) {
@@ -118,6 +126,7 @@ final class Frame {
 			'site' => $name,
 			'home' => $home ? $home : home_url( '/' ),
 			'cart' => self::cart(),
+			'account' => Partners::account(),
 		);
 	}
 
@@ -206,7 +215,7 @@ final class Frame {
 	 * @return string
 	 */
 	private static function stamp() {
-		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), \Blocklify\Shop\Shop::active() ) ) );
+		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, home_url( '/' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), get_locale(), \Blocklify\Shop\Shop::active(), Partners::stamp(), Partners::account() ) ) );
 	}
 
 	/**
@@ -455,9 +464,11 @@ final class Frame {
 			return $own;
 		}
 
-		// A block theme draws the page, and only its header and footer change.
-		if ( wp_is_block_theme() ) {
+		// A block theme draws the page, and only its header and footer change. Not so where a plugin such as Yatra or
+		// Sikshya brings a page written in PHP: that asks for a header like in any other theme.
+		if ( wp_is_block_theme() && ( 'template-canvas.php' === wp_basename( $template ) || self::is_theme_file( $template ) || false !== strpos( wp_normalize_path( $template ), '/wp-includes/' ) ) ) {
 			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_parts' ), 20 );
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_shop_colors' ), 20 );
 
 			return $template;
 		}
@@ -477,7 +488,50 @@ final class Frame {
 		add_action( 'get_header', array( __CLASS__, 'replace_header' ), PHP_INT_MAX );
 		add_action( 'get_footer', array( __CLASS__, 'replace_footer' ), PHP_INT_MAX );
 
+		// With a block theme, some print the page themselves and ask only for the parts called header and footer.
+		if ( wp_is_block_theme() ) {
+			add_filter( 'pre_get_block_template', array( __CLASS__, 'plugin_part' ), 10, 3 );
+			add_filter( 'body_class', array( __CLASS__, 'plugin_body' ) );
+			add_action( 'wp_head', array( __CLASS__, 'preload' ), 2 );
+		}
+
 		return $template;
+	}
+
+	/**
+	 * @param string[] $names
+	 * @return string[]
+	 */
+	public static function plugin_body( $names ) {
+		return self::$is_open ? $names : array_merge( $names, array( 'bk-own', 'bk-shell' ) );
+	}
+
+	/**
+	 * The own header or footer in place of the one of a block theme.
+	 *
+	 * @param \WP_Block_Template|null $part
+	 * @param string                  $id
+	 * @param string                  $type
+	 * @return \WP_Block_Template|null
+	 */
+	public static function plugin_part( $part, $id, $type ) {
+		$name = substr( $id, (int) strpos( $id, '//' ) + 2 );
+
+		if ( 'wp_template_part' !== $type || ! in_array( $name, array( 'header', 'footer' ), true ) ) {
+			return $part;
+		}
+
+		$own          = new \WP_Block_Template();
+		$own->id      = $id;
+		$own->theme   = get_stylesheet();
+		$own->slug    = $name;
+		$own->type    = $type;
+		$own->area    = $name;
+		$own->status  = 'publish';
+		$own->source  = 'plugin';
+		$own->content = self::html( $name );
+
+		return $own;
 	}
 
 	/**
@@ -561,6 +615,8 @@ final class Frame {
 	 */
 	private static function leave_theme() {
 		global $wp_filter;
+
+		self::$has_left = true;
 
 		// WordPress wants to hear this earlier, but which page it is shows only now.
 		$GLOBALS['_wp_theme_features']['title-tag'] = true;
@@ -709,7 +765,7 @@ final class Frame {
 	public static function is_wide() {
 		$post    = get_post();
 		$is_wide = ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) )
-			|| ( $post && is_page() && preg_match( '#\[ambikly_|<!-- wp:(?:ambikly|woocommerce)/#', $post->post_content ) );
+			|| ( $post && is_page() && ( preg_match( '#\[ambikly_|<!-- wp:(?:ambikly|woocommerce)/#', $post->post_content ) || Partners::in_content( $post->post_content ) ) );
 
 		return (bool) apply_filters( 'blocklify_ai_wide_page', $is_wide, $post );
 	}
@@ -763,8 +819,14 @@ final class Frame {
 
 			// A page of sections needs the rules of the shop only when it shows products. A synced pattern may do so.
 			if ( ! $is_canvas || Preview::is_on() || preg_match( '#ambikly|woocommerce|\[product|wp:block #', (string) get_post_field( 'post_content', get_queried_object_id() ) ) ) {
+				self::enqueue_shop_colors();
 				self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			}
+		}
+
+		// The same for trips and courses, which also have pages of their own.
+		if ( Partners::stamp() && ( Preview::is_on() || Partners::is_page() || is_singular() && ( Partners::in_content( get_post_field( 'post_content', get_queried_object_id() ) ) || false !== strpos( (string) get_post_field( 'post_content', get_queried_object_id() ), 'wp:block ' ) ) ) ) {
+			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/partners.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		self::enqueue_parts();
 	}
@@ -777,6 +839,15 @@ final class Frame {
 	}
 
 	/**
+	 * For the pages of a shop.
+	 */
+	public static function enqueue_shop_colors() {
+		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
+			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop-colors.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+	}
+
+	/**
 	 * @param string $css
 	 */
 	private static function add_css( $css ) {
@@ -784,7 +855,7 @@ final class Frame {
 			wp_register_style( 'blocklify-ai-frame', false, array(), BLOCKLIFY_AI_VERSION );
 			wp_enqueue_style( 'blocklify-ai-frame' );
 
-			if ( ! wp_is_block_theme() || Canvas::is_canvas() ) {
+			if ( self::$has_left ) {
 				// Colours and sizes blocks may name, without the styles a theme gives them.
 				wp_add_inline_style( 'blocklify-ai-frame', wp_get_global_stylesheet( array( 'variables', 'presets' ) ) );
 			}
@@ -864,7 +935,7 @@ final class Frame {
 	/**
 	 * The font of the titles is needed for the first thing people see.
 	 */
-	private static function preload() {
+	public static function preload() {
 		$styles = apply_filters( 'blocklify_ai_current_styles', Styles::get() );
 		$font   = Styles::fonts()[ $styles['font_heading'] ][1];
 

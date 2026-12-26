@@ -55,6 +55,8 @@ $smoke = new class() {
 		'GET /shop'               => 'build',
 		'POST /shop/products'     => 'build',
 		'POST /shop/install'      => 'manage',
+		'GET /partners'           => 'build',
+		'POST /partners/*/install' => 'manage',
 		'POST /theme'             => 'import',
 		'POST /import'            => 'import',
 		'GET /job'                => 'build',
@@ -256,11 +258,11 @@ $smoke = new class() {
 				$has = isset( $site['pages'][ $i ] ) ? array_column( $site['pages'][ $i ]['sections'], 'section' ) : array();
 				$gone = array_diff( array_column( $page['sections'], 'section' ), $has );
 
-				// Sections for a shop are left out where there is none.
+				// Sections for a shop, trips and courses are left out where the plugin for them is missing.
 				$gone = array_filter(
 					$gone,
 					static function ( $slug ) {
-						return 0 !== strpos( $slug, 'shop' );
+						return ! preg_match( '~^(shop|trips|courses)~', $slug );
 					}
 				);
 				$this->check( ! $gone, "Kit $id, page {$page['title']}: lost " . implode( ', ', $gone ) );

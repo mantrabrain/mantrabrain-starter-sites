@@ -99,8 +99,12 @@ final class Plugins {
 
 		$done = activate_plugin($installed);
 
-		// The importer sets up the pages itself, so no setup screen should open in the middle.
-		delete_transient('_wc_activation_redirect');
+		// Somebody is in the middle of making a website, so no setup screen should open over it. The plugins offer theirs
+		// on their own pages, and the studio has a link to it.
+		foreach (array('_wc_activation_redirect', 'ambikly_setup_redirect', 'yatra_setup_wizard_redirect') as $flag) {
+			delete_transient($flag);
+		}
+		delete_option('sikshya_setup_redirect');
 
 		return is_wp_error($done) ? $done : true;
 	}

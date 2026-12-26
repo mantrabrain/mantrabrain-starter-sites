@@ -2,6 +2,7 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf, boot, api, update, useStore, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
+import { MoreToSell } from './partners.jsx';
 
 const NewProduct = ( { shop, onDone, onClose } ) => {
 	const empty = { name: '', price: '', text: '', photo: '', category: '' };
@@ -60,6 +61,7 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 					setState( { error: e.message } );
 				}
 			} }>{ __( 'Open a shop with Ambikly', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask the administrator of this site to install a shop plugin.', 'blocklify-ai' ) }</Notice> }
+			<MoreToSell save={ save } />
 		</>;
 	}
 
@@ -84,5 +86,6 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'blocklify-ai' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
 			d.header.data.links = on ? [ ...d.header.data.links, { label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ] : d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
 		}, { draw: [ 'header' ] } ) } /> }
+		<MoreToSell save={ save } />
 	</>;
 };

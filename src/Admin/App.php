@@ -298,6 +298,7 @@ final class App {
 			'starts'      => \Blocklify\Forms\Questions::starts(),
 			'messages'    => \Blocklify\Forms\Messages::for_screen(),
 			'shop'        => Shop::for_screen(),
+			'partners'    => \Blocklify\Partners\Partners::for_screen(),
 			'news'        => \Blocklify\News\Stories::for_screen(),
 			'lists'       => Rest::for_screen(),
 			'categories'  => $categories,

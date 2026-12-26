@@ -78,6 +78,8 @@ $lines = array(
 	'store'      => 'Good things for every day',
 	'news'       => 'Stories from here',
 	'blog'       => 'Notes from the way',
+	'tours'      => 'Tours with local guides',
+	'academy'    => 'Lessons that fit your evening',
 );
 
 // Header and footer by kit: layout, button, more fields, tone, and fields of the footer.

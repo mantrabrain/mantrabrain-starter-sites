@@ -1023,6 +1023,6 @@ final class Writer {
 	public static function about( $site ) {
 		$facts = Sites::facts( $site );
 
-		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about() . Lists::about();
+		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about() . \Blocklify\Partners\Partners::about() . Lists::about();
 	}
 }

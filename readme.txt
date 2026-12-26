@@ -14,9 +14,17 @@ Build a whole website from ready sections, with or without AI, or import a start
 
 Blocklify AI helps you get from an empty WordPress to a finished website. It was called MantraBrain Starter Sites before version 2.0. Everything in it is free.
 
+= Why Blocklify =
+
+* **It stays yours.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos and colours are still there.
+* **It is light.** The sections, forms, lists and articles load no script of this plugin.
+* **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
+* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch.
+* **It works with what you sell.** Products, trips and courses of other plugins stand in your design. See below.
+
 = Three ways to start =
 
-* **Choose a website.** 19 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a newspaper, homes, jobs, places and more. They work with any theme, and their sample texts are marked, so that you know what to replace.
+* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. They work with any theme, and their sample texts are marked, so that you know what to replace.
 * **Describe your business.** The AI plans the pages and writes the texts. You need a key of an AI provider for this.
 * **Import a starter site.** For the MantraBrain themes, and for other themes that bring starter sites: pages, posts, products, menus, widgets and settings, as in the demo.
 
@@ -58,9 +66,15 @@ The sections, forms, lists and articles load no script of this plugin. Only an a
 * What you changed yourself is never overwritten or deleted without a question.
 * Without the plugin your pages stay. They are normal blocks. What needs the plugin is listed in the questions below.
 
-= With a shop =
+= With a shop, trips or courses =
 
-Sections for products work with Ambikly and with WooCommerce. You can add your first products in the studio.
+The other plugin keeps the prices, bookings and orders. The studio shows them in your design, with your colours, fonts and corners, and lets you choose a trip or a course by its name.
+
+* **Products** with [Ambikly](https://wordpress.org/plugins/ambikly/) or WooCommerce: new and popular products, one product, categories, search, a cart in the header. You can add your first products in the studio.
+* **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, one trip, destinations, activities, kinds of trips, and a search in the opening. Booking and payment stay in Yatra.
+* **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, one course, subjects, search and a sign-up form. Lessons and payment stay in Sikshya.
+
+With the Pro versions of these plugins there are more sections, for example a countdown for a sale, memberships and a leaderboard. Blocklify works without any of these plugins, and installs one only when you ask it to.
 
 = The AI is optional =
 
@@ -115,6 +129,7 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 * The header, the footer and the announcement from the studio. Those of your theme show again, and so does its title above the page.
 * Fonts: the page takes those of the theme.
 * Forms: a link to your email address stands in their place.
+* Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
 * Titles and descriptions for search engines that you wrote in the studio.
 
@@ -225,7 +240,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 = 2.0.0 =
 * New name: MantraBrain Starter Sites is now Blocklify AI.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
-* New: 19 complete websites to start with.
+* New: 21 complete websites to start with.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
 * New: header, footer and design for the whole site.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
@@ -234,7 +249,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: announcements as a bar or a small window.
 * New: design of single sections, also for phones only, and your own fonts.
 * New: earlier versions of a website, and sections you keep for later.
-* New: sections for products of Ambikly and WooCommerce.
+* New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
 * New: history. Every import and launch can be undone.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.
 * New: themes and plugins can add starter sites, sections and AI providers.

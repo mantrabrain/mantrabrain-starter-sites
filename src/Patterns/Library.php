@@ -11,6 +11,7 @@ namespace Blocklify\Patterns;
 
 use Blocklify\Builder\Photos;
 use Blocklify\Lists\Lists;
+use Blocklify\Partners\Partners;
 use Blocklify\Core\Settings;
 use Blocklify\Design\Part;
 use Blocklify\Design\Section;
@@ -81,6 +82,8 @@ final class Library {
 			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
 			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest articles', 'blocklify-ai' ) ),
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
+			'trips'        => array( __( 'Trips', 'blocklify-ai' ), __( 'Tours people can search and book', 'blocklify-ai' ) ),
+			'courses'      => array( __( 'Courses', 'blocklify-ai' ), __( 'Lessons people can join', 'blocklify-ai' ) ),
 			'lists'        => array( __( 'Lists', 'blocklify-ai' ), __( 'Homes, jobs, places: entries people can search', 'blocklify-ai' ) ),
 			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
 			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
@@ -221,6 +224,7 @@ final class Library {
 
 				case 'product':
 				case 'category':
+				case 'pick':
 					$clean[ $name ] = is_numeric( $value ) ? absint( $value ) : 0;
 					break;
 
@@ -475,6 +479,7 @@ final class Library {
 				case 'address':
 				case 'product':
 				case 'category':
+				case 'pick':
 				case 'term':
 				case 'list':
 				case 'listcat':
@@ -515,7 +520,7 @@ final class Library {
 			'/\{([a-z_]+)\}/',
 			static function ( $m ) use ( $facts, $is_url, &$missing ) {
 				$name = $m[1];
-				$fact = isset( $facts[ $name ] ) ? (string) $facts[ $name ] : '';
+				$fact = isset( $facts[ $name ] ) ? (string) $facts[ $name ] : ( $is_url ? Partners::address( $name ) : '' );
 
 				if ( $is_url ) {
 					$missing = $missing || '' === $fact;

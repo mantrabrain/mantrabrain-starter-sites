@@ -128,6 +128,41 @@ return array(
 			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[ambikly_shop]' ) );
 		},
 	),
+	'shop-countdown'  => array(
+		'title'       => __( 'Sale that ends', 'blocklify-ai' ),
+		'category'    => 'shop',
+		'description' => __( 'A clock counts down to the end of the sale, above the reduced products. From Ambikly Pro.', 'blocklify-ai' ),
+		'when'        => static function () use ( $has_ambikly ) {
+			return $has_ambikly() && shortcode_exists( 'ambikly_flash_sale' );
+		},
+		'tone'        => 'soft',
+		'fields'      => array_merge( F::intro( 'Sale', 'Only for a few days', '' ), array( 'ends' => array( 'type' => 'day', 'default' => '' ), 'count' => $count ) ),
+		'render'      => static function ( $d, $t ) use ( $products ) {
+			$clock = '';
+
+			if ( $d['ends'] ) {
+				$clock = Blocks::shortcode( '[ambikly_flash_sale ends="' . $d['ends'] . ' 23:59:59"]' );
+			} elseif ( Library::is_marked() ) {
+				$clock = $t->text( __( 'Choose the last day of the sale, and the clock stands here.', 'blocklify-ai' ) );
+			}
+
+			return $t->section( $t->intro( $d ) . $clock . $products( $d, '', array( 'onSale' => true ) ) );
+		},
+	),
+	'shop-recent'     => array(
+		'title'       => __( 'Seen before', 'blocklify-ai' ),
+		'category'    => 'shop',
+		'description' => __( 'What a visitor looked at last. It shows only when there is something. From Ambikly Pro.', 'blocklify-ai' ),
+		'when'        => static function () use ( $has_ambikly ) {
+			return $has_ambikly() && shortcode_exists( 'ambikly_recently_viewed' );
+		},
+		'fields'      => array(),
+		'render'      => static function ( $d, $t ) {
+			$note = Library::is_marked() ? $t->text( __( 'The last products a visitor looked at stand here. Who has seen none does not see this section.', 'blocklify-ai' ) ) : '';
+
+			return $t->section( $note . Blocks::maybe( '[ambikly_recently_viewed]' ) );
+		},
+	),
 	'shop-offer'      => array(
 		'title'       => __( 'Offer with a photo', 'blocklify-ai' ),
 		'category'    => 'shop',

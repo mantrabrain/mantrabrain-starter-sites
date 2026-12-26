@@ -15,6 +15,7 @@ export const store = {
 	job: boot.job || null,
 	ai: boot.ai || {},
 	shop: boot.shop || { plugin: '' },
+	partners: boot.partners || {},
 	news: boot.news || { total: 0, topics: [], top: [] },
 	lists: boot.lists || { lists: [], kinds: [] },
 	settings: boot.settings || {},

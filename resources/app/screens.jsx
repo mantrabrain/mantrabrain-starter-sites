@@ -65,14 +65,30 @@ export const Ways = () => {
 };
 
 /* A few designs of the plugin itself, to begin with at once. Nothing is asked from another server for them. */
-const FirstDesigns = () => (
-	<Card className="is-bare" title={ __( 'Or take a design and make it yours', 'blocklify-ai' ) } action={ <Button iconEnd="arrow-right" href="#/sites">{ __( 'All starter sites', 'blocklify-ai' ) }</Button> }>
-		<div className="bk-grid">{ [ 'business', 'restaurant', 'store', 'portfolio' ].map( ( id ) => (
+const FirstDesigns = () => {
+	const { partners } = useStore();
+	const names = { ...typeNames, tours: __( 'Trips with booking', 'blocklify-ai' ), academy: __( 'Online courses', 'blocklify-ai' ) };
+	// What this website already sells comes first.
+	const ids = [ partners.trips?.active && 'tours', partners.courses?.active && 'academy', 'business', 'restaurant', 'store', 'portfolio' ].filter( Boolean ).slice( 0, 4 );
+	return <Card className="is-bare" title={ __( 'Or take a design and make it yours', 'blocklify-ai' ) } action={ <Button iconEnd="arrow-right" href="#/sites">{ __( 'All starter sites', 'blocklify-ai' ) }</Button> }>
+		<div className="bk-grid">{ ids.map( ( id ) => (
 			<a key={ id } className="bk-card" href={ '#/new/design/' + encodeURIComponent( 'any:' + id ) }>
 				<span className="bk-shot"><img src={ `${ boot.urls.assets }kits/${ id }.webp` } alt="" loading="lazy" /></span>
-				<strong>{ typeNames[ id ] }</strong>
+				<strong>{ names[ id ] }</strong>
 			</a>
 		) ) }</div>
+	</Card>;
+};
+
+/* Why this and not another builder: four things people can check themselves. */
+const Why = () => (
+	<Card className="is-bare" title={ __( 'What is different here', 'blocklify-ai' ) }>
+		<ul className="bk-why">{ [
+			[ 'layers', __( 'It stays yours', 'blocklify-ai' ), __( 'Your pages are normal WordPress blocks. They stay, texts, photos and all, even without this plugin.', 'blocklify-ai' ) ],
+			[ 'rocket', __( 'Light for visitors', 'blocklify-ai' ), __( 'Sections, forms and lists load no script of this plugin, so pages open fast on a phone, too.', 'blocklify-ai' ) ],
+			[ 'check', __( 'All of it is free', 'blocklify-ai' ), __( 'Header and footer, forms, lists, announcements and own fonts. There is no paid version with the rest.', 'blocklify-ai' ) ],
+			[ 'shopping-bag', __( 'It sells with you', 'blocklify-ai' ), __( 'Products from Ambikly, trips from Yatra and courses from Sikshya stand in your design, with their real prices.', 'blocklify-ai' ) ],
+		].map( ( [ icon, title, text ] ) => <li key={ icon }><Icon name={ icon } size={ 20 } /><strong>{ title }</strong><span>{ text }</span></li> ) }</ul>
 	</Card>
 );
 
@@ -107,7 +123,7 @@ export const Home = () => {
 					</aside>
 				</div>
 				<Card className="is-bare" title={ __( 'Start another one', 'blocklify-ai' ) }><Ways /></Card>
-			</> ) : <><Ways /><FirstDesigns /></> }
+			</> ) : <><Ways /><FirstDesigns /><Why /></> }
 		</main>
 	);
 };

@@ -4,14 +4,14 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:110
 body{margin:0;background:var(--bk-base,#fff);color:var(--bk-text,#4a5160);font:400 17px/1.65 var(--bk-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);-webkit-font-smoothing:antialiased;overflow-x:clip}
 .bk-own *,.bk-own ::before,.bk-own ::after{box-sizing:border-box}
 .bk-own main:focus{outline:none}
-.bk-own :where(h1,h2,h3,h4,h5,h6){margin:1.6em 0 .5em;color:var(--bk-ink,#10131a);font-family:var(--bk-font-heading,inherit);font-weight:var(--bk-weight,700);line-height:1.18;letter-spacing:-.012em;text-wrap:balance}
+:where(.bk-own :is(h1,h2,h3,h4,h5,h6):is([class*=yatra-],[class*=sikshya-])){margin:0 0 .5em}.bk-own :where(h1,h2,h3,h4,h5,h6):where(:not([class*=yatra-],[class*=sikshya-],[class*=sik-])){margin:1.6em 0 .5em}.bk-own :where(h1,h2,h3,h4,h5,h6){color:var(--bk-ink,#10131a);font-family:var(--bk-font-heading,inherit);font-weight:var(--bk-weight,700);line-height:1.18;letter-spacing:-.012em;text-wrap:balance}
 .bk-own :where(h1){font-size:clamp(32px,4.6vw,52px)}.bk-own :where(h2){font-size:clamp(25px,3vw,34px)}.bk-own :where(h3){font-size:22px}.bk-own :where(h4,h5,h6){font-size:18px}
 .bk-own :where(p,ul,ol,dl,blockquote,pre,table,figure){margin:0 0 1.2em}
-.bk-own :where(main a){color:var(--bk-link,var(--bk-primary,#1f5eff));text-underline-offset:.2em}
+.bk-own :where(main a:not([class*=yatra-],[class*=sikshya-],[class*=sik-])){color:var(--bk-link,var(--bk-primary,#1f5eff));text-underline-offset:.2em}
 .bk-own :where(a,button,input,textarea,select,summary):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:2px}
 .bk-own :where(img,video,svg,iframe){max-width:100%}.bk-own :where(img,video){height:auto;vertical-align:middle}
-.bk-own :where(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=hidden],[type=range]),textarea,select){width:100%;min-height:48px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--bk-text,#4a5160) 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);font:inherit;font-size:16px}
-.bk-own :where(button,input[type=submit],.button){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--bk-primary,#1f5eff);color:var(--bk-on-primary,#fff);font:600 15.5px/1.3 var(--bk-font,inherit);text-decoration:none;cursor:pointer}
+.bk-own :where(input:not([type=checkbox],[type=radio],[type=submit],[type=button],[type=hidden],[type=range]),textarea,select):where(:not([class*=yatra-],[class*=sikshya-],[class*=sik-])){width:100%;min-height:48px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--bk-text,#4a5160) 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);font:inherit;font-size:16px}
+.bk-own :where(button,input[type=submit],.button):where(:not([class*=yatra-],[class*=sikshya-],[class*=sik-])){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 22px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--bk-primary,#1f5eff);color:var(--bk-on-primary,#fff);font:600 15.5px/1.3 var(--bk-font,inherit);text-decoration:none;cursor:pointer}
 .bk-own :where(blockquote){padding-inline-start:22px;border-inline-start:3px solid var(--bk-line,#dfe3ea)}
 .bk-own :where(pre){overflow:auto;padding:18px;border-radius:min(var(--bk-radius,14px),14px);background:var(--bk-soft,#f4f6fa);font-size:15px}
 .bk-own :where(table){width:100%;border-collapse:collapse}.bk-own :where(th,td){padding:10px 12px;border-bottom:1px solid var(--bk-line,#dfe3ea);text-align:start}
@@ -52,3 +52,10 @@ body .is-layout-flex{display:flex}.is-layout-flex{flex-wrap:wrap;align-items:cen
 [dir=rtl] .bk-section :is(ul,ol)[style*=padding-left]{padding-left:0!important;padding-right:20px!important}
 /* Browsers print without backgrounds, and white words on nothing cannot be read. */
 @media print{.bk-section{print-color-adjust:exact;-webkit-print-color-adjust:exact}.bk-section :is(img,.wp-block-buttons){break-inside:avoid}}
+/* Nothing to show for this visitor: the title alone would look broken. */
+.bk-section:has(.bk-maybe):not(:has(.bk-maybe>:not([hidden],script,style,link,p,.wp-block-group__inner-container),.bk-maybe>.wp-block-group__inner-container>:not([hidden],script,style,link,p))):not(.bk-slot *){display:none}
+/* Text of the Agency Ecommerce theme for its list view. Its own styles are not on pages of the studio. */
+.bk-own .ambikly-product-card [class^=ae-card-]{display:none}
+/* A page a plugin prints itself, between the own header and footer. */
+.bk-shell .wp-site-blocks>:is(header,footer).wp-block-template-part{display:contents}
+.bk-shell .wp-site-blocks>:not(header,footer,script,style,link){max-width:calc(var(--bk-width,1160px) + 40px);margin-inline:auto;padding-inline:20px;box-sizing:border-box}

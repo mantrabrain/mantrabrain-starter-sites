@@ -2,6 +2,7 @@
 import { __, sprintf, boot, store, clone, sectionBySlug, studioSections, toPlain } from './core.js';
 import { toast } from './ui.jsx';
 import { plainDesign } from './design.jsx';
+import { partnerWords, partnerKinds } from './partners.jsx';
 import { copyText, readText, toClipboard, fromClipboard, remember, unpack } from './library.jsx';
 
 let design = null;
@@ -120,6 +121,7 @@ export const makeActions = ( w ) => {
 			panel( 'look', 'palette', __( 'Colours, fonts, buttons', 'blocklify-ai' ), 'look style typography css custom width corners shadow' ),
 			panel( 'facts', 'store', __( 'Phone, address, opening hours', 'blocklify-ai' ), 'facts email name contact' ),
 			panel( 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ), 'products prices' ),
+			...partnerKinds().map( ( k ) => panel( k, partnerWords[ k ].icon, partnerWords[ k ].title, partnerWords[ k ].more ) ),
 			lists.can_change && panel( 'lists', 'list', __( 'Lists', 'blocklify-ai' ), 'homes jobs places events entries directory' ),
 			panel( 'todo', 'check', __( 'Before you launch', 'blocklify-ai' ), 'to do sample missing' ),
 			doc.frame === 'own' && { group: set, icon: 'panel-top', label: __( 'Header', 'blocklify-ai' ), more: 'menu logo', run: () => w.goto( '', 'header' ) },

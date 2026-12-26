@@ -707,4 +707,14 @@ final class Blocks {
 	public static function shortcode( $shortcode ) {
 		return self::block( 'shortcode', array(), $shortcode );
 	}
+
+	/**
+	 * A shortcode that may have nothing to say, for one visitor or for all. The section is hidden then.
+	 *
+	 * @param string $shortcode
+	 * @return string
+	 */
+	public static function maybe( $shortcode ) {
+		return self::group( self::shortcode( $shortcode ), array( 'className' => 'bk-maybe' ) );
+	}
 }

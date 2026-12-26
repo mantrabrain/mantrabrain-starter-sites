@@ -19,6 +19,7 @@ and existing sites get their update by it. Everything else is called `blocklify_
 | `src/News` | Sections with posts, article pages, what search engines read about them |
 | `src/Lists` | Lists with their fields, entries, import and export, the list block, entry pages, the index for filters |
 | `src/Shop` | WooCommerce and Ambikly |
+| `src/Partners` | Trips of Yatra and courses of Sikshya: what is there, for the fields and the links, and installing them. The sections are in `src/Patterns/sections/trips.php` and `courses.php`, the look in `assets/partners.css` |
 | `src/Ai` | Providers, keys, limits, writer |
 | `resources/app` | Source of the screens. `npm install` and `npm run build` make `assets/app.js` and `assets/editor.js` |
 

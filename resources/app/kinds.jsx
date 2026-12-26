@@ -1,6 +1,6 @@
 /* Which kind of website? People say what they do, and the design that fits shows up beside it. */
 import { useState } from '@wordpress/element';
-import { __ } from './core.js';
+import { __, store } from './core.js';
 import { Button, Icon, Text, cx } from './ui.jsx';
 
 /* Words people use for what they do. Translators may write any words that fit, with a space between them. */
@@ -24,21 +24,26 @@ const words = {
 	homes: __( 'real estate property properties houses house flats apartments rent agent realtor broker land', 'blocklify-ai' ),
 	places: __( 'directory listing listings businesses places city guide map catalogue classifieds', 'blocklify-ai' ),
 	jobs: __( 'jobs job board careers career recruiting recruitment vacancies staffing', 'blocklify-ai' ),
+	tours: __( 'tour operator tours trips trekking trek safari cruise rafting climbing expedition booking adventure holiday packages travel agency', 'blocklify-ai' ),
+	academy: __( 'online academy courses course lms e-learning elearning learning lessons quizzes certificates membership coaching training tutorials', 'blocklify-ai' ),
 };
 
-const icons = { business: 'briefcase-business', restaurant: 'utensils', wellness: 'flower-2', shop: 'shopping-bag', portfolio: 'image', trades: 'hammer', school: 'graduation-cap', travel: 'plane', landing: 'megaphone', event: 'calendar-days', practice: 'heart-pulse', club: 'users', guesthouse: 'bed-double', store: 'store', news: 'newspaper', blog: 'pencil', homes: 'house', places: 'map-pin', jobs: 'search' };
+const icons = { business: 'briefcase-business', restaurant: 'utensils', wellness: 'flower-2', shop: 'shopping-bag', portfolio: 'image', trades: 'hammer', school: 'graduation-cap', travel: 'plane', landing: 'megaphone', event: 'calendar-days', practice: 'heart-pulse', club: 'users', guesthouse: 'bed-double', store: 'store', news: 'newspaper', blog: 'pencil', homes: 'house', places: 'map-pin', jobs: 'search', tours: 'map-pin', academy: 'circle-play' };
 const slug = ( kit ) => kit.id.split( ':' ).pop();
 const plain = ( s ) => s.toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 
 /* How well a design fits what somebody typed. A whole word counts more than its beginning. */
 export const fit = ( kit, text ) => {
 	const known = plain( ( words[ slug( kit ) ] || '' ) + ' ' + kit.title + ' ' + ( kit.categories || [] ).join( ' ' ) ).split( /[^\p{L}\p{N}]+/u );
-	return plain( text ).split( /[^\p{L}\p{N}]+/u ).filter( ( w ) => w.length > 1 ).reduce( ( sum, w ) => {
+	// With trips or courses already on this website, the design that shows them comes first.
+	const here = ( slug( kit ) === 'tours' && store.partners.trips?.active ) || ( slug( kit ) === 'academy' && store.partners.courses?.active ) ? 1 : 0;
+	const sum = plain( text ).split( /[^\p{L}\p{N}]+/u ).filter( ( w ) => w.length > 1 ).reduce( ( n, w ) => {
 		if ( known.includes( w ) || known.includes( w.replace( /s$/, '' ) ) ) {
-			return sum + 4;
+			return n + 4;
 		}
-		return sum + ( w.length > 2 && known.some( ( k ) => k.startsWith( w ) || ( k.length > 4 && w.startsWith( k ) ) ) ? 2 : 0 );
+		return n + ( w.length > 2 && known.some( ( k ) => k.startsWith( w ) || ( k.length > 4 && w.startsWith( k ) ) ) ? 2 : 0 );
 	}, 0 );
+	return sum ? sum + here : 0;
 };
 
 export const Kinds = ( { kits, loading, value, onPick, text, onText } ) => {

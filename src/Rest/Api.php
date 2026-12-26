@@ -25,6 +25,7 @@ use Blocklify\Design\Styles;
 use Blocklify\Import\Job;
 use Blocklify\Import\Plugins;
 use Blocklify\Import\Remote;
+use Blocklify\Partners\Partners;
 use Blocklify\Patterns\Library;
 use Blocklify\Shop\Shop;
 use Blocklify\Themes\Registry;
@@ -59,6 +60,8 @@ final class Api {
 			array( 'GET', '/news', 'news', 'build' ),
 			array( 'POST', '/shop/products', 'shop_add', 'build' ),
 			array( 'POST', '/shop/install', 'shop_install', 'manage' ),
+			array( 'GET', '/partners', 'partners', 'build' ),
+			array( 'POST', '/partners/(?P<kind>trips|courses)/install', 'partner_install', 'manage' ),
 			array( 'POST', '/theme', 'theme', 'import' ),
 			array( 'POST', '/import', 'import', 'import' ),
 			array( 'GET', '/job', 'job', 'build' ),
@@ -200,6 +203,19 @@ final class Api {
 	 */
 	public static function shop_install() {
 		$done = Shop::install();
+
+		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array() );
+	}
+
+	/**
+	 * Trips and courses, after someone changed them in another tab.
+	 */
+	public static function partners() {
+		return self::answer( array( 'partners' => Partners::for_screen(), 'sections' => Library::for_screen() ) );
+	}
+
+	public static function partner_install( $request ) {
+		$done = Partners::install( $request['kind'] );
 
 		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array() );
 	}

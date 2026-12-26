@@ -5,6 +5,7 @@ import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } f
 import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
 import { Kinds } from './kinds.jsx';
+import { KitNeeds, needOf } from './partners.jsx';
 
 /* An error stands where people look, even when the page is long. */
 const Failed = ( { children } ) => {
@@ -220,15 +221,22 @@ const FromDesign = ( { preset } ) => {
 	const [ socials, setSocials ] = useState( [] );
 	const [ look, setLook ] = useState( '' );
 	const [ about, setAbout ] = useState( '' );
+	const [ add, setAdd ] = useState( true );
 	const [ state, setState ] = useState( {} );
 	const chosen = kits.find( ( k ) => k.id === kit );
 
 	const make = async () => {
 		setState( { busy: true } );
 		try {
+			const need = needOf( kit );
+			if ( add && need && need.can_install ) {
+				await api( 'POST', need.path );
+			}
 			const { site } = await api( 'POST', '/sites', { kit, facts, socials, styles: look ? boot.looks.find( ( l ) => l.id === look ).styles : null } );
 			update( { sites: [ { id: site.id, title: site.title, status: 'draft', pages: site.pages.length, live: 0, updated: site.updated, colors: [ site.styles.colors.primary ] }, ...store.sites ] } );
 			go( 'studio/' + site.id );
+			// A new plugin brings its own sections, so the screens start again.
+			add && need && need.can_install && window.location.reload();
 		} catch ( e ) {
 			setState( { error: e.message } );
 		}
@@ -270,6 +278,7 @@ const FromDesign = ( { preset } ) => {
 				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'blocklify-ai' ) }</p>
 				<Looks value={ look || chosen?.look } onPick={ ( l ) => setLook( l.id ) } />
 				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'blocklify-ai' ), chosen.pages.join( ', ' ) ) }</p> }
+				<KitNeeds kit={ kit } on={ add } set={ setAdd } />
 				{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			</> }
 		</Frame>

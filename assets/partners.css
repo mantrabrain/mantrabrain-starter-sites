@@ -1,0 +1,17 @@
+/* Yatra and Sikshya in the colours, corners and fonts of the website. */
+body.bk-own{--yatra-primary:var(--bk-primary,#1f5eff);--yatra-primary-color:var(--bk-primary,#1f5eff);--yatra-primary-dark:var(--bk-link,var(--bk-primary,#1f5eff));--yatra-primary-darker:color-mix(in srgb,var(--bk-primary,#1f5eff) 72%,#000);--yatra-primary-light:color-mix(in srgb,var(--bk-primary,#1f5eff) 72%,#fff);--yatra-primary-light-soft:color-mix(in srgb,var(--bk-primary,#1f5eff) 9%,var(--bk-base,#fff));--yatra-text-primary:var(--bk-ink,#10131a);--yatra-text-secondary:var(--bk-text,#4a5160);--yatra-text-muted:var(--bk-text,#4a5160);--yatra-border-color:var(--bk-line,#e2e5ec);--yatra-container-max-width:calc(var(--bk-width,1160px) + 40px);
+--sikshya-primary:var(--bk-primary,#1f5eff);--sikshya-primary-dark:color-mix(in srgb,var(--bk-primary,#1f5eff) 82%,#000);--sikshya-primary-light:color-mix(in srgb,var(--bk-primary,#1f5eff) 10%,var(--bk-base,#fff));--sikshya-accent:var(--bk-primary,#1f5eff);--sikshya-accent-dark:color-mix(in srgb,var(--bk-primary,#1f5eff) 82%,#000);--sikshya-accent-light:color-mix(in srgb,var(--bk-primary,#1f5eff) 10%,var(--bk-base,#fff));--sikshya-font-family:inherit;--sikshya-public-content-max-width:calc(var(--bk-width,1160px) + 32px);--sik-f-text-heading:var(--bk-ink,#10131a);--sik-f-text:var(--bk-text,#4a5160);--sik-f-text-muted:var(--bk-text,#4a5160);--sik-f-border:var(--bk-line,#e2e5ec)}
+/* The section has its own title, so the one of the plugin would say it twice. */
+.bk-section :is(.yatra-tour-header,.yatra-activity-header,.yatra-destination-header,.yatra-discount-header){display:none}
+/* As wide as the title above it, and with room below the words on a photo. */
+.bk-section :is(.yatra-tour-shortcode,.yatra-activity-shortcode,.yatra-destination-shortcode,.yatra-discount-shortcode){padding:0}
+.bk-section .bk-partner-search{margin-top:32px}
+body.bk-own .yatra-trip-search-shortcode{font-family:inherit}
+.bk-section .bk-partner-search .yatra-horizontal-search{max-width:100%;padding:0}
+/* A star with 0.0 says something bad about trips nobody has rated yet. */
+.bk-section .yatra-trip-category-shortcode .category-stat.rating{display:none}
+@media(min-width:1024px){body.bk-own .yatra-trip-search-shortcode :is(.yatra-search-keyword-segment,.yatra-search-dropdown){flex:1 1 0!important;min-width:0!important}body.bk-own .yatra-trip-search-shortcode .yatra-search-keyword-segment{flex-grow:1.5!important}}
+/* Their pages bring their own room at the top. */
+.bk-partner .bk-page{padding-top:clamp(8px,2vw,24px)}.bk-partner .bk-wrap{max-width:calc(var(--bk-width,1160px) + 40px)}
+/* One photo alone would fill the screen. */
+.bk-section .yatra-trip-gallery:has(img:only-of-type):not(:has(> :nth-child(2))) img{aspect-ratio:16/9;object-fit:cover}

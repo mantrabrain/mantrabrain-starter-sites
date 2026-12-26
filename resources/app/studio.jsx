@@ -7,6 +7,7 @@ import { Canvas } from './canvas.js';
 import { JobDialog, startJob } from './job.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
+import { PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
 import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
 import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList } from './lists.jsx';
 import { KindDialog, kindIcons, newPiece, blank, listAt } from './pieces.jsx';
@@ -671,10 +672,11 @@ const Workshop = ( { first } ) => {
 	}, [ device ] );
 	const current = selected ? findItem( doc, selected ).item : null;
 	useNews( page, draw );
+	usePartners( page, draw, side );
 	const todo = useTodo( doc, ( p, id ) => {
 		show( p, id );
 		setSide( id ? 'section' : 'pages' );
-	}, () => setSide( 'facts' ), () => setSide( 'shop' ) );
+	}, () => setSide( 'facts' ), () => setSide( 'shop' ), setSide );
 	const saveText = { saved: __( 'Saved', 'blocklify-ai' ), saving: __( 'Saving', 'blocklify-ai' ), waiting: __( 'Saving', 'blocklify-ai' ), failed: __( 'Not saved yet', 'blocklify-ai' ) }[ saved ];
 
 	return (
@@ -710,7 +712,7 @@ const Workshop = ( { first } ) => {
 
 			<nav className="bk-rail" aria-label={ __( 'Studio', 'blocklify-ai' ) }>
 				<div role="tablist" aria-orientation="vertical">
-					{ [ [ 'pages', 'file-text', __( 'Pages', 'blocklify-ai' ) ], [ 'look', 'palette', __( 'Look', 'blocklify-ai' ) ], [ 'facts', 'store', __( 'Facts', 'blocklify-ai' ) ], [ 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ) ], ...( lists.can_change || usesLists( doc, lists ) ? [ [ 'lists', 'list', __( 'Lists', 'blocklify-ai' ) ] ] : [] ) ].map( ( [ id, icon, name ] ) => <button key={ id } type="button" role="tab" aria-selected={ ( { page: 'pages', section: 'pages' }[ side ] || side ) === id } title={ side === id ? __( 'Close the panel', 'blocklify-ai' ) : undefined } onClick={ () => setSide( side === id ? '' : id ) }><Icon name={ icon } size={ 20 } />{ name }</button> ) }
+					{ [ [ 'pages', 'file-text', __( 'Pages', 'blocklify-ai' ) ], [ 'look', 'palette', __( 'Look', 'blocklify-ai' ) ], [ 'facts', 'store', __( 'Facts', 'blocklify-ai' ) ], [ 'shop', 'shopping-bag', __( 'Shop', 'blocklify-ai' ) ], ...partnerKinds().map( ( k ) => [ k, partnerWords[ k ].icon, partnerWords[ k ].title ] ), ...( lists.can_change || usesLists( doc, lists ) ? [ [ 'lists', 'list', __( 'Lists', 'blocklify-ai' ) ] ] : [] ) ].map( ( [ id, icon, name ] ) => <button key={ id } type="button" role="tab" aria-selected={ ( { page: 'pages', section: 'pages' }[ side ] || side ) === id } title={ side === id ? __( 'Close the panel', 'blocklify-ai' ) : undefined } onClick={ () => setSide( side === id ? '' : id ) }><Icon name={ icon } size={ 20 } />{ name }</button> ) }
 				</div>
 				<button type="button" className="bk-rail__add" onClick={ () => setDialog( { type: 'add', at: current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length } ) }><Icon name="plus" size={ 20 } />{ __( 'Section', 'blocklify-ai' ) }</button>
 			</nav>
@@ -718,7 +720,7 @@ const Workshop = ( { first } ) => {
 			{ side && <aside className="bk-studio__panel" aria-label={ __( 'Panel', 'blocklify-ai' ) }>
 				<div className="bk-panel__head">
 					{ [ 'page', 'section' ].includes( side ) && <Button kind="ghost" small icon="arrow-left" label={ __( 'Back to the pages', 'blocklify-ai' ) } onClick={ () => setSide( 'pages' ) } /> }
-					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), lists: __( 'Lists', 'blocklify-ai' ), todo: __( 'Before you launch', 'blocklify-ai' ) }[ side ] }</h2>
+					<h2>{ side === 'section' ? ( current ? sectionBySlug[ current.section ]?.title : __( 'Section', 'blocklify-ai' ) ) : side === 'page' ? page.title : { pages: __( 'Pages', 'blocklify-ai' ), look: __( 'Look', 'blocklify-ai' ), facts: __( 'Facts', 'blocklify-ai' ), shop: __( 'Shop', 'blocklify-ai' ), lists: __( 'Lists', 'blocklify-ai' ), todo: __( 'Before you launch', 'blocklify-ai' ), trips: partnerWords.trips.title, courses: partnerWords.courses.title }[ side ] }</h2>
 					{ side === 'section' && current && ! sectionBySlug[ current.section ]?.frame && <Menu label={ __( 'More for this section', 'blocklify-ai' ) } items={ actions.ofSection( current.id ) } /> }
 					<Button kind="ghost" small icon="x" label={ __( 'Close the panel', 'blocklify-ai' ) } onClick={ () => setSide( '' ) } />
 				</div>
@@ -729,7 +731,7 @@ const Workshop = ( { first } ) => {
 					} } edit={ editSection } rename={ ( id, name ) => change( ( d ) => renameAnchor( d, id, name ), { draw: [ id ] } ) } draw={ draw } setDialog={ setDialog } changeLayout={ changeLayout } /></ToFacts.Provider></Screen.Provider>
 					: <div className="bk-studio__scroll"><p className="bk-muted">{ __( 'Click a section on the page.', 'blocklify-ai' ) }</p></div> ) }
 				{ side === 'page' && <PagePanel page={ page } doc={ doc } change={ change } /> }
-				{ [ 'pages', 'look', 'facts', 'shop', 'lists', 'todo' ].includes( side ) && <div className="bk-studio__scroll">
+				{ [ 'pages', 'look', 'facts', 'shop', 'trips', 'courses', 'lists', 'todo' ].includes( side ) && <div className="bk-studio__scroll">
 					{ side === 'pages' && ! knows && <p className="bk-tip"><Icon name="pencil" size={ 16 } />{ __( 'Click any text or photo on the page to change it.', 'blocklify-ai' ) }</p> }
 						{ side === 'pages' && <Pages doc={ doc } page={ page } change={ change } open={ openPage } settings={ async ( id ) => {
 						await openPage( id );
@@ -751,6 +753,7 @@ const Workshop = ( { first } ) => {
 						<p className="bk-muted">{ doc.frame === 'own' ? __( 'The pages do not need your theme and load nothing of it, so they look the same with every theme and open faster.', 'blocklify-ai' ) : __( 'Your theme shows its header, menu and footer around the pages.', 'blocklify-ai' ) }</p></> }
 					{ side === 'facts' && <><p className="bk-muted">{ __( 'Write it once. It changes in every place on every page.', 'blocklify-ai' ) }</p><FactFields facts={ doc.facts } onChange={ ( f ) => setFacts( f ) } /></> }
 					{ side === 'shop' && <ShopPanel doc={ doc } change={ change } save={ save } add={ ( slug ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, clone( sectionBySlug[ slug ].example ) ) } redraw={ () => draw( page.sections.filter( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ).map( ( s ) => s.id ) ) } /> }
+					{ partnerWords[ side ] && <PartnerPanel key={ side } kind={ side } doc={ doc } change={ change } add={ ( slug ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, clone( sectionBySlug[ slug ].example ) ) } /> }
 					{ side === 'lists' && <ListsPanel doc={ doc } add={ ( slug, list ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, { ...clone( sectionBySlug[ slug ].example ), list } ) } redraw={ () => draw( shown().filter( ( s ) => sectionBySlug[ s.section ]?.category === 'lists' ).map( ( s ) => s.id ) ) } /> }
 					{ side === 'todo' && <Left rows={ todo } /> }
 				</div> }
@@ -991,7 +994,7 @@ const LookPanel = ( { doc, setStyles } ) => {
 /* ---- Right: page ---- */
 
 /* The way to a finished website: what is left, one click from the place where it is done. */
-const useTodo = ( doc, show, facts, openShop ) => {
+const useTodo = ( doc, show, facts, openShop, open ) => {
 	const { shop, news } = useStore();
 	const sells = shop.plugin && ! shop.total && doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ) );
 	const todo = useMemo( () => check( doc ), [ doc ] );
@@ -1002,6 +1005,7 @@ const useTodo = ( doc, show, facts, openShop ) => {
 		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
 		sells && { key: 'shop', icon: 'shopping-bag', text: __( 'Put the first product in your shop', 'blocklify-ai' ), run: openShop },
+		...emptyPartners( doc ).map( ( k ) => ( { key: k, icon: partnerWords[ k ].icon, text: partnerWords[ k ].first, run: () => open( k ) } ) ),
 		! news.total && news.add && hasNews( doc ) && { key: 'news', icon: 'newspaper', text: __( 'Write your first article', 'blocklify-ai' ), run: () => window.open( news.add, '_blank' ) },
 	].filter( Boolean );
 };
@@ -1054,13 +1058,13 @@ const PagePanel = ( { page, doc, change } ) => {
 const LinkField = ( { label, value, onChange, doc } ) => {
 	const pages = places( doc );
 	const known = placeOf( doc, value );
-	const kind = pages.some( ( [ v ] ) => v === known ) ? known : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}', '#bk-announce' ].includes( value ) ? value : 'url';
+	const kind = pages.some( ( [ v ] ) => v === known ) ? known : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}', '#bk-announce', ...partnerPlaces().map( ( [ v ] ) => v ) ].includes( value ) ? value : 'url';
 	const [ own, setOwn ] = useState( kind === 'url' );
 	return <>
 		<Select label={ label } value={ own ? 'url' : kind } onChange={ ( v ) => {
 			setOwn( v === 'url' );
 			onChange( v === 'url' ? '' : v );
-		} } options={ [ [ '', __( 'Nowhere yet', 'blocklify-ai' ) ], ...pages, [ 'tel:{phone}', __( 'Call the phone number', 'blocklify-ai' ) ], [ 'mailto:{email}', __( 'Write an email', 'blocklify-ai' ) ], [ '{shop}', __( 'Shop', 'blocklify-ai' ) ], ...( value === '#bk-announce' || ( doc.announce && doc.announce.section !== 'notice-bar' ) ? [ [ '#bk-announce', __( 'Open the announcement', 'blocklify-ai' ) ] ] : [] ), [ 'url', __( 'Another address', 'blocklify-ai' ) ] ] } />
+		} } options={ [ [ '', __( 'Nowhere yet', 'blocklify-ai' ) ], ...pages, [ 'tel:{phone}', __( 'Call the phone number', 'blocklify-ai' ) ], [ 'mailto:{email}', __( 'Write an email', 'blocklify-ai' ) ], [ '{shop}', __( 'Shop', 'blocklify-ai' ) ], ...partnerPlaces(), ...( value === '#bk-announce' || ( doc.announce && doc.announce.section !== 'notice-bar' ) ? [ [ '#bk-announce', __( 'Open the announcement', 'blocklify-ai' ) ] ] : [] ), [ 'url', __( 'Another address', 'blocklify-ai' ) ] ] } />
 		{ own && <Text type="url" label={ __( 'Address', 'blocklify-ai' ) } value={ value } placeholder="https://" onChange={ onChange } /> }
 	</>;
 };
@@ -1185,6 +1189,9 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	}
 	if ( field.type === 'category' || field.type === 'product' ) {
 		return <ShopField key={ name } label={ label } what={ field.type } value={ value } onChange={ ( v ) => set( here, v ) } />;
+	}
+	if ( field.type === 'pick' ) {
+		return <PickField key={ name } label={ label } from={ field.from } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( field.type === 'term' ) {
 		return <TermField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;

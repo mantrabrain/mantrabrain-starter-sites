@@ -122,6 +122,10 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 			$end .= Library::is_marked() ? Cart::link( $c['cart'], 2 ) : Cart::MARK;
 		}
 
+		if ( ! empty( $d['account'] ) && ! empty( $c['account'] ) ) {
+			$end .= '<a class="bk-icon" href="' . esc_url( $c['account'] ) . '" aria-label="' . esc_attr__( 'Your account', 'blocklify-ai' ) . '">' . $icon( '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.700 3.800-6 7.500-6s6.700 2.300 7.500 6"/>' ) . '</a>';
+		}
+
 		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );
 
 		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
@@ -144,6 +148,7 @@ $top = array(
 	'sticky'     => $toggle( true ),
 	'search'     => $toggle( false ),
 	'cart'       => $toggle( true ),
+	'account'    => $toggle( false ),
 );
 
 $bottom = array(

@@ -59,6 +59,12 @@ list of small groups. Numbers, days, choices, switches and the fields for posts 
 `src/Patterns/sections/news.php` and `lists.php`. `'ai' => false` keeps a field away from the AI. `intro` and `buttons` give the usual fields for the start and the buttons of a section. A label is
 found by the name of the field in `Fields::labels()`.
 
+`'type' => 'pick'` lets people choose one trip, course, or group of them by name; `from` says where they come from, such as `trips.items`. See
+`src/Patterns/sections/trips.php`.
+
+A shortcode of another plugin that may print nothing goes through `Blocks::maybe()`. The whole section is hidden from
+visitors then. Say so in the studio with a line of text while `Library::is_marked()`.
+
 Values are cleaned when they are saved and again before they are drawn, so `render` may use them as they are. A `photo`
 arrives as an array with `url`, `alt` and `id`; an address as a complete URL.
 
@@ -67,7 +73,7 @@ arrives as an array with `url`, `alt` and `id`; an address as a complete URL.
 Use `Tone` for everything with a colour, a size or a space, so that the section follows the look of the website:
 `section`, `intro`, `eyebrow`, `title`, `text`, `buttons`, `card`, `badge`, `link`, and `$tone->color['line']` for single
 colours. Use `Blocks` for the rest: `group`, `row`, `columns`, `grid`, `heading`, `paragraph`, `items`, `image`, `cover`,
-`details`, `video`, `space`, `line`, `shortcode`.
+`details`, `video`, `space`, `line`, `shortcode`, `maybe`.
 
 If you write blocks of your own, write exactly what the block editor saves, or it calls the block damaged. Two rules help:
 

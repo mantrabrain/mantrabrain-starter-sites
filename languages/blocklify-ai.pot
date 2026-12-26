@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T09:21:30+00:00\n"
+"POT-Creation-Date: 2026-12-26T09:51:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -68,6 +68,7 @@ msgstr ""
 
 #: src/Admin/App.php:61
 #: src/Admin/App.php:114
+#: assets/app.js:3
 #: assets/app.js:4
 #: assets/app.js:52
 #: assets/app.js:56
@@ -293,7 +294,7 @@ msgstr ""
 #: src/Builder/Composer.php:181
 #: src/Builder/Preview.php:161
 #: src/Builder/Sites.php:356
-#: src/Rest/Api.php:361
+#: src/Rest/Api.php:377
 #: src/Rest/Tools.php:141
 msgid "This website is not here any more."
 msgstr ""
@@ -338,81 +339,81 @@ msgstr ""
 msgid "Your theme has no place for a menu, so none was made."
 msgstr ""
 
-#: src/Builder/Frame.php:835
+#: src/Builder/Frame.php:906
 msgid "Skip to content"
 msgstr ""
 
-#: src/Builder/kits.php:123
+#: src/Builder/kits.php:125
 msgid "Business and consulting"
 msgstr ""
 
-#: src/Builder/kits.php:125
+#: src/Builder/kits.php:127
 msgid "For advisers, agencies and offices that win customers with trust."
 msgstr ""
 
-#: src/Builder/kits.php:165
+#: src/Builder/kits.php:167
 msgid "Restaurant and café"
 msgstr ""
 
-#: src/Builder/kits.php:167
+#: src/Builder/kits.php:169
 msgid "Menu, opening hours and the mood of your place."
 msgstr ""
 
-#: src/Builder/kits.php:199
+#: src/Builder/kits.php:201
 msgid "Salon and wellness"
 msgstr ""
 
-#: src/Builder/kits.php:201
+#: src/Builder/kits.php:203
 msgid "Treatments, prices and an easy way to book."
 msgstr ""
 
-#: src/Builder/kits.php:222
+#: src/Builder/kits.php:224
 msgid "Shop with a story"
 msgstr ""
 
-#: src/Builder/kits.php:224
+#: src/Builder/kits.php:226
 msgid "For makers and small shops. With WooCommerce or Ambikly your products appear in it."
 msgstr ""
 
-#: src/Builder/kits.php:247
+#: src/Builder/kits.php:249
 #: assets/app.js:3
 #: assets/editor.js:3
 msgid "Portfolio"
 msgstr ""
 
-#: src/Builder/kits.php:249
+#: src/Builder/kits.php:251
 msgid "For designers, architects and photographers: the work first, few words."
 msgstr ""
 
-#: src/Builder/kits.php:267
+#: src/Builder/kits.php:269
 msgid "Trades and home services"
 msgstr ""
 
-#: src/Builder/kits.php:269
+#: src/Builder/kits.php:271
 msgid "For builders, painters, electricians and cleaners. The phone number is never far."
 msgstr ""
 
-#: src/Builder/kits.php:291
+#: src/Builder/kits.php:293
 msgid "School and courses"
 msgstr ""
 
-#: src/Builder/kits.php:293
+#: src/Builder/kits.php:295
 msgid "Courses, how lessons work, and answers for parents and students."
 msgstr ""
 
-#: src/Builder/kits.php:314
+#: src/Builder/kits.php:316
 msgid "Travel and tours"
 msgstr ""
 
-#: src/Builder/kits.php:316
+#: src/Builder/kits.php:318
 msgid "Large photos, tours and an answer to every question before the trip."
 msgstr ""
 
-#: src/Builder/kits.php:337
+#: src/Builder/kits.php:339
 msgid "One page for one offer"
 msgstr ""
 
-#: src/Builder/kits.php:339
+#: src/Builder/kits.php:341
 msgid "A single page for a campaign, a product or an event. Your other pages stay as they are."
 msgstr ""
 
@@ -494,6 +495,22 @@ msgstr ""
 
 #: src/Builder/kits/news.php:50
 msgid "You, your stories below each other, and nothing in between."
+msgstr ""
+
+#: src/Builder/kits/partners.php:28
+msgid "Tour operator with booking"
+msgstr ""
+
+#: src/Builder/kits/partners.php:30
+msgid "Search, destinations, trips with dates and prices, and booking on your own website."
+msgstr ""
+
+#: src/Builder/kits/partners.php:62
+msgid "Online academy"
+msgstr ""
+
+#: src/Builder/kits/partners.php:64
+msgid "Courses with lessons, quizzes and certificates that people take on your own website."
 msgstr ""
 
 #: src/Builder/Photos.php:96
@@ -856,8 +873,8 @@ msgstr ""
 #: src/Forms/Messages.php:317
 #: src/Forms/Messages.php:615
 #: src/Lists/Rest.php:74
-#: src/Rest/Api.php:103
-#: src/Rest/Api.php:322
+#: src/Rest/Api.php:106
+#: src/Rest/Api.php:338
 #: src/Rest/Tools.php:64
 msgid "Your account may not do this. Ask an administrator of the site."
 msgstr ""
@@ -885,7 +902,7 @@ msgstr ""
 #: src/Lists/Kinds.php:126
 #: src/Lists/Kinds.php:251
 #: src/Lists/Values.php:38
-#: src/Patterns/Fields.php:206
+#: src/Patterns/Fields.php:221
 msgid "Email"
 msgstr ""
 
@@ -894,7 +911,7 @@ msgstr ""
 #: src/Lists/Kinds.php:125
 #: src/Lists/Kinds.php:252
 #: src/Lists/Values.php:37
-#: src/Patterns/Fields.php:205
+#: src/Patterns/Fields.php:220
 #: assets/app.js:3
 #: assets/app.js:52
 #: assets/app.js:55
@@ -1011,7 +1028,7 @@ msgid "People get their answers by email. It needs a question for the email addr
 msgstr ""
 
 #: src/Forms/Questions.php:133
-#: src/Patterns/Library.php:86
+#: src/Patterns/Library.php:89
 msgid "Contact"
 msgstr ""
 
@@ -1069,19 +1086,19 @@ msgid "With a CV as a file, kept private."
 msgstr ""
 
 #: src/Forms/Questions.php:199
-#: src/Patterns/Library.php:555
+#: src/Patterns/Library.php:560
 #: assets/form-block.js:21
 msgid "Your name"
 msgstr ""
 
 #: src/Forms/Questions.php:199
-#: src/Patterns/Library.php:558
+#: src/Patterns/Library.php:563
 #: assets/form-block.js:22
 msgid "Your email"
 msgstr ""
 
 #: src/Forms/Questions.php:202
-#: src/Patterns/Library.php:557
+#: src/Patterns/Library.php:562
 #: assets/form-block.js:23
 msgid "Your phone number"
 msgstr ""
@@ -1374,7 +1391,7 @@ msgid "%d products or attributes stay, because the shop plugin is switched off. 
 msgstr ""
 
 #: src/Import/Plugins.php:89
-#: src/Import/Plugins.php:148
+#: src/Import/Plugins.php:152
 msgid "The plugin could not be installed."
 msgstr ""
 
@@ -1382,11 +1399,11 @@ msgstr ""
 msgid "You are not allowed to activate plugins on this site."
 msgstr ""
 
-#: src/Import/Plugins.php:114
+#: src/Import/Plugins.php:118
 msgid "You are not allowed to install plugins on this site."
 msgstr ""
 
-#: src/Import/Plugins.php:123
+#: src/Import/Plugins.php:127
 msgid "Your server asks for FTP details before it installs plugins. Install this plugin on the Plugins screen, then come back."
 msgstr ""
 
@@ -1408,7 +1425,7 @@ msgstr ""
 
 #: src/Lists/Block.php:66
 #: src/Patterns/Fields.php:89
-#: src/Patterns/Fields.php:195
+#: src/Patterns/Fields.php:210
 #: assets/list-block.js:34
 #: assets/list-block.js:45
 #: assets/list-block.js:46
@@ -1758,7 +1775,7 @@ msgstr ""
 
 #: src/Lists/Kinds.php:69
 #: src/Lists/Kinds.php:124
-#: src/Patterns/Fields.php:207
+#: src/Patterns/Fields.php:222
 #: assets/app.js:3
 #: assets/app.js:4
 #: assets/app.js:53
@@ -1931,7 +1948,7 @@ msgid "Website"
 msgstr ""
 
 #: src/Lists/Kinds.php:128
-#: src/Patterns/Fields.php:208
+#: src/Patterns/Fields.php:223
 #: assets/app.js:3
 msgid "Opening hours"
 msgstr ""
@@ -2017,7 +2034,7 @@ msgid "Car"
 msgstr ""
 
 #: src/Lists/Kinds.php:173
-#: src/Patterns/Fields.php:181
+#: src/Patterns/Fields.php:196
 msgid "Shape"
 msgstr ""
 
@@ -2088,6 +2105,9 @@ msgstr ""
 
 #: src/Lists/Kinds.php:192
 #: src/Lists/Kinds.php:196
+#: src/Patterns/Library.php:86
+#: src/Patterns/sections/courses.php:79
+#: assets/app.js:3
 msgid "Courses"
 msgstr ""
 
@@ -2096,6 +2116,7 @@ msgid "Classes, trainings and workshops"
 msgstr ""
 
 #: src/Lists/Kinds.php:195
+#: src/Patterns/Fields.php:172
 msgid "Course"
 msgstr ""
 
@@ -2247,7 +2268,7 @@ msgid "Person"
 msgstr ""
 
 #: src/Lists/Kinds.php:244
-#: src/Patterns/Library.php:80
+#: src/Patterns/Library.php:81
 msgid "Team"
 msgstr ""
 
@@ -2318,8 +2339,10 @@ msgstr ""
 
 #: src/Lists/Kinds.php:290
 #: src/Lists/Lists.php:236
-#: src/Patterns/Fields.php:193
-#: src/Patterns/Fields.php:209
+#: src/Patterns/Fields.php:165
+#: src/Patterns/Fields.php:171
+#: src/Patterns/Fields.php:208
+#: src/Patterns/Fields.php:224
 #: templates/parts/stories.php:14
 #: assets/app.js:52
 msgid "Category"
@@ -2521,7 +2544,7 @@ msgid "Send by email"
 msgstr ""
 
 #: src/News/Article.php:278
-#: src/Rest/Api.php:555
+#: src/Rest/Api.php:571
 msgid "(no title)"
 msgstr ""
 
@@ -2578,6 +2601,41 @@ msgstr ""
 #. translators: date in the header of a newspaper, see https://www.php.net/manual/datetime.format.php
 #: src/News/Stories.php:490
 msgid "l, F j, Y"
+msgstr ""
+
+#: src/Partners/Courses.php:119
+msgid "New course"
+msgstr ""
+
+#: src/Partners/Courses.php:120
+#: assets/app.js:3
+msgid "All courses"
+msgstr ""
+
+#: src/Partners/Courses.php:121
+#: src/Partners/Trips.php:107
+msgid "Currency and payment"
+msgstr ""
+
+#: src/Partners/Courses.php:155
+msgid "Free"
+msgstr ""
+
+#: src/Partners/Partners.php:171
+msgid "This plugin is not known."
+msgstr ""
+
+#: src/Partners/Trips.php:104
+msgid "New trip"
+msgstr ""
+
+#: src/Partners/Trips.php:105
+#: assets/app.js:3
+msgid "All trips"
+msgstr ""
+
+#: src/Partners/Trips.php:106
+msgid "Bookings"
 msgstr ""
 
 #: src/Patterns/Fields.php:85
@@ -2809,299 +2867,346 @@ msgid "Cart, when there is a shop"
 msgstr ""
 
 #: src/Patterns/Fields.php:162
-msgid "Networks such as Instagram"
+msgid "Account, where visitors sign in"
 msgstr ""
 
 #: src/Patterns/Fields.php:163
-msgid "After the © and the year"
+msgid "Destination"
 msgstr ""
 
 #: src/Patterns/Fields.php:164
+msgid "Activity"
+msgstr ""
+
+#: src/Patterns/Fields.php:166
+msgid "Only featured trips"
+msgstr ""
+
+#: src/Patterns/Fields.php:167
+msgid "Trip"
+msgstr ""
+
+#: src/Patterns/Fields.php:168
+#: assets/app.js:3
+#: assets/app.js:52
+msgid "Photos"
+msgstr ""
+
+#: src/Patterns/Fields.php:169
+msgid "Questions and answers"
+msgstr ""
+
+#: src/Patterns/Fields.php:170
+#: src/Patterns/Library.php:79
+msgid "Reviews"
+msgstr ""
+
+#: src/Patterns/Fields.php:173
+msgid "Who joins here"
+msgstr ""
+
+#: src/Patterns/Fields.php:174
+msgid "Student"
+msgstr ""
+
+#: src/Patterns/Fields.php:175
+msgid "Teacher"
+msgstr ""
+
+#: src/Patterns/Fields.php:176
+msgid "Last day of the sale"
+msgstr ""
+
+#: src/Patterns/Fields.php:177
+msgid "Networks such as Instagram"
+msgstr ""
+
+#: src/Patterns/Fields.php:178
+msgid "After the © and the year"
+msgstr ""
+
+#: src/Patterns/Fields.php:179
 #: assets/app.js:52
 #: assets/app.js:55
 #: assets/app.js:56
 msgid "Normal"
 msgstr ""
 
-#: src/Patterns/Fields.php:165
+#: src/Patterns/Fields.php:180
 #: assets/app.js:55
 msgid "Small"
 msgstr ""
 
-#: src/Patterns/Fields.php:166
+#: src/Patterns/Fields.php:181
 #: assets/app.js:55
 msgid "Large"
 msgstr ""
 
-#: src/Patterns/Fields.php:167
+#: src/Patterns/Fields.php:182
 #: src/Patterns/sections/content.php:98
 #: assets/app.js:55
 msgid "Boxes"
 msgstr ""
 
-#: src/Patterns/Fields.php:168
+#: src/Patterns/Fields.php:183
 msgid "In this box"
 msgstr ""
 
-#: src/Patterns/Fields.php:169
+#: src/Patterns/Fields.php:184
 #: assets/list-block.js:56
 msgid "Next to each other"
 msgstr ""
 
-#: src/Patterns/Fields.php:176
+#: src/Patterns/Fields.php:191
 msgid "Text stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:177
+#: src/Patterns/Fields.php:192
 #: assets/app.js:55
 msgid "Left"
 msgstr ""
 
-#: src/Patterns/Fields.php:178
-#: src/Patterns/sections/frame.php:273
+#: src/Patterns/Fields.php:193
+#: src/Patterns/sections/frame.php:278
 #: assets/app.js:55
 msgid "In the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:179
+#: src/Patterns/Fields.php:194
 msgid "Boxes with a border"
 msgstr ""
 
-#: src/Patterns/Fields.php:180
+#: src/Patterns/Fields.php:195
 msgid "Short boxes stand in the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:182
+#: src/Patterns/Fields.php:197
 #: assets/app.js:52
 #: assets/app.js:55
 msgid "Wide"
 msgstr ""
 
-#: src/Patterns/Fields.php:183
+#: src/Patterns/Fields.php:198
 msgid "Landscape"
 msgstr ""
 
-#: src/Patterns/Fields.php:184
+#: src/Patterns/Fields.php:199
 msgid "Square"
 msgstr ""
 
-#: src/Patterns/Fields.php:185
+#: src/Patterns/Fields.php:200
 msgid "Tall"
 msgstr ""
 
-#: src/Patterns/Fields.php:186
+#: src/Patterns/Fields.php:201
 msgid "As it is"
 msgstr ""
 
-#: src/Patterns/Fields.php:187
+#: src/Patterns/Fields.php:202
 msgid "Size"
 msgstr ""
 
-#: src/Patterns/Fields.php:188
+#: src/Patterns/Fields.php:203
 msgid "Address of the video"
 msgstr ""
 
-#: src/Patterns/Fields.php:189
+#: src/Patterns/Fields.php:204
 msgid "Photo stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:190
+#: src/Patterns/Fields.php:205
 #: assets/app.js:55
 msgid "Right"
 msgstr ""
 
-#: src/Patterns/Fields.php:191
+#: src/Patterns/Fields.php:206
 msgid "Time or date"
 msgstr ""
 
-#: src/Patterns/Fields.php:192
+#: src/Patterns/Fields.php:207
 msgid "Product"
 msgstr ""
 
-#: src/Patterns/Fields.php:194
+#: src/Patterns/Fields.php:209
 #: assets/list-block.js:57
 msgid "How many"
 msgstr ""
 
-#: src/Patterns/Fields.php:196
+#: src/Patterns/Fields.php:211
 #: assets/app.js:52
 #: assets/app.js:58
 #: assets/list-block.js:54
 msgid "Layout"
 msgstr ""
 
-#: src/Patterns/Fields.php:197
+#: src/Patterns/Fields.php:212
 #: assets/list-block.js:54
 msgid "Cards"
 msgstr ""
 
-#: src/Patterns/Fields.php:198
+#: src/Patterns/Fields.php:213
 #: src/Patterns/sections/content.php:127
 #: assets/list-block.js:54
 msgid "Rows"
 msgstr ""
 
-#: src/Patterns/Fields.php:199
+#: src/Patterns/Fields.php:214
 #: assets/list-block.js:54
 msgid "Table"
 msgstr ""
 
-#: src/Patterns/Fields.php:200
+#: src/Patterns/Fields.php:215
 msgid "Only from"
 msgstr ""
 
-#: src/Patterns/Fields.php:201
+#: src/Patterns/Fields.php:216
 #: assets/app.js:53
 #: assets/list-block.js:65
 msgid "Order"
 msgstr ""
 
-#: src/Patterns/Fields.php:202
+#: src/Patterns/Fields.php:217
 msgid "What stands on an entry"
 msgstr ""
 
-#: src/Patterns/Fields.php:203
+#: src/Patterns/Fields.php:218
 msgid "Only entries with a star"
 msgstr ""
 
-#: src/Patterns/Fields.php:204
+#: src/Patterns/Fields.php:219
 msgid "Included, one in each line"
 msgstr ""
 
-#: src/Patterns/Fields.php:210
+#: src/Patterns/Fields.php:225
 #: assets/app.js:55
 msgid "Categories"
 msgstr ""
 
-#: src/Patterns/Fields.php:211
+#: src/Patterns/Fields.php:226
 msgid "Link to all of them"
 msgstr ""
 
-#: src/Patterns/Fields.php:212
+#: src/Patterns/Fields.php:227
 msgid "Show the category"
 msgstr ""
 
-#: src/Patterns/Fields.php:213
+#: src/Patterns/Fields.php:228
 msgid "Show the date"
 msgstr ""
 
-#: src/Patterns/Fields.php:214
+#: src/Patterns/Fields.php:229
 msgid "Show the author"
 msgstr ""
 
-#: src/Patterns/Fields.php:215
+#: src/Patterns/Fields.php:230
 msgid "Show a few sentences"
 msgstr ""
 
-#: src/Patterns/Fields.php:216
+#: src/Patterns/Fields.php:231
 msgid "Leave out stories that stand further up"
 msgstr ""
 
-#: src/Patterns/Fields.php:217
+#: src/Patterns/Fields.php:232
 #: assets/app.js:4
 #: assets/app.js:52
 #: assets/list-block.js:55
 msgid "None"
 msgstr ""
 
-#: src/Patterns/Fields.php:218
+#: src/Patterns/Fields.php:233
 msgid "Page numbers"
 msgstr ""
 
-#: src/Patterns/Fields.php:219
+#: src/Patterns/Fields.php:234
 msgid "A link"
 msgstr ""
 
-#: src/Patterns/Fields.php:220
+#: src/Patterns/Fields.php:235
 msgid "Categories in the menu"
 msgstr ""
 
-#: src/Patterns/Fields.php:221
+#: src/Patterns/Fields.php:236
 msgid "Date of today"
 msgstr ""
 
-#: src/Patterns/Fields.php:222
+#: src/Patterns/Fields.php:237
 msgid "Below the date"
 msgstr ""
 
-#: src/Patterns/Library.php:73
+#: src/Patterns/Library.php:74
 msgid "Opening"
 msgstr ""
 
-#: src/Patterns/Library.php:73
+#: src/Patterns/Library.php:74
 msgid "Welcome visitors and say what you do"
 msgstr ""
 
-#: src/Patterns/Library.php:74
+#: src/Patterns/Library.php:75
 msgid "About"
 msgstr ""
 
-#: src/Patterns/Library.php:74
+#: src/Patterns/Library.php:75
 msgid "Tell your story"
 msgstr ""
 
-#: src/Patterns/Library.php:75
+#: src/Patterns/Library.php:76
 msgid "Services"
 msgstr ""
 
-#: src/Patterns/Library.php:75
+#: src/Patterns/Library.php:76
 msgid "Show what you offer"
 msgstr ""
 
-#: src/Patterns/Library.php:76
+#: src/Patterns/Library.php:77
 msgid "Reasons"
 msgstr ""
 
-#: src/Patterns/Library.php:76
+#: src/Patterns/Library.php:77
 msgid "Explain why you are a good choice"
 msgstr ""
 
-#: src/Patterns/Library.php:77
+#: src/Patterns/Library.php:78
 msgid "Work"
 msgstr ""
 
-#: src/Patterns/Library.php:77
+#: src/Patterns/Library.php:78
 msgid "Show your work in photos"
 msgstr ""
 
-#: src/Patterns/Library.php:78
-msgid "Reviews"
-msgstr ""
-
-#: src/Patterns/Library.php:78
+#: src/Patterns/Library.php:79
 msgid "Let customers speak"
 msgstr ""
 
-#: src/Patterns/Library.php:79
+#: src/Patterns/Library.php:80
 msgid "Prices"
 msgstr ""
 
-#: src/Patterns/Library.php:79
+#: src/Patterns/Library.php:80
 msgid "Say what it costs"
 msgstr ""
 
-#: src/Patterns/Library.php:80
+#: src/Patterns/Library.php:81
 msgid "Introduce the people"
 msgstr ""
 
-#: src/Patterns/Library.php:81
+#: src/Patterns/Library.php:82
 msgid "Programme"
 msgstr ""
 
-#: src/Patterns/Library.php:81
+#: src/Patterns/Library.php:82
 msgid "Say what happens when"
 msgstr ""
 
-#: src/Patterns/Library.php:82
+#: src/Patterns/Library.php:83
 #: templates/parts/stories.php:40
 msgid "News"
 msgstr ""
 
-#: src/Patterns/Library.php:82
+#: src/Patterns/Library.php:83
 msgid "Show your latest articles"
 msgstr ""
 
-#: src/Patterns/Library.php:83
+#: src/Patterns/Library.php:84
 #: src/Shop/Shop.php:218
 #: assets/app.js:3
 #: assets/app.js:52
@@ -3110,87 +3215,101 @@ msgstr ""
 msgid "Shop"
 msgstr ""
 
-#: src/Patterns/Library.php:83
+#: src/Patterns/Library.php:84
 msgid "Sell products"
 msgstr ""
 
-#: src/Patterns/Library.php:84
+#: src/Patterns/Library.php:85
+#: src/Patterns/sections/trips.php:97
+#: assets/app.js:3
+msgid "Trips"
+msgstr ""
+
+#: src/Patterns/Library.php:85
+msgid "Tours people can search and book"
+msgstr ""
+
+#: src/Patterns/Library.php:86
+msgid "Lessons people can join"
+msgstr ""
+
+#: src/Patterns/Library.php:87
 #: assets/app.js:52
 #: assets/app.js:56
 msgid "Lists"
 msgstr ""
 
-#: src/Patterns/Library.php:84
+#: src/Patterns/Library.php:87
 msgid "Homes, jobs, places: entries people can search"
 msgstr ""
 
-#: src/Patterns/Library.php:85
+#: src/Patterns/Library.php:88
 #: assets/app.js:3
 msgid "Questions"
 msgstr ""
 
-#: src/Patterns/Library.php:85
+#: src/Patterns/Library.php:88
 msgid "Answer common questions"
 msgstr ""
 
-#: src/Patterns/Library.php:86
+#: src/Patterns/Library.php:89
 msgid "Help people reach you"
 msgstr ""
 
-#: src/Patterns/Library.php:87
+#: src/Patterns/Library.php:90
 msgid "Forms"
 msgstr ""
 
-#: src/Patterns/Library.php:87
+#: src/Patterns/Library.php:90
 msgid "Take bookings, questions and sign-ups"
 msgstr ""
 
-#: src/Patterns/Library.php:88
+#: src/Patterns/Library.php:91
 msgid "Next step"
 msgstr ""
 
-#: src/Patterns/Library.php:88
+#: src/Patterns/Library.php:91
 msgid "Ask visitors to act"
 msgstr ""
 
-#: src/Patterns/Library.php:89
+#: src/Patterns/Library.php:92
 #: src/Patterns/sections/free.php:145
 msgid "Free layout"
 msgstr ""
 
-#: src/Patterns/Library.php:89
+#: src/Patterns/Library.php:92
 msgid "Put together what you like"
 msgstr ""
 
-#: src/Patterns/Library.php:90
+#: src/Patterns/Library.php:93
 msgid "Your own"
 msgstr ""
 
-#: src/Patterns/Library.php:90
+#: src/Patterns/Library.php:93
 msgid "Anything the block editor can make"
 msgstr ""
 
-#: src/Patterns/Library.php:91
+#: src/Patterns/Library.php:94
 #: assets/app.js:56
 #: assets/app.js:58
 msgid "Header"
 msgstr ""
 
-#: src/Patterns/Library.php:91
+#: src/Patterns/Library.php:94
 msgid "Name, menu and button at the top of every page"
 msgstr ""
 
-#: src/Patterns/Library.php:92
+#: src/Patterns/Library.php:95
 #: assets/app.js:56
 #: assets/app.js:58
 msgid "Footer"
 msgstr ""
 
-#: src/Patterns/Library.php:92
+#: src/Patterns/Library.php:95
 msgid "The end of every page"
 msgstr ""
 
-#: src/Patterns/Library.php:93
+#: src/Patterns/Library.php:96
 #: src/Patterns/sections/notices.php:78
 #: src/Patterns/sections/notices.php:99
 #: assets/app.js:56
@@ -3198,36 +3317,36 @@ msgstr ""
 msgid "Announcement"
 msgstr ""
 
-#: src/Patterns/Library.php:93
+#: src/Patterns/Library.php:96
 msgid "News in a bar, a card or a window"
 msgstr ""
 
-#: src/Patterns/Library.php:94
+#: src/Patterns/Library.php:97
 msgid "Headers"
 msgstr ""
 
-#: src/Patterns/Library.php:94
+#: src/Patterns/Library.php:97
 msgid "Top of the site, for block themes"
 msgstr ""
 
-#: src/Patterns/Library.php:95
+#: src/Patterns/Library.php:98
 msgid "Footers"
 msgstr ""
 
-#: src/Patterns/Library.php:95
+#: src/Patterns/Library.php:98
 msgid "Bottom of the site"
 msgstr ""
 
-#: src/Patterns/Library.php:556
+#: src/Patterns/Library.php:561
 #: assets/app.js:3
 msgid "What you do, in a few words"
 msgstr ""
 
-#: src/Patterns/Library.php:559
+#: src/Patterns/Library.php:564
 msgid "Your address"
 msgstr ""
 
-#: src/Patterns/Library.php:560
+#: src/Patterns/Library.php:565
 msgid "Your opening hours"
 msgstr ""
 
@@ -3363,6 +3482,94 @@ msgstr ""
 msgid "Name, role and a sentence for each person. Photos are optional."
 msgstr ""
 
+#: src/Patterns/sections/courses.php:41
+msgid "There are no courses yet. Add the first one under Courses."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:48
+msgid "Search for courses on a photo"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:50
+msgid "A large photo with the title and a search field for your courses."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:81
+msgid "The newest courses, or those of one category."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:89
+msgid "Free courses"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:91
+msgid "Courses that cost nothing, to get to know you."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:100
+msgid "One course beside your words"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:102
+msgid "Say why this course, and show its card next to it."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:122
+msgid "Subjects"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:124
+msgid "The categories of your courses."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:132
+msgid "Search for courses"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:134
+msgid "A search field in a quiet section."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:143
+msgid "Join as a student or teacher"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:145
+msgid "Your words on one side, the form to open an account on the other."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:153
+msgid "Visitors who are not signed in see the form here."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:153
+msgid "The form stands here once \"Anyone can register\" is on in the settings of WordPress."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:167
+msgid "Memberships"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:169
+msgid "The levels of Sikshya Pro with their prices and courses."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:173
+msgid "Your membership levels stand here once you have made them in Sikshya Pro. Until then visitors do not see this section."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:179
+msgid "Leaderboard"
+msgstr ""
+
+#: src/Patterns/sections/courses.php:181
+msgid "The most eager students, from Sikshya Pro."
+msgstr ""
+
+#: src/Patterns/sections/courses.php:186
+msgid "The list stands here once students have points. Until then visitors do not see this section."
+msgstr ""
+
 #: src/Patterns/sections/events.php:29
 msgid "Programme in rows"
 msgstr ""
@@ -3431,87 +3638,91 @@ msgstr ""
 msgid "What are you looking for?"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:125
+#: src/Patterns/sections/frame.php:126
+msgid "Your account"
+msgstr ""
+
+#: src/Patterns/sections/frame.php:129
 msgid "Menu"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:182
+#: src/Patterns/sections/frame.php:187
 msgid "Menu at the bottom"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:187
+#: src/Patterns/sections/frame.php:192
 msgid "Everything in one line"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:190
+#: src/Patterns/sections/frame.php:195
 msgid "Name on the left, menu and button on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:195
+#: src/Patterns/sections/frame.php:200
 msgid "Name in the middle"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:198
+#: src/Patterns/sections/frame.php:203
 msgid "Menu on the left, button on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:203
+#: src/Patterns/sections/frame.php:208
 msgid "Menu below the name"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:206
+#: src/Patterns/sections/frame.php:211
 msgid "Two quiet lines, for a name that should stand out."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:211
+#: src/Patterns/sections/frame.php:216
 msgid "With phone and hours"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:214
+#: src/Patterns/sections/frame.php:219
 msgid "A thin line above says how to reach you."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:219
+#: src/Patterns/sections/frame.php:224
 msgid "Floating bar"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:222
+#: src/Patterns/sections/frame.php:227
 msgid "A rounded bar that stands above the page."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:227
+#: src/Patterns/sections/frame.php:232
 msgid "Front page of a newspaper"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:230
+#: src/Patterns/sections/frame.php:235
 msgid "The date, a large name in the middle, and your categories below it."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:235
+#: src/Patterns/sections/frame.php:240
 msgid "Columns with contact"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:239
+#: src/Patterns/sections/frame.php:244
 msgid "What you do, the pages, and how to reach you."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:260
+#: src/Patterns/sections/frame.php:265
 msgid "One line"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:263
+#: src/Patterns/sections/frame.php:268
 msgid "Name on the left, pages on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:276
+#: src/Patterns/sections/frame.php:281
 msgid "Name, pages and networks below each other."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:287
+#: src/Patterns/sections/frame.php:292
 msgid "Large last word"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:291
+#: src/Patterns/sections/frame.php:296
 msgid "A large sentence and a button before the page ends."
 msgstr ""
 
@@ -3936,10 +4147,34 @@ msgid "All products of your Ambikly shop, with search, filters and pages."
 msgstr ""
 
 #: src/Patterns/sections/shop.php:132
-msgid "Offer with a photo"
+msgid "Sale that ends"
 msgstr ""
 
 #: src/Patterns/sections/shop.php:134
+msgid "A clock counts down to the end of the sale, above the reduced products. From Ambikly Pro."
+msgstr ""
+
+#: src/Patterns/sections/shop.php:146
+msgid "Choose the last day of the sale, and the clock stands here."
+msgstr ""
+
+#: src/Patterns/sections/shop.php:153
+msgid "Seen before"
+msgstr ""
+
+#: src/Patterns/sections/shop.php:155
+msgid "What a visitor looked at last. It shows only when there is something. From Ambikly Pro."
+msgstr ""
+
+#: src/Patterns/sections/shop.php:161
+msgid "The last products a visitor looked at stand here. Who has seen none does not see this section."
+msgstr ""
+
+#: src/Patterns/sections/shop.php:167
+msgid "Offer with a photo"
+msgstr ""
+
+#: src/Patterns/sections/shop.php:169
 msgid "A banner that leads to the shop."
 msgstr ""
 
@@ -3975,55 +4210,119 @@ msgstr ""
 msgid "Only a line in the middle."
 msgstr ""
 
-#: src/Rest/Api.php:174
-#: src/Rest/Api.php:375
+#: src/Patterns/sections/trips.php:29
+msgid "There are no trips yet. Add the first one under Trips."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:66
+msgid "Search for trips on a photo"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:68
+msgid "A large photo with the title and the search of Yatra: where, what, when."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:99
+msgid "The newest trips, or those of one destination, activity or category."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:120
+msgid "Trips for a better price"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:122
+msgid "Trips with a discount."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:130
+msgid "Destinations"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:130
+msgid "Places with their photo and the number of trips."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:131
+msgid "Activities"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:131
+msgid "Walking, diving, cooking: what people do on a trip."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:132
+msgid "Kinds of trips"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:132
+msgid "The categories of your trips."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:134
+msgid "Search for trips"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:136
+msgid "The search of Yatra in a quiet section."
+msgstr ""
+
+#: src/Patterns/sections/trips.php:145
+msgid "One trip with its booking"
+msgstr ""
+
+#: src/Patterns/sections/trips.php:147
+msgid "Photos, facts and days of one trip, and the card to book it. For a page about a single offer."
+msgstr ""
+
+#: src/Rest/Api.php:177
+#: src/Rest/Api.php:391
 msgid "This starter site does not exist any more. Reload the list."
 msgstr ""
 
-#: src/Rest/Api.php:218
+#: src/Rest/Api.php:234
 msgid "This plugin does not belong to the starter site."
 msgstr ""
 
-#: src/Rest/Api.php:235
+#: src/Rest/Api.php:251
 msgid "This theme is not in the list."
 msgstr ""
 
-#: src/Rest/Api.php:240
+#: src/Rest/Api.php:256
 msgid "This theme is not allowed on this site. Ask the administrator of the network."
 msgstr ""
 
-#: src/Rest/Api.php:245
+#: src/Rest/Api.php:261
 msgid "You are not allowed to install themes on this site."
 msgstr ""
 
-#: src/Rest/Api.php:254
+#: src/Rest/Api.php:270
 msgid "Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back."
 msgstr ""
 
-#: src/Rest/Api.php:271
+#: src/Rest/Api.php:287
 msgid "The theme could not be installed."
 msgstr ""
 
-#: src/Rest/Api.php:293
+#: src/Rest/Api.php:309
 msgid "Open this website in the studio."
 msgstr ""
 
-#: src/Rest/Api.php:542
-#: src/Rest/Api.php:568
-#: src/Rest/Api.php:685
+#: src/Rest/Api.php:558
+#: src/Rest/Api.php:584
+#: src/Rest/Api.php:701
 msgid "This section does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:590
-#: src/Rest/Api.php:605
+#: src/Rest/Api.php:606
+#: src/Rest/Api.php:621
 msgid "This AI provider does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:658
+#: src/Rest/Api.php:674
 msgid "This page is not in the plan."
 msgstr ""
 
-#: src/Rest/Api.php:724
+#: src/Rest/Api.php:740
 msgid "This page is not here any more."
 msgstr ""
 
@@ -4481,11 +4780,55 @@ msgid "Get the whole demo of %s, with all its content and settings."
 msgstr ""
 
 #: assets/app.js:3
+msgid "Trips with booking"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Online courses"
+msgstr ""
+
+#: assets/app.js:3
 msgid "Or take a design and make it yours"
 msgstr ""
 
 #: assets/app.js:3
 msgid "All starter sites"
+msgstr ""
+
+#: assets/app.js:3
+msgid "What is different here"
+msgstr ""
+
+#: assets/app.js:3
+msgid "It stays yours"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Your pages are normal WordPress blocks. They stay, texts, photos and all, even without this plugin."
+msgstr ""
+
+#: assets/app.js:3
+msgid "Light for visitors"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Sections, forms and lists load no script of this plugin, so pages open fast on a phone, too."
+msgstr ""
+
+#: assets/app.js:3
+msgid "All of it is free"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Header and footer, forms, lists, announcements and own fonts. There is no paid version with the rest."
+msgstr ""
+
+#: assets/app.js:3
+msgid "It sells with you"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Products from Ambikly, trips from Yatra and courses from Sikshya stand in your design, with their real prices."
 msgstr ""
 
 #: assets/app.js:3
@@ -4616,11 +4959,6 @@ msgstr ""
 
 #: assets/app.js:3
 msgid "Products"
-msgstr ""
-
-#: assets/app.js:3
-#: assets/app.js:52
-msgid "Photos"
 msgstr ""
 
 #: assets/app.js:3
@@ -5173,6 +5511,14 @@ msgid "jobs job board careers career recruiting recruitment vacancies staffing"
 msgstr ""
 
 #: assets/app.js:3
+msgid "tour operator tours trips trekking trek safari cruise rafting climbing expedition booking adventure holiday packages travel agency"
+msgstr ""
+
+#: assets/app.js:3
+msgid "online academy courses course lms e-learning elearning learning lessons quizzes certificates membership coaching training tutorials"
+msgstr ""
+
+#: assets/app.js:3
 #: assets/app.js:4
 msgid "What do you do?"
 msgstr ""
@@ -5187,6 +5533,128 @@ msgstr ""
 
 #: assets/app.js:3
 msgid "Show all designs"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Add your first trip"
+msgstr ""
+
+#: assets/app.js:3
+msgid "There are no trips yet"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Add one with its days, dates and price. The page shows it when you come back to this tab."
+msgstr ""
+
+#: assets/app.js:3
+msgid "All trips in the menu"
+msgstr ""
+
+#: assets/app.js:3
+msgid "The newest trip"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Trips (%d)"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Trips with dates and booking"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Trips, dates, prices and bookings come from %s, a free plugin from WordPress.org."
+msgstr ""
+
+#: assets/app.js:3
+msgid "Add your first course"
+msgstr ""
+
+#: assets/app.js:3
+msgid "There are no courses yet"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Add one with its lessons and price. The page shows it when you come back to this tab."
+msgstr ""
+
+#: assets/app.js:3
+msgid "All courses in the menu"
+msgstr ""
+
+#: assets/app.js:3
+msgid "The newest course"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Courses (%d)"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Courses with lessons and quizzes"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Courses, lessons, quizzes and payments come from %s, a free plugin from WordPress.org."
+msgstr ""
+
+#: assets/app.js:3
+msgid "Account of the visitor"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Number %d"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "%1$s and your shop use the same address: %2$s. Only one of them can open there. Give %1$s another one."
+msgstr ""
+
+#: assets/app.js:3
+msgid "Nobody can open an account yet. Allow it with \"Anyone can register\" in the settings of WordPress."
+msgstr ""
+
+#: assets/app.js:3
+#: assets/app.js:52
+#, js-format
+msgid "Edit %s"
+msgstr ""
+
+#: assets/app.js:3
+#: assets/app.js:52
+#: assets/app.js:55
+msgid "Show it on this page"
+msgstr ""
+
+#: assets/app.js:3
+msgid "More to offer"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Add %s"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Products, cart, checkout and orders come from %s, a free plugin from WordPress.org."
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Install %s now"
+msgstr ""
+
+#: assets/app.js:3
+#, js-format
+msgid "Ask the administrator of this site to install %s. The website works without it as well."
 msgstr ""
 
 #: assets/app.js:3
@@ -6046,11 +6514,6 @@ msgid "Products (%d)"
 msgstr ""
 
 #: assets/app.js:52
-#, js-format
-msgid "Edit %s"
-msgstr ""
-
-#: assets/app.js:52
 msgid "All products"
 msgstr ""
 
@@ -6060,11 +6523,6 @@ msgstr ""
 
 #: assets/app.js:52
 msgid "Payment"
-msgstr ""
-
-#: assets/app.js:52
-#: assets/app.js:55
-msgid "Show it on this page"
 msgstr ""
 
 #: assets/app.js:52
