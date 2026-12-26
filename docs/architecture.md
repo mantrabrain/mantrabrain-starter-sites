@@ -13,6 +13,7 @@ and existing sites get their update by it. Everything else is called `blocklify_
 | `src/Themes` | Known themes and all starter sites |
 | `src/Import` | Import of a pack, products for Ambikly, the job, the copy of the setup, undo |
 | `src/Builder` | Websites of the studio, versions, kept sections, preview, launch, header and footer, announcements, photos, kits, the link for guests with its notes |
+| `src/Move` | Reads pages of other builders into sections (`Builders`, `Html`, `Mover`), and puts the new pages in their place at the launch, with the way back (`Takeover`) |
 | `src/Patterns` | Sections: fields, drawing, library |
 | `src/Design` | Colours, fonts, corners, own fonts, design of single sections and parts |
 | `src/Blocks` | The group in the block editor: ready arrangements, countdown, map, share, contents, dynamic data, parts of other plugins |
@@ -48,6 +49,7 @@ without rows has the menu it always had. `Builder\Menu` makes the tree, `assets/
 | `blocklify_ai_fonts` | Own fonts; the files are in `uploads/blocklify-fonts` | yes, once there is one |
 | `blocklify_ai_lists` | Lists and their fields | yes, once there is one |
 | `blocklify_ai_lists_index` | State of the index | yes, once there is a list |
+| `blocklify_ai_lists_gone` | Names of removed lists, so that the studio can say what is missing | no |
 | `blocklify_ai_facts` | Phone, address and other facts of the launched website, for dynamic data | yes, once there is one |
 | `blocklify_ai_shown_fields` | Fields of entries that pages may show to visitors | yes, once there is one |
 | `blocklify_ai_versions_<id>` | Earlier versions of a website, packed | no |
@@ -78,6 +80,15 @@ the site changes before all files are fetched and checked.
 
 Everything made in a job is marked with its id. The undo removes what is marked and not changed since, and puts the setup
 back from the copy. Several imports can be undone in any order.
+
+The copy is sealed at the end of a job: it forgets what the job has not touched, and notes how the rest looks (`state()`).
+What is different at the undo was changed by the owner and stays. `Job::outlook()` tells all this beforehand, for the dialog.
+Options are compared as texts, because a number is still a number until the request ends.
+
+## Sections that wait
+
+A section that would be empty (no products, trips, entries) has a class `bk-needs-<word>`. `Blocklify\Design\Needs` asks at every
+visit whether there is something, so the section appears by itself. Without the plugin the class does nothing.
 
 ## Launch
 

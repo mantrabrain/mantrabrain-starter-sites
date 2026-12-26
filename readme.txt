@@ -20,12 +20,14 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown and an announcement bring a few lines.
 * **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
-* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch.
+* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch. Before an undo you read what goes, what comes back and what stays because you changed it.
+* **You can move in.** Bring pages made with other builders. They keep their addresses, and the old pages stay until you launch.
 * **It works with what you sell.** Products, trips and courses of other plugins stand in your design. See below.
 
-= Three ways to start =
+= Four ways to start =
 
-* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. They work with any theme, and their sample texts are marked, so that you know what to replace.
+* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. They work with any theme. Each has a form with the questions its visitors answer, such as day, time and number of people for a table. Sample texts are marked, so that you know what to replace.
+* **Bring your own pages.** Pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor come into the studio as sections: titles, texts, photos, buttons, columns and colours. What could not come along is named.
 * **Describe your business.** The AI plans the pages and writes the texts. You need a key of an AI provider for this.
 * **Import a starter site.** For the MantraBrain themes, and for other themes that bring starter sites: pages, posts, products, menus, widgets and settings, as in the demo.
 
@@ -82,7 +84,7 @@ Sections for articles, from a simple blog to the front page of a newspaper, with
 
 = Lists =
 
-Homes, jobs, places, events, courses, cars, recipes, people, projects or something of your own: name the fields, write the entries or bring them from a CSV file, and show them with search, filters and a page for each entry.
+Homes, jobs, places, events, courses, cars, recipes, people, projects or something of your own: name the fields, write the entries or bring them from a CSV file, and show them with search, filters and a page for each entry. A section without entries hides from visitors and appears by itself with the first one.
 
 = Announcements =
 
@@ -153,6 +155,10 @@ Your pages, posts and products stay. If you chose to remove an earlier import fi
 = Can I undo it? =
 
 Yes. Open the history in the plugin and choose Undo. It works for the number of entries you set, 50 at first.
+
+= I built my site with another builder. Can I change over? =
+
+Yes, page by page. Choose the pages under New website, Bring your own pages. You work on copies in the studio, and your site stays as it is. When you launch, the new pages take the places and addresses of the old ones, and an undo brings the old ones back. Look at each page before the launch: moving effects, forms of other plugins and special widgets do not come along, and spaces can differ. Keep the other builder installed until everything is as you want it.
 
 = The import stopped. What now? =
 
@@ -297,6 +303,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New name: MantraBrain Starter Sites is now Blocklify AI.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
 * New: 21 complete websites to start with.
+* New: bring pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor, with their addresses.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
 * New: a group of blocks in the block editor, with tabs, countdown, map, icons, prices and more.
 * New: dynamic data in texts, titles, buttons and pictures, and lists of any kind of entries with their custom fields.
@@ -317,7 +324,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: computer and phone side by side, a menu for the right mouse button, and find and replace on all pages.
 * New: sections for logos, sliders, a history with years, a comparison of prices and opening hours.
 * New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
-* New: history. Every import and launch can be undone.
+* New: history. Every import and launch can be undone, in any order, and you see beforehand what happens.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.
 * New: themes and plugins can add starter sites, sections and AI providers.
 * Changed: needs WordPress 6.5 and PHP 7.4.

@@ -18,6 +18,9 @@ change and redraw all of it.
 | In the WordPress editor | A group of blocks named Blocklify, made of core blocks where that is possible. No shortcodes |
 | Icons and data | More than 1,500 icons drawn in the page, without an icon font. Phone, address, year, title, fields and more, filled in when the page is shown |
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
+| Moving in | Pages of Elementor, Beaver Builder, Bricks, Divi, WPBakery and the block editor become sections, with the same addresses. Tested with real pages of Elementor 4.4.4 and Beaver Builder Lite; for Divi, Bricks and WPBakery only with stored examples of their format |
+| Undo | Says beforehand what goes, comes back and stays. Works in any order, and keeps what the owner changed |
+| Empty places | Sections without products, trips or entries hide from visitors until there is something to show |
 | With clients | A link to the draft without an account, with notes on each section |
 | Price | All of it is free. AI is paid to the provider |
 | Shops, trips, courses | Ambikly, WooCommerce, Yatra and Sikshya stand in the same design |
@@ -46,6 +49,14 @@ change and redraw all of it.
 - Galleries, tables, notes, stars, bars and networks as parts of the free layout.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).
+
+## Ours alone, as far as we know
+
+We have not checked every add-on, so do not say "the only one" in public.
+
+- An undo of a whole launch that tells its effects first.
+- Moving in from five other builders and keeping the addresses.
+- Ready websites whose forms ask what this kind of business has to know.
 
 ## One page, measured
 
