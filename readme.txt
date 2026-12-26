@@ -31,12 +31,22 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 = The studio =
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
-* See the page as it looks on a computer, a tablet and a phone.
+* See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
+* Click with the right button on anything to move, copy, change or remove it.
+* Find a word on all pages and replace it everywhere in one step.
 * Undo every step. Your work is saved while you go.
 * Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
 * Header and footer from the studio, or those of your theme.
 * Set colours, spaces, edges, photos behind the text and movement for one section, also for phones only. Use your own fonts from your own site.
 * Go back to earlier versions, and keep sections you like for other pages and websites.
+
+= Show it before it is live =
+
+Send your client or colleague a link to the draft. They need no account: they look around, choose a page, click a section and leave a note. You read the notes in the studio, jump to the place and tick them off. The link ends after 7, 30 or 90 days, or when you switch it off, and search engines are told to stay away.
+
+= A second look before you launch =
+
+The studio lists what is still missing: sample texts, facts, descriptions for photos and search engines, links that lead nowhere, pages nobody can reach and colours that are hard to read. Many are put right with one click. It needs no AI.
 
 = Forms and messages =
 
@@ -145,6 +155,10 @@ The answers, the page and the time, in the database of your site, and they are s
 
 In the settings you can choose after how many days messages are deleted. Spam goes after 30 days, and what you deleted is gone for good 30 days later. The tools of WordPress for exporting and erasing personal data include the messages, and WordPress offers a text for your privacy page. The mails that were sent are not in the hands of the plugin.
 
+= What is kept when somebody leaves a note on a draft? =
+
+The text, the name they enter, the page and the time, until you remove the note, delete the website in the studio or delete the plugin with all its data. Everybody who has the link can read the notes. The network address (IP) is not stored; a code made of it is kept for ten minutes, to stop floods of notes.
+
 = Which files can people send? =
 
 PDF, JPG, PNG, WebP, DOCX, ODT and TXT, up to 5 MB each, or less if your server allows less. The plugin looks into the file and refuses what is not what its name says.
@@ -249,6 +263,10 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: announcements as a bar or a small window.
 * New: design of single sections, also for phones only, and your own fonts.
 * New: earlier versions of a website, and sections you keep for later.
+* New: a link that shows the draft to others without an account, with notes for each section.
+* New: a check before the launch, with corrections by one click.
+* New: computer and phone side by side, a menu for the right mouse button, and find and replace on all pages.
+* New: sections for logos, sliders, a history with years, a comparison of prices and opening hours.
 * New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
 * New: history. Every import and launch can be undone.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.

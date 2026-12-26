@@ -68,7 +68,7 @@ final class Blocks {
 					$css[] = "border-$prop:" . $style['border'][ $prop ];
 				}
 			}
-			foreach ( array( 'top', 'bottom' ) as $side ) {
+			foreach ( array( 'top', 'bottom', 'left' ) as $side ) {
 				foreach ( isset( $style['border'][ $side ] ) ? $style['border'][ $side ] : array() as $prop => $value ) {
 					$css[] = "border-$side-$prop:$value";
 				}

@@ -433,6 +433,7 @@ final class Sites {
 					update_option( self::INDEX, $list, false );
 					delete_option( self::ITEM . $id );
 					Versions::forget( $id );
+					Share::forget( $id );
 				}
 			}
 		);

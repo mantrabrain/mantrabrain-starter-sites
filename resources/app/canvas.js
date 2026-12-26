@@ -89,6 +89,89 @@ const read = ( el, facts, onFact ) => {
 	return walk( el ).replace( /(<br>)+$/, '' );
 };
 
+/* The same page on a phone, next to the one that is edited. It only follows. */
+export class Mirror {
+	constructor( frame, on ) {
+		this.doc = frame.contentDocument;
+		this.win = frame.contentWindow;
+		this.root = this.doc.getElementById( 'bk-canvas' );
+		if ( ! this.root ) {
+			return;
+		}
+		const style = this.doc.createElement( 'style' );
+		style.textContent = '.bk-slot[data-bk-off]{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.55}html{scrollbar-width:none}';
+		this.live = this.doc.createElement( 'style' );
+		this.doc.head.append( style, this.live );
+		this.doc.addEventListener( 'click', ( e ) => {
+			const slot = e.target.closest( '.bk-slot' );
+			if ( ! e.target.closest( 'summary' ) && ! e.target.closest( '.bk-head button' ) ) {
+				e.preventDefault();
+				e.stopPropagation();
+			}
+			slot && on.select( slot.dataset.bkSection );
+		}, true );
+		this.doc.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
+	}
+	all() {
+		return [ ...this.doc.querySelectorAll( '#bk-canvas>.bk-slot,body>.bk-slot' ) ];
+	}
+	slot( id ) {
+		return this.all().find( ( s ) => s.dataset.bkSection === id );
+	}
+	sync( sections, frames ) {
+		const known = Object.fromEntries( [ ...this.root.querySelectorAll( ':scope>.bk-slot' ) ].map( ( s ) => [ s.dataset.bkSection, s ] ) );
+		sections.forEach( ( item, i ) => {
+			let slot = known[ item.id ];
+			if ( ! slot ) {
+				slot = this.doc.createElement( 'div' );
+				slot.className = 'bk-slot';
+				slot.dataset.bkSection = item.id;
+			}
+			delete known[ item.id ];
+			const there = this.root.querySelectorAll( ':scope>.bk-slot' )[ i ];
+			there !== slot && this.root.insertBefore( slot, there || null );
+			slot.toggleAttribute( 'data-bk-off', ( item.design.hide || [] ).includes( 'mobile' ) );
+		} );
+		Object.values( known ).forEach( ( s ) => s.remove() );
+		frames.forEach( ( item ) => this.slot( item.id )?.toggleAttribute( 'data-bk-off', ( item.design.hide || [] ).includes( 'mobile' ) ) );
+	}
+	draw( { html, css } ) {
+		if ( css ) {
+			this.live.textContent += css;
+		}
+		Object.entries( html ).forEach( ( [ id, code ] ) => {
+			const slot = this.slot( id );
+			if ( slot ) {
+				const box = this.doc.createElement( 'template' );
+				box.innerHTML = code;
+				const fresh = box.content.firstElementChild;
+				fresh.toggleAttribute( 'data-bk-off', slot.hasAttribute( 'data-bk-off' ) );
+				slot.replaceWith( fresh );
+			}
+		} );
+	}
+	/* Words appear while they are written. */
+	write( id, path, html ) {
+		const field = this.slot( id )?.querySelector( `[data-bk-field="${ path }"]` );
+		field && ( field.innerHTML = html );
+	}
+	show( id ) {
+		const slot = this.slot( id );
+		slot && this.win.scrollTo( { top: slot.getBoundingClientRect().top + this.win.scrollY - 60, behavior: 'instant' } );
+	}
+	/* The same place of the same section stands at the top. */
+	follow( id, part ) {
+		const r = this.slot( id )?.getBoundingClientRect();
+		r && this.win.scrollTo( { top: r.top + this.win.scrollY + r.height * part, behavior: 'instant' } );
+	}
+}
+Mirror.prototype.setCss = function( css ) {
+	Canvas.prototype.setCss.call( this, css );
+};
+Mirror.prototype.setFacts = function( facts ) {
+	Canvas.prototype.setFacts.call( this, facts );
+};
+
 export class Canvas {
 	/* on: select, field, fact, photo, page, add, tool, focus, keys */
 	constructor( frame, on ) {
@@ -121,6 +204,11 @@ export class Canvas {
 		const d = this.doc;
 		d.addEventListener( 'click', this.click, true );
 		d.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
+		d.addEventListener( 'mousedown', ( e ) => {
+			// Before the button moves the cursor: was this text being written already?
+			this.writing = e.target.closest?.( '[data-bk-field]' ) === this.doc.activeElement && !! this.doc.activeElement;
+		}, true );
+		d.addEventListener( 'contextmenu', this.menu, true );
 		d.addEventListener( 'mousemove', this.hover, { passive: true } );
 		d.addEventListener( 'input', this.input, true );
 		d.addEventListener( 'focusin', this.focusin );
@@ -145,7 +233,12 @@ export class Canvas {
 		this.size = new this.win.ResizeObserver( () => this.place() );
 		this.size.observe( this.root );
 		this.win.addEventListener( 'resize', () => this.selected === 'announce' && this.place() );
-		this.win.addEventListener( 'scroll', () => this.follow(), { passive: true } );
+		this.win.addEventListener( 'scroll', () => {
+			this.follow();
+			const top = this.slots().find( ( s ) => s.getBoundingClientRect().bottom > 1 );
+			const r = top?.getBoundingClientRect();
+			r && this.on.scroll( top.dataset.bkSection, Math.max( 0, -r.top ) / r.height, r.top > 1 );
+		}, { passive: true } );
 		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
 		this.prepare( this.doc );
 	}
@@ -676,6 +769,27 @@ export class Canvas {
 		}
 	};
 
+	/* The right mouse button. In a text that is being written the browser keeps its own menu, for the spelling. */
+	menu = ( e ) => {
+		const slot = e.target.closest?.( '.bk-slot' );
+		if ( e.shiftKey || ( this.writing && e.target.closest( '[data-bk-field]' ) ) || ( ! slot && e.target !== this.host ) ) {
+			return;
+		}
+		e.preventDefault();
+		if ( slot ) {
+			this.doc.activeElement?.blur?.();
+			const field = e.target.closest( '[data-bk-field]' );
+			const under = field ? null : this.photoAt( e.target );
+			this.selected = slot.dataset.bkSection;
+			this.entry = this.entryAt( slot, e.target, field ? field.dataset.bkField : under?.path || '' );
+			this.on.select( this.selected, this.entry && this.entry + '.' );
+			this.place();
+			this.on.menu( { x: e.clientX, y: e.clientY, id: this.selected, entry: this.entry, photo: under, last: this.entry ? this.list( this.entry ).length - 1 : 0 } );
+		} else if ( this.selected ) {
+			this.on.menu( { x: e.clientX, y: e.clientY, id: this.selected, entry: '' } );
+		}
+	};
+
 	focusin = ( e ) => {
 		const field = e.target.closest( '[data-bk-field]' );
 		if ( field ) {
@@ -709,7 +823,7 @@ export class Canvas {
 			return;
 		}
 		const value = read( field, this.facts, this.on.fact );
-		this.on.field( slot.dataset.bkSection, field.dataset.bkField, value );
+		this.on.field( slot.dataset.bkSection, field.dataset.bkField, value, field.innerHTML );
 		this.place();
 	};
 

@@ -54,6 +54,7 @@ final class Plugin {
 			'frame'    => \Blocklify\Builder\Frame::class,
 			'announce' => \Blocklify\Builder\Announce::class,
 			'preview'  => \Blocklify\Builder\Preview::class,
+			'share'    => \Blocklify\Builder\Share::class,
 			'design'   => \Blocklify\Design\Styles::class,
 			'cart'     => \Blocklify\Shop\Cart::class,
 			'partners' => \Blocklify\Partners\Partners::class,

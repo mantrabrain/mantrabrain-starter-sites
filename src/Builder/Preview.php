@@ -47,11 +47,18 @@ final class Preview {
 	private static $view = '';
 
 	/**
+	 * Whether it is shown like the finished page: no marks of the studio, and links that work.
+	 *
+	 * @var bool
+	 */
+	private static $plain = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Checked in start().
-		if ( ! is_admin() && isset( $_GET['blocklify_preview'] ) ) {
+		if ( ! is_admin() && ( isset( $_GET['blocklify_preview'] ) || isset( $_GET['blocklify_share'] ) ) ) {
 			add_action( 'wp_loaded', array( __CLASS__, 'start' ) );
 		}
 	}
@@ -102,6 +109,27 @@ final class Preview {
 	}
 
 	/**
+	 * @return string
+	 */
+	public static function page_id() {
+		return self::$page ? self::$page['id'] : '';
+	}
+
+	/**
+	 * Address of another page. In the studio only a mark: it opens the page in place of the link.
+	 *
+	 * @param string $page
+	 * @return string
+	 */
+	private static function to( $page ) {
+		if ( ! self::$plain ) {
+			return '#bk-page:' . $page;
+		}
+
+		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) );
+	}
+
+	/**
 	 * @return array|null
 	 */
 	public static function document() {
@@ -115,6 +143,13 @@ final class Preview {
 	 * @return string
 	 */
 	public static function part( $which ) {
+		if ( self::$plain ) {
+			$html = empty( self::$site[ $which ] ) ? '' : self::section( self::$site, self::$site[ $which ] );
+
+			// The launch keeps the places of what changes with each visit, and so does this.
+			return \Blocklify\News\Stories::fill( \Blocklify\Shop\Cart::fill( $html ) );
+		}
+
 		return empty( self::$site[ $which ] ) ? self::gap( $which ) : self::section( self::$site, self::$site[ $which ] );
 	}
 
@@ -132,6 +167,16 @@ final class Preview {
 	 * Read what to show and prepare the page.
 	 */
 	public static function start() {
+		// phpcs:ignore WordPress.Security.NonceVerification -- The link has a secret of its own.
+		$share = isset( $_GET['blocklify_share'] ) ? sanitize_text_field( wp_unslash( $_GET['blocklify_share'] ) ) : '';
+
+		if ( '' !== $share ) {
+			self::$plain = true;
+			self::show( Share::open( $share ) );
+
+			return;
+		}
+
 		$nonce = isset( $_GET['bk_nonce'] ) ? sanitize_key( $_GET['bk_nonce'] ) : '';
 
 		if ( ! Access::build() || ! wp_verify_nonce( $nonce, 'blocklify_preview' ) ) {
@@ -161,6 +206,18 @@ final class Preview {
 			wp_die( esc_html__( 'This website is not here any more.', 'blocklify-ai' ), '', array( 'response' => 404 ) );
 		}
 
+		self::$plain = ! empty( $_GET['bk_plain'] ) && 0 !== strpos( $id, 'starter:' );
+		self::show( $site, isset( $_GET['bk_view'] ) ? sanitize_key( $_GET['bk_view'] ) : '' );
+	}
+
+	/**
+	 * Take the place of the page of this request.
+	 *
+	 * @param array  $site
+	 * @param string $view
+	 */
+	private static function show( $site, $view = '' ) {
+		// phpcs:ignore WordPress.Security.NonceVerification -- Checked in start().
 		$want = isset( $_GET['bk_page'] ) ? sanitize_key( $_GET['bk_page'] ) : '';
 		$page = $site['pages'][0];
 
@@ -175,12 +232,15 @@ final class Preview {
 		self::$page = $page;
 		self::$here = $page['id'];
 
+		// The launch writes sample articles where there are none.
+		if ( self::$plain && ! \Blocklify\News\Stories::count() ) {
+			\Blocklify\News\Examples::start();
+		}
+
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
 		nocache_headers();
-
-		$view = isset( $_GET['bk_view'] ) ? sanitize_key( $_GET['bk_view'] ) : '';
 
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'redirect_canonical', '__return_false' );
@@ -425,7 +485,7 @@ final class Preview {
 					'type'             => 'custom',
 					'type_label'       => '',
 					'title'            => $page['title'],
-					'url'              => '#bk-page:' . $page['id'],
+					'url'              => self::to( $page['id'] ),
 					'target'           => '',
 					'attr_title'       => '',
 					'description'      => '',
@@ -466,7 +526,7 @@ final class Preview {
 					'blockName'    => 'core/navigation-link',
 					'attrs'        => array(
 						'label' => $page['title'],
-						'url'   => '#bk-page:' . $page['id'],
+						'url'   => self::to( $page['id'] ),
 						'kind'  => 'custom',
 					),
 					'innerBlocks'  => array(),
@@ -494,8 +554,8 @@ final class Preview {
 		$links = array();
 
 		foreach ( $site['pages'] as $page ) {
-			$links[ $page['id'] ]   = '#bk-page:' . $page['id'];
-			$links[ $page['slug'] ] = '#bk-page:' . $page['id'];
+			$links[ $page['id'] ]   = self::to( $page['id'] );
+			$links[ $page['slug'] ] = $links[ $page['id'] ];
 		}
 
 		return $links;
@@ -510,14 +570,18 @@ final class Preview {
 	 * @return string
 	 */
 	public static function section( $site, $item, $mark = true ) {
-		$design         = $item['design'];
-		$hidden         = isset( $design['hide'] ) ? $design['hide'] : array();
-		$design['hide'] = array();
+		$mark   = $mark && ! self::$plain;
+		$design = $item['design'];
+		$hidden = isset( $design['hide'] ) ? $design['hide'] : array();
+
+		if ( ! self::$plain ) {
+			$design['hide'] = array();
+		}
 
 		$menu = array();
 		foreach ( isset( Frame::PARTS[ $item['id'] ] ) ? $site['pages'] : array() as $page ) {
 			if ( $page['menu'] ) {
-				$menu[] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => '#bk-page:' . $page['id'], 'here' => $page['id'] === self::$here );
+				$menu[] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => self::to( $page['id'] ), 'here' => $page['id'] === self::$here );
 			}
 		}
 
@@ -531,11 +595,16 @@ final class Preview {
 				'links'  => self::links( $site ),
 				'styles' => $site['styles'],
 				'mark'   => $mark,
-				'frame'  => Frame::context( $menu, Sites::facts( $site )['name'], $home ? '#bk-page:' . $home['id'] : '' ),
+				'frame'  => Frame::context( $menu, Sites::facts( $site )['name'], $home ? self::to( $home['id'] ) : '' ),
 			)
 		);
 
 		$css = Classes::css( $html );
+
+		if ( self::$plain ) {
+			// Nothing around it, so that it looks exactly as after the launch. The note says which section follows.
+			return '<!--bk-part:' . esc_html( $item['id'] ) . '-->' . do_shortcode( do_blocks( $html ) ) . ( $css ? '<style>' . $css . '</style>' : '' );
+		}
 
 		return '<div class="bk-slot" data-bk-section="' . esc_attr( $item['id'] ) . '" data-bk-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
 	}

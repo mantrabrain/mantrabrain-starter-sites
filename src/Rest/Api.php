@@ -17,6 +17,7 @@ use Blocklify\Builder\Composer;
 use Blocklify\Builder\Preview;
 use Blocklify\Builder\Reader;
 use Blocklify\Builder\Sites;
+use Blocklify\Builder\Share;
 use Blocklify\Builder\Versions;
 use Blocklify\Core\Access;
 use Blocklify\Core\History;
@@ -75,6 +76,8 @@ final class Api {
 			array( 'POST', '/sites/' . $id . '/copy', 'site_copy', 'build' ),
 			array( 'GET', '/sites/' . $id . '/plan', 'site_plan', 'build' ),
 			array( 'POST', '/sites/' . $id . '/launch', 'site_launch', 'build' ),
+			array( 'GET', '/sites/' . $id . '/share', 'share_get', 'build' ),
+			array( 'POST', '/sites/' . $id . '/share', 'share_act', 'build' ),
 			array( 'POST', '/render', 'render', 'build' ),
 			array( 'POST', '/styles', 'styles', 'build' ),
 			array( 'POST', '/convert', 'convert', 'build' ),
@@ -460,6 +463,21 @@ final class Api {
 		Sites::duplicate( $site );
 
 		return self::answer( array( 'sites' => array_values( Sites::all() ) ) );
+	}
+
+	/**
+	 * The link for people without an account, and their notes.
+	 */
+	public static function share_get( $request ) {
+		$site = self::site( $request );
+
+		return is_wp_error( $site ) ? $site : self::answer( Share::for_screen( $site['id'] ) );
+	}
+
+	public static function share_act( $request ) {
+		$site = self::site( $request );
+
+		return is_wp_error( $site ) ? $site : self::answer( Share::act( $site['id'], (array) $request->get_json_params() ) );
 	}
 
 	public static function site_plan( $request ) {

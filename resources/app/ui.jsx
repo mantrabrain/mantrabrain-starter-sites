@@ -231,6 +231,60 @@ export const Toasts = () => {
 };
 
 /* Menu behind three dots. */
+const menuKeys = ( e, box, close ) => {
+	const all = [ ...box.querySelectorAll( '[role=menuitem]' ) ];
+	const at = all.indexOf( document.activeElement );
+	if ( e.key === 'Escape' && close ) {
+		e.stopPropagation();
+		e.preventDefault();
+		close();
+	} else if ( [ 'ArrowDown', 'ArrowUp', 'Home', 'End' ].includes( e.key ) ) {
+		e.preventDefault();
+		all[ { ArrowDown: ( at + 1 ) % all.length, ArrowUp: ( at + all.length - 1 ) % all.length, Home: 0, End: all.length - 1 }[ e.key ] ]?.focus();
+	}
+};
+const MenuItem = ( { item, close } ) => {
+	const props = { role: 'menuitem', className: item.danger ? 'is-danger' : '', onClick: () => {
+		close();
+		item.run && item.run();
+	} };
+	const inner = <><Icon name={ item.icon } size={ 16 } /><span>{ item.label }</span>{ item.keys && <kbd>{ item.keys }</kbd> }</>;
+	return item.href ? <a { ...props } href={ item.href } target={ item.blank ? '_blank' : undefined } rel="noreferrer">{ inner }</a> : <button type="button" { ...props }>{ inner }</button>;
+};
+
+/* The menu of the right mouse button. groups: [ title, items ]. */
+export const PointMenu = ( { x, y, groups, onClose } ) => {
+	const ref = useRef();
+	const [ at, setAt ] = useState( { left: x, top: y } );
+	useEffect( () => {
+		const back = document.activeElement;
+		const { offsetWidth: w, offsetHeight: h } = ref.current;
+		setAt( { left: Math.max( 8, Math.min( x, window.innerWidth - w - 8 ) ), top: Math.max( 8, Math.min( y, window.innerHeight - h - 8 ) ) } );
+		ref.current.querySelector( '[role=menuitem]' )?.focus( { preventScroll: true } );
+		const off = ( e ) => ( ! e.target.closest || ! ref.current?.contains( e.target ) ) && onClose();
+		// A click into the page takes the focus out of this window.
+		const away = () => setTimeout( () => document.activeElement?.tagName === 'IFRAME' && onClose() );
+		document.addEventListener( 'pointerdown', off );
+		window.addEventListener( 'blur', away );
+		window.addEventListener( 'resize', onClose );
+		return () => {
+			document.removeEventListener( 'pointerdown', off );
+			window.removeEventListener( 'blur', away );
+			window.removeEventListener( 'resize', onClose );
+			back?.isConnected && back.tagName !== 'IFRAME' && back.focus?.();
+		};
+	}, [] );
+	return createPortal(
+		<div className="bk-app bk-menu is-point" data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme } style={ at } ref={ ref } onKeyDown={ ( e ) => {
+			e.key === 'Tab' && onClose();
+			menuKeys( e, ref.current, onClose );
+		} } onContextMenu={ ( e ) => e.preventDefault() }>
+			<div role="menu">{ groups.filter( ( [ , items ] ) => items.length ).map( ( [ title, items ] ) => <div role="group" aria-label={ title } key={ title }><small aria-hidden="true">{ title }</small>{ items.map( ( item ) => <MenuItem key={ item.label } item={ item } close={ onClose } /> ) }</div> ) }</div>
+		</div>,
+		document.body
+	);
+};
+
 export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
 	const [ open, setOpen ] = useState( false );
 	const ref = useRef();
@@ -243,31 +297,16 @@ export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
 		ref.current.querySelector( '[role=menuitem]' )?.focus();
 		return () => document.removeEventListener( 'pointerdown', off );
 	}, [ open ] );
-	const keys = ( e ) => {
-		const all = [ ...ref.current.querySelectorAll( '[role=menuitem]' ) ];
-		const at = all.indexOf( document.activeElement );
-		if ( e.key === 'Escape' && open ) {
-			e.stopPropagation();
-			setOpen( false );
-			ref.current.querySelector( 'button' ).focus();
-		} else if ( e.key === 'ArrowDown' || e.key === 'ArrowUp' ) {
-			e.preventDefault();
-			all[ ( at + ( e.key === 'ArrowDown' ? 1 : all.length - 1 ) ) % all.length ]?.focus();
-		}
-	};
+	const keys = ( e ) => menuKeys( e, ref.current, open && ( () => {
+		setOpen( false );
+		ref.current.querySelector( 'button' ).focus();
+	} ) );
 	return (
 		<div className="bk-menu" ref={ ref } onKeyDown={ keys }>
 			<Button kind="ghost" icon={ icon } label={ label } aria-haspopup="menu" aria-expanded={ open } onClick={ () => setOpen( ! open ) } />
 			{ open && (
 				<div role="menu">
-					{ items.filter( Boolean ).map( ( item ) => {
-						const props = { role: 'menuitem', key: item.label, className: item.danger ? 'is-danger' : '', onClick: () => {
-							setOpen( false );
-							item.run && item.run();
-						} };
-						const inner = <><Icon name={ item.icon } size={ 16 } />{ item.label }</>;
-						return item.href ? <a { ...props } href={ item.href } target={ item.blank ? '_blank' : undefined } rel="noreferrer">{ inner }</a> : <button type="button" { ...props }>{ inner }</button>;
-					} ) }
+					{ items.filter( Boolean ).map( ( { keys: hidden, ...item } ) => <MenuItem key={ item.label } item={ item } close={ () => setOpen( false ) } /> ) }
 				</div>
 			) }
 		</div>

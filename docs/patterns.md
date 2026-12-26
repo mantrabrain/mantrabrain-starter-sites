@@ -79,7 +79,8 @@ If you write blocks of your own, write exactly what the block editor saves, or i
 
 - No `rgba()` in inline styles. WordPress removes it when somebody without the right `unfiltered_html` saves the page. Write
   `#ffffffc2` instead.
-- No class or script of the plugin that the section needs to be readable.
+- No class or script of the plugin that the section needs to be readable. `bk-slide` (a row to swipe), `bk-logo`, `bk-time`
+  and `bk-compare` in `src/Patterns/sections/trust.php` are examples: without the plugin they are a normal grid or table.
 
 `wp eval-file tests/smoke.php` checks both, and that every section has a picture for the library in
 `assets/sections/<name>.webp`.

@@ -27,12 +27,12 @@ $button = static function ( $text ) {
 
 /** The block, and the button to the whole list below it. */
 $list = static function ( $d, $t, $attrs, $center = false ) {
-	if ( Library::is_marked() ) {
+	if ( Library::is_draft() ) {
 		Block::in_studio();
 	}
 
 	$one = Lists::pick( $d['list'] );
-	$one = $one || ! Library::is_marked() ? $one : Lists::from_kind( $d['list'] ? $d['list'] : 'property' );
+	$one = $one || ! Library::is_draft() ? $one : Lists::from_kind( $d['list'] ? $d['list'] : 'property' );
 
 	if ( ! $one ) {
 		return '';

@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T09:51:48+00:00\n"
+"POT-Creation-Date: 2026-12-26T11:06:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
 
 #. Plugin Name of the plugin
 #: mantrabrain-starter-sites.php
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Blocklify AI"
 msgstr ""
 
@@ -49,20 +49,20 @@ msgstr ""
 #: src/Admin/App.php:57
 #: src/Builder/Sites.php:267
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Home"
 msgstr ""
 
 #: src/Admin/App.php:58
 #: assets/app.js:3
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "My websites"
 msgstr ""
 
 #: src/Admin/App.php:59
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Starter sites"
 msgstr ""
 
@@ -71,8 +71,8 @@ msgstr ""
 #: assets/app.js:3
 #: assets/app.js:4
 #: assets/app.js:52
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Settings"
 msgstr ""
 
@@ -230,7 +230,7 @@ msgid "A little longer"
 msgstr ""
 
 #: src/Ai/Writer.php:42
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "More professional"
 msgstr ""
 
@@ -292,9 +292,9 @@ msgid "Your latest posts"
 msgstr ""
 
 #: src/Builder/Composer.php:181
-#: src/Builder/Preview.php:161
+#: src/Builder/Preview.php:206
 #: src/Builder/Sites.php:356
-#: src/Rest/Api.php:377
+#: src/Rest/Api.php:380
 #: src/Rest/Tools.php:141
 msgid "This website is not here any more."
 msgstr ""
@@ -527,11 +527,11 @@ msgstr ""
 msgid "Photo by %s, CC0, from the WordPress Photo Directory."
 msgstr ""
 
-#: src/Builder/Preview.php:138
+#: src/Builder/Preview.php:183
 msgid "This preview has expired. Reload the studio."
 msgstr ""
 
-#: src/Builder/Preview.php:246
+#: src/Builder/Preview.php:306
 #: assets/app.js:3
 msgid "Monday to Friday, 9 to 17"
 msgstr ""
@@ -553,13 +553,127 @@ msgstr ""
 msgid "The website did not give a page to read (answer %d). Some sites keep programs out; then copy the text by hand."
 msgstr ""
 
+#: src/Builder/Share.php:61
+msgid "This link does not work any more. Ask for a new one."
+msgstr ""
+
+#: src/Builder/Share.php:184
+msgid "Draft"
+msgstr ""
+
+#: src/Builder/Share.php:185
+#: src/Forms/Messages.php:624
+msgid "Page"
+msgstr ""
+
+#: src/Builder/Share.php:186
+msgid "Leave a note"
+msgstr ""
+
+#: src/Builder/Share.php:187
+msgid "Your note"
+msgstr ""
+
+#: src/Builder/Share.php:188
+msgid "Click the part of the page you mean, or write about the whole page."
+msgstr ""
+
+#: src/Builder/Share.php:189
+msgid "About the whole page"
+msgstr ""
+
+#. translators: %s: title of a section
+#: src/Builder/Share.php:191
+#, php-format
+msgid "About: %s"
+msgstr ""
+
+#: src/Builder/Share.php:192
+msgid "this part of the page"
+msgstr ""
+
+#: src/Builder/Share.php:193
+#: src/Forms/Questions.php:199
+#: src/Patterns/Library.php:570
+#: assets/form-block.js:21
+msgid "Your name"
+msgstr ""
+
+#: src/Builder/Share.php:194
+#: assets/app.js:59
+msgid "What should be different?"
+msgstr ""
+
+#: src/Builder/Share.php:195
+#: src/Forms/Form.php:228
+msgid "Send"
+msgstr ""
+
+#: src/Builder/Share.php:196
+#: src/Lists/Page.php:329
+#: src/Patterns/sections/notices.php:100
+#: src/Patterns/sections/notices.php:112
+#: src/Patterns/sections/notices.php:123
+#: assets/app.js:3
+#: assets/app.js:52
+msgid "Close"
+msgstr ""
+
+#: src/Builder/Share.php:197
+msgid "Thank you. The note has arrived."
+msgstr ""
+
+#: src/Builder/Share.php:198
+msgid "The note could not be sent. Try again in a moment."
+msgstr ""
+
+#: src/Builder/Share.php:199
+msgid "Notes on this page"
+msgstr ""
+
+#: src/Builder/Share.php:200
+msgid "Everybody with this link can read the notes."
+msgstr ""
+
+#: src/Builder/Share.php:201
+msgid "This is a draft. Forms work once the website is live."
+msgstr ""
+
+#: src/Builder/Share.php:233
+msgid "Write a few words first."
+msgstr ""
+
+#: src/Builder/Share.php:240
+msgid "These are many notes in a short time. Go on in a few minutes."
+msgstr ""
+
+#: src/Builder/Share.php:256
+msgid "There is no room for more notes at the moment."
+msgstr ""
+
+#. translators: %s: name of a website
+#: src/Builder/Share.php:294
+#, php-format
+msgid "A note about \"%s\""
+msgstr ""
+
+#: src/Builder/Share.php:295
+msgid "All notes are in the studio. For more notes within the next hour no mail is sent."
+msgstr ""
+
+#. translators: %s: time such as "5 minutes"
+#: src/Builder/Share.php:318
+#, php-format
+msgid "%s ago"
+msgstr ""
+
 #: src/Builder/Sites.php:185
 msgid "My website"
 msgstr ""
 
 #: src/Builder/Sites.php:204
 #: assets/app.js:4
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "New page"
 msgstr ""
 
@@ -568,8 +682,8 @@ msgid "This website was changed in another window."
 msgstr ""
 
 #. translators: %s: name of a website
-#: src/Builder/Sites.php:447
-#: assets/app.js:56
+#: src/Builder/Sites.php:448
+#: assets/app.js:57
 #, php-format,js-format
 msgid "%s (copy)"
 msgstr ""
@@ -652,7 +766,7 @@ msgid "Kitchen"
 msgstr ""
 
 #: src/Design/Styles.php:129
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Studio"
 msgstr ""
 
@@ -688,35 +802,45 @@ msgstr ""
 msgid "Cloud"
 msgstr ""
 
-#: src/Design/Styles.php:469
+#: src/Design/Styles.php:440
+msgctxt "slider"
+msgid "Back"
+msgstr ""
+
+#: src/Design/Styles.php:441
+msgctxt "slider"
+msgid "Further"
+msgstr ""
+
+#: src/Design/Styles.php:499
 msgid "Main colour"
 msgstr ""
 
-#: src/Design/Styles.php:470
+#: src/Design/Styles.php:500
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Titles"
 msgstr ""
 
-#: src/Design/Styles.php:471
+#: src/Design/Styles.php:501
 #: src/Patterns/Fields.php:86
 #: src/Patterns/Fields.php:109
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Text"
 msgstr ""
 
-#: src/Design/Styles.php:472
+#: src/Design/Styles.php:502
 #: assets/app.js:55
 msgid "Background"
 msgstr ""
 
-#: src/Design/Styles.php:473
+#: src/Design/Styles.php:503
 #: assets/app.js:55
 msgid "Soft background"
 msgstr ""
 
-#: src/Design/Styles.php:474
+#: src/Design/Styles.php:504
 #: assets/app.js:55
 msgid "Dark background"
 msgstr ""
@@ -746,17 +870,13 @@ msgstr ""
 #: src/Forms/Form.php:58
 #: src/Forms/Messages.php:624
 #: src/Patterns/Fields.php:95
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/form-block.js:80
 msgid "Form"
 msgstr ""
 
 #: src/Forms/Form.php:61
 msgid "Contact, booking, sign-up and more. Works without scripts."
-msgstr ""
-
-#: src/Forms/Form.php:228
-msgid "Send"
 msgstr ""
 
 #. translators: %s: name of the site
@@ -820,12 +940,12 @@ msgstr ""
 #: src/Forms/Messages.php:48
 #: src/Forms/Messages.php:337
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Messages"
 msgstr ""
 
 #: src/Forms/Messages.php:59
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Spam"
 msgstr ""
 
@@ -873,8 +993,8 @@ msgstr ""
 #: src/Forms/Messages.php:317
 #: src/Forms/Messages.php:615
 #: src/Lists/Rest.php:74
-#: src/Rest/Api.php:106
-#: src/Rest/Api.php:338
+#: src/Rest/Api.php:109
+#: src/Rest/Api.php:341
 #: src/Rest/Tools.php:64
 msgid "Your account may not do this. Ask an administrator of the site."
 msgstr ""
@@ -902,7 +1022,7 @@ msgstr ""
 #: src/Lists/Kinds.php:126
 #: src/Lists/Kinds.php:251
 #: src/Lists/Values.php:38
-#: src/Patterns/Fields.php:221
+#: src/Patterns/Fields.php:228
 msgid "Email"
 msgstr ""
 
@@ -911,11 +1031,11 @@ msgstr ""
 #: src/Lists/Kinds.php:125
 #: src/Lists/Kinds.php:252
 #: src/Lists/Values.php:37
-#: src/Patterns/Fields.php:220
+#: src/Patterns/Fields.php:227
 #: assets/app.js:3
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Phone"
 msgstr ""
 
@@ -937,10 +1057,6 @@ msgstr ""
 #: src/Forms/Questions.php:42
 #: src/Lists/Values.php:32
 msgid "Date"
-msgstr ""
-
-#: src/Forms/Messages.php:624
-msgid "Page"
 msgstr ""
 
 #: src/Forms/Messages.php:723
@@ -1028,7 +1144,7 @@ msgid "People get their answers by email. It needs a question for the email addr
 msgstr ""
 
 #: src/Forms/Questions.php:133
-#: src/Patterns/Library.php:89
+#: src/Patterns/Library.php:90
 msgid "Contact"
 msgstr ""
 
@@ -1086,19 +1202,13 @@ msgid "With a CV as a file, kept private."
 msgstr ""
 
 #: src/Forms/Questions.php:199
-#: src/Patterns/Library.php:560
-#: assets/form-block.js:21
-msgid "Your name"
-msgstr ""
-
-#: src/Forms/Questions.php:199
-#: src/Patterns/Library.php:563
+#: src/Patterns/Library.php:573
 #: assets/form-block.js:22
 msgid "Your email"
 msgstr ""
 
 #: src/Forms/Questions.php:202
-#: src/Patterns/Library.php:562
+#: src/Patterns/Library.php:572
 #: assets/form-block.js:23
 msgid "Your phone number"
 msgstr ""
@@ -1425,7 +1535,7 @@ msgstr ""
 
 #: src/Lists/Block.php:66
 #: src/Patterns/Fields.php:89
-#: src/Patterns/Fields.php:210
+#: src/Patterns/Fields.php:217
 #: assets/list-block.js:34
 #: assets/list-block.js:45
 #: assets/list-block.js:46
@@ -1487,10 +1597,11 @@ msgstr ""
 #: src/Lists/Lists.php:567
 #: src/News/Article.php:96
 #: src/News/Article.php:97
-#: src/Patterns/Fields.php:160
+#: src/Patterns/Fields.php:167
 #: src/Patterns/sections/frame.php:117
 #: src/Patterns/sections/frame.php:118
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Search"
 msgstr ""
 
@@ -1502,7 +1613,7 @@ msgstr ""
 
 #: src/Lists/Block.php:647
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Show"
 msgstr ""
 
@@ -1513,7 +1624,7 @@ msgstr ""
 #: src/Lists/Block.php:714
 #: assets/app.js:3
 #: assets/app.js:52
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/list-block.js:60
 msgid "All"
 msgstr ""
@@ -1585,7 +1696,7 @@ msgstr ""
 
 #: src/Lists/Block.php:867
 #: assets/app.js:3
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Pages"
 msgstr ""
 
@@ -1680,7 +1791,7 @@ msgstr ""
 #: src/Lists/Entries.php:767
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Description"
 msgstr ""
 
@@ -1775,11 +1886,11 @@ msgstr ""
 
 #: src/Lists/Kinds.php:69
 #: src/Lists/Kinds.php:124
-#: src/Patterns/Fields.php:222
+#: src/Patterns/Fields.php:229
 #: assets/app.js:3
 #: assets/app.js:4
 #: assets/app.js:53
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Address"
 msgstr ""
 
@@ -1948,7 +2059,8 @@ msgid "Website"
 msgstr ""
 
 #: src/Lists/Kinds.php:128
-#: src/Patterns/Fields.php:223
+#: src/Patterns/Fields.php:230
+#: src/Patterns/sections/trust.php:236
 #: assets/app.js:3
 msgid "Opening hours"
 msgstr ""
@@ -2009,6 +2121,7 @@ msgid "Ask about this event"
 msgstr ""
 
 #: src/Lists/Kinds.php:153
+#: src/Patterns/Fields.php:147
 msgid "Day"
 msgstr ""
 
@@ -2034,7 +2147,7 @@ msgid "Car"
 msgstr ""
 
 #: src/Lists/Kinds.php:173
-#: src/Patterns/Fields.php:196
+#: src/Patterns/Fields.php:203
 msgid "Shape"
 msgstr ""
 
@@ -2105,7 +2218,7 @@ msgstr ""
 
 #: src/Lists/Kinds.php:192
 #: src/Lists/Kinds.php:196
-#: src/Patterns/Library.php:86
+#: src/Patterns/Library.php:87
 #: src/Patterns/sections/courses.php:79
 #: assets/app.js:3
 msgid "Courses"
@@ -2116,7 +2229,7 @@ msgid "Classes, trainings and workshops"
 msgstr ""
 
 #: src/Lists/Kinds.php:195
-#: src/Patterns/Fields.php:172
+#: src/Patterns/Fields.php:179
 msgid "Course"
 msgstr ""
 
@@ -2268,7 +2381,7 @@ msgid "Person"
 msgstr ""
 
 #: src/Lists/Kinds.php:244
-#: src/Patterns/Library.php:81
+#: src/Patterns/Library.php:82
 msgid "Team"
 msgstr ""
 
@@ -2339,10 +2452,10 @@ msgstr ""
 
 #: src/Lists/Kinds.php:290
 #: src/Lists/Lists.php:236
-#: src/Patterns/Fields.php:165
-#: src/Patterns/Fields.php:171
-#: src/Patterns/Fields.php:208
-#: src/Patterns/Fields.php:224
+#: src/Patterns/Fields.php:172
+#: src/Patterns/Fields.php:178
+#: src/Patterns/Fields.php:215
+#: src/Patterns/Fields.php:231
 #: templates/parts/stories.php:14
 #: assets/app.js:52
 msgid "Category"
@@ -2444,15 +2557,6 @@ msgstr ""
 msgid "Next photo"
 msgstr ""
 
-#: src/Lists/Page.php:329
-#: src/Patterns/sections/notices.php:100
-#: src/Patterns/sections/notices.php:112
-#: src/Patterns/sections/notices.php:123
-#: assets/app.js:3
-#: assets/app.js:52
-msgid "Close"
-msgstr ""
-
 #: src/Lists/Page.php:358
 msgid "Map"
 msgstr ""
@@ -2504,6 +2608,7 @@ msgid "Address or place"
 msgstr ""
 
 #: src/Lists/Values.php:39
+#: assets/app.js:56
 msgid "Link"
 msgstr ""
 
@@ -2544,7 +2649,7 @@ msgid "Send by email"
 msgstr ""
 
 #: src/News/Article.php:278
-#: src/Rest/Api.php:571
+#: src/Rest/Api.php:589
 msgid "(no title)"
 msgstr ""
 
@@ -2640,7 +2745,7 @@ msgstr ""
 
 #: src/Patterns/Fields.php:85
 #: src/Patterns/Fields.php:108
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Title"
 msgstr ""
 
@@ -2810,326 +2915,350 @@ msgstr ""
 msgid "Visitors can close it"
 msgstr ""
 
-#: src/Patterns/Fields.php:147
-msgid "After some seconds"
-msgstr ""
-
 #: src/Patterns/Fields.php:148
-msgid "When half of the page is read"
+msgid "Name of the first column"
 msgstr ""
 
 #: src/Patterns/Fields.php:149
-msgid "When the mouse leaves the page"
+msgid "Name of the second column"
 msgstr ""
 
 #: src/Patterns/Fields.php:150
-msgid "Only when a button opens it"
+msgid "Name of the third column"
 msgstr ""
 
 #: src/Patterns/Fields.php:151
-msgid "Button of the form"
+msgid "First column"
 msgstr ""
 
 #: src/Patterns/Fields.php:152
-msgid "Show a form in it"
+msgid "Second column"
 msgstr ""
 
 #: src/Patterns/Fields.php:153
-msgid "What stands here"
+msgid "Third column"
 msgstr ""
 
 #: src/Patterns/Fields.php:154
-msgid "Logo"
+msgid "After some seconds"
 msgstr ""
 
 #: src/Patterns/Fields.php:155
-msgid "Size of name and logo"
+msgid "When half of the page is read"
 msgstr ""
 
 #: src/Patterns/Fields.php:156
-msgid "More links"
+msgid "When the mouse leaves the page"
 msgstr ""
 
 #: src/Patterns/Fields.php:157
-msgid "News in a line above"
+msgid "Only when a button opens it"
 msgstr ""
 
 #: src/Patterns/Fields.php:158
-msgid "The news lead to"
+msgid "Button of the form"
 msgstr ""
 
 #: src/Patterns/Fields.php:159
-msgid "Stays in view while people scroll"
+msgid "Show a form in it"
+msgstr ""
+
+#: src/Patterns/Fields.php:160
+msgid "What stands here"
 msgstr ""
 
 #: src/Patterns/Fields.php:161
-msgid "Cart, when there is a shop"
+msgid "Logo"
 msgstr ""
 
 #: src/Patterns/Fields.php:162
-msgid "Account, where visitors sign in"
+msgid "Size of name and logo"
 msgstr ""
 
 #: src/Patterns/Fields.php:163
-msgid "Destination"
+msgid "More links"
 msgstr ""
 
 #: src/Patterns/Fields.php:164
-msgid "Activity"
+msgid "News in a line above"
+msgstr ""
+
+#: src/Patterns/Fields.php:165
+msgid "The news lead to"
 msgstr ""
 
 #: src/Patterns/Fields.php:166
-msgid "Only featured trips"
-msgstr ""
-
-#: src/Patterns/Fields.php:167
-msgid "Trip"
+msgid "Stays in view while people scroll"
 msgstr ""
 
 #: src/Patterns/Fields.php:168
+msgid "Cart, when there is a shop"
+msgstr ""
+
+#: src/Patterns/Fields.php:169
+msgid "Account, where visitors sign in"
+msgstr ""
+
+#: src/Patterns/Fields.php:170
+msgid "Destination"
+msgstr ""
+
+#: src/Patterns/Fields.php:171
+msgid "Activity"
+msgstr ""
+
+#: src/Patterns/Fields.php:173
+msgid "Only featured trips"
+msgstr ""
+
+#: src/Patterns/Fields.php:174
+msgid "Trip"
+msgstr ""
+
+#: src/Patterns/Fields.php:175
 #: assets/app.js:3
 #: assets/app.js:52
 msgid "Photos"
 msgstr ""
 
-#: src/Patterns/Fields.php:169
+#: src/Patterns/Fields.php:176
 msgid "Questions and answers"
 msgstr ""
 
-#: src/Patterns/Fields.php:170
+#: src/Patterns/Fields.php:177
 #: src/Patterns/Library.php:79
 msgid "Reviews"
 msgstr ""
 
-#: src/Patterns/Fields.php:173
+#: src/Patterns/Fields.php:180
 msgid "Who joins here"
 msgstr ""
 
-#: src/Patterns/Fields.php:174
+#: src/Patterns/Fields.php:181
 msgid "Student"
 msgstr ""
 
-#: src/Patterns/Fields.php:175
+#: src/Patterns/Fields.php:182
 msgid "Teacher"
 msgstr ""
 
-#: src/Patterns/Fields.php:176
+#: src/Patterns/Fields.php:183
 msgid "Last day of the sale"
 msgstr ""
 
-#: src/Patterns/Fields.php:177
+#: src/Patterns/Fields.php:184
 msgid "Networks such as Instagram"
 msgstr ""
 
-#: src/Patterns/Fields.php:178
+#: src/Patterns/Fields.php:185
 msgid "After the © and the year"
 msgstr ""
 
-#: src/Patterns/Fields.php:179
+#: src/Patterns/Fields.php:186
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Normal"
 msgstr ""
 
-#: src/Patterns/Fields.php:180
+#: src/Patterns/Fields.php:187
 #: assets/app.js:55
 msgid "Small"
 msgstr ""
 
-#: src/Patterns/Fields.php:181
+#: src/Patterns/Fields.php:188
 #: assets/app.js:55
 msgid "Large"
 msgstr ""
 
-#: src/Patterns/Fields.php:182
+#: src/Patterns/Fields.php:189
 #: src/Patterns/sections/content.php:98
 #: assets/app.js:55
 msgid "Boxes"
 msgstr ""
 
-#: src/Patterns/Fields.php:183
+#: src/Patterns/Fields.php:190
 msgid "In this box"
 msgstr ""
 
-#: src/Patterns/Fields.php:184
+#: src/Patterns/Fields.php:191
 #: assets/list-block.js:56
 msgid "Next to each other"
 msgstr ""
 
-#: src/Patterns/Fields.php:191
+#: src/Patterns/Fields.php:198
 msgid "Text stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:192
+#: src/Patterns/Fields.php:199
 #: assets/app.js:55
 msgid "Left"
 msgstr ""
 
-#: src/Patterns/Fields.php:193
+#: src/Patterns/Fields.php:200
 #: src/Patterns/sections/frame.php:278
 #: assets/app.js:55
 msgid "In the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:194
+#: src/Patterns/Fields.php:201
 msgid "Boxes with a border"
 msgstr ""
 
-#: src/Patterns/Fields.php:195
+#: src/Patterns/Fields.php:202
 msgid "Short boxes stand in the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:197
+#: src/Patterns/Fields.php:204
 #: assets/app.js:52
 #: assets/app.js:55
 msgid "Wide"
 msgstr ""
 
-#: src/Patterns/Fields.php:198
+#: src/Patterns/Fields.php:205
 msgid "Landscape"
 msgstr ""
 
-#: src/Patterns/Fields.php:199
+#: src/Patterns/Fields.php:206
 msgid "Square"
 msgstr ""
 
-#: src/Patterns/Fields.php:200
+#: src/Patterns/Fields.php:207
 msgid "Tall"
 msgstr ""
 
-#: src/Patterns/Fields.php:201
+#: src/Patterns/Fields.php:208
 msgid "As it is"
 msgstr ""
 
-#: src/Patterns/Fields.php:202
+#: src/Patterns/Fields.php:209
 msgid "Size"
 msgstr ""
 
-#: src/Patterns/Fields.php:203
+#: src/Patterns/Fields.php:210
 msgid "Address of the video"
 msgstr ""
 
-#: src/Patterns/Fields.php:204
+#: src/Patterns/Fields.php:211
 msgid "Photo stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:205
+#: src/Patterns/Fields.php:212
 #: assets/app.js:55
 msgid "Right"
 msgstr ""
 
-#: src/Patterns/Fields.php:206
+#: src/Patterns/Fields.php:213
 msgid "Time or date"
 msgstr ""
 
-#: src/Patterns/Fields.php:207
+#: src/Patterns/Fields.php:214
 msgid "Product"
 msgstr ""
 
-#: src/Patterns/Fields.php:209
+#: src/Patterns/Fields.php:216
 #: assets/list-block.js:57
 msgid "How many"
 msgstr ""
 
-#: src/Patterns/Fields.php:211
+#: src/Patterns/Fields.php:218
 #: assets/app.js:52
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/list-block.js:54
 msgid "Layout"
 msgstr ""
 
-#: src/Patterns/Fields.php:212
+#: src/Patterns/Fields.php:219
 #: assets/list-block.js:54
 msgid "Cards"
 msgstr ""
 
-#: src/Patterns/Fields.php:213
+#: src/Patterns/Fields.php:220
 #: src/Patterns/sections/content.php:127
 #: assets/list-block.js:54
 msgid "Rows"
 msgstr ""
 
-#: src/Patterns/Fields.php:214
+#: src/Patterns/Fields.php:221
 #: assets/list-block.js:54
 msgid "Table"
 msgstr ""
 
-#: src/Patterns/Fields.php:215
+#: src/Patterns/Fields.php:222
 msgid "Only from"
 msgstr ""
 
-#: src/Patterns/Fields.php:216
+#: src/Patterns/Fields.php:223
 #: assets/app.js:53
 #: assets/list-block.js:65
 msgid "Order"
 msgstr ""
 
-#: src/Patterns/Fields.php:217
+#: src/Patterns/Fields.php:224
 msgid "What stands on an entry"
 msgstr ""
 
-#: src/Patterns/Fields.php:218
+#: src/Patterns/Fields.php:225
 msgid "Only entries with a star"
 msgstr ""
 
-#: src/Patterns/Fields.php:219
+#: src/Patterns/Fields.php:226
 msgid "Included, one in each line"
 msgstr ""
 
-#: src/Patterns/Fields.php:225
+#: src/Patterns/Fields.php:232
 #: assets/app.js:55
 msgid "Categories"
 msgstr ""
 
-#: src/Patterns/Fields.php:226
+#: src/Patterns/Fields.php:233
 msgid "Link to all of them"
 msgstr ""
 
-#: src/Patterns/Fields.php:227
+#: src/Patterns/Fields.php:234
 msgid "Show the category"
 msgstr ""
 
-#: src/Patterns/Fields.php:228
+#: src/Patterns/Fields.php:235
 msgid "Show the date"
 msgstr ""
 
-#: src/Patterns/Fields.php:229
+#: src/Patterns/Fields.php:236
 msgid "Show the author"
 msgstr ""
 
-#: src/Patterns/Fields.php:230
+#: src/Patterns/Fields.php:237
 msgid "Show a few sentences"
 msgstr ""
 
-#: src/Patterns/Fields.php:231
+#: src/Patterns/Fields.php:238
 msgid "Leave out stories that stand further up"
 msgstr ""
 
-#: src/Patterns/Fields.php:232
+#: src/Patterns/Fields.php:239
 #: assets/app.js:4
 #: assets/app.js:52
 #: assets/list-block.js:55
 msgid "None"
 msgstr ""
 
-#: src/Patterns/Fields.php:233
+#: src/Patterns/Fields.php:240
 msgid "Page numbers"
 msgstr ""
 
-#: src/Patterns/Fields.php:234
+#: src/Patterns/Fields.php:241
 msgid "A link"
 msgstr ""
 
-#: src/Patterns/Fields.php:235
+#: src/Patterns/Fields.php:242
 msgid "Categories in the menu"
 msgstr ""
 
-#: src/Patterns/Fields.php:236
+#: src/Patterns/Fields.php:243
 msgid "Date of today"
 msgstr ""
 
-#: src/Patterns/Fields.php:237
+#: src/Patterns/Fields.php:244
 msgid "Below the date"
 msgstr ""
 
@@ -3178,175 +3307,183 @@ msgid "Let customers speak"
 msgstr ""
 
 #: src/Patterns/Library.php:80
-msgid "Prices"
+msgid "Partners"
 msgstr ""
 
 #: src/Patterns/Library.php:80
-msgid "Say what it costs"
+msgid "Show who works with you"
 msgstr ""
 
 #: src/Patterns/Library.php:81
+msgid "Prices"
+msgstr ""
+
+#: src/Patterns/Library.php:81
+msgid "Say what it costs"
+msgstr ""
+
+#: src/Patterns/Library.php:82
 msgid "Introduce the people"
 msgstr ""
 
-#: src/Patterns/Library.php:82
+#: src/Patterns/Library.php:83
 msgid "Programme"
 msgstr ""
 
-#: src/Patterns/Library.php:82
+#: src/Patterns/Library.php:83
 msgid "Say what happens when"
 msgstr ""
 
-#: src/Patterns/Library.php:83
+#: src/Patterns/Library.php:84
 #: templates/parts/stories.php:40
 msgid "News"
 msgstr ""
 
-#: src/Patterns/Library.php:83
+#: src/Patterns/Library.php:84
 msgid "Show your latest articles"
 msgstr ""
 
-#: src/Patterns/Library.php:84
+#: src/Patterns/Library.php:85
 #: src/Shop/Shop.php:218
 #: assets/app.js:3
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 #: assets/editor.js:3
 msgid "Shop"
 msgstr ""
 
-#: src/Patterns/Library.php:84
+#: src/Patterns/Library.php:85
 msgid "Sell products"
 msgstr ""
 
-#: src/Patterns/Library.php:85
+#: src/Patterns/Library.php:86
 #: src/Patterns/sections/trips.php:97
 #: assets/app.js:3
 msgid "Trips"
 msgstr ""
 
-#: src/Patterns/Library.php:85
+#: src/Patterns/Library.php:86
 msgid "Tours people can search and book"
 msgstr ""
 
-#: src/Patterns/Library.php:86
+#: src/Patterns/Library.php:87
 msgid "Lessons people can join"
 msgstr ""
 
-#: src/Patterns/Library.php:87
+#: src/Patterns/Library.php:88
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Lists"
 msgstr ""
 
-#: src/Patterns/Library.php:87
+#: src/Patterns/Library.php:88
 msgid "Homes, jobs, places: entries people can search"
 msgstr ""
 
-#: src/Patterns/Library.php:88
+#: src/Patterns/Library.php:89
 #: assets/app.js:3
 msgid "Questions"
 msgstr ""
 
-#: src/Patterns/Library.php:88
+#: src/Patterns/Library.php:89
 msgid "Answer common questions"
 msgstr ""
 
-#: src/Patterns/Library.php:89
+#: src/Patterns/Library.php:90
 msgid "Help people reach you"
 msgstr ""
 
-#: src/Patterns/Library.php:90
+#: src/Patterns/Library.php:91
 msgid "Forms"
 msgstr ""
 
-#: src/Patterns/Library.php:90
+#: src/Patterns/Library.php:91
 msgid "Take bookings, questions and sign-ups"
 msgstr ""
 
-#: src/Patterns/Library.php:91
+#: src/Patterns/Library.php:92
 msgid "Next step"
 msgstr ""
 
-#: src/Patterns/Library.php:91
+#: src/Patterns/Library.php:92
 msgid "Ask visitors to act"
 msgstr ""
 
-#: src/Patterns/Library.php:92
+#: src/Patterns/Library.php:93
 #: src/Patterns/sections/free.php:145
 msgid "Free layout"
 msgstr ""
 
-#: src/Patterns/Library.php:92
+#: src/Patterns/Library.php:93
 msgid "Put together what you like"
 msgstr ""
 
-#: src/Patterns/Library.php:93
+#: src/Patterns/Library.php:94
 msgid "Your own"
 msgstr ""
 
-#: src/Patterns/Library.php:93
+#: src/Patterns/Library.php:94
 msgid "Anything the block editor can make"
 msgstr ""
 
-#: src/Patterns/Library.php:94
-#: assets/app.js:56
-#: assets/app.js:58
+#: src/Patterns/Library.php:95
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Header"
 msgstr ""
 
-#: src/Patterns/Library.php:94
+#: src/Patterns/Library.php:95
 msgid "Name, menu and button at the top of every page"
 msgstr ""
 
-#: src/Patterns/Library.php:95
-#: assets/app.js:56
-#: assets/app.js:58
+#: src/Patterns/Library.php:96
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Footer"
 msgstr ""
 
-#: src/Patterns/Library.php:95
+#: src/Patterns/Library.php:96
 msgid "The end of every page"
 msgstr ""
 
-#: src/Patterns/Library.php:96
+#: src/Patterns/Library.php:97
 #: src/Patterns/sections/notices.php:78
 #: src/Patterns/sections/notices.php:99
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Announcement"
 msgstr ""
 
-#: src/Patterns/Library.php:96
+#: src/Patterns/Library.php:97
 msgid "News in a bar, a card or a window"
 msgstr ""
 
-#: src/Patterns/Library.php:97
+#: src/Patterns/Library.php:98
 msgid "Headers"
 msgstr ""
 
-#: src/Patterns/Library.php:97
+#: src/Patterns/Library.php:98
 msgid "Top of the site, for block themes"
 msgstr ""
 
-#: src/Patterns/Library.php:98
+#: src/Patterns/Library.php:99
 msgid "Footers"
 msgstr ""
 
-#: src/Patterns/Library.php:98
+#: src/Patterns/Library.php:99
 msgid "Bottom of the site"
 msgstr ""
 
-#: src/Patterns/Library.php:561
+#: src/Patterns/Library.php:571
 #: assets/app.js:3
 msgid "What you do, in a few words"
 msgstr ""
 
-#: src/Patterns/Library.php:564
+#: src/Patterns/Library.php:574
 msgid "Your address"
 msgstr ""
 
-#: src/Patterns/Library.php:565
+#: src/Patterns/Library.php:575
 msgid "Your opening hours"
 msgstr ""
 
@@ -4274,55 +4411,115 @@ msgstr ""
 msgid "Photos, facts and days of one trip, and the card to book it. For a page about a single offer."
 msgstr ""
 
-#: src/Rest/Api.php:177
-#: src/Rest/Api.php:391
+#: src/Patterns/sections/trust.php:60
+msgid "Logos in a row"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:62
+msgid "Customers, partners or the press, as a quiet line."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:75
+msgid "Logos in boxes"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:77
+msgid "Each partner in a box of the same size, with a title above."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:89
+msgid "Reviews to swipe through"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:91
+msgid "Room for many reviews in one row."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:112
+msgid "Photos to swipe through"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:114
+msgid "Large photos in one row, each with a title."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:135
+msgid "Your history, step by step"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:137
+msgid "Years or steps along a line, with a title beside them."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:166
+msgid "Your history from left to right"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:168
+msgid "Up to four steps next to each other below a line."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:189
+msgid "Compare in a table"
+msgstr ""
+
+#: src/Patterns/sections/trust.php:191
+msgid "Two or three offers, line by line. Leave the last name empty for two."
+msgstr ""
+
+#: src/Patterns/sections/trust.php:238
+msgid "Day by day, next to your address and a button to call."
+msgstr ""
+
+#: src/Rest/Api.php:180
+#: src/Rest/Api.php:394
 msgid "This starter site does not exist any more. Reload the list."
 msgstr ""
 
-#: src/Rest/Api.php:234
+#: src/Rest/Api.php:237
 msgid "This plugin does not belong to the starter site."
 msgstr ""
 
-#: src/Rest/Api.php:251
+#: src/Rest/Api.php:254
 msgid "This theme is not in the list."
 msgstr ""
 
-#: src/Rest/Api.php:256
+#: src/Rest/Api.php:259
 msgid "This theme is not allowed on this site. Ask the administrator of the network."
 msgstr ""
 
-#: src/Rest/Api.php:261
+#: src/Rest/Api.php:264
 msgid "You are not allowed to install themes on this site."
 msgstr ""
 
-#: src/Rest/Api.php:270
+#: src/Rest/Api.php:273
 msgid "Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back."
 msgstr ""
 
-#: src/Rest/Api.php:287
+#: src/Rest/Api.php:290
 msgid "The theme could not be installed."
 msgstr ""
 
-#: src/Rest/Api.php:309
+#: src/Rest/Api.php:312
 msgid "Open this website in the studio."
 msgstr ""
 
-#: src/Rest/Api.php:558
-#: src/Rest/Api.php:584
-#: src/Rest/Api.php:701
+#: src/Rest/Api.php:576
+#: src/Rest/Api.php:602
+#: src/Rest/Api.php:719
 msgid "This section does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:606
-#: src/Rest/Api.php:621
+#: src/Rest/Api.php:624
+#: src/Rest/Api.php:639
 msgid "This AI provider does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:674
+#: src/Rest/Api.php:692
 msgid "This page is not in the plan."
 msgstr ""
 
-#: src/Rest/Api.php:740
+#: src/Rest/Api.php:758
 msgid "This page is not here any more."
 msgstr ""
 
@@ -4619,9 +4816,9 @@ msgstr ""
 #: assets/app.js:4
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
 #: assets/app.js:57
 #: assets/app.js:58
+#: assets/app.js:59
 msgid "Try again"
 msgstr ""
 
@@ -4646,7 +4843,7 @@ msgstr ""
 
 #: assets/app.js:3
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Open in the block editor"
 msgstr ""
 
@@ -4659,6 +4856,7 @@ msgstr ""
 #: assets/app.js:56
 #: assets/app.js:57
 #: assets/app.js:58
+#: assets/app.js:59
 msgid "Undo"
 msgstr ""
 
@@ -4714,13 +4912,14 @@ msgstr ""
 #: assets/app.js:52
 #: assets/app.js:55
 #: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 #, js-format
 msgid "More for %s"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Preview in a new tab"
 msgstr ""
 
@@ -4729,7 +4928,7 @@ msgid "Make a copy"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Delete"
 msgstr ""
 
@@ -4871,7 +5070,7 @@ msgstr ""
 
 #: assets/app.js:3
 #: assets/app.js:52
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/editor.js:4
 msgid "Set up a provider"
 msgstr ""
@@ -4881,7 +5080,7 @@ msgid "Not set up"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "%d not read yet"
 msgstr ""
@@ -4921,6 +5120,7 @@ msgstr ""
 #: assets/app.js:3
 #: assets/app.js:52
 #: assets/app.js:55
+#: assets/app.js:57
 msgid "Done"
 msgstr ""
 
@@ -4945,7 +5145,7 @@ msgid "Theme demo"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Launch"
 msgstr ""
 
@@ -4998,7 +5198,7 @@ msgid "Images that could not be loaded"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "History"
 msgstr ""
 
@@ -5118,6 +5318,7 @@ msgstr ""
 
 #: assets/app.js:3
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Redo"
 msgstr ""
 
@@ -5140,7 +5341,7 @@ msgid "All keys, in the studio"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Help"
 msgstr ""
 
@@ -5266,12 +5467,12 @@ msgid "Leave this off to keep your own site title, tagline and logo."
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Look"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Choose"
 msgstr ""
 
@@ -5674,7 +5875,7 @@ msgid "Email for visitors"
 msgstr ""
 
 #: assets/app.js:3
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Address of your shop page"
 msgstr ""
 
@@ -5895,16 +6096,16 @@ msgstr ""
 
 #: assets/app.js:4
 #: assets/app.js:52
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 #: assets/form-block.js:50
 msgid "Move up"
 msgstr ""
 
 #: assets/app.js:4
 #: assets/app.js:52
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 #: assets/form-block.js:53
 msgid "Move down"
 msgstr ""
@@ -5920,7 +6121,7 @@ msgid "What the page is for"
 msgstr ""
 
 #: assets/app.js:4
-#: assets/app.js:56
+#: assets/app.js:57
 #: assets/editor.js:3
 msgid "Add a section"
 msgstr ""
@@ -6179,7 +6380,7 @@ msgid "Blocklify AI %1$s, WordPress %2$s"
 msgstr ""
 
 #: assets/app.js:4
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Not saved yet"
 msgstr ""
 
@@ -6191,6 +6392,7 @@ msgstr ""
 #: assets/app.js:52
 #: assets/app.js:53
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Save"
 msgstr ""
 
@@ -6283,7 +6485,8 @@ msgstr ""
 #: assets/app.js:52
 #: assets/app.js:55
 #: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 #: assets/form-block.js:56
 msgid "Remove"
 msgstr ""
@@ -6293,13 +6496,13 @@ msgid "The AI stops working here until you enter a key again."
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Section"
 msgstr ""
 
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Change photo"
 msgstr ""
 
@@ -6308,21 +6511,23 @@ msgid "This page is still empty. Add the first section."
 msgstr ""
 
 #: assets/app.js:52
+#: assets/app.js:57
 msgid "Content and design"
 msgstr ""
 
 #: assets/app.js:52
+#: assets/app.js:57
 msgid "Change with AI"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Duplicate"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "More for this section"
 msgstr ""
 
@@ -6339,7 +6544,7 @@ msgid "Next layout"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Add section"
 msgstr ""
 
@@ -6356,6 +6561,7 @@ msgid "Move right"
 msgstr ""
 
 #: assets/app.js:52
+#: assets/app.js:57
 msgid "Add after this"
 msgstr ""
 
@@ -6443,7 +6649,7 @@ msgid "About \"%s\" or the whole website"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Go"
 msgstr ""
 
@@ -6454,7 +6660,7 @@ msgstr ""
 
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Add a photo"
 msgstr ""
 
@@ -6530,7 +6736,7 @@ msgid "Shop in the menu"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "All categories"
 msgstr ""
 
@@ -6618,13 +6824,13 @@ msgid "A category"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Screen"
 msgstr ""
 
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Computer"
 msgstr ""
 
@@ -6687,7 +6893,7 @@ msgid "with %d samples, marked as such"
 msgstr ""
 
 #: assets/app.js:52
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "New"
 msgstr ""
 
@@ -6811,7 +7017,7 @@ msgstr ""
 
 #: assets/app.js:52
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "See it live"
 msgstr ""
 
@@ -6906,8 +7112,8 @@ msgid "Leave it empty for no form. The message already says which entry it is ab
 msgstr ""
 
 #: assets/app.js:53
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "More"
 msgstr ""
 
@@ -7084,6 +7290,7 @@ msgstr ""
 
 #: assets/app.js:55
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Copy"
 msgstr ""
 
@@ -7240,7 +7447,7 @@ msgid "The text of thanks"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Page: %s"
 msgstr ""
@@ -7416,7 +7623,7 @@ msgid "Something should be different on a small screen? Look at it there, and ch
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Tablet"
 msgstr ""
 
@@ -7514,17 +7721,17 @@ msgid "Space above and below"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Little"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Much"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Fine tuning"
 msgstr ""
 
@@ -7533,7 +7740,7 @@ msgid "Space and size"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Width of the content"
 msgstr ""
 
@@ -7702,7 +7909,7 @@ msgid "Design of the box"
 msgstr ""
 
 #: assets/app.js:55
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Design"
 msgstr ""
 
@@ -7803,6 +8010,7 @@ msgstr ""
 
 #: assets/app.js:55
 #: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Remove \"%s\"?"
 msgstr ""
@@ -8010,7 +8218,7 @@ msgid "Kept by you"
 msgstr ""
 
 #: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Your last changes are not saved yet. Check your connection and try again."
 msgstr ""
 
@@ -8019,6 +8227,7 @@ msgid "This version is kept."
 msgstr ""
 
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Earlier versions"
 msgstr ""
 
@@ -8081,6 +8290,7 @@ msgid "Nothing has this name. Try another word."
 msgstr ""
 
 #: assets/app.js:56
+#: assets/app.js:57
 msgid "Tell the assistant what should change"
 msgstr ""
 
@@ -8137,980 +8347,1255 @@ msgid "Keys"
 msgstr ""
 
 #: assets/app.js:56
+msgid "The link is copied."
+msgstr ""
+
+#: assets/app.js:56
+msgid "Copy the marked link with the keys."
+msgstr ""
+
+#: assets/app.js:56
+msgid "It works for"
+msgstr ""
+
+#: assets/app.js:56
+#, js-format
+msgid "%d days"
+msgstr ""
+
+#: assets/app.js:56
+#: assets/app.js:57
+msgid "Show it to others"
+msgstr ""
+
+#: assets/app.js:56
+msgid "Switch the link off"
+msgstr ""
+
+#: assets/app.js:56
+msgid "See it as they do"
+msgstr ""
+
+#: assets/app.js:56
+msgid "Make a link"
+msgstr ""
+
+#: assets/app.js:56
+msgid "With a link your customer, partner or team sees the website before it is live, on any device and without an account. They can leave notes right on the page, and you find them here."
+msgstr ""
+
+#: assets/app.js:56
+msgid "Whoever has the link can open it. Search engines are told to stay away. Nobody can change anything."
+msgstr ""
+
+#: assets/app.js:56
+#, js-format
+msgid "It works until %s and always shows what is saved in the studio. Everybody with the link can read the notes."
+msgstr ""
+
+#: assets/app.js:56
+msgid "Send me a mail when there are notes"
+msgstr ""
+
+#: assets/app.js:56
+msgid "One an hour at most."
+msgstr ""
+
+#: assets/app.js:56
+#, js-format
+msgid "Read the notes (%d)"
+msgstr ""
+
+#: assets/app.js:56
+msgid "There is a new link. The one before no longer works."
+msgstr ""
+
+#: assets/app.js:56
+msgid "Make a new link"
+msgstr ""
+
+#: assets/app.js:56
+msgid "Notes from others"
+msgstr ""
+
+#: assets/app.js:56
+msgid "All notes are done."
+msgstr ""
+
+#: assets/app.js:57
+msgid "Somebody"
+msgstr ""
+
+#: assets/app.js:57
+msgid "More for this note"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Open it again"
+msgstr ""
+
+#: assets/app.js:57
+msgid "The page is gone"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Hide what is done"
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Show what is done (%d)"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Nobody can reach you: give a phone number or an email, or add a form"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Some words are hard to read in these colours"
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Describe %d photo for people who cannot see it, and for search engines"
+msgid_plural "Describe %d photos for people who cannot see them, and for search engines"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Search results have no description of: %s"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Take it from the page"
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "%d description is written. Look at it under the settings of the page."
+msgid_plural "%d descriptions are written. Look at them under the settings of the pages."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Write what search results say about \"%s\""
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Search results cut off the title or description of \"%s\""
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "More than one page is called \"%s\""
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "No menu and no button leads to \"%s\""
+msgstr ""
+
+#: assets/app.js:57
+msgid "Put it in the menu"
+msgstr ""
+
+#: assets/app.js:57
+msgid "It is in the menu now."
+msgstr ""
+
+#: assets/app.js:57
+msgid "Make it even better"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Search results, photos, links and colours are all in order."
+msgstr ""
+
+#: assets/app.js:57
+msgid "Describe your photos"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Say in a few words what can be seen, as you would on the phone. Screen readers read it aloud, and search engines find the photo by it."
+msgstr ""
+
+#: assets/app.js:57
+msgid "What can be seen?"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Facts"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Name in the menu"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Title in search results"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Description in search results"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Find and replace"
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "Replace %d place"
+msgid_plural "Replace all %d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/app.js:57
+msgid "Replace"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Find on all pages"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Put in its place"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Only whole words"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Only with the same capital letters"
+msgstr ""
+
+#: assets/app.js:57
+#, js-format
+msgid "%d place is changed. Undo in the studio brings it back."
+msgid_plural "%d places are changed. Undo in the studio brings them back."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/app.js:57
+msgid "These words stand nowhere on this website."
+msgstr ""
+
+#: assets/app.js:57
+msgid "Where it stands"
+msgstr ""
+
+#: assets/app.js:57
 msgid "This section needs a plugin that is not active here."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "There is no copied section. Copy one first, here or in another website."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Pasted. Photos of the other site did not come along; choose your own."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Pasted."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Copied. Paste it on any page, also of another website."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Design copied. Choose another section and paste it there."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Copy the design of a section first."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Back to the standard design."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "This section"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Cut"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Paste below"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Keep for later"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Copy the design"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Paste the design"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Back to the standard design"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Go to"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Do"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "open now"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Paste a section"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
+msgid "Show it to others with a link"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Computer and phone next to each other"
+msgstr ""
+
+#: assets/app.js:57
 msgid "See it as on a computer"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "See it as on a tablet"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "See it as on a phone"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Show all keys"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Pages and menu"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Address and search engines"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Colours, fonts, buttons"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Phone, address, opening hours"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Before you launch"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Add"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Add: %s"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Look: %s"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Opening your website"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Your changes are saved again."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Your changes could not be saved. The studio keeps trying; leave this page open."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Announcement removed."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Section removed."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "There is room for %d here, not more."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Removed."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
+msgid "This photo"
+msgstr ""
+
+#: assets/app.js:57
+msgid "This entry"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Move it one earlier"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Move it one later"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Duplicate the entry"
+msgstr ""
+
+#: assets/app.js:57
+msgid "Remove the entry"
+msgstr ""
+
+#: assets/app.js:57
+#: assets/app.js:59
+msgid "Another layout"
+msgstr ""
+
+#: assets/app.js:57
 msgid "Saved"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Saving"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Leave the studio"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Name of this website in the studio"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Live. %s"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Preview"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Launch changes"
 msgstr ""
 
-#: assets/app.js:56
-msgid "Facts"
-msgstr ""
-
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Close the panel"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Panel"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Back to the pages"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
+msgid "To do"
+msgstr ""
+
+#: assets/app.js:57
 msgid "Click a section on the page."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Click any text or photo on the page to change it."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Header and footer"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Of this website"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Of the theme"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "The pages do not need your theme and load nothing of it, so they look the same with every theme and open faster."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Your theme shows its header, menu and footer around the pages."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Write it once. It changes in every place on every page."
 msgstr ""
 
-#: assets/app.js:56
-#: assets/app.js:58
+#: assets/app.js:57
+msgid "The same page on a phone"
+msgstr ""
+
+#: assets/app.js:57
+#: assets/app.js:59
 msgid "Reload"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "The page could not be shown. Maybe the preview has expired, or the theme or another plugin stops it."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
+msgid "The descriptions are saved in the media library."
+msgstr ""
+
+#: assets/app.js:57
 msgid "The earlier version is back."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "The AI has changed the section."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Changed in another window"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Take the other version"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Keep what I see here"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Someone, maybe you in another tab, has saved this website in the meantime. Only one version can stay."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "not in the menu"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "changed in the editor"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Name, address, search engines"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Make it the home page"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Take out of the menu"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Put in the menu"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Still has sample text"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Remove the announcement"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "News, an offer or a sign-up, as a bar or a small window on your pages."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Add an announcement"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "It goes away in the studio. The page it has launched stays on your site until you delete it under Pages."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "You can bring it back with Undo."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Or describe the mood"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Calm, like a morning by the sea"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Suggest colours"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Colours"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "\"%1$s\" is hard to read on \"%2$s\"."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Fonts"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Weight of titles"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Corners, space, width"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Corners of photos and boxes"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Corners of buttons"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Space between sections"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Gentle movement"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Sections rise a little as people scroll. It needs no script and costs no speed."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Fill in: %s"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Replace the sample in \"%1$s\" (%2$s)"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Say where the button \"%s\" leads"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "Add a section to the empty page \"%s\""
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Put the first product in your shop"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Write your first article"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Nothing here stops you. These are the places that still need you."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Ready to launch"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "No sample text, no empty page, and every button leads somewhere."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "to do"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Ready"
 msgstr ""
 
-#: assets/app.js:56
-msgid "Name in the menu"
-msgstr ""
-
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Last part of the address"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "As the front page it stands at the main address of your site."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "In search results"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Search engines choose a text from the page until you write one here."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 #, js-format
 msgid "%1$d letters; up to %2$d are shown."
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Write both with AI"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Nowhere yet"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Call the phone number"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Write an email"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Open the announcement"
 msgstr ""
 
-#: assets/app.js:56
+#: assets/app.js:57
 msgid "Another address"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "You have changed the text in the meantime, so it stays as you wrote it."
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "The AI has changed the text."
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Improve"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 #: assets/editor.js:4
 msgid "Or say it in your words"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Make it in the block editor with any block, such as a video, a map or the form of a plugin, and save it. Then choose it here. A change there shows everywhere it stands."
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Make a new one"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Edit it"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 #, js-format
 msgid "Change in the facts: %s"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Write something else only here"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "For example [contact-form-7 id=\"12\"]."
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "The newest one"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "From YouTube, Vimeo, Spotify or SoundCloud. It plays on the launched page."
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Choose a video"
 msgstr ""
 
-#: assets/app.js:57
+#: assets/app.js:58
 msgid "Your own file"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Box %d"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Entry %d"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/form-block.js:102
 msgid "Add a question"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Add something"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Add a box"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Add an entry"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "This section belongs to a plugin or theme that is not active now. It is kept, and shown again when that is back."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Where you are"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Whole section"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "There is nothing to set here."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "All %d"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Content"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Keep it as it is"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "This is a sample. Put in your own words and numbers."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "It stands on every page. The menu shows your pages by itself: their order, names and what belongs in it are under Pages."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Colours and fonts are set once for the whole website, under Look."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "What should visitors see next?"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Describe it: \"three reasons why our bread keeps longer\""
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Describe the section for the AI"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/editor.js:3
 msgid "Write it"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/editor.js:3
 msgid "Purpose"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Kept for later"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Sections you have put aside"
 msgstr ""
 
-#: assets/app.js:58
-msgid "Another layout"
-msgstr ""
-
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Your texts and photos move to the new layout."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "There is only one layout for this so far."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Shorter and easier to read"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "A stronger headline"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Talk more about what the customer gets"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Change this section with AI"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/editor.js:4
 msgid "Change it"
 msgstr ""
 
-#: assets/app.js:58
-msgid "What should be different?"
-msgstr ""
-
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Your own photos stay. Look afterwards where the buttons lead. You can undo it."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #: assets/editor.js:4
 msgid "No AI provider is set up yet, so there is nothing here that could write."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Make the pages public"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Off makes drafts that only you can see."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Your account may only make drafts."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Make the home page the front page"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Now it is: %s"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Make the menu"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Your theme shows a certain menu; you may have to choose the new one in the site editor."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "It appears in the header of your theme."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "It takes the place \"%s\". Your present menu is kept."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Name the site \"%s\""
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Changes the site title and the tagline of WordPress."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Use this design on the whole site"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Use the fonts on the whole site"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Posts, search, shop and your other pages get this header, footer, colours and fonts, too."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Also gives all other pages, the header and the footer these colours and fonts."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Also gives your theme the fonts you have chosen. Its colours stay as they are."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Add three sample articles as drafts"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "They show how an article is built. Visitors do not see them, and undoing the launch removes them."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Launch your changes"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Ready to launch?"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Not yet"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Launch now"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Make drafts"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "A last look"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Nothing is missing."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Facts you have not filled in"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Lines with them are left out."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Fill in"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Still sample text"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Buttons that lead nowhere"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Empty pages"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "What is made"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Update"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Changed in the block editor. Replace it?"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "How it goes live"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "More choices"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "How your site is set up now is saved first. An administrator can undo the launch under History."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "No name"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "No answer"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Re: %s"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "your message"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Answer"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Not spam"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Bring back"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Delete for good"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Mark as not read"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "This is spam"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "The email about this message could not be sent. The site cannot send mail at the moment; your host or a mail plugin can help."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Message deleted."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Moved to spam."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Moved to your messages."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Deleted for good."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 #, js-format
 msgid "Everything people send through your forms. Each one also goes by email to %s, or to the address set in the form."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Download as a table"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Mark all as read"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "How long messages are kept"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "No messages yet"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Put a form on a page: open a website, choose \"Section\" and then \"Forms\". What people write there arrives here and in your mailbox."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Name, email or words"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Search messages"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "All forms"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Not read"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Deleted"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Delete all now"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "What is here is deleted for good after 30 days."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Not read yet"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Nothing found. Try fewer words, or all forms."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "You have read everything."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Nothing here."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Show older ones"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "All messages"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Choose a message to read it."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Delete all of these?"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Delete this message for good?"
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "This cannot be undone. Files that came with it are deleted, too."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "This screen stopped working. Your saved work is safe; reload the page to go on."
 msgstr ""
 
-#: assets/app.js:58
+#: assets/app.js:59
 msgid "Only an administrator of this site can open this. Ask one if something should be different."
 msgstr ""
 

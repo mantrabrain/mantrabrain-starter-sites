@@ -12,7 +12,7 @@ and existing sites get their update by it. Everything else is called `blocklify_
 | `src/Admin` | The app in the admin, and the panel in the block editor |
 | `src/Themes` | Known themes and all starter sites |
 | `src/Import` | Import of a pack, products for Ambikly, the job, the copy of the setup, undo |
-| `src/Builder` | Websites of the studio, versions, kept sections, preview, launch, header and footer, announcements, photos, kits |
+| `src/Builder` | Websites of the studio, versions, kept sections, preview, launch, header and footer, announcements, photos, kits, the link for guests with its notes |
 | `src/Patterns` | Sections: fields, drawing, library |
 | `src/Design` | Colours, fonts, corners, own fonts, design of single sections and parts |
 | `src/Forms` | Forms with their questions, files, messages |
@@ -40,6 +40,7 @@ can take one away or add one.
 | `blocklify_ai_lists_index` | State of the index | yes, once there is a list |
 | `blocklify_ai_versions_<id>` | Earlier versions of a website, packed | no |
 | `blocklify_ai_saved` | Kept sections | no |
+| `blocklify_ai_share_<id>` | Link of a draft for guests, its last day, and the notes (200 at most) | no |
 | `blocklify_ai_form_<id>` | Forms visitors can send, so that nobody can send another one | no |
 | `blocklify_ai_files_key` | Key for the files people send | no |
 | `blocklify_ai_usage` | Requests to the AI this month | no |
@@ -82,6 +83,16 @@ there, so that the block editor finds every block valid.
 `Blocklify\Core\Access` has four questions: `import` (change the whole site), `manage` (settings and keys), `build`
 (pages) and `ai`. Every route of the REST API names one of them in `Blocklify\Rest\Api::register()`. The front page, the
 menu and the design of the whole site need the rights of WordPress for them, too.
+
+## Link for guests
+
+`Blocklify\Builder\Share` shows a draft to everybody who has its link: `/?blocklify_share=<id>.<key>`. The key has 40
+random characters, is compared in constant time, and ends on its day, with "Make a new link" and with "Switch the link off".
+The page is drawn like a launched one, without marks of the studio, and tells search engines and caches to leave it alone.
+
+`POST /note` is the only route without a login apart from the forms. It needs the key, takes plain text only, 20 notes in ten
+minutes from one address (kept as a hash for that time), and mails the maker once an hour at most. Guests can read the notes
+of the draft and add some. They cannot change anything.
 
 ## Checks
 

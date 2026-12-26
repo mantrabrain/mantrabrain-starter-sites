@@ -421,6 +421,34 @@ final class Styles {
 	}
 
 	/**
+	 * Logos, sliders, the line of a history and tables. The arrows of a slider are made by the browser, where it can; in
+	 * others people swipe, scroll or use the keys. Only pages with such a section load it.
+	 *
+	 * @return string
+	 */
+	private static function trust_css() {
+		return '.bk-section .bk-logo{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;text-align:center}'
+			. '.bk-section .bk-logo img{width:auto;height:auto;max-width:170px;max-height:56px;object-fit:contain}'
+			. '.bk-section .bk-logo-rows.wp-block-group{gap:20px}.bk-section .bk-logo-rows>*{margin:0}@media (max-width:781px){.bk-section .bk-logo-rows.wp-block-group{gap:12px;grid-template-columns:1fr 1fr}.bk-section .bk-logo-rows>.wp-block-group{padding:18px 10px!important}}.bk-section .bk-logos.wp-block-group{gap:18px clamp(28px,5vw,64px)}.bk-section .bk-logos .bk-logo{opacity:.82}'
+			. '.bk-section .bk-slide.wp-block-group{display:grid;gap:24px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(86%,370px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:4px 4px 22px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}'
+			. '.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(88%,560px)}'
+			. '.bk-section .bk-slide>*{scroll-snap-align:start;scroll-margin-inline:4px;margin:0}'
+			. '.bk-section .bk-slide>*>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
+			. '@media (prefers-reduced-motion:no-preference){.bk-section .bk-slide{scroll-behavior:smooth}}'
+			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.bk-section .bk-slide{anchor-name:--bk-slide;anchor-scope:--bk-slide}'
+			. '.bk-section .bk-slide::scroll-button(*){position:absolute;position-anchor:--bk-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
+			. '.bk-section .bk-slide::scroll-button(inline-start){content:"\\2190"/"' . esc_attr( _x( 'Back', 'slider', 'blocklify-ai' ) ) . '";left:calc(anchor(left) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(inline-end){content:"\\2192"/"' . esc_attr( _x( 'Further', 'slider', 'blocklify-ai' ) ) . '";right:calc(anchor(right) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
+			. '.bk-section .bk-slide::scroll-button(*):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}}'
+			. '.bk-section .bk-time{position:relative}.bk-section .bk-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--bk-primary,#1f5eff);border:3px solid var(--bk-base,#fff)}'
+			. '.bk-section .bk-compare{overflow-x:auto;margin:0}.bk-section .bk-compare table{width:100%;border-collapse:collapse}'
+			. '.bk-section .bk-compare :is(th,td){padding:16px 14px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:center;overflow-wrap:anywhere}'
+			. '.bk-section .bk-compare thead{border:0}.bk-section .bk-compare th{font-size:19px;font-weight:600}.bk-section .bk-compare td:first-child{text-align:start;font-weight:500}'
+			. '@media (max-width:600px){.bk-section .bk-compare table{font-size:15px}.bk-section .bk-compare th{font-size:16px}.bk-section .bk-compare :is(th,td){padding:13px 6px}.bk-section .bk-compare :is(th,td):first-child{width:34%}}';
+	}
+
+	/**
 	 * Load the style sheet, on the site and in the editor. Without saved styles the sections carry all they need.
 	 */
 	public static function enqueue() {
@@ -430,9 +458,11 @@ final class Styles {
 			return;
 		}
 
+		$content = self::content();
+
 		wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_enqueue_style( 'blocklify-ai-styles' );
-		wp_add_inline_style( 'blocklify-ai-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( self::content() ) );
+		wp_add_inline_style( 'blocklify-ai-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( $content ) . ( is_admin() || \Blocklify\Builder\Preview::is_on() || preg_match( '/bk-(?:slide|logo|time|compare)\b/', $content ) ? self::trust_css() : '' ) );
 	}
 
 	/**

@@ -77,6 +77,7 @@ final class Library {
 			'features'     => array( __( 'Reasons', 'blocklify-ai' ), __( 'Explain why you are a good choice', 'blocklify-ai' ) ),
 			'portfolio'    => array( __( 'Work', 'blocklify-ai' ), __( 'Show your work in photos', 'blocklify-ai' ) ),
 			'testimonials' => array( __( 'Reviews', 'blocklify-ai' ), __( 'Let customers speak', 'blocklify-ai' ) ),
+			'logos'        => array( __( 'Partners', 'blocklify-ai' ), __( 'Show who works with you', 'blocklify-ai' ) ),
 			'pricing'      => array( __( 'Prices', 'blocklify-ai' ), __( 'Say what it costs', 'blocklify-ai' ) ),
 			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
 			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
@@ -425,6 +426,15 @@ final class Library {
 	 */
 	public static function is_marked() {
 		return self::$marked;
+	}
+
+	/**
+	 * Whether the website is not live yet: in the studio, or shown to somebody with a link. Samples of lists stand there.
+	 *
+	 * @return bool
+	 */
+	public static function is_draft() {
+		return self::$marked || \Blocklify\Builder\Preview::is_on();
 	}
 
 	/**
