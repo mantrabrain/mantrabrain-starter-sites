@@ -43,6 +43,7 @@ final class Plugin {
 	public function boot() {
 		$modules = array(
 			'upgrade'  => Upgrade::class,
+			'cache'    => Cache::class,
 			'admin'    => \Blocklify\Admin\App::class,
 			'editor'   => \Blocklify\Admin\Editor::class,
 			'import'   => \Blocklify\Import\Job::class,

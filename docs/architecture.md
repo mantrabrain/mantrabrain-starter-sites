@@ -37,6 +37,12 @@ decides, `resources/app/parts.jsx` does the same in the studio.
 `menu` is a flat list of rows with a level from 0 to 2. Pages that are not in it are put at the end, so that an old website
 without rows has the menu it always had. `Builder\Menu` makes the tree, `assets/frame.css` opens it with popovers, without a script.
 
+## Pages in a cache
+
+A cache plugin forgets a page when that page is saved. Header, look, announcement, facts and entries of lists are on many pages
+that nobody saved. `Core\Cache` listens to these options and to entries, and clears the cache plugin once at the end of the
+request. Hosts can join with the action `blocklify_ai_clear_cache`.
+
 ## What is stored
 
 | Option | Content | Loaded on every page |

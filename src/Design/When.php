@@ -284,6 +284,7 @@ final class When {
 
 		if ( $post ) {
 			clean_post_cache( $post );
+			\Blocklify\Core\Cache::later();
 			self::plan( $post->ID, $post );
 		}
 	}

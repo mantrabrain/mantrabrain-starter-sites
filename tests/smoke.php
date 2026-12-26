@@ -369,6 +369,7 @@ $smoke = new class() {
 			$this->check( 200 === $answer->get_status(), "Kit $id does not launch: " . wp_json_encode( $answer->get_data() ) );
 			$job = $this->finish();
 
+			$this->check( false !== has_action( 'shutdown', array( Blocklify\Core\Cache::class, 'clear' ) ), "Kit $id: the launch leaves old pages in the cache." );
 			$this->check( $job && 'done' === $job['status'], "Kit $id: the launch ended with " . ( $job ? $job['status'] . ' ' . $job['error'] : 'nothing' ) );
 			$site = Sites::get( $site['id'] );
 

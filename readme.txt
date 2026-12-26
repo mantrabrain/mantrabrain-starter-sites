@@ -181,6 +181,10 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 
 When you switch the plugin on again, everything is back.
 
+= I use a cache plugin. Do visitors see my changes at once? =
+
+Yes. A new menu, colour, announcement or entry of a list changes many pages at once, so Blocklify tells your cache plugin to forget all saved pages. This works with WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, Speed Optimizer, Hummingbird, Breeze and Nginx Helper. Forms work on saved pages, too. A cache of your host that none of them knows can join with the action `blocklify_ai_clear_cache`.
+
 = Can I hide something secret with "When it is shown"? =
 
 No. It decides what stands on the page, and it is not a lock. The search and the feed of your site may still know the text. If your site has a page cache, make sure that people who are logged in do not get cached pages, as is usual. On the day a rule changes, the plugin tells the cache that the page is new.
@@ -311,6 +315,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: one section on several pages, sections for some days or for people who are logged in, and named looks for boxes.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
+* New: a change that visitors see on many pages clears the cache of eleven known cache plugins.
 * New: menus with lists and wide areas below an entry, made for phones, too.
 * New: versions of header and footer for single pages and for parts of the site, such as the checkout.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.

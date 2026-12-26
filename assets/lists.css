@@ -87,7 +87,9 @@
 .bk-list .bk-filter [type=checkbox]{flex:none;width:18px;height:18px;margin:0;accent-color:var(--b)}
 .bk-list :is(.bk-list__form,.bk-finder) button{min-height:46px;margin:0;padding:10px 24px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--b);color:var(--o);font:600 16px/1.3 system-ui;font-family:var(--bk-font,inherit);letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}
 .bk-list button:hover{opacity:.88}
-.bk-list summary{display:list-item!important;list-style:disclosure-closed inside!important;cursor:pointer;color:var(--h);font-weight:600}.bk-list details[open]>summary{list-style-type:disclosure-open!important}
+.bk-list summary{display:flex!important;align-items:center;gap:8px;width:fit-content;list-style:none!important;cursor:pointer;color:var(--h);font-weight:600}.bk-list summary::-webkit-details-marker{display:none}.bk-list summary::before{content:none!important}
+.bk-list summary::after{content:""!important;flex:none;box-sizing:content-box;width:6px;height:6px;margin:-4px 3px 0 2px;border:solid currentColor;border-width:0 2px 2px 0;background:none;transform:rotate(45deg);transition:transform .15s}.bk-list details[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+@media (prefers-reduced-motion:reduce){.bk-list summary::after{transition:none}}
 .bk-list__more>summary{padding:11px 0}
 .bk-list__more b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-inline-start:4px;padding:0 6px;border-radius:11px;background:var(--b);color:var(--o);font-size:13px}
 .has-top .bk-list__line{display:grid;gap:14px 12px;align-items:end}
