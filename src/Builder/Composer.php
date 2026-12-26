@@ -477,6 +477,38 @@ final class Composer {
 	}
 
 	/**
+	 * Where the site keeps title and description for search engines.
+	 *
+	 * @return string[]
+	 */
+	private static function seo_keys() {
+		if ( defined( 'WPSEO_VERSION' ) ) {
+			return array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' );
+		}
+		if ( defined( 'RANK_MATH_VERSION' ) ) {
+			return array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' );
+		}
+
+		return array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION );
+	}
+
+	/**
+	 * Title and description of a page for search engines, by the name of their field.
+	 *
+	 * @param int $id
+	 * @return string[]
+	 */
+	private static function seo_of( $id ) {
+		$all = array();
+
+		foreach ( self::seo_keys() as $key ) {
+			$all[ $key ] = (string) get_post_meta( $id, $key, true );
+		}
+
+		return $all;
+	}
+
+	/**
 	 * Title and description for search engines, where the site keeps them.
 	 *
 	 * @param int   $post_id
@@ -484,15 +516,7 @@ final class Composer {
 	 * @param bool  $new
 	 */
 	private static function seo( $post_id, $seo, $new ) {
-		if ( defined( 'WPSEO_VERSION' ) ) {
-			$keys = array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' );
-		} elseif ( defined( 'RANK_MATH_VERSION' ) ) {
-			$keys = array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' );
-		} else {
-			$keys = array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION );
-		}
-
-		foreach ( $keys as $name => $key ) {
+		foreach ( self::seo_keys() as $name => $key ) {
 			if ( '' !== $seo[ $name ] ) {
 				update_post_meta( $post_id, $key, wp_slash( $seo[ $name ] ) );
 			} elseif ( ! $new && 0 === strpos( $key, '_blocklify' ) ) {
@@ -521,6 +545,7 @@ final class Composer {
 			$before[ $post->ID ] = array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) + array(
 				'hash'   => $hash,
 				'sealed' => Content::is_untouched( $post->ID ),
+				'seo'    => self::seo_of( $post->ID ),
 			) + ( $marks ? array( 'marks' => $marks ) : array() );
 			update_option( self::BEFORE . $record, $before, false );
 		}
@@ -536,20 +561,62 @@ final class Composer {
 		$before = get_option( self::BEFORE . $record );
 
 		if ( isset( $before[ $post->ID ] ) ) {
-			$before[ $post->ID ]['after'] = array_map( 'md5', array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) );
+			$before[ $post->ID ]['seen']  = self::seo_of( $post->ID );
+			$before[ $post->ID ]['after'] = self::prints( $post );
 			update_option( self::BEFORE . $record, $before, false );
 		}
 	}
 
 	/**
-	 * A later launch has changed the same page. It keeps its result, and its own undo now leads back to the time before both.
+	 * What a page says, in short, to see later whether it has changed.
+	 *
+	 * @param \WP_Post $post
+	 * @return string[]
+	 */
+	private static function prints( $post ) {
+		return array_map( 'md5', array_intersect_key( (array) $post, array_flip( self::FIELDS ) ) );
+	}
+
+	/**
+	 * What the undo of a launch would do to pages.
+	 *
+	 * @param string $record
+	 * @return array back and stay, titles of pages; later, ids of pages a later launch has changed.
+	 */
+	public static function outlook( $record ) {
+		$before = get_option( self::BEFORE . $record );
+		$all    = array( 'back' => array(), 'stay' => array(), 'later' => array() );
+
+		foreach ( Content::ids( "p.post_type = 'page'", 0, $record ) as $id ) {
+			if ( self::later( $record, $id ) ) {
+				$all['later'][ $id ] = get_the_title( $id );
+			}
+		}
+
+		foreach ( is_array( $before ) ? $before : array() as $id => $was ) {
+			$post = get_post( $id );
+
+			if ( ! $post ) {
+				continue;
+			}
+
+			$print = self::prints( $post );
+			$part  = self::later( $record, $id ) ? 'later' : ( isset( $was['after'] ) && $was['after']['post_content'] !== $print['post_content'] ? 'stay' : 'back' );
+
+			$all[ $part ][ $id ] = get_the_title( $id );
+		}
+
+		return $all;
+	}
+
+	/**
+	 * The next launch after this one that has changed the same page.
 	 *
 	 * @param string $record
 	 * @param int    $id
-	 * @param array  $was  The page before this launch.
-	 * @return bool Whether there is one.
+	 * @return array Its id and what it remembers of all pages; empty when there is none.
 	 */
-	private static function hand_on( $record, $id, $was ) {
+	private static function later( $record, $id ) {
 		$later = array();
 
 		// Newest first, so the last one is the next after this.
@@ -565,6 +632,55 @@ final class Composer {
 			}
 		}
 
+		return $later;
+	}
+
+	/**
+	 * Pages this launch has made and a later one has changed. They belong to the later one from now on: its undo removes
+	 * them, as there was no such page before both.
+	 *
+	 * @param string $record
+	 */
+	private static function pass_on( $record ) {
+		foreach ( Content::ids( "p.post_type = 'page'", 0, $record ) as $id ) {
+			$later = self::later( $record, $id );
+
+			if ( ! $later ) {
+				continue;
+			}
+
+			list( $next, $before ) = $later;
+
+			$was = $before[ $id ];
+
+			if ( empty( $was['sealed'] ) && md5( $was['post_content'] ) !== $was['hash'] ) {
+				// Between the two somebody wrote on the page. It is the owner's, and the later undo brings those words back.
+				delete_post_meta( $id, Content::META );
+				delete_post_meta( $id, Content::SEAL );
+				continue;
+			}
+
+			if ( isset( $was['after'] ) && ! array_diff_assoc( $was['after'], self::prints( get_post( $id ) ) ) ) {
+				Content::seal_again( $id );
+			}
+
+			update_post_meta( $id, Content::META, $next );
+			unset( $before[ $id ] );
+			update_option( self::BEFORE . $next, $before, false );
+		}
+	}
+
+	/**
+	 * A later launch has changed the same page. It keeps its result, and its own undo now leads back to the time before both.
+	 *
+	 * @param string $record
+	 * @param int    $id
+	 * @param array  $was  The page before this launch.
+	 * @return bool Whether there is one.
+	 */
+	private static function hand_on( $record, $id, $was ) {
+		$later = self::later( $record, $id );
+
 		if ( ! $later ) {
 			return false;
 		}
@@ -573,7 +689,7 @@ final class Composer {
 
 		// Changes by hand between the two launches are the owner's.
 		if ( empty( $was['after'] ) || md5( $before[ $id ]['post_content'] ) === $was['after']['post_content'] ) {
-			$before[ $id ] = array_intersect_key( $before[ $id ], array( 'after' => 1 ) ) + $was;
+			$before[ $id ] = array_intersect_key( $before[ $id ], array( 'after' => 1, 'seen' => 1 ) ) + $was;
 			update_option( self::BEFORE . $next, $before, false );
 		}
 
@@ -593,6 +709,8 @@ final class Composer {
 		$given  = array();
 		$kept   = 0;
 		$back   = 0;
+
+		self::pass_on( $record );
 
 		foreach ( $before as $id => $was ) {
 			$post = get_post( $id );
@@ -616,6 +734,14 @@ final class Composer {
 
 			wp_update_post( wp_slash( array( 'ID' => $id ) + $fields ) );
 			$back++;
+
+			foreach ( isset( $was['seo'], $was['seen'] ) ? array_intersect_assoc( $was['seen'], self::seo_of( $id ) ) : array() as $key => $same ) {
+				if ( '' === (string) $was['seo'][ $key ] ) {
+					delete_post_meta( $id, $key );
+				} else {
+					update_post_meta( $id, $key, wp_slash( $was['seo'][ $key ] ) );
+				}
+			}
 
 			if ( isset( $was['marks'] ) ) {
 				// The page belongs to the other builder again, and the website of the studio is as before its launch.

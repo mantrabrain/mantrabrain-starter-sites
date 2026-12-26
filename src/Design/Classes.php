@@ -211,7 +211,8 @@ final class Classes {
 	 */
 	private static function tabs( $class ) {
 		// Themes without theme.json get another box of WordPress inside each group.
-		$at    = static function ( $c ) {
+		$class = '.' . $class;
+		$at    = static function ( $c ) use ( $class ) {
 			$s      = ":is($c,$c>.wp-block-group__inner-container)>";
 			$places = '';
 
@@ -219,7 +220,7 @@ final class Classes {
 				$places .= "{$s}details:nth-of-type($n)>summary{grid-column:$n}";
 			}
 
-			return "$c$c{display:grid;grid-template-columns:repeat(12,minmax(min-content,max-content)) 1fr;align-items:end}"
+			return "$c$class{display:grid;grid-template-columns:repeat(12,minmax(min-content,max-content)) 1fr;align-items:end}"
 				. "$c>.wp-block-group__inner-container{display:contents}"
 				. "$c::before{content:\"\";grid-area:1/1/2/-1;align-self:end;height:1px;background:color-mix(in srgb,currentColor 18%,transparent)}"
 				. "{$s}details.wp-block-details{display:contents}"
@@ -229,7 +230,6 @@ final class Classes {
 				. "{$s}details::details-content{grid-area:2/1/3/-1;align-self:start}{$s}details>:not(summary){margin-top:0!important;padding-top:28px}"
 				. $places;
 		};
-		$class = '.' . $class;
 
 		// In a column its width decides, everywhere else that of the window.
 		return '@supports selector(::details-content){@media (min-width:782px){' . $at( "$class:not(.wp-block-column>*)" ) . '}'

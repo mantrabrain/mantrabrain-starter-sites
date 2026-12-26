@@ -62,6 +62,23 @@ final class Index {
 	 */
 
 	/**
+	 * A site of a network is deleted.
+	 *
+	 * @param string[] $tables
+	 * @param int      $site
+	 * @return string[]
+	 */
+	public static function drop( $tables, $site ) {
+		global $wpdb;
+
+		foreach ( array( 'entries', 'values' ) as $name ) {
+			$tables[] = $wpdb->get_blog_prefix( $site ) . 'blocklify_ai_' . $name;
+		}
+
+		return $tables;
+	}
+
+	/**
 	 * Make the tables, once there is a list.
 	 */
 	public static function install() {

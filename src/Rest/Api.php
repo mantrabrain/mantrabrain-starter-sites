@@ -69,6 +69,7 @@ final class Api {
 			array( 'GET', '/job', 'job', 'build' ),
 			array( 'POST', '/job/(?P<do>advance|resume|cancel)', 'job_do', 'build' ),
 			array( 'POST', '/undo', 'undo', 'build' ),
+			array( 'GET', '/undo', 'outlook', 'build' ),
 			array( 'DELETE', '/history', 'forget', 'import' ),
 			array( 'POST', '/sites', 'site_create', 'build' ),
 			array( 'GET', '/sites/' . $id, 'site_get', 'build' ),
@@ -253,6 +254,11 @@ final class Api {
 		$slug   = sanitize_key( $request['slug'] );
 		$themes = Registry::themes();
 
+		// An undo may need the theme of that time, whatever it was. It has to be here already.
+		if ( ! isset( $themes[ $slug ] ) && wp_get_theme( $slug )->exists() && \Blocklify\Import\Backup::needs( $slug ) ) {
+			$themes[ $slug ] = true;
+		}
+
 		if ( ! isset( $themes[ $slug ] ) ) {
 			return new \WP_Error( 'no_theme', __( 'This theme is not in the list.', 'blocklify-ai' ), array( 'status' => 400 ) );
 		}
@@ -363,6 +369,25 @@ final class Api {
 	 */
 	private static function not_allowed() {
 		return new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * What an undo would do, before it is done.
+	 *
+	 * @param \WP_REST_Request $request
+	 */
+	public static function outlook( $request ) {
+		$item = \Blocklify\Core\History::get( sanitize_key( (string) $request['record'] ) );
+
+		if ( ! Access::import() && ( ! $item || ! App::is_own( $item ) ) ) {
+			return self::not_allowed();
+		}
+
+		if ( ! $item ) {
+			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		}
+
+		return self::answer( Job::outlook( $item['id'] ) );
 	}
 
 	public static function undo( $request ) {

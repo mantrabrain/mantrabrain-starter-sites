@@ -174,7 +174,7 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 	);
 };
 
-export const Confirm = ( { title, children, yes, danger, onYes, onClose } ) => {
+export const Confirm = ( { title, children, yes, danger, disabled, onYes, onClose } ) => {
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	return (
@@ -187,6 +187,7 @@ export const Confirm = ( { title, children, yes, danger, onYes, onClose } ) => {
 				<Button
 					kind={ danger ? 'danger' : 'primary' }
 					busy={ busy }
+					disabled={ disabled }
 					onClick={ async () => {
 						setBusy( true );
 						try {

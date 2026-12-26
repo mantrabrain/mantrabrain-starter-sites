@@ -345,9 +345,8 @@ final class Importer {
 		}
 
 		if ( $same ) {
-			Backup::set_menu_aside( $same );
-			/* translators: %s: name of a menu */
-			$this->note( sprintf( __( 'Your menu "%s" was kept under a new name.', 'blocklify-ai' ), $same->name ) );
+			/* translators: 1: name of a menu, 2: its new name */
+			$this->note( sprintf( __( 'Your menu "%1$s" is now called "%2$s".', 'blocklify-ai' ), $same->name, Backup::set_menu_aside( $same ) ) );
 		}
 
 		$id = wp_create_nav_menu( wp_slash( $term['name'] ) );
@@ -690,7 +689,8 @@ final class Importer {
 		$file = download_url( $url, (int) Settings::get( 'import_timeout' ) );
 
 		if ( is_wp_error( $file ) ) {
-			return $file;
+			// "cURL error 28: Operation timed out after 10001 milliseconds" helps nobody.
+			return 'http_request_failed' === $file->get_error_code() ? new \WP_Error( 'no_answer', __( 'The server did not answer.', 'blocklify-ai' ), $file->get_error_message() ) : $file;
 		}
 
 		$id = media_handle_sideload(

@@ -14,7 +14,7 @@
 .bk-map summary b{font-size:19px;font-weight:600;line-height:1.4}
 .bk-map summary span{padding:11px 20px;border-radius:var(--bk-button-radius,10px);background:var(--bk-button,var(--bk-primary,#1f5eff));color:var(--bk-on-button,var(--bk-on-primary,#fff));font-size:16px;font-weight:600}
 .bk-map summary small{font-size:14px}.bk-map summary .is-open{display:none}
-.bk-map details[open]>summary{display:flex!important;justify-content:space-between;gap:16px;min-height:0;padding:10px 14px;text-align:start}.bk-map details[open] summary b{font-size:16px}
+.bk-map details[open]>summary{display:flex!important;align-items:center;justify-content:space-between;gap:16px;min-height:0;padding:10px 14px;text-align:start}.bk-map details[open] summary b{font-size:16px}
 .bk-map details[open] summary :is(small,.is-shut){display:none}.bk-map details[open] summary .is-open{display:block;flex:none;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:none;color:inherit;font-size:14px}
 .bk-map iframe{display:block;width:100%;height:var(--bk-high);margin:0!important;border:0}
 .bk-map p{margin:10px 0 0;font-size:15px}

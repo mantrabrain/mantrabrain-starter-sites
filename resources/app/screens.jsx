@@ -1,7 +1,7 @@
 /* Home, my websites, history, help. */
-import { useState } from '@wordpress/element';
-import { __, sprintf, boot, api, update, useStore, go, previewUrl, ago, typeNames } from './core.js';
-import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, toast, Card } from './ui.jsx';
+import { useState, useEffect } from '@wordpress/element';
+import { __, _n, sprintf, boot, api, update, useStore, go, previewUrl, ago, typeNames } from './core.js';
+import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, Notice, Spinner, toast, Card } from './ui.jsx';
 import { undoRecord } from './job.jsx';
 
 const SiteCard = ( { site, large } ) => {
@@ -107,6 +107,7 @@ export const Home = () => {
 				{ last && <Button icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
 			</header>
 
+			{ boot.renamed && <Notice>{ boot.renamed + ' ' + __( 'New is the studio, where you build whole websites with any theme. The demos of your theme are under Starter sites.', 'blocklify-ai' ) }</Notice> }
 			{ last ? ( <>
 				<div className="bk-home">
 					<SiteCard site={ last } large />
@@ -210,7 +211,7 @@ export const History = () => {
 							<div className="bk-log__row">
 								<button type="button" aria-expanded={ is } onClick={ () => setOpen( is ? '' : item.id ) }>
 									<Icon name={ is ? 'chevron-down' : 'chevron-right' } />
-									<span><strong>{ item.title }</strong><small>{ kinds[ item.type ] || item.type }, { ago( item.started ) }{ item.user && ', ' + item.user }</small></span>
+									<span><strong>{ item.title }</strong><small>{ item.old ? __( 'Imported with an earlier version of this plugin', 'blocklify-ai' ) : <>{ kinds[ item.type ] || item.type }, { ago( item.started ) }{ item.user && ', ' + item.user }{ item.counts && item.counts.updated > 0 && ', ' + sprintf( _n( '%d page updated', '%d pages updated', item.counts.updated, 'blocklify-ai' ), item.counts.updated ) }</> }</small></span>
 								</button>
 								<Badge kind={ kind }>{ state }</Badge>
 								{ item.undo && item.status !== 'running' && <Button small icon="undo-2" onClick={ () => setAsk( item ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
@@ -221,14 +222,18 @@ export const History = () => {
 									{ item.pages.length > 0 && <ul className="bk-list">{ item.pages.map( ( p ) => <li key={ p.edit }><a href={ p.url } target="_blank" rel="noreferrer">{ p.title }</a><a href={ p.edit }>{ __( 'Edit', 'blocklify-ai' ) }</a></li> ) }</ul> }
 									<LogLines log={ item.log } />
 									{ ! item.log.length && ! item.pages.length && ! Object.keys( item.counts ).length && <p>{ __( 'There is nothing more to tell about this entry.', 'blocklify-ai' ) }</p> }
-									{ boot.can.import && <Button small kind="ghost" icon="trash-2" onClick={ () => forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button> }
+									{ boot.can.import && <Button small kind="ghost" icon="trash-2" onClick={ () => item.undo ? setAsk( { drop: item } ) : forget( item.id ).catch( ( e ) => toast( e.message, { kind: 'error' } ) ) }>{ __( 'Remove from the list', 'blocklify-ai' ) }</Button> }
 								</div>
 							) }
 						</li>
 					);
 				} ) }
 			</ul> }
-			{ ask && ( ask.all ? (
+			{ ask && ( ask.drop ? (
+				<Confirm title={ sprintf( /* translators: %s: name of an import or a launch */ __( 'Remove "%s" from the list?', 'blocklify-ai' ), ask.drop.title ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ () => setAsk( null ) } onYes={ () => forget( ask.drop.id ) }>
+					<p>{ __( 'Its content stays on your site, but you cannot undo it any more.', 'blocklify-ai' ) }</p>
+				</Confirm>
+			) : ask.all ? (
 				<Confirm title={ __( 'Clear the list?', 'blocklify-ai' ) } yes={ __( 'Clear', 'blocklify-ai' ) } danger onClose={ () => setAsk( null ) } onYes={ () => forget( '' ) }>
 					<p>{ __( 'All content stays on your site. But you cannot undo these imports and launches here any more.', 'blocklify-ai' ) }</p>
 				</Confirm>
@@ -237,21 +242,57 @@ export const History = () => {
 	);
 };
 
-export const UndoDialog = ( { item, onClose } ) => (
-	<Confirm title={ sprintf( [ 'kit', 'ai' ].includes( item.type ) ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
-		<p>{ __( 'The content it made is removed, and menus, front page and design go back to how they were before.', 'blocklify-ai' ) }{ [ 'kit', 'ai' ].includes( item.type ) && ' ' + __( 'Your work in the studio stays.', 'blocklify-ai' ) }</p>
-		<p>{ __( 'What you have changed on your site since then stays as it is. You are told afterwards what that was.', 'blocklify-ai' ) }</p>
-	</Confirm>
-);
+/* Says what goes and what stays before anything happens. */
+export const UndoDialog = ( { item, onClose } ) => {
+	const [ look, setLook ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const isLaunch = [ 'kit', 'ai' ].includes( item.type );
+	useEffect( () => {
+		api( 'GET', '/undo?record=' + encodeURIComponent( item.id ) ).then( setLook, ( e ) => setError( e.message ) );
+	}, [ item.id ] );
+	const activate = async () => {
+		setBusy( true );
+		setError( '' );
+		try {
+			await api( 'POST', '/theme', { slug: look.theme.slug } );
+			window.location.hash = '#/history';
+			window.location.reload();
+		} catch ( e ) {
+			setError( e.message );
+			setBusy( false );
+		}
+	};
+	const names = ( list ) => list.slice( 0, 4 ).map( ( t ) => `“${ t || __( '(no title)', 'blocklify-ai' ) }”` ).join( ', ' ) + ( list.length > 4 ? ' ' + sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), list.length - 4 ) : '' );
+	const gone = look ? Object.entries( look.gone ).filter( ( [ , n ] ) => n ).map( ( [ k, n ] ) => `${ countNames[ k ] || __( 'Other content', 'blocklify-ai' ) }: ${ n }` ) : [];
+	const stay = look ? [ ...( look.stay.length ? [ names( look.stay ) ] : [] ), ...look.own ] : [];
+	return (
+		<Confirm title={ sprintf( isLaunch ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger disabled={ ! look || !! look.theme } onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
+			{ ! look && ! error && <p><Spinner /> { __( 'Looking at what would change', 'blocklify-ai' ) }</p> }
+			{ error && <Notice kind="error">{ error }</Notice> }
+			{ look && look.theme && <Notice kind="warning" action={ boot.can.import && <Button small busy={ busy } onClick={ activate }>{ sprintf( /* translators: %s: name of a theme */ __( 'Activate %s', 'blocklify-ai' ), look.theme.name ) }</Button> }>{ sprintf( /* translators: %s: name of a theme */ __( 'The earlier setup belongs to the theme %s. Activate it first. You can change back to the present theme afterwards.', 'blocklify-ai' ), look.theme.name ) }</Notice> }
+			{ look && <ul className="bk-will">
+				{ gone.length > 0 && <li><Icon name="trash-2" /><span><strong>{ __( 'Goes', 'blocklify-ai' ) }</strong> { gone.join( ', ' ) }</span></li> }
+				{ look.back.length > 0 && <li><Icon name="undo-2" /><span><strong>{ __( 'As it was before', 'blocklify-ai' ) }</strong> { names( look.back ) }</span></li> }
+				{ look.setup && <li><Icon name="undo-2" /><span><strong>{ __( 'As it was before', 'blocklify-ai' ) }</strong> { __( 'menus, front page and design', 'blocklify-ai' ) }</span></li> }
+				{ look.later > 0 && <li><Icon name="history" /><span>{ sprintf( _n( '%d page stays, because a later launch has changed it. Undo that one to go back further.', '%d pages stay, because a later launch has changed them. Undo that one to go back further.', look.later, 'blocklify-ai' ), look.later ) }</span></li> }
+				{ stay.length > 0 && <li><Icon name="shield-check" /><span><strong>{ __( 'Stays, because you changed it', 'blocklify-ai' ) }</strong> { stay.join( ', ' ) }</span></li> }
+				{ isLaunch && <li><Icon name="shield-check" />{ __( 'Your work in the studio stays. You can launch it again.', 'blocklify-ai' ) }</li> }
+			</ul> }
+		</Confirm>
+	);
+};
 
 export const Help = () => {
 	const topics = [
 		[ __( 'How do I change a text?', 'blocklify-ai' ), __( 'Open the website in the studio and click the text. Write, then click somewhere else. It is saved by itself.', 'blocklify-ai' ) ],
 		[ __( 'What are the facts?', 'blocklify-ai' ), __( 'Name, phone, email, address and opening hours. You write them once. When you change one, it changes in every place on every page.', 'blocklify-ai' ) ],
 		[ __( 'Can visitors see what I am doing?', 'blocklify-ai' ), __( 'No. Visitors see it only after you press Launch and choose to publish.', 'blocklify-ai' ) ],
-		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it. What you changed on those pages after the launch stays.', 'blocklify-ai' ) ],
+		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it.', 'blocklify-ai' ) ],
+		[ __( 'What exactly does Undo do?', 'blocklify-ai' ), __( 'It shows you a list first: what goes, what becomes as it was before, and what stays. Pages, widgets, menus and settings you changed yourself after the launch stay. You can undo launches in any order.', 'blocklify-ai' ) ],
+		[ __( 'Can I bring pages I made with another builder?', 'blocklify-ai' ), __( 'Yes. Choose "Bring your own pages" under New website. The studio reads pages of Elementor, Beaver Builder, Divi, Bricks, WPBakery and the block editor and makes a draft of them. At the launch they can take the place of the old pages, at the same addresses. An undo brings the old ones back.', 'blocklify-ai' ) ],
 		[ __( 'Can I still use the block editor?', 'blocklify-ai' ), __( 'Yes. Every page is made of normal WordPress blocks. If you change a page there, the studio notices and does not overwrite it without asking.', 'blocklify-ai' ) ],
-		[ __( 'What if I remove this plugin?', 'blocklify-ai' ), __( 'Your pages stay, with their texts, photos, colours and layout. The title of the page may appear again, because your theme shows it.', 'blocklify-ai' ) ],
+		[ __( 'What if I remove this plugin?', 'blocklify-ai' ), __( 'Your pages stay, with their texts, photos, colours and layout. What the plugin draws at the moment of the visit goes: the header and footer of the studio, its menu, forms, live lists, icons and the announcement. The header, footer and page titles of your theme appear again. Launch without the header and footer of the studio if you plan to leave.', 'blocklify-ai' ) ],
 		[ __( 'What does the AI know about me?', 'blocklify-ai' ), __( 'Only what you write for it and the texts of the website you work on. They go to the provider chosen in the settings, and only when you press an AI button.', 'blocklify-ai' ) ],
 	];
 	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + K', __( 'Search pages, sections, settings', 'blocklify-ai' ) ], [ '?', __( 'All keys, in the studio', 'blocklify-ai' ) ] ];

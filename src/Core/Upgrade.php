@@ -44,6 +44,10 @@ final class Upgrade {
 		if ( ! $from ) {
 			$imported = (string) get_option( 'mantrabrain_starter_sites_activated_id', '' );
 
+			if ( $imported || get_transient( 'mantrabrain_get_theme_demo_configuration' ) || get_option( '_transient_mantrabrain_product_admin_notice' ) || get_option( '_transient_mantrabrain_product_admin_notice_statuses' ) ) {
+				update_option( 'blocklify_ai_renamed', 1, true );
+			}
+
 			// A site imported with 1.x stays in the list, without undo: 1.x kept no copy of the earlier setup.
 			if ( $imported ) {
 				History::add(
@@ -54,7 +58,8 @@ final class Upgrade {
 						'theme'  => get_option( 'template' ),
 						'status' => 'done',
 						'undo'   => false,
-						'log'    => array( array( 'info', __( 'Imported with an earlier version of this plugin.', 'blocklify-ai' ) ) ),
+						'old'    => true,
+						'log'    => array( array( 'info', __( 'The earlier version kept no copy of your setup, so this import cannot be undone.', 'blocklify-ai' ) ) ),
 					)
 				);
 			}

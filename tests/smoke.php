@@ -66,6 +66,7 @@ $smoke = new class() {
 		'GET /job'                => 'build',
 		'POST /job/*'             => 'build',
 		'POST /undo'              => 'build',
+		'GET /undo'               => 'build',
 		'GET /move'               => 'build',
 		'POST /move'              => 'build',
 		'DELETE /history'         => 'import',
@@ -451,7 +452,83 @@ $smoke = new class() {
 			History::remove( $record );
 		}
 
+		$this->orders( $kits );
+
 		return 'launches, changes by hand and undo';
+	}
+
+	/**
+	 * Two launches taken back, the older one first, leave nothing. Own widgets, facts and texts for search engines are right.
+	 *
+	 * @param array[] $kits
+	 */
+	private function orders( $kits ) {
+		$text = get_option( 'widget_text', null );
+		$bars = get_option( 'sidebars_widgets' );
+		$old  = get_option( 'blocklify_ai_facts', null );
+
+		foreach ( array( true, false ) as $older_first ) {
+			$look = $this->look();
+			$site = Sites::from_kit( reset( $kits ), array( 'name' => 'Smoke' ) );
+			$id   = $site['id'];
+			$go   = function ( $phone ) use ( $id ) {
+				Sites::update(
+					$id,
+					static function ( $now ) use ( $phone ) {
+						$now['facts']['phone']                    = $phone;
+						$now['pages'][0]['seo']['description'] = $phone;
+
+						return $now;
+					}
+				);
+				$this->rest( 'POST', "/sites/$id/launch", array( 'publish' => true, 'front' => true, 'whole_site' => true ) );
+
+				return $this->finish()['record'];
+			};
+			$undo = function ( $record ) {
+				$plan = $this->rest( 'GET', '/undo', array( 'record' => $record ) )->get_data();
+				$this->rest( 'POST', '/undo', array( 'record' => $record ) );
+				$job = $this->finish();
+				$this->check( 'done' === $job['status'], 'An undo ends with ' . $job['error'] );
+
+				return array( $plan, $job );
+			};
+
+			Sites::write( $site );
+			$one  = $go( '111' );
+			$page = Sites::get( $id )['pages'][0]['post_id'];
+			$two  = $go( '222' );
+
+			if ( $older_first ) {
+				$undo( $one );
+				$this->check( get_post( $page ) && 'publish' === get_post_status( $page ), 'The undo of the older launch removes a page of the newer one.' );
+				$undo( $two );
+			} else {
+				// A widget of the owner.
+				$all      = get_option( 'widget_text', array() );
+				$all[987] = array( 'title' => 'Smoke', 'text' => 'Mine' );
+				update_option( 'widget_text', $all );
+				$undo( $two );
+				$facts = get_option( 'blocklify_ai_facts' );
+				$this->check( isset( $facts['phone'] ) && '111' === $facts['phone'], 'The undo of a second launch does not bring back the facts.' );
+				$this->check( '111' === get_post_meta( $page, \Blocklify\Builder\Canvas::SEO_DESCRIPTION, true ) || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ), 'The undo of a second launch does not bring back the text for search engines.' );
+				$undo( $one );
+				$all = get_option( 'widget_text' );
+				$this->check( isset( $all[987] ), 'The undo of a launch takes away a widget of the owner.' );
+			}
+
+			Sites::delete( $id );
+			History::remove( $one );
+			History::remove( $two );
+			null === $text ? delete_option( 'widget_text' ) : update_option( 'widget_text', $text );
+			update_option( 'sidebars_widgets', $bars );
+
+			foreach ( $this->look() as $what => $list ) {
+				$this->check( ! array_diff_key( $list, $look[ $what ] ), "Two launches and two undos leave $what: " . implode( ', ', array_slice( array_keys( array_diff_key( $list, $look[ $what ] ) ), 0, 6 ) ) );
+			}
+		}
+
+		$this->check( get_option( 'blocklify_ai_facts', null ) === $old, 'Undo leaves the facts of a launch.' );
 	}
 
 	/**

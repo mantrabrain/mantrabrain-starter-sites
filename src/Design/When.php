@@ -196,6 +196,18 @@ final class When {
 	}
 
 	/**
+	 * Plan it for all pages.
+	 */
+	public static function plan_all() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'publish' AND post_type NOT IN ('revision', 'attachment') AND post_content REGEXP 'bk-(from|until|days)-[0-9]' LIMIT 500" ) as $id ) {
+			self::plan( (int) $id, get_post( $id ) );
+		}
+	}
+
+	/**
 	 * The next midnight at which the page may look different.
 	 *
 	 * @param string $content

@@ -132,14 +132,17 @@ const parts = {
 	posts: [ __( 'Posts', 'blocklify-ai' ) ],
 	other: [ __( 'Products and other content', 'blocklify-ai' ) ],
 	media: [ __( 'Images', 'blocklify-ai' ) ],
-	menus: [ __( 'Menus', 'blocklify-ai' ) ],
+	menus: [ __( 'Menus', 'blocklify-ai' ), __( 'The number counts their entries.', 'blocklify-ai' ) ],
 	design: [ __( 'Design settings', 'blocklify-ai' ), __( 'Colours, layout and front page of the theme. Your present settings are saved first.', 'blocklify-ai' ) ],
 	widgets: [ __( 'Widgets', 'blocklify-ai' ), __( 'Your present widgets are moved to the inactive ones.', 'blocklify-ai' ) ],
 	identity: [ __( 'Name and logo of the demo', 'blocklify-ai' ), __( 'Leave this off to keep your own site title, tagline and logo.', 'blocklify-ai' ) ],
 };
 
 const PackDialog = ( { site, onChange, reload } ) => {
-	const { job } = useStore();
+	const { job, history } = useStore();
+	// Only what this version has imported can be taken away again.
+	const earlier = ( history || [] ).some( ( i ) => i.type === 'import' && i.undo );
+	const older = ( history || [] ).some( ( i ) => i.type === 'import' && ! i.undo && i.status === 'done' );
 	const [ step, setStep ] = useState( 0 );
 	const [ info, setInfo ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -192,7 +195,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 		setWorking( 'start' );
 		setError( '' );
 		try {
-			await startJob( api( 'POST', '/import', { site: site.id, parts: chosen, clean } ) );
+			await startJob( api( 'POST', '/import', { site: site.id, parts: chosen, clean: clean && earlier } ) );
 			go( 'job' );
 		} catch ( e ) {
 			setError( e.message );
@@ -218,7 +221,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 		footer = <>
 			{ step > 0 ? <Button icon="arrow-left" onClick={ () => setStep( step - 1 ) } disabled={ working === 'start' }>{ __( 'Back', 'blocklify-ai' ) }</Button> : site.preview_url && <Button icon="external-link" href={ site.preview_url } target="_blank" rel="noreferrer">{ __( 'Live demo', 'blocklify-ai' ) }</Button> }
 			{ step < 3
-				? <Button kind="primary" iconEnd="arrow-right" disabled={ ! usable || ! info || ( step === 1 && ! Object.values( chosen ).some( Boolean ) ) } onClick={ () => setStep( step + 1 ) }>{ step === 0 ? __( 'Import this site', 'blocklify-ai' ) : __( 'Next', 'blocklify-ai' ) }</Button>
+				? <Button kind="primary" iconEnd="arrow-right" disabled={ ! usable || ! info || ( step === 2 && blocked.length > 0 ) || ( step === 1 && ! Object.values( chosen ).some( Boolean ) ) } onClick={ () => setStep( step + 1 ) }>{ step === 0 ? __( 'Import this site', 'blocklify-ai' ) : __( 'Next', 'blocklify-ai' ) }</Button>
 				: <Button kind="primary" icon="download" busy={ working === 'start' } disabled={ busy || blocked.length > 0 } onClick={ start }>{ __( 'Start the import', 'blocklify-ai' ) }</Button> }
 		</>;
 	}
@@ -237,6 +240,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 						{ site.notice && <Notice>{ site.notice }</Notice> }
 						{ site.locked && <Notice icon="lock">{ __( 'This site belongs to the Pro version of the theme.', 'blocklify-ai' ) }</Notice> }
 						{ ! site.fits_theme && ! site.locked && <Notice>{ sprintf( /* translators: 1: theme needed, 2: active theme */ __( 'It needs the theme %1$s. Your site now uses %2$s, and would change its look.', 'blocklify-ai' ), site.theme_name, boot.theme.name ) }</Notice> }
+						{ ! site.locked && ! boot.can.import && <Notice icon="lock">{ __( 'Ask an administrator of this site to import a starter site. The designs for every theme are open to you in the studio.', 'blocklify-ai' ) }</Notice> }
 						{ usable && ! info && ! error && <p><Spinner /> { __( 'Reading what is in it', 'blocklify-ai' ) }</p> }
 						{ info && <>
 							<h3>{ sprintf( /* translators: %d: number */ __( 'Pages (%d)', 'blocklify-ai' ), info.pages.length ) }</h3>
@@ -253,8 +257,9 @@ const PackDialog = ( { site, onChange, reload } ) => {
 					{ Object.entries( parts ).filter( ( [ k ] ) => ! [ 'pages', 'posts', 'other', 'media' ].includes( k ) || count( k ) ).map( ( [ k, [ label, help ] ] ) => (
 						<Toggle key={ k } label={ count( k ) ? `${ label } (${ count( k ) })` : label } help={ help } checked={ chosen[ k ] } onChange={ ( v ) => setChosen( { ...chosen, [ k ]: v } ) } />
 					) ) }
-					<h3>{ __( 'And what is already here?', 'blocklify-ai' ) }</h3>
-					<Toggle label={ __( 'Remove demo content of earlier imports', 'blocklify-ai' ) } help={ __( 'Your own pages and posts are never removed, and neither is demo content you have changed.', 'blocklify-ai' ) } checked={ clean } onChange={ setClean } />
+					{ ( earlier || older ) && <h3>{ __( 'And what is already here?', 'blocklify-ai' ) }</h3> }
+					{ older && <Notice action={ <Button small href={ boot.urls.pages } target="_blank" rel="noreferrer">{ __( 'See the pages', 'blocklify-ai' ) }</Button> }>{ __( 'The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them.', 'blocklify-ai' ) }</Notice> }
+					{ earlier && <Toggle label={ __( 'Remove demo content of earlier imports', 'blocklify-ai' ) } help={ __( 'Your own pages and posts are never removed, and neither is demo content you have changed.', 'blocklify-ai' ) } checked={ clean } onChange={ setClean } /> }
 				</div>
 			) }
 
@@ -289,7 +294,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 						<li><Icon name="shield-check" />{ __( 'Your present menus, widgets and design settings are saved, so that you can go back.', 'blocklify-ai' ) }</li>
 						<li><Icon name="check" />{ sprintf( /* translators: %s: list, for example "Pages, Images, Menus" */ __( 'These are added: %s.', 'blocklify-ai' ), Object.keys( parts ).filter( ( k ) => chosen[ k ] ).map( ( k ) => parts[ k ][ 0 ] ).join( ', ' ) ) }</li>
 						{ chosen.design && <li><Icon name="palette" />{ __( 'The front page and the design of your site change to those of the demo.', 'blocklify-ai' ) }</li> }
-						{ clean && <li><Icon name="trash-2" />{ __( 'Demo content of earlier imports is removed.', 'blocklify-ai' ) }</li> }
+						{ clean && earlier && <li><Icon name="trash-2" />{ __( 'Demo content of earlier imports is removed.', 'blocklify-ai' ) }</li> }
 						<li><Icon name="file-text" />{ __( 'Your own pages, posts and images stay as they are.', 'blocklify-ai' ) }</li>
 					</ul>
 					{ blocked.length > 0 && <Notice kind="warning" action={ <Button small onClick={ () => setStep( 2 ) }>{ __( 'Go back', 'blocklify-ai' ) }</Button> }>{ sprintf( __( 'Still needed: %s', 'blocklify-ai' ), blocked.map( ( p ) => p.name ).join( ', ' ) ) }</Notice> }

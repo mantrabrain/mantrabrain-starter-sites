@@ -352,7 +352,8 @@ final class Data {
 	 * @param bool     $update
 	 */
 	public static function allow_new( $id, $post, $update ) {
-		if ( ! $update ) {
+		// WordPress keeps the last version of the post of somebody else as a new entry, too.
+		if ( ! $update && 'revision' !== $post->post_type ) {
 			self::allow( $id, $post );
 		}
 	}

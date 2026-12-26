@@ -52,7 +52,7 @@ final class Backup {
 			'blogname', 'blogdescription', 'show_on_front', 'page_on_front', 'page_for_posts',
 			'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id',
 			'elementor_scheme_color', 'elementor_scheme_typography', 'elementor_scheme_color-picker',
-			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame',
+			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame', \Blocklify\News\Types::FACTS,
 		);
 
 		$names = array_merge($names, $wpdb->get_col("SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'")); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -149,7 +149,290 @@ final class Backup {
 		}
 
 		$backup['sealed'] = true;
+		$backup['after'] = self::state($backup);
 		update_option(self::OPTION, $backup, false);
+	}
+
+	/**
+	 * Options that only this plugin writes. They always go back.
+	 */
+	const OWN = array('mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame', 'blocklify_ai_facts');
+
+	/**
+	 * How everything looks now that a copy leads back from. What is different when it is taken back was changed by the owner.
+	 *
+	 * @param array $backup
+	 * @return array options and mods as hashes, places of menus, sidebars, widgets, css, native.
+	 */
+	private static function state($backup) {
+		$hash = static function ($value) {
+			return md5(maybe_serialize($value));
+		};
+		$mods = (array) get_option('theme_mods_' . $backup['stylesheet'], array());
+		$state = array('options' => array(), 'mods' => array(), 'widgets' => array());
+
+		foreach (array_keys($backup['options']) as $name) {
+			if (0 !== strpos($name, 'widget_') && 0 !== strpos($name, 'theme_mods_') && 'sidebars_widgets' !== $name && !in_array($name, self::OWN, true)) {
+				$state['options'][$name] = $hash(self::read($name));
+			}
+		}
+
+		foreach (array_keys(isset($backup['mods']) ? $backup['mods'] : array()) as $name) {
+			$state['mods'][$name] = array_key_exists($name, $mods) ? $hash($mods[$name]) : '';
+		}
+
+		$state['places'] = isset($mods['nav_menu_locations']) ? (array) $mods['nav_menu_locations'] : array();
+		$state['sidebars'] = self::sidebars(get_option('sidebars_widgets', array()));
+
+		foreach (self::sidebars_ids($state['sidebars']) as $id) {
+			$state['widgets'][$id] = $hash(self::widget($id));
+		}
+
+		$state['css'] = $hash(wp_get_custom_css($backup['stylesheet']));
+		$native = \Blocklify\Design\Styles::native_id();
+		$state['native'] = $native ? $hash(get_post_field('post_content', $native)) : '';
+
+		return $state;
+	}
+
+	/**
+	 * @param mixed $sidebars
+	 * @return array Only the lists of widgets.
+	 */
+	private static function sidebars($sidebars) {
+		return array_filter((array) $sidebars, 'is_array');
+	}
+
+	/**
+	 * @param array $sidebars
+	 * @return string[]
+	 */
+	private static function sidebars_ids($sidebars) {
+		return $sidebars ? array_merge(...array_values($sidebars)) : array();
+	}
+
+	/**
+	 * What one widget says.
+	 *
+	 * @param string $id For example "text-3".
+	 * @return array|null
+	 */
+	private static function widget($id) {
+		if (!preg_match('/^(.+)-(\d+)$/', (string) $id, $part)) {
+			return null;
+		}
+
+		$all = get_option('widget_' . $part[1]);
+
+		return is_array($all) && isset($all[(int) $part[2]]) ? array($part[1], (int) $part[2], $all[(int) $part[2]]) : null;
+	}
+
+	/**
+	 * What the owner has changed since the import or the launch. Asked before anything is removed, because WordPress changes
+	 * the front page and the menus on its own when their pages go.
+	 *
+	 * @param string $record
+	 */
+	public static function look($record) {
+		$backup = self::get();
+
+		if (!$backup || $backup['record'] !== $record || isset($backup['owner'])) {
+			return;
+		}
+
+		$backup['owner'] = self::compare($backup);
+		update_option(self::OPTION, $backup, false);
+	}
+
+	/**
+	 * @param array $backup
+	 * @return array What differs from the time right after the import or the launch.
+	 */
+	private static function compare($backup) {
+		if (empty($backup['after'])) {
+			return array();
+		}
+
+		$was = $backup['after'];
+		$now = self::state($backup);
+		$owner = array('options' => array(), 'mods' => array(), 'places' => array(), 'widgets' => array(), 'css' => $now['css'] !== $was['css'], 'native' => $now['native'] !== $was['native']);
+
+		foreach (array('options', 'mods') as $part) {
+			foreach ($now[$part] as $name => $hash) {
+				if (isset($was[$part][$name]) && $was[$part][$name] !== $hash) {
+					$owner[$part][] = $name;
+				}
+			}
+		}
+
+		foreach ($now['places'] as $place => $menu) {
+			if ($menu && (!isset($was['places'][$place]) || (int) $was['places'][$place] !== (int) $menu)) {
+				$owner['places'][$place] = (int) $menu;
+			}
+		}
+
+		// Widgets that are new or say something else.
+		foreach ($now['sidebars'] as $sidebar => $ids) {
+			foreach ($ids as $id) {
+				$widget = self::widget($id);
+
+				if ($widget && (!isset($was['widgets'][$id]) || $was['widgets'][$id] !== $now['widgets'][$id])) {
+					$owner['widgets'][$id] = array($sidebar, $widget);
+				}
+			}
+		}
+
+		return $owner;
+	}
+
+	/**
+	 * Take what the owner has changed out of a copy, so that going back leaves it alone.
+	 *
+	 * @param array $backup
+	 * @return string[] What that is, in words.
+	 */
+	private static function spare(&$backup) {
+		if (empty($backup['owner'])) {
+			return array();
+		}
+
+		$owner = $backup['owner'];
+		$said = array();
+		$names = array(
+			'blogname' => __('the title of the site', 'blocklify-ai'),
+			'blogdescription' => __('the tagline', 'blocklify-ai'),
+			'page_on_front' => __('the front page', 'blocklify-ai'),
+			'show_on_front' => __('the front page', 'blocklify-ai'),
+			'page_for_posts' => __('the page of the articles', 'blocklify-ai'),
+			'sticky_posts' => __('the articles that stay on top', 'blocklify-ai'),
+		);
+		$front = array('show_on_front', 'page_on_front', 'page_for_posts');
+
+		// The page chosen for the front may have been one of those that are gone now.
+		if (array_intersect($front, $owner['options']) && 'page' === get_option('show_on_front') && !get_post((int) get_option('page_on_front'))) {
+			$owner['options'] = array_diff($owner['options'], $front);
+		} elseif (array_intersect(array('show_on_front', 'page_on_front'), $owner['options'])) {
+			$owner['options'] = array_unique(array_merge($owner['options'], array('show_on_front', 'page_on_front')));
+		}
+
+		foreach ($owner['options'] as $name) {
+			unset($backup['options'][$name]);
+			$said[] = isset($names[$name]) ? $names[$name] : __('settings of the shop', 'blocklify-ai');
+		}
+
+		$mods = array_diff($owner['mods'], array('nav_menu_locations'));
+
+		if ($mods) {
+			$backup['mods'] = array_diff_key($backup['mods'], array_flip($mods));
+			/* translators: %d: number of settings */
+			$said[] = sprintf(_n('%d setting of the theme', '%d settings of the theme', count($mods), 'blocklify-ai'), count($mods));
+		}
+
+		$places = array_filter($owner['places'], 'is_nav_menu');
+
+		if ($places && isset($backup['mods']) && array_key_exists('nav_menu_locations', $backup['mods'])) {
+			$backup['mods']['nav_menu_locations'] = array($places + ($backup['mods']['nav_menu_locations'] ? (array) $backup['mods']['nav_menu_locations'][0] : array()));
+			$said[] = __('the menus you have put in place', 'blocklify-ai');
+		}
+
+		if ($owner['css'] && null !== $backup['css']) {
+			$backup['css'] = null;
+			$said[] = __('the additional CSS', 'blocklify-ai');
+		}
+
+		if ($owner['native'] && $backup['native']) {
+			$backup['native'] = null;
+			$said[] = __('the styles in the site editor', 'blocklify-ai');
+		}
+
+		if (array_key_exists('sidebars_widgets', $backup['options'])) {
+			$sidebars = $backup['options']['sidebars_widgets'] ? (array) $backup['options']['sidebars_widgets'][0] : array();
+			$there = self::sidebars_ids(self::sidebars($sidebars));
+
+			foreach ($owner['widgets'] as $id => list($sidebar, $widget)) {
+				$option = 'widget_' . $widget[0];
+
+				if (array_key_exists($option, $backup['options'])) {
+					$all = $backup['options'][$option] ? (array) $backup['options'][$option][0] : array('_multiwidget' => 1);
+					$all[$widget[1]] = $widget[2];
+					$backup['options'][$option] = array($all);
+				}
+				if (!in_array($id, $there, true)) {
+					$sidebars[$sidebar] = isset($sidebars[$sidebar]) && is_array($sidebars[$sidebar]) ? $sidebars[$sidebar] : array();
+					$sidebars[$sidebar][] = $id;
+				}
+			}
+
+			$backup['options']['sidebars_widgets'] = array($sidebars);
+
+			if ($owner['widgets']) {
+				/* translators: %d: number of widgets */
+				$said[] = sprintf(_n('%d widget', '%d widgets', count($owner['widgets']), 'blocklify-ai'), count($owner['widgets']));
+			}
+		}
+
+		return array_values(array_unique($said));
+	}
+
+	/**
+	 * What the undo of an import or a launch leaves alone, because the owner has changed it.
+	 *
+	 * @param string $record
+	 * @return string[]|null In words; null when the setup does not go back with it.
+	 */
+	public static function outlook($record) {
+		$backup = self::get();
+
+		if (!$backup || $backup['record'] !== $record) {
+			return null;
+		}
+
+		$backup['owner'] = isset($backup['owner']) ? $backup['owner'] : self::compare($backup);
+
+		return self::spare($backup);
+	}
+
+	/**
+	 * The theme that has to be active before an import or a launch can be taken back.
+	 *
+	 * @param string $record
+	 * @return string Folder of the theme, or nothing.
+	 */
+	public static function theme($record) {
+		$backup = self::get();
+
+		return $backup && $backup['record'] === $record && self::is_away($backup) && wp_get_theme($backup['stylesheet'])->exists() ? $backup['stylesheet'] : '';
+	}
+
+	/**
+	 * Whether the newest copy belongs to this theme.
+	 *
+	 * @param string $theme
+	 * @return bool
+	 */
+	public static function needs($theme) {
+		$backup = self::get();
+
+		return $backup && sanitize_key($backup['stylesheet']) === $theme && self::is_away($backup);
+	}
+
+	/**
+	 * @param array $backup
+	 * @return bool
+	 */
+	private static function is_away($backup) {
+		return get_stylesheet() !== $backup['stylesheet'] && self::needs_theme($backup);
+	}
+
+	/**
+	 * What to say when the theme of that time is not active.
+	 *
+	 * @param string $theme
+	 * @return \WP_Error
+	 */
+	public static function other_theme($theme) {
+		/* translators: %s: name of a theme */
+		return new \WP_Error('other_theme', sprintf(__('The earlier setup belongs to the theme %s. Activate that theme first. Nothing has been changed so far.', 'blocklify-ai'), wp_get_theme($theme)->get('Name')), array('status' => 409, 'theme' => $theme));
 	}
 
 	/**
@@ -211,6 +494,7 @@ final class Backup {
 
 		if ($after && $was_removed) {
 			$options = $copy['options'];
+			$css = $after['css'];
 
 			if ($copy['stylesheet'] !== $after['stylesheet']) {
 				// Widgets and settings belong to another theme.
@@ -233,7 +517,19 @@ final class Backup {
 				}
 			}
 
+			// Only the first of the two has touched these, so what is by hand began after it.
+			foreach (isset($copy['after'], $after['after']) ? array('sidebars_widgets' => array('sidebars', 'widgets'), 'css' => array('css')) : array() as $name => $parts) {
+				if ('css' === $name ? null === $css : !array_key_exists($name, $after['options'])) {
+					$after['after'] = array_intersect_key($copy['after'], array_flip($parts)) + $after['after'];
+				}
+			}
+
 			$after['options'] = array_merge($after['options'], $options);
+
+			// What was changed by hand is found by comparing with the time after the first of the two that touched it.
+			foreach (isset($copy['after'], $after['after']) ? array('options', 'mods') : array() as $part) {
+				$after['after'][$part] += $copy['after'][$part];
+			}
 			$after['menus'] = $copy['menus'] + $after['menus'];
 			update_option($after_place, $after, false);
 		}
@@ -267,6 +563,7 @@ final class Backup {
 	 * Give a menu another name, so that a menu of the starter site can have it. The menu itself stays as it is.
 	 *
 	 * @param \WP_Term $menu
+	 * @return string The new name.
 	 */
 	public static function set_menu_aside($menu) {
 		$backup = self::get();
@@ -285,12 +582,14 @@ final class Backup {
 			$backup['menus'][$menu->term_id] = array('name' => $menu->name, 'slug' => $menu->slug);
 			update_option(self::OPTION, $backup, false);
 		}
+
+		return is_wp_error($done) ? $menu->name : $name;
 	}
 
 	/**
-	 * Put everything back.
+	 * Put everything back that the owner has not changed since.
 	 *
-	 * @return true|\WP_Error
+	 * @return string[]|\WP_Error What stays, because the owner has changed it.
 	 */
 	public static function restore() {
 		$backup = self::get();
@@ -299,9 +598,21 @@ final class Backup {
 			return new \WP_Error('no_backup', __('There is no earlier setup to go back to.', 'blocklify-ai'));
 		}
 
-		if (get_stylesheet() !== $backup['stylesheet'] && self::needs_theme($backup)) {
-			/* translators: %s: name of a theme */
-			return new \WP_Error('other_theme', sprintf(__('The earlier setup belongs to the theme %s. Activate that theme first.', 'blocklify-ai'), wp_get_theme($backup['stylesheet'])->get('Name')));
+		$theme = self::theme($backup['record']);
+
+		if ($theme) {
+			return self::other_theme($theme);
+		}
+
+		$said = self::spare($backup);
+
+		if (self::is_away($backup)) {
+			// The theme of that time is deleted. Its widgets and settings have no place to go back to.
+			$backup['mods'] = array();
+			$backup['css'] = null;
+			$backup['native'] = null;
+			$backup['sealed'] = true;
+			$backup['options'] = array_diff_key($backup['options'], array_flip(preg_grep('/^(widget_|theme_mods_|sidebars_widgets$)/', array_keys($backup['options']))));
 		}
 
 		// Widgets that only the starter site had.
@@ -353,6 +664,6 @@ final class Backup {
 
 		self::take_out($backup['record'], true);
 
-		return true;
+		return $said;
 	}
 }

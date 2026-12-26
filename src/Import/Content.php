@@ -202,7 +202,7 @@ final class Content {
 	 * @param int $id
 	 * @return bool
 	 */
-	private static function is_changed($id) {
+	public static function is_changed($id) {
 		$seal = get_post_meta($id, self::SEAL, true);
 		$post = get_post($id);
 

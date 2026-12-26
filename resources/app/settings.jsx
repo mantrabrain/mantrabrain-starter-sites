@@ -13,11 +13,15 @@ const tabs = [
 	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ), 'settings', __( 'What is kept, and help for finding a fault.', 'blocklify-ai' ) ],
 ];
 
+/* What is not saved yet waits here while another screen is open. */
+let left = null;
+const tabOf = ( name ) => ( /^form_/.test( name ) ? 'general' : /^fact_/.test( name ) ? 'business' : /^ai_/.test( name ) ? 'ai' : name === 'history_limit' ? 'advanced' : 'import' );
+
 export const Settings = ( { args } ) => {
 	const tab = tabs.some( ( t ) => t[ 0 ] === args[ 0 ] ) ? args[ 0 ] : 'general';
 	const [ , name, , about ] = tabs.find( ( t ) => t[ 0 ] === tab );
 	const { settings } = useStore();
-	const [ draft, setDraft ] = useState( settings );
+	const [ draft, setDraft ] = useState( left || settings );
 	const [ errors, setErrors ] = useState( {} );
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
@@ -32,13 +36,19 @@ export const Settings = ( { args } ) => {
 			update( { ...data, theme: data.settings.admin_theme } );
 			setDraft( data.settings );
 			boot.page_status = data.settings.page_status;
+			boot.import = { identity: data.settings.import_identity, clean: data.settings.import_clean };
 			toast( __( 'Saved.', 'blocklify-ai' ) );
 		} catch ( e ) {
+			const wrong = Object.keys( e.data.fields || {} );
 			setErrors( e.data.fields || {} );
 			setError( e.message );
+			wrong.length && ! wrong.some( ( n ) => tabOf( n ) === tab ) && go( 'settings/' + tabOf( wrong[ 0 ] ) );
 		}
 		setBusy( false );
 	};
+	useEffect( () => {
+		left = changed ? draft : null;
+	}, [ changed, draft ] );
 	useEffect( () => {
 		const on = ( e ) => changed && e.preventDefault();
 		window.addEventListener( 'beforeunload', on );
@@ -66,7 +76,7 @@ export const Settings = ( { args } ) => {
 				} }><Card title={ name } help={ about } className="is-rows">
 					{ error && <Notice kind="error">{ error }</Notice> }
 					{ tab === 'general' && <>
-						<Choice label={ __( 'Look of this screen', 'blocklify-ai' ) } value={ draft.admin_theme } onChange={ ( v ) => {
+						<Choice label={ __( 'Look of Blocklify, for everybody who works in it', 'blocklify-ai' ) } value={ draft.admin_theme } onChange={ ( v ) => {
 							set( 'admin_theme' )( v );
 							update( { theme: v } );
 						} } options={ [ [ 'light', __( 'Light', 'blocklify-ai' ) ], [ 'dark', __( 'Dark', 'blocklify-ai' ) ], [ 'auto', __( 'Like my device', 'blocklify-ai' ) ] ] } />
@@ -102,7 +112,7 @@ export const Settings = ( { args } ) => {
 					{ tab === 'advanced' && <>
 						{ number( 'history_limit', __( 'Entries to keep in the history', 'blocklify-ai' ), __( 'Older ones can no longer be undone.', 'blocklify-ai' ) ) }
 						{ toggle( 'debug_log', __( 'Write errors to the PHP log', 'blocklify-ai' ), __( 'Helps support to find a fault. It never contains keys.', 'blocklify-ai' ) ) }
-						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, unlaunched websites, the history and the messages of forms go too. The pages of your site always stay.', 'blocklify-ai' ) ) }
+						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, everything in the studio goes too: its websites and versions, the header and footer, your own fonts, the history and the messages of forms. The pages of your site and the entries of lists always stay.', 'blocklify-ai' ) ) }
 						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify AI %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
 					</> }
 					<div className="bk-savebar"><span role="status">{ changed && __( 'Not saved yet', 'blocklify-ai' ) }</span>{ changed && <Button kind="ghost" onClick={ () => {

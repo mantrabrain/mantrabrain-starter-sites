@@ -72,7 +72,9 @@ if ( ! function_exists( 'blocklify_ai_uninstall_site' ) ) {
 		delete_option( 'blocklify_ai_lists_index' );
 		wp_unschedule_hook( 'blocklify_ai_lists_rebuild' );
 
-		delete_transient( 'mantrabrain_get_theme_demo_configuration' );
+		foreach ( array( 'mantrabrain_get_theme_demo_configuration', 'mantrabrain_product_admin_notice', 'mantrabrain_product_admin_notice_statuses' ) as $name ) {
+			delete_transient( $name );
+		}
 		blocklify_ai_uninstall_options( array( '_transient_blocklify_ai_', '_transient_timeout_blocklify_ai_' ) );
 
 		if ( empty( $uploads['error'] ) ) {

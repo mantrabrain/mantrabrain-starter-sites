@@ -70,7 +70,8 @@ export const go = ( route ) => {
 	window.location.hash = '#/' + route;
 };
 export const useRoute = () => {
-	const read = () => window.location.hash.replace( /^#\/?/, '' ) || boot.route || '';
+	// Without any address the menu entry says which screen it is. "#/" is Home.
+	const read = () => ( window.location.hash ? window.location.hash.replace( /^#\/?/, '' ) : boot.route || '' );
 	const [ route, set ] = useState( read );
 	useEffect( () => {
 		const on = () => {

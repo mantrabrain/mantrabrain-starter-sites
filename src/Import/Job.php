@@ -124,6 +124,7 @@ final class Job {
 			'notes'    => array_slice( $job['notes'], -50 ),
 			'error'    => $job['error'],
 			'result'   => $job['result'],
+			'background' => (bool) Settings::get( 'background' ),
 		);
 	}
 
@@ -236,12 +237,64 @@ final class Job {
 	}
 
 	/**
+	 * What taking an import or a launch back would do. Nothing is changed.
+	 *
+	 * @param string $record Id in the history.
+	 * @return array
+	 */
+	public static function outlook( $record ) {
+		$pages = Composer::outlook( $record );
+		$gone  = array();
+		$stay  = $pages['stay'];
+
+		foreach ( Content::ids( "p.post_type <> 'nav_menu_item'", 0, $record ) as $id ) {
+			if ( isset( $pages['later'][ $id ] ) ) {
+				continue;
+			}
+
+			$type = get_post_type( $id );
+
+			if ( 'attachment' !== $type && Content::is_changed( $id ) ) {
+				$stay[ $id ] = get_the_title( $id );
+			} else {
+				$gone[ $type ] = isset( $gone[ $type ] ) ? $gone[ $type ] + 1 : 1;
+			}
+		}
+
+		$more = count( Extras::get( $record ) );
+
+		if ( $more ) {
+			$gone['product'] = ( isset( $gone['product'] ) ? $gone['product'] : 0 ) + $more;
+		}
+
+		$setup = \Blocklify\Core\Access::import() ? Backup::outlook( $record ) : null;
+		$theme = \Blocklify\Core\Access::import() ? Backup::theme( $record ) : '';
+
+		return array(
+			'gone'  => $gone,
+			'back'  => array_values( $pages['back'] ),
+			'stay'  => array_values( $stay ),
+			'later' => count( $pages['later'] ),
+			'setup' => null !== $setup,
+			'own'   => $setup ? $setup : array(),
+			'theme' => $theme ? array( 'slug' => $theme, 'name' => wp_get_theme( $theme )->get( 'Name' ) ) : null,
+		);
+	}
+
+	/**
 	 * Start to take an import back.
 	 *
 	 * @param string $record Id in the history.
 	 * @return true|\WP_Error
 	 */
 	public static function undo( $record ) {
+		$job = self::get();
+
+		// An import that stopped on the way does not have to be ended first.
+		if ( $job && 'failed' === $job['status'] && 'import' === $job['type'] && $job['record'] === $record ) {
+			self::cancel();
+		}
+
 		$free = self::is_free();
 
 		if ( is_wp_error( $free ) ) {
@@ -262,6 +315,13 @@ final class Job {
 
 		$backup = Backup::get();
 		$steps  = array( 'remove' );
+		$theme  = \Blocklify\Core\Access::import() ? Backup::theme( $record ) : '';
+
+		if ( $theme ) {
+			self::unlock();
+
+			return Backup::other_theme( $theme );
+		}
 
 		// The setup only goes back when this import was the last one to change it.
 		if ( $backup && $backup['record'] === $record && \Blocklify\Core\Access::import() ) {
@@ -710,7 +770,7 @@ final class Job {
 			);
 		}
 
-		$key  = 'blocklify_ai_in_' . md5( $site['content'] );
+		$key  = 'blocklify_ai_in_' . md5( $site['content'] . '|' . ( empty( $site['ambikly'] ) ? '' : $site['ambikly'] ) );
 		$info = get_transient( $key );
 
 		if ( ! is_array( $info ) ) {
@@ -736,6 +796,14 @@ final class Job {
 
 				$part                    = Importer::part( $post['type'] );
 				$info['counts'][ $part ] = isset( $info['counts'][ $part ] ) ? $info['counts'][ $part ] + 1 : 1;
+			}
+
+			// Products of Ambikly are in a file of their own. The import says so if that one cannot be read.
+			$shop = empty( $site['ambikly'] ) ? '' : self::read( $site['ambikly'] );
+			$shop = $shop && ! is_wp_error( $shop ) ? Ambikly::read( $shop ) : null;
+
+			if ( is_array( $shop ) && $shop['items'] ) {
+				$info['counts']['other'] = count( $shop['items'] ) + ( isset( $info['counts']['other'] ) ? $info['counts']['other'] : 0 );
 			}
 
 			set_transient( $key, $info, WEEK_IN_SECONDS );
@@ -1011,7 +1079,7 @@ final class Job {
 		}
 
 		$job['state'] = $importer->state();
-		$job['notes'] = array_merge( $job['notes'], $job['state']['notes'] );
+		$job['notes'] = array_merge( $job['notes'], self::few( $job['state']['notes'] ) );
 
 		foreach ( $job['state']['skipped'] as $type => $number ) {
 			$job['notes'][] = 'nav_menu_item' === $type
@@ -1024,6 +1092,34 @@ final class Job {
 		do_action( 'mantrabrain_ajax_dummy_xml_imported', $job['site']['config'], $job['site']['slug'] );
 
 		return true;
+	}
+
+	/**
+	 * Images that could not be fetched fill a page when a demo server is slow. Some of them are enough.
+	 *
+	 * @param string[] $notes
+	 * @return string[]
+	 */
+	private static function few( $notes ) {
+		/* translators: 1: name of an image, 2: error */
+		$start  = strstr( __( 'Could not fetch the image "%1$s": %2$s', 'blocklify-ai' ), '%1$s', true );
+		$images = $start ? array_filter(
+			$notes,
+			static function ( $note ) use ( $start ) {
+				return 0 === strpos( $note, $start );
+			}
+		) : array();
+
+		if ( count( $images ) < 6 ) {
+			return $notes;
+		}
+
+		$rest   = array_slice( $images, 3, null, true );
+		$notes  = array_values( array_diff_key( $notes, $rest ) );
+		/* translators: %d: number of images */
+		$notes[] = sprintf( __( '%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there.', 'blocklify-ai' ), count( $rest ) );
+
+		return $notes;
 	}
 
 	/**
@@ -1140,9 +1236,24 @@ final class Job {
 		$front = (int) get_option( 'page_on_front' );
 		$pages = Content::ids( "p.post_type = 'page' AND p.post_status IN ('publish', 'draft')", 0, $job['record'] );
 
+		$is_front = 'page' === get_option( 'show_on_front' ) && in_array( $front, $pages, true );
+		$link     = home_url( '/' );
+
+		// A launch that does not take the front page shows its own home page, a draft as a preview.
+		if ( ! $is_front && ! empty( $job['args']['project'] ) ) {
+			$made = \Blocklify\Builder\Sites::get( $job['args']['project'] );
+
+			foreach ( $made ? $made['pages'] : array() as $page ) {
+				if ( $page['home'] && $page['post_id'] && get_post( $page['post_id'] ) ) {
+					$is_front = (int) $page['post_id'] === $front && 'page' === get_option( 'show_on_front' );
+					$link     = $is_front ? $link : ( 'publish' === get_post_status( $page['post_id'] ) ? get_permalink( $page['post_id'] ) : get_preview_post_link( $page['post_id'] ) );
+				}
+			}
+		}
+
 		$job['result'] = array(
-			'url'       => home_url( '/' ),
-			'front'     => 'page' === get_option( 'show_on_front' ) && in_array( $front, $pages, true ) ? $front : 0,
+			'url'       => $link,
+			'front'     => $is_front ? $front : 0,
 			'edit'      => $pages ? get_edit_post_link( in_array( $front, $pages, true ) ? $front : $pages[0], 'raw' ) : '',
 			'customize' => current_user_can( 'customize' ) ? admin_url( wp_is_block_theme() ? 'site-editor.php' : 'customize.php' ) : '',
 		);
@@ -1169,6 +1280,10 @@ final class Job {
 	 */
 	private static function step_remove( &$job, $until ) {
 		if ( ! $job['state'] ) {
+			if ( in_array( 'restore', $job['steps'], true ) ) {
+				Backup::look( $job['record'] );
+			}
+
 			list( $kept, $back ) = Composer::undo( $job['record'] );
 
 			if ( $back ) {
@@ -1190,7 +1305,7 @@ final class Job {
 
 		if ( $done && $notes['kept'] ) {
 			/* translators: %d: number of posts and images */
-			$job['notes'][] = sprintf( __( '%d items stay, because you changed them or still use them.', 'blocklify-ai' ), $notes['kept'] );
+			$job['notes'][] = sprintf( _n( '%d item stays, because you changed it or still use it.', '%d items stay, because you changed them or still use them.', $notes['kept'], 'blocklify-ai' ), $notes['kept'] );
 		}
 		if ( $done && ! empty( $notes['off'] ) ) {
 			/* translators: %d: number of products */
@@ -1204,6 +1319,17 @@ final class Job {
 	 * Undo: setup.
 	 */
 	private static function step_restore( &$job, $until ) {
-		return Backup::restore();
+		$said = Backup::restore();
+
+		if ( is_wp_error( $said ) ) {
+			return $said;
+		}
+
+		if ( $said ) {
+			/* translators: %s: list, for example "2 widgets, the tagline" */
+			$job['notes'][] = sprintf( __( 'You have changed these since then, so they stay as they are: %s.', 'blocklify-ai' ), implode( ', ', $said ) );
+		}
+
+		return true;
 	}
 }

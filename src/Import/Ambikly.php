@@ -180,6 +180,8 @@ final class Ambikly {
 				if ( is_wp_error( $found ) ) {
 					/* translators: 1: name of an image, 2: error */
 					$state['notes'][] = sprintf( __( 'Could not fetch the image "%1$s": %2$s', 'blocklify-ai' ), wp_basename( $value ), $found->get_error_message() );
+
+					$state['counts']['failed'] = isset( $state['counts']['failed'] ) ? $state['counts']['failed'] + 1 : 1;
 					return '';
 				}
 

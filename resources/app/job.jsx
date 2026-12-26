@@ -82,17 +82,17 @@ export const JobView = ( { job, onDone } ) => {
 			setError( e.message );
 		}
 	};
+	const isUndo = job.type === 'undo';
 	const cancel = async () => {
 		setError( '' );
 		try {
 			update( await api( 'POST', '/job/cancel' ) );
 			refresh().catch( () => {} );
-			toast( __( 'Stopped. What was made so far can be undone in the history.', 'blocklify-ai' ) );
+			toast( isUndo ? __( 'Stopped. Press Undo again to finish it.', 'blocklify-ai' ) : __( 'Stopped. What was made so far can be undone.', 'blocklify-ai' ) );
 		} catch ( e ) {
 			setError( e.message );
 		}
 	};
-	const isUndo = job.type === 'undo';
 	const done = job.status === 'done';
 	const current = job.steps.find( ( s ) => s.state === 'running' || s.state === 'failed' );
 	return (
@@ -112,7 +112,7 @@ export const JobView = ( { job, onDone } ) => {
 				</ol>
 			</> }
 
-			{ job.status === 'running' && ! job.lost && <p className="bk-job__hint">{ __( 'You can close this page. The work goes on in the background and you find it here again.', 'blocklify-ai' ) }</p> }
+			{ job.status === 'running' && ! job.lost && <p className="bk-job__hint">{ ! job.background ? __( 'Keep this page open until it is done.', 'blocklify-ai' ) : __( 'You can close this page. The work goes on in the background and you find it here again.', 'blocklify-ai' ) }</p> }
 			{ job.lost && <Notice kind="warning" action={ <Button small onClick={ resume }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ job.lost }</Notice> }
 			{ job.error && <Notice kind="error">{ job.error }</Notice> }
 			{ error && <Notice kind="error">{ error }</Notice> }
@@ -129,15 +129,16 @@ export const JobView = ( { job, onDone } ) => {
 				{ job.status === 'failed' && <Button kind="primary" icon="refresh-cw" onClick={ resume }>{ __( 'Continue', 'blocklify-ai' ) }</Button> }
 				{ ( job.status === 'failed' || job.status === 'running' ) && <Button onClick={ () => setStop( true ) }>{ __( 'Stop', 'blocklify-ai' ) }</Button> }
 				{ done && ! isUndo && <>
-					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button>
+					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ imported || job.result.front ? __( 'Look at the site', 'blocklify-ai' ) : __( 'Look at the pages', 'blocklify-ai' ) }</Button>
 					{ imported && job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
 					{ imported && job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
 					{ mine && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				</> }
+				{ done && isUndo && <Button icon="external-link" href={ boot.urls.home } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button> }
 				{ job.status === 'cancelled' && ! isUndo && ( store.history || [] ).some( ( i ) => i.id === job.record && i.undo ) && <Button kind="primary" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				{ ( done || job.status === 'cancelled' ) && ( onDone ? <Button onClick={ onDone }>{ __( 'Go on in the studio', 'blocklify-ai' ) }</Button> : <Button kind={ isUndo ? 'primary' : 'ghost' } href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> ) }
 			</div>
-			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ __( 'What was made so far stays, and you can undo it in the history.', 'blocklify-ai' ) }</p></Confirm> }
+			{ stop && <Confirm title={ __( 'Stop here?', 'blocklify-ai' ) } yes={ __( 'Stop', 'blocklify-ai' ) } danger onYes={ cancel } onClose={ () => setStop( false ) }><p>{ isUndo ? __( 'What is removed already stays removed. You can go on with Undo later.', 'blocklify-ai' ) : __( 'What was made so far stays, and you can undo it.', 'blocklify-ai' ) }</p></Confirm> }
 			{ undo && <UndoDialog item={ { id: job.record, title: job.title, type: job.type } } onClose={ () => setUndo( false ) } /> }
 		</div>
 	);

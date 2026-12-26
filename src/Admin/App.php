@@ -39,6 +39,7 @@ final class App {
 	public static function hooks() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'welcome' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'renamed' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( BLOCKLIFY_AI_FILE ), array( __CLASS__, 'links' ) );
 	}
@@ -100,6 +101,24 @@ final class App {
 
 		wp_safe_redirect( blocklify_ai_url() );
 		exit;
+	}
+
+	/**
+	 * After the update from 1.x the name in the menu is a new one. Say so once, on the two screens people come to.
+	 */
+	public static function renamed() {
+		if ( ! get_option( 'blocklify_ai_renamed' ) || ! Access::build() || ! in_array( $GLOBALS['pagenow'], array( 'plugins.php', 'index.php' ), true ) ) {
+			return;
+		}
+
+		echo '<div class="notice notice-info"><p><strong>' . esc_html( self::news() ) . '</strong> <a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'See what is new', 'blocklify-ai' ) . '</a></p></div>';
+	}
+
+	/**
+	 * @return string
+	 */
+	private static function news() {
+		return __( 'MantraBrain Starter Sites is now called Blocklify AI. Your site has not changed.', 'blocklify-ai' );
 	}
 
 	/**
@@ -248,6 +267,11 @@ final class App {
 	public static function data() {
 		$theme = wp_get_theme();
 		$looks = array();
+		$news  = get_option( 'blocklify_ai_renamed' ) ? self::news() : '';
+
+		if ( $news && ! wp_doing_ajax() && ! wp_is_serving_rest_request() ) {
+			delete_option( 'blocklify_ai_renamed' );
+		}
 
 		foreach ( Styles::looks() as $id => $look ) {
 			$styles  = Styles::clean( $look['styles'] );
@@ -293,8 +317,10 @@ final class App {
 				'known' => (bool) $known,
 				'block' => wp_is_block_theme(),
 			),
+			'renamed'     => $news,
 			'urls'        => array(
 				'home'       => home_url( '/' ),
+				'pages'      => admin_url( 'edit.php?post_type=page' ),
 				'admin'      => admin_url(),
 				'app'        => blocklify_ai_url(),
 				'connectors' => admin_url( 'options-connectors.php' ),

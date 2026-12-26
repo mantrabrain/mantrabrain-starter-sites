@@ -82,6 +82,7 @@ final class Plugin {
 		}
 
 		add_action( 'init', array( $this, 'textdomain' ), 1 );
+		add_filter( 'wpmu_drop_tables', array( \Blocklify\Lists\Index::class, 'drop' ), 10, 2 );
 		add_filter( 'load_script_translation_file', array( $this, 'script_translations' ), 10, 3 );
 
 		do_action( 'blocklify_ai_loaded' );
@@ -127,6 +128,9 @@ final class Plugin {
 		if ( ! is_network_admin() ) {
 			set_transient( 'blocklify_ai_welcome', 1, 30 );
 		}
+
+		// Days on which a page changes were taken off the calendar when the plugin was switched off.
+		add_action( 'shutdown', array( \Blocklify\Design\When::class, 'plan_all' ) );
 	}
 
 	/**
