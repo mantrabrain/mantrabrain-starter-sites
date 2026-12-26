@@ -272,11 +272,11 @@ export const UndoDialog = ( { item, onClose } ) => {
 			{ error && <Notice kind="error">{ error }</Notice> }
 			{ look && look.theme && <Notice kind="warning" action={ boot.can.import && <Button small busy={ busy } onClick={ activate }>{ sprintf( /* translators: %s: name of a theme */ __( 'Activate %s', 'blocklify-ai' ), look.theme.name ) }</Button> }>{ sprintf( /* translators: %s: name of a theme */ __( 'The earlier setup belongs to the theme %s. Activate it first. You can change back to the present theme afterwards.', 'blocklify-ai' ), look.theme.name ) }</Notice> }
 			{ look && <ul className="bk-will">
-				{ gone.length > 0 && <li><Icon name="trash-2" /><span><strong>{ __( 'Goes', 'blocklify-ai' ) }</strong> { gone.join( ', ' ) }</span></li> }
-				{ look.back.length > 0 && <li><Icon name="undo-2" /><span><strong>{ __( 'As it was before', 'blocklify-ai' ) }</strong> { names( look.back ) }</span></li> }
-				{ look.setup && <li><Icon name="undo-2" /><span><strong>{ __( 'As it was before', 'blocklify-ai' ) }</strong> { __( 'menus, front page and design', 'blocklify-ai' ) }</span></li> }
+				{ gone.length > 0 && <li><Icon name="trash-2" /><span><strong>{ __( 'Is removed:', 'blocklify-ai' ) }</strong> { gone.join( ', ' ) }</span></li> }
+				{ look.back.length > 0 && <li><Icon name="undo-2" /><span><strong>{ __( 'Goes back to what it was:', 'blocklify-ai' ) }</strong> { names( look.back ) }</span></li> }
+				{ look.setup && <li><Icon name="undo-2" /><span><strong>{ __( 'Goes back to what it was:', 'blocklify-ai' ) }</strong> { __( 'menus, front page and design', 'blocklify-ai' ) }</span></li> }
 				{ look.later > 0 && <li><Icon name="history" /><span>{ sprintf( _n( '%d page stays, because a later launch has changed it. Undo that one to go back further.', '%d pages stay, because a later launch has changed them. Undo that one to go back further.', look.later, 'blocklify-ai' ), look.later ) }</span></li> }
-				{ stay.length > 0 && <li><Icon name="shield-check" /><span><strong>{ __( 'Stays, because you changed it', 'blocklify-ai' ) }</strong> { stay.join( ', ' ) }</span></li> }
+				{ stay.length > 0 && <li><Icon name="shield-check" /><span><strong>{ __( 'Stays, because you changed it:', 'blocklify-ai' ) }</strong> { stay.join( ', ' ) }</span></li> }
 				{ isLaunch && <li><Icon name="shield-check" />{ __( 'Your work in the studio stays. You can launch it again.', 'blocklify-ai' ) }</li> }
 			</ul> }
 		</Confirm>

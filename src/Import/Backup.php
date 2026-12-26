@@ -82,7 +82,8 @@ final class Backup {
 	private static function read($name) {
 		$value = get_option($name, null);
 
-		return null === $value ? null : array($value);
+		// The database knows only texts, but until the request ends a number may still be a number.
+		return null === $value ? null : array(is_scalar($value) ? (string) $value : $value);
 	}
 
 	/**

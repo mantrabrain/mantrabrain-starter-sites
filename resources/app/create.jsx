@@ -1,6 +1,6 @@
 /* Three easy steps to a website: what, who, look. The preview shows the own site while people type. */
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, sectionBySlug, studioSections } from './core.js';
+import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, sectionBySlug, studioSections, factList } from './core.js';
 import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } from './ui.jsx';
 import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
@@ -144,7 +144,6 @@ export const FactFields = ( { facts, onChange, only } ) => {
 const BringOver = ( { facts, setFacts, onText } ) => {
 	const [ url, setUrl ] = useState( '' );
 	const [ state, setState ] = useState( {} );
-	const names = boot.fact_labels;
 	const read = async ( e ) => {
 		e.preventDefault();
 		setState( { busy: true } );
@@ -165,7 +164,7 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			{ state.taken && ( state.taken.length || state.pages.length
 				? <Notice kind="success">{ [
-					state.taken.length && sprintf( /* translators: %s: list such as "name, phone" */ __( 'Found: %s.', 'blocklify-ai' ), state.taken.map( ( f ) => names[ f ] || f ).join( ', ' ) ),
+					state.taken.length && sprintf( /* translators: %s: list such as "name, phone" */ __( 'Found: %s.', 'blocklify-ai' ), factList( state.taken ) ),
 					onText && state.pages.length && sprintf( /* translators: %s: list of pages */ __( 'Texts read from: %s.', 'blocklify-ai' ), state.pages.join( ', ' ) ),
 					__( 'Look over it below.', 'blocklify-ai' ),
 				].filter( Boolean ).join( ' ' ) }</Notice>

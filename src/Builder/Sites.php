@@ -88,14 +88,6 @@ final class Sites {
 	 * @return string[]
 	 */
 	public static function default_facts() {
-		$shop = '';
-
-		if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_page_permalink' ) ) {
-			$shop = wc_get_page_permalink( 'shop' );
-		} else {
-			$shop = self::ambikly_page( 'shop' );
-		}
-
 		return array(
 			'name'    => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 			'tagline' => wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES ),
@@ -103,8 +95,17 @@ final class Sites {
 			'email'   => (string) Settings::get( 'fact_email' ),
 			'address' => (string) Settings::get( 'fact_address' ),
 			'hours'   => (string) Settings::get( 'fact_hours' ),
-			'shop'    => $shop ? $shop : '',
+			'shop'    => self::shop(),
 		);
+	}
+
+	/**
+	 * Address of the shop.
+	 *
+	 * @return string
+	 */
+	private static function shop() {
+		return class_exists( 'WooCommerce' ) && function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : self::ambikly_page( 'shop' );
 	}
 
 	/**
@@ -155,7 +156,8 @@ final class Sites {
 		}
 		if ( empty( $facts['shop'] ) ) {
 			// The shop may be younger than the website.
-			$facts['shop'] = self::default_facts()['shop'];
+			// Not from default_facts(): the preview asks this for the name of the site.
+			$facts['shop'] = self::shop();
 		}
 
 		return $facts;

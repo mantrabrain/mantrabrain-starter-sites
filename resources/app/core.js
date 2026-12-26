@@ -159,11 +159,29 @@ export const toPlain = ( html ) => {
 	return box.content.textContent;
 };
 
+/* Facts in the middle of a sentence: "Fill in: phone number, address". */
+export const factNames = {
+	name: __( 'name', 'blocklify-ai' ),
+	tagline: __( 'what you do', 'blocklify-ai' ),
+	phone: __( 'phone number', 'blocklify-ai' ),
+	email: __( 'email', 'blocklify-ai' ),
+	address: __( 'address', 'blocklify-ai' ),
+	hours: __( 'opening hours', 'blocklify-ai' ),
+	shop: __( 'address of the shop page', 'blocklify-ai' ),
+};
+export const factList = ( facts ) => facts.map( ( f ) => factNames[ f ] || f ).join( ', ' );
+
+/* The facts of the website that is open, for titles such as "The people behind {name}". */
+let known = {};
+export const knowFacts = ( facts ) => {
+	known = facts;
+};
+
 /* What a section is called in lists: by its title, or by the first title in its boxes. */
 export const titleOf = ( item ) => {
 	const pieces = ( item.data.boxes || [] ).flatMap( ( b ) => b.pieces || [] );
 	const words = item.data.title || pieces.find( ( p ) => p.kind === 'title' && p.text )?.text || pieces.find( ( p ) => p.text )?.text || '';
-	const line = toPlain( words ).trim().split( '\n' )[ 0 ];
+	const line = toPlain( words ).replace( /\{([a-z]+)\}/g, ( m, f ) => known[ f ] || ( factNames[ f ] ? '…' : m ) ).trim().split( '\n' )[ 0 ];
 	return ( line.length > 60 ? line.slice( 0, 58 ).trim() + ' …' : line ) || sectionBySlug[ item.section ]?.title || item.section;
 };
 export const toHtml = ( text ) => String( text || '' ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /\r?\n/g, '<br>' );

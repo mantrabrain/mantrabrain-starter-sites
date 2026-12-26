@@ -261,10 +261,9 @@ final class Job {
 			}
 		}
 
-		$more = count( Extras::get( $record ) );
-
-		if ( $more ) {
-			$gone['product'] = ( isset( $gone['product'] ) ? $gone['product'] : 0 ) + $more;
+		foreach ( Extras::get( $record ) as $row ) {
+			$kind          = 'product' === $row[0] ? 'product' : 'terms';
+			$gone[ $kind ] = isset( $gone[ $kind ] ) ? $gone[ $kind ] + 1 : 1;
 		}
 
 		$setup = \Blocklify\Core\Access::import() ? Backup::outlook( $record ) : null;
@@ -1235,6 +1234,13 @@ final class Job {
 
 		$front = (int) get_option( 'page_on_front' );
 		$pages = Content::ids( "p.post_type = 'page' AND p.post_status IN ('publish', 'draft')", 0, $job['record'] );
+
+		// Photos that came along with products and texts count as well.
+		$photos = count( Content::ids( "p.post_type = 'attachment'", 0, $job['record'] ) );
+
+		if ( $photos ) {
+			$job['counts']['attachment'] = $photos;
+		}
 
 		$is_front = 'page' === get_option( 'show_on_front' ) && in_array( $front, $pages, true );
 		$link     = home_url( '/' );

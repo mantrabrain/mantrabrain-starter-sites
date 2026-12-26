@@ -1,6 +1,6 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
-import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf } from './core.js';
+import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf, knowFacts, factList } from './core.js';
 import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
@@ -147,6 +147,7 @@ const Workshop = ( { first } ) => {
 
 	const page = doc.pages.find( ( p ) => p.id === pageId ) || doc.pages[ 0 ];
 	const facts = { ...doc.facts, name: doc.facts.name || doc.title };
+	knowFacts( facts );
 
 	/* ---- Saving ---- */
 
@@ -1205,9 +1206,8 @@ const useTodo = ( doc, show, facts, openShop, open ) => {
 	const { shop, news } = useStore();
 	const sells = shop.plugin && ! shop.total && doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ) );
 	const todo = useMemo( () => check( doc ), [ doc ] );
-	const names = boot.fact_labels;
 	return [
-		todo.facts.length && { key: 'facts', icon: 'info', text: sprintf( /* translators: %s: list such as "Phone, Email" */ __( 'Fill in: %s', 'blocklify-ai' ), todo.facts.map( ( f ) => names[ f ] || f ).join( ', ' ) ), run: facts },
+		todo.facts.length && { key: 'facts', icon: 'info', text: sprintf( /* translators: %s: list such as "Phone, Email" */ __( 'Fill in: %s', 'blocklify-ai' ), factList( todo.facts ) ), run: facts },
 		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), titleOf( item ), page.title ), run: () => show( page.id, item.id ) } ) ),
 		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
@@ -1832,7 +1832,6 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 	const [ started, setStarted ] = useState( '' );
 	const [ o, setO ] = useState( { publish: boot.page_status === 'publish', front: doc.scope === 'site' && doc.status !== 'live', menu: doc.scope === 'site' && doc.status !== 'live' && doc.source !== 'move', identity: doc.scope === 'site' && doc.status !== 'live' && !! doc.facts.name, whole_site: doc.status === 'live' ? doc.styles.whole_site : own, replace: true, overwrite: [] } );
 	const todo = useMemo( () => check( doc ), [ doc ] );
-	const names = Object.fromEntries( Object.entries( boot.fact_labels ).concat( [ [ 'shop', __( 'Address of your shop page', 'blocklify-ai' ) ] ] ) );
 	const load = async () => {
 		setError( '' );
 		if ( ! await save() ) {
@@ -1897,7 +1896,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 				<section>
 					<h3>{ __( 'A last look', 'blocklify-ai' ) }</h3>
 					{ ! issues && <Notice kind="success">{ __( 'Nothing is missing.', 'blocklify-ai' ) }</Notice> }
-					{ todo.facts.length > 0 && <div className="bk-issue"><Icon name="info" /><div><strong>{ __( 'Facts you have not filled in', 'blocklify-ai' ) }</strong><p>{ todo.facts.map( ( f ) => names[ f ] || f ).join( ', ' ) }. { __( 'Lines with them are left out.', 'blocklify-ai' ) }</p><Button small onClick={ facts }>{ __( 'Fill in', 'blocklify-ai' ) }</Button></div></div> }
+					{ todo.facts.length > 0 && <div className="bk-issue"><Icon name="info" /><div><strong>{ __( 'Facts you have not filled in', 'blocklify-ai' ) }</strong><p>{ sprintf( /* translators: %s: list such as "phone number, email" */ __( 'Missing: %s. Lines with them are left out.', 'blocklify-ai' ), factList( todo.facts ) ) }</p><Button small onClick={ facts }>{ __( 'Fill in', 'blocklify-ai' ) }</Button></div></div> }
 					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><Some rows={ todo.samples.map( ( x, i ) => where( x, i ) ) } /></div></div> }
 					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><Some rows={ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
 					{ todo.empty.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Empty pages', 'blocklify-ai' ) }</strong><p>{ todo.empty.map( ( p ) => p.title ).join( ', ' ) }</p></div></div> }

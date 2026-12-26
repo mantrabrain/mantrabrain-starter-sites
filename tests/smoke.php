@@ -229,6 +229,14 @@ $smoke = new class() {
 	 * The menu in levels, and which header stands where.
 	 */
 	private function frames() {
+		// The preview gives WordPress the name of the website, and asks for it here.
+		$name = static function () {
+			return Sites::facts( array( 'title' => 'Smoke', 'facts' => array( 'name' => '', 'shop' => '' ) ) )['name'];
+		};
+		add_filter( 'pre_option_blogname', $name );
+		$this->check( 'Smoke' === get_bloginfo( 'name' ), 'The name of a website is not the one of its preview.' );
+		remove_filter( 'pre_option_blogname', $name );
+
 		$long = str_repeat( 'x', 900 );
 		$rows = \Blocklify\Builder\Menu::clean(
 			array(
@@ -486,10 +494,13 @@ $smoke = new class() {
 				return $this->finish()['record'];
 			};
 			$undo = function ( $record ) {
+				// Another request reads numbers as texts.
+				wp_cache_flush();
 				$plan = $this->rest( 'GET', '/undo', array( 'record' => $record ) )->get_data();
 				$this->rest( 'POST', '/undo', array( 'record' => $record ) );
 				$job = $this->finish();
 				$this->check( 'done' === $job['status'], 'An undo ends with ' . $job['error'] );
+				$this->check( ! in_array( __( 'the front page', 'blocklify-ai' ), $plan['own'], true ), 'An undo says that somebody changed the front page, and nobody did.' );
 
 				return array( $plan, $job );
 			};
