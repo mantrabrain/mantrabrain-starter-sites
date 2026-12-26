@@ -4,6 +4,7 @@ import { useState, useId, createContext, useContext, useRef, useEffect } from '@
 import { __, _n, sprintf, boot, api, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Toggle, Choice, Dialog, Confirm, PhotoPicker, usePhoto, toast } from './ui.jsx';
 import { spansOf, withSpans } from './pieces.jsx';
+import { WhenFields } from './when.jsx';
 import { hexOf, veilOf, groundsOf, readable, readableAs } from './colors.js';
 
 /* Which screen is changed right now, and what the fields need to know of the website. */
@@ -275,6 +276,11 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 				<Pick label={ __( 'Cards and photos under the pointer', 'blocklify-ai' ) } value={ d.hover } onChange={ ( v ) => set( { hover: v } ) } options={ [ [ '', __( 'Stand still', 'blocklify-ai' ) ], [ 'lift', __( 'Cards rise', 'blocklify-ai' ) ], [ 'glow', __( 'Cards glow', 'blocklify-ai' ) ], [ 'zoom', __( 'Photos grow', 'blocklify-ai' ) ] ] } />
 				<Pick label={ __( 'As people scroll to it', 'blocklify-ai' ) } value={ d.move } onChange={ ( v ) => set( { move: v } ) } options={ [ [ '', styles.motion ? __( 'As in the look: rise a little', 'blocklify-ai' ) : __( 'As in the look: stand still', 'blocklify-ai' ) ], [ 'none', __( 'Stand still', 'blocklify-ai' ) ], [ 'rise', __( 'Rise', 'blocklify-ai' ) ], [ 'fade', __( 'Fade in', 'blocklify-ai' ) ], [ 'left', __( 'Come from the left', 'blocklify-ai' ) ], [ 'right', __( 'Come from the right', 'blocklify-ai' ) ], [ 'zoom', __( 'Grow', 'blocklify-ai' ) ] ] } help={ __( 'It needs no script. People who have switched off movement on their device see none.', 'blocklify-ai' ) } />
 			</Fold>
+			<Fold title={ __( 'When it is shown', 'blocklify-ai' ) } count={ count( d.when || {}, [ 'from', 'until', 'days', 'who' ] ) }>
+				<WhenFields value={ d.when } onChange={ ( v ) => edit( item.id, ( s ) => {
+					s.design = lean( { ...s.design, when: v } );
+				}, { sample: item.sample } ) } />
+			</Fold>
 			<Fold title={ __( 'Links and class', 'blocklify-ai' ) } count={ count( d, [ 'anchor', 'cls' ] ) }>
 				<AnchorField value={ d.anchor } taken={ page ? page.sections.filter( ( s ) => s.id !== item.id ).map( ( s ) => s.design.anchor ).filter( Boolean ) : [] } onChange={ ( v ) => rename( item.id, v ) } />
 				<Text label={ __( 'CSS class', 'blocklify-ai' ) } value={ d.cls || '' } spellCheck="false" onChange={ ( v ) => set( { cls: v || undefined }, 'cls' ) } help={ __( 'For your own CSS. Several with a space between them.', 'blocklify-ai' ) } />
@@ -325,12 +331,46 @@ const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
 	</>;
 };
 
+/* What a look with a name decides, as in Design/Part.php. The rest is the place of one box. */
+const namedKeys = [ 'ground', 'line', 'shade', 'pad', 'round' ];
+
+const NamedLook = ( { styles, named, look, setBoxes, onChange } ) => {
+	const list = styles.boxes || [];
+	const free = Object.fromEntries( Object.entries( look ).filter( ( [ k ] ) => ! namedKeys.includes( k ) && k !== 'as' ) );
+	const name = () => {
+		let n = 1;
+		while ( list.some( ( b ) => b.id === 'b' + n ) ) {
+			n++;
+		}
+		const id = 'b' + n;
+		setBoxes( [ ...list, { id, name: sprintf( /* translators: %d: number */ __( 'Box look %d', 'blocklify-ai' ), n ), look: Object.fromEntries( Object.entries( look ).filter( ( [ k ] ) => namedKeys.includes( k ) ) ) } ] );
+		onChange( { ...free, as: id } );
+	};
+	return <div className="bk-setting">
+		<Pick label={ __( 'Look of the box', 'blocklify-ai' ) } value={ named?.id } onChange={ ( v ) => onChange( v ? { ...free, as: v } : { ...free, ...( named ? named.look : {} ) } ) } options={ [ [ '', __( 'Its own', 'blocklify-ai' ) ], ...list.map( ( b ) => [ b.id, b.name ] ) ] } />
+		{ named ? <>
+			<Text label={ __( 'Name of this look', 'blocklify-ai' ) } value={ named.name } maxLength={ 40 } onChange={ ( v ) => setBoxes( list.map( ( b ) => ( b === named ? { ...b, name: v } : b ) ), 'boxn' + named.id ) } />
+			<p className="bk-muted">{ __( 'Background, line, shadow, space inside and corners change in every box with this look.', 'blocklify-ai' ) }</p>
+		</> : list.length < 20 && <Button small icon="bookmark" onClick={ name }>{ __( 'Give this look a name', 'blocklify-ai' ) }</Button> }
+	</div>;
+};
+
 export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
-	const { device, styles, design, data } = useContext( Screen );
-	const look = value && ! Array.isArray( value ) ? value : {};
+	const { device, styles, design, data, setBoxes } = useContext( Screen );
+	const mineLook = value && ! Array.isArray( value ) ? value : {};
+	// A box can go by a look with a name. Then its colours and edges are changed there, for all of them.
+	const named = box && ( styles.boxes || [] ).find( ( b ) => b.id === mineLook.as );
+	const look = named ? { ...Object.fromEntries( Object.entries( mineLook ).filter( ( [ k ] ) => ! namedKeys.includes( k ) ) ), ...named.look } : mineLook;
 	const own = short[ device ];
 	const small = own ? look[ own ] || {} : look;
-	const set = ( part, live ) => onChange( lean( own ? { ...look, [ own ]: lean( { ...small, ...part } ) } : { ...look, ...part } ), live );
+	const put = ( part, live ) => {
+		const all = Object.entries( part );
+		const there = named ? all.filter( ( [ k ] ) => namedKeys.includes( k ) ) : [];
+		there.length && setBoxes( styles.boxes.map( ( b ) => ( b === named ? { ...b, look: lean( { ...b.look, ...Object.fromEntries( there ) } ) } : b ) ), 'box' + named.id );
+		const here = named ? all.filter( ( [ k ] ) => ! namedKeys.includes( k ) ) : all;
+		( here.length || ! there.length ) && onChange( lean( { ...mineLook, ...Object.fromEntries( here ) } ), live );
+	};
+	const set = ( part, live ) => ( own ? onChange( lean( { ...mineLook, [ own ]: lean( { ...small, ...part } ) } ), live ) : put( part, live ) );
 	const words = [ 'title', 'text', 'list', 'number', 'quote' ].includes( kind );
 	const wide = [ 'photo', 'video' ].includes( kind );
 	const icon = kind === 'icon';
@@ -350,8 +390,9 @@ export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 	const sides = [ [ '', box ? __( 'As in the section', 'blocklify-ai' ) : __( 'As in the box', 'blocklify-ai' ) ], [ 'left', __( 'Left', 'blocklify-ai' ) ], [ 'center', __( 'In the middle', 'blocklify-ai' ) ], [ 'right', __( 'Right', 'blocklify-ai' ) ] ];
 	return <Fold title={ box ? __( 'Design of the box', 'blocklify-ai' ) : __( 'Design', 'blocklify-ai' ) } name={ box ? 'box' : 'part' } count={ Object.keys( look ).length }>
 		{ own && ! box && <ScreenSign>{ __( 'What you change here does not touch the other screens.', 'blocklify-ai' ) }</ScreenSign> }
+		{ box && ! own && <NamedLook styles={ styles } named={ named } look={ mineLook } setBoxes={ setBoxes } onChange={ ( v ) => onChange( lean( v ) ) } /> }
 		{ box && <ColorPick label={ __( 'Background', 'blocklify-ai' ) } value={ look.ground } onBack={ () => set( { ground: undefined } ) } onChange={ ( v, live ) => set( { ground: v }, live ) } /> }
-		{ box && <BoxDesign look={ look } set={ ( part, live, always ) => ( always ? onChange( lean( { ...look, ...part } ) ) : set( part, live ) ) } own={ own } at={ at } data={ data } onBoxes={ onBoxes } /> }
+		{ box && <BoxDesign look={ look } set={ ( part, live, always ) => ( always ? onChange( lean( { ...mineLook, ...part } ) ) : set( part, live ) ) } own={ own } at={ at } data={ data } onBoxes={ onBoxes } /> }
 		{ can && <Toggle label={ __( 'Beside the part before it', 'blocklify-ai' ) } checked={ !! look.beside } onChange={ ( v ) => set( { beside: v || undefined } ) } /> }
 		{ ( words && kind !== 'answer' || icon ) && <Amount label={ __( 'Exact size', 'blocklify-ai' ) } value={ small.size } standard={ ( own && look.size ) || sizes[ kind ] } min={ 11 } max={ 200 } onChange={ ( v ) => set( { size: v }, true ) } /> }
 		{ wide && <Amount label={ __( 'Width', 'blocklify-ai' ) } value={ small.width } standard={ ( own && look.width ) || 100 } min={ 10 } max={ 100 } unit="%" onChange={ ( v ) => set( { width: v }, true ) } /> }

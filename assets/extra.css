@@ -1,0 +1,27 @@
+/* Countdown, map, share, contents. See src/Blocks/Extra.php. */
+.bk-count__time{display:flex;flex-wrap:wrap;gap:12px 28px}
+.bk-count.has-text-align-center .bk-count__time,.bk-share.has-text-align-center ul{justify-content:center}
+.bk-count.has-text-align-right .bk-count__time,.bk-share.has-text-align-right ul{justify-content:flex-end}
+.bk-count__time span{display:grid;min-width:2.2em;text-align:center}
+.bk-count__time b{font-size:clamp(32px,4.6vw,56px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bk-count__time small{font-size:14px;line-height:1.5}
+.bk-count p{margin:0}.bk-count__label{margin:0 0 10px!important;font-weight:600}
+.bk-map details{overflow:clip;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:var(--bk-radius,14px)}
+.bk-map summary{display:grid!important;justify-items:center;align-content:center;gap:12px!important;min-height:min(var(--bk-high),46vh);padding:28px;text-align:center;list-style:none;cursor:pointer;background:color-mix(in srgb,currentColor 5%,transparent)}
+.bk-map summary::-webkit-details-marker{display:none}.bk-map summary::after{content:none!important}
+.bk-map summary b{font-size:19px;font-weight:600;line-height:1.4}
+.bk-map summary span{padding:11px 20px;border-radius:var(--bk-button-radius,10px);background:var(--bk-button,var(--bk-primary,#1f5eff));color:var(--bk-on-button,var(--bk-on-primary,#fff));font-size:16px;font-weight:600}
+.bk-map summary small{font-size:14px}
+.bk-map details[open]>summary{display:none!important}
+.bk-map iframe{display:block;width:100%;height:var(--bk-high);margin:0!important;border:0}
+.bk-map p{margin:10px 0 0;font-size:15px}
+.bk-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.bk-share.has-text-align-center{justify-content:center}.bk-share.has-text-align-right{justify-content:flex-end}
+.bk-share p{margin:0;font-weight:600}
+.bk-share ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.bk-share li{margin:0}
+.bk-share a{display:block;padding:8px 14px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:var(--bk-button-radius,10px);color:inherit;font-size:15px;line-height:1.5;text-decoration:none}
+.bk-share a:hover{border-color:currentColor}
+.bk-contents{padding:20px 24px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:var(--bk-radius,14px)}
+.bk-contents p{margin:0 0 8px;font-weight:600}.bk-contents ol{margin:0;padding-inline-start:20px}.bk-contents li{margin:4px 0;line-height:1.5}.bk-contents .is-inner{margin-inline-start:18px}
+/* Between other blocks, in themes that leave no room. */
+:where(.bk-count,.bk-map,.bk-share,.bk-contents){margin-block:24px}
+:where(.bk-section) :where(.bk-count,.bk-map,.bk-share,.bk-contents){margin-block:0}

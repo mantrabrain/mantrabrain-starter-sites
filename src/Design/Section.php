@@ -98,6 +98,11 @@ final class Section {
 			$clean['cls'] = substr( $class, 0, 200 );
 		}
 
+		$when = When::clean( isset( $input['when'] ) ? $input['when'] : null );
+		if ( $when ) {
+			$clean['when'] = $when;
+		}
+
 		return $clean;
 	}
 
@@ -235,6 +240,9 @@ final class Section {
 		}
 		if ( isset( $d['cls'] ) ) {
 			$classes[] = $d['cls'];
+		}
+		if ( isset( $d['when'] ) ) {
+			$classes = array_merge( $classes, When::classes( $d['when'] ) );
 		}
 
 		return implode( ' ', $classes );

@@ -181,6 +181,7 @@ final class Stories {
 		}
 
 		return array(
+			'types'  => Types::for_screen(),
 			'total'  => self::count(),
 			'topics' => $topics,
 			'top'    => array_slice( wp_list_pluck( self::topics(), 'term_id' ), 0, 9 ),
@@ -522,7 +523,7 @@ final class Stories {
 	 * @return string
 	 */
 	public static function css() {
-		return '.bk-stories .wp-block-post-template{margin-block:0}'
+		return '.bk-stories .wp-block-post-template{margin-block:0}.bk-loop .wp-block-post-template{margin-inline:0;padding:0}.bk-loop.bk-cards .wp-block-post.wp-block-post:not(:has(.wp-block-post-featured-image)){border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:var(--bk-radius,14px);background:none}'
 			. '.bk-stories .wp-block-post{min-width:0}'
 			. '.bk-storyhead a{text-decoration:none!important}.bk-storyhead a:hover{text-decoration:underline!important}'
 			. '.bk-section .wp-block-columns:has(.bk-stories){gap:36px clamp(28px,4vw,52px);margin-bottom:0}.bk-section .wp-block-columns:has(.bk-line){gap:8px 24px}'

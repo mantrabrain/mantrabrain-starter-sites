@@ -8,6 +8,7 @@
 use Blocklify\Design\Section;
 use Blocklify\Partners\Courses;
 use Blocklify\Partners\Partners;
+use Blocklify\Blocks\Others;
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
@@ -170,9 +171,9 @@ return array(
 		'when'        => $has_code( 'sikshya_membership_levels' ),
 		'fields'      => F::intro( 'Membership', 'All courses, one price', '' ),
 		'render'      => static function ( $d, $t ) {
-			$note = Library::is_marked() && '' === trim( do_shortcode( '[sikshya_membership_levels]' ) ) ? $t->text( __( 'Your membership levels stand here once you have made them in Sikshya Pro. Until then visitors do not see this section.', 'blocklify-ai' ), 'm', true ) : '';
+			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:levels' ) ) ) ? $t->text( __( 'Your membership levels stand here once you have made them in Sikshya Pro. Until then visitors do not see this section.', 'blocklify-ai' ), 'm', true ) : '';
 
-			return $t->section( $t->intro( $d, true ) . $note . Blocks::maybe( '[sikshya_membership_levels]' ) );
+			return $t->section( $t->intro( $d, true ) . $note . Blocks::maybe( 'sikshya:levels' ) );
 		},
 	),
 	'courses-leaderboard' => array(
@@ -183,9 +184,9 @@ return array(
 		'tone'        => 'soft',
 		'fields'      => F::intro( 'Students', 'Who is ahead this week', '' ),
 		'render'      => static function ( $d, $t ) {
-			$note = Library::is_marked() && '' === trim( do_shortcode( '[sikshya_leaderboard limit="10"]' ) ) ? $t->text( __( 'The list stands here once students have points. Until then visitors do not see this section.', 'blocklify-ai' ) ) : '';
+			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:leaderboard' ) ) ) ? $t->text( __( 'The list stands here once students have points. Until then visitors do not see this section.', 'blocklify-ai' ) ) : '';
 
-			return $t->section( $t->intro( $d ) . $note . Blocks::maybe( '[sikshya_leaderboard limit="10"]' ) );
+			return $t->section( $t->intro( $d ) . $note . Blocks::maybe( 'sikshya:leaderboard' ) );
 		},
 	),
 );

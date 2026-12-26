@@ -26,6 +26,11 @@ export const pack = ( doc, item ) => {
 			const page = doc.pages.find( ( p ) => p.id === id );
 			return page?.slug ? 'page:' + page.slug + ( place ? '#' + place : '' ) : value;
 		}
+		if ( field.type === 'look' && value?.as ) {
+			// The other website does not know this name, so the box takes the look along.
+			const { as, ...rest } = value;
+			value = { ...rest, ...( ( doc.styles.boxes || [] ).find( ( b ) => b.id === as )?.look || {} ) };
+		}
 		if ( field.type === 'look' && value ) {
 			return { ...value, ...( value.color ? { color: plain( value.color ) } : {} ), ...( value.ground ? { ground: plain( value.ground ) } : {} ) };
 		}

@@ -5,6 +5,7 @@
  * @package Blocklify
  */
 
+use Blocklify\Blocks\Extra;
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
@@ -14,19 +15,23 @@ defined( 'ABSPATH' ) || exit;
 
 $words = array( 'title', 'text', 'list', 'number', 'quote', 'answer', 'note' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'countdown', 'map', 'share', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
 	'question'   => F::text() + array( 'for' => array( 'answer' ) ),
 	'text'       => F::long() + array( 'for' => $words ),
 	'stars'      => array( 'type' => 'choice', 'choices' => array( '5', '4', '3', '2', '1' ), 'default' => '5', 'for' => array( 'stars' ) ),
-	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar' ) ),
+	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share' ) ),
 	'percent'    => F::text() + array( 'for' => array( 'bar' ) ),
 	'photos'     => F::items( array( 'photo' => F::photo() ), array(), 24 ) + array( 'for' => array( 'gallery' ) ),
 	'across'     => array( 'type' => 'choice', 'choices' => array( 'col2', 'col3', 'col4' ), 'default' => 'col3', 'for' => array( 'gallery' ) ),
 	'cells'      => F::long() + array( 'for' => array( 'table' ), 'help' => __( 'One row in each line, with | between the columns: Monday | 9 to 5', 'blocklify-ai' ) ),
 	'heads'      => array( 'type' => 'toggle', 'default' => true, 'for' => array( 'table' ) ),
 	'networks'   => F::items( array( 'url' => F::url() ), array(), 12 ) + array( 'for' => array( 'social' ) ),
-	'icon'       => array( 'type' => 'choice', 'choices' => array_keys( \Blocklify\Design\Classes::icons() ), 'default' => 'star', 'for' => array( 'icon', 'note' ) ),
+	'icon'       => array( 'type' => 'icon', 'default' => 'star', 'for' => array( 'icon', 'note' ) ),
 	'iconlook'   => array( 'type' => 'choice', 'choices' => array( 'plain', 'disc' ), 'default' => 'plain', 'for' => array( 'icon' ) ),
+	'day'        => array( 'type' => 'day', 'default' => '', 'for' => array( 'countdown' ) ),
+	'clocktime'  => F::text() + array( 'for' => array( 'countdown' ), 'help' => __( 'For example 18:30. Empty is midnight.', 'blocklify-ai' ) ),
+	'finished'   => F::text() + array( 'for' => array( 'countdown' ) ),
+	'place'      => F::text() + array( 'for' => array( 'map' ) ),
 	'photo'      => F::photo() + array( 'for' => array( 'photo' ) ),
 	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery' ) ),
 	'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
@@ -220,6 +225,25 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 			return $html ? Blocks::group( $html, ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
+		case 'countdown':
+		case 'map':
+		case 'share':
+			$t->part();
+			$say  = static function ( $text ) {
+				return trim( preg_replace( '/\{\{.*?\}\}/', '', $text ) );
+			};
+			$side = true === $aside ? 'center' : ( $aside ? 'right' : '' );
+			$data = array( 'textAlign' => $side, 'label' => $say( $p['label'] ) );
+
+			if ( 'countdown' === $p['kind'] ) {
+				$data += array( 'day' => $p['day'], 'time' => $say( $p['clocktime'] ), 'done' => $say( $p['finished'] ), 'note' => Extra::note( $p['day'], Library::plain( $data['label'] ) ) );
+			} elseif ( 'map' === $p['kind'] ) {
+				$place = Library::plain( str_replace( '<br>', ' ', $say( $p['place'] ) ) );
+				$data  = array( 'address' => $place, 'link' => $place ? Extra::map_url( $place ) : '' );
+			}
+
+			return Blocks::group( Extra::markup( $p['kind'], $data ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'heading' ) ) ) ) );
+
 		case 'line':
 			return Blocks::line( $t->color( 'line' ) );
 
@@ -229,7 +253,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return Blocks::space( $sizes[ $p['size'] ] );
 
 		case 'shortcode':
-			return $p['form'] ? Blocks::shortcode( $p['form'] ) : ( Library::is_marked() ? $t->text( __( 'Paste the shortcode in the panel.', 'blocklify-ai' ), 's', $center, $under ) : '' );
+			return $p['form'] ? Blocks::plugin( $p['form'] ) : ( Library::is_marked() ? $t->text( __( 'Choose the form in the panel.', 'blocklify-ai' ), 's', $center, $under ) : '' );
 	}
 
 	return '';
@@ -254,6 +278,8 @@ $tile  = static function ( $title, $photo, $span ) use ( $p, $box, $look ) {
 
 return array(
 	'free' => array(
+		// One part alone, for the blocks of the editor.
+		'part'        => $draw,
 		'title'       => __( 'Free layout', 'blocklify-ai' ),
 		'category'    => 'free',
 		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, galleries, videos, lists, tables, icons, notes, stars, bars, questions, numbers, quotes, networks and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
@@ -334,7 +360,7 @@ return array(
 			$turn   = 0;
 
 			foreach ( $d['boxes'] as $i => $box ) {
-				$look    = $box['look'];
+				$look    = $t->named( $box['look'] );
 				$photo   = isset( $look['photo'] ) ? array_intersect_key( $look, array( 'veil' => 1 ) ) + array( 'kind' => 'photo', 'photo' => $look['photo'], 'x' => isset( $look['x'] ) ? $look['x'] : 50, 'y' => isset( $look['y'] ) ? $look['y'] : 50 ) : null;
 				$has_own = isset( $look['ground'] ) || $photo;
 				$tone    = $has_own ? $t->box( isset( $look['ground'] ) ? $look['ground'] : '', $photo ) : $t;

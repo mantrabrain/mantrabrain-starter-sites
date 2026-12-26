@@ -11,6 +11,7 @@
 namespace Blocklify\Patterns;
 
 use Blocklify\Design\Palette;
+use Blocklify\Design\Part;
 use Blocklify\Design\Section;
 use Blocklify\Design\Styles;
 
@@ -267,6 +268,22 @@ final class Tone {
 	 */
 	public function filled( $inner, $padding ) {
 		return $this->card( $inner, $padding, array( 'border' => array( 'color' => 'transparent' ), 'color' => array( 'background' => $this->color['background'] ) ) );
+	}
+
+	/**
+	 * The look of a box, together with the one of the website that it goes by.
+	 *
+	 * @param array $look
+	 * @return array
+	 */
+	public function named( $look ) {
+		foreach ( isset( $look['as'], $this->tokens['boxes'] ) ? $this->tokens['boxes'] : array() as $row ) {
+			if ( $row['id'] === $look['as'] ) {
+				return $row['look'] + array_diff_key( $look, Part::NAMED );
+			}
+		}
+
+		return $look;
 	}
 
 	/**

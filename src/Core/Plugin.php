@@ -57,8 +57,13 @@ final class Plugin {
 			'preview'  => \Blocklify\Builder\Preview::class,
 			'share'    => \Blocklify\Builder\Share::class,
 			'design'   => \Blocklify\Design\Styles::class,
+			'when'     => \Blocklify\Design\When::class,
 			'cart'     => \Blocklify\Shop\Cart::class,
 			'partners' => \Blocklify\Partners\Partners::class,
+			'blocks'   => \Blocklify\Blocks\Group::class,
+			'extra'    => \Blocklify\Blocks\Extra::class,
+			'data'     => \Blocklify\Blocks\Data::class,
+			'others'   => \Blocklify\Blocks\Others::class,
 			'stories'  => \Blocklify\News\Stories::class,
 			'rest'     => \Blocklify\Rest\Api::class,
 			'tools'    => \Blocklify\Rest\Tools::class,
@@ -129,6 +134,7 @@ final class Plugin {
 	public static function deactivate() {
 		wp_clear_scheduled_hook( \Blocklify\Import\Job::CRON );
 		wp_clear_scheduled_hook( \Blocklify\Forms\Messages::CRON );
+		wp_unschedule_hook( \Blocklify\Design\When::EVENT );
 		wp_clear_scheduled_hook( \Blocklify\Lists\Index::CRON );
 	}
 }

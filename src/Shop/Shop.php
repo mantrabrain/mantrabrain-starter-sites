@@ -242,7 +242,7 @@ final class Shop {
 	 * @return bool
 	 */
 	public static function is_product() {
-		return ! empty( $_GET['ambikly_product'] ) && 'ambikly' === self::active() && is_page() && has_shortcode( get_queried_object()->post_content, 'ambikly_shop' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only asks which page this is.
+		return ! empty( $_GET['ambikly_product'] ) && 'ambikly' === self::active() && is_page() && ( has_block( 'ambikly/shop', get_queried_object() ) || has_shortcode( get_queried_object()->post_content, 'ambikly_shop' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only asks which page this is.
 	}
 
 	/**

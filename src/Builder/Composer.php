@@ -323,6 +323,10 @@ final class Composer {
 			}
 		}
 
+		if ( 'site' === $site['scope'] && user_can( $job['user'], 'edit_theme_options' ) ) {
+			update_option( \Blocklify\News\Types::FACTS, Sites::facts( $site ) );
+		}
+
 		if ( ! empty( $args['identity'] ) && user_can( $job['user'], 'manage_options' ) ) {
 			$facts = Sites::facts( $site );
 			update_option( 'blogname', $facts['name'] );

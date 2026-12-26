@@ -45,7 +45,7 @@ final class Form {
 	public static function register() {
 		wp_register_style( 'blocklify-ai-form', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_add_inline_style( 'blocklify-ai-form', self::css() );
-		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render' ), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/form-block.js' ), true );
+		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/form-block.js' ), true );
 		wp_set_script_translations( 'blocklify-ai-form-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
 
 		$text = array( 'type' => 'string', 'default' => '' );
@@ -56,7 +56,7 @@ final class Form {
 			array(
 				'api_version'           => 3,
 				'title'                 => __( 'Form', 'blocklify-ai' ),
-				'category'              => 'widgets',
+				'category'              => \Blocklify\Blocks\Group::SLUG,
 				'icon'                  => 'email',
 				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'blocklify-ai' ),
 				'keywords'              => array( 'contact', 'form', 'newsletter', 'booking' ),

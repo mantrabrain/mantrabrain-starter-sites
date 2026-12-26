@@ -220,6 +220,11 @@ final class Styles {
 			$styles['css'] = $css;
 		}
 
+		$boxes = self::clean_boxes( isset( $input['boxes'] ) ? $input['boxes'] : array() );
+		if ( $boxes ) {
+			$styles['boxes'] = $boxes;
+		}
+
 		$styles['motion']     = ! empty( $input['motion'] );
 		$styles['whole_site'] = ! empty( $input['whole_site'] );
 
@@ -239,6 +244,30 @@ final class Styles {
 
 			if ( $color && ! isset( $list[ $id ] ) && count( $list ) < 12 ) {
 				$list[ $id ] = array( 'id' => $id, 'name' => mb_substr( sanitize_text_field( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ), 'color' => $color );
+			}
+		}
+
+		return array_values( $list );
+	}
+
+	/**
+	 * Looks of boxes with a name. A box that has one changes together with all others that have it.
+	 *
+	 * @param mixed $input
+	 * @return array[] id, name, look.
+	 */
+	private static function clean_boxes( $input ) {
+		$list = array();
+
+		foreach ( is_array( $input ) ? $input : array() as $row ) {
+			$id = isset( $row['id'] ) && is_string( $row['id'] ) && preg_match( '/^b\d{1,2}$/', $row['id'] ) ? $row['id'] : '';
+
+			if ( $id && ! isset( $list[ $id ] ) && count( $list ) < 20 ) {
+				$list[ $id ] = array(
+					'id'   => $id,
+					'name' => mb_substr( sanitize_text_field( isset( $row['name'] ) && is_string( $row['name'] ) ? $row['name'] : '' ), 0, 40 ),
+					'look' => array_intersect_key( Part::clean( isset( $row['look'] ) ? $row['look'] : array() ), Part::NAMED ),
+				);
 			}
 		}
 
@@ -481,11 +510,20 @@ final class Styles {
 	public static function enqueue() {
 		$styles = apply_filters( 'blocklify_ai_current_styles', is_array( \Blocklify\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
 
+		$content = self::content();
+
+		// Blocks of Blocklify on a site that has no design of Blocklify only bring what they need themselves.
 		if ( ! $styles && ! is_admin() && ! Canvas::is_canvas() ) {
+			$css = Classes::css( $content ) . ( preg_match( '/bk-slide\b/', $content ) ? self::trust_css() : '' );
+
+			if ( $css ) {
+				wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
+				wp_enqueue_style( 'blocklify-ai-styles' );
+				wp_add_inline_style( 'blocklify-ai-styles', $css );
+			}
+
 			return;
 		}
-
-		$content = self::content();
 
 		wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_enqueue_style( 'blocklify-ai-styles' );

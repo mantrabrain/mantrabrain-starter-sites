@@ -81,6 +81,9 @@ const read = ( el, facts, onFact ) => {
 			}
 			return '{' + name + '}';
 		}
+		if ( n.dataset.bkAuto ) {
+			return '{' + n.dataset.bkAuto + '}';
+		}
 		if ( n.tagName === 'BR' ) {
 			return '<br>';
 		}

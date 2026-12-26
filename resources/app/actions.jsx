@@ -6,6 +6,8 @@ import { partnerWords, partnerKinds } from './partners.jsx';
 import { copyText, readText, toClipboard, fromClipboard, remember, unpack } from './library.jsx';
 
 let design = null;
+/* What is no matter of taste stays with its section. */
+const own = ( { anchor, when } ) => ( { ...( anchor ? { anchor } : {} ), ...( when ? { when } : {} ) } );
 
 /* w: what the studio offers: now, change, find, pick, addAt, undo, … */
 export const makeActions = ( w ) => {
@@ -52,7 +54,7 @@ export const makeActions = ( w ) => {
 		paste: async ( id ) => paste( await fromClipboard(), id ),
 		copyDesign: ( id ) => {
 			design = clone( find( id ).item.design );
-			[ 'anchor' ].forEach( ( k ) => delete design[ k ] );
+			[ 'anchor', 'when' ].forEach( ( k ) => delete design[ k ] );
 			toast( __( 'Design copied. Choose another section and paste it there.', 'blocklify-ai' ) );
 		},
 		pasteDesign: ( id ) => {
@@ -62,13 +64,13 @@ export const makeActions = ( w ) => {
 			}
 			const { item } = find( id );
 			w.edit( id, ( s ) => {
-				s.design = { ...clone( design ), ...( s.design.anchor ? { anchor: s.design.anchor } : {} ) };
+				s.design = { ...clone( design ), ...own( s.design ) };
 			}, { sample: item.sample, draw: [ id ] } );
 		},
 		plain: ( id ) => {
 			const { item } = find( id );
 			w.edit( id, ( s ) => {
-				s.design = { ...plainDesign( s.section ), hide: s.design.hide, ...( s.design.anchor ? { anchor: s.design.anchor } : {} ) };
+				s.design = { ...plainDesign( s.section ), hide: s.design.hide, ...own( s.design ) };
 			}, { sample: item.sample, draw: [ id ] } );
 			toast( __( 'Back to the standard design.', 'blocklify-ai' ), { action: { label: __( 'Undo', 'blocklify-ai' ), run: w.undo } } );
 		},
@@ -84,6 +86,7 @@ export const makeActions = ( w ) => {
 			row( 'scissors', __( 'Cut', 'blocklify-ai' ), () => does.cut( id ), { keys: [ 'mod', 'X' ] } ),
 			row( 'clipboard-paste', __( 'Paste below', 'blocklify-ai' ), () => does.paste( id ), { keys: [ 'mod', 'V' ] } ),
 			row( 'copy', __( 'Duplicate', 'blocklify-ai' ), () => w.duplicate( id ), { keys: [ 'mod', 'D' ] } ),
+			row( 'layers', item.twin ? __( 'Pages and differences', 'blocklify-ai' ) : __( 'Use on several pages', 'blocklify-ai' ), () => w.dialog( { type: 'twins', id } ), { more: 'component global synced reuse shared' } ),
 			row( 'bookmark', __( 'Keep for later', 'blocklify-ai' ), () => w.dialog( { type: 'keep', id } ), { more: 'save library template' } ),
 			row( 'paintbrush', __( 'Copy the design', 'blocklify-ai' ), () => does.copyDesign( id ), { keys: [ 'mod', 'alt', 'C' ] } ),
 			design && row( 'palette', __( 'Paste the design', 'blocklify-ai' ), () => does.pasteDesign( id ), { keys: [ 'mod', 'alt', 'V' ] } ),

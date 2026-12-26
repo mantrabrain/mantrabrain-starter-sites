@@ -17,7 +17,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 = Why Blocklify =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos, columns and colours are still there.
-* **Visitors load no script of it.** Not for sections, forms, lists, sliders or questions that open.
+* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown and an announcement bring a few lines.
 * **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
 * **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch.
@@ -33,7 +33,9 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
 * Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, links to networks, videos and questions that open into the boxes, in any order.
+* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos and questions that open into the boxes, in any order.
+* Choose from more than 1,500 icons: search for a word, or look through eleven topics.
+* Give the look of a box a name. Change it once, and all boxes with this look change.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
 * Click with the right button on anything to move, copy, change or remove it.
 * Find a word on all pages and replace it everywhere in one step.
@@ -43,6 +45,9 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * Menus in up to three levels: a list that opens, or a wide area with columns, a photo and a few words. Categories of the shop, trips and courses can fill in by themselves. On phones the menu becomes a list with a way back.
 * Another header or footer, or none, for a single page, the shop, the checkout, articles and more. A header can lie over the first photo.
 * Set colours, spaces, edges, photos behind the text and movement for one section, also for phones only. Use your own fonts from your own site.
+* Use one section on several pages. Write it once and it changes everywhere; a page can keep a title or a photo of its own.
+* Show a section only from one day to another, on some days of the week, or only to people who are logged in.
+* Let values fill themselves in: your phone number, the year, today's date.
 * Go back to earlier versions, and keep sections you like for other pages and websites.
 
 = Show it before it is live =
@@ -52,6 +57,18 @@ Send your client or colleague a link to the draft. They need no account: they lo
 = A second look before you launch =
 
 The studio lists what is still missing: sample texts, facts, descriptions for photos and search engines, links that lead nowhere, pages nobody can reach and colours that are hard to read. Many are put right with one click. It needs no AI.
+
+= Blocks for the block editor =
+
+You like to work in the block editor? There is a group "Blocklify" at the top of the list of blocks:
+
+* **To arrange:** section, opening, three cards, tabs, questions and answers, slider, steps, table.
+* **To show:** icon, icon with a text, price, large number, bar, stars, review, note, person, next step.
+* **What WordPress does not have:** form, list, countdown, map, links to share, contents of the page, and a block that shows a form of another plugin by its name.
+* **Dynamic data:** in the settings of a paragraph, title, button or image you choose what it shows: phone, opening hours, title, date, author, photo or a custom field of the entry. In the toolbar, "Dynamic word" does the same for one word in a sentence.
+* **Entries of any kind:** articles, products, events or whatever your plugins add, with their fields.
+
+Most of them are arrangements of normal WordPress blocks. No shortcodes are written into your pages.
 
 = Forms and messages =
 
@@ -73,7 +90,7 @@ News, an offer or a sign-up as a bar or a small window, on the pages and days yo
 
 = Fast for visitors =
 
-The sections, forms, lists and articles load no script of this plugin. Only an announcement brings a few lines of its own, on the pages where it shows. The fonts are on your own site, and nothing is fetched from other servers unless you add a video. A site that uses only the importer gets nothing at all.
+The sections, forms, lists and articles load no script of this plugin. Only an announcement and a countdown bring a few lines of their own, on the pages where they show. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, or a visitor opens a map. A site that uses only the importer gets nothing at all.
 
 = Nothing to be afraid of =
 
@@ -89,7 +106,7 @@ The other plugin keeps the prices, bookings and orders. The studio shows them in
 * **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, one trip, destinations, activities, kinds of trips, and a search in the opening. Booking and payment stay in Yatra.
 * **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, one course, subjects, search and a sign-up form. Lessons and payment stay in Sikshya.
 
-With the Pro versions of these plugins there are more sections, for example a countdown for a sale, memberships and a leaderboard. Blocklify works without any of these plugins, and installs one only when you ask it to.
+With the Pro versions of these plugins there are more sections, for example products seen before, memberships and a leaderboard. Blocklify works without any of these plugins, and installs one only when you ask it to.
 
 = The AI is optional =
 
@@ -147,13 +164,24 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 
 * The header, the footer and the announcement from the studio. Those of your theme show again, and so does its title above the page.
 * Fonts: the page takes those of the theme.
-* Icons in the free layout, the plain lines of its tables, and what moves under the mouse.
+* Icons, the plain lines of tables, and what moves under the mouse. Tabs become questions that open below each other.
+* Rules about when a section is shown. Without the plugin everybody sees it.
+* Dynamic data: a word keeps what it said when you wrote it, and a whole text or picture that is filled in stays empty.
+* A countdown leaves its day, a map a link. Links to share, the contents of the page and forms of other plugins are gone.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
 * Titles and descriptions for search engines that you wrote in the studio.
 
 When you switch the plugin on again, everything is back.
+
+= Can I hide something secret with "When it is shown"? =
+
+No. It decides what stands on the page, and it is not a lock. The search and the feed of your site may still know the text. If your site has a page cache, make sure that people who are logged in do not get cached pages, as is usual. On the day a rule changes, the plugin tells the cache that the page is new.
+
+= Who can show custom fields of an entry? =
+
+Only somebody who may build websites with this plugin and edit the posts of others. A field is not shown to visitors before such a person has put it on a page. Fields whose names begin with an underscore are never shown.
 
 = What happens when I delete the plugin? =
 
@@ -221,6 +249,10 @@ When you choose to install a plugin or a theme that a starter site needs, WordPr
 
 When you add the address of a video to a page, WordPress shows it with the player of that service, and the browser of your visitors connects to it.
 
+= Maps =
+
+A map shows the address you entered. It is loaded from Google Maps (maps.google.com) only when a visitor presses "Show the map". Then the browser of the visitor connects to Google and sends the address on the map, and what every request has, such as the network address: [terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy). The link "Plan the way there" opens Google Maps, too.
+
 = Links =
 
 An article can have links for sharing (Facebook, X, WhatsApp, LinkedIn, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
@@ -266,6 +298,10 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
 * New: 21 complete websites to start with.
 * New: AI that plans pages, writes texts, makes sections and carries out wishes, with a provider of your choice. Optional.
+* New: a group of blocks in the block editor, with tabs, countdown, map, icons, prices and more.
+* New: dynamic data in texts, titles, buttons and pictures, and lists of any kind of entries with their custom fields.
+* New: more than 1,500 icons with search.
+* New: one section on several pages, sections for some days or for people who are logged in, and named looks for boxes.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
 * New: menus with lists and wide areas below an entry, made for phones, too.

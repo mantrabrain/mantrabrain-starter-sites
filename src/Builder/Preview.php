@@ -574,8 +574,10 @@ final class Preview {
 		$design = $item['design'];
 		$hidden = isset( $design['hide'] ) ? $design['hide'] : array();
 
+		// The studio shows everything, and says what visitors do not see.
 		if ( ! self::$plain ) {
 			$design['hide'] = array();
+			unset( $design['when'] );
 		}
 
 		$menu = isset( Frame::PARTS[ $item['id'] ] ) ? self::tree( $site ) : array();

@@ -51,7 +51,7 @@ final class Block {
 	 * The block.
 	 */
 	public static function register() {
-		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render' ), BLOCKLIFY_AI_VERSION, true );
+		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION, true );
 		wp_set_script_translations( 'blocklify-ai-list-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
 		wp_register_style( self::STYLE, false, array(), BLOCKLIFY_AI_VERSION );
 
@@ -64,7 +64,7 @@ final class Block {
 			array(
 				'api_version'           => 3,
 				'title'                 => __( 'List', 'blocklify-ai' ),
-				'category'              => 'widgets',
+				'category'              => \Blocklify\Blocks\Group::SLUG,
 				'icon'                  => 'list-view',
 				'description'           => __( 'Entries of a list of your website: homes, jobs, places and the like.', 'blocklify-ai' ),
 				'attributes'            => array(

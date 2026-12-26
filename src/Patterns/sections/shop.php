@@ -6,6 +6,7 @@
  * @package Blocklify
  */
 
+use Blocklify\Blocks\Extra;
 use Blocklify\Patterns\Blocks;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
@@ -23,7 +24,7 @@ $count       = array( 'type' => 'choice', 'choices' => array( '3', '4', '6', '8'
 $category    = array( 'type' => 'category', 'default' => 0 );
 $offer       = array_merge( F::intro( 'New', 'A new season on the shelves', 'Fresh pieces for the table and the home.' ), F::buttons( 'Go to the shop', '{shop}' ) );
 
-/** A list of products: the shortcode of WooCommerce, or the block of Ambikly. */
+/** A list of products, as the block of WooCommerce or of Ambikly. */
 $products = static function ( $d, $woo, $ambikly = array() ) {
 	$many    = isset( $d['count'] ) ? (int) $d['count'] : 4;
 	$columns = $many % 4 ? 3 : 4;
@@ -35,7 +36,7 @@ $products = static function ( $d, $woo, $ambikly = array() ) {
 
 	$term = $group ? get_term( $group, 'product_cat' ) : null;
 
-	return Blocks::shortcode( '[products limit="' . $many . '" columns="' . $columns . '"' . ( $term instanceof WP_Term ? ' category="' . sanitize_title( $term->slug ) . '"' : '' ) . ' ' . $woo . ']' );
+	return Blocks::products( $many, $columns, array_filter( array( 'taxQuery' => $term instanceof WP_Term ? array( 'product_cat' => array( $term->term_id ) ) : array() ) ) + $woo );
 };
 
 return array(
@@ -46,7 +47,7 @@ return array(
 		'when'        => $has_shop,
 		'fields'      => array_merge( F::intro( 'Shop', 'New in the shop', '' ), array( 'category' => $category, 'count' => $count ), F::buttons( 'See all products', '{shop}' ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
-			return $t->section( $t->intro( $d ) . $products( $d, 'orderby="date" order="DESC"' ) . $t->buttons( $d, true, '32px' ) );
+			return $t->section( $t->intro( $d ) . $products( $d, array() ) . $t->buttons( $d, true, '32px' ) );
 		},
 	),
 	'shop-popular'    => array(
@@ -57,7 +58,7 @@ return array(
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Shop', 'What customers love', '' ), array( 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
-			return $t->section( $t->intro( $d ) . $products( $d, 'best_selling="true"', array( 'featured' => true ) ) );
+			return $t->section( $t->intro( $d ) . $products( $d, array( 'orderBy' => 'popularity' ), array( 'featured' => true ) ) );
 		},
 	),
 	'shop-sale'       => array(
@@ -67,7 +68,7 @@ return array(
 		'when'        => $has_shop,
 		'fields'      => array_merge( F::intro( 'Sale', 'For a better price', '' ), array( 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
-			return $t->section( $t->intro( $d ) . $products( $d, 'on_sale="true"', array( 'onSale' => true ) ) );
+			return $t->section( $t->intro( $d ) . $products( $d, array( 'woocommerceOnSale' => true ), array( 'onSale' => true ) ) );
 		},
 	),
 	'shop-row'        => array(
@@ -77,7 +78,7 @@ return array(
 		'when'        => $has_ambikly,
 		'fields'      => array_merge( F::intro( 'Shop', 'Have a look around', '' ), array( 'category' => $category, 'count' => array( 'default' => '8' ) + $count ), F::buttons( 'See all products', '{shop}' ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
-			return $t->section( $t->intro( $d ) . $products( $d, '', array( 'columns' => 4, 'layout' => 'carousel' ) ) . $t->buttons( $d, true, '32px' ) );
+			return $t->section( $t->intro( $d ) . $products( $d, array(), array( 'columns' => 4, 'layout' => 'carousel' ) ) . $t->buttons( $d, true, '32px' ) );
 		},
 	),
 	'shop-product'    => array(
@@ -104,7 +105,7 @@ return array(
 		'when'        => $has_shop,
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) : Blocks::shortcode( '[product_categories number="4" columns="4" parent="0"]' ) ) );
+			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'bk-cats' ) ) ) );
 		},
 	),
 	'shop-search'     => array(
@@ -125,28 +126,26 @@ return array(
 		'when'        => $has_ambikly,
 		'fields'      => F::intro( 'Shop', 'Our products', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . Blocks::shortcode( '[ambikly_shop]' ) );
+			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/shop' ) );
 		},
 	),
 	'shop-countdown'  => array(
 		'title'       => __( 'Sale that ends', 'blocklify-ai' ),
 		'category'    => 'shop',
-		'description' => __( 'A clock counts down to the end of the sale, above the reduced products. From Ambikly Pro.', 'blocklify-ai' ),
-		'when'        => static function () use ( $has_ambikly ) {
-			return $has_ambikly() && shortcode_exists( 'ambikly_flash_sale' );
-		},
+		'description' => __( 'A clock counts down to the end of the sale, above the reduced products.', 'blocklify-ai' ),
+		'when'        => $has_shop,
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Sale', 'Only for a few days', '' ), array( 'ends' => array( 'type' => 'day', 'default' => '' ), 'count' => $count ) ),
 		'render'      => static function ( $d, $t ) use ( $products ) {
 			$clock = '';
 
 			if ( $d['ends'] ) {
-				$clock = Blocks::shortcode( '[ambikly_flash_sale ends="' . $d['ends'] . ' 23:59:59"]' );
+				$clock = Blocks::group( Extra::markup( 'countdown', array( 'day' => gmdate( 'Y-m-d', strtotime( $d['ends'] . ' +1 day' ) ), 'note' => Extra::note( $d['ends'] ) ) ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '32px' ) ), 'color' => array( 'text' => $t->ink( 'heading' ) ) ) ) );
 			} elseif ( Library::is_marked() ) {
 				$clock = $t->text( __( 'Choose the last day of the sale, and the clock stands here.', 'blocklify-ai' ) );
 			}
 
-			return $t->section( $t->intro( $d ) . $clock . $products( $d, '', array( 'onSale' => true ) ) );
+			return $t->section( $t->intro( $d ) . $clock . $products( $d, array( 'woocommerceOnSale' => true ), array( 'onSale' => true ) ) );
 		},
 	),
 	'shop-recent'     => array(
@@ -160,7 +159,7 @@ return array(
 		'render'      => static function ( $d, $t ) {
 			$note = Library::is_marked() ? $t->text( __( 'The last products a visitor looked at stand here. Who has seen none does not see this section.', 'blocklify-ai' ) ) : '';
 
-			return $t->section( $note . Blocks::maybe( '[ambikly_recently_viewed]' ) );
+			return $t->section( $note . Blocks::maybe( 'ambikly:recent' ) );
 		},
 	),
 	'shop-offer'      => array(

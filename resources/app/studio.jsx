@@ -8,9 +8,10 @@ import { JobDialog, startJob } from './job.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
 import { PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
-import { ArticlesRow, NewsBar, TermField, useNews, hasNews } from './news.jsx';
+import { ArticlesRow, NewsBar, EntryBar, EntryField, EntryContext, TermField, useNews, hasNews } from './news.jsx';
 import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList } from './lists.jsx';
-import { KindDialog, IconField, kindIcons, newPiece, blank, listAt, withSpans } from './pieces.jsx';
+import { IconField } from './icons.jsx';
+import { KindDialog, kindIcons, newPiece, blank, listAt, withSpans } from './pieces.jsx';
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, roles } from './design.jsx';
 import { weakColors } from './colors.js';
@@ -22,6 +23,8 @@ import { Palette, Shortcuts, chord } from './palette.jsx';
 import { useShare, ShareDialog, Notes } from './share.jsx';
 import { useTips, Tips, AltDialog } from './checkup.jsx';
 import { FindDialog } from './find.jsx';
+import { follow, twinCopy, TwinBar, TwinList, TwinsDialog, hasTwins } from './twins.jsx';
+import { whenWords } from './when.jsx';
 import { makeActions, restored } from './actions.jsx';
 
 const getAt = ( data, path ) => path.split( '.' ).reduce( ( v, k ) => ( v === undefined || v === null ? undefined : v[ k ] ), data );
@@ -138,6 +141,7 @@ const Workshop = ( { first } ) => {
 	const timer = useRef( 0 );
 	const dirty = useRef( false );
 	const drawing = useRef( {} );
+	const followers = useRef( 0 );
 	const css = useRef( '' );
 	const styleRun = useRef( 0 );
 
@@ -238,6 +242,7 @@ const Workshop = ( { first } ) => {
 		if ( fn( next ) === false ) {
 			return;
 		}
+		const others = follow( old, next, now.current.selected );
 		const time = Date.now();
 		if ( ! options.key || options.key !== mark.current.key || ( ! options.join && time - mark.current.time > 2500 ) ) {
 			past.current = [ ...past.current.slice( -79 ), old ];
@@ -249,6 +254,11 @@ const Workshop = ( { first } ) => {
 		setHistory( { past: past.current.length, future: 0 } );
 		later();
 		options.draw && draw( options.draw );
+		if ( others.length ) {
+			const here = shown( next ).map( ( s ) => s.id );
+			clearTimeout( followers.current );
+			followers.current = setTimeout( () => draw( others.filter( ( id ) => here.includes( id ) ) ), 400 );
+		}
 	}, [] );
 
 	const travel = ( from, to ) => {
@@ -332,6 +342,15 @@ const Workshop = ( { first } ) => {
 		}, options.css ? 0 : 450 );
 	};
 
+	/* Looks of boxes with a name: every section on the page may have one. */
+	const setBoxes = ( boxes, key ) => {
+		change( ( d ) => {
+			d.styles = { ...d.styles, boxes };
+		}, { key } );
+		clearTimeout( styleTimer.current );
+		styleTimer.current = setTimeout( () => draw( shown().filter( ( s ) => JSON.stringify( s.data ).includes( '"as":"b' ) ).map( ( s ) => s.id ) ), 200 );
+	};
+
 	/* ---- Pages and sections ---- */
 
 	const openPage = async ( id ) => {
@@ -364,7 +383,7 @@ const Workshop = ( { first } ) => {
 
 	const addSection = ( slug, at, data, own = {} ) => {
 		const section = sectionBySlug[ slug ];
-		const item = { id: uid(), section: slug, data: data || clone( section.example ), design: own.design || { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: own.sample ?? ! data };
+		const item = { id: uid(), section: slug, data: data || clone( section.example ), design: own.design || { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: own.sample ?? ! data, ...( own.twin ? { twin: own.twin } : {} ) };
 		change( ( d ) => {
 			d.pages.find( ( p ) => p.id === now.current.pageId ).sections.splice( at, 0, item );
 		} );
@@ -418,6 +437,8 @@ const Workshop = ( { first } ) => {
 		const { item, at } = findItem( now.current.doc, id );
 		const copy = { ...clone( item ), id: uid() };
 		delete copy.design.anchor;
+		delete copy.twin;
+		delete copy.own;
 		change( ( d ) => {
 			findItem( d, id ).page.sections.splice( at + 1, 0, copy );
 		} );
@@ -856,7 +877,7 @@ const Workshop = ( { first } ) => {
 					<Button kind="ghost" small icon="x" label={ __( 'Close the panel', 'blocklify-ai' ) } onClick={ () => setSide( '' ) } />
 				</div>
 				{ side === 'section' && ( current
-					? <Screen.Provider value={ { device, setDevice, styles: doc.styles, design: current.design, data: current.data } }><ToFacts.Provider value={ () => setSide( 'facts' ) }><Inspector key={ current.key || current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } setFocus={ ( f ) => {
+					? <Screen.Provider value={ { device, setDevice, styles: doc.styles, design: current.design, data: current.data, setBoxes } }><ToFacts.Provider value={ () => setSide( 'facts' ) }><Inspector key={ current.key || current.id } item={ current } doc={ doc } tab={ tab } setTab={ setTab } focus={ focus } setFocus={ ( f ) => {
 						setFocus( f );
 						canvas.current?.setEntry( entryOf( current.section, f ) );
 					} } edit={ editSection } rename={ ( id, name ) => change( ( d ) => renameAnchor( d, id, name ), { draw: [ id ] } ) } draw={ draw } setDialog={ setDialog } changeLayout={ changeLayout } change={ change } showPart={ showPart } peek={ ( id ) => canvas.current?.peek( id ) } /></ToFacts.Provider></Screen.Provider>
@@ -945,6 +966,7 @@ const Workshop = ( { first } ) => {
 			} } /> }
 			{ dialog?.type === 'keys' && <Shortcuts onClose={ () => setDialog( null ) } /> }
 			{ dialog?.type === 'keep' && findItem( doc, dialog.id ).item && <KeepDialog doc={ doc } item={ findItem( doc, dialog.id ).item } onClose={ () => setDialog( null ) } /> }
+			{ dialog?.type === 'twins' && findItem( doc, dialog.id ).page && <TwinsDialog doc={ doc } { ...findItem( doc, dialog.id ) } change={ change } onClose={ () => setDialog( null ) } /> }
 			{ dialog?.type === 'versions' && <Versions doc={ doc } pageId={ pageId } save={ save } onClose={ () => setDialog( null ) } restore={ ( old ) => {
 				pick( '' );
 				travelTo( restored( now.current.doc, old ) );
@@ -1056,7 +1078,7 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 									const from = Number( e.dataTransfer.getData( 'text/plain' ) );
 									p.sections[ from ] && from !== n && move( p.sections[ from ].id, n - from );
 								} }>
-									<button type="button" onClick={ () => pick( s.id ) }><Icon name="grip-vertical" size={ 14 } /><span>{ toPlain( s.data.title || '' ) || sectionBySlug[ s.section ]?.title || s.section }</span>{ s.sample && <i title={ __( 'Still has sample text', 'blocklify-ai' ) } /> }</button>
+									<button type="button" onClick={ () => pick( s.id ) }><Icon name="grip-vertical" size={ 14 } /><span>{ toPlain( s.data.title || '' ) || sectionBySlug[ s.section ]?.title || s.section }</span>{ s.twin && <b title={ __( 'Stands on several pages', 'blocklify-ai' ) }><Icon name="layers" size={ 13 } /></b> }{ s.design.when && <b title={ sprintf( /* translators: %s: for example: until May 3, 2027 */ __( 'Not always shown: %s', 'blocklify-ai' ), whenWords( s.design.when ) ) }><Icon name="clock" size={ 13 } /></b> }{ s.sample && <i title={ __( 'Still has sample text', 'blocklify-ai' ) } /> }</button>
 								</li>
 							) ) }
 							<li><Button small kind="ghost" icon="plus" onClick={ add }>{ __( 'Add section', 'blocklify-ai' ) }</Button></li>
@@ -1362,8 +1384,8 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	if ( field.type === 'look' ) {
 		return <PartDesign key={ here } path={ here } value={ value } kind={ data.kind } box={ field.box } onBoxes={ ( v ) => set( { boxes: v } ) } onChange={ ( v, live ) => set( here, v, live ? 'live' : 'look' ) } />;
 	}
-	if ( name === 'icon' ) {
-		return <IconField key={ name } label={ label } names={ field.choices } value={ value } onChange={ ( v ) => set( here, v ) } />;
+	if ( field.type === 'icon' ) {
+		return <IconField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( name === 'columns' && data.boxes ) {
 		// Boxes with a width of their own go back to the same width when another number is chosen.
@@ -1375,6 +1397,9 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	}
 	if ( field.type === 'pick' ) {
 		return <PickField key={ name } label={ label } from={ field.from } value={ value } onChange={ ( v ) => set( here, v ) } />;
+	}
+	if ( field.type.startsWith( 'entry' ) ) {
+		return <EntryField key={ name } type={ field.type } label={ label } value={ value } data={ data } onChange={ ( v ) => ( field.type === 'entrytype' ? set( { [ here ]: v, [ path + 'group' ]: '', [ path + 'values' ]: [] } ) : set( here, v ) ) } />;
 	}
 	if ( field.type === 'term' ) {
 		return <TermField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
@@ -1407,15 +1432,34 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	if ( field.type === 'choice' ) {
 		return <Choice key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } options={ inOrder( field.choices ).map( ( c ) => [ c, boot.labels[ c ] || c ] ) } />;
 	}
+	if ( field.type === 'shortcode' ) {
+		const forms = boot.plugin_forms;
+		const known = ! value || forms.some( ( f ) => f.value === value );
+		return forms.length || value ? <Select key={ name } label={ label } value={ value || '' } onChange={ ( v ) => set( here, v ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...( known ? [] : [ [ value, value ] ] ), ...forms.map( ( f ) => [ f.value, f.label ] ) ] } /> : null;
+	}
 	const fact = /^\{([a-z]+)\}$/.exec( value || '' );
 	if ( fact && boot.fact_labels[ fact[ 1 ] ] ) {
 		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ doc.facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
 	}
 	return <div key={ name } data-field={ here } className="bk-fieldbox">
-		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, field.type === 'shortcode' ? v : toHtml( v ), 'text' ) } help={ field.type === 'shortcode' ? __( 'For example [contact-form-7 id="12"].', 'blocklify-ai' ) : field.help || '' } />
-		{ field.type !== 'shortcode' && ! field.about && ! field.group && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
+		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, toHtml( v ), 'text' ) } help={ field.help || '' } />
+		{ ! field.about && ! field.group && <Fill onPick={ ( v ) => set( here, v ) } /> }
+		{ ! field.about && ! field.group && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
 	</div>;
 } );
+
+/* Values that fill themselves in: {phone} from the facts, {year} from the calendar. They go where the cursor stands. */
+const fillIcons = { name: 'store', phone: 'phone', email: 'mail', address: 'map-pin', hours: 'clock', year: 'calendar', today: 'calendar-days', visitor: 'user' };
+const Fill = ( { onPick } ) => {
+	const ref = useRef();
+	const put = ( token ) => {
+		const box = ref.current.closest( '.bk-fieldbox' ).querySelector( 'input,textarea' );
+		const at = box.selectionStart ?? box.value.length;
+		const [ before, after ] = [ box.value.slice( 0, at ), box.value.slice( box.selectionEnd ?? at ) ];
+		onPick( toHtml( before + ( before && ! /\s$/.test( before ) ? ' ' : '' ) + `{${ token }}` + after ) );
+	};
+	return <span className="bk-fill" ref={ ref }><Menu icon="variable" label={ __( 'Insert a value that fills itself in', 'blocklify-ai' ) } items={ [ ...Object.entries( boot.fact_names ), [ 'year', __( 'This year', 'blocklify-ai' ) ], [ 'today', __( 'Today', 'blocklify-ai' ) ], [ 'visitor', __( 'Name of who is logged in', 'blocklify-ai' ) ] ].map( ( [ id, text ] ) => ( { label: text, icon: fillIcons[ id ], run: () => put( id ) } ) ) } /></span>;
+};
 
 const ShopField = ( { label, what, value, onChange } ) => {
 	const { shop } = useStore();
@@ -1545,7 +1589,7 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			</nav>
 			<div className="bk-studio__scroll" ref={ box } key={ entry }>
 				{ Object.values( field.fields ).every( ( f ) => f.for && ! f.for.includes( mine.kind ) || f.type === 'kind' ) && <p className="bk-muted">{ __( 'There is nothing to set here.', 'blocklify-ai' ) }</p> }
-				<Fields fields={ field.fields } data={ mine } path={ entry + '.' } set={ set } doc={ doc } focus={ focus } />
+				<EntryContext value={ item.data.type || 'post' }><Fields fields={ field.fields } data={ mine } path={ entry + '.' } set={ set } doc={ doc } focus={ focus } /></EntryContext>
 			</div>
 		</>;
 	}
@@ -1559,13 +1603,15 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			<button type="button" role="tab" aria-selected={ tab === 'design' } onClick={ () => setTab( 'design' ) }>{ __( 'Design', 'blocklify-ai' ) }</button>
 		</div>
 		<div className="bk-studio__scroll" ref={ box }>
+			<TwinBar doc={ doc } item={ item } change={ change } setDialog={ setDialog } />
 			{ isFrame( section.frame ) && tab === 'content' && <PartBar doc={ doc } which={ section.frame } change={ change } setDialog={ setDialog } showPart={ showPart } /> }
 			{ item.sample && <Notice action={ <Button small onClick={ () => edit( item.id, () => {} ) }>{ __( 'Keep it as it is', 'blocklify-ai' ) }</Button> }>{ __( 'This is a sample. Put in your own words and numbers.', 'blocklify-ai' ) }</Notice> }
 			{ section.frame === 'announce' && tab === 'content' && <AnnounceNote doc={ doc } item={ item } /> }
 			{ section.frame === 'footer' && tab === 'content' && <p className="bk-muted">{ __( 'It shows the first level of the menu. What belongs in the menu is set in the header.', 'blocklify-ai' ) }</p> }
 			{ section.frame === 'header' && tab === 'content' && <MenuEditor doc={ doc } change={ change } peek={ peek } LinkField={ LinkField } PhotoField={ PhotoField } /> }
 			{ tab === 'content' && section.category === 'blog' && <NewsBar /> }
-			{ tab === 'content' ? <Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /> : <>
+			{ tab === 'content' && section.category === 'posts' && <EntryBar type={ item.data.type } /> }
+			{ tab === 'content' ? <EntryContext value={ item.data.type || 'post' }><Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /></EntryContext> : <>
 				<SectionDesign item={ item } doc={ doc } edit={ edit } draw={ draw } rename={ rename } />
 				<p className="bk-muted">{ __( 'Colours and fonts are set once for the whole website, under Look.', 'blocklify-ai' ) }</p>
 			</> }
@@ -1604,8 +1650,11 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 			</form> }
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			<div className="bk-add">
-				<nav aria-label={ __( 'Purpose', 'blocklify-ai' ) }>{ cats.map( ( c ) => <button key={ c.slug } type="button" aria-pressed={ cat === c.slug } onClick={ () => setCat( c.slug ) }><strong>{ c.title }</strong><span>{ c.text }</span></button> ) }<button type="button" className="is-kept" aria-pressed={ cat === 'kept' } onClick={ () => setCat( 'kept' ) }><strong>{ __( 'Kept for later', 'blocklify-ai' ) }</strong><span>{ __( 'Sections you have put aside', 'blocklify-ai' ) }</span></button></nav>
-				{ cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
+				<nav aria-label={ __( 'Purpose', 'blocklify-ai' ) }>{ cats.map( ( c ) => <button key={ c.slug } type="button" aria-pressed={ cat === c.slug } onClick={ () => setCat( c.slug ) }><strong>{ c.title }</strong><span>{ c.text }</span></button> ) }<button type="button" className="is-kept" aria-pressed={ cat === 'kept' } onClick={ () => setCat( 'kept' ) }><strong>{ __( 'Kept for later', 'blocklify-ai' ) }</strong><span>{ __( 'Sections you have put aside', 'blocklify-ai' ) }</span></button>{ hasTwins( doc ) && <button type="button" aria-pressed={ cat === 'twins' } onClick={ () => setCat( 'twins' ) }><strong>{ __( 'On several pages', 'blocklify-ai' ) }</strong><span>{ __( 'Change it once, and all pages follow', 'blocklify-ai' ) }</span></button> }</nav>
+				{ cat === 'twins' ? <TwinList doc={ doc } page={ page } Thumb={ Thumb } onAdd={ ( s ) => {
+					const { section, data, ...own } = twinCopy( s );
+					onAdd( section, data, own );
+				} } /> : cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
 					const { data, design, sample } = unpack( doc, page, s );
 					onAdd( s.section, data, { design, sample } );
 				} } /> : <div className="bk-add__list">{ cat === 'lists' && <ListPick value={ list } onChange={ setList } /> }{ studioSections.filter( ( s ) => s.category === cat ).flatMap( ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( cat === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] ) ).map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div> }

@@ -784,6 +784,43 @@ final class Blocks {
 	}
 
 	/**
+	 * Tabs: details that know each other, so that one closes when another opens.
+	 *
+	 * @param array[] $tabs Title, blocks.
+	 * @param Tone    $t
+	 * @return string
+	 */
+	public static function tabs( $tabs, $t ) {
+		$html  = '';
+		$type  = \WP_Block_Type_Registry::get_instance()->get_registered( 'core/details' );
+		$knows = $type && isset( $type->attributes['name'] );
+		$tabs  = array_values(
+			array_filter(
+				$tabs,
+				static function ( $tab ) {
+					return '' !== $tab[0];
+				}
+			)
+		);
+		// The same name on every drawing, and another one for every set.
+		$name  = 'tabs-' . substr( md5( wp_json_encode( $tabs ) ), 0, 6 );
+		$style = array(
+			'spacing'    => array( 'padding' => array( 'top' => '16px', 'bottom' => '16px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
+			'border'     => array( 'bottom' => array( 'color' => $t->color( 'line' ), 'width' => '1px', 'style' => 'solid' ) ),
+			'color'      => array( 'text' => $t->color( 'heading' ) ),
+			'typography' => array( 'fontSize' => '18px', 'fontWeight' => '600' ),
+		);
+		list( $css, $classes ) = self::style( $style );
+
+		foreach ( $tabs as $i => $tab ) {
+			$attrs = ( $i ? array() : array( 'showContent' => true ) ) + array( 'style' => $style );
+			$html .= self::block( 'details', $attrs, '<details' . self::html_attrs( array_merge( array( 'wp-block-details' ), $classes ), $css ) . ( $knows ? ' name="' . $name . '"' : '' ) . ( $i ? '' : ' open' ) . '><summary>' . self::text( $tab[0] ) . '</summary>' . trim( self::group( $tab[1], array( 'style' => array( 'typography' => array( 'fontWeight' => '400' ) ) ) ) ) . '</details>' );
+		}
+
+		return $html ? self::group( $html, $knows ? array( 'className' => 'bk-tabs bk-tabs-' . count( $tabs ) ) : array() ) : '';
+	}
+
+	/**
 	 * Room between two things.
 	 *
 	 * @param int $height
@@ -844,22 +881,41 @@ final class Blocks {
 	}
 
 	/**
-	 * A shortcode of another plugin.
+	 * A part of another plugin, chosen by its name. Older drafts still hold a shortcode somebody has pasted.
 	 *
-	 * @param string $shortcode
+	 * @param string $part
 	 * @return string
 	 */
-	public static function shortcode( $shortcode ) {
-		return self::block( 'shortcode', array(), $shortcode );
+	public static function plugin( $part ) {
+		return 0 === strpos( $part, '[' ) ? self::block( 'shortcode', array(), $part ) : self::block( 'blocklify-ai/plugin', array( 'part' => $part ) );
 	}
 
 	/**
-	 * A shortcode that may have nothing to say, for one visitor or for all. The section is hidden then.
+	 * A part that may have nothing to say, for one visitor or for all. The section is hidden then.
 	 *
-	 * @param string $shortcode
+	 * @param string $part
 	 * @return string
 	 */
-	public static function maybe( $shortcode ) {
-		return self::group( self::shortcode( $shortcode ), array( 'className' => 'bk-maybe' ) );
+	public static function maybe( $part ) {
+		return self::group( self::plugin( $part ), array( 'className' => 'bk-maybe' ) );
+	}
+
+	/**
+	 * Products of WooCommerce, with its own block.
+	 *
+	 * @param int   $many
+	 * @param int   $columns
+	 * @param array $query What differs from the newest products.
+	 * @return string
+	 */
+	public static function products( $many, $columns, $query = array() ) {
+		$query += array( 'perPage' => (int) $many, 'pages' => 1, 'offset' => 0, 'postType' => 'product', 'order' => 'desc', 'orderBy' => 'date', 'search' => '', 'exclude' => array(), 'inherit' => false, 'taxQuery' => array(), 'isProductCollectionBlock' => true, 'featured' => false, 'woocommerceOnSale' => false, 'woocommerceStockStatus' => array( 'instock', 'outofstock', 'onbackorder' ), 'woocommerceAttributes' => array(), 'woocommerceHandPickedProducts' => array(), 'filterable' => false );
+		$inner  = self::block( 'woocommerce/product-image', array( 'imageSizing' => 'thumbnail', 'showSaleBadge' => false ), trim( self::block( 'woocommerce/product-sale-badge', array( 'align' => 'right' ) ) ) )
+			. self::block( 'post-title', array( 'level' => 3, 'isLink' => true, 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '14px', 'bottom' => '4px' ) ), 'typography' => array( 'fontSize' => '18px' ) ), '__woocommerceNamespace' => 'woocommerce/product-title' ) )
+			. self::block( 'woocommerce/product-price' )
+			. self::block( 'woocommerce/product-button' );
+		$attrs  = array( 'queryId' => abs( crc32( (string) wp_json_encode( $query ) ) ) % 1000000, 'query' => $query, 'tagName' => 'div', 'displayLayout' => array( 'type' => 'flex', 'columns' => (int) $columns, 'shrinkColumns' => true ), 'dimensions' => array( 'widthType' => 'fill' ), 'queryContextIncludes' => array( 'collection' ) );
+
+		return self::block( 'woocommerce/product-collection', $attrs, '<div class="wp-block-woocommerce-product-collection">' . trim( self::block( 'woocommerce/product-template', array(), trim( $inner ) ) ) . '</div>' );
 	}
 }

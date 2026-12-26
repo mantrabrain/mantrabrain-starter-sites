@@ -62,8 +62,9 @@ found by the name of the field in `Fields::labels()`.
 `'type' => 'pick'` lets people choose one trip, course, or group of them by name; `from` says where they come from, such as `trips.items`. See
 `src/Patterns/sections/trips.php`.
 
-A shortcode of another plugin that may print nothing goes through `Blocks::maybe()`. The whole section is hidden from
-visitors then. Say so in the studio with a line of text while `Library::is_marked()`.
+No shortcodes: use the block of the other plugin. Where it has none, add its part to `Blocklify\Blocks\Others`, and write
+`Blocks::plugin( 'sikshya:levels' )`. A part that may print nothing goes through `Blocks::maybe()`. The whole section is hidden
+from visitors then. Say so in the studio with a line of text while `Library::is_marked()`.
 
 Values are cleaned when they are saved and again before they are drawn, so `render` may use them as they are. A `photo`
 arrives as an array with `url`, `alt` and `id`; an address as a complete URL.
@@ -73,12 +74,13 @@ arrives as an array with `url`, `alt` and `id`; an address as a complete URL.
 Use `Tone` for everything with a colour, a size or a space, so that the section follows the look of the website:
 `section`, `intro`, `eyebrow`, `title`, `text`, `buttons`, `card`, `badge`, `link`, and `$tone->color['line']` for single
 colours. Use `Blocks` for the rest: `group`, `row`, `columns`, `grid`, `heading`, `paragraph`, `items`, `image`, `cover`,
-`details`, `video`, `space`, `line`, `shortcode`, `maybe`, and:
+`details`, `tabs`, `video`, `space`, `line`, `plugin`, `products`, `maybe`, and:
 
 - `mosaic`: boxes with their own widths in twelfths of a row. It writes a normal columns block with the widths in percent, and
   the classes `bk-mosaic-<gap>` and `bk-span-<n>` make the gaps even.
-- `icon`: an icon of `src/Design/icons.php`. That file and the list for the studio come from `resources/build.mjs`; add a name to
-  `shown` there and run `npm run build`. The block is an empty spacer with a class, so nothing is left over without the plugin.
+- `icon`: an icon of Lucide. `src/Design/icons.php` has those that are used most, `icons-more.php` the rest; it is only read when
+  a page needs it. The picker reads `assets/icons.json`. All three come from `resources/build.mjs`: a name in `shown` there makes
+  an icon popular. The block is an empty spacer with a class, so nothing is left over without the plugin.
 
 `$tone->box()` gives the look of one box of the free layout; `Blocklify\Design\Part` says which values a box and a part may have.
 
@@ -92,6 +94,18 @@ If you write blocks of your own, write exactly what the block editor saves, or i
 
 `wp eval-file tests/smoke.php` checks both, and that every section has a picture for the library in
 `assets/sections/<name>.webp`.
+
+## Blocks in the block editor
+
+`Blocklify\Blocks\Group::ready()` has the ready arrangements: name => title, what it is for, words to find it, blocks. The
+filter `blocklify_ai_ready_blocks` adds more. Each has exactly one block on the outside. Its icon is in `Group::ICONS`.
+
+## Dynamic data
+
+`Blocklify\Blocks\Data` has the values: `fact:phone`, `entry:title`, `site:year`, `visitor:name`, `field:<name>`. They are the source
+`blocklify-ai/data` for the block bindings of WordPress (`key`, `before`, `after`, `other`), or
+`<span class="bk-data" data-bk-data="site:year">` inside a text. In the studio people write `{phone}` or `{year}`.
+A custom field shows to visitors only when somebody who may build websites and edit the posts of others has saved a page with it.
 
 ## Change what is there
 

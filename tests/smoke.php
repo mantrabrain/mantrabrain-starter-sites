@@ -3,7 +3,7 @@
  * Quick check of the whole plugin, without PHPUnit:
  *
  *     wp eval-file tests/smoke.php
- *     wp eval-file tests/smoke.php sections frames kits launch keep input rest
+ *     wp eval-file tests/smoke.php sections frames kits launch keep input blocks rest
  *
  * Exits with 1 when something is wrong. It launches every kit and undoes it, makes one user for each role and deletes
  * them, and puts its own options back. Use a test site all the same. Nothing goes over the network.
@@ -11,9 +11,13 @@
  * @package Blocklify
  */
 
+use Blocklify\Blocks\Data;
+use Blocklify\Blocks\Group;
 use Blocklify\Builder\Sites;
 use Blocklify\Core\History;
+use Blocklify\Design\Classes;
 use Blocklify\Import\Job;
+use Blocklify\News\Types;
 use Blocklify\Patterns\Library;
 use Blocklify\Themes\Registry;
 
@@ -139,7 +143,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -475,6 +479,71 @@ $smoke = new class() {
 		}
 
 		return 'wrong types and long texts';
+	}
+
+	/**
+	 * Conditions, dynamic data, and the blocks in the editor.
+	 *
+	 * @return string
+	 */
+	private function blocks() {
+		$box = static function ( $class ) {
+			return do_blocks( '<!-- wp:group {"className":"' . $class . '"} --><div class="wp-block-group ' . $class . '">here</div><!-- /wp:group -->' );
+		};
+		$day = static function ( $days ) {
+			return wp_date( 'Ymd', time() + $days * DAY_IN_SECONDS );
+		};
+		$was = get_current_user_id();
+
+		wp_set_current_user( 0 );
+		foreach ( array( 'bk-who-in' => false, 'bk-who-out' => true, 'bk-from-' . $day( 2 ) => false, 'bk-from-' . $day( 0 ) => true, 'bk-until-' . $day( -2 ) => false, 'bk-until-' . $day( 0 ) => true, 'bk-days-' . wp_date( 'N' ) => true, 'bk-days-' . ( 1 + (int) wp_date( 'N' ) % 7 ) => false, 'some-bk-who-in' => true ) as $class => $shown ) {
+			$this->check( $shown === ( false !== strpos( $box( $class ), 'here' ) ), "The condition $class is not kept." );
+		}
+		wp_set_current_user( $was );
+		$this->check( false !== strpos( $box( 'bk-who-in' ), 'here' ), 'People who are logged in do not see what is for them.' );
+
+		// Fields of an entry: only those that somebody with the right to it has shown.
+		$option = get_option( Types::OPTION );
+		delete_option( Types::OPTION );
+		$id   = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'A & B <i>c</i>', 'post_content' => 'x' ) );
+		$bind = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"' . Data::SOURCE . '","args":{"key":"field:smoke_a","before":"Now: "}}}}} --><p></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Dear <span class="bk-data" data-bk-data="visitor:name" data-bk-other="friend">x</span> of <span class="bk-data" data-bk-data="site:year">1</span></p><!-- /wp:paragraph -->';
+		add_post_meta( $id, 'smoke_a', '<b>5</b> > 4' );
+		add_post_meta( $id, '_smoke_b', 'secret' );
+		$GLOBALS['post'] = get_post( $id );
+		wp_set_current_user( 0 );
+		$this->check( false === strpos( do_blocks( $bind ), 'Now:' ), 'A field is shown that nobody has released.' );
+		wp_set_current_user( $was );
+		wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $bind ) ) );
+		$GLOBALS['post'] = get_post( $id );
+		wp_set_current_user( 0 );
+		$html = do_blocks( $bind );
+		$this->check( false !== strpos( $html, 'Now: 5 &gt; 4' ) || false !== strpos( $html, 'Now: &lt;b&gt;5&lt;/b&gt; &gt; 4' ), 'A released field is not shown, or not escaped: ' . $html );
+		$this->check( false !== strpos( $html, 'Dear friend of ' . wp_date( 'Y' ) ), 'A dynamic word is not filled in: ' . $html );
+		$this->check( '' === Data::value( 'field:_smoke_b', $id ) && '' === Data::clean( 'user:pass' ), 'A private field can be read.' );
+		wp_update_post( array( 'ID' => $id, 'post_password' => 'x' ) );
+		$this->check( '' === Data::value( 'entry:excerpt', $id ), 'An entry with a password shows its text.' );
+		wp_set_current_user( $was );
+		wp_delete_post( $id, true );
+		$option ? update_option( Types::OPTION, $option ) : delete_option( Types::OPTION );
+		unset( $GLOBALS['post'] );
+
+		// What the editor offers.
+		$ready = Group::ready();
+		foreach ( $ready as $name => $row ) {
+			$roots = array_filter( parse_blocks( trim( $row[3] ) ), static function ( $block ) {
+				return $block['blockName'];
+			} );
+			$this->check( 1 === count( $roots ), "The ready block $name is not one block." );
+			$this->check( isset( Group::ICONS[ $name ] ), "The ready block $name has no icon." );
+		}
+		foreach ( Group::ICONS as $name => $icon ) {
+			$this->check( Classes::has_icon( $icon ), "The icon $icon of $name does not exist." );
+		}
+		foreach ( Library::all() as $slug => $section ) {
+			$this->check( false === strpos( Library::render( $slug, Library::example( $section ) ), 'wp:shortcode' ), "The section $slug writes a shortcode into the page." );
+		}
+
+		return count( $ready ) . ' ready blocks, conditions and dynamic data';
 	}
 
 	private function finish() {

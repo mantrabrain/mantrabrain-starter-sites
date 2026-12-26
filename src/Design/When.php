@@ -1,0 +1,209 @@
+<?php
+/**
+ * When a section is shown: from a day, until a day, on some days of the week, to people who are logged in or not.
+ *
+ * The rule stands in the class of the section, so it goes with it through the block editor, and somebody can also write it
+ * there by hand. The server leaves the section out, so that it costs visitors nothing. Without the plugin it always shows.
+ *
+ * @package Blocklify
+ */
+
+namespace Blocklify\Design;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * When class.
+ */
+final class When {
+
+	const EVENT = 'blocklify_ai_when';
+
+	/**
+	 * Hooks.
+	 */
+	public static function hooks() {
+		// Late: WordPress has a filter of its own at 10 that always answers null and would undo the rule.
+		add_filter( 'pre_render_block', array( __CLASS__, 'leave_out' ), 99, 2 );
+		add_action( 'save_post', array( __CLASS__, 'plan' ), 20, 2 );
+		add_action( self::EVENT, array( __CLASS__, 'turn' ) );
+	}
+
+	/**
+	 * @param mixed $input
+	 * @return array Empty when it is always shown.
+	 */
+	public static function clean( $input ) {
+		$clean = array();
+
+		if ( ! is_array( $input ) ) {
+			return $clean;
+		}
+
+		foreach ( array( 'from', 'until' ) as $name ) {
+			if ( isset( $input[ $name ] ) && is_string( $input[ $name ] ) && preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $input[ $name ], $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+				$clean[ $name ] = $input[ $name ];
+			}
+		}
+
+		// The days as in PHP: 1 is Monday, 7 is Sunday. All of them is no rule.
+		$days = array_values( array_intersect( range( 1, 7 ), array_map( 'intval', isset( $input['days'] ) && is_array( $input['days'] ) ? array_filter( $input['days'], 'is_scalar' ) : array() ) ) );
+		if ( $days && count( $days ) < 7 ) {
+			$clean['days'] = $days;
+		}
+
+		if ( isset( $input['who'] ) && in_array( $input['who'], array( 'in', 'out' ), true ) ) {
+			$clean['who'] = $input['who'];
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * @param array $when Checked.
+	 * @return string[]
+	 */
+	public static function classes( $when ) {
+		$classes = array();
+
+		foreach ( array( 'from', 'until' ) as $name ) {
+			if ( isset( $when[ $name ] ) ) {
+				$classes[] = 'bk-' . $name . '-' . str_replace( '-', '', $when[ $name ] );
+			}
+		}
+		if ( isset( $when['days'] ) ) {
+			$classes[] = 'bk-days-' . implode( '', $when['days'] );
+		}
+		if ( isset( $when['who'] ) ) {
+			$classes[] = 'bk-who-' . $when['who'];
+		}
+
+		return $classes;
+	}
+
+	/**
+	 * The rule in a class, as classes() writes it.
+	 *
+	 * @param string $class
+	 * @return array
+	 */
+	public static function read( $class ) {
+		$when = array();
+
+		if ( ! is_string( $class ) || ! preg_match_all( '/(?<!\S)bk-(from|until|days|who)-(\d{1,8}|in|out)(?!\S)/', $class, $all, PREG_SET_ORDER ) ) {
+			return $when;
+		}
+
+		foreach ( $all as $m ) {
+			if ( 'days' === $m[1] ) {
+				$when['days'] = str_split( $m[2] );
+			} elseif ( 'who' === $m[1] ) {
+				$when['who'] = $m[2];
+			} else {
+				$when[ $m[1] ] = preg_replace( '/^(\d{4})(\d\d)(\d\d)$/', '$1-$2-$3', $m[2] );
+			}
+		}
+
+		return self::clean( $when );
+	}
+
+	/**
+	 * Whether it is shown now, by the clock of the site.
+	 *
+	 * @param array $when
+	 * @return bool
+	 */
+	public static function is_now( $when ) {
+		$today = wp_date( 'Y-m-d' );
+
+		return ! ( isset( $when['from'] ) && $today < $when['from'] )
+			&& ! ( isset( $when['until'] ) && $today > $when['until'] )
+			&& ! ( isset( $when['days'] ) && ! in_array( (int) wp_date( 'N' ), $when['days'], true ) )
+			&& ! ( isset( $when['who'] ) && ( 'in' === $when['who'] ) !== is_user_logged_in() );
+	}
+
+	/**
+	 * Before a section is drawn, so that what nobody sees asks the database nothing.
+	 *
+	 * @param string|null $html
+	 * @param array       $block
+	 * @return string|null
+	 */
+	public static function leave_out( $html, $block ) {
+		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+
+		if ( ! is_string( $class ) || false === strpos( $class, 'bk-' ) ) {
+			return $html;
+		}
+
+		$when = self::read( $class );
+
+		return $when && ! self::is_now( $when ) ? '' : $html;
+	}
+
+	/*
+	 * Page caches keep a page as it was. On the day it changes WordPress tells them that the page is a new one.
+	 */
+
+	/**
+	 * @param int      $id
+	 * @param \WP_Post $post
+	 */
+	public static function plan( $id, $post = null ) {
+		if ( ! $post instanceof \WP_Post || 'revision' === $post->post_type ) {
+			return;
+		}
+
+		wp_clear_scheduled_hook( self::EVENT, array( (int) $id ) );
+
+		$next = 'publish' === $post->post_status ? self::next( $post->post_content ) : 0;
+
+		if ( $next ) {
+			wp_schedule_single_event( $next, self::EVENT, array( (int) $id ) );
+		}
+	}
+
+	/**
+	 * The next midnight at which the page may look different.
+	 *
+	 * @param string $content
+	 * @return int 0 for never.
+	 */
+	public static function next( $content ) {
+		if ( ! preg_match_all( '/bk-(from|until|days)-(\d{1,8})(?!\d)/', $content, $all, PREG_SET_ORDER ) ) {
+			return 0;
+		}
+
+		$zone  = wp_timezone();
+		$today = new \DateTimeImmutable( 'today', $zone );
+		$found = array();
+
+		foreach ( $all as $m ) {
+			if ( 'days' === $m[1] ) {
+				$found[] = $today->modify( '+1 day' )->getTimestamp();
+				continue;
+			}
+
+			$day = \DateTimeImmutable::createFromFormat( '!Ymd', $m[2], $zone );
+			$day = $day && 'until' === $m[1] ? $day->modify( '+1 day' ) : $day;
+
+			if ( $day && $day > $today ) {
+				$found[] = $day->getTimestamp();
+			}
+		}
+
+		return $found ? min( $found ) + 5 : 0;
+	}
+
+	/**
+	 * @param int $id
+	 */
+	public static function turn( $id ) {
+		$post = get_post( $id );
+
+		if ( $post ) {
+			clean_post_cache( $post );
+			self::plan( $post->ID, $post );
+		}
+	}
+}

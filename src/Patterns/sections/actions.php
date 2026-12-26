@@ -65,7 +65,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '32px' ) . $html, array( 'width' => '44%' ) ),
-						array( $t->card( Blocks::shortcode( $d['form'] ), '30px' ), array( 'width' => '56%' ) ),
+						array( $t->card( Blocks::plugin( $d['form'] ), '30px' ), array( 'width' => '56%' ) ),
 					)
 				)
 			);

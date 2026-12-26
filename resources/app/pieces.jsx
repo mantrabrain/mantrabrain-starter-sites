@@ -2,7 +2,7 @@
 import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
-export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'code', form: 'inbox', icon: 'star', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
+export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
 	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
@@ -20,6 +20,9 @@ const starts = {
 	bar: { label: 'What this share means', percent: '60%' },
 	table: { cells: 'What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30', heads: true },
 	social: { networks: [ { url: 'https://instagram.com/' }, { url: 'https://facebook.com/' } ] },
+	countdown: { label: 'Until we open', day: new Date( Date.now() + 30 * 864e5 ).toISOString().slice( 0, 10 ) },
+	map: { place: '{address}' },
+	share: { label: 'Tell others' },
 	answer: { question: 'A question people ask', text: 'The answer in two or three sentences.' },
 	person: { label: 'Your name', need: true },
 	mail: { label: 'Your email', need: true },
@@ -80,11 +83,7 @@ export const listAt = ( slug, path ) => {
 
 export const KindDialog = ( { field, onPick, onClose } ) => (
 	<Dialog title={ field?.starts ? __( 'What do you want to ask?', 'blocklify-ai' ) : __( 'What should stand here?', 'blocklify-ai' ) } onClose={ onClose }>
-		<div className="bk-parts">{ Object.entries( boot.kinds ).filter( ( [ id ] ) => ! field || field.fields.kind.choices.includes( id ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
+		<div className="bk-parts">{ Object.entries( boot.kinds ).filter( ( [ id ] ) => ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
 	</Dialog>
 );
 
-/* The icon of a part. */
-export const IconField = ( { label, names, value, onChange } ) => <fieldset className="bk-icons"><legend>{ label }</legend>
-	<div>{ names.map( ( name ) => <button key={ name } type="button" title={ name.replace( /-/g, ' ' ) } aria-label={ name.replace( /-/g, ' ' ) } aria-pressed={ name === value } onClick={ () => onChange( name ) }><Icon name={ name } size={ 20 } /></button> ) }</div>
-</fieldset>;

@@ -1,7 +1,8 @@
 # Blocklify AI and other builders
 
 For decisions about what to build next, and for honest answers to users. As of December 2026. What we say about others comes from
-their own pages and from reviews, linked below. We have measured none of them ourselves, so do not use this page as advertising.
+their own pages and from reviews, linked below. We have measured one page against Elementor ourselves, with the limits given there.
+Do not use this page as advertising.
 
 ## The difference in one sentence
 
@@ -13,7 +14,9 @@ change and redraw all of it.
 | | Blocklify AI |
 | --- | --- |
 | Without the plugin | Pages stay as blocks that can be edited. Header, footer, forms, lists, icons and fonts of the studio go (see the readme) |
-| Scripts for visitors | None of its own |
+| Scripts for visitors | None, except where a section needs one (a countdown, filters of a list) |
+| In the WordPress editor | A group of blocks named Blocklify, made of core blocks where that is possible. No shortcodes |
+| Icons and data | More than 1,500 icons drawn in the page, without an icon font. Phone, address, year, title, fields and more, filled in when the page is shown |
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
 | With clients | A link to the draft without an account, with notes on each section |
 | Price | All of it is free. AI is paid to the provider |
@@ -25,12 +28,12 @@ change and redraw all of it.
 | --- | --- | --- |
 | Containers in containers, to any depth | Elementor, Divi 5, Bricks | Boxes in a grid of twelve, boxes below each other in one place, parts beside each other. Not deeper, on purpose: it stays valid blocks and works on phones |
 | Free position to the pixel | Elementor, Wix | No |
-| Classes and variables of your own | Elementor 4, Divi 5, Bricks | Look of the website (colours, fonts, corners) and "copy the design". No classes of your own |
+| Classes and variables of your own | Elementor 4, Divi 5, Bricks | Look of the website (colours, fonts, corners) and named looks for boxes, changed in one place. No free CSS classes |
 | Animations on a timeline, reactions to clicks | Divi 5, Elementor | Movement when a section appears, three effects under the mouse |
-| Loops over any content | Divi 5, Bricks | Lists with fields, search and filters; news; products; trips; courses. Not over foreign post types |
-| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Header, footer and announcements by page. Sections not yet |
-| Tabs, counters that run, maps as widgets | All of them | Questions that open instead of tabs. A map or anything else through a section with your own blocks, or a shortcode |
-| Templates and add-ons | Elementor, Divi | 21 websites and 89 sections, each in four colourings. Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Loops over any content | Divi 5, Bricks | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
+| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
+| Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries and more are there. Fewer kinds and fewer settings for each |
+| Templates and add-ons | Elementor, Divi | 21 websites and 94 sections, each in four colourings. Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
 
 ## Taken from others for 2.0
@@ -44,11 +47,29 @@ change and redraw all of it.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).
 
+## One page, measured
+
+December 2026. The same words, photo, icons, tabs and questions, built with Blocklify AI 2.0.0 and with Elementor 4.4.4 (free, its
+classic widgets), in the theme Agency Ecommerce. A window of 390 pixels, slow 4G, processor slowed four times, four runs each.
+Sizes are packed with gzip. "Empty" is the theme with one line of text.
+
+| | Empty | Blocklify AI | Elementor |
+| --- | --- | --- | --- |
+| Requests | 25 | 26 | 46 |
+| Sent in all | 253 KB | 305 KB | 387 KB |
+| Of that, scripts | 58 KB | 58 KB | 141 KB |
+| Elements in the page | 203 | 284 | 345 |
+| Largest part shown after about | 4.8 s | 5.1 s | 5.6 s |
+
+What this does not say: it is one page on a local server without a cache, and most of the time belongs to the theme. Pages with
+Elementor's newer elements, with other themes or with a cache can come out differently. Beaver Builder, Divi and Bricks were not
+measured.
+
 ## Next, in this order
 
-1. Show or hide a section by date and for people who are signed in.
-2. Own names for designs of boxes, changed in one place for the whole website.
-3. A list over post types of other plugins.
+1. Drawing the card of a list of entries freely.
+2. More rules for showing sections: role, what is in the basket, the page someone came from.
+3. The same measurement with Divi, Beaver Builder and Bricks, once there are licences for it.
 
 ## Sources
 
@@ -56,3 +77,5 @@ change and redraw all of it.
 - Divi 5: [features](https://help.elegantthemes.com/en/articles/12331954-exploring-divi-5-s-new-features)
 - Bricks and Beaver Builder: [guide](https://theplusaddons.com/blog/wordpress-page-builder-2026-guide/)
 - Wix: [Harmony](https://support.wix.com/en/article/about-the-new-wix-harmony-editor), [Studio](https://www.techradar.com/pro/website-building/wix-studio-review)
+- Loops: [Divi 5](https://www.elegantthemes.com/blog/divi-resources/everything-you-need-to-know-about-divi-5s-loop-builder), [Bricks](https://bricksbuilder.io/release/bricks-1-6/)
+- Elementor 4: [questions and answers](https://elementor.com/products/website-builder/v4-faq/). Beaver Builder: [2.10](https://www.wpbeaverbuilder.com/beaver-builder-2-10/)

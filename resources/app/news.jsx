@@ -1,10 +1,10 @@
 /* Posts in the studio: which category a section shows, a quick way to write, and how an article looks. */
-import { useState, useEffect, useRef } from '@wordpress/element';
+import { useState, useEffect, useRef, createContext, useContext } from '@wordpress/element';
 import { __, sprintf, boot, api, update, store, useStore, previewUrl, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Select, Toggle, Choice, Dialog, Spinner } from './ui.jsx';
 
-const isNews = ( item ) => sectionBySlug[ item.section ]?.category === 'blog';
-export const hasNews = ( doc ) => doc.pages.some( ( p ) => p.sections.some( isNews ) );
+const isNews = ( item ) => [ 'blog', 'posts' ].includes( sectionBySlug[ item.section ]?.category );
+export const hasNews = ( doc ) => doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'blog' ) );
 
 /* Back from writing in the other tab: the sections show it at once. */
 export const useNews = ( page, draw ) => {
@@ -38,6 +38,35 @@ export const TermField = ( { label, value, onChange } ) => {
 		...news.topics.map( ( t ) => [ t.id, t.name ] ),
 	];
 	return <Select label={ label } value={ value || 0 } onChange={ ( v ) => onChange( /^top:/.test( v ) ? v : Number( v ) ) } options={ options } />;
+};
+
+/* Entries of any kind: what to list, which group of it, and which of its fields. */
+const typeOf = ( news, id ) => ( news.types || [] ).find( ( t ) => t.id === id );
+const Entry = createContext( 'post' );
+export const EntryField = ( { type, label, value, data, onChange } ) => {
+	const { news } = useStore();
+	const above = useContext( Entry );
+	const now = typeOf( news, data.type || above );
+	if ( type === 'entrytype' ) {
+		return <Select label={ label } value={ value } onChange={ onChange } options={ [ ...( now ? [] : [ [ value, sprintf( /* translators: %s: name of a kind of entries that a plugin had added */ __( '%s (not active here)', 'blocklify-ai' ), value ) ] ] ), ...news.types.map( ( t ) => [ t.id, `${ t.name } (${ t.count })` ] ) ] } />;
+	}
+	if ( type === 'entrygroup' ) {
+		return now?.groups.length ? <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'All', 'blocklify-ai' ) ], ...now.groups.map( ( g ) => [ g.id, `${ g.of }: ${ g.name }` ] ) ] } /> : null;
+	}
+	const known = now?.fields || [];
+	const own = [ [ 'entry:date', __( 'Date', 'blocklify-ai' ) ], [ 'entry:changed', __( 'Last changed', 'blocklify-ai' ) ], [ 'entry:author', __( 'Author', 'blocklify-ai' ) ], [ 'entry:groups', __( 'Categories', 'blocklify-ai' ) ], [ 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ) ] ];
+	return <>
+		<Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'Choose one', 'blocklify-ai' ) ], ...own, ...( value && ! own.some( ( [ v ] ) => v === value ) && ! known.some( ( f ) => f.key === value ) ? [ [ value, value ] ] : [] ), ...known.map( ( f ) => [ f.key, f.sample ? `${ f.key }: ${ f.sample }` : f.key ] ) ] } />
+	</>;
+};
+export const EntryContext = Entry.Provider;
+export const EntryBar = ( { type } ) => {
+	const { news } = useStore();
+	const now = typeOf( news, type );
+	return <div className="bk-newsbar">
+		<p className="bk-muted">{ now ? sprintf( /* translators: 1: number, 2: for example Products */ __( 'New entries appear by themselves. There are %1$d now: %2$s.', 'blocklify-ai' ), now.count, now.name ) : __( 'The plugin or theme these entries belong to is not active.', 'blocklify-ai' ) }</p>
+		{ now?.add && <Button small icon="plus" href={ now.add } target="_blank">{ __( 'Add an entry', 'blocklify-ai' ) }</Button> }
+	</div>;
 };
 
 export const NewsBar = () => {

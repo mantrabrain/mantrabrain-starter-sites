@@ -9,10 +9,13 @@
 
 namespace Blocklify\Patterns;
 
+use Blocklify\Blocks\Data;
+use Blocklify\Blocks\Others;
 use Blocklify\Builder\Photos;
 use Blocklify\Lists\Lists;
 use Blocklify\Partners\Partners;
 use Blocklify\Core\Settings;
+use Blocklify\Design\Classes;
 use Blocklify\Design\Part;
 use Blocklify\Design\Section;
 use Blocklify\Design\Styles;
@@ -75,6 +78,7 @@ final class Library {
 			'about'        => array( __( 'About', 'blocklify-ai' ), __( 'Tell your story', 'blocklify-ai' ) ),
 			'services'     => array( __( 'Services', 'blocklify-ai' ), __( 'Show what you offer', 'blocklify-ai' ) ),
 			'features'     => array( __( 'Reasons', 'blocklify-ai' ), __( 'Explain why you are a good choice', 'blocklify-ai' ) ),
+			'tabs'         => array( __( 'Tabs', 'blocklify-ai' ), __( 'Much to say in little room', 'blocklify-ai' ) ),
 			'portfolio'    => array( __( 'Work', 'blocklify-ai' ), __( 'Show your work in photos', 'blocklify-ai' ) ),
 			'testimonials' => array( __( 'Reviews', 'blocklify-ai' ), __( 'Let customers speak', 'blocklify-ai' ) ),
 			'logos'        => array( __( 'Partners', 'blocklify-ai' ), __( 'Show who works with you', 'blocklify-ai' ) ),
@@ -82,6 +86,7 @@ final class Library {
 			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
 			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
 			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest articles', 'blocklify-ai' ) ),
+			'posts'        => array( __( 'From your site', 'blocklify-ai' ), __( 'List anything: articles, products, events of your plugins', 'blocklify-ai' ) ),
 			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
 			'trips'        => array( __( 'Trips', 'blocklify-ai' ), __( 'Tours people can search and book', 'blocklify-ai' ) ),
 			'courses'      => array( __( 'Courses', 'blocklify-ai' ), __( 'Lessons people can join', 'blocklify-ai' ) ),
@@ -233,6 +238,18 @@ final class Library {
 					$clean[ $name ] = \Blocklify\News\Stories::clean( $value, $field['taxonomy'] );
 					break;
 
+				case 'entrytype':
+					$clean[ $name ] = \Blocklify\News\Types::clean( $value );
+					break;
+
+				case 'entrygroup':
+					$clean[ $name ] = \Blocklify\News\Types::clean_group( $value );
+					break;
+
+				case 'entrykey':
+					$clean[ $name ] = is_string( $value ) && 0 === strpos( $value, 'entry:' ) ? Data::clean( $value ) : \Blocklify\News\Types::clean_key( $value );
+					break;
+
 				case 'amount':
 					$clean[ $name ] = is_numeric( $value ) ? (int) max( $field['min'], min( $field['max'], $value ) ) : $field['default'];
 					break;
@@ -265,7 +282,11 @@ final class Library {
 
 				case 'shortcode':
 					$value          = trim( wp_strip_all_tags( is_string( $value ) ? $value : '' ) );
-					$clean[ $name ] = preg_match( '/^\[[^\[\]<>]+\]$/', $value ) ? $value : '';
+					$clean[ $name ] = preg_match( '/^\[[^\[\]<>]+\]$/', $value ) ? $value : Others::clean( $value );
+					break;
+
+				case 'icon':
+					$clean[ $name ] = Classes::has_icon( $value ) ? $value : $field['default'];
 					break;
 
 				default:
@@ -448,6 +469,17 @@ final class Library {
 	}
 
 	/**
+	 * Data for a section or a part of one, cleaned and ready to be drawn.
+	 *
+	 * @param array $data
+	 * @param array $fields
+	 * @return array
+	 */
+	public static function prepared( $data, $fields ) {
+		return self::prepare( self::clean_data( $data, $fields ), $fields, array() );
+	}
+
+	/**
 	 * Put in the facts, links and photos.
 	 *
 	 * @param array  $data
@@ -491,6 +523,9 @@ final class Library {
 				case 'category':
 				case 'pick':
 				case 'term':
+				case 'entrytype':
+				case 'entrygroup':
+				case 'entrykey':
 				case 'list':
 				case 'listcat':
 				case 'listorder':
@@ -499,6 +534,7 @@ final class Library {
 				case 'choice':
 				case 'toggle':
 				case 'shortcode':
+				case 'icon':
 				case 'amount':
 				case 'day':
 				case 'pages':
@@ -536,6 +572,13 @@ final class Library {
 					$missing = $missing || '' === $fact;
 
 					return 'phone' === $name ? preg_replace( '/[^\d+]/', '', $fact ) : $fact;
+				}
+
+				if ( isset( Data::TOKENS[ $name ] ) ) {
+					// Filled in when somebody reads the page.
+					$now = Data::value( Data::TOKENS[ $name ] );
+
+					return self::$marked ? '{{ba:' . $name . '}}' . esc_html( $now ) . '{{/bf}}' : Data::span( Data::TOKENS[ $name ], 'visitor' === $name ? '' : $now );
 				}
 
 				if ( '' === $fact ) {
@@ -639,8 +682,8 @@ final class Library {
 	 */
 	public static function show_marks( $html ) {
 		$html = preg_replace(
-			array( '/\{\{bk:([a-z0-9_.]+)\}\}/', '/\{\{bf:([a-z]+)\}\}/', '/\{\{bm:([a-z]+)\}\}/' ),
-			array( '<span data-bk-field="$1">', '<span data-bk-fact="$1">', '<span data-bk-fact="$1" data-bk-missing>' ),
+			array( '/\{\{bk:([a-z0-9_.]+)\}\}/', '/\{\{bf:([a-z]+)\}\}/', '/\{\{bm:([a-z]+)\}\}/', '/\{\{ba:([a-z]+)\}\}/' ),
+			array( '<span data-bk-field="$1">', '<span data-bk-fact="$1">', '<span data-bk-fact="$1" data-bk-missing>', '<span data-bk-auto="$1" contenteditable="false">' ),
 			$html
 		);
 

@@ -13,6 +13,7 @@ namespace Blocklify\Ai;
 use Blocklify\Builder\Photos;
 use Blocklify\Builder\Sites;
 use Blocklify\Core\Settings;
+use Blocklify\Design\Classes;
 use Blocklify\Design\Styles;
 use Blocklify\Lists\Lists;
 use Blocklify\Patterns\Library;
@@ -312,6 +313,9 @@ final class Writer {
 				case 'choice':
 					$schema[ $name ] = array( 'type' => 'string', 'enum' => $field['choices'] );
 					break;
+				case 'icon':
+					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_keys( Classes::icons() ) );
+					break;
 				case 'kind':
 					// What needs an address or a code comes from the owner, not from the AI.
 					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_values( array_diff( $field['choices'], array( 'video', 'shortcode' ) ) ) );
@@ -346,6 +350,9 @@ final class Writer {
 				case 'day':
 				case 'pages':
 				case 'look':
+				case 'entrytype':
+				case 'entrygroup':
+				case 'entrykey':
 					break;
 				default:
 					$schema[ $name ] = self::string( 'eyebrow' === $label ? 'One to three words above the title, or empty' : ( 'title' === $label ? 'At most nine words' : ( 'points' === $label ? 'Three to five points, one in each line' : ( 'long' === $field['type'] ? 'One to three sentences' : '' ) ) ) );

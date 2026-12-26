@@ -15,6 +15,7 @@ and existing sites get their update by it. Everything else is called `blocklify_
 | `src/Builder` | Websites of the studio, versions, kept sections, preview, launch, header and footer, announcements, photos, kits, the link for guests with its notes |
 | `src/Patterns` | Sections: fields, drawing, library |
 | `src/Design` | Colours, fonts, corners, own fonts, design of single sections and parts |
+| `src/Blocks` | The group in the block editor: ready arrangements, countdown, map, share, contents, dynamic data, parts of other plugins |
 | `src/Forms` | Forms with their questions, files, messages |
 | `src/News` | Sections with posts, article pages, what search engines read about them |
 | `src/Lists` | Lists with their fields, entries, import and export, the list block, entry pages, the index for filters |
@@ -47,6 +48,8 @@ without rows has the menu it always had. `Builder\Menu` makes the tree, `assets/
 | `blocklify_ai_fonts` | Own fonts; the files are in `uploads/blocklify-fonts` | yes, once there is one |
 | `blocklify_ai_lists` | Lists and their fields | yes, once there is one |
 | `blocklify_ai_lists_index` | State of the index | yes, once there is a list |
+| `blocklify_ai_facts` | Phone, address and other facts of the launched website, for dynamic data | yes, once there is one |
+| `blocklify_ai_shown_fields` | Fields of entries that pages may show to visitors | yes, once there is one |
 | `blocklify_ai_versions_<id>` | Earlier versions of a website, packed | no |
 | `blocklify_ai_saved` | Kept sections | no |
 | `blocklify_ai_share_<id>` | Link of a draft for guests, its last day, and the notes (200 at most) | no |

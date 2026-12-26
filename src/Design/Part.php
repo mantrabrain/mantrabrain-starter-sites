@@ -29,6 +29,17 @@ final class Part {
 		'y'     => array( 0, 100 ),
 	);
 
+	/**
+	 * What belongs to a look with a name, see Styles::clean_boxes(). The rest is the place of one box.
+	 */
+	const NAMED = array(
+		'ground' => 1,
+		'line'   => 1,
+		'shade'  => 1,
+		'pad'    => 1,
+		'round'  => 1,
+	);
+
 	const CHOICES = array(
 		'line'  => array( 'none', 'thin', 'thick' ),
 		'shade' => array( 'none', 'soft', 'strong' ),
@@ -81,6 +92,10 @@ final class Part {
 		}
 		if ( ! empty( $input['photo'] ) && ( is_numeric( $input['photo'] ) || is_string( $input['photo'] ) && isset( Photos::all()[ $input['photo'] ] ) ) ) {
 			$clean['photo'] = is_numeric( $input['photo'] ) ? absint( $input['photo'] ) : $input['photo'];
+		}
+
+		if ( isset( $input['as'] ) && is_string( $input['as'] ) && preg_match( '/^b\d{1,2}$/', $input['as'] ) ) {
+			$clean['as'] = $input['as'];
 		}
 
 		foreach ( array( 't', 'm' ) as $screen ) {

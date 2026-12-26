@@ -44,7 +44,7 @@ final class Classes {
 	 * @return string
 	 */
 	public static function css( $html ) {
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|box|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -75,11 +75,16 @@ final class Classes {
 				$css .= '@media (min-width:782px){[class*="bk-mosaic-"]>.' . $class . '.' . $class . '{flex:0 0 calc((100% + var(--bk-g))*' . max( 1, min( 12, (int) $parts[2] ) ) . '/12 - var(--bk-g))!important}}';
 			} elseif ( 'hover' === $parts[1] ) {
 				$css .= self::hover( $class, $parts[2] );
+			} elseif ( 'tabs' === $parts[1] ) {
+				$css .= self::tabs( $class, (int) $parts[2] );
 			} elseif ( 'bk-box' === $class ) {
 				$css .= '.wp-block-column>.bk-box:only-child{height:100%;box-sizing:border-box}.bk-box>.wp-block-cover__inner-container{width:100%}';
 			} elseif ( 'bk-cells' === $class ) {
 				// Lines between the rows instead of a frame around every cell.
 				$css .= '.bk-cells.bk-cells{margin:6px 0 0;overflow-x:auto}.bk-cells table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px}.bk-cells.bk-cells :is(th,td){padding:13px 20px 13px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);background:none;text-align:start;vertical-align:top}.bk-cells.bk-cells thead{border:0}.bk-cells.bk-cells th{font-size:14px;font-weight:600;border-bottom-color:currentColor}';
+			} elseif ( 'bk-cats' === $class ) {
+				// Product categories of WooCommerce as pictures next to each other.
+				$css .= '.bk-cats ul.wc-block-product-categories-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px;margin:0;padding:0;list-style:none}.bk-cats li.wc-block-product-categories-list-item{margin:0}.bk-cats li a{display:grid;gap:12px;color:var(--bk-ink,inherit);font-weight:600;text-decoration:none}.bk-cats li a:hover{text-decoration:underline;text-underline-offset:.14em}.bk-cats .wc-block-product-categories-list-item__image{display:block;width:100%;max-width:none;margin:0;border:0;padding:0}.bk-cats .wc-block-product-categories-list-item__image img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--bk-radius,14px)}';
 			} elseif ( 'bk-whole' === $class ) {
 				// The first button of the box is its link; its area reaches to the edges.
 				$css .= '.bk-whole{position:relative}.bk-whole .wp-block-button:first-child .wp-block-button__link{position:static}.bk-whole .wp-block-button:first-child .wp-block-button__link::after{content:"";position:absolute;inset:0;z-index:1}';
@@ -104,18 +109,45 @@ final class Classes {
 	}
 
 	/**
-	 * Icons of Lucide: name => what stands in the SVG.
+	 * Icons of Lucide: name => what stands in the SVG. The large file is only read for a page that needs it.
 	 *
+	 * @param bool $rest The others instead of those that are used most.
 	 * @return string[]
 	 */
-	public static function icons() {
-		static $icons = null;
+	public static function icons( $rest = false ) {
+		static $icons = array();
 
-		if ( null === $icons ) {
-			$icons = require __DIR__ . '/icons.php';
+		$file = $rest ? 'icons-more' : 'icons';
+
+		if ( ! isset( $icons[ $file ] ) ) {
+			$icons[ $file ] = require __DIR__ . "/$file.php";
 		}
 
-		return $icons;
+		return $icons[ $file ];
+	}
+
+	/**
+	 * @param mixed $name
+	 * @return bool
+	 */
+	public static function has_icon( $name ) {
+		return is_string( $name ) && '' !== self::drawing( $name );
+	}
+
+	/**
+	 * What stands in the SVG of an icon.
+	 *
+	 * @param string $name
+	 * @return string
+	 */
+	public static function drawing( $name ) {
+		$icons = self::icons();
+
+		if ( ! isset( $icons[ $name ] ) ) {
+			$icons = self::icons( true );
+		}
+
+		return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
 	}
 
 	/**
@@ -126,16 +158,16 @@ final class Classes {
 	 */
 	private static function icon( $name ) {
 		if ( '' === $name ) {
-			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}'
+			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}'
 				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>.wp-block-group:has(>.bk-pic){flex:none}';
 		}
 		if ( 'disc' === $name ) {
-			return '.bk-pic.bk-pic-disc{border-radius:min(var(--bk-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.bk-pic-disc::before{width:50%;height:50%}';
+			return '.bk-pic.bk-pic-disc{border-radius:min(var(--bk-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.bk-pic.bk-pic-disc::before{width:50%;height:50%}';
 		}
 
-		$icons = self::icons();
+		$svg = self::drawing( $name );
 
-		return isset( $icons[ $name ] ) ? '.bk-pic-' . $name . '{--bk-i:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $icons[ $name ] . '</svg>' ) . '")}' : '';
+		return $svg ? '.bk-pic-' . $name . '{--bk-i:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $svg . '</svg>' ) . '")}' : '';
 	}
 
 	/**
@@ -151,6 +183,36 @@ final class Classes {
 		return ".$class.$class{--bk-g:" . ( $gap > 14 ? 'clamp(14px,' . round( $gap / 10, 1 ) . "vw,{$gap}px)" : $gap . 'px' ) . ";gap:var(--bk-g)!important}.$class+.$class{margin-top:var(--bk-g)!important}"
 			. ".$class>.bk-stack{display:flex;flex-direction:column;gap:var(--bk-g)}.$class>.bk-stack>*{display:grid;flex:1 1 auto;margin:0!important}.$class>.bk-stack>*>.wp-block-group__inner-container{display:grid}.$class:has(+.$class){margin-bottom:0!important}"
 			. "@media (max-width:781px){.$class.$class>.bk-m-half.bk-m-half{flex:0 0 calc(50% - var(--bk-g)/2 - .5px)!important}}";
+	}
+
+	/**
+	 * Details as tabs, on screens with room for it and in browsers that can style their content on its own.
+	 *
+	 * @param string $class
+	 * @param int    $count
+	 * @return string
+	 */
+	private static function tabs( $class, $count ) {
+		// Themes without theme.json get another box of WordPress inside each group.
+		$s = ":is(.$class,.$class>.wp-block-group__inner-container)>";
+
+		$places = '';
+
+		foreach ( range( 1, max( 1, min( 12, $count ) ) ) as $n ) {
+			$places .= "{$s}details:nth-of-type($n)>summary{grid-column:$n}";
+		}
+
+		return '@media (min-width:782px){@supports selector(::details-content){'
+			. ".$class.$class{display:grid;grid-template-columns:repeat(" . max( 1, min( 12, $count ) ) . ',minmax(0,max-content)) 1fr;align-items:end}'
+			. ".$class>.wp-block-group__inner-container{display:contents}"
+			. ".$class::before{content:\"\";grid-area:1/1/2/-1;align-self:end;height:1px;background:color-mix(in srgb,currentColor 18%,transparent)}"
+			. "{$s}details.wp-block-details{display:contents}"
+			. "{$s}details>summary{grid-row:1;display:block!important;padding:14px 26px 16px 0;margin-inline-end:20px;list-style:none;border-bottom:3px solid transparent;cursor:pointer}"
+			. "{$s}details>summary::-webkit-details-marker{display:none}{$s}details>summary::after{content:none!important}"
+			. "{$s}details>summary{padding-inline:4px}{$s}details[open]>summary{border-bottom-color:var(--bk-primary,currentColor);pointer-events:none}{$s}details:not([open])>summary{opacity:.72}{$s}details>summary:hover{opacity:1}"
+			. "{$s}details::details-content{grid-area:2/1/3/-1;align-self:start}{$s}details>:not(summary){margin-top:0!important;padding-top:28px}"
+			. $places
+			. '}}';
 	}
 
 	/**

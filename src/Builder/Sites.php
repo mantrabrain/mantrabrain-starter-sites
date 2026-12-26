@@ -246,13 +246,25 @@ final class Sites {
 					continue;
 				}
 
-				$page['sections'][] = array(
+				$new = array(
 					'id'      => self::clean_id( isset( $item['id'] ) ? $item['id'] : '', $known ),
 					'section' => $slug,
 					'data'    => Library::clean_data( isset( $item['data'] ) ? $item['data'] : array(), $section['fields'], ! isset( $item['data'] ) || ! empty( $item['fill'] ) ),
 					'design'  => Library::clean_design( isset( $item['design'] ) ? $item['design'] : array(), $section ),
 					'sample'  => ! empty( $item['sample'] ),
 				);
+
+				// One section on several pages. The studio keeps them the same, except for the fields a page has for itself.
+				if ( ! empty( $item['twin'] ) && is_string( $item['twin'] ) && preg_match( '/^[a-z0-9]{1,40}$/', $item['twin'] ) ) {
+					$new['twin'] = $item['twin'];
+					$own         = array_values( array_intersect( array_keys( $section['fields'] ), isset( $item['own'] ) && is_array( $item['own'] ) ? array_filter( $item['own'], 'is_string' ) : array() ) );
+
+					if ( $own ) {
+						$new['own'] = $own;
+					}
+				}
+
+				$page['sections'][] = $new;
 			}
 
 			// Two places with one name on a page: the first one keeps it.
