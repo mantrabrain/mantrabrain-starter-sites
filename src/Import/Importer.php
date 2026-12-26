@@ -900,6 +900,22 @@ final class Importer {
 		if ( isset( $this->state['shop'] ) ) {
 			$shop = $this->state['shop'];
 			$text = self::map_blocks( $text, 'ambikly/[a-z-]+', array( 'category' => $shop['category'], 'productId' => $shop['product'], 'product' => $shop['product'] ) );
+			$text = preg_replace_callback(
+				'~(<!-- wp:ambikly/[a-z-]+\s+\{[^}]*"ids":")([\d,\s]+)~',
+				static function ( $m ) use ( $shop ) {
+					$new = array();
+
+					// Without the ones that were left out: their numbers may belong to other products here.
+					foreach ( array_map( 'intval', explode( ',', $m[2] ) ) as $id ) {
+						if ( isset( $shop['product'][ $id ] ) ) {
+							$new[] = $shop['product'][ $id ];
+						}
+					}
+
+					return $m[1] . implode( ',', $new );
+				},
+				$text
+			);
 		}
 
 		return preg_replace_callback(
@@ -972,6 +988,18 @@ final class Importer {
 
 		if ( ! $host ) {
 			return $text;
+		}
+
+		// The shop is filtered by the number of a category, which is another one here.
+		if ( ! empty( $this->state['shop']['category'] ) ) {
+			$groups = $this->state['shop']['category'];
+			$text   = preg_replace_callback(
+				'~(https?:(?:\\\\?/){2}' . str_replace( '/', '\\\\?/', preg_quote( $host, '~' ) ) . '[^\s"\'<>]*?(?:\?|&|&amp;|&#038;)category=)(\d+)~i',
+				static function ( $m ) use ( $groups ) {
+					return $m[1] . ( isset( $groups[ (int) $m[2] ] ) ? $groups[ (int) $m[2] ] : $m[2] );
+				},
+				$text
+			);
 		}
 
 		$home = untrailingslashit( home_url() );
