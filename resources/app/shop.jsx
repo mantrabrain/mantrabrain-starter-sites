@@ -3,7 +3,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf, boot, api, update, useStore, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
 
-const NewProduct = ( { shop, onDone } ) => {
+const NewProduct = ( { shop, onDone, onClose } ) => {
 	const empty = { name: '', price: '', text: '', photo: '', category: '' };
 	const [ p, setP ] = useState( empty );
 	const [ state, setState ] = useState( {} );
@@ -31,14 +31,17 @@ const NewProduct = ( { shop, onDone } ) => {
 		<Text long rows={ 2 } label={ __( 'In one or two sentences', 'blocklify-ai' ) } value={ p.text } onChange={ set( 'text' ) } maxLength={ 1000 } />
 		{ shop.categories.length > 0 && <Select label={ __( 'Category', 'blocklify-ai' ) } value={ p.category } onChange={ set( 'category' ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...shop.categories.map( ( c ) => [ c.id, c.name ] ) ] } /> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		<Button kind="primary" type="submit" busy={ state.busy } disabled={ ! p.name.trim() || ! p.price.trim() }>{ __( 'Put it in the shop', 'blocklify-ai' ) }</Button>
+		<div className="bk-row">
+			<Button kind="primary" type="submit" busy={ state.busy } disabled={ ! p.name.trim() || ! p.price.trim() }>{ __( 'Put it in the shop', 'blocklify-ai' ) }</Button>
+			<Button kind="ghost" onClick={ onClose }>{ __( 'Close', 'blocklify-ai' ) }</Button>
+		</div>
 		{ pick && <PhotoPicker value={ p.photo } onClose={ () => setPick( false ) } onPick={ set( 'photo' ) } /> }
 	</form>;
 };
 
 export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 	const { shop } = useStore();
-	const [ open, setOpen ] = useState( shop.plugin && ! shop.total );
+	const [ open, setOpen ] = useState( false );
 	const [ state, setState ] = useState( {} );
 
 	if ( ! shop.plugin ) {
@@ -66,7 +69,9 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 	const ways = [ 'shop-new', 'shop-popular', 'shop-sale', 'shop-row', 'shop-product', 'shop-categories' ].filter( ( s ) => sectionBySlug[ s ] );
 	return <>
 		{ missing.length > 0 && <Notice kind="warning" action={ <Button small href={ shop.links.settings } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: names of pages */ __( 'Your shop still needs these pages: %s.', 'blocklify-ai' ), missing.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
-		{ shop.can_add && ( open ? <NewProduct shop={ shop } onDone={ redraw } /> : <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'blocklify-ai' ) }</Button> ) }
+		{ shop.can_add && ( open ? <NewProduct shop={ shop } onDone={ redraw } onClose={ () => setOpen( false ) } /> : shop.total
+			? <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'blocklify-ai' ) }</Button>
+			: <div className="bk-soon"><Icon name="package" /><div><strong>{ __( 'Your shop is empty', 'blocklify-ai' ) }</strong><p>{ __( 'A name and a price are enough to begin. The page shows it at once.', 'blocklify-ai' ) }</p><Button small kind="primary" icon="plus" onClick={ () => setOpen( true ) }>{ __( 'Add the first product', 'blocklify-ai' ) }</Button></div></div> ) }
 		{ shop.total > 0 && <h3>{ sprintf( /* translators: %d: number of products */ __( 'Products (%d)', 'blocklify-ai' ), shop.total ) }</h3> }
 		{ shop.total > 0 && <ul className="bk-products">{ shop.products.slice( 0, 12 ).map( ( p ) => <li key={ p.id }>{ p.image ? <img src={ p.image } alt="" loading="lazy" /> : <i><Icon name="package" size={ 18 } /></i> }<span>{ p.name }<small>{ p.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a product */ __( 'Edit %s', 'blocklify-ai' ), p.name ) } href={ p.edit } target="_blank" /></li> ) }</ul> }
 		<div className="bk-row">

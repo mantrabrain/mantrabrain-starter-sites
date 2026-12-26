@@ -12,7 +12,7 @@ const pageCss = `
 .bk-slot.is-busy{opacity:.55;transition:opacity .2s}
 [data-bk-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
 [data-bk-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
-[data-bk-field]:focus{box-shadow:0 0 0 2px #0f7a55,0 0 0 3px #fff;outline:none}
+[data-bk-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
 [data-bk-missing]{opacity:.55;border-bottom:1.5px dashed currentColor}
 .bk-slot a{cursor:default}
 .bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}

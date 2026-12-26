@@ -1,7 +1,7 @@
 /* Home, my websites, history, help. */
 import { useState } from '@wordpress/element';
 import { __, sprintf, boot, api, update, useStore, go, previewUrl, ago, typeNames } from './core.js';
-import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, toast } from './ui.jsx';
+import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, toast, Card } from './ui.jsx';
 import { undoRecord } from './job.jsx';
 
 const SiteCard = ( { site, large } ) => {
@@ -21,11 +21,8 @@ const SiteCard = ( { site, large } ) => {
 			</a>
 			<div className="bk-site__text">
 				<div>
-					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a></h3>
-					<p>
-						<Badge kind={ site.status === 'live' ? 'good' : 'plain' }>{ site.status === 'live' ? __( 'Launched', 'blocklify-ai' ) : __( 'Not launched', 'blocklify-ai' ) }</Badge>
-						{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'blocklify-ai' ), site.pages, ago( site.updated ) ) }
-					</p>
+					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a><Badge kind={ site.status === 'live' ? 'good' : 'plain' }>{ site.status === 'live' ? __( 'Launched', 'blocklify-ai' ) : __( 'Not launched', 'blocklify-ai' ) }</Badge></h3>
+					<p>{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'blocklify-ai' ), site.pages, ago( site.updated ) ) }</p>
 				</div>
 				{ large && <Button kind="primary" href={ '#/studio/' + site.id }>{ __( 'Open in the studio', 'blocklify-ai' ) }</Button> }
 				<Menu label={ sprintf( __( 'More for %s', 'blocklify-ai' ), site.title ) } items={ [
@@ -58,7 +55,7 @@ export const Ways = () => {
 		<ul className="bk-ways">
 			{ ways.map( ( [ icon, title, text, href ] ) => (
 				<li key={ href }><a href={ href }>
-					<Icon name={ icon } size={ 22 } />
+					<i><Icon name={ icon } size={ 20 } /></i>
 					<strong>{ title }</strong>
 					<span>{ text }</span>
 				</a></li>
@@ -67,8 +64,20 @@ export const Ways = () => {
 	);
 };
 
+/* A few designs of the plugin itself, to begin with at once. Nothing is asked from another server for them. */
+const FirstDesigns = () => (
+	<Card className="is-bare" title={ __( 'Or take a design and make it yours', 'blocklify-ai' ) } action={ <Button iconEnd="arrow-right" href="#/sites">{ __( 'All starter sites', 'blocklify-ai' ) }</Button> }>
+		<div className="bk-grid">{ [ 'business', 'restaurant', 'store', 'portfolio' ].map( ( id ) => (
+			<a key={ id } className="bk-card" href={ '#/new/design/' + encodeURIComponent( 'any:' + id ) }>
+				<span className="bk-shot"><img src={ `${ boot.urls.assets }kits/${ id }.webp` } alt="" loading="lazy" /></span>
+				<strong>{ typeNames[ id ] }</strong>
+			</a>
+		) ) }</div>
+	</Card>
+);
+
 export const Home = () => {
-	const { sites, history, ai } = useStore();
+	const { sites, history, ai, unread } = useStore();
 	const [ last, ...others ] = sites;
 	return (
 		<main className="bk-page">
@@ -84,21 +93,20 @@ export const Home = () => {
 				<div className="bk-home">
 					<SiteCard site={ last } large />
 					<aside>
-						<h2>{ __( 'Your site', 'blocklify-ai' ) }</h2>
-						<dl className="bk-facts">
+						<Card title={ __( 'Your site', 'blocklify-ai' ) }><dl className="bk-facts">
 							<div><dt>{ __( 'Theme', 'blocklify-ai' ) }</dt><dd>{ boot.theme.name }</dd></div>
 							<div><dt>{ __( 'AI', 'blocklify-ai' ) }</dt><dd>{ ai.ready ? sprintf( /* translators: %d: number */ __( 'Ready, %d requests this month', 'blocklify-ai' ), ai.usage.requests ) : boot.can.manage ? <a href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</a> : __( 'Not set up', 'blocklify-ai' ) }</dd></div>
+							{ unread > 0 && <div><dt>{ __( 'Messages', 'blocklify-ai' ) }</dt><dd><a href="#/messages">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</a></dd></div> }
 							{ history[ 0 ] && <div><dt>{ __( 'Last change', 'blocklify-ai' ) }</dt><dd><a href="#/history">{ history[ 0 ].title }</a>, { ago( history[ 0 ].started ) }</dd></div> }
-						</dl>
-						{ others.length > 0 && <>
-							<h2>{ __( 'Other websites', 'blocklify-ai' ) }</h2>
+						</dl></Card>
+						{ others.length > 0 && <Card title={ __( 'Other websites', 'blocklify-ai' ) } action={ others.length > 4 && <a href="#/websites">{ __( 'All', 'blocklify-ai' ) }</a> }>
 							<ul className="bk-list">
 								{ others.slice( 0, 4 ).map( ( s ) => <li key={ s.id }><a href={ '#/studio/' + s.id }><i style={ { background: s.colors[ 0 ] } } />{ s.title }</a><span>{ ago( s.updated ) }</span></li> ) }
 							</ul>
-						</> }
+						</Card> }
 					</aside>
 				</div>
-			) : <Ways /> }
+			) : <><Ways /><FirstDesigns /></> }
 		</main>
 	);
 };
@@ -161,7 +169,7 @@ export const History = () => {
 				{ history.length > 0 && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
 			</header>
 			{ ! history.length && <Empty icon="history" title={ __( 'Nothing has happened yet', 'blocklify-ai' ) }>{ __( 'When you import a demo or launch a website, you see it here and can undo it.', 'blocklify-ai' ) }</Empty> }
-			<ul className="bk-log">
+			{ history.length > 0 && <ul className="bk-log">
 				{ history.map( ( item ) => {
 					const [ kind, state ] = states[ item.status ] || states.done;
 					const is = open === item.id;
@@ -187,7 +195,7 @@ export const History = () => {
 						</li>
 					);
 				} ) }
-			</ul>
+			</ul> }
 			{ ask && ( ask.all ? (
 				<Confirm title={ __( 'Clear the list?', 'blocklify-ai' ) } yes={ __( 'Clear', 'blocklify-ai' ) } danger onClose={ () => setAsk( null ) } onYes={ () => forget( '' ) }>
 					<p>{ __( 'All content stays on your site. But you cannot undo these imports and launches here any more.', 'blocklify-ai' ) }</p>
@@ -216,12 +224,15 @@ export const Help = () => {
 	];
 	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + K', __( 'Search pages, sections, settings', 'blocklify-ai' ) ], [ '?', __( 'All keys, in the studio', 'blocklify-ai' ) ] ];
 	return (
-		<main className="bk-page is-narrow">
-			<header className="bk-page__head"><h1>{ __( 'Help', 'blocklify-ai' ) }</h1></header>
-			<div className="bk-help">{ topics.map( ( [ q, a ] ) => <details key={ q }><summary>{ q }</summary><p>{ a }</p></details> ) }</div>
-			<h2>{ __( 'Keys in the studio', 'blocklify-ai' ) }</h2>
-			<dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl>
-			<p><Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button></p>
+		<main className="bk-page">
+			<header className="bk-page__head">
+				<div><h1>{ __( 'Help', 'blocklify-ai' ) }</h1><p>{ __( 'Short answers to what people ask first.', 'blocklify-ai' ) }</p></div>
+				<Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button>
+			</header>
+			<div className="bk-home">
+			<Card title={ __( 'Questions', 'blocklify-ai' ) }><div className="bk-help">{ topics.map( ( [ q, a ] ) => <details key={ q }><summary>{ q }</summary><p>{ a }</p></details> ) }</div></Card>
+			<Card title={ __( 'Keys in the studio', 'blocklify-ai' ) }>			<dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl></Card>
+			</div>
 		</main>
 	);
 };

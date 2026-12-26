@@ -1575,15 +1575,18 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><ul>{ todo.samples.map( ( x, i ) => where( x, i ) ) }</ul></div></div> }
 					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><ul>{ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) }</ul></div></div> }
 					{ todo.empty.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Empty pages', 'blocklify-ai' ) }</strong><p>{ todo.empty.map( ( p ) => p.title ).join( ', ' ) }</p></div></div> }
-				</section>
-				<section>
-					<h3>{ __( 'What happens', 'blocklify-ai' ) }</h3>
+					<h3>{ __( 'What is made', 'blocklify-ai' ) }</h3>
 					{ ! plan && ! error && <Spinner /> }
 					{ plan && <>
 						<ul className="bk-planned">{ plan.pages.map( ( p ) => (
 							<li key={ p.id }><span>{ p.title }</span>{ p.action === 'new' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'blocklify-ai' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'blocklify-ai' ) }</label> }</li>
 						) ) }</ul>
 						<LaunchLists rows={ plan.lists } />
+					</> }
+				</section>
+				<section className="bk-launch__how">
+					<h3>{ __( 'How it goes live', 'blocklify-ai' ) }</h3>
+					{ plan && <>
 						{ doc.status === 'live' ? <details className="bk-more"><summary>{ __( 'More choices', 'blocklify-ai' ) }</summary>{ choices() }</details> : choices() }
 						<p className="bk-muted"><Icon name="shield-check" size={ 15 } /> { __( 'How your site is set up now is saved first. An administrator can undo the launch under History.', 'blocklify-ai' ) }</p>
 					</> }

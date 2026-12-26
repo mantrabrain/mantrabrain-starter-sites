@@ -46,11 +46,19 @@ export const Notice = ( { kind = 'info', children, action, onClose } ) => (
 
 export const Empty = ( { icon, title, children, action } ) => (
 	<div className="bk-empty">
-		<Icon name={ icon } size={ 28 } />
+		<i><Icon name={ icon } size={ 24 } /></i>
 		<h2>{ title }</h2>
 		<p>{ children }</p>
 		{ action }
 	</div>
+);
+
+/* A surface with a title: what belongs together stands on one. */
+export const Card = ( { title, help, action, children, className } ) => (
+	<section className={ cx( 'bk-panel', className ) }>
+		{ title && <header><div><h2>{ title }</h2>{ help && <p>{ help }</p> }</div>{ action }</header> }
+		{ children }
+	</section>
 );
 
 export const Badge = ( { kind = 'plain', children } ) => <span className={ 'bk-badge is-' + kind }>{ children }</span>;
@@ -102,8 +110,8 @@ export const Toggle = ( { label, help, checked, onChange, disabled } ) => {
 export const Choice = ( { label, value, onChange, options, hideLabel } ) => {
 	const name = useId();
 	return (
-		<fieldset className="bk-choice">
-			<legend className={ hideLabel ? 'screen-reader-text' : '' }>{ label }</legend>
+		<div className="bk-choice" role="radiogroup" aria-labelledby={ name + 'l' }>
+			<span id={ name + 'l' } className={ hideLabel ? 'screen-reader-text' : 'bk-choice__label' }>{ label }</span>
 			<div>
 				{ options.map( ( [ v, text, icon ] ) => (
 					<label key={ v } className={ value === v ? 'is-on' : '' } title={ icon ? text : undefined }>
@@ -112,7 +120,7 @@ export const Choice = ( { label, value, onChange, options, hideLabel } ) => {
 					</label>
 				) ) }
 			</div>
-		</fieldset>
+		</div>
 	);
 };
 
@@ -134,6 +142,10 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 	useEffect( () => {
 		const back = document.activeElement;
 		ref.current.showModal();
+		// The browser takes the first button, which is Close. The title says more, and shows no ring.
+		if ( document.activeElement?.closest( '.bk-dialog__box>header' ) ) {
+			ref.current.querySelector( 'h2' ).focus();
+		}
 		return () => back && back.isConnected && back.focus && back.focus();
 	}, [] );
 	return createPortal(
@@ -150,7 +162,7 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 		>
 			<div className="bk-dialog__box">
 				<header>
-					<h2 id={ id }>{ title }</h2>
+					<h2 id={ id } tabIndex="-1">{ title }</h2>
 					{ ! locked && <Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ onClose } /> }
 				</header>
 				<div className="bk-dialog__body">{ children }</div>

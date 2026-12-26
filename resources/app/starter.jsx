@@ -28,7 +28,7 @@ export const useStarter = () => {
 	} ];
 };
 
-const Shot = ( { site } ) => {
+export const Shot = ( { site } ) => {
 	const [ bad, setBad ] = useState( ! site.screenshot );
 	if ( site.kind === 'kit' && bad ) {
 		return <Mini src={ previewUrl( 'starter:' + site.id ) } title={ site.title } />;
@@ -41,20 +41,16 @@ export const Starter = ( { args } ) => {
 	const [ find, setFind ] = useState( '' );
 	const [ type, setType ] = useState( '' );
 	const [ origin, setOrigin ] = useState( 'all' );
-	const [ sort, setSort ] = useState( 'fit' );
 	const id = decodeURIComponent( args.join( '/' ) );
 	const open = list && id && list.find( ( s ) => s.id === id );
 
 	const types = [ ...new Set( ( list || [] ).map( ( s ) => s.type ) ) ];
 	const words = find.toLowerCase().split( /\s+/ ).filter( Boolean );
-	let shown = ( list || [] ).filter( ( s ) =>
+	const shown = ( list || [] ).filter( ( s ) =>
 		( ! type || s.type === type )
 		&& ( origin === 'all' || ( origin === 'theme' && s.kind === 'pack' && s.fits_theme ) || ( origin === 'any' && s.kind === 'kit' ) || ( origin === 'free' && ! s.pro ) )
 		&& words.every( ( w ) => [ s.title, s.description, s.theme_name, typeNames[ s.type ], ...( s.categories || [] ) ].join( ' ' ).toLowerCase().includes( w ) )
 	);
-	if ( sort === 'name' ) {
-		shown = [ ...shown ].sort( ( a, b ) => a.title.localeCompare( b.title ) );
-	}
 
 	return (
 		<main className="bk-page">
@@ -75,13 +71,9 @@ export const Starter = ( { args } ) => {
 					<option value="any">{ __( 'For every theme', 'blocklify-ai' ) }</option>
 					<option value="free">{ __( 'Free ones', 'blocklify-ai' ) }</option>
 				</select>
-				<select value={ sort } onChange={ ( e ) => setSort( e.target.value ) } aria-label={ __( 'Order', 'blocklify-ai' ) }>
-					<option value="fit">{ __( 'Best for my site', 'blocklify-ai' ) }</option>
-					<option value="name">{ __( 'By name', 'blocklify-ai' ) }</option>
-				</select>
 			</div>
 
-			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: error */ __( 'The demos of some themes could not be loaded. The answer was: %s', 'blocklify-ai' ), error ) }</Notice> }
+			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ __( 'The demos of some themes could not be loaded. The designs below work without them.', 'blocklify-ai' ) }<details><summary>{ __( 'What the server answered', 'blocklify-ai' ) }</summary>{ error }</details></Notice> }
 
 			{ ! list && <div className="bk-grid" aria-busy="true">{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-card is-skeleton"><i /><b /><b /></div> ) }</div> }
 
@@ -99,7 +91,7 @@ export const Starter = ( { args } ) => {
 						<span className="bk-shot"><Shot site={ s } /></span>
 						<strong>{ s.title }</strong>
 						<span className="bk-card__meta">
-							{ s.kind === 'kit' ? __( 'For every theme', 'blocklify-ai' ) : s.theme_name }
+							<span>{ s.kind === 'kit' ? s.description : s.theme_name }</span>
 							{ s.pro && <Badge kind={ s.locked ? 'plain' : 'good' }>{ s.locked && <Icon name="lock" size={ 12 } /> }Pro</Badge> }
 							{ s.imported && <Badge kind="good">{ __( 'In use', 'blocklify-ai' ) }</Badge> }
 						</span>

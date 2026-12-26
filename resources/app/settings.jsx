@@ -1,19 +1,20 @@
 /* Settings. Each part is saved on its own button, and tells what is wrong next to the field. */
 import { useState, useEffect } from '@wordpress/element';
 import { __, sprintf, boot, api, update, useStore, go } from './core.js';
-import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Confirm } from './ui.jsx';
+import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Confirm, Icon, Card } from './ui.jsx';
 
 const tabs = [
-	[ 'general', __( 'General', 'blocklify-ai' ) ],
-	[ 'ai', __( 'AI', 'blocklify-ai' ) ],
-	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ) ],
-	[ 'import', __( 'Import', 'blocklify-ai' ) ],
-	[ 'people', __( 'Permissions', 'blocklify-ai' ) ],
-	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ) ],
+	[ 'general', __( 'General', 'blocklify-ai' ), 'sliders-horizontal', __( 'How the studio looks, what a launch does, and where messages go.', 'blocklify-ai' ) ],
+	[ 'ai', __( 'AI', 'blocklify-ai' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) ],
+	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) ],
+	[ 'import', __( 'Import', 'blocklify-ai' ), 'download', __( 'How the demo of a theme comes to your site.', 'blocklify-ai' ) ],
+	[ 'people', __( 'Permissions', 'blocklify-ai' ), 'users', __( 'Imports, undo and these settings always need an administrator.', 'blocklify-ai' ) ],
+	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ), 'settings', __( 'What is kept, and help for finding a fault.', 'blocklify-ai' ) ],
 ];
 
 export const Settings = ( { args } ) => {
 	const tab = tabs.some( ( t ) => t[ 0 ] === args[ 0 ] ) ? args[ 0 ] : 'general';
+	const [ , name, , about ] = tabs.find( ( t ) => t[ 0 ] === tab );
 	const { settings } = useStore();
 	const [ draft, setDraft ] = useState( settings );
 	const [ errors, setErrors ] = useState( {} );
@@ -46,10 +47,10 @@ export const Settings = ( { args } ) => {
 	const number = ( name, label, help ) => <Text key={ name } type="number" label={ label } help={ help } error={ errors[ name ] } value={ draft[ name ] } onChange={ set( name ) } />;
 	const toggle = ( name, label, help ) => <Toggle key={ name } label={ label } help={ help } checked={ draft[ name ] } onChange={ set( name ) } />;
 	const roles = ( name, label, help ) => (
-		<fieldset className="bk-roles"><legend>{ label }</legend><p>{ help }</p>
+		<fieldset className="bk-roles"><legend>{ label }</legend><p>{ help }</p><div>
 			{ boot.roles.map( ( r ) => (
 				<label key={ r.slug }><input type="checkbox" disabled={ r.slug === 'administrator' } checked={ draft[ name ].includes( r.slug ) } onChange={ ( e ) => set( name )( e.target.checked ? [ ...draft[ name ], r.slug ] : draft[ name ].filter( ( x ) => x !== r.slug ) ) } />{ r.name }</label>
-			) ) }
+			) ) }</div>
 		</fieldset>
 	);
 
@@ -57,11 +58,11 @@ export const Settings = ( { args } ) => {
 		<main className="bk-page">
 			<header className="bk-page__head"><h1>{ __( 'Settings', 'blocklify-ai' ) }</h1></header>
 			<div className="bk-settings">
-				<nav aria-label={ __( 'Settings', 'blocklify-ai' ) }>{ tabs.map( ( [ id, name ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }>{ name }</a> ) }</nav>
+				<nav aria-label={ __( 'Settings', 'blocklify-ai' ) }>{ tabs.map( ( [ id, title, icon ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }><Icon name={ icon } size={ 17 } />{ title }</a> ) }</nav>
 				<form onSubmit={ ( e ) => {
 					e.preventDefault();
 					save();
-				} }>
+				} }><Card title={ name } help={ about } className="is-rows">
 					{ error && <Notice kind="error">{ error }</Notice> }
 					{ tab === 'general' && <>
 						<Choice label={ __( 'Look of this screen', 'blocklify-ai' ) } value={ draft.admin_theme } onChange={ ( v ) => {
@@ -75,7 +76,6 @@ export const Settings = ( { args } ) => {
 					</> }
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
 					{ tab === 'theme' && <>
-						<p>{ boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) }</p>
 						{ toggle( 'show_other_themes', __( 'Show demos of other themes', 'blocklify-ai' ), __( 'You can look at them, and install the theme when you like it.', 'blocklify-ai' ) ) }
 						{ toggle( 'native_patterns', __( 'Offer the sections in the block editor', 'blocklify-ai' ), __( 'They appear among the patterns, in groups that begin with "Blocklify".', 'blocklify-ai' ) ) }
 						{ toggle( 'ai_editor', __( 'Show the Blocklify panel in the block editor', 'blocklify-ai' ), __( 'Sections and AI help for the block you have selected.', 'blocklify-ai' ) ) }
@@ -91,7 +91,6 @@ export const Settings = ( { args } ) => {
 					{ tab === 'people' && <>
 						{ roles( 'roles_build', __( 'Who may use the studio?', 'blocklify-ai' ), __( 'Only roles that may edit pages are listed.', 'blocklify-ai' ) ) }
 						{ roles( 'roles_ai', __( 'Who may use the AI?', 'blocklify-ai' ), __( 'Every request can cost money at your provider.', 'blocklify-ai' ) ) }
-						<p className="bk-muted">{ __( 'Imports, undo and these settings always need an administrator.', 'blocklify-ai' ) }</p>
 					</> }
 					{ tab === 'advanced' && <>
 						{ number( 'history_limit', __( 'Entries to keep in the history', 'blocklify-ai' ), __( 'Older ones can no longer be undone.', 'blocklify-ai' ) ) }
@@ -99,12 +98,12 @@ export const Settings = ( { args } ) => {
 						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, unlaunched websites, the history and the messages of forms go too. The pages of your site always stay.', 'blocklify-ai' ) ) }
 						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify AI %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
 					</> }
-					<div className="bk-savebar"><Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'blocklify-ai' ) }</Button>{ changed && <Button kind="ghost" onClick={ () => {
+					<div className="bk-savebar"><span role="status">{ changed && __( 'Not saved yet', 'blocklify-ai' ) }</span>{ changed && <Button kind="ghost" onClick={ () => {
 						setDraft( settings );
 						setErrors( {} );
 						update( { theme: settings.admin_theme } );
-					} }>{ __( 'Discard', 'blocklify-ai' ) }</Button> }</div>
-				</form>
+					} }>{ __( 'Discard', 'blocklify-ai' ) }</Button> }<Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'blocklify-ai' ) }</Button></div>
+				</Card></form>
 			</div>
 		</main>
 	);
@@ -145,7 +144,6 @@ const AiSettings = ( { draft, set, errors, save } ) => {
 	};
 
 	return <>
-		<p>{ __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) }</p>
 		<Select label={ __( 'Provider', 'blocklify-ai' ) } value={ draft.ai_provider } onChange={ set( 'ai_provider' ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...ai.providers.map( ( p ) => [ p.id, p.label ] ) ] } />
 		{ provider && <>
 			{ provider.help && <p className="bk-muted">{ provider.help }</p> }

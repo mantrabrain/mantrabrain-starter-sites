@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T15:24:41+00:00\n"
+"POT-Creation-Date: 2026-12-26T09:03:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -802,6 +802,7 @@ msgstr ""
 
 #: src/Forms/Messages.php:48
 #: src/Forms/Messages.php:337
+#: assets/app.js:3
 #: assets/app.js:58
 msgid "Messages"
 msgstr ""
@@ -1424,7 +1425,6 @@ msgid "Newest first"
 msgstr ""
 
 #: src/Lists/Block.php:278
-#: assets/app.js:3
 #: assets/app.js:53
 msgid "By name"
 msgstr ""
@@ -1494,6 +1494,7 @@ msgid "Filters"
 msgstr ""
 
 #: src/Lists/Block.php:714
+#: assets/app.js:3
 #: assets/app.js:52
 #: assets/app.js:58
 #: assets/list-block.js:60
@@ -2950,7 +2951,6 @@ msgid "Only from"
 msgstr ""
 
 #: src/Patterns/Fields.php:201
-#: assets/app.js:3
 #: assets/app.js:53
 #: assets/list-block.js:65
 msgid "Order"
@@ -3125,6 +3125,7 @@ msgid "Homes, jobs, places: entries people can search"
 msgstr ""
 
 #: src/Patterns/Library.php:85
+#: assets/app.js:3
 msgid "Questions"
 msgstr ""
 
@@ -4480,6 +4481,14 @@ msgid "Get the whole demo of %s, with all its content and settings."
 msgstr ""
 
 #: assets/app.js:3
+msgid "Or take a design and make it yours"
+msgstr ""
+
+#: assets/app.js:3
+msgid "All starter sites"
+msgstr ""
+
+#: assets/app.js:3
 msgid "Go on where you stopped"
 msgstr ""
 
@@ -4526,6 +4535,12 @@ msgstr ""
 
 #: assets/app.js:3
 msgid "Not set up"
+msgstr ""
+
+#: assets/app.js:3
+#: assets/app.js:58
+#, js-format
+msgid "%d not read yet"
 msgstr ""
 
 #: assets/app.js:3
@@ -4776,11 +4791,15 @@ msgid "Help"
 msgstr ""
 
 #: assets/app.js:3
-msgid "Keys in the studio"
+msgid "Short answers to what people ask first."
 msgstr ""
 
 #: assets/app.js:3
 msgid "Ask in the support forum"
+msgstr ""
+
+#: assets/app.js:3
+msgid "Keys in the studio"
 msgstr ""
 
 #: assets/app.js:3
@@ -4829,12 +4848,11 @@ msgid "Free ones"
 msgstr ""
 
 #: assets/app.js:3
-msgid "Best for my site"
+msgid "The demos of some themes could not be loaded. The designs below work without them."
 msgstr ""
 
 #: assets/app.js:3
-#, js-format
-msgid "The demos of some themes could not be loaded. The answer was: %s"
+msgid "What the server answered"
 msgstr ""
 
 #: assets/app.js:3
@@ -5464,7 +5482,25 @@ msgid "General"
 msgstr ""
 
 #: assets/app.js:4
+msgid "How the studio looks, what a launch does, and where messages go."
+msgstr ""
+
+#: assets/app.js:4
+msgid "You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button."
+msgstr ""
+
+#: assets/app.js:4
 msgid "Theme and editor"
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "Your theme %s is known to Blocklify AI. Its demos are under Starter sites."
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "Your theme %s has no demos of its own here. The studio and all designs for every theme work with it."
 msgstr ""
 
 #: assets/app.js:4
@@ -5472,11 +5508,23 @@ msgid "Import"
 msgstr ""
 
 #: assets/app.js:4
+msgid "How the demo of a theme comes to your site."
+msgstr ""
+
+#: assets/app.js:4
 msgid "Permissions"
 msgstr ""
 
 #: assets/app.js:4
+msgid "Imports, undo and these settings always need an administrator."
+msgstr ""
+
+#: assets/app.js:4
 msgid "History and advanced"
+msgstr ""
+
+#: assets/app.js:4
+msgid "What is kept, and help for finding a fault."
 msgstr ""
 
 #: assets/app.js:4
@@ -5535,16 +5583,6 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "New pages get the page template \"Blocklify: whole width\", without the title and the sidebar of the theme."
-msgstr ""
-
-#: assets/app.js:4
-#, js-format
-msgid "Your theme %s is known to Blocklify AI. Its demos are under Starter sites."
-msgstr ""
-
-#: assets/app.js:4
-#, js-format
-msgid "Your theme %s has no demos of its own here. The studio and all designs for every theme work with it."
 msgstr ""
 
 #: assets/app.js:4
@@ -5632,10 +5670,6 @@ msgid "Every request can cost money at your provider."
 msgstr ""
 
 #: assets/app.js:4
-msgid "Imports, undo and these settings always need an administrator."
-msgstr ""
-
-#: assets/app.js:4
 msgid "Entries to keep in the history"
 msgstr ""
 
@@ -5665,10 +5699,8 @@ msgid "Blocklify AI %1$s, WordPress %2$s"
 msgstr ""
 
 #: assets/app.js:4
-#: assets/app.js:52
-#: assets/app.js:53
 #: assets/app.js:56
-msgid "Save"
+msgid "Not saved yet"
 msgstr ""
 
 #: assets/app.js:4
@@ -5676,7 +5708,10 @@ msgid "Discard"
 msgstr ""
 
 #: assets/app.js:4
-msgid "You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button."
+#: assets/app.js:52
+#: assets/app.js:53
+#: assets/app.js:56
+msgid "Save"
 msgstr ""
 
 #: assets/app.js:4
@@ -5979,6 +6014,18 @@ msgstr ""
 
 #: assets/app.js:52
 msgid "New product"
+msgstr ""
+
+#: assets/app.js:52
+msgid "Your shop is empty"
+msgstr ""
+
+#: assets/app.js:52
+msgid "A name and a price are enough to begin. The page shows it at once."
+msgstr ""
+
+#: assets/app.js:52
+msgid "Add the first product"
 msgstr ""
 
 #: assets/app.js:52
@@ -7783,10 +7830,6 @@ msgid "Saving"
 msgstr ""
 
 #: assets/app.js:56
-msgid "Not saved yet"
-msgstr ""
-
-#: assets/app.js:56
 msgid "Leave the studio"
 msgstr ""
 
@@ -8416,7 +8459,7 @@ msgid "Empty pages"
 msgstr ""
 
 #: assets/app.js:58
-msgid "What happens"
+msgid "What is made"
 msgstr ""
 
 #: assets/app.js:58
@@ -8425,6 +8468,10 @@ msgstr ""
 
 #: assets/app.js:58
 msgid "Changed in the block editor. Replace it?"
+msgstr ""
+
+#: assets/app.js:58
+msgid "How it goes live"
 msgstr ""
 
 #: assets/app.js:58
@@ -8591,11 +8638,6 @@ msgstr ""
 
 #: assets/app.js:58
 msgid "This screen stopped working. Your saved work is safe; reload the page to go on."
-msgstr ""
-
-#: assets/app.js:58
-#, js-format
-msgid "%d not read yet"
 msgstr ""
 
 #: assets/app.js:58
