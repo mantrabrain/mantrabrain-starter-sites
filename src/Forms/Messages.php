@@ -239,7 +239,7 @@ final class Messages {
 
 		foreach ( $answers as $answer ) {
 			$value = Questions::show( $answer['kind'], $answer['value'] );
-			$text .= '' === $value ? '' : $answer['label'] . ( 'longtext' === $answer['kind'] ? ":\n" : ': ' ) . $value . "\n" . ( 'longtext' === $answer['kind'] ? "\n" : '' );
+			$text .= '' === $value ? '' : $answer['label'] . ( preg_match( '/[?:!.]$/u', $answer['label'] ) ? '' : ':' ) . ( 'longtext' === $answer['kind'] ? "\n" : ' ' ) . $value . "\n" . ( 'longtext' === $answer['kind'] ? "\n" : '' );
 		}
 
 		return trim( $text );
@@ -458,7 +458,7 @@ final class Messages {
 			}
 		}
 
-		return wp_trim_words( implode( ' · ', $parts ), 22 );
+		return wp_trim_words( implode( ' · ', $parts ), 22, ' …' );
 	}
 
 	/**

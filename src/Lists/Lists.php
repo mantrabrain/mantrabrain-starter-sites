@@ -254,6 +254,11 @@ final class Lists {
 				'filter' => ! empty( $field['filter'] ) && in_array( $type, Values::FILTERS, true ),
 			);
 
+			if ( ! $known && in_array( $type, array( 'choice', 'choices' ), true ) && empty( $field['choices'] ) ) {
+				// Nothing to choose from: a text says the same.
+				$type          = 'text';
+				$clean['type'] = $type;
+			}
 			if ( in_array( $type, array( 'choice', 'choices' ), true ) ) {
 				$choices          = isset( $field['choices'] ) ? $field['choices'] : array();
 				$choices          = is_array( $choices ) ? array_filter( $choices, 'is_scalar' ) : preg_split( '/\r?\n/', (string) $choices );
@@ -261,7 +266,7 @@ final class Lists {
 
 				foreach ( array_slice( $choices, 0, 60 ) as $choice ) {
 					// These signs separate choices in a file.
-					$choice = mb_substr( trim( str_replace( array( '|', ';', ',' ), ' ', Text::line( (string) $choice ) ) ), 0, 80 );
+					$choice = mb_substr( trim( str_replace( array( '|', ';' ), ' ', Text::line( (string) $choice ) ) ), 0, 80 );
 
 					if ( '' !== $choice && ! in_array( $choice, $clean['choices'], true ) ) {
 						$clean['choices'][] = $choice;
@@ -708,7 +713,7 @@ final class Lists {
 				'show_in_nav_menus'   => $list['live'],
 				'show_in_rest'        => $is_known,
 				'menu_position'       => 57,
-				'menu_icon'           => 'dashicons-list-view',
+				'menu_icon'           => self::menu_icon( $list['kind'] ),
 				// A page of the website that shows the whole list takes the place of the archive.
 				'has_archive'         => $list['live'] && ! $list['page'],
 				'rewrite'             => array( 'slug' => $list['slug'], 'with_front' => false, 'feeds' => false ),
@@ -730,6 +735,18 @@ final class Lists {
 		}, 'auth_callback' => static function ( $ok, $key, $id ) {
 			return current_user_can( 'edit_post', $id );
 		} ) );
+	}
+
+	/**
+	 * Several lists stand below each other in the menu of WordPress.
+	 *
+	 * @param string $kind
+	 * @return string
+	 */
+	private static function menu_icon( $kind ) {
+		$icons = array( 'property' => 'admin-home', 'job' => 'businessperson', 'place' => 'location', 'event' => 'calendar-alt', 'car' => 'car', 'course' => 'welcome-learn-more', 'recipe' => 'food', 'person' => 'groups', 'project' => 'portfolio' );
+
+		return 'dashicons-' . ( isset( $icons[ $kind ] ) ? $icons[ $kind ] : 'list-view' );
 	}
 
 	/**

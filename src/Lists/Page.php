@@ -167,6 +167,32 @@ final class Page {
 	 * Pages of the list have addresses of their own.
 	 */
 	public static function redirect() {
+		// A form sends its empty fields along. Without them the address is short enough to pass on.
+		$empty = array();
+		foreach ( $_GET as $name => $value ) { // phpcs:ignore WordPress.Security -- Only looks whether there is something.
+			if ( 0 === strpos( (string) $name, 'l_' ) && ( '' === $value || ( is_array( $value ) && ! array_filter( $value, 'is_array' ) && ! array_filter( $value, 'strlen' ) ) ) ) {
+				$empty[] = $name;
+			}
+		}
+		if ( $empty && isset( $_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD'] ) && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+			wp_safe_redirect( remove_query_arg( $empty, esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ), 302 );
+			exit;
+		}
+
+		if ( is_404() ) {
+			// The address in front of every entry leads to the page that shows them all.
+			$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '', PHP_URL_PATH ), '/' );
+			$home = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+			$path = '' !== $home && 0 === strpos( $path, $home . '/' ) ? substr( $path, strlen( $home ) + 1 ) : $path;
+
+			foreach ( Lists::all() as $list ) {
+				if ( $list['live'] && $list['page'] && $path === $list['slug'] && Lists::url( $list ) ) {
+					wp_safe_redirect( Lists::url( $list ), 302 );
+					exit;
+				}
+			}
+		}
+
 		$list = is_paged() && ! is_feed() ? self::current() : null;
 
 		if ( $list ) {

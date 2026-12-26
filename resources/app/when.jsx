@@ -28,7 +28,7 @@ export const WhenFields = ( { value, onChange } ) => {
 		<fieldset className="bk-days"><legend>{ __( 'On these days', 'blocklify-ai' ) }</legend>
 			{ [ 1, 2, 3, 4, 5, 6, 7 ].map( ( n ) => <label key={ n } title={ dayName( n, 'long' ) }><input type="checkbox" aria-label={ dayName( n, 'long' ) } checked={ days.includes( n ) } disabled={ days.length === 1 && days[ 0 ] === n } onChange={ () => set( { days: days.includes( n ) ? days.filter( ( x ) => x !== n ) : [ ...days, n ].sort() } ) } /><span>{ dayName( n, 'short' ) }</span></label> ) }
 		</fieldset>
-		<Choice label={ __( 'Who sees it', 'blocklify-ai' ) } value={ when.who || '' } onChange={ ( v ) => set( { who: v } ) } options={ [ [ '', __( 'Everybody', 'blocklify-ai' ) ], [ 'in', __( 'Logged in', 'blocklify-ai' ) ], [ 'out', __( 'Not logged in', 'blocklify-ai' ) ] ] } />
+		<Choice label={ __( 'Who sees it', 'blocklify-ai' ) } value={ when.who || '' } onChange={ ( v ) => set( { who: v } ) } options={ [ [ '', __( 'Everybody', 'blocklify-ai' ) ], [ 'in', __( 'Logged in', 'blocklify-ai' ) ], [ 'out', __( 'Guests', 'blocklify-ai' ) ] ] } />
 		<p className="bk-muted">{ __( 'The studio always shows the section. It follows the clock of your site. Do not put secrets here: the search of your site may still find the text.', 'blocklify-ai' ) }</p>
 	</>;
 };

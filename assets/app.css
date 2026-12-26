@@ -808,3 +808,5 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-part p .bk-icon{vertical-align:-3px;color:var(--accent)}
 .bk-checks{max-height:240px;overflow:auto;padding:2px}.bk-checks small{color:var(--soft-ink)}
 @media (min-width:961px){.bk-dialog.is-add:has(.bk-add__main) .bk-dialog__body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding-bottom:0}.is-add .bk-dialog__box{height:100%}.bk-add:has(.bk-add__main){flex:1;min-height:0}.bk-add__main,.bk-add__side nav{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 2px 24px;scrollbar-width:thin}}
+.bk-newgroup .bk-btn{min-height:38px}.bk-app .bk-inbox__one dd{max-width:none}.bk-listkinds strong .bk-badge{margin-inline-start:8px;font-weight:500}
+.bk-app .bk-toggle input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}

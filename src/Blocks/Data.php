@@ -81,6 +81,9 @@ final class Data {
 				array( 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ), $entry, 'text' ),
 				array( 'entry:link', __( 'Link to the entry', 'blocklify-ai' ), $entry, 'url' ),
 				array( 'entry:photo', __( 'Photo of the entry', 'blocklify-ai' ), $entry, 'image' ),
+				array( 'entry:price', __( 'Price of the product', 'blocklify-ai' ), $entry, 'text' ),
+				array( 'entry:stock', __( 'Whether the product is in stock', 'blocklify-ai' ), $entry, 'text' ),
+				array( 'entry:sku', __( 'Number of the product (SKU)', 'blocklify-ai' ), $entry, 'text' ),
 				array( 'site:year', __( 'This year', 'blocklify-ai' ), $site, 'text' ),
 				array( 'site:today', __( 'Today', 'blocklify-ai' ), $site, 'text' ),
 				array( 'visitor:name', __( 'Name of who is logged in', 'blocklify-ai' ), $site, 'text' ),
@@ -105,7 +108,7 @@ final class Data {
 
 		$known = array(
 			'fact'    => array( 'name', 'tagline', 'phone', 'email', 'address', 'hours', 'call', 'write' ),
-			'entry'   => array( 'title', 'excerpt', 'date', 'changed', 'author', 'groups', 'reading', 'link', 'photo' ),
+			'entry'   => array( 'title', 'excerpt', 'date', 'changed', 'author', 'groups', 'reading', 'link', 'photo', 'price', 'stock', 'sku' ),
 			'site'    => array( 'year', 'today' ),
 			'visitor' => array( 'name' ),
 		);
@@ -186,6 +189,10 @@ final class Data {
 				$words = preg_match_all( '/[\p{L}\p{M}\p{N}]+/u', wp_strip_all_tags( $post->post_content ) );
 
 				return (string) max( 1, (int) round( $words / 220 ) );
+			case 'price':
+			case 'stock':
+			case 'sku':
+				return self::product( $name, $post );
 			case 'groups':
 				foreach ( get_object_taxonomies( $post->post_type, 'objects' ) as $tax ) {
 					if ( $tax->public && $tax->hierarchical ) {
@@ -197,6 +204,32 @@ final class Data {
 		}
 
 		return '';
+	}
+
+	/**
+	 * What WooCommerce knows about a product, written the way the shop writes it.
+	 *
+	 * @param string   $name
+	 * @param \WP_Post $post
+	 * @return string
+	 */
+	private static function product( $name, $post ) {
+		$product = 'product' === $post->post_type && function_exists( 'wc_get_product' ) ? wc_get_product( $post ) : null;
+
+		if ( ! $product ) {
+			return '';
+		}
+		if ( 'sku' === $name ) {
+			return (string) $product->get_sku();
+		}
+		if ( 'price' === $name ) {
+			// Without the old price and the words for screen readers.
+			return self::plain( $product->is_type( 'variable' ) || $product->is_type( 'grouped' ) ? preg_replace( '/<span class="screen-reader-text">.*?<\/span>/s', '', $product->get_price_html() ) : ( '' === $product->get_price() ? '' : wc_price( wc_get_price_to_display( $product ) ) . $product->get_price_suffix() ) );
+		}
+
+		$text = wc_get_stock_html( $product );
+
+		return $text ? self::plain( $text ) : ( $product->is_in_stock() ? __( 'In stock', 'blocklify-ai' ) : __( 'Out of stock', 'blocklify-ai' ) );
 	}
 
 	/**
@@ -257,16 +290,17 @@ final class Data {
 		}
 
 		return (string) preg_replace_callback(
-			'/<span\b([^>]*\s' . self::WORD . '"([^"]+)"[^>]*)>(.*?)<\/span>/s',
+			'/(\s*)<span\b([^>]*\s' . self::WORD . '"([^"]+)"[^>]*)>(.*?)<\/span>/s',
 			static function ( $m ) {
-				$key   = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
+				$key   = html_entity_decode( $m[3], ENT_QUOTES, 'UTF-8' );
 				$value = self::value( $key, (int) get_the_ID() );
 
-				if ( '' === $value && preg_match( '/\sdata-bk-other="([^"]*)"/', $m[1], $other ) ) {
-					return $other[1];
+				if ( '' === $value ) {
+					// "Hello, how are you" needs no space before the comma when there is no name.
+					return preg_match( '/\sdata-bk-other="([^"]*)"/', $m[2], $other ) && '' !== $other[1] ? $m[1] . $other[1] : '';
 				}
 
-				return nl2br( esc_html( $value ), false );
+				return $m[1] . nl2br( esc_html( $value ), false );
 			},
 			$html
 		);

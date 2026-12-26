@@ -15,3 +15,4 @@ body.bk-own .yatra-trip-search-shortcode{font-family:inherit}
 .bk-partner .bk-page{padding-top:clamp(8px,2vw,24px)}.bk-partner .bk-wrap{max-width:calc(var(--bk-width,1160px) + 40px)}
 /* One photo alone would fill the screen. */
 .bk-section .yatra-trip-gallery:has(img:only-of-type):not(:has(> :nth-child(2))) img{aspect-ratio:16/9;object-fit:cover}
+.bk-section .bk-partner-search:not(.yatra-horizontal-search):has([class*=sikshya-]){max-width:820px;margin-inline:auto}

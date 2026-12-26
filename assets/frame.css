@@ -179,7 +179,7 @@ body:has(.bk-head.is-over) :is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk
 .bk-head .bk-cart{position:relative}.bk-cart b{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--b);color:var(--o);font:600 11px/18px system-ui;font-family:var(--bk-font,inherit);text-align:center}
 .bk-head .ambikly-mini-cart__trigger{color:var(--h)}
 /* A short page: the footer stays at the lower edge of the screen. */
-body.bk-own{min-height:100vh}.bk-own>.bk-foot{position:sticky;top:100vh}
+body.bk-own{min-height:100vh}.bk-own>.bk-foot{position:sticky;top:100vh}html:has(.bk-head.is-sticky){scroll-padding-top:128px}
 /* Front page of a newspaper: date, large name, categories. */
 .bk-today{display:grid;gap:2px;font-size:14px;line-height:1.45}.bk-today strong{color:var(--h);font-weight:600}
 .is-news .bk-logo{font-size:clamp(34px,4.2vw,58px)!important;line-height:1.04!important;letter-spacing:-.025em}.is-news .bk-logo.is-small{font-size:clamp(26px,3vw,38px)!important}.is-news .bk-logo.is-large{font-size:clamp(40px,6vw,84px)!important}

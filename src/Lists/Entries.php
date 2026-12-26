@@ -196,6 +196,15 @@ final class Entries {
 	 * @return array rows, total.
 	 */
 	public static function rows( $list, $find = '', $page = 1, $count = 20 ) {
+		global $wpdb;
+
+		$in    = '' === $find ? array() : $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT m.post_id FROM $wpdb->postmeta m JOIN $wpdb->posts p ON p.ID = m.post_id WHERE p.post_type = %s AND m.meta_key LIKE %s AND m.meta_value LIKE %s LIMIT 200", Lists::type( $list['id'] ), $wpdb->esc_like( Values::PREFIX ) . '%', '%' . $wpdb->esc_like( $find ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Only while somebody searches in the studio.
+		$or    = static function ( $sql ) use ( $in, $wpdb ) {
+			// What is found in a field counts as well as what is found in the text.
+			return $in && '' !== trim( $sql ) ? " AND ( $wpdb->posts.ID IN (" . implode( ',', array_map( 'intval', $in ) ) . ') OR ( 1=1 ' . $sql . ' ) )' : $sql;
+		};
+		add_filter( 'posts_search', $or, 99 );
+
 		$query = new \WP_Query(
 			array(
 				'post_type'      => Lists::type( $list['id'] ),
@@ -206,6 +215,7 @@ final class Entries {
 				'orderby'        => array( 'date' => 'DESC', 'ID' => 'DESC' ),
 			)
 		);
+		remove_filter( 'posts_search', $or, 99 );
 		$rows  = array();
 
 		foreach ( $query->posts as $post ) {

@@ -567,6 +567,13 @@ final class Sites {
 			)
 		);
 
+		$all = (string) wp_json_encode( $site['pages'] );
+
+		if ( isset( $site['header']['data']['cart'] ) && false === strpos( $all, '"section":"shop-' ) && false === strpos( $all, '{shop}' ) && false === strpos( (string) wp_json_encode( $site['header'] ), '{shop}' ) ) {
+			// A newspaper has no cart, even when there is a shop plugin on the site. The first shop section switches it on.
+			$site['header']['data']['cart'] = false;
+		}
+
 		return self::mend_links( $site );
 	}
 

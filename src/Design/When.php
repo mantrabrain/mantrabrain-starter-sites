@@ -24,6 +24,7 @@ final class When {
 	 */
 	public static function hooks() {
 		// Late: WordPress has a filter of its own at 10 that always answers null and would undo the rule.
+		add_filter( 'get_the_excerpt', array( __CLASS__, 'excerpt' ), 5, 2 );
 		add_filter( 'pre_render_block', array( __CLASS__, 'leave_out' ), 99, 2 );
 		add_action( 'save_post', array( __CLASS__, 'plan' ), 20, 2 );
 
@@ -171,6 +172,42 @@ final class When {
 		$when = self::read( $class );
 
 		return $when && ! self::is_now( $when ) ? '' : $html;
+	}
+
+	/**
+	 * The automatic excerpt of a page has only what everybody sees.
+	 *
+	 * @param string        $text
+	 * @param \WP_Post|null $post
+	 * @return string
+	 */
+	public static function excerpt( $text, $post = null ) {
+		$post = get_post( $post );
+
+		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
+			return $text;
+		}
+
+		$walk = static function ( $blocks ) use ( &$walk ) {
+			foreach ( $blocks as $i => $block ) {
+				$when = self::read( isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '' );
+
+				if ( isset( $when['who'] ) || ( $when && ! self::is_now( $when ) ) || '' === Needs::leave_out( null, $block ) ) {
+					$blocks[ $i ] = array( 'blockName' => null, 'attrs' => array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array( '' ) );
+				} elseif ( $block['innerBlocks'] ) {
+					$blocks[ $i ]['innerBlocks'] = $walk( $block['innerBlocks'] );
+				}
+			}
+
+			return $blocks;
+		};
+
+		$text = excerpt_remove_blocks( strip_shortcodes( serialize_blocks( $walk( parse_blocks( $post->post_content ) ) ) ) );
+		$text = preg_replace( '~</(?:h[1-6]|p|li|div)>~', ' $0', $text );
+		$text = preg_replace( '~\s+(<span[^>]*></span>)?,~', ',', $text );
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- The settings of the theme for every excerpt.
+		return wp_trim_words( $text, (int) apply_filters( 'excerpt_length', 55 ), apply_filters( 'excerpt_more', ' [&hellip;]' ) );
 	}
 
 	/*

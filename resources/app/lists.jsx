@@ -121,7 +121,7 @@ const Kinds = ( { onClose, onMade } ) => {
 		<p>{ __( 'Each kind comes with the fields people expect. You can change all of them later. Visitors see nothing before you launch a page with it.', 'blocklify-ai' ) }</p>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		<div className="bk-listkinds">{ lists.kinds.map( ( k ) => <button key={ k.id } type="button" disabled={ !! state.busy } onClick={ () => ( k.fields.length ? start( k.id ) : setOwn( { one: '', many: '' } ) ) }>
-			{ state.busy === k.id ? <Spinner size={ 22 } /> : <Icon name={ k.icon } size={ 22 } /> }<strong>{ k.title }</strong><span>{ state.busy === k.id ? __( 'One moment', 'blocklify-ai' ) : k.text }</span>
+			{ state.busy === k.id ? <Spinner size={ 22 } /> : <Icon name={ k.icon } size={ 22 } /> }<strong>{ k.title }{ k.fields.length > 0 && lists.lists.some( ( l ) => l.kind === k.id ) && <Badge>{ __( 'You have one', 'blocklify-ai' ) }</Badge> }</strong><span>{ state.busy === k.id ? __( 'One moment', 'blocklify-ai' ) : k.text }</span>
 		</button> ) }</div>
 		<Toggle label={ __( 'Begin with a few samples', 'blocklify-ai' ) } help={ __( 'They show how it looks, are marked as samples, and go away with one click.', 'blocklify-ai' ) } checked={ samples } onChange={ setSamples } disabled={ !! state.busy } />
 	</Dialog>;

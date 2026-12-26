@@ -54,7 +54,7 @@ export const EntryField = ( { type, label, value, data, onChange } ) => {
 		return now?.groups.length ? <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'All', 'blocklify-ai' ) ], ...now.groups.map( ( g ) => [ g.id, `${ g.of }: ${ g.name }` ] ) ] } /> : null;
 	}
 	const known = now?.fields || [];
-	const own = [ [ 'entry:date', __( 'Date', 'blocklify-ai' ) ], [ 'entry:changed', __( 'Last changed', 'blocklify-ai' ) ], [ 'entry:author', __( 'Author', 'blocklify-ai' ) ], [ 'entry:groups', __( 'Categories', 'blocklify-ai' ) ], [ 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ) ] ];
+	const own = [ ...( now?.id === 'product' && store.shop.plugin === 'woocommerce' ? [ [ 'entry:price', __( 'Price', 'blocklify-ai' ) ], [ 'entry:stock', __( 'In stock or not', 'blocklify-ai' ) ], [ 'entry:sku', __( 'Product number (SKU)', 'blocklify-ai' ) ] ] : [] ), [ 'entry:date', __( 'Date', 'blocklify-ai' ) ], [ 'entry:changed', __( 'Last changed', 'blocklify-ai' ) ], [ 'entry:author', __( 'Author', 'blocklify-ai' ) ], [ 'entry:groups', __( 'Categories', 'blocklify-ai' ) ], [ 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ) ] ];
 	return <>
 		<Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'Choose one', 'blocklify-ai' ) ], ...own, ...( value && ! own.some( ( [ v ] ) => v === value ) && ! known.some( ( f ) => f.key === value ) ? [ [ value, value ] ] : [] ), ...known.map( ( f ) => [ f.key, f.sample ? `${ f.key }: ${ f.sample }` : f.key ] ) ] } />
 	</>;

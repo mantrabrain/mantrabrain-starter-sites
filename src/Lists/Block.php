@@ -639,6 +639,17 @@ final class Block {
 
 			$name = 'l_' . $key;
 			$now  = isset( $asked['query'][ $name ] ) ? (array) $asked['query'][ $name ] : array();
+			$some = isset( $ranges[ $key ] ) ? array_filter( $ranges[ $key ], 'strlen' ) : array();
+
+			// A filter that changes nothing, because no entry has the field or all say the same, only takes room.
+			if ( ! $is_virtual && 'date' !== $field['type'] && ! preg_grep( '/^' . $name . '(_min|_max)?$/', array_keys( $asked['query'] ) ) ) {
+				if ( ! $some || ( in_array( $field['type'], array( 'number', 'price' ), true ) && $some[0] === $some[1] ) ) {
+					continue;
+				}
+			}
+			if ( ! $is_virtual && isset( $field['choices'] ) ) {
+				$field['choices'] = array_values( array_intersect( $field['choices'], array_merge( $some, $now ) ) );
+			}
 
 			switch ( $field['type'] ) {
 				case 'number':
@@ -819,7 +830,7 @@ final class Block {
 				}
 			} else {
 				$is_end = preg_match( '/^l_(.+)_(min|max)$/', $name, $m ) && isset( $list['fields'][ $m[1] ] );
-				$field  = $list['fields'][ $is_end ? $m[1] : substr( $name, 2 ) ];
+				$field  = Values::beside_label( $list['fields'][ $is_end ? $m[1] : substr( $name, 2 ) ] );
 				$chips .= $chip( $is_end ? $field['label'] . ' ' . ( 'min' === $m[2] ? __( 'from', 'blocklify-ai' ) : __( 'to', 'blocklify-ai' ) ) . ' ' . Values::plain( $value, $field, $list ) : $field['label'], $rest );
 			}
 		}

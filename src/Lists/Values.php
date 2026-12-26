@@ -73,7 +73,13 @@ final class Values {
 				return self::among( $text, $field['choices'] );
 
 			case 'choices':
-				$list = is_array( $value ) ? $value : ( '' === $text ? array() : preg_split( '/\s*[|;,]\s*/', $text ) );
+				$list = is_array( $value ) ? $value : ( '' === $text ? array() : preg_split( '/\s*[|;]\s*/', $text ) );
+
+				// A comma may stand in the name of a choice, or between two of them.
+				if ( ! is_array( $value ) && 1 === count( $list ) && '' === self::among( $list[0], $field['choices'] ) ) {
+					$list = preg_split( '/\s*,\s*/', $list[0] );
+				}
+
 				$list = array_map(
 					static function ( $one ) use ( $field ) {
 						return is_scalar( $one ) ? self::among( trim( (string) $one ), $field['choices'] ) : '';

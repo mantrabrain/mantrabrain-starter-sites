@@ -541,7 +541,7 @@ final class Index {
 			}
 			if ( in_array( $field['type'], array( 'number', 'price' ), true ) ) {
 				$numbers[] = $key;
-			} elseif ( in_array( $field['type'], array( 'text', 'place' ), true ) ) {
+			} elseif ( in_array( $field['type'], array( 'text', 'place', 'choice', 'choices', 'yes' ), true ) ) {
 				$ranges[ $key ] = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT val FROM ' . self::table( 'values' ) . ' WHERE list = %s AND field = %s ORDER BY val LIMIT 61', $list['id'], $key ) ); // phpcs:ignore WordPress.DB
 			}
 		}

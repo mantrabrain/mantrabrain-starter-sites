@@ -582,7 +582,7 @@
 					set( 'days', list.length === 7 ? '' : list );
 				} } );
 			} ) ),
-			el( C.SelectControl, mix( next, { label: __( 'Who sees it', 'blocklify-ai' ), value: when.who || '', options: [ { value: '', label: __( 'Everybody', 'blocklify-ai' ) }, { value: 'in', label: __( 'Logged in', 'blocklify-ai' ) }, { value: 'out', label: __( 'Not logged in', 'blocklify-ai' ) } ], onChange: function ( v ) {
+			el( C.SelectControl, mix( next, { label: __( 'Who sees it', 'blocklify-ai' ), value: when.who || '', options: [ { value: '', label: __( 'Everybody', 'blocklify-ai' ) }, { value: 'in', label: __( 'Logged in', 'blocklify-ai' ) }, { value: 'out', label: __( 'Guests', 'blocklify-ai' ) } ], onChange: function ( v ) {
 				set( 'who', v );
 			}, help: __( 'The editor always shows the block. It follows the clock of your site.', 'blocklify-ai' ) } ) )
 		);

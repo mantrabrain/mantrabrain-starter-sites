@@ -395,6 +395,10 @@ const Workshop = ( { first } ) => {
 		const section = sectionBySlug[ slug ];
 		const item = { id: uid(), section: slug, data: data || clone( section.example ), design: own.design || { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: own.sample ?? ! data, ...( own.twin ? { twin: own.twin } : {} ) };
 		change( ( d ) => {
+			const sells = d.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ) );
+			if ( section.category === 'shop' && ! sells && d.header?.data?.cart === false ) {
+				d.header.data.cart = true;
+			}
 			d.pages.find( ( p ) => p.id === now.current.pageId ).sections.splice( at, 0, item );
 		} );
 		pick( item.id );
@@ -1494,7 +1498,7 @@ const VideoField = ( { label, value, onChange } ) => <div className="bk-ask">
 const entryName = ( item, i, kind ) => {
 	const own = toPlain( item.title || item.name || item.label || item.number || item.text || item.button || item.time || item.question || '' ).split( '\n' )[ 0 ];
 	const first = ! own && item.pieces?.map( ( p ) => toPlain( p.text ) ).find( Boolean );
-	return own || first || ( kind ? boot.kinds[ kind ] : sprintf( /* translators: %d: number */ item.pieces ? __( 'Box %d', 'blocklify-ai' ) : __( 'Entry %d', 'blocklify-ai' ), i + 1 ) );
+	return own || first || ( kind ? boot.kinds[ kind ] : sprintf( /* translators: %d: number */ item.pieces ? __( 'Box %d', 'blocklify-ai' ) : 'key' in item ? __( 'Field %d', 'blocklify-ai' ) : __( 'Entry %d', 'blocklify-ai' ), i + 1 ) );
 };
 
 const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
@@ -1548,8 +1552,10 @@ const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
 			} ) }
 			{ kinds && <KindDialog field={ field } onClose={ () => setKinds( false ) } onPick={ ( kind ) => {
 				setKinds( false );
-				put( [ ...list, newPiece( field.fields, kind ) ] );
-				setOpen( list.length );
+				// The box to agree stays at the end of a form.
+				const last = list.length && list[ list.length - 1 ].kind === 'consent' && kind !== 'consent' ? list.length - 1 : list.length;
+				put( [ ...list.slice( 0, last ), newPiece( field.fields, kind ), ...list.slice( last ) ] );
+				setOpen( last );
 			} } /> }
 			{ list.length < max && <Button small icon="plus" onClick={ () => {
 				if ( field.fields.kind ) {
@@ -1559,7 +1565,7 @@ const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
 				const base = clone( ( field.default || [] )[ list.length % Math.max( 1, ( field.default || [] ).length ) ] || blank( field.fields ) );
 				put( [ ...list, base ] );
 				setOpen( list.length );
-			} }>{ field.starts ? __( 'Add a question', 'blocklify-ai' ) : field.fields.kind ? __( 'Add something', 'blocklify-ai' ) : field.fields.pieces ? __( 'Add a box', 'blocklify-ai' ) : __( 'Add an entry', 'blocklify-ai' ) }</Button> }
+			} }>{ field.starts ? __( 'Add a question', 'blocklify-ai' ) : field.fields.kind ? __( 'Add something', 'blocklify-ai' ) : field.fields.pieces ? __( 'Add a box', 'blocklify-ai' ) : field.fields.key ? __( 'Add a field', 'blocklify-ai' ) : __( 'Add an entry', 'blocklify-ai' ) }</Button> }
 			{ starts && <FormStarts onPick={ starts } /> }
 		</fieldset>
 	);

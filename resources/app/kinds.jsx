@@ -21,7 +21,7 @@ const words = {
 	store: __( 'shop store ecommerce products selling sell fashion clothes clothing shoes electronics furniture grocery books toys sports supermarket boutique', 'blocklify-ai' ),
 	news: __( 'news newspaper magazine portal journal press media editorial articles', 'blocklify-ai' ),
 	blog: __( 'blog blogger diary personal writer writing stories recipes', 'blocklify-ai' ),
-	homes: __( 'real estate property properties houses house flats apartments rent agent realtor broker land', 'blocklify-ai' ),
+	homes: __( 'homes home real estate property properties houses house flats apartments rent agent realtor broker land', 'blocklify-ai' ),
 	places: __( 'directory listing listings businesses places city guide map catalogue classifieds', 'blocklify-ai' ),
 	jobs: __( 'jobs job board careers career recruiting recruitment vacancies staffing', 'blocklify-ai' ),
 	tours: __( 'tour operator tours trips trekking trek safari cruise rafting climbing expedition booking adventure holiday packages travel agency', 'blocklify-ai' ),

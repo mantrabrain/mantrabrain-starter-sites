@@ -221,7 +221,8 @@ const FromDesign = ( { preset } ) => {
 	const kits = ( list || [] ).filter( ( s ) => s.kind === 'kit' && ! s.locked );
 	const [ kit, setKit ] = useState( preset || 'any:business' );
 	const [ step, setStep ] = useState( preset ? 1 : 0 );
-	const [ facts, setFacts ] = useState( boot.facts );
+	// The line of the website that is live now belongs to that one.
+	const [ facts, setFacts ] = useState( () => ( store.sites?.some( ( s ) => s.status === 'live' ) ? { ...boot.facts, tagline: '' } : boot.facts ) );
 	const [ socials, setSocials ] = useState( [] );
 	const [ look, setLook ] = useState( '' );
 	const [ about, setAbout ] = useState( '' );
