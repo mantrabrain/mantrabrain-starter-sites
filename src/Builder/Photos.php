@@ -139,6 +139,69 @@ final class Photos {
 	}
 
 	/**
+	 * Copy a picture that lies in a theme or beside the media library into the media library, once.
+	 *
+	 * @param string $url
+	 * @param string $alt
+	 * @return int 0 when the address does not lead to a picture of this website.
+	 */
+	public static function from_site( $url, $alt = '' ) {
+		static $until = 0;
+
+		$until = $until ? $until : microtime( true ) + 20;
+		$path  = '';
+		$url   = (string) strtok( $url, '?#' );
+		$dirs  = wp_get_upload_dir();
+
+		foreach ( array( get_theme_root_uri() => get_theme_root(), $dirs['baseurl'] => $dirs['basedir'] ) as $address => $folder ) {
+			$address = trailingslashit( set_url_scheme( $address, wp_parse_url( $url, PHP_URL_SCHEME ) ) );
+
+			if ( 0 === strpos( $url, $address ) ) {
+				$file = realpath( $folder . '/' . rawurldecode( substr( $url, strlen( $address ) ) ) );
+				$root = realpath( $folder );
+				$path = $file && $root && 0 === strpos( $file, trailingslashit( $root ) ) && is_file( $file ) ? $file : '';
+				break;
+			}
+		}
+
+		if ( '' === $path || ! current_user_can( 'upload_files' ) || ! in_array( wp_get_image_mime( $path ), array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif' ), true ) ) {
+			return 0;
+		}
+
+		$id = Importer::find_image( $url );
+
+		if ( $id || microtime( true ) > $until ) {
+			return (int) $id;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$temp = wp_tempnam( basename( $path ) );
+
+		if ( ! $temp || ! copy( $path, $temp ) ) {
+			return 0;
+		}
+
+		$id = media_handle_sideload( array( 'name' => basename( $path ), 'tmp_name' => $temp ), 0 );
+
+		if ( is_file( $temp ) ) {
+			wp_delete_file( $temp );
+		}
+		if ( is_wp_error( $id ) ) {
+			return 0;
+		}
+
+		update_post_meta( $id, '_blocklify_ai_url', wp_slash( Importer::url_key( $url ) ) );
+		if ( '' !== $alt ) {
+			update_post_meta( $id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $alt ) ) );
+		}
+
+		return (int) $id;
+	}
+
+	/**
 	 * For the photo picker.
 	 *
 	 * @return array[]

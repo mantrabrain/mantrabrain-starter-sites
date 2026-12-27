@@ -909,6 +909,26 @@ $smoke = new class() {
 			wp_delete_post( $id, true );
 		}
 
+		// Patterns of themes: words in groups in a quote, a photo of the theme behind an empty cover in a column, and a path that leads out of it.
+		$dir  = get_stylesheet_directory() . '/smoke-photo.webp';
+		$url  = get_stylesheet_directory_uri() . '/smoke-photo.webp';
+		$is   = @copy( BLOCKLIFY_AI_DIR . 'assets/photos/tower.webp', $dir ); // phpcs:ignore
+		$text = '<!-- wp:columns --><div><!-- wp:column --><div><!-- wp:cover {"url":"' . $url . '","customOverlayColor":"#666666"} --><div></div><!-- /wp:cover --></div><!-- /wp:column --><!-- wp:column --><div><!-- wp:quote --><blockquote><!-- wp:group --><div><!-- wp:paragraph --><p>Smoke words</p><!-- /wp:paragraph --></div><!-- /wp:group --><cite>Smoke name<br>Town</cite></blockquote><!-- /wp:quote --></div><!-- /wp:column --></div><!-- /wp:columns -->';
+		$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => wp_slash( $text ) ) );
+		$made = wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( get_post( $id ) ) ) );
+		$this->check( false !== strpos( $made, 'Smoke words' ) && false !== strpos( $made, 'Smoke name, Town' ), 'Moving a pattern loses the words of a quote.' );
+		$photo = \Blocklify\Import\Importer::find_image( $url );
+		if ( $is ) {
+			$this->check( $photo && false !== strpos( $made, '"kind":"photo","photo":' . $photo ) && false === strpos( $made, '666666' ), 'Moving a pattern loses the photo of the theme.' );
+			$this->check( \Blocklify\Builder\Photos::from_site( $url ) === $photo, 'A photo of the theme is copied twice.' );
+			unlink( $dir ); // phpcs:ignore
+		}
+		foreach ( array( get_theme_root_uri() . '/../../wp-config.php', get_theme_root_uri() . '/%2e%2e/%2e%2e/wp-config.php', get_stylesheet_directory_uri() . '/style.css' ) as $bad ) {
+			$this->check( 0 === \Blocklify\Builder\Photos::from_site( $bad ), "A file that is no photo of a theme was copied: $bad" );
+		}
+		$photo && wp_delete_attachment( $photo, true );
+		wp_delete_post( $id, true );
+
 		// A very long tag, as page builders write them.
 		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => '[et_pb_section ' . str_repeat( 'some_setting="a value of a setting" ', 3000 ) . '][et_pb_row][et_pb_column][et_pb_text]<p>Smoke text</p>[/et_pb_text][/et_pb_column][/et_pb_row][/et_pb_section]' ) );
 		$this->check( false !== strpos( wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( get_post( $id ) ) ) ), 'Smoke text' ), 'A page with a very long tag is read as empty.' );

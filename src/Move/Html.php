@@ -9,6 +9,7 @@ namespace Blocklify\Move;
 
 use Blocklify\Core\Text;
 use Blocklify\Blocks\Others;
+use Blocklify\Builder\Photos;
 use Blocklify\Patterns\Blocks;
 
 defined( 'ABSPATH' ) || exit;
@@ -219,7 +220,8 @@ final class Html {
 
 			case 'blockquote':
 				$cite = $el->getElementsByTagName( 'cite' )->item( 0 );
-				$who  = $cite ? trim( $cite->textContent ) : '';
+				$who  = $cite ? implode( ', ', array_filter( array_map( 'trim', preg_split( '/<br\s*\/?>|\n/i', self::inner( $cite ) ) ) ) ) : '';
+				$who  = trim( wp_strip_all_tags( $who ) );
 				$cite && $cite->parentNode->removeChild( $cite );
 				$text = self::inner( $el );
 				if ( '' !== trim( wp_strip_all_tags( $text ) ) ) {
@@ -228,7 +230,7 @@ final class Html {
 				return;
 
 			case 'img':
-				$photo = self::photo( $el->getAttribute( 'src' ), preg_match( '/wp-image-(\d+)/', $el->getAttribute( 'class' ), $m ) ? $m[1] : 0 );
+				$photo = self::photo( $el->getAttribute( 'src' ), preg_match( '/wp-image-(\d+)/', $el->getAttribute( 'class' ), $m ) ? $m[1] : 0, $el->getAttribute( 'alt' ) );
 				if ( $photo ) {
 					$list[] = $photo;
 				}
@@ -456,8 +458,8 @@ final class Html {
 	 * @param int    $id
 	 * @return array|null
 	 */
-	public static function photo( $url, $id = 0 ) {
-		$id = self::photo_id( $url, $id );
+	public static function photo( $url, $id = 0, $alt = '' ) {
+		$id = self::photo_id( $url, $id, $alt );
 
 		return $id ? array( 'kind' => 'photo', 'photo' => $id, 'shape' => 'asitis' ) : null;
 	}
@@ -465,9 +467,10 @@ final class Html {
 	/**
 	 * @param string $url
 	 * @param int    $id
+	 * @param string $alt Description, for a picture that has to be copied.
 	 * @return int
 	 */
-	public static function photo_id( $url, $id = 0 ) {
+	public static function photo_id( $url, $id = 0, $alt = '' ) {
 		$id = absint( is_scalar( $id ) ? $id : 0 );
 
 		if ( $id && wp_attachment_is_image( $id ) ) {
@@ -483,6 +486,7 @@ final class Html {
 		$url = set_url_scheme( \WP_Http::make_absolute_url( $url, home_url( '/' ) ), wp_parse_url( home_url(), PHP_URL_SCHEME ) );
 		$id  = attachment_url_to_postid( $url );
 		$id  = $id ? $id : attachment_url_to_postid( preg_replace( '/-\d+x\d+(?=\.\w{3,4}$)/', '', $url ) );
+		$id  = $id ? $id : Photos::from_site( $url, $alt );
 
 		if ( ! $id ) {
 			self::leave( __( 'Photo that is not in your media library', 'blocklify-ai' ) );

@@ -1502,12 +1502,21 @@ final class Builders {
 
 			case 'core/quote':
 			case 'core/pullquote':
-				$words = '';
-				foreach ( $kids as $kid ) {
-					$words .= $kid['innerHTML'];
-				}
+				$words  = '';
+				$photos = array();
+				$walk   = static function ( $list ) use ( &$walk, &$words, &$photos ) {
+					foreach ( $list as $one ) {
+						if ( 'core/image' === $one['blockName'] ) {
+							$photos = array_merge( $photos, Html::pieces( $one['innerHTML'] ) );
+						} else {
+							$words .= $one['innerBlocks'] ? '' : $one['innerHTML'];
+							$walk( $one['innerBlocks'] );
+						}
+					}
+				};
+				$walk( $kids );
 
-				return Html::pieces( '<blockquote>' . $words . strip_tags( $html, '<p><cite><br><strong><em>' ) . '</blockquote>' );
+				return array_merge( $photos, Html::pieces( '<blockquote>' . $words . strip_tags( $html, '<p><cite><br><strong><em>' ) . '</blockquote>' ) );
 
 			case 'core/social-links':
 				$list = array();
@@ -1546,9 +1555,10 @@ final class Builders {
 			return array( self::box( self::blocks( $kids ), $row ? 'row' : 'col', array( 'width' => $width, 'color' => is_string( $color ) ? $color : '' ) ) );
 		}
 
+		$left = Html::$left;
 		$list = Html::pieces( $html );
 
-		if ( ! $list && \WP_Block_Type_Registry::get_instance()->get_registered( $name ) ) {
+		if ( ! $list && Html::$left === $left && \WP_Block_Type_Registry::get_instance()->get_registered( $name ) ) {
 			// Drawn only when the page is shown.
 			Html::leave( ucfirst( str_replace( array( '-', '_' ), ' ', (string) preg_replace( '#^.*/#', '', $name ) ) ) );
 		}

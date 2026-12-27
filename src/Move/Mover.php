@@ -347,7 +347,8 @@ final class Mover {
 			if ( isset( $node['in'] ) ) {
 				$face = self::face( $node );
 				$last = count( $out ) - 1;
-				if ( $face && $last >= 0 && 'text' === $out[ $last ]['kind'] ) {
+				$said = $last >= 0 && 'text' === $out[ $last ]['kind'] ? trim( wp_strip_all_tags( $out[ $last ]['text'] ) ) : '';
+				if ( $face && ( mb_strlen( $said ) >= 40 || preg_match( '/^["“”„«‘]/u', $said ) ) ) {
 					$out[ $last ] = array( 'kind' => 'quote', 'text' => wp_strip_all_tags( $out[ $last ]['text'] ) ) + $face;
 					continue;
 				}
@@ -385,7 +386,8 @@ final class Mover {
 		$label = implode( ', ', array_filter( array_map( 'trim', preg_split( '/<br\s*\/?>|\n/i', implode( "\n", array_column( $words, 'text' ) ) ) ) ) );
 		$label = trim( wp_strip_all_tags( $label ) );
 
-		return mb_strlen( $label ) > 90 ? array() : array( 'face' => $photo[0]['photo'], 'label' => $label );
+		// A linked title is a piece of news and not the name of a person.
+		return mb_strlen( $label ) > 90 || in_array( 'title', array_column( $words, 'kind' ), true ) && false !== strpos( implode( '', array_column( $words, 'text' ) ), '<a ' ) ? array() : array( 'face' => $photo[0]['photo'], 'label' => $label );
 	}
 
 	/**
@@ -423,6 +425,8 @@ final class Mover {
 	 * @return array[]
 	 */
 	private static function section( $box ) {
+		$box = self::pictures( $box );
+
 		// The ground often belongs to the only box in the section.
 		$look = $box;
 		while ( empty( $look['color'] ) && empty( $look['photo'] ) && isset( $look['in'] ) && 1 === count( $look['in'] ) && isset( $look['in'][0]['in'] ) ) {
@@ -549,6 +553,7 @@ final class Mover {
 					$rows[] = $node;
 					continue;
 				}
+				$node = self::unfold( $node );
 				foreach ( isset( $node['in'] ) ? self::lists( $node['in'] ) : array() as $list ) {
 					$rows[] = $list;
 				}
@@ -583,6 +588,13 @@ final class Mover {
 				continue;
 			}
 			$flush();
+			if ( isset( $own['bg']['photo'] ) && count( $in ) > 1 && ! array_filter( $under, static function ( $row ) {
+				return ! isset( $row['section'] ) && 1 === count( $row );
+			} ) ) {
+				// No single box can carry this photo.
+				$parts[] = self::picture( $own['bg']['photo'] );
+				$flush();
+			}
 			foreach ( $under as $row ) {
 				if ( $own && ! isset( $row['section'] ) && 1 === count( $row ) && count( $in ) > 1 ) {
 					$row[0] += array_intersect_key( $node, array( 'color' => 1, 'photo' => 1, 'over' => 1, 'veil' => 1, 'ink' => 1 ) );
@@ -593,6 +605,66 @@ final class Mover {
 		$flush();
 
 		return $rows;
+	}
+
+	/**
+	 * A box with a photo behind it and nothing in it is a photo.
+	 *
+	 * @param array $node
+	 * @return array
+	 */
+	private static function pictures( $node ) {
+		if ( ! isset( $node['in'] ) ) {
+			return $node;
+		}
+		foreach ( $node['in'] as $i => $one ) {
+			if ( is_array( $one ) ) {
+				$node['in'][ $i ] = self::pictures( $one );
+			}
+		}
+		if ( ! empty( $node['photo'] ) && ! array_diff( array_map( static function ( $piece ) {
+			return isset( $piece['kind'] ) ? $piece['kind'] : 'section';
+		}, self::flat( $node['in'] ) ), array( 'space', 'line' ) ) && ! self::lists( $node['in'] ) ) {
+			$node['in'] = array( self::picture( $node['photo'] ) );
+			unset( $node['photo'], $node['color'] );
+		}
+
+		return $node;
+	}
+
+	/**
+	 * @param int $id
+	 * @return array Part.
+	 */
+	private static function picture( $id ) {
+		return array( 'kind' => 'photo', 'photo' => $id, 'shape' => 'asitis' );
+	}
+
+	/**
+	 * Photos behind boxes deeper in a column, which has only one ground, stand above the words of their box.
+	 *
+	 * @param array $node
+	 * @param bool  $is_under Below the box that gives the ground.
+	 * @return array
+	 */
+	private static function unfold( $node, $is_under = false ) {
+		if ( ! isset( $node['in'] ) ) {
+			return $node;
+		}
+
+		$is_ground = ! $is_under && ( ! empty( $node['color'] ) || ! empty( $node['photo'] ) || 1 !== count( $node['in'] ) || ! isset( $node['in'][0]['in'] ) );
+
+		foreach ( $node['in'] as $i => $one ) {
+			if ( is_array( $one ) ) {
+				$node['in'][ $i ] = self::unfold( $one, $is_under || $is_ground );
+			}
+		}
+		if ( $is_under && ! empty( $node['photo'] ) ) {
+			array_unshift( $node['in'], self::picture( $node['photo'] ) );
+			unset( $node['photo'] );
+		}
+
+		return $node;
 	}
 
 	/**
