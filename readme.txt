@@ -297,6 +297,8 @@ Photos, all CC0 from the WordPress Photo Directory:
 * studio.webp: Open workspace with white tables, plants and yellow chairs by blorjo, [source](https://wordpress.org/photos/photo/9296aa8112/)
 * tower.webp: Office tower against a blue sky, seen from below by Bigul Malayi, [source](https://wordpress.org/photos/photo/39568af891/)
 * skyline.webp: City skyline from above by Joel Peralta, [source](https://wordpress.org/photos/photo/1866a70aeb/)
+* tools.webp: Hand planes, chisels and other tools in a wooden cabinet by Lukasz Jasinski, [source](https://wordpress.org/photos/photo/4136662eec/)
+* tiles.webp: Rows of curved roof tiles in red and sand by Bigul Malayi, [source](https://wordpress.org/photos/photo/41968f767a/)
 * flatlay.webp: Notebook, pen, e-reader and headphones on a yellow background by soycelycruz, [source](https://wordpress.org/photos/photo/20364711f1/)
 * succulent.webp: Succulent in a white pot on an office desk by Rashed Hossain, [source](https://wordpress.org/photos/photo/9336abf90f/)
 * corner.webp: Sunny room corner with house plants by Alina Kakshapati, [source](https://wordpress.org/photos/photo/2346a53b34/)
@@ -339,6 +341,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: header, footer and design for the whole site.
 * New: a change that visitors see on many pages clears the cache of eleven known cache plugins.
 * New: menus with lists and wide areas below an entry, made for phones, too.
+* New: a header without a ground above a photo. It gets its ground while people scroll, without a script, and on pages where its words could not be read.
 * New: versions of header and footer for single pages and for parts of the site, such as the checkout.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
 * New: who signs up with a form can be added to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite; each message can go on to a webhook; Akismet and Cloudflare Turnstile against spam. All optional.
@@ -346,7 +349,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: sections for news and blogs, article pages and pages of categories.
 * New: lists of homes, jobs, places, events and more, with search, filters, a page for each entry, and import and export as CSV.
 * New: announcements as a bar or a small window.
-* New: design of single sections, also for phones only, and your own fonts.
+* New: design of single sections, also for phones only, and your own fonts. A box can be left out on some screens, or come first on phones.
 * New: earlier versions of a website, and sections you keep for later.
 * New: a link that shows the draft to others without an account, with notes for each section.
 * New: a check before the launch, with corrections by one click.

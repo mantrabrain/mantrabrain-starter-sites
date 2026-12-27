@@ -10,7 +10,7 @@ const words = {
 	wellness: __( 'salon hair hairdresser barber beauty spa massage nails cosmetics yoga pilates wellness meditation tattoo makeup fitness gym', 'blocklify-ai' ),
 	shop: __( 'shop maker craft handmade pottery ceramics jewellery jewelry candles soap art gifts studio small', 'blocklify-ai' ),
 	portfolio: __( 'portfolio photographer photography photos designer design artist architect illustrator freelancer freelance film video musician writer cv resume', 'blocklify-ai' ),
-	trades: __( 'trades builder building construction painter plumber plumbing electrician carpenter roofer cleaning cleaner garden gardener garage car repair repairs handyman heating moving renovation', 'blocklify-ai' ),
+	trades: __( 'trades builder building construction painter plumber plumbing electrician carpenter roofer roofing roof gutter tiler tiling plasterer locksmith welder flooring windows kitchens hvac pest pool cleaning cleaner garden gardener garage car repair repairs handyman heating moving renovation', 'blocklify-ai' ),
 	school: __( 'school course courses teacher teaching tutor tutoring training academy kindergarten nursery university college language music lessons driving education', 'blocklify-ai' ),
 	travel: __( 'travel tour tours trekking trek guide holiday agency adventure safari outdoor climbing diving trip', 'blocklify-ai' ),
 	landing: __( 'landing page campaign offer product app launch single one', 'blocklify-ai' ),
@@ -32,12 +32,19 @@ const icons = { business: 'briefcase-business', restaurant: 'utensils', wellness
 const slug = ( kit ) => kit.id.split( ':' ).pop();
 const plain = ( s ) => s.toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 
+/* Every kind of website can be one of these. Translators may write several words, with a space between them. */
+const common = plain( __( 'company agency office business small my our the and', 'blocklify-ai' ) ).split( ' ' );
+
 /* How well a design fits what somebody typed. A whole word counts more than its beginning. */
 export const fit = ( kit, text ) => {
 	const known = plain( ( words[ slug( kit ) ] || '' ) + ' ' + kit.title + ' ' + ( kit.categories || [] ).join( ' ' ) ).split( /[^\p{L}\p{N}]+/u );
 	// With trips or courses already on this website, the design that shows them comes first.
 	const here = ( slug( kit ) === 'tours' && store.partners.trips?.active ) || ( slug( kit ) === 'academy' && store.partners.courses?.active ) ? 1 : 0;
 	const sum = plain( text ).split( /[^\p{L}\p{N}]+/u ).filter( ( w ) => w.length > 1 ).reduce( ( n, w ) => {
+		// "Roofing company" is about the roofs.
+		if ( common.includes( w ) ) {
+			return n + ( known.includes( w ) ? 1 : 0 );
+		}
 		if ( known.includes( w ) || known.includes( w.replace( /s$/, '' ) ) ) {
 			return n + 4;
 		}

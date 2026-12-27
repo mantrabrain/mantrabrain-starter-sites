@@ -50,7 +50,7 @@ final class Classes {
 			} );
 		}
 
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -227,7 +227,7 @@ final class Classes {
 
 		return ".$class.$class{--bk-g:" . ( $gap > 14 ? 'clamp(14px,' . round( $gap / 10, 1 ) . "vw,{$gap}px)" : $gap . 'px' ) . ";gap:var(--bk-g)!important}.$class+.$class{margin-top:var(--bk-g)!important}"
 			. ".$class>.bk-stack{display:flex;flex-direction:column;gap:var(--bk-g)}.$class>.bk-stack>*{display:grid;flex:1 1 auto;margin:0!important}.$class>.bk-stack>*>.wp-block-group__inner-container{display:grid}.$class:has(+.$class){margin-bottom:0!important}"
-			. "@media (max-width:781px){.$class.$class>.bk-m-half.bk-m-half{flex:0 0 calc(50% - var(--bk-g)/2 - .5px)!important}}";
+			. "@media (max-width:781px){.$class.$class>.bk-m-half.bk-m-half{flex:0 0 calc(50% - var(--bk-g)/2 - .5px)!important}.$class.$class:not(:has(>*>.bk-box)){row-gap:max(var(--bk-g),32px)!important}}";
 	}
 
 	/**
@@ -303,6 +303,10 @@ final class Classes {
 		if ( 'flip' === $what ) {
 			// The two sides stand below each other there; the second one comes first.
 			return ".$class .wp-block-columns{flex-wrap:wrap-reverse!important}";
+		}
+
+		if ( 'first' === $what ) {
+			return ".$class.$class{order:-1}";
 		}
 
 		if ( 'al' === $what ) {

@@ -383,6 +383,10 @@ final class Tone {
 			}
 		}
 
+		foreach ( isset( $look['hide'] ) ? $look['hide'] : array() as $screen ) {
+			$classes[] = 'bk-gone-' . $screen;
+		}
+
 		return implode( ' ', $classes );
 	}
 

@@ -20,6 +20,7 @@
 .bk-own .bk-section .ambikly-shop{padding-inline:0}
 .bk-own .ambikly-product-card__media img{width:100%;aspect-ratio:1;object-fit:cover}
 @media (max-width:782px){.bk-own .bk-section .ambikly-shop--fit{width:100%;max-width:100%;margin-inline:0;transform:none;left:auto}}
+.bk-own .bk-section .wp-block-group .ambikly-shop.ambikly-shop{box-sizing:border-box;padding-block:0;width:100%;max-width:100%;margin-inline:0;transform:none;left:auto}
 .bk-own .ambikly-btn--buy-now{background:var(--bk-ink,#10131a);border-color:var(--bk-ink,#10131a);color:var(--bk-base,#fff)}.bk-own .ambikly-btn--buy-now:hover{background:color-mix(in srgb,var(--bk-ink,#10131a) 86%,var(--bk-base,#fff));color:var(--bk-base,#fff)}
 .bk-own .bk-content>:is(.ambikly-product-detail,.ambikly-account,.ambikly-shop,.ambikly-cart,.ambikly-checkout,.ambikly-thankyou){width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0}
 .bk-own .wc-block-components-product-button{align-items:flex-start;text-align:start}

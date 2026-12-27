@@ -10,6 +10,7 @@ const pageCss = `
 #bk-canvas{padding-bottom:calc(84px*var(--bk-k,1))}
 .bk-slot{position:relative}
 .bk-slot[data-bk-off]{opacity:.35}
+.bk-window.is-shown:not([data-bk-open])>.bk-window__in{display:none}
 .bk-slot.is-busy{opacity:.55;transition:opacity .2s}
 [data-bk-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
 [data-bk-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
@@ -109,7 +110,7 @@ export class Mirror {
 			return;
 		}
 		const style = this.doc.createElement( 'style' );
-		style.textContent = '.bk-slot[data-bk-off]{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.72}html{scrollbar-width:none}';
+		style.textContent = '.bk-slot[data-bk-off],.bk-window.is-shown>.bk-window__in{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.72}html{scrollbar-width:none}';
 		this.live = this.doc.createElement( 'style' );
 		this.doc.head.append( style, this.live );
 		this.doc.addEventListener( 'click', ( e ) => {
@@ -440,6 +441,9 @@ export class Canvas {
 		const part = at < 0 && this.frameItems.find( ( s ) => s.id === this.selected );
 		const slot = ( at > -1 || part ) && this.slot( this.selected );
 		this.frames().forEach( ( s ) => s.toggleAttribute( 'data-bk-pick', s === slot ) );
+		// What opens in a window is shown while somebody works on it. Else the section is as high as visitors see it.
+		const mine = slot && this.entry && this.entryEl( slot, this.entry );
+		this.root.querySelectorAll?.( '.bk-window.is-shown' ).forEach( ( w ) => w.toggleAttribute( 'data-bk-open', !! mine && ( w.contains( mine ) || ( mine.contains( w ) && /pieces\.\d+$/.test( this.entry ) ) ) ) );
 		const over = this.over && this.over.isConnected && this.over !== slot && this.over;
 		this.put( this.el.on, slot && this.rect( slot ) );
 		this.put( this.el.hover, over && this.rect( over ) );

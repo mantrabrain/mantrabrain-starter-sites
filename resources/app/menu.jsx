@@ -28,6 +28,22 @@ export const menuRows = ( doc ) => {
 	return rows;
 };
 
+/* What stood below an entry that goes moves up in its place. */
+export const withoutRow = ( rows, is ) => {
+	const gone = [];
+	return rows.flatMap( ( row ) => {
+		while ( gone.length && row.level <= gone[ gone.length - 1 ] ) {
+			gone.pop();
+		}
+		const level = row.level - gone.length;
+		if ( is( row ) ) {
+			gone.push( row.level );
+			return [];
+		}
+		return [ { ...row, level } ];
+	} );
+};
+
 /* A row and everything below it. */
 const branch = ( rows, i ) => {
 	let end = i + 1;

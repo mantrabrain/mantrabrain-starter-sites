@@ -13,6 +13,8 @@ return array(
 	'studio'     => array( 'Open workspace with white tables, plants and yellow chairs', 1500, 844, 'blorjo', 'https://wordpress.org/photos/photo/9296aa8112/' ),
 	'tower'      => array( 'Office tower against a blue sky, seen from below', 1500, 1125, 'Bigul Malayi', 'https://wordpress.org/photos/photo/39568af891/' ),
 	'skyline'    => array( 'City skyline from above', 1500, 997, 'Joel Peralta', 'https://wordpress.org/photos/photo/1866a70aeb/' ),
+	'tools'      => array( 'Hand planes, chisels and other tools in a wooden cabinet', 1500, 1125, 'Lukasz Jasinski', 'https://wordpress.org/photos/photo/4136662eec/' ),
+	'tiles'      => array( 'Rows of curved roof tiles in red and sand', 1500, 1125, 'Bigul Malayi', 'https://wordpress.org/photos/photo/41968f767a/' ),
 	'flatlay'    => array( 'Notebook, pen, e-reader and headphones on a yellow background', 1143, 1300, 'soycelycruz', 'https://wordpress.org/photos/photo/20364711f1/' ),
 	'succulent'  => array( 'Succulent in a white pot on an office desk', 1500, 1125, 'Rashed Hossain', 'https://wordpress.org/photos/photo/9336abf90f/' ),
 	'corner'     => array( 'Sunny room corner with house plants', 975, 1300, 'Alina Kakshapati', 'https://wordpress.org/photos/photo/2346a53b34/' ),

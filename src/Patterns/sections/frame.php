@@ -170,7 +170,7 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 
 		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );
 
-		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
+		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : '' ) . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
 	};
 };
 
@@ -191,7 +191,7 @@ $top = array(
 	'search'     => $toggle( false ),
 	'cart'       => $toggle( true ),
 	'account'    => $toggle( false ),
-	'over'       => $toggle( false ) + array( 'help' => __( 'Without a ground of its own, above the photo of the first section. Under Design, the dark colouring makes its words white.', 'blocklify-ai' ) ),
+	'over'       => $toggle( false ) + array( 'help' => __( 'Without a ground of its own, above the photo of the first section. Under Design, the dark colouring makes its words white. Pages that begin without a photo or a dark ground show it with its ground.', 'blocklify-ai' ) ),
 );
 
 $bottom = array(

@@ -15,7 +15,7 @@ import { KindDialog, kindIcons, newPiece, blank, listAt, withSpans } from './pie
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
 import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, roles } from './design.jsx';
 import { weakColors } from './colors.js';
-import { MenuEditor } from './menu.jsx';
+import { MenuEditor, menuRows } from './menu.jsx';
 import { here, isFrame, partOf, framesHere, allFrames, seen, placeOfPart, PartBar, PartSelect, PartsDialog } from './parts.jsx';
 import { KeepDialog, KeptList, renameAnchor, places, placeOf, leadsNowhere, unpack } from './library.jsx';
 import { Versions } from './history.jsx';
@@ -1350,7 +1350,7 @@ const useTodo = ( doc, show, facts, openShop, open ) => {
 	return [
 		todo.facts.length && { key: 'facts', icon: 'info', text: sprintf( /* translators: %s: list such as "Phone, Email" */ __( 'Fill in: %s', 'blocklify-ai' ), factList( todo.facts ) ), run: facts },
 		...todo.samples.map( ( { page, item } ) => ( { key: 's' + item.id, icon: 'pencil', text: sprintf( /* translators: 1: title of a section, 2: title of a page */ __( 'Replace the sample in "%1$s" (%2$s)', 'blocklify-ai' ), titleOf( item ), page.title ), run: () => show( page.id, item.id ) } ) ),
-		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button */ __( 'Say where the button "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
+		...todo.nowhere.map( ( { page, item, text }, i ) => ( { key: 'n' + i, icon: 'link', text: sprintf( /* translators: %s: text of a button or an entry of the menu */ __( 'Say where "%s" leads', 'blocklify-ai' ), text ), run: () => show( page.id, item.id ) } ) ),
 		...todo.empty.map( ( page ) => ( { key: 'e' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page */ __( 'Add a section to the empty page "%s"', 'blocklify-ai' ), page.title ), run: () => show( page.id, '' ) } ) ),
 		...todo.unnamed.map( ( page ) => ( { key: 'u' + page.id, icon: 'file-text', text: sprintf( /* translators: %s: title of a page, such as "New page" */ __( 'Give the page "%s" a name for the menu', 'blocklify-ai' ), page.title ), run: async () => {
 			await show( page.id, '' );
@@ -1776,6 +1776,11 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 	const kin = kinOf( item.section );
 	const timer = useRef( 0 );
 	const box = useRef();
+	/* The other tab begins at its top. */
+	const toTab = ( name ) => {
+		setTab( name );
+		box.current?.scrollTo( 0, 0 );
+	};
 	const set = ( path, value, kind ) => {
 		// Several at once are one step for undo.
 		edit( item.id, ( s ) => ( typeof path === 'object' ? Object.entries( path ).forEach( ( [ p, v ] ) => setAt( s.data, p, v ) ) : setAt( s.data, path, value ) ), { key: kind ? item.id + path : '', sample: [ 'live', 'look' ].includes( kind ) ? item.sample : undefined } );
@@ -1819,8 +1824,8 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			{ kin.length > 3 && <button type="button" className="is-all" onClick={ () => setDialog( { type: 'layout', id: item.id } ) }>{ sprintf( /* translators: %d: number of layouts */ __( 'All %d', 'blocklify-ai' ), kin.length ) }</button> }
 		</div> }
 		<div className="bk-tabs" role="tablist">
-			<button type="button" role="tab" aria-selected={ tab === 'content' } onClick={ () => setTab( 'content' ) }>{ __( 'Content', 'blocklify-ai' ) }</button>
-			<button type="button" role="tab" aria-selected={ tab === 'design' } onClick={ () => setTab( 'design' ) }>{ __( 'Design', 'blocklify-ai' ) }</button>
+			<button type="button" role="tab" aria-selected={ tab === 'content' } onClick={ () => toTab( 'content' ) }>{ __( 'Content', 'blocklify-ai' ) }</button>
+			<button type="button" role="tab" aria-selected={ tab === 'design' } onClick={ () => toTab( 'design' ) }>{ __( 'Design', 'blocklify-ai' ) }</button>
 		</div>
 		<div className="bk-studio__scroll" ref={ box }>
 			<TwinBar doc={ doc } item={ item } change={ change } setDialog={ setDialog } />
@@ -2027,6 +2032,13 @@ const check = ( doc ) => {
 		walk( sectionBySlug[ doc.announce.section ].fields, doc.announce.data, doc.announce, page );
 		doc.announce.sample && samples.push( { page, item: doc.announce } );
 	}
+	// What leads nowhere and has nothing below it is not shown in the menu.
+	const rows = doc.scope === 'site' && doc.frame === 'own' && doc.header ? menuRows( doc ) : [];
+	rows.forEach( ( row, i ) => {
+		if ( ( row.kind === 'title' || ( row.kind === 'link' && ( ! row.url || leadsNowhere( doc, row.url ) ) ) ) && ! ( rows[ i + 1 ]?.level > row.level ) ) {
+			nowhere.push( { page: { id: '', title: __( 'Menu', 'blocklify-ai' ) }, item: doc.header, text: row.label || __( 'Without a name', 'blocklify-ai' ) } );
+		}
+	} );
 	return { facts: Object.keys( facts ), samples, nowhere, mails, gone, off: Object.entries( off ), empty: doc.pages.filter( ( p ) => ! p.sections.length ), unnamed: doc.pages.filter( ( p ) => isUnnamed( p.title ) ) };
 };
 
@@ -2114,7 +2126,7 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 					{ ! issues && <Notice kind="success">{ __( 'Nothing is missing.', 'blocklify-ai' ) }</Notice> }
 					{ todo.facts.length > 0 && <div className="bk-issue"><Icon name="info" /><div><strong>{ __( 'Facts you have not filled in', 'blocklify-ai' ) }</strong><p>{ sprintf( /* translators: %s: list such as "phone number, email" */ __( 'Missing: %s. Lines with them are left out.', 'blocklify-ai' ), factList( todo.facts ) ) }</p><Button small onClick={ facts }>{ __( 'Fill in', 'blocklify-ai' ) }</Button></div></div> }
 					{ todo.samples.length > 0 && <div className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ __( 'Still sample text', 'blocklify-ai' ) }</strong><Some rows={ todo.samples.map( ( x, i ) => where( x, i ) ) } /></div></div> }
-					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons that lead nowhere', 'blocklify-ai' ) }</strong><Some rows={ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
+					{ todo.nowhere.length > 0 && <div className="bk-issue"><Icon name="link" /><div><strong>{ __( 'Buttons and links that lead nowhere', 'blocklify-ai' ) }</strong><Some rows={ todo.nowhere.map( ( x, i ) => where( x, i, x.text ) ) } /></div></div> }
 					{ todo.empty.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Empty pages', 'blocklify-ai' ) }</strong><p>{ todo.empty.map( ( p ) => p.title ).join( ', ' ) }</p></div></div> }
 					{ todo.unnamed.length > 0 && <div className="bk-issue"><Icon name="file-text" /><div><strong>{ __( 'Pages without a name', 'blocklify-ai' ) }</strong><p>{ __( 'Visitors read this name in the menu. You can change it under "Name, address, search engines" of the page.', 'blocklify-ai' ) }</p><Some rows={ todo.unnamed.map( ( p ) => <li key={ p.id }><button type="button" onClick={ () => show( p.id, '' ) }>{ p.title }</button></li> ) } /></div></div> }
 					{ sale.map( ( n ) => <div key={ n.key } className="bk-issue"><Icon name="triangle-alert" /><div><strong>{ n.title }</strong><p>{ n.text }</p><Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button></div></div> ) }

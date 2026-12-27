@@ -81,11 +81,22 @@
 	.bk-logo{font-size:19px!important}.bk-logo.is-large{font-size:22px!important}.bk-logo.is-large img{height:48px}
 }
 @media (max-width:600px){.bk-head.is-sticky,.bk-slot:has(>.bk-head.is-sticky){top:0}}
-/* Over the first section, without a ground. */
-body:has(.bk-canvas,#bk-canvas) .bk-head.is-over{position:absolute;inset-inline:0;border-color:transparent}body:has(.bk-canvas,#bk-canvas) .bk-head.is-over:not(.is-float){background:none}
-body:has(.bk-canvas,#bk-canvas) .is-over .bk-info{background:none}.is-over .bk-today{border:0}
-.bk-slot:has(>.bk-head.is-over):has(~#bk-canvas){position:absolute;inset-inline:0;z-index:90}.bk-slot:has(~#bk-canvas)>.bk-head.is-over{position:relative!important}
-body:has(.bk-head.is-over) :is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk-slot:first-child>.bk-section)[style*="padding-top:var(--bk-space"]{padding-top:calc(var(--bk-space,80px) + 72px)!important}
+/* Over the first section, without a ground: only where its words can be read there, on a photo or on a ground like its own. Elsewhere it is a header like the others.
+   It stays in view, and gets its ground on the way down. Browsers without scroll() leave it at the top of the page. */
+body:has(.bk-head.is-over):is(:has(:is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk-slot:first-child>.bk-section).wp-block-cover),:has(.bk-head:is(.is-tone-dark,.is-tone-brand)):has(:is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk-slot:first-child>.bk-section):is([style*="background-color:var(--bk-dark"],[style*="background-color:var(--bk-primary"])),:has(.bk-head:is(.is-tone-light,.is-tone-soft)):has(:is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk-slot:first-child>.bk-section):is([style*="background-color:var(--bk-base"],[style*="background-color:var(--bk-soft"]))){
+	.bk-head.is-over{position:absolute;inset-inline:0;top:auto;border-color:transparent}
+	.bk-head.is-over:not(.is-float){background-color:transparent}
+	.is-over :is(.bk-info,.bk-today){background:none;border-color:transparent}
+	.bk-slot:has(>.bk-head.is-over){position:absolute;inset-inline:0;top:auto;z-index:90}
+	.bk-slot>.bk-head.is-over{position:relative}
+	:is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk-slot:first-child>.bk-section)[style*="padding-top:var(--bk-space"]{padding-top:calc(var(--bk-space,80px) + 72px)!important}
+	@supports (animation-timeline:scroll()){
+		:is(.bk-head.is-over.is-sticky,.bk-slot:has(>.bk-head.is-over.is-sticky)){position:fixed;top:var(--wp-admin--admin-bar--height,0px)}
+		.bk-slot>.bk-head.is-over.is-sticky.is-over{position:relative;top:0}
+		.bk-head.is-over.is-sticky:not(.is-float){animation:bk-ground linear both;animation-timeline:scroll(root);animation-range:0 110px}
+	}
+}
+@keyframes bk-ground{from{background-color:transparent;border-color:transparent}to{background-color:var(--g);border-color:var(--l)}}
 /* What opens below an entry of the menu: with the mouse by itself, else with the button beside it. */
 .bk-nav li>span.bk-text{display:block;padding:8px 0;color:var(--h);font-weight:500}
 .bk-head .bk-more{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-width:24px;height:40px;justify-content:center;color:var(--h);font:500 16px/1.4 system-ui;font-family:var(--bk-font,inherit);cursor:pointer}
@@ -107,7 +118,7 @@ body:has(.bk-head.is-over) :is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk
 	.bk-back,.bk-here{display:none!important}
 	.bk-head:not(.is-float),.is-float>.bk-bar{anchor-name:--bk-head}.is-float>.bk-bar{position:relative}
 	.bk-head .bk-sub{position:absolute;z-index:5;inset:calc(100% + 15px) auto auto -20px;width:max-content;min-width:230px;max-width:min(340px,90vw);padding:12px 20px 14px;border:1px solid var(--l);border-radius:min(var(--bk-radius,14px),16px);box-shadow:0 18px 44px -14px rgba(10,16,24,.28)}
-	.bk-nav>ul>li:nth-last-child(-n+2):not(:nth-child(-n+2))>.bk-sub{inset-inline:auto -12px}
+	.bk-nav>ul>li:not(.is-wide):nth-last-child(-n+2):not(:nth-child(-n+2))>.bk-sub{inset-inline:auto -12px}
 	.bk-nav .bk-panel .bk-group ul{margin:0 0 6px;padding-inline-start:14px;border-inline-start:1px solid var(--l)}
 	/* A bridge, so that it stays open on the way there. */
 	.bk-has>.bk-sub::before{content:"";position:absolute;inset:-22px 0 100%}

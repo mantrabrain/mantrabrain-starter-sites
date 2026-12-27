@@ -1,7 +1,8 @@
 /* The shop in the studio: products, what a shop needs, and the sections that show it. */
 import { useState } from '@wordpress/element';
-import { __, sprintf, boot, api, update, useStore, sectionBySlug } from './core.js';
+import { __, sprintf, boot, api, uid, update, useStore, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
+import { menuRows, withoutRow } from './menu.jsx';
 import { MoreToSell, saleNotes } from './partners.jsx';
 
 const NewProduct = ( { shop, onDone, onClose } ) => {
@@ -66,7 +67,8 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 	}
 
 	const links = doc.header?.data?.links;
-	const inMenu = !! links?.some( ( l ) => l.url === '{shop}' );
+	const rows = menuRows( doc );
+	const inMenu = !! links?.some( ( l ) => l.url === '{shop}' ) || rows.some( ( r ) => r.url === '{shop}' );
 	const missing = shop.pages.filter( ( p ) => ! p.url );
 	const ways = [ 'shop-new', 'shop-popular', 'shop-sale', 'shop-row', 'shop-product', 'shop-categories' ].filter( ( s ) => sectionBySlug[ s ] );
 	return <>
@@ -85,7 +87,13 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
 		<div className="bk-show">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'blocklify-ai' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
-			d.header.data.links = on ? [ ...d.header.data.links, { label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ] : d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
+			// An entry of the menu stands in every header, and can be moved like the others.
+			if ( on ) {
+				d.menu = [ ...rows, { id: uid(), kind: 'link', level: 0, label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ];
+				return;
+			}
+			d.header.data.links = d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
+			d.menu = withoutRow( rows, ( r ) => r.url === '{shop}' );
 		}, { draw: [ 'header' ] } ) } /> }
 		<MoreToSell save={ save } />
 	</>;

@@ -45,6 +45,7 @@ $part  = array(
 	'zoom'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'photo', 'gallery' ) ),
 	'button'     => F::text() + array( 'for' => array( 'button', 'form', 'formwindow', 'download' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
+	'buttonlook' => array( 'type' => 'choice', 'choices' => array( 'strong', 'quiet' ), 'default' => 'strong', 'for' => array( 'button' ) ),
 	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
@@ -99,7 +100,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
 		case 'button':
-			$html = $t->buttons( $p, $center, '6px' );
+			$html = $t->buttons( 'quiet' === $p['buttonlook'] ? array( 'button2' => $p['button'], 'button2_url' => $p['button_url'], 'full' => $p['full'] ) : $p, $center, '6px' );
 
 			return $html && $gap ? $html . Blocks::space( $gap ) : $html;
 
@@ -500,12 +501,14 @@ return array(
 
 				$is_box   = $d['boxed'] || $has_own || isset( $look['line'] ) || isset( $look['shade'] );
 				$is_under = isset( $look['under'] ) && $places;
-				$own      = $own || isset( $look['span'] ) || $is_under;
+				$class    = trim( Tone::part_classes( array_intersect_key( $look, array( 'hide' => 1 ) ) ) . ( isset( $look['first'] ) ? ' bk-m-first' : '' ) );
+				$own      = $own || isset( $look['span'] ) || $is_under || $class;
 				$places[] = array(
 					'html'  => $is_box ? $tone->shaped( $html, $look, $has_own, $spot ) : $spot . $html,
 					'span'  => isset( $look['span'] ) ? $look['span'] : $widths[ $turn % count( $widths ) ],
 					'under' => $is_under,
 					'half'  => isset( $look['half'] ),
+					'class' => $class,
 				);
 				$turn    += $is_under ? 0 : 1;
 			}

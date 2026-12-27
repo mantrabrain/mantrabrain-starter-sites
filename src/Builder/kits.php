@@ -287,7 +287,7 @@ $kits = array(
 				'home',
 				'Home',
 				array(
-					$s( 'hero-split', array( 'title' => 'Done properly, and on the day we said', 'text' => 'Repairs, renovation and everything around the house, in your area.', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}', 'button2' => 'Ask for a price', 'button2_url' => 'page:contact', 'photo' => 'house' ), 'brand' ),
+					$s( 'hero-split', array( 'title' => 'Done properly, and on the day we said', 'text' => 'Repairs, renovation and everything around the house, in your area.', 'button' => 'Call {phone}', 'button_url' => 'tel:{phone}', 'button2' => 'Ask for a price', 'button2_url' => 'page:contact', 'photo' => 'tools' ), 'brand' ),
 					$s( 'services-cards', array( 'eyebrow' => '', 'title' => 'What we do', 'text' => '', 'items' => $items( $service, array( array( 'Repairs', 'Small jobs are welcome. We bring the tools and take the dust away.', '', '', '' ), array( 'Renovation', 'One room or the whole house, with a fixed plan and one contact person.', '', '', '' ), array( 'Maintenance', 'A regular visit, so that small things never become large ones.', '', '', '' ) ) ) ) ),
 					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'Three steps, no surprises', 'items' => $items( $reason, array( array( 'You call', 'Tell us what it is about. A photo helps.' ), array( 'We come and look', 'You get a price in writing before anything begins.' ), array( 'We do it', 'And leave the place as clean as we found it.' ) ) ) ) ),
 					$s( 'testimonials-cards', array(), '', true ),

@@ -31,7 +31,8 @@ $products = static function ( $d, $woo, $ambikly = array() ) {
 	$group   = isset( $d['category'] ) ? (int) $d['category'] : 0;
 
 	if ( 'ambikly' === Shop::active() ) {
-		return Blocks::block( 'ambikly/product-grid', array_merge( array( 'columns' => $columns, 'perPage' => $many ), $group ? array( 'category' => $group ) : array(), $ambikly ) );
+		// In a group of its own the grid is as wide as the section, whatever width it would take itself.
+		return Blocks::group( Blocks::block( 'ambikly/product-grid', array_merge( array( 'columns' => $columns, 'perPage' => $many ), $group ? array( 'category' => $group ) : array(), $ambikly ) ) );
 	}
 
 	$term = $group ? get_term( $group, 'product_cat' ) : null;
@@ -108,7 +109,7 @@ return array(
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'bk-cats' ) ) ) );
+			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::group( Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'bk-cats' ) ) ) );
 		},
 	),
 	'shop-search'     => array(

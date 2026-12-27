@@ -85,7 +85,13 @@ final class Part {
 				$clean[ $name ] = $input[ $name ];
 			}
 		}
-		foreach ( array( 'under', 'half', 'whole', 'beside' ) as $name ) {
+		if ( isset( $input['hide'] ) && is_array( $input['hide'] ) ) {
+			$hide = array_values( array_intersect( array( 'mobile', 'tablet', 'desktop' ), $input['hide'] ) );
+			if ( $hide ) {
+				$clean['hide'] = $hide;
+			}
+		}
+		foreach ( array( 'under', 'half', 'whole', 'beside', 'first' ) as $name ) {
 			if ( ! empty( $input[ $name ] ) ) {
 				$clean[ $name ] = true;
 			}

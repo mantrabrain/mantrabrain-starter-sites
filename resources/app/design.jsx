@@ -398,6 +398,13 @@ export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 		{ wide && <Amount label={ __( 'Width', 'blocklify-ai' ) } value={ small.width } standard={ ( own && look.width ) || 100 } min={ 10 } max={ 100 } unit="%" onChange={ ( v ) => set( { width: v }, true ) } /> }
 		{ ! plain && ! icon && kind !== 'answer' && kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'blocklify-ai' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
 		{ ( words && kind !== 'answer' || icon ) && ! own && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
+		{ box && at > 0 && own !== 't' && <Toggle label={ __( 'First of its row on phones', 'blocklify-ai' ) } help={ __( 'For example a photo that should stand above its text there.', 'blocklify-ai' ) } checked={ !! look.first } onChange={ ( v ) => put( { first: v || undefined } ) } /> }
+		{ ! plain && <fieldset className="bk-roles"><legend>{ __( 'Show on', 'blocklify-ai' ) }</legend>
+			{ [ [ 'desktop', __( 'Computer', 'blocklify-ai' ) ], [ 'tablet', __( 'Tablet', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ].map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! look.hide?.includes( id ) } onChange={ ( e ) => {
+				const hide = ( look.hide || [] ).filter( ( x ) => x !== id ).concat( e.target.checked ? [] : [ id ] );
+				put( { hide: hide.length ? hide : undefined } );
+			} } />{ name }</label> ) }
+		</fieldset> }
 		{ hard && <Notice kind="warning">{ box ? __( 'A text in this box has a colour of its own that is hard to read here.', 'blocklify-ai' ) : __( 'This colour is hard to read on this background.', 'blocklify-ai' ) }</Notice> }
 		{ ! box && ! own && ! plain && kind !== 'button' && kind !== 'answer' && <Amount label={ __( 'Space below', 'blocklify-ai' ) } value={ look.below } standard={ wide ? 20 : 18 } min={ 0 } max={ 160 } onChange={ ( v ) => set( { below: v }, true ) } /> }
 		{ ! own && ! box && <OtherScreens t={ !! look.t } m={ !! look.m } /> }

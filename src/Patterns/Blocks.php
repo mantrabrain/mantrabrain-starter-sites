@@ -432,7 +432,7 @@ final class Blocks {
 	/**
 	 * Boxes of different width, in twelfths. Rows of native columns: without the plugin they keep their places, too.
 	 *
-	 * @param array[] $boxes   html, span, under (stands below the one before it), half (two in a row on a phone).
+	 * @param array[] $boxes   html, span, under (stands below the one before it), half (two in a row on a phone), class.
 	 * @param array   $attrs   "vertical" for the columns.
 	 * @return string
 	 */
@@ -444,7 +444,7 @@ final class Blocks {
 		foreach ( $boxes as $box ) {
 			if ( ! empty( $box['under'] ) && $rows ) {
 				$row = count( $rows ) - 1;
-				$rows[ $row ][ count( $rows[ $row ] ) - 1 ]['html'][] = $box['html'];
+				$rows[ $row ][ count( $rows[ $row ] ) - 1 ]['html'][] = $box;
 				continue;
 			}
 			if ( $full + $box['span'] > 12 ) {
@@ -452,7 +452,7 @@ final class Blocks {
 				$full   = 0;
 			}
 			$full                      += $box['span'];
-			$rows[ count( $rows ) - 1 ][] = array( 'html' => array( $box['html'] ) ) + $box;
+			$rows[ count( $rows ) - 1 ][] = array( 'html' => array( $box ) ) + $box;
 		}
 
 		$html = '';
@@ -461,13 +461,17 @@ final class Blocks {
 			$columns = array();
 			foreach ( $row as $box ) {
 				$class = 'bk-span-' . $box['span'] . ( ! empty( $box['half'] ) ? ' bk-m-half' : '' );
-				$inner = $box['html'][0];
+				$inner = $box['html'][0]['html'];
 
 				if ( count( $box['html'] ) > 1 ) {
 					$class .= ' bk-stack';
 					$inner  = implode( '', array_map( static function ( $part ) {
-						return self::group( $part );
+						// Which screens show it is up to each of them.
+						return self::group( $part['html'], empty( $part['class'] ) ? array() : array( 'className' => $part['class'] ) );
 					}, $box['html'] ) );
+				}
+				if ( ! empty( $box['class'] ) ) {
+					$class .= count( $box['html'] ) > 1 ? ( false === strpos( $box['class'], 'bk-m-first' ) ? '' : ' bk-m-first' ) : ' ' . $box['class'];
 				}
 				$columns[] = array( $inner, array( 'width' => round( $box['span'] / 0.12, 2 ) . '%', 'className' => $class ) );
 			}
