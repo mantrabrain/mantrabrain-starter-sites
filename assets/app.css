@@ -452,6 +452,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .bk-strip :is(img,.bk-thumb){display:grid;place-items:center;width:100%;height:100%;object-fit:cover;object-position:top;border:0;border-radius:0;margin:0;color:var(--soft-ink);background:var(--hover)}
 .bk-strip .is-all{display:grid;place-items:center;background:var(--hover);font:500 var(--t-xs)/1.2 var(--font);color:var(--ink);text-align:center}
+.bk-strip.is-heads button{width:168px;height:42px}.bk-strip.is-heads .is-all{width:64px}
 .bk-tones>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
 .bk-tones label{position:relative;display:grid;gap:5px;justify-items:center;font-size:var(--t-xs);color:var(--soft-ink);cursor:pointer}
 .bk-tones b{display:grid;place-items:center;width:100%;height:46px;border-radius:var(--r-2);box-shadow:inset 0 0 0 1px rgba(120,140,130,.35);font-size:var(--t-md);font-weight:600}
@@ -554,6 +555,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-add__list button{all:unset;box-sizing:border-box;display:grid;gap:3px;align-content:start;cursor:pointer;border-radius:var(--r-3)}
 .bk-add__list :is(img,.bk-thumb){display:grid;place-items:center;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:var(--r-2);background:var(--hover);color:var(--soft-ink)}
 .bk-add__list button:hover :is(img,.bk-thumb),.bk-add__list button[aria-pressed=true] :is(img,.bk-thumb){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bk-add__list.is-heads{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}.bk-add__list.is-heads :is(img,.bk-thumb){aspect-ratio:4}
 .bk-add__list strong{margin-top:6px;font-weight:600}.bk-add__list span:not(.bk-thumb){font-size:var(--t-sm);color:var(--soft-ink)}
 .bk-pick__top{display:flex;flex-wrap:wrap;gap:10px}.bk-app .bk-pick__top input{flex:1 1 200px;width:auto}
 .bk-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}

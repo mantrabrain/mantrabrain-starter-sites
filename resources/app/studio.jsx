@@ -1819,8 +1819,8 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 		</>;
 	}
 	return <>
-		{ kin.length > 1 && <div className="bk-strip" role="group" aria-label={ __( 'Layout', 'blocklify-ai' ) }>
-			{ kin.map( ( k ) => <button key={ k.slug } type="button" aria-pressed={ k === section } title={ k.title } aria-label={ k.title } ref={ k === section ? ( el ) => el && el.parentNode.scrollTo( { left: el.offsetLeft - 90 } ) : null } onClick={ () => k !== section && changeLayout( item.id, k.slug ) }><Thumb section={ k } /></button> ) }
+		{ kin.length > 1 && <div className={ section.category === 'top' ? 'bk-strip is-heads' : 'bk-strip' } role="group" aria-label={ __( 'Layout', 'blocklify-ai' ) }>
+			{ kin.map( ( k ) => <button key={ k.slug } type="button" aria-pressed={ k === section } title={ k.title } aria-label={ k.title } ref={ k === section ? ( el ) => el && el.parentNode.scrollTo( { left: el.offsetLeft - ( el.parentNode.clientWidth - el.offsetWidth ) / 2 } ) : null } onClick={ () => k !== section && changeLayout( item.id, k.slug ) }><Thumb section={ k } /></button> ) }
 			{ kin.length > 3 && <button type="button" className="is-all" onClick={ () => setDialog( { type: 'layout', id: item.id } ) }>{ sprintf( /* translators: %d: number of layouts */ __( 'All %d', 'blocklify-ai' ), kin.length ) }</button> }
 		</div> }
 		<div className="bk-tabs" role="tablist">
@@ -1931,7 +1931,7 @@ const LayoutDialog = ( { item, onClose, onPick } ) => {
 	return (
 		<Dialog title={ __( 'Another layout', 'blocklify-ai' ) } onClose={ onClose } wide className="is-add">
 			<p>{ __( 'Your texts and photos move to the new layout.', 'blocklify-ai' ) }</p>
-			<div className="bk-add__list">{ list.map( ( s ) => <button key={ s.slug } type="button" aria-pressed={ s === own } onClick={ () => ( s === own ? onClose() : onPick( s.slug ) ) }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div>
+			<div className={ own.category === 'top' ? 'bk-add__list is-heads' : 'bk-add__list' }>{ list.map( ( s ) => <button key={ s.slug } type="button" aria-pressed={ s === own } onClick={ () => ( s === own ? onClose() : onPick( s.slug ) ) }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }</div>
 			{ list.length < 2 && <Notice>{ __( 'There is only one layout for this so far.', 'blocklify-ai' ) }</Notice> }
 		</Dialog>
 	);

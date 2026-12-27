@@ -48,6 +48,8 @@
 	.is-split>.bk-bar{display:grid;grid-template-columns:1fr auto 1fr}
 	.is-split .bk-logo{max-width:none;grid-column:2;text-align:center}
 	.is-split .bk-nav{grid-area:1/1;margin:0}
+	.bk-head.is-split .bk-nav>ul:has(>:nth-child(5)){gap:0 clamp(12px,1.5vw,22px)}.bk-head.is-split .bk-nav>ul:has(>:nth-child(5))>li>a{font-size:15px}
+	.bk-head.is-split .bk-nav>ul:not(:has(>:nth-child(7))){flex-wrap:nowrap;white-space:nowrap}
 	.is-split .bk-end{grid-column:3;justify-content:flex-end}
 	.is-center>.bk-bar{display:grid;grid-template-columns:1fr auto 1fr;padding-block:22px 14px}
 	.bk-head.is-center .bk-logo{max-width:none;grid-area:1/2;text-align:center}
