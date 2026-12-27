@@ -5,17 +5,17 @@
  * A launched website brings its own header and footer. Its pages then load nothing of the theme, and when the owner wants
  * it, posts, archives, the search and the shop follow. Everything is drawn once at the launch; a visit reads one option.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Settings;
-use Blocklify\Partners\Partners;
-use Blocklify\Shop\Cart;
-use Blocklify\Design\Styles;
-use Blocklify\Patterns\Library;
-use Blocklify\Themes\Registry;
+use Mantrio\Core\Settings;
+use Mantrio\Partners\Partners;
+use Mantrio\Shop\Cart;
+use Mantrio\Design\Styles;
+use Mantrio\Patterns\Library;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Frame {
 
-	const OPTION = 'blocklify_ai_frame';
-	const META   = '_blocklify_ai_frame';
+	const OPTION = 'mantrio_frame';
+	const META   = '_mantrio_frame';
 
 	/** Drawings kept for one website. */
 	const LANGUAGES = 6;
 
 	/** Place of the links to other languages. Where they lead is only known at the visit. */
-	const LANGUAGE = '<!--bk:languages-->';
+	const LANGUAGE = '<!--mantrio:languages-->';
 
 	const PARTS  = array(
 		'header' => 'top-bar',
@@ -153,7 +153,7 @@ final class Frame {
 			$url = Sites::ambikly_page( 'cart' );
 		}
 
-		return (string) apply_filters( 'blocklify_ai_cart_url', $url );
+		return (string) apply_filters( 'mantrio_cart_url', $url );
 	}
 
 	/**
@@ -264,7 +264,7 @@ final class Frame {
 	 * @return string
 	 */
 	private static function stamp() {
-		return md5( implode( '|', array( BLOCKLIFY_AI_VERSION, get_option( 'home' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), \Blocklify\Shop\Shop::active(), Partners::stamp(), Partners::account() ) ) );
+		return md5( implode( '|', array( MANTRIO_VERSION, get_option( 'home' ), get_option( 'permalink_structure' ), wp_date( 'Y' ), \Mantrio\Shop\Shop::active(), Partners::stamp(), Partners::account() ) ) );
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class Frame {
 	 */
 	public static function covers_theme() {
 		$all    = get_option( self::OPTION );
-		$styles = get_option( \Blocklify\Design\Styles::OPTION );
+		$styles = get_option( \Mantrio\Design\Styles::OPTION );
 
 		return ( is_array( $all ) && ( ! empty( $all['everywhere'] ) || array_filter( array_column( isset( $all['notices'] ) ? $all['notices'] : array(), 'everywhere' ) ) ) ) || ( is_array( $styles ) && ! empty( $styles['whole_site'] ) );
 	}
@@ -356,11 +356,11 @@ final class Frame {
 			}
 		);
 
-		$styles = get_option( \Blocklify\Design\Styles::OPTION );
+		$styles = get_option( \Mantrio\Design\Styles::OPTION );
 
 		if ( is_array( $styles ) && ! empty( $styles['whole_site'] ) ) {
 			$styles['whole_site'] = false;
-			update_option( \Blocklify\Design\Styles::OPTION, $styles, true );
+			update_option( \Mantrio\Design\Styles::OPTION, $styles, true );
 		}
 
 		return true;
@@ -385,7 +385,7 @@ final class Frame {
 				'parts'  => isset( $site['parts'] ) ? $site['parts'] : array(),
 				'areas'  => isset( $site['areas'] ) ? $site['areas'] : array(),
 				'menu'   => isset( $site['menu'] ) ? $site['menu'] : array(),
-				'articles' => \Blocklify\News\Article::clean( isset( $site['articles'] ) ? $site['articles'] : array() ),
+				'articles' => \Mantrio\News\Article::clean( isset( $site['articles'] ) ? $site['articles'] : array() ),
 				'pages'  => array_map(
 					static function ( $page ) {
 						return array_intersect_key( $page, array_flip( array( 'id', 'slug', 'menu', 'post_id', 'header', 'footer' ) ) );
@@ -437,7 +437,7 @@ final class Frame {
 		}
 
 		$id  = '';
-		$all = \Blocklify\Core\Settings::loaded( self::OPTION );
+		$all = \Mantrio\Core\Settings::loaded( self::OPTION );
 
 		if ( is_array( $all ) && $all['sites'] ) {
 			$own = is_page() ? (string) get_post_meta( get_queried_object_id(), self::META, true ) : '';
@@ -449,7 +449,7 @@ final class Frame {
 			}
 
 			// Entries of a list stand in the website that shows the list.
-			$id = (string) apply_filters( 'blocklify_ai_frame_site', $id, $all['sites'] );
+			$id = (string) apply_filters( 'mantrio_frame_site', $id, $all['sites'] );
 		}
 
 		return $id;
@@ -552,7 +552,7 @@ final class Frame {
 		$html = isset( $all['sites'][ $id ]['html'][ $locale ][ $name ] ) ? $all['sites'][ $id ]['html'][ $locale ][ $name ] : '';
 
 		$here = is_category() ? 'topic-' . get_queried_object_id() : $here;
-		$html = $here ? str_replace( 'data-bk-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
+		$html = $here ? str_replace( 'data-mantrio-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
 		$link = $here ? get_permalink( $here ) : ( function_exists( 'is_shop' ) && is_shop() ? wc_get_page_permalink( 'shop' ) : '' );
 
 		// Links beside the pages of the website, for example to the shop.
@@ -562,7 +562,7 @@ final class Frame {
 			$html = str_replace( self::LANGUAGE, self::languages(), $html );
 		}
 
-		$html = \Blocklify\Blocks\Data::fill( \Blocklify\News\Stories::fill( Cart::fill( $html ) ) );
+		$html = \Mantrio\Blocks\Data::fill( \Mantrio\News\Stories::fill( Cart::fill( $html ) ) );
 
 		// A form in the footer is a block.
 		return false === strpos( $html, '<!-- wp:' ) ? $html : do_blocks( $html );
@@ -599,7 +599,7 @@ final class Frame {
 			$html .= '<li><a href="' . esc_url( $row[2] ) . '" lang="' . esc_attr( $row[0] ) . '" hreflang="' . esc_attr( $row[0] ) . '" aria-label="' . esc_attr( $row[1] ) . '"' . ( $row[3] ? ' aria-current="true"' : '' ) . '>' . esc_html( strtoupper( substr( $row[0], 0, 2 ) ) ) . '</a></li>';
 		}
 
-		return '<ul class="bk-langs" aria-label="' . esc_attr__( 'Languages', 'mantrabrain-starter-sites' ) . '">' . $html . '</ul>';
+		return '<ul class="mantrio-langs" aria-label="' . esc_attr__( 'Languages', 'mantrabrain-starter-sites' ) . '">' . $html . '</ul>';
 	}
 
 	/**
@@ -616,10 +616,10 @@ final class Frame {
 		if ( Canvas::is_canvas() ) {
 			self::leave_theme();
 
-			return BLOCKLIFY_AI_DIR . 'templates/site.php';
+			return MANTRIO_DIR . 'templates/site.php';
 		}
 
-		$own = apply_filters( 'blocklify_ai_frame_template', '' );
+		$own = apply_filters( 'mantrio_frame_template', '' );
 
 		if ( $own ) {
 			self::leave_theme();
@@ -644,7 +644,7 @@ final class Frame {
 		self::leave_theme();
 
 		if ( self::is_theme_file( $template ) || false !== strpos( wp_normalize_path( $template ), '/wp-includes/theme-compat/' ) ) {
-			return BLOCKLIFY_AI_DIR . 'templates/frame.php';
+			return MANTRIO_DIR . 'templates/frame.php';
 		}
 
 		// A template of a plugin asks for the header of the theme, and gets this one.
@@ -666,7 +666,7 @@ final class Frame {
 	 * @return string[]
 	 */
 	public static function plugin_body( $names ) {
-		return self::$is_open ? $names : array_merge( $names, array( 'bk-own', 'bk-shell' ) );
+		return self::$is_open ? $names : array_merge( $names, array( 'mantrio-own', 'mantrio-shell' ) );
 	}
 
 	/**
@@ -711,7 +711,7 @@ final class Frame {
 		return (string) preg_replace_callback(
 			'/>([←→«»])</u',
 			static function ( $m ) {
-				return '>' . str_replace( '<svg ', '<svg style="vertical-align:-.25em" ', \Blocklify\Design\Classes::svg( in_array( $m[1], array( '←', '«' ), true ) ? 'arrow-left' : 'arrow-right', 18 ) ) . '<';
+				return '>' . str_replace( '<svg ', '<svg style="vertical-align:-.25em" ', \Mantrio\Design\Classes::svg( in_array( $m[1], array( '←', '«' ), true ) ? 'arrow-left' : 'arrow-right', 18 ) ) . '<';
 			},
 			$html
 		);
@@ -740,7 +740,7 @@ final class Frame {
 			return false !== strpos( $look, 'is-style-sticky-bottom' ) ? '' : $html;
 		}
 
-		if ( ! wp_style_is( 'blocklify-ai-frame', 'registered' ) ) {
+		if ( ! wp_style_is( 'mantrio-frame', 'registered' ) ) {
 			// Some plugins draw a page of their own before it is known which template there is: "coming soon" of WooCommerce.
 			self::enqueue_parts();
 		}
@@ -767,7 +767,7 @@ final class Frame {
 		}
 
 		self::$folders      = array( $wp_stylesheet_path, $wp_template_path );
-		$wp_stylesheet_path = BLOCKLIFY_AI_DIR . 'templates/parts'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- Put back in the file it finds.
+		$wp_stylesheet_path = MANTRIO_DIR . 'templates/parts'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- Put back in the file it finds.
 		$wp_template_path   = $wp_stylesheet_path; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 	}
 
@@ -920,7 +920,7 @@ final class Frame {
 					continue;
 				}
 
-				if ( $file && self::is_in_theme( wp_normalize_path( $file ) ) && apply_filters( 'blocklify_ai_leave_theme', true, $hook, $item['function'] ) ) {
+				if ( $file && self::is_in_theme( wp_normalize_path( $file ) ) && apply_filters( 'mantrio_leave_theme', true, $hook, $item['function'] ) ) {
 					remove_filter( $hook, $item['function'], $priority );
 				}
 			}
@@ -962,7 +962,7 @@ final class Frame {
 		$is_wide = ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) )
 			|| ( $post && is_page() && ( preg_match( '#\[ambikly_|<!-- wp:(?:ambikly|woocommerce)/#', $post->post_content ) || Partners::in_content( $post->post_content ) ) );
 
-		return (bool) apply_filters( 'blocklify_ai_wide_page', $is_wide, $post );
+		return (bool) apply_filters( 'mantrio_wide_page', $is_wide, $post );
 	}
 
 	/**
@@ -997,31 +997,31 @@ final class Frame {
 	 */
 	public static function enqueue() {
 		$is_canvas = Canvas::is_canvas();
-		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		self::add_css( file_get_contents( MANTRIO_DIR . 'assets/page.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 
 		if ( ! $is_canvas ) {
-			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/article.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::add_css( file_get_contents( MANTRIO_DIR . 'assets/article.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 
 		// A pale main colour is fine for a button, but nobody can read links in it.
 		$colors = Styles::get()['colors'];
 		if ( min( Styles::contrast( $colors['primary'], $colors['base'] ), Styles::contrast( $colors['primary'], $colors['soft'] ) ) < 4.5 ) {
-			self::add_css( '.bk-own{--bk-link:var(--bk-ink,#10131a)}' );
+			self::add_css( '.mantrio-own{--mantrio-link:var(--mantrio-ink,#10131a)}' );
 		}
 
 		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
-			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/cart.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::add_css( file_get_contents( MANTRIO_DIR . 'assets/cart.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 
 			// A page of sections needs the rules of the shop only when it shows products. A synced pattern may do so.
 			if ( ! $is_canvas || Preview::is_on() || preg_match( '#ambikly|woocommerce|\[product|wp:block #', (string) get_post_field( 'post_content', get_queried_object_id() ) ) ) {
 				self::enqueue_shop_colors();
-				self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				self::add_css( file_get_contents( MANTRIO_DIR . 'assets/shop.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			}
 		}
 
 		// The same for trips and courses, which also have pages of their own.
 		if ( Partners::stamp() && ( Preview::is_on() || Partners::is_page() || is_singular() && ( Partners::in_content( get_post_field( 'post_content', get_queried_object_id() ) ) || false !== strpos( (string) get_post_field( 'post_content', get_queried_object_id() ), 'wp:block ' ) ) ) ) {
-			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/partners.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::add_css( file_get_contents( MANTRIO_DIR . 'assets/partners.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 		self::enqueue_parts();
 	}
@@ -1030,7 +1030,7 @@ final class Frame {
 	 * For header and footer.
 	 */
 	public static function enqueue_parts() {
-		self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/frame.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		self::add_css( file_get_contents( MANTRIO_DIR . 'assets/frame.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
 	/**
@@ -1038,7 +1038,7 @@ final class Frame {
 	 */
 	public static function enqueue_shop_colors() {
 		if ( class_exists( 'WooCommerce' ) || shortcode_exists( 'ambikly_shop' ) ) {
-			self::add_css( file_get_contents( BLOCKLIFY_AI_DIR . 'assets/shop-colors.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::add_css( file_get_contents( MANTRIO_DIR . 'assets/shop-colors.css' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
 	}
 
@@ -1046,17 +1046,17 @@ final class Frame {
 	 * @param string $css
 	 */
 	private static function add_css( $css ) {
-		if ( ! wp_style_is( 'blocklify-ai-frame', 'registered' ) ) {
-			wp_register_style( 'blocklify-ai-frame', false, array(), BLOCKLIFY_AI_VERSION );
-			wp_enqueue_style( 'blocklify-ai-frame' );
+		if ( ! wp_style_is( 'mantrio-frame', 'registered' ) ) {
+			wp_register_style( 'mantrio-frame', false, array(), MANTRIO_VERSION );
+			wp_enqueue_style( 'mantrio-frame' );
 
 			if ( self::$has_left ) {
 				// Colours and sizes blocks may name, without the styles a theme gives them.
-				wp_add_inline_style( 'blocklify-ai-frame', wp_get_global_stylesheet( array( 'variables', 'presets' ) ) );
+				wp_add_inline_style( 'mantrio-frame', wp_get_global_stylesheet( array( 'variables', 'presets' ) ) );
 			}
 		}
 
-		wp_add_inline_style( 'blocklify-ai-frame', trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', $css ) ) );
+		wp_add_inline_style( 'mantrio-frame', trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', $css ) ) );
 	}
 
 	/*
@@ -1069,7 +1069,7 @@ final class Frame {
 	 * @param string $class
 	 * @param string $id
 	 */
-	public static function open( $class = 'bk-page', $id = 'bk-page' ) {
+	public static function open( $class = 'mantrio-page', $id = 'mantrio-page' ) {
 		if ( self::$is_open ) {
 			return;
 		}
@@ -1096,9 +1096,9 @@ final class Frame {
 		wp_head();
 		?>
 </head>
-<body <?php body_class( 'bk-own' ); ?>>
+<body <?php body_class( 'mantrio-own' ); ?>>
 		<?php wp_body_open(); ?>
-<a class="bk-skip" href="#<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Skip to content', 'mantrabrain-starter-sites' ); ?></a>
+<a class="mantrio-skip" href="#<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Skip to content', 'mantrabrain-starter-sites' ); ?></a>
 		<?php
 		echo $header; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 		echo '<main class="' . esc_attr( $class ) . '" id="' . esc_attr( $id ) . '" tabindex="-1">';
@@ -1111,7 +1111,7 @@ final class Frame {
 		add_filter(
 			'comments_template',
 			static function () {
-				return BLOCKLIFY_AI_DIR . 'templates/parts/comments.php';
+				return MANTRIO_DIR . 'templates/parts/comments.php';
 			},
 			PHP_INT_MAX
 		);
@@ -1131,7 +1131,7 @@ final class Frame {
 	 * The font of the titles is needed for the first thing people see.
 	 */
 	public static function preload() {
-		$styles = apply_filters( 'blocklify_ai_current_styles', Styles::get() );
+		$styles = apply_filters( 'mantrio_current_styles', Styles::get() );
 		$font   = Styles::fonts()[ $styles['font_heading'] ][1];
 
 		if ( $font ) {

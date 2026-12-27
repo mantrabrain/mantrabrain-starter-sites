@@ -6,13 +6,13 @@
  * They need no script to say what they say, and nothing is loaded from others before a visitor asks for it. Without the
  * plugin the countdown shows its day and the map a link.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Blocks;
+namespace Mantrio\Blocks;
 
-use Blocklify\Lists\Block as ListBlock;
-use Blocklify\Patterns\Library;
+use Mantrio\Lists\Block as ListBlock;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,9 +21,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Extra {
 
-	const STYLE  = 'blocklify-ai-extra';
-	const SCRIPT = 'blocklify-ai-countdown';
-	const COMPARE = 'blocklify-ai-compare';
+	const STYLE  = 'mantrio-extra';
+	const SCRIPT = 'mantrio-countdown';
+	const COMPARE = 'mantrio-compare';
 
 	/**
 	 * Hooks.
@@ -38,9 +38,9 @@ final class Extra {
 	 * The blocks. Their settings are in assets/blocks.js.
 	 */
 	public static function register() {
-		wp_register_style( self::STYLE, false, array(), BLOCKLIFY_AI_VERSION );
+		wp_register_style( self::STYLE, false, array(), MANTRIO_VERSION );
 		wp_add_inline_style( self::STYLE, ListBlock::read_css( 'extra.css' ) );
-		wp_register_script( self::SCRIPT, plugins_url( 'assets/countdown.js', BLOCKLIFY_AI_FILE ), array(), BLOCKLIFY_AI_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_register_script( self::SCRIPT, plugins_url( 'assets/countdown.js', MANTRIO_FILE ), array(), MANTRIO_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 
 		$text = array( 'type' => 'string', 'default' => '' );
 		$own  = array( 'html' => false, 'align' => array( 'wide', 'full' ), 'color' => array( 'background' => false, 'text' => true ), 'spacing' => array( 'margin' => true ), 'typography' => array( 'fontSize' => true ) );
@@ -64,7 +64,7 @@ final class Extra {
 			) as $name => $block
 		) {
 			register_block_type(
-				'blocklify-ai/' . $name,
+				'mantrio/' . $name,
 				array(
 					'api_version'           => 3,
 					'title'                 => $block[0],
@@ -83,7 +83,7 @@ final class Extra {
 		}
 
 		register_block_type(
-			'blocklify-ai/window',
+			'mantrio/window',
 			array(
 				'api_version'           => 3,
 				'title'                 => __( 'Button that opens a window', 'mantrabrain-starter-sites' ),
@@ -111,8 +111,8 @@ final class Extra {
 	 * @return string
 	 */
 	public static function compare( $html ) {
-		if ( preg_match( '/^\s*<div[^>]*\sclass="[^"]*(?<![\w-])bk-ba(?![\w-])/', $html ) ) {
-			wp_enqueue_script( self::COMPARE, plugins_url( 'assets/compare.js', BLOCKLIFY_AI_FILE ), array(), BLOCKLIFY_AI_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		if ( preg_match( '/^\s*<div[^>]*\sclass="[^"]*(?<![\w-])mantrio-ba(?![\w-])/', $html ) ) {
+			wp_enqueue_script( self::COMPARE, plugins_url( 'assets/compare.js', MANTRIO_FILE ), array(), MANTRIO_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
 		return $html;
@@ -132,7 +132,7 @@ final class Extra {
 		$full  = mb_substr_count( $m[2], '★' );
 		$empty = mb_substr_count( $m[3], '☆' );
 		$star  = static function ( $fill ) {
-			return str_replace( '<svg ', '<svg style="display:inline-block;width:1.1em;height:1.1em;margin-inline-end:.12em;vertical-align:-.15em" ', \Blocklify\Design\Classes::svg( 'star', 20, $fill ) );
+			return str_replace( '<svg ', '<svg style="display:inline-block;width:1.1em;height:1.1em;margin-inline-end:.12em;vertical-align:-.15em" ', \Mantrio\Design\Classes::svg( 'star', 20, $fill ) );
 		};
 
 		/* translators: 1: number of stars, 2: most there can be */
@@ -200,14 +200,14 @@ final class Extra {
 		$here = Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
 
 		if ( ! $end ) {
-			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the settings of the countdown.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-count' ) ) : '';
+			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the settings of the countdown.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'mantrio-count' ) ) : '';
 		}
 
 		$left = $end->getTimestamp() - time();
-		$done = '' !== $a['done'] ? '<p class="bk-count__done"' . ( $left > 0 ? ' hidden' : '' ) . '>' . wp_kses( $a['done'], 'data' ) . '</p>' : '';
+		$done = '' !== $a['done'] ? '<p class="mantrio-count__done"' . ( $left > 0 ? ' hidden' : '' ) . '>' . wp_kses( $a['done'], 'data' ) . '</p>' : '';
 
 		if ( $left <= 0 ) {
-			return $done || ! $here ? ( $done ? self::wrap( $done, array( 'class' => 'bk-count' . self::side( $a ) ) ) : '' ) : self::wrap( '<p>' . esc_html__( 'This day is over, so visitors see nothing here.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-count' ) );
+			return $done || ! $here ? ( $done ? self::wrap( $done, array( 'class' => 'mantrio-count' . self::side( $a ) ) ) : '' ) : self::wrap( '<p>' . esc_html__( 'This day is over, so visitors see nothing here.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'mantrio-count' ) );
 		}
 
 		wp_enqueue_script( self::SCRIPT );
@@ -225,8 +225,8 @@ final class Extra {
 		}
 
 		return self::wrap(
-			( '' !== $a['label'] ? '<p class="bk-count__label">' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<div class="bk-count__time" role="timer">' . trim( $html ) . '</div>' . $done,
-			array( 'class' => 'bk-count' . ( 'boxes' === $a['look'] ? ' is-boxes' : '' ) . self::side( $a ), 'data-until' => $end->format( 'c' ) )
+			( '' !== $a['label'] ? '<p class="mantrio-count__label">' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<div class="mantrio-count__time" role="timer">' . trim( $html ) . '</div>' . $done,
+			array( 'class' => 'mantrio-count' . ( 'boxes' === $a['look'] ? ' is-boxes' : '' ) . self::side( $a ), 'data-until' => $end->format( 'c' ) )
 		);
 	}
 
@@ -271,7 +271,7 @@ final class Extra {
 		$address = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( array( '<br>', "\n" ), ' ', $a['address'] ) ) ) );
 
 		if ( '' === $address ) {
-			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the settings of the map.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-map' ) ) : '';
+			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the settings of the map.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'mantrio-map' ) ) : '';
 		}
 
 		$src    = 'https://maps.google.com/maps?q=' . rawurlencode( $address ) . '&z=' . max( 3, min( 20, (int) $a['zoom'] ) ) . '&output=embed';
@@ -281,9 +281,9 @@ final class Extra {
 
 		// A closed box loads no lazy frame. So no address of a visitor goes to Google before the click.
 		return self::wrap(
-			'<details style="--bk-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'mantrabrain-starter-sites' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'mantrabrain-starter-sites' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'mantrabrain-starter-sites' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
+			'<details style="--mantrio-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'mantrabrain-starter-sites' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'mantrabrain-starter-sites' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'mantrabrain-starter-sites' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
 			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'mantrabrain-starter-sites' ) . '</a></p>',
-			array( 'class' => 'bk-map' )
+			array( 'class' => 'mantrio-map' )
 		);
 	}
 
@@ -323,7 +323,7 @@ final class Extra {
 			$html .= '<li><a href="' . esc_url( $to, array( 'https', 'mailto' ) ) . '"' . ( 'email' === $id ? '' : ' target="_blank" rel="noopener nofollow"' ) . ( $a['icons'] ? ' aria-label="' . esc_attr( $row[0] ) . '" title="' . esc_attr( $row[0] ) . '">' . self::sign( $id ) : '>' . esc_html( $row[0] ) ) . '</a></li>';
 		}
 
-		return $html ? self::wrap( ( '' !== $a['label'] ? '<p>' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<ul>' . $html . '</ul>', array( 'class' => 'bk-share' . ( $a['icons'] ? ' is-icons' : '' ) . self::side( $a ) ) ) : '';
+		return $html ? self::wrap( ( '' !== $a['label'] ? '<p>' . wp_kses( $a['label'], 'data' ) . '</p>' : '' ) . '<ul>' . $html . '</ul>', array( 'class' => 'mantrio-share' . ( $a['icons'] ? ' is-icons' : '' ) . self::side( $a ) ) ) : '';
 	}
 
 	/**
@@ -355,7 +355,7 @@ final class Extra {
 		$label = '' !== $a['label'] ? wp_kses( $a['label'], 'data' ) : esc_html__( 'On this page', 'mantrabrain-starter-sites' );
 		$deep  = $a['deep'] ? 3 : 2;
 		$box   = static function ( $inner ) use ( $label ) {
-			return self::wrap( '<p>' . $label . '</p>' . $inner, array( 'class' => 'bk-contents', 'aria-label' => wp_strip_all_tags( $label ) ), 'nav' );
+			return self::wrap( '<p>' . $label . '</p>' . $inner, array( 'class' => 'mantrio-contents', 'aria-label' => wp_strip_all_tags( $label ) ), 'nav' );
 		};
 
 		// The block editor draws the real list itself; this is its picture in the list of blocks.
@@ -363,7 +363,7 @@ final class Extra {
 			return $box( '<ol><li>' . esc_html__( 'First heading', 'mantrabrain-starter-sites' ) . '</li><li>' . esc_html__( 'Second heading', 'mantrabrain-starter-sites' ) . '</li><li>' . esc_html__( 'Third heading', 'mantrabrain-starter-sites' ) . '</li></ol>' );
 		}
 		if ( doing_filter( 'the_content' ) ) {
-			return $box( "<!--bk:contents-$deep-->" );
+			return $box( "<!--mantrio:contents-$deep-->" );
 		}
 
 		// In a template, a part of it or a widget: about the page that is shown.
@@ -397,13 +397,13 @@ final class Extra {
 	 * @return string
 	 */
 	public static function places( $html ) {
-		if ( preg_match( '/<!--bk:contents-([23])-->/', $html, $m ) ) {
+		if ( preg_match( '/<!--mantrio:contents-([23])-->/', $html, $m ) ) {
 			list( $html, $list ) = self::headings( $html, (int) $m[1] );
 
 			// A box without a list would only be in the way.
 			return $list
-				? preg_replace( '/<!--bk:contents-[23]-->/', strtr( $list, array( '\\' => '\\\\', '$' => '\\$' ) ), $html )
-				: preg_replace( '~<nav\b[^>]*\bbk-contents\b[^>]*>(?:(?!</nav>).)*<!--bk:contents-[23]-->\s*</nav>~s', '', $html );
+				? preg_replace( '/<!--mantrio:contents-[23]-->/', strtr( $list, array( '\\' => '\\\\', '$' => '\\$' ) ), $html )
+				: preg_replace( '~<nav\b[^>]*\bmantrio-contents\b[^>]*>(?:(?!</nav>).)*<!--mantrio:contents-[23]-->\s*</nav>~s', '', $html );
 		}
 
 		return ( self::$names || self::is_in_widget() ) && is_singular() && get_the_ID() === get_queried_object_id() ? self::headings( $html, 3 )[0] : $html;
@@ -418,8 +418,8 @@ final class Extra {
 		static $is = null;
 
 		if ( null === $is ) {
-			$widgets = \Blocklify\Core\Settings::loaded( 'widget_block' );
-			$is      = is_array( $widgets ) && false !== strpos( (string) wp_json_encode( array_column( array_filter( $widgets, 'is_array' ), 'content' ), JSON_UNESCAPED_SLASHES ), 'wp:blocklify-ai/contents' );
+			$widgets = \Mantrio\Core\Settings::loaded( 'widget_block' );
+			$is      = is_array( $widgets ) && false !== strpos( (string) wp_json_encode( array_column( array_filter( $widgets, 'is_array' ), 'content' ), JSON_UNESCAPED_SLASHES ), 'wp:mantrio/contents' );
 		}
 
 		return $is;
@@ -525,8 +525,8 @@ final class Extra {
 					$steps[] = array( get_the_title( $id ), get_permalink( $id ) );
 				}
 			} else {
-				$list = \Blocklify\Lists\Lists::of_type( $post->post_type );
-				$url  = $list ? \Blocklify\Lists\Lists::url( $list ) : get_post_type_archive_link( $post->post_type );
+				$list = \Mantrio\Lists\Lists::of_type( $post->post_type );
+				$url  = $list ? \Mantrio\Lists\Lists::url( $list ) : get_post_type_archive_link( $post->post_type );
 				$type = get_post_type_object( $post->post_type );
 
 				if ( $url && $type ) {
@@ -556,8 +556,8 @@ final class Extra {
 	 * @return string
 	 */
 	public static function way( $a ) {
-		$here  = \Blocklify\Builder\Preview::is_on() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
-		$steps = (array) apply_filters( 'blocklify_ai_way', $here ? array( array( __( 'Home', 'mantrabrain-starter-sites' ), '#' ), array( __( 'This page', 'mantrabrain-starter-sites' ), '' ) ) : self::steps() );
+		$here  = \Mantrio\Builder\Preview::is_on() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+		$steps = (array) apply_filters( 'mantrio_way', $here ? array( array( __( 'Home', 'mantrabrain-starter-sites' ), '#' ), array( __( 'This page', 'mantrabrain-starter-sites' ), '' ) ) : self::steps() );
 		$html  = '';
 
 		foreach ( $steps as $step ) {
@@ -565,7 +565,7 @@ final class Extra {
 			$html .= '<li>' . ( $step[1] ? '<a href="' . esc_url( $step[1] ) . '">' . $name . '</a>' : '<span aria-current="page">' . $name . '</span>' ) . '</li>';
 		}
 
-		return $html ? self::wrap( '<ol>' . $html . '</ol>', array( 'class' => 'bk-way' . self::side( (array) $a ), 'aria-label' => __( 'Way to this page', 'mantrabrain-starter-sites' ) ), 'nav' ) : '';
+		return $html ? self::wrap( '<ol>' . $html . '</ol>', array( 'class' => 'mantrio-way' . self::side( (array) $a ), 'aria-label' => __( 'Way to this page', 'mantrabrain-starter-sites' ) ), 'nav' ) : '';
 	}
 
 	/*
@@ -611,18 +611,18 @@ final class Extra {
 		$name = ! empty( $a['name'] ) ? $a['name'] : trim( wp_strip_all_tags( $m[1] ) );
 
 		if ( ! empty( $a['shown'] ) ) {
-			return self::wrap( $button . '<div class="bk-window__in">' . $inside . '</div>', array( 'class' => 'bk-window is-shown' ) );
+			return self::wrap( $button . '<div class="mantrio-window__in">' . $inside . '</div>', array( 'class' => 'mantrio-window is-shown' ) );
 		}
 
 		// After sending a form the page comes back with thanks or with what is missing. Nobody should have to look for it.
-		$is_back = preg_match( '/bk-form__(?:done|error)"/', $inside );
-		$id      = wp_unique_id( 'bk-window-' );
+		$is_back = preg_match( '/mantrio-form__(?:done|error)"/', $inside );
+		$id      = wp_unique_id( 'mantrio-window-' );
 		$button  = str_replace( $m[0], '<button type="button" popovertarget="' . $id . '" aria-haspopup="dialog"' . $link . '>' . $m[1] . '</button>', $button );
-		$close   = '<button type="button" class="bk-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '">' . \Blocklify\Design\Classes::svg( 'x', 22 ) . '</button>';
+		$close   = '<button type="button" class="mantrio-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '">' . \Mantrio\Design\Classes::svg( 'x', 22 ) . '</button>';
 
 		return self::wrap(
-			$button . '<div class="bk-window__in" id="' . $id . '" role="dialog" aria-label="' . esc_attr( $name ) . '"' . ( $is_back ? '' : ' popover' ) . '>' . ( $is_back ? '' : $close ) . $inside . '</div>',
-			array( 'class' => 'bk-window' . ( $is_back ? ' is-shown' : '' ) )
+			$button . '<div class="mantrio-window__in" id="' . $id . '" role="dialog" aria-label="' . esc_attr( $name ) . '"' . ( $is_back ? '' : ' popover' ) . '>' . ( $is_back ? '' : $close ) . $inside . '</div>',
+			array( 'class' => 'mantrio-window' . ( $is_back ? ' is-shown' : '' ) )
 		);
 	}
 
@@ -643,6 +643,6 @@ final class Extra {
 			$html = '<p><a href="' . esc_url( $attrs['link'] ) . '">' . esc_html( $attrs['address'] ) . '</a></p>';
 		}
 
-		return '<!-- wp:blocklify-ai/' . $name . ' ' . ( $attrs ? serialize_block_attributes( $attrs ) . ' ' : '' ) . ( $html ? "-->\n$html\n<!-- /wp:blocklify-ai/$name -->\n\n" : "/-->\n\n" );
+		return '<!-- wp:mantrio/' . $name . ' ' . ( $attrs ? serialize_block_attributes( $attrs ) . ' ' : '' ) . ( $html ? "-->\n$html\n<!-- /wp:mantrio/$name -->\n\n" : "/-->\n\n" );
 	}
 }

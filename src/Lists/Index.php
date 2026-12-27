@@ -5,12 +5,12 @@
  * Post meta has no index on its values. Here every value people can filter or sort by has one. The tables hold nothing
  * that is not in the posts too: they can be thrown away and are built again.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Design\When;
+use Mantrio\Design\When;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,8 +20,8 @@ defined( 'ABSPATH' ) || exit;
 final class Index {
 
 	const VERSION = '1';
-	const OPTION  = 'blocklify_ai_lists_index';
-	const CRON    = 'blocklify_ai_lists_rebuild';
+	const OPTION  = 'mantrio_lists_index';
+	const CRON    = 'mantrio_lists_rebuild';
 	const NEVER   = 99991231;
 
 	/**
@@ -56,7 +56,7 @@ final class Index {
 	private static function table( $name ) {
 		global $wpdb;
 
-		return $wpdb->prefix . 'blocklify_ai_' . $name;
+		return $wpdb->prefix . 'mantrio_' . $name;
 	}
 
 	/*
@@ -74,7 +74,7 @@ final class Index {
 		global $wpdb;
 
 		foreach ( array( 'entries', 'values' ) as $name ) {
-			$tables[] = $wpdb->get_blog_prefix( $site ) . 'blocklify_ai_' . $name;
+			$tables[] = $wpdb->get_blog_prefix( $site ) . 'mantrio_' . $name;
 		}
 
 		return $tables;

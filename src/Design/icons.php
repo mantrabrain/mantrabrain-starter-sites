@@ -2,7 +2,7 @@
 /**
  * Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev).
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;

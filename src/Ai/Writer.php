@@ -5,19 +5,19 @@
  * The AI never writes HTML or blocks. It fills the fields of the sections, and what it answers is checked like the input
  * of a person. Without a provider there is an error, never an invented answer.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
-use Blocklify\Core\Text;
-use Blocklify\Builder\Photos;
-use Blocklify\Builder\Sites;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Classes;
-use Blocklify\Design\Styles;
-use Blocklify\Lists\Lists;
-use Blocklify\Patterns\Library;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Photos;
+use Mantrio\Builder\Sites;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Classes;
+use Mantrio\Design\Styles;
+use Mantrio\Lists\Lists;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -294,7 +294,7 @@ final class Writer {
 	 */
 	private static function fields( $fields, $links ) {
 		$schema = array();
-		$labels = \Blocklify\Patterns\Fields::labels();
+		$labels = \Mantrio\Patterns\Fields::labels();
 
 		foreach ( $fields as $name => $field ) {
 			$label = isset( $labels[ $name ] ) ? $name : '';
@@ -326,7 +326,7 @@ final class Writer {
 					break;
 				case 'term':
 					// Only categories that exist, by name; the numbers stay here.
-					$names = 'category' === $field['taxonomy'] ? \Blocklify\News\Stories::names() : array();
+					$names = 'category' === $field['taxonomy'] ? \Mantrio\News\Stories::names() : array();
 
 					if ( $names ) {
 						$schema[ $name ] = array( 'type' => 'string', 'enum' => array_merge( array( '' ), $names ), 'description' => 'Category of the posts, or empty for all' );
@@ -1044,6 +1044,6 @@ final class Writer {
 	public static function about( $site ) {
 		$facts = Sites::facts( $site );
 
-		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Blocklify\Shop\Shop::about() . \Blocklify\Partners\Partners::about() . Lists::about();
+		return 'Business: ' . $facts['name'] . "\n" . ( $facts['tagline'] ? 'In short: ' . $facts['tagline'] . "\n" : '' ) . ( $site['type'] ? 'Kind: ' . $site['type'] . "\n" : '' ) . ( $site['brief'] ? $site['brief'] . "\n" : '' ) . \Mantrio\Shop\Shop::about() . \Mantrio\Partners\Partners::about() . Lists::about();
 	}
 }

@@ -1,4 +1,4 @@
-# Blocklify and other builders
+# Mantrio and other builders
 
 For decisions about what to build next, and for honest answers to users. As of December 2026. What we say about others comes from
 their own pages and from reviews, linked below. We have measured two pages against Elementor ourselves, with the limits given there.
@@ -6,17 +6,17 @@ Do not use this page as advertising.
 
 ## The difference in one sentence
 
-Others give you an editor with many widgets, and templates in the format of that editor. Blocklify gives you a finished website
+Others give you an editor with many widgets, and templates in the format of that editor. Mantrio gives you a finished website
 of normal WordPress blocks, and lets you change and redraw all of it. Many ready websites alone are no difference: Starter Templates,
 Kadence and Extendify have them, too.
 
-## Where Blocklify is strong
+## Where Mantrio is strong
 
-| | Blocklify |
+| | Mantrio |
 | --- | --- |
 | Without the plugin | Pages stay as blocks that can be edited. Header, footer, forms, lists, icons and fonts of the studio go (see the readme) |
 | Scripts for visitors | None, except where a section needs one (a countdown, a before and after, photos that open large, which is the script of WordPress) |
-| In the WordPress editor | A group of blocks named Blocklify, made of core blocks where that is possible. No shortcodes |
+| In the WordPress editor | A group of blocks named Mantrio, made of core blocks where that is possible. No shortcodes |
 | Icons and data | More than 1,500 icons drawn in the page, without an icon font. Phone, address, year, title, fields and more, filled in when the page is shown |
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
 | Demo import | Live preview on three screens beside the import, a question before older demo content goes, the demo and your site to compare, undo |
@@ -39,7 +39,7 @@ Kadence and Extendify have them, too.
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by role, by a word in the link, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
 | Templates and add-ons | Elementor, Divi | 21 websites, 8 page templates and 109 kinds of sections with 133 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
-| Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `blocklify_ai_form_sent` |
+| Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `mantrio_form_sent` |
 | Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate, and the menus of header and footer follow the language of the page (tested with Polylang; the way for WPML is built, but not tested). Free words in the header, such as a button, and announcements have one language |
 | Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
@@ -71,11 +71,11 @@ We have not checked every add-on, so do not say "the only one" in public.
 
 ## Two pages, measured
 
-December 2026. The same words, photo, icons, tabs and questions, built with Blocklify 2.0.0 and with Elementor 4.4.4 (free, its
+December 2026. The same words, photo, icons, tabs and questions, built with Mantrio 2.0.0 and with Elementor 4.4.4 (free, its
 classic widgets), in the theme Agency Ecommerce. A window of 390 pixels, slow 4G, processor slowed four times, four runs each.
 Sizes are packed with gzip. "Empty" is the theme with one line of text.
 
-| | Empty | Blocklify | Elementor |
+| | Empty | Mantrio | Elementor |
 | --- | --- | --- | --- |
 | Requests | 25 | 26 | 46 |
 | Sent in all | 253 KB | 305 KB | 387 KB |
@@ -86,7 +86,7 @@ Sizes are packed with gzip. "Empty" is the theme with one line of text.
 A second page, on another day and without a theme around it: the front page of the ready restaurant website with its seven photos, and
 the same words and photos put together in Elementor 4.4.4 with containers, on the same site. Not packed, two runs with the same result.
 
-| | Blocklify | Elementor |
+| | Mantrio | Elementor |
 | --- | --- | --- |
 | Requests | 10 | 29 |
 | Sent in all | 801 KB | 1,230 KB |
@@ -102,7 +102,7 @@ measured.
 ## Accessibility, measured
 
 December 2026, axe-core, WCAG 2.2 levels A and AA, in Firefox with the theme Twenty Twenty-Five: no violations on the 76 pages of the
-21 ready websites, and none on the screens of Blocklify itself, light and dark, on a computer; on a phone, the screens in light.
+21 ready websites, and none on the screens of Mantrio itself, light and dark, on a computer; on a phone, the screens in light.
 An automatic check finds only a part of the barriers. Nobody has tested with a screen reader so far, and other builders were not
 measured.
 

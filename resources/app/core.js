@@ -5,7 +5,7 @@ import apiFetchModule from '@wordpress/api-fetch';
 
 const apiFetch = apiFetchModule.default || apiFetchModule;
 
-export const boot = window.blocklifyAi || {};
+export const boot = window.mantrio || {};
 
 /* A tiny store: the parts of the start data that change while the app is open. */
 const listeners = new Set();
@@ -39,7 +39,7 @@ export const useStore = () => {
 /* Requests. Errors always come back with a sentence for people. */
 export const api = async ( method, path, data, options = {} ) => {
 	try {
-		return await apiFetch( { path: '/blocklify-ai/v1' + path, method, data, ...options } );
+		return await apiFetch( { path: '/mantrio/v1' + path, method, data, ...options } );
 	} catch ( error ) {
 		if ( error && error.name === 'AbortError' ) {
 			throw error;
@@ -91,9 +91,9 @@ export const useRoute = () => {
 /* Address of the preview of a website inside the active theme. */
 export const previewUrl = ( id, page = '' ) => {
 	const url = new URL( boot.urls.preview );
-	url.searchParams.set( 'blocklify_preview', id );
-	url.searchParams.set( 'bk_page', page );
-	url.searchParams.set( 'bk_nonce', boot.nonce );
+	url.searchParams.set( 'mantrio_preview', id );
+	url.searchParams.set( 'mantrio_page', page );
+	url.searchParams.set( 'mantrio_nonce', boot.nonce );
 	return url.toString();
 };
 

@@ -8,18 +8,18 @@
  * Exits with 1 when something is wrong. It launches every kit and undoes it, makes one user for each role and deletes
  * them, and puts its own options back. Use a test site all the same. Nothing goes over the network.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Blocks\Data;
-use Blocklify\Blocks\Group;
-use Blocklify\Builder\Sites;
-use Blocklify\Core\History;
-use Blocklify\Design\Classes;
-use Blocklify\Import\Job;
-use Blocklify\News\Types;
-use Blocklify\Patterns\Library;
-use Blocklify\Themes\Registry;
+use Mantrio\Blocks\Data;
+use Mantrio\Blocks\Group;
+use Mantrio\Builder\Sites;
+use Mantrio\Core\History;
+use Mantrio\Design\Classes;
+use Mantrio\Import\Job;
+use Mantrio\News\Types;
+use Mantrio\Patterns\Library;
+use Mantrio\Themes\Registry;
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit( 1 );
@@ -182,7 +182,7 @@ $smoke = new class() {
 	}
 
 	public function notice( $level, $text, $file, $line ) {
-		if ( 0 === strpos( $file, BLOCKLIFY_AI_DIR ) || false !== strpos( $file, 'mantrabrain-starter-sites' ) ) {
+		if ( 0 === strpos( $file, MANTRIO_DIR ) || false !== strpos( $file, 'mantrabrain-starter-sites' ) ) {
 			$this->bad[] = "PHP: $text (" . basename( $file ) . ":$line)";
 		}
 
@@ -247,7 +247,7 @@ $smoke = new class() {
 		remove_filter( 'pre_option_blogname', $name );
 
 		$long = str_repeat( 'x', 900 );
-		$rows = \Blocklify\Builder\Menu::clean(
+		$rows = \Mantrio\Builder\Menu::clean(
 			array(
 				array( 'id' => 'a', 'kind' => 'page', 'page' => 'one', 'level' => 7 ),
 				array( 'id' => 'b', 'kind' => 'link', 'label' => '<script>x</script>B', 'url' => 'javascript:alert(1)', 'level' => 9 ),
@@ -269,7 +269,7 @@ $smoke = new class() {
 			'Menu: an unknown kind or a level that is too deep.'
 		);
 
-		$now = array_values( \Blocklify\Builder\Menu::rows( $rows, array( 'one', 'two' ) ) );
+		$now = array_values( \Mantrio\Builder\Menu::rows( $rows, array( 'one', 'two' ) ) );
 		$this->check( ! wp_list_filter( $now, array( 'page' => 'gone' ) ), 'Menu: a page that is gone is still there.' );
 		$this->check( (bool) wp_list_filter( $now, array( 'page' => 'two' ) ), 'Menu: a new page is missing.' );
 		$lifted = current( wp_list_filter( $now, array( 'id' => 'd' ) ) );
@@ -287,7 +287,7 @@ $smoke = new class() {
 		$site  = Sites::clean( $site, $site );
 		$first = $site['pages'][0]['id'];
 		$of    = static function ( $which, $page, $area = '' ) use ( &$site ) {
-			$part = \Blocklify\Builder\Parts::of( $site, $which, $page, $area );
+			$part = \Mantrio\Builder\Parts::of( $site, $which, $page, $area );
 
 			return $part ? ( isset( $part['key'] ) ? $part['key'] : 'standard' ) : 'none';
 		};
@@ -304,7 +304,7 @@ $smoke = new class() {
 		// What people arrange themselves begins like the layout they had, and nothing in it can break the page.
 		$filled = array( 'phone' => '1234', 'email' => 'a@example.org', 'address' => 'Way 1', 'hours' => 'Always', 'note' => 'News', 'button' => 'Go', 'button_url' => 'https://example.org/go', 'links' => array( array( 'label' => 'More', 'url' => 'https://example.org/more' ) ), 'search' => true, 'title' => 'Bye', 'text' => 'Words' );
 		$menu   = array( array( 'id' => 7, 'row' => 'r7', 'title' => 'First page', 'url' => 'https://example.org/first', 'here' => false, 'wide' => false, 'items' => array() ) );
-		$view   = array( 'frame' => \Blocklify\Builder\Frame::context( $menu, 'Smoke' ), 'facts' => array( 'name' => 'Smoke' ) );
+		$view   = array( 'frame' => \Mantrio\Builder\Frame::context( $menu, 'Smoke' ), 'facts' => array( 'name' => 'Smoke' ) );
 		foreach ( Library::all() as $slug => $section ) {
 			if ( ! isset( $section['layout'] ) ) {
 				continue;
@@ -315,17 +315,17 @@ $smoke = new class() {
 			$html = Library::render( $to, $own, array(), $view );
 			$was  = Library::render( $slug, $data, array(), $view );
 
-			foreach ( array( 'First page', 'Smoke', '1234', 'a@example.org', 'Way 1', 'News', 'More', 'bk-search', 'example.org/go', 'Bye', 'Words' ) as $word ) {
+			foreach ( array( 'First page', 'Smoke', '1234', 'a@example.org', 'Way 1', 'News', 'More', 'mantrio-search', 'example.org/go', 'Bye', 'Words' ) as $word ) {
 				$this->check( false === strpos( $was, $word ) || false !== strpos( $html, $word ), "$slug: when people arrange it themselves, $word is lost." );
 			}
 			$this->check( Library::clean_data( $own, Library::get( $to )['fields'] ) === $own, "$to from $slug changes when it is saved again." );
-			$this->check( substr_count( $html, 'id="bk-menu"' ) === ( 'top-free' === $to ? 1 : 0 ) && 1 >= substr_count( $html, 'id="bk-search"' ), "$to from $slug has a menu or a search twice, or none." );
+			$this->check( substr_count( $html, 'id="mantrio-menu"' ) === ( 'top-free' === $to ? 1 : 0 ) && 1 >= substr_count( $html, 'id="mantrio-search"' ), "$to from $slug has a menu or a search twice, or none." );
 		}
 
 		$odd  = Library::clean_data( array( 'rows' => array( 7, array( 'left' => array( array( 'kind' => 'evil', 'text' => '<script>x</script>' ), array( 'kind' => 'nav' ), array( 'kind' => 'nav' ), array( 'kind' => 'text', 'text' => 'x', 'to' => 'javascript:alert(1)' ) ), 'ground' => '"><b' ) ) ), Library::get( 'top-free' )['fields'] );
 		$html = Library::render( 'top-free', $odd, array(), $view );
-		$this->check( 1 === substr_count( $html, 'id="bk-menu"' ) && ! preg_match( '~<script|javascript:|is-tone-"~', $html ), 'A header people arrange lets something bad through.' );
-		$this->check( '' === \Blocklify\Builder\Frame::languages() || 1 < substr_count( \Blocklify\Builder\Frame::languages(), '<li>' ), 'Links to one language only.' );
+		$this->check( 1 === substr_count( $html, 'id="mantrio-menu"' ) && ! preg_match( '~<script|javascript:|is-tone-"~', $html ), 'A header people arrange lets something bad through.' );
+		$this->check( '' === \Mantrio\Builder\Frame::languages() || 1 < substr_count( \Mantrio\Builder\Frame::languages(), '<li>' ), 'Links to one language only.' );
 
 		return 'menu and versions of header and footer';
 	}
@@ -425,7 +425,7 @@ $smoke = new class() {
 			$this->check( 200 === $answer->get_status(), "Kit $id does not launch: " . wp_json_encode( $answer->get_data() ) );
 			$job = $this->finish();
 
-			$this->check( false !== has_action( 'shutdown', array( Blocklify\Core\Cache::class, 'clear' ) ), "Kit $id: the launch leaves old pages in the cache." );
+			$this->check( false !== has_action( 'shutdown', array( Mantrio\Core\Cache::class, 'clear' ) ), "Kit $id: the launch leaves old pages in the cache." );
 			$this->check( $job && 'done' === $job['status'], "Kit $id: the launch ended with " . ( $job ? $job['status'] . ' ' . $job['error'] : 'nothing' ) );
 			$site = Sites::get( $site['id'] );
 
@@ -482,7 +482,7 @@ $smoke = new class() {
 		};
 		$undo = function ( $record ) {
 			$photos = static function () use ( $record ) {
-				return count( \Blocklify\Import\Content::ids( "p.post_type = 'attachment'", 0, $record ) );
+				return count( \Mantrio\Import\Content::ids( "p.post_type = 'attachment'", 0, $record ) );
 			};
 			$had    = $photos();
 			$plan   = $this->rest( 'GET', '/undo', array( 'record' => $record ) )->get_data();
@@ -570,16 +570,16 @@ $smoke = new class() {
 		$this->check( 'failed' === $job['status'], 'A launch with an error ends with ' . $job['status'] );
 
 		// Days later.
-		$raw            = get_option( Blocklify\Import\Job::OPTION );
+		$raw            = get_option( Mantrio\Import\Job::OPTION );
 		$raw['updated'] = time() - 60;
-		update_option( Blocklify\Import\Job::OPTION, $raw, false );
+		update_option( Mantrio\Import\Job::OPTION, $raw, false );
 		list( $mine, $theirs ) = array_keys( $pages );
 		$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->posts, array( 'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', time() - 90 ) ), array( 'ID' => $theirs ) ); // phpcs:ignore WordPress.DB
 		clean_post_cache( $theirs );
 		wp_update_post( array( 'ID' => $mine, 'post_title' => 'Smoke by hand' ) );
 		update_option( 'blogname', 'Smoke by hand' );
 		$icon = get_option( 'site_icon' );
-		$photos = \Blocklify\Import\Content::ids( "p.post_type = 'attachment'", 1, $job['record'] );
+		$photos = \Mantrio\Import\Content::ids( "p.post_type = 'attachment'", 1, $job['record'] );
 		$photos && update_option( 'site_icon', $photos[0] );
 
 		$plan = $this->rest( 'GET', '/undo', array( 'record' => $job['record'] ) )->get_data();
@@ -606,7 +606,7 @@ $smoke = new class() {
 	private function orders( $kits ) {
 		$text = get_option( 'widget_text', null );
 		$bars = get_option( 'sidebars_widgets' );
-		$old  = get_option( 'blocklify_ai_facts', null );
+		$old  = get_option( 'mantrio_facts', null );
 
 		foreach ( array( true, false ) as $older_first ) {
 			$look = $this->look();
@@ -653,9 +653,9 @@ $smoke = new class() {
 				$all[987] = array( 'title' => 'Smoke', 'text' => 'Mine' );
 				update_option( 'widget_text', $all );
 				$undo( $two );
-				$facts = get_option( 'blocklify_ai_facts' );
+				$facts = get_option( 'mantrio_facts' );
 				$this->check( isset( $facts['phone'] ) && '111' === $facts['phone'], 'The undo of a second launch does not bring back the facts.' );
-				$this->check( '111' === get_post_meta( $page, \Blocklify\Builder\Canvas::SEO_DESCRIPTION, true ) || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ), 'The undo of a second launch does not bring back the text for search engines.' );
+				$this->check( '111' === get_post_meta( $page, \Mantrio\Builder\Canvas::SEO_DESCRIPTION, true ) || defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ), 'The undo of a second launch does not bring back the text for search engines.' );
 				$undo( $one );
 				$all = get_option( 'widget_text' );
 				$this->check( isset( $all[987] ), 'The undo of a launch takes away a widget of the owner.' );
@@ -672,7 +672,7 @@ $smoke = new class() {
 			}
 		}
 
-		$this->check( get_option( 'blocklify_ai_facts', null ) === $old, 'Undo leaves the facts of a launch.' );
+		$this->check( get_option( 'mantrio_facts', null ) === $old, 'Undo leaves the facts of a launch.' );
 	}
 
 	/**
@@ -708,8 +708,8 @@ $smoke = new class() {
 	 * Sections that wait for a first entry, and lists the owner removed.
 	 */
 	private function needs() {
-		$lists = 'Blocklify\\Lists\\Lists';
-		$gone  = get_option( 'blocklify_ai_lists_gone', null );
+		$lists = 'Mantrio\\Lists\\Lists';
+		$gone  = get_option( 'mantrio_lists_gone', null );
 		$list  = $lists::make( 'recipe', array( 'many' => 'Smoke' ) );
 
 		if ( is_wp_error( $list ) ) {
@@ -719,7 +719,7 @@ $smoke = new class() {
 		$data = array( 'title' => 'Smoke title', 'list' => $list['id'] );
 		$html = Library::render( 'list-search', $data );
 		$draw = static function () use ( $html ) {
-			\Blocklify\Design\Needs::forget();
+			\Mantrio\Design\Needs::forget();
 
 			return do_blocks( $html );
 		};
@@ -735,8 +735,8 @@ $smoke = new class() {
 		$this->check( ! $lists::is_gone( $again['id'] ) && false !== strpos( $draw(), 'Smoke title' ), 'A list that begins again does not come back.' );
 		$lists::delete( $again['id'], true );
 
-		$this->check( '' === trim( do_blocks( '<!-- wp:group {"className":"bk-needs-type-nothing"} --><div class="wp-block-group bk-needs-type-nothing">Smoke</div><!-- /wp:group -->' ) ), 'A section of a type that is not there is drawn.' );
-		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
+		$this->check( '' === trim( do_blocks( '<!-- wp:group {"className":"mantrio-needs-type-nothing"} --><div class="wp-block-group mantrio-needs-type-nothing">Smoke</div><!-- /wp:group -->' ) ), 'A section of a type that is not there is drawn.' );
+		null === $gone ? delete_option( 'mantrio_lists_gone' ) : update_option( 'mantrio_lists_gone', $gone );
 		$kinds = 0;
 
 		foreach ( Library::all() as $slug => $section ) {
@@ -754,7 +754,7 @@ $smoke = new class() {
 		$read = static function ( $text ) {
 			// PHP grumbles about broken data although the plugin asks it not to; here that is what is tested.
 			set_error_handler( '__return_true' ); // phpcs:ignore
-			$data = \Blocklify\Import\Importer::unserialize( $text );
+			$data = \Mantrio\Import\Importer::unserialize( $text );
 			restore_error_handler();
 
 			return $data;
@@ -767,47 +767,47 @@ $smoke = new class() {
 		}
 
 		foreach ( array( 'about_page' => 1, 'contact_page1' => 1, 'image_id_2' => 1, 'homepage' => 0, 'page_width' => 0 ) as $key => $is ) {
-			$this->check( $is === preg_match( \Blocklify\Import\Setup::PAGE_KEY, $key ), 'Setting with the number of a page: ' . $key );
+			$this->check( $is === preg_match( \Mantrio\Import\Setup::PAGE_KEY, $key ), 'Setting with the number of a page: ' . $key );
 		}
 
 		// A booking for yesterday is no booking. A birthday is in the past.
 		foreach ( array( 'coming' => false, 'date' => true ) as $kind => $is_fine ) {
 			$ask = array( 'kind' => $kind, 'need' => true, 'options' => array() );
-			$this->check( ( '' === \Blocklify\Forms\Questions::check( $ask, '2020-01-31' )[1] ) === $is_fine, "A question of the kind $kind takes a day of 2020 wrongly." );
-			$this->check( '' === \Blocklify\Forms\Questions::check( $ask, wp_date( 'Y-m-d' ) )[1], "A question of the kind $kind refuses today." );
+			$this->check( ( '' === \Mantrio\Forms\Questions::check( $ask, '2020-01-31' )[1] ) === $is_fine, "A question of the kind $kind takes a day of 2020 wrongly." );
+			$this->check( '' === \Mantrio\Forms\Questions::check( $ask, wp_date( 'Y-m-d' ) )[1], "A question of the kind $kind refuses today." );
 		}
 
-		$still = \Blocklify\Core\Text::still( '<p title="[gallery]">[gallery]</p><script>var a=[1];</script>[x]' );
+		$still = \Mantrio\Core\Text::still( '<p title="[gallery]">[gallery]</p><script>var a=[1];</script>[x]' );
 		$this->check( '<p title="&#091;gallery&#093;">&#091;gallery&#093;</p><script>var a=[1];</script>&#091;x&#093;' === $still, 'Words of a visitor can call a shortcode.' );
 
 		$part = static function ( $class, $text ) {
 			return '<!-- wp:group {"className":"' . $class . '"} --><div class="wp-block-group ' . $class . '"><!-- wp:paragraph --><p>' . $text . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		};
 		// By role and by a word in the link; the class is all there is, so it has to come back as it went.
-		$when = \Blocklify\Design\When::clean( array( 'who' => 'in', 'roles' => array( 'shop_manager', 'x"y', 'administrator' ), 'link' => 'Spring Mail<', 'from' => '2020-01-05' ) );
-		$this->check( $when === \Blocklify\Design\When::read( implode( ' ', \Blocklify\Design\When::classes( $when ) ) ) && 'spring-mail' === $when['link'] && array( 'shop_manager', 'xy', 'administrator' ) === $when['roles'], 'The rule for a section gets lost in its class.' );
-		$this->check( array() === \Blocklify\Design\When::clean( array( 'roles' => array( 'editor' ) ) ), 'A role without a login hides a section.' );
+		$when = \Mantrio\Design\When::clean( array( 'who' => 'in', 'roles' => array( 'shop_manager', 'x"y', 'administrator' ), 'link' => 'Spring Mail<', 'from' => '2020-01-05' ) );
+		$this->check( $when === \Mantrio\Design\When::read( implode( ' ', \Mantrio\Design\When::classes( $when ) ) ) && 'spring-mail' === $when['link'] && array( 'shop_manager', 'xy', 'administrator' ) === $when['roles'], 'The rule for a section gets lost in its class.' );
+		$this->check( array() === \Mantrio\Design\When::clean( array( 'roles' => array( 'editor' ) ) ), 'A role without a login hides a section.' );
 		$seen = static function ( $class ) use ( $part ) {
 			return false !== strpos( do_blocks( $part( $class, 'Smoke seen' ) ), 'Smoke seen' );
 		};
 		$for  = isset( $_GET['for'] ) ? $_GET['for'] : null; // phpcs:ignore
 		unset( $_GET['for'] );
-		$this->check( $seen( 'bk-who-in bk-role-administrator' ) && ! $seen( 'bk-who-in bk-role-subscriber' ) && $seen( 'bk-who-in bk-role-subscriber bk-role-administrator' ), 'A section for a role is shown to the wrong people.' );
-		$no = $seen( 'bk-link-mail' );
+		$this->check( $seen( 'mantrio-who-in mantrio-role-administrator' ) && ! $seen( 'mantrio-who-in mantrio-role-subscriber' ) && $seen( 'mantrio-who-in mantrio-role-subscriber mantrio-role-administrator' ), 'A section for a role is shown to the wrong people.' );
+		$no = $seen( 'mantrio-link-mail' );
 		$_GET['for'] = 'mail';
-		$this->check( ! $no && $seen( 'bk-link-mail' ) && ! $seen( 'bk-link-other' ), 'A section for a link is shown to the wrong people.' );
+		$this->check( ! $no && $seen( 'mantrio-link-mail' ) && ! $seen( 'mantrio-link-other' ), 'A section for a link is shown to the wrong people.' );
 		unset( $_GET['for'] );
 		if ( null !== $for ) {
 			$_GET['for'] = $for;
 		}
-		$html = \Blocklify\Design\When::for_all( $part( 'bk-link-mail', 'Smoke secret' ) . $part( 'bk-who-in', 'Smoke secret' ) . $part( 'bk-until-20200101', 'Smoke old' ) . $part( 'plain', 'Smoke open' ) );
+		$html = \Mantrio\Design\When::for_all( $part( 'mantrio-link-mail', 'Smoke secret' ) . $part( 'mantrio-who-in', 'Smoke secret' ) . $part( 'mantrio-until-20200101', 'Smoke old' ) . $part( 'plain', 'Smoke open' ) );
 		$this->check( false === strpos( $html, 'secret' ), 'Text for members stands in descriptions.' );
 		$this->check( false === strpos( $html, 'Smoke old' ), 'Text whose time is over stands in descriptions.' );
 		$this->check( false !== strpos( $html, 'Smoke open' ), 'Open text is missing in descriptions.' );
 
-		$lists   = 'Blocklify\\Lists\\Lists';
-		$entries = 'Blocklify\\Lists\\Entries';
-		$gone    = get_option( 'blocklify_ai_lists_gone', null );
+		$lists   = 'Mantrio\\Lists\\Lists';
+		$entries = 'Mantrio\\Lists\\Entries';
+		$gone    = get_option( 'mantrio_lists_gone', null );
 		$list    = $lists::make( 'recipe', array( 'many' => 'Smoke' ) );
 
 		if ( is_wp_error( $list ) ) {
@@ -819,7 +819,7 @@ $smoke = new class() {
 		$this->check( count( $ids ) > 1, 'A list gets no samples.' );
 
 		if ( $ids ) {
-			update_post_meta( $ids[0], 'bk_smoke', '12' );
+			update_post_meta( $ids[0], 'mantrio_smoke', '12' );
 			$this->check( ! metadata_exists( 'post', $ids[0], $entries::SAMPLE ), 'A sample with a price of the owner is still a sample, and would be removed.' );
 			$entries::remove_samples( $list['id'] );
 			$this->check( (bool) get_post( $ids[0] ), 'An entry the owner changed is removed with the samples.' );
@@ -829,7 +829,7 @@ $smoke = new class() {
 		foreach ( $ids as $id ) {
 			wp_delete_post( $id, true );
 		}
-		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
+		null === $gone ? delete_option( 'mantrio_lists_gone' ) : update_option( 'mantrio_lists_gone', $gone );
 
 		return 'shortcodes, hidden text and samples';
 	}
@@ -851,7 +851,7 @@ $smoke = new class() {
 
 		$me = get_current_user_id();
 		wp_set_current_user( 0 );
-		$this->check( null === \Blocklify\Builder\Drafts::get( $site['id'] ), 'Somebody else gets the draft.' );
+		$this->check( null === \Mantrio\Builder\Drafts::get( $site['id'] ), 'Somebody else gets the draft.' );
 		wp_set_current_user( $me );
 
 		$ask( 'PUT', $path, array( 'site' => $new, 'rev' => $site['rev'] ) );
@@ -859,7 +859,7 @@ $smoke = new class() {
 		$this->check( 'Smoke draft' === $now['site']['title'] && null === $now['draft'], 'A draft stays after saving.' );
 		$ask( 'PUT', $path . '/draft', array( 'site' => $new, 'rev' => $site['rev'] ) );
 		$ask( 'DELETE', $path );
-		$this->check( false === get_option( 'blocklify_ai_draft_' . $site['id'] ), 'A draft stays after its website.' );
+		$this->check( false === get_option( 'mantrio_draft_' . $site['id'] ), 'A draft stays after its website.' );
 
 		$stars = do_blocks( '<!-- wp:paragraph --><p>★★★☆☆</p><!-- /wp:paragraph -->' );
 		$this->check( 5 === substr_count( $stars, '<svg' ) && false === strpos( $stars, '★' ) && false !== strpos( $stars, 'aria-label="3 ' ), 'Stars are not drawn.' );
@@ -873,12 +873,12 @@ $smoke = new class() {
 	private function seo() {
 		$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Smoke found', 'post_content' => '<!-- wp:paragraph --><p>A sentence that is long enough to describe this page to a search engine.</p><!-- /wp:paragraph -->' ) );
 		$keep = array( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null );
-		update_post_meta( $id, '_wp_page_template', \Blocklify\Builder\Canvas::TEMPLATE );
+		update_post_meta( $id, '_wp_page_template', \Mantrio\Builder\Canvas::TEMPLATE );
 		$head = static function () use ( $id ) {
 			$GLOBALS['wp_query']     = new WP_Query( array( 'page_id' => $id ) );
 			$GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
 			ob_start();
-			\Blocklify\Builder\Meta::head();
+			\Mantrio\Builder\Meta::head();
 			wp_robots();
 
 			return ob_get_clean();
@@ -889,7 +889,7 @@ $smoke = new class() {
 			return ( new WP_Query( $args ) )->posts;
 		};
 
-		if ( ! \Blocklify\News\Article::has_seo() ) {
+		if ( ! \Mantrio\News\Article::has_seo() ) {
 			$html = $head();
 			preg_match( '#ld\+json">(.*?)</script>#s', $html, $found );
 			$data = $found ? json_decode( $found[1], true ) : array();
@@ -899,7 +899,7 @@ $smoke = new class() {
 		}
 		$this->check( in_array( $id, $ids(), true ), 'A page is missing in the sitemap.' );
 
-		update_post_meta( $id, \Blocklify\Builder\Canvas::SEO_HIDE, '1' );
+		update_post_meta( $id, \Mantrio\Builder\Canvas::SEO_HIDE, '1' );
 		$html = $head();
 		$this->check( false !== strpos( $html, 'noindex' ) && false === strpos( $html, 'ld+json' ), 'A hidden page can be found.' );
 		$this->check( ! in_array( $id, $ids(), true ), 'A hidden page is in the sitemap.' );
@@ -907,7 +907,7 @@ $smoke = new class() {
 		wp_delete_post( $id, true );
 		list( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], $GLOBALS['post'] ) = $keep;
 
-		$way  = \Blocklify\Builder\Sites::clean( array( 'title' => 'Smoke', 'pages' => array( array( 'title' => 'Thanks', 'seo' => array( 'hide' => true, 'image' => 'no-such-photo' ) ) ) ) );
+		$way  = \Mantrio\Builder\Sites::clean( array( 'title' => 'Smoke', 'pages' => array( array( 'title' => 'Thanks', 'seo' => array( 'hide' => true, 'image' => 'no-such-photo' ) ) ) ) );
 		$this->check( ! is_wp_error( $way ) && true === $way['pages'][0]['seo']['hide'] && '' === $way['pages'][0]['seo']['image'], 'The studio does not keep that a page is hidden.' );
 
 		return 'found, hidden, and the way to a page';
@@ -932,7 +932,7 @@ $smoke = new class() {
 				'body'     => $is_ok ? '{"choices":[{"message":{"content":"{}"}}]}' : '{"error":{"message":"response_format is not known"}}',
 			);
 		};
-		$service = new \Blocklify\Ai\Providers\Compatible( 'custom' );
+		$service = new \Mantrio\Ai\Providers\Compatible( 'custom' );
 		$schema  = array( 'type' => 'object', 'properties' => array(), 'required' => array(), 'additionalProperties' => false );
 		$ask     = static function ( $model ) use ( $service, $schema, &$asked ) {
 			$asked  = array();
@@ -951,7 +951,7 @@ $smoke = new class() {
 
 		remove_filter( 'pre_http_request', $reply, 2000 );
 		foreach ( array( 'smoke-a', 'smoke-b' ) as $model ) {
-			delete_transient( 'blocklify_ai_json_' . md5( untrailingslashit( (string) \Blocklify\Core\Settings::get( 'ai_base_url' ) ) . '|' . $model ) );
+			delete_transient( 'mantrio_json_' . md5( untrailingslashit( (string) \Mantrio\Core\Settings::get( 'ai_base_url' ) ) . '|' . $model ) );
 		}
 
 		return 'three ways to ask for JSON';
@@ -982,9 +982,9 @@ $smoke = new class() {
 		foreach ( $all as $name => $page ) {
 			$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => wp_slash( $page[0] ), 'meta_input' => $page[1] ) );
 			$post = get_post( $id );
-			$made = wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( $post ) ), JSON_UNESCAPED_SLASHES );
+			$made = wp_json_encode( \Mantrio\Move\Mover::sections( \Mantrio\Move\Builders::read( $post ) ), JSON_UNESCAPED_SLASHES );
 
-			$this->check( \Blocklify\Move\Builders::of( $post ) === $name, "A page of $name is not known." );
+			$this->check( \Mantrio\Move\Builders::of( $post ) === $name, "A page of $name is not known." );
 			foreach ( array( 'Smoke title', 'Smoke text', 'Smoke button', 'https://example.com/' ) as $text ) {
 				$this->check( false !== strpos( $made, $text ), "Moving in from $name loses: $text" );
 			}
@@ -994,32 +994,32 @@ $smoke = new class() {
 		// Patterns of themes: words in groups in a quote, a photo of the theme behind an empty cover in a column, and a path that leads out of it.
 		$dir  = get_stylesheet_directory() . '/smoke-photo.webp';
 		$url  = get_stylesheet_directory_uri() . '/smoke-photo.webp';
-		$is   = @copy( BLOCKLIFY_AI_DIR . 'assets/photos/tower.webp', $dir ); // phpcs:ignore
+		$is   = @copy( MANTRIO_DIR . 'assets/photos/tower.webp', $dir ); // phpcs:ignore
 		$text = '<!-- wp:columns --><div><!-- wp:column --><div><!-- wp:cover {"url":"' . $url . '","customOverlayColor":"#666666"} --><div></div><!-- /wp:cover --></div><!-- /wp:column --><!-- wp:column --><div><!-- wp:quote --><blockquote><!-- wp:group --><div><!-- wp:paragraph --><p>Smoke words</p><!-- /wp:paragraph --></div><!-- /wp:group --><cite>Smoke name<br>Town</cite></blockquote><!-- /wp:quote --></div><!-- /wp:column --></div><!-- /wp:columns -->';
 		$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => wp_slash( $text ) ) );
-		$made = wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( get_post( $id ) ) ) );
+		$made = wp_json_encode( \Mantrio\Move\Mover::sections( \Mantrio\Move\Builders::read( get_post( $id ) ) ) );
 		$this->check( false !== strpos( $made, 'Smoke words' ) && false !== strpos( $made, 'Smoke name, Town' ), 'Moving a pattern loses the words of a quote.' );
-		$photo = \Blocklify\Import\Importer::find_image( $url );
+		$photo = \Mantrio\Import\Importer::find_image( $url );
 		if ( $is ) {
 			$this->check( $photo && false !== strpos( $made, '"kind":"photo","photo":' . $photo ) && false === strpos( $made, '666666' ), 'Moving a pattern loses the photo of the theme.' );
-			$this->check( \Blocklify\Builder\Photos::from_site( $url ) === $photo, 'A photo of the theme is copied twice.' );
+			$this->check( \Mantrio\Builder\Photos::from_site( $url ) === $photo, 'A photo of the theme is copied twice.' );
 			unlink( $dir ); // phpcs:ignore
 		}
 		foreach ( array( get_theme_root_uri() . '/../../wp-config.php', get_theme_root_uri() . '/%2e%2e/%2e%2e/wp-config.php', get_stylesheet_directory_uri() . '/style.css' ) as $bad ) {
-			$this->check( 0 === \Blocklify\Builder\Photos::from_site( $bad ), "A file that is no photo of a theme was copied: $bad" );
+			$this->check( 0 === \Mantrio\Builder\Photos::from_site( $bad ), "A file that is no photo of a theme was copied: $bad" );
 		}
 		$photo && wp_delete_attachment( $photo, true );
 		wp_delete_post( $id, true );
 
 		// A very long tag, as page builders write them.
 		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Smoke', 'post_content' => '[et_pb_section ' . str_repeat( 'some_setting="a value of a setting" ', 3000 ) . '][et_pb_row][et_pb_column][et_pb_text]<p>Smoke text</p>[/et_pb_text][/et_pb_column][/et_pb_row][/et_pb_section]' ) );
-		$this->check( false !== strpos( wp_json_encode( \Blocklify\Move\Mover::sections( \Blocklify\Move\Builders::read( get_post( $id ) ) ) ), 'Smoke text' ), 'A page with a very long tag is read as empty.' );
+		$this->check( false !== strpos( wp_json_encode( \Mantrio\Move\Mover::sections( \Mantrio\Move\Builders::read( get_post( $id ) ) ) ), 'Smoke text' ), 'A page with a very long tag is read as empty.' );
 		wp_delete_post( $id, true );
 
 		// The page of a launch that cannot be copied stays as it is, a private page stays private, and a live page is no draft.
 		foreach ( array( 'full' => 'publish', 'private' => 'private', 'draft' => 'publish' ) as $what => $status ) {
 			$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => $status, 'post_title' => 'Smoke', 'post_content' => '<!-- wp:paragraph --><p>Smoke before</p><!-- /wp:paragraph -->' ) );
-			$made = \Blocklify\Move\Mover::make( array( $id ), 'theme' );
+			$made = \Mantrio\Move\Mover::make( array( $id ), 'theme' );
 			$site = Sites::get( $made['site']['id'] );
 
 			if ( 'draft' === $what ) {
@@ -1030,7 +1030,7 @@ $smoke = new class() {
 			}
 
 			$refuse = static function ( $sql ) {
-				return false !== strpos( $sql, 'blocklify_ai_before_' ) && preg_match( '/^\s*(INSERT|UPDATE)/i', $sql ) ? 'INSERT INTO there_is_no_such_table VALUES (1)' : $sql;
+				return false !== strpos( $sql, 'mantrio_before_' ) && preg_match( '/^\s*(INSERT|UPDATE)/i', $sql ) ? 'INSERT INTO there_is_no_such_table VALUES (1)' : $sql;
 			};
 			if ( 'full' === $what ) {
 				add_filter( 'query', $refuse );
@@ -1073,14 +1073,14 @@ $smoke = new class() {
 		$was = get_current_user_id();
 
 		wp_set_current_user( 0 );
-		foreach ( array( 'bk-who-in' => false, 'bk-who-out' => true, 'bk-role-administrator' => false, 'bk-from-' . $day( 2 ) => false, 'bk-from-' . $day( 0 ) => true, 'bk-until-' . $day( -2 ) => false, 'bk-until-' . $day( 0 ) => true, 'bk-days-' . wp_date( 'N' ) => true, 'bk-days-' . ( 1 + (int) wp_date( 'N' ) % 7 ) => false, 'some-bk-who-in' => true ) as $class => $shown ) {
+		foreach ( array( 'mantrio-who-in' => false, 'mantrio-who-out' => true, 'mantrio-role-administrator' => false, 'mantrio-from-' . $day( 2 ) => false, 'mantrio-from-' . $day( 0 ) => true, 'mantrio-until-' . $day( -2 ) => false, 'mantrio-until-' . $day( 0 ) => true, 'mantrio-days-' . wp_date( 'N' ) => true, 'mantrio-days-' . ( 1 + (int) wp_date( 'N' ) % 7 ) => false, 'some-mantrio-who-in' => true ) as $class => $shown ) {
 			$this->check( $shown === ( false !== strpos( $box( $class ), 'here' ) ), "The condition $class is not kept." );
 		}
 		wp_set_current_user( $was );
-		$this->check( false !== strpos( $box( 'bk-who-in' ), 'here' ), 'People who are logged in do not see what is for them.' );
+		$this->check( false !== strpos( $box( 'mantrio-who-in' ), 'here' ), 'People who are logged in do not see what is for them.' );
 
 		// An entry that shows its own first words, and has no summary: it must not draw itself without end.
-		foreach ( array( '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"blocklify-ai/data","args":{"key":"entry:excerpt"}}}}} --><p>n</p><!-- /wp:paragraph -->', '<!-- wp:paragraph --><p><span class="bk-data" data-bk-data="entry:excerpt">n</span></p><!-- /wp:paragraph -->' ) as $loop ) {
+		foreach ( array( '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"mantrio/data","args":{"key":"entry:excerpt"}}}}} --><p>n</p><!-- /wp:paragraph -->', '<!-- wp:paragraph --><p><span class="mantrio-data" data-mantrio-data="entry:excerpt">n</span></p><!-- /wp:paragraph -->' ) as $loop ) {
 			$id              = wp_insert_post( array( 'post_title' => 'Smoke loop', 'post_status' => 'publish', 'post_content' => $loop . '<!-- wp:paragraph --><p>Smoke words</p><!-- /wp:paragraph -->' ) );
 			$GLOBALS['post'] = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 			setup_postdata( $GLOBALS['post'] );
@@ -1092,7 +1092,7 @@ $smoke = new class() {
 		}
 
 		// What an author writes into the link of a window stays what it is.
-		$html   = do_blocks( '<!-- wp:blocklify-ai/window --><!-- wp:html --><a class="wp-block-button__link" title=\' href="\' rel="nofollow" data-x=\' onmouseover=alert(1) \'>Open</a><!-- /wp:html --><!-- wp:paragraph --><p>In</p><!-- /wp:paragraph --><!-- /wp:blocklify-ai/window -->' );
+		$html   = do_blocks( '<!-- wp:mantrio/window --><!-- wp:html --><a class="wp-block-button__link" title=\' href="\' rel="nofollow" data-x=\' onmouseover=alert(1) \'>Open</a><!-- /wp:html --><!-- wp:paragraph --><p>In</p><!-- /wp:paragraph --><!-- /wp:mantrio/window -->' );
 		$button = new WP_HTML_Tag_Processor( $html );
 		$this->check( $button->next_tag( 'button' ) && ! $button->get_attribute_names_with_prefix( 'on' ), 'The button of a window takes a script out of its link.' );
 
@@ -1102,8 +1102,8 @@ $smoke = new class() {
 			wp_set_current_user( 0 );
 			$ask = new WP_REST_Request( 'GET', '/' );
 			$ask->set_param( 'password', $word );
-			$data = Blocklify\Lists\Lists::hide_facts( new WP_REST_Response( array( 'meta' => array( 'bk_price' => 1 ) ) ), $post, $ask )->get_data();
-			$this->check( $shown === isset( $data['meta']['bk_price'] ), 'An entry with a password tells its facts to anybody, or to nobody.' );
+			$data = Mantrio\Lists\Lists::hide_facts( new WP_REST_Response( array( 'meta' => array( 'mantrio_price' => 1 ) ) ), $post, $ask )->get_data();
+			$this->check( $shown === isset( $data['meta']['mantrio_price'] ), 'An entry with a password tells its facts to anybody, or to nobody.' );
 		}
 		wp_set_current_user( $was );
 
@@ -1111,7 +1111,7 @@ $smoke = new class() {
 		$option = get_option( Types::OPTION );
 		delete_option( Types::OPTION );
 		$id   = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'A & B <i>c</i>', 'post_content' => 'x' ) );
-		$bind = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"' . Data::SOURCE . '","args":{"key":"field:smoke_a","before":"Now: "}}}}} --><p></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Dear <span class="bk-data" data-bk-data="visitor:name" data-bk-other="friend">x</span> of <span class="bk-data" data-bk-data="site:year">1</span></p><!-- /wp:paragraph -->';
+		$bind = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"' . Data::SOURCE . '","args":{"key":"field:smoke_a","before":"Now: "}}}}} --><p></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Dear <span class="mantrio-data" data-mantrio-data="visitor:name" data-mantrio-other="friend">x</span> of <span class="mantrio-data" data-mantrio-data="site:year">1</span></p><!-- /wp:paragraph -->';
 		add_post_meta( $id, 'smoke_a', '<b>5</b> > 4' );
 		add_post_meta( $id, '_smoke_b', 'secret' );
 		$GLOBALS['post'] = get_post( $id );
@@ -1133,11 +1133,11 @@ $smoke = new class() {
 		unset( $GLOBALS['post'] );
 
 		// A window that a button opens, and one that comes back with an answer of its form.
-		$box  = '<!-- wp:blocklify-ai/window {"name":"Sizes"} --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#" target="_blank">All sizes</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:html -->%s<!-- /wp:html --><!-- /wp:blocklify-ai/window -->';
+		$box  = '<!-- wp:mantrio/window {"name":"Sizes"} --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#" target="_blank">All sizes</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:html -->%s<!-- /wp:html --><!-- /wp:mantrio/window -->';
 		$html = do_blocks( sprintf( $box, '<p>inside</p>' ) );
 		$this->check( preg_match( '~<button type="button" popovertarget="([^"]+)"[^>]*>All sizes</button>~', $html, $m ) && false !== strpos( $html, 'id="' . $m[1] . '" role="dialog" aria-label="Sizes" popover>' ) && 1 === substr_count( $html, 'inside' ) && false === strpos( $html, 'target="_blank"' ), 'The button opens no window: ' . $html );
-		$this->check( false === strpos( do_blocks( sprintf( $box, '<p class="bk-form__done">Thanks</p>' ) ), ' popover>' ), 'The answer to a form stays in a closed window.' );
-		$this->check( false !== strpos( do_blocks( '<!-- wp:blocklify-ai/way /-->' ), 'aria-current="page"' ) || is_front_page(), 'The way to a page is empty.' );
+		$this->check( false === strpos( do_blocks( sprintf( $box, '<p class="mantrio-form__done">Thanks</p>' ) ), ' popover>' ), 'The answer to a form stays in a closed window.' );
+		$this->check( false !== strpos( do_blocks( '<!-- wp:mantrio/way /-->' ), 'aria-current="page"' ) || is_front_page(), 'The way to a page is empty.' );
 
 		// What the editor offers.
 		$ready = Group::ready();
@@ -1207,7 +1207,7 @@ $smoke = new class() {
 		$skip = '/^(_transient|_site_transient|cron$|rewrite_rules$|recently_edited$|fresh_site$|ambikly_page_urls$|woocommerce_email_|action_scheduler|wp_calendar_block_has_published_posts$|.*_children$)/';
 
 		foreach ( $wpdb->get_results( "SELECT option_name, option_value, autoload FROM $wpdb->options", ARRAY_N ) as $row ) { // phpcs:ignore WordPress.DB
-			$is_own = 0 === strpos( $row[0], 'blocklify_ai_' ) || 0 === strpos( $row[0], 'mantrabrain_starter_sites_' );
+			$is_own = 0 === strpos( $row[0], 'mantrio_' ) || 0 === strpos( $row[0], 'mantrabrain_starter_sites_' );
 
 			if ( $own && $is_own ) {
 				$list[ $row[0] ] = $row;
@@ -1237,7 +1237,7 @@ $smoke = new class() {
 			return $this->rights();
 		}
 
-		$request = new WP_REST_Request( $method, '/blocklify-ai/v1' . $path );
+		$request = new WP_REST_Request( $method, '/mantrio/v1' . $path );
 		$request->set_header( 'content-type', 'application/json' );
 		$request->set_body( wp_json_encode( (object) $data ) );
 
@@ -1250,10 +1250,10 @@ $smoke = new class() {
 		$now  = get_current_user_id();
 		$seen = array();
 		$rows = array();
-		$roles = Blocklify\Core\Settings::get( 'roles_build' );
+		$roles = Mantrio\Core\Settings::get( 'roles_build' );
 
 		// Whoever has changed the roles has changed the table.
-		if ( array( 'administrator', 'editor' ) !== $roles || array( 'administrator', 'editor' ) !== Blocklify\Core\Settings::get( 'roles_ai' ) ) {
+		if ( array( 'administrator', 'editor' ) !== $roles || array( 'administrator', 'editor' ) !== Mantrio\Core\Settings::get( 'roles_ai' ) ) {
 			return 'left out, because the roles in the settings were changed';
 		}
 
@@ -1271,14 +1271,14 @@ $smoke = new class() {
 			$this->users[] = $id;
 		}
 
-		foreach ( rest_get_server()->get_routes( 'blocklify-ai/v1' ) as $route => $handlers ) {
+		foreach ( rest_get_server()->get_routes( 'mantrio/v1' ) as $route => $handlers ) {
 			foreach ( $handlers as $handler ) {
-				if ( '/blocklify-ai/v1' === $route || empty( $handler['methods'] ) ) {
+				if ( '/mantrio/v1' === $route || empty( $handler['methods'] ) ) {
 					continue;
 				}
 
 				$method = key( $handler['methods'] );
-				$name   = $method . ' ' . preg_replace( '~\(\?P<.*?\)(?=/|$)~', '*', substr( $route, 16 ) );
+				$name   = $method . ' ' . preg_replace( '~\(\?P<.*?\)(?=/|$)~', '*', substr( $route, strlen( '/mantrio/v1' ) ) );
 				$line   = str_pad( $name, 26 );
 				$this->check( ! empty( $handler['permission_callback'] ), "$name has no check of rights." );
 

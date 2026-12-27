@@ -1,6 +1,6 @@
 /* Keeps the countdown right, also when the page comes from a cache. Without it the numbers of the last visit stand. */
 ( function () {
-	var boxes = document.querySelectorAll( '.bk-count[data-until]' );
+	var boxes = document.querySelectorAll( '.mantrio-count[data-until]' );
 	/* The browser knows "1 day" and "2 days" in every language. */
 	var unit = function ( i, n ) {
 		try {
@@ -15,15 +15,15 @@
 		var wait = 0;
 		boxes.forEach( function ( box ) {
 			var left = Math.floor( ( new Date( box.dataset.until ) - Date.now() ) / 1000 );
-			var time = box.querySelector( '.bk-count__time' );
-			var done = box.querySelector( '.bk-count__done' );
+			var time = box.querySelector( '.mantrio-count__time' );
+			var done = box.querySelector( '.mantrio-count__done' );
 			if ( ! time ) {
 				return;
 			}
 			if ( left <= 0 ) {
 				time.hidden = true;
 				time.style.display = 'none';
-				box.querySelectorAll( '.bk-count__label' ).forEach( function ( el ) {
+				box.querySelectorAll( '.mantrio-count__label' ).forEach( function ( el ) {
 					el.hidden = true;
 				} );
 				if ( done ) {

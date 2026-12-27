@@ -58,7 +58,7 @@ export const Versions = ( { doc, pageId, save, restore, onClose } ) => {
 	const when = ( v ) => new Date( v.time * 1000 ).toLocaleString( document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' } );
 	return <Dialog title={ __( 'Earlier versions', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide className="is-versions" footer={ one && <Button kind="primary" icon="undo-2" busy={ busy === 'back' } onClick={ back }>{ __( 'Go back to this version', 'mantrabrain-starter-sites' ) }</Button> }>
 		{ error && <Notice kind="error">{ error }</Notice> }
-		<div className="bk-versions">
+		<div className="mantrio-versions">
 			<div>
 				<form onSubmit={ keep }><Text label={ __( 'Keep the website as it is now', 'mantrabrain-starter-sites' ) } value={ name } maxLength={ 80 } placeholder={ __( 'Before the new prices', 'mantrabrain-starter-sites' ) } onChange={ setName } /><Button type="submit" small icon="bookmark" busy={ busy === 'keep' } disabled={ ! name.trim() }>{ __( 'Keep', 'mantrabrain-starter-sites' ) }</Button></form>
 				{ ! list && ! error && <Spinner /> }
@@ -71,7 +71,7 @@ export const Versions = ( { doc, pageId, save, restore, onClose } ) => {
 					] } />
 				</li> ) }</ul>
 			</div>
-			{ one && <div className="bk-versions__view"><p>{ sprintf( /* translators: %d: number of pages */ _n( '%d page', '%d pages', one.pages, 'mantrabrain-starter-sites' ), one.pages ) }, { sprintf( /* translators: %d: number of sections */ _n( '%d section', '%d sections', one.sections, 'mantrabrain-starter-sites' ), one.sections ) }{ one.user && ', ' + one.user }</p><Mini key={ on } src={ previewUrl( doc.id, pageId ) + '&bk_version=' + on } title={ __( 'This version', 'mantrabrain-starter-sites' ) } /><p className="bk-muted">{ __( 'Launched pages stay as they are until you launch again. You can undo this step, too.', 'mantrabrain-starter-sites' ) }</p></div> }
+			{ one && <div className="mantrio-versions__view"><p>{ sprintf( /* translators: %d: number of pages */ _n( '%d page', '%d pages', one.pages, 'mantrabrain-starter-sites' ), one.pages ) }, { sprintf( /* translators: %d: number of sections */ _n( '%d section', '%d sections', one.sections, 'mantrabrain-starter-sites' ), one.sections ) }{ one.user && ', ' + one.user }</p><Mini key={ on } src={ previewUrl( doc.id, pageId ) + '&mantrio_version=' + on } title={ __( 'This version', 'mantrabrain-starter-sites' ) } /><p className="mantrio-muted">{ __( 'Launched pages stay as they are until you launch again. You can undo this step, too.', 'mantrabrain-starter-sites' ) }</p></div> }
 		</div>
 		{ rename && <Confirm title={ __( 'Name of this version', 'mantrabrain-starter-sites' ) } yes={ __( 'Save', 'mantrabrain-starter-sites' ) } onClose={ () => setRename( null ) } onYes={ () => load( () => api( 'PUT', `${ path }/${ rename.id }`, { name: rename.name } ) ) }><Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ rename.name } maxLength={ 80 } onChange={ ( v ) => setRename( { ...rename, name: v } ) } /></Confirm> }
 	</Dialog>;

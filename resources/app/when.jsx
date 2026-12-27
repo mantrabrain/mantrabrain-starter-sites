@@ -27,15 +27,15 @@ export const WhenFields = ( { value, onChange } ) => {
 	const days = when.days || [ 1, 2, 3, 4, 5, 6, 7 ];
 	const date = ( name, label ) => <Field label={ label }>{ ( a ) => <input type="date" { ...a } value={ when[ name ] || '' } onChange={ ( e ) => set( { [ name ]: e.target.value } ) } /> }</Field>;
 	return <>
-		<div className="bk-pair">{ date( 'from', __( 'From', 'mantrabrain-starter-sites' ) ) }{ date( 'until', __( 'Until, that day included', 'mantrabrain-starter-sites' ) ) }</div>
+		<div className="mantrio-pair">{ date( 'from', __( 'From', 'mantrabrain-starter-sites' ) ) }{ date( 'until', __( 'Until, that day included', 'mantrabrain-starter-sites' ) ) }</div>
 		{ when.from && when.until && when.from > when.until && <Notice kind="warning">{ __( 'The end is before the start, so nobody ever sees it.', 'mantrabrain-starter-sites' ) }</Notice> }
-		<fieldset className="bk-days"><legend>{ __( 'On these days', 'mantrabrain-starter-sites' ) }</legend>
+		<fieldset className="mantrio-days"><legend>{ __( 'On these days', 'mantrabrain-starter-sites' ) }</legend>
 			{ [ 1, 2, 3, 4, 5, 6, 7 ].map( ( n ) => <label key={ n } title={ dayName( n, 'long' ) }><input type="checkbox" aria-label={ dayName( n, 'long' ) } checked={ days.includes( n ) } disabled={ days.length === 1 && days[ 0 ] === n } onChange={ () => set( { days: days.includes( n ) ? days.filter( ( x ) => x !== n ) : days.length === 6 ? [] : [ ...days, n ].sort() } ) } /><span>{ dayName( n, 'short' ) }</span></label> ) }
 		</fieldset>
 		<Choice label={ __( 'Who sees it', 'mantrabrain-starter-sites' ) } value={ when.who || '' } onChange={ ( v ) => set( { who: v, roles: [] } ) } options={ [ [ '', __( 'Everybody', 'mantrabrain-starter-sites' ) ], [ 'in', __( 'Logged in', 'mantrabrain-starter-sites' ) ], [ 'out', __( 'Guests', 'mantrabrain-starter-sites' ) ] ] } />
-		{ when.who === 'in' && <fieldset className="bk-roles"><legend>{ __( 'Only these roles', 'mantrabrain-starter-sites' ) }</legend><p className="bk-field__help">{ __( 'None chosen: everybody who is logged in.', 'mantrabrain-starter-sites' ) }</p><div>
+		{ when.who === 'in' && <fieldset className="mantrio-roles"><legend>{ __( 'Only these roles', 'mantrabrain-starter-sites' ) }</legend><p className="mantrio-field__help">{ __( 'None chosen: everybody who is logged in.', 'mantrabrain-starter-sites' ) }</p><div>
 			{ boot.all_roles.map( ( r ) => <label key={ r.slug }><input type="checkbox" checked={ roles.includes( r.slug ) } onChange={ () => set( { roles: roles.includes( r.slug ) ? roles.filter( ( x ) => x !== r.slug ) : [ ...roles, r.slug ] } ) } />{ r.name }</label> ) }</div></fieldset> }
 		<Text label={ __( 'Only for visitors of a certain link', 'mantrabrain-starter-sites' ) } placeholder="newsletter" value={ when.link || '' } onChange={ ( v ) => set( { link: v.toLowerCase().replace( /\s+/g, '-' ).replace( /[^a-z0-9_-]/g, '' ).slice( 0, 40 ) } ) } help={ when.link ? sprintf( /* translators: %s: end of an address, such as ?for=newsletter */ __( 'Put %s at the end of the link in your mail or advert. Others do not see the section.', 'mantrabrain-starter-sites' ), '?for=' + when.link ) : __( 'One word, for an offer that only the readers of your newsletter see. Empty: everybody.', 'mantrabrain-starter-sites' ) } />
-		<p className="bk-muted">{ __( 'The studio always shows the section. It follows the clock of your site. Do not put secrets here: the search of your site may still find the text.', 'mantrabrain-starter-sites' ) }</p>
+		<p className="mantrio-muted">{ __( 'The studio always shows the section. It follows the clock of your site. Do not put secrets here: the search of your site may still find the text.', 'mantrabrain-starter-sites' ) }</p>
 	</>;
 };

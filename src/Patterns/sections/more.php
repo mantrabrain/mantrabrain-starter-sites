@@ -2,11 +2,11 @@
 /**
  * A form, and a place for everything the library does not have.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ return array(
 		'description' => __( 'Visitors write to you here. You get a mail, and every message is kept under Messages.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Contact', 'Write to us', 'Tell us what you need. We answer within one working day.' ),
-			\Blocklify\Forms\Questions::fields( 'contact', array(), true ),
+			\Mantrio\Forms\Questions::fields( 'contact', array(), true ),
 			$ways
 		),
 		'render'      => static function ( $d, $t ) {
@@ -44,7 +44,7 @@ return array(
 				if ( 'email' === $way && is_email( $email ) ) {
 					$value = '<a href="mailto:' . esc_attr( $email ) . '">' . $value . '</a>';
 				} elseif ( 'phone' === $way ) {
-					$value = '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $plain( $value ) ) ) . '">' . $value . '</a>';
+					$value = '<a href="tel:' . esc_attr( \Mantrio\Lists\Values::dial( $plain( $value ) ) ) . '">' . $value . '</a>';
 				}
 
 				$left .= Blocks::group( $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '22px' ) ) ) ) );
@@ -54,7 +54,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $left, array( 'width' => '44%' ) ),
-						array( $t->card( \Blocklify\Forms\Form::of_section( $d, $t->name, $email ), 'clamp(20px,3vw,32px)', array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), array( 'width' => '56%' ) ),
+						array( $t->card( \Mantrio\Forms\Form::of_section( $d, $t->name, $email ), 'clamp(20px,3vw,32px)', array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), array( 'width' => '56%' ) ),
 					)
 				)
 			);

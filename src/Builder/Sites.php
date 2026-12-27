@@ -4,16 +4,16 @@
  *
  * Nothing in here touches the live site; that is what the launch does.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Text;
-use Blocklify\Core\Access;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Styles;
-use Blocklify\Patterns\Library;
+use Mantrio\Core\Text;
+use Mantrio\Core\Access;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Styles;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,8 +22,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Sites {
 
-	const INDEX = 'blocklify_ai_sites';
-	const ITEM  = 'blocklify_ai_site_';
+	const INDEX = 'mantrio_sites';
+	const ITEM  = 'mantrio_site_';
 	const FACTS = array( 'name', 'tagline', 'phone', 'email', 'address', 'hours', 'shop' );
 
 	/**
@@ -206,7 +206,7 @@ final class Sites {
 			'frame'   => isset( $input['frame'] ) ? ( 'theme' === $input['frame'] ? 'theme' : 'own' ) : 'own',
 			'header'  => Frame::clean( 'header', isset( $input['header'] ) ? $input['header'] : null, isset( $old['header'] ) ? $old['header'] : null ),
 			'footer'  => Frame::clean( 'footer', isset( $input['footer'] ) ? $input['footer'] : null, isset( $old['footer'] ) ? $old['footer'] : null ),
-			'articles' => \Blocklify\News\Article::clean( isset( $input['articles'] ) ? $input['articles'] : array() ),
+			'articles' => \Mantrio\News\Article::clean( isset( $input['articles'] ) ? $input['articles'] : array() ),
 			'announce' => Announce::clean( isset( $input['announce'] ) ? $input['announce'] : null, isset( $old['announce'] ) ? $old['announce'] : null ),
 			'parts'   => Parts::clean( isset( $input['parts'] ) ? $input['parts'] : array(), isset( $old['parts'] ) ? $old['parts'] : array() ),
 			'areas'   => array(),
@@ -372,7 +372,7 @@ final class Sites {
 			return Settings::not_stored();
 		}
 
-		\Blocklify\Lists\Lists::expect( $site );
+		\Mantrio\Lists\Lists::expect( $site );
 
 		return $site;
 	}

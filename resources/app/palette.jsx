@@ -6,7 +6,7 @@ import { Dialog, Icon } from './ui.jsx';
 export const isMac = /Mac|iPhone|iPad/.test( window.navigator.platform || '' );
 export const chord = ( keys ) => keys.map( ( k ) => ( { mod: isMac ? '⌘' : 'Ctrl', alt: isMac ? '⌥' : 'Alt', shift: isMac ? '⇧' : 'Shift', up: '↑', down: '↓' }[ k ] || k ) );
 
-const Keys = ( { keys } ) => <span className="bk-keys">{ chord( keys ).map( ( k ) => <kbd key={ k }>{ k }</kbd> ) }</span>;
+const Keys = ( { keys } ) => <span className="mantrio-keys">{ chord( keys ).map( ( k ) => <kbd key={ k }>{ k }</kbd> ) }</span>;
 
 const plain = ( text ) => text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase();
 /* Every word has to be there; what begins with it comes first. */
@@ -36,8 +36,8 @@ export const Palette = ( { rows, onClose, title = __( 'Search', 'mantrabrain-sta
 	};
 	let group = '';
 	return <Dialog title={ title } onClose={ onClose } className="is-palette">
-		<div className="bk-palette">
-			<div className="bk-palette__find"><Icon name="search" /><input ref={ input } type="text" role="combobox" aria-expanded="true" aria-controls={ id } aria-activedescendant={ hits[ at ] ? id + at : undefined } aria-label={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } placeholder={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } value={ find } onChange={ ( e ) => {
+		<div className="mantrio-palette">
+			<div className="mantrio-palette__find"><Icon name="search" /><input ref={ input } type="text" role="combobox" aria-expanded="true" aria-controls={ id } aria-activedescendant={ hits[ at ] ? id + at : undefined } aria-label={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } placeholder={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } value={ find } onChange={ ( e ) => {
 				setFind( e.target.value );
 				setAt( 0 );
 			} } onKeyDown={ ( e ) => {
@@ -50,7 +50,7 @@ export const Palette = ( { rows, onClose, title = __( 'Search', 'mantrabrain-sta
 					run( hits[ at ] );
 				}
 			} } /></div>
-			<div className="bk-palette__list" id={ id } ref={ list } role="listbox" aria-label={ title }>
+			<div className="mantrio-palette__list" id={ id } ref={ list } role="listbox" aria-label={ title }>
 				{ hits.map( ( row, i ) => {
 					const head = ! words.length && row.group !== group && row.group;
 					group = row.group;
@@ -89,5 +89,5 @@ const all = [
 ];
 
 export const Shortcuts = ( { onClose } ) => <Dialog title={ __( 'Keys', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide className="is-keys">
-	<div className="bk-keylist">{ all.map( ( [ title, rows ] ) => <section key={ title }><h3>{ title }</h3><dl>{ rows.map( ( [ keys, text ] ) => <div key={ text }><dt>{ text }</dt><dd><Keys keys={ keys } /></dd></div> ) }</dl></section> ) }</div>
+	<div className="mantrio-keylist">{ all.map( ( [ title, rows ] ) => <section key={ title }><h3>{ title }</h3><dl>{ rows.map( ( [ keys, text ] ) => <div key={ text }><dt>{ text }</dt><dd><Keys keys={ keys } /></dd></div> ) }</dl></section> ) }</div>
 </Dialog>;

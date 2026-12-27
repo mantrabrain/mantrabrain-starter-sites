@@ -105,12 +105,12 @@ export const JobView = ( { job, onDone } ) => {
 	const done = job.status === 'done';
 	const current = job.steps.find( ( s ) => s.state === 'running' || s.state === 'failed' );
 	return (
-		<div className={ 'bk-job is-' + job.status }>
+		<div className={ 'mantrio-job is-' + job.status }>
 			<h1 className={ onDone ? 'screen-reader-text' : undefined } aria-live="polite">{ headline( job ) }</h1>
 
 			{ ! done && job.status !== 'cancelled' && <>
-				<div className="bk-bar" role="progressbar" aria-valuenow={ job.progress } aria-valuemin="0" aria-valuemax="100" aria-label={ current ? current.label : '' }><i style={ { width: job.progress + '%' } } /></div>
-				<ol className="bk-steps">
+				<div className="mantrio-bar" role="progressbar" aria-valuenow={ job.progress } aria-valuemin="0" aria-valuemax="100" aria-label={ current ? current.label : '' }><i style={ { width: job.progress + '%' } } /></div>
+				<ol className="mantrio-steps">
 					{ job.steps.map( ( s ) => (
 						<li key={ s.name } className={ 'is-' + s.state }>
 							{ s.state === 'done' ? <Icon name="check" /> : s.state === 'running' ? <Spinner /> : s.state === 'failed' ? <Icon name="triangle-alert" /> : <i /> }
@@ -121,7 +121,7 @@ export const JobView = ( { job, onDone } ) => {
 				</ol>
 			</> }
 
-			{ job.status === 'running' && ! job.lost && <p className="bk-job__hint">{ ! job.background ? __( 'Keep this page open until it is done.', 'mantrabrain-starter-sites' ) : __( 'You can close this page. The work goes on in the background and you find it here again.', 'mantrabrain-starter-sites' ) }</p> }
+			{ job.status === 'running' && ! job.lost && <p className="mantrio-job__hint">{ ! job.background ? __( 'Keep this page open until it is done.', 'mantrabrain-starter-sites' ) : __( 'You can close this page. The work goes on in the background and you find it here again.', 'mantrabrain-starter-sites' ) }</p> }
 			{ job.status === 'running' && job.still && ! job.lost && <Notice>{ __( 'The server needs longer for this step. If it was restarted in between, the work goes on by itself within three minutes. Nothing is lost.', 'mantrabrain-starter-sites' ) }</Notice> }
 			{ job.lost && <Notice kind="warning" action={ <Button small onClick={ resume }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ job.lost }</Notice> }
 			{ job.error && <Notice kind="error">{ job.error }</Notice> }
@@ -129,13 +129,13 @@ export const JobView = ( { job, onDone } ) => {
 
 			{ done && <Counts counts={ job.counts } /> }
 			{ job.notes.length > 0 && ( done || job.status === 'failed' ) && (
-				<details className="bk-job__notes" open={ isUndo || job.notes.length < 4 }>
+				<details className="mantrio-job__notes" open={ isUndo || job.notes.length < 4 }>
 					<summary>{ sprintf( /* translators: %d: number */ __( 'Good to know (%d)', 'mantrabrain-starter-sites' ), job.notes.length ) }</summary>
 					<ul>{ job.notes.map( ( n, i ) => <li key={ i }>{ n }</li> ) }</ul>
 				</details>
 			) }
 
-			{ done && ! isUndo && imported && <section className="bk-next">
+			{ done && ! isUndo && imported && <section className="mantrio-next">
 				<h2>{ __( 'Make it yours', 'mantrabrain-starter-sites' ) }</h2>
 				<ul>{ [
 					job.result.customize && [ 'palette', __( 'Your name, logo and colours', 'mantrabrain-starter-sites' ), __( 'Opens the settings of the theme.', 'mantrabrain-starter-sites' ), job.result.customize ],
@@ -144,7 +144,7 @@ export const JobView = ( { job, onDone } ) => {
 				].filter( Boolean ).map( ( [ icon, title, text, url ] ) => <li key={ title }><a href={ url }><Icon name={ icon } size={ 20 } /><span><strong>{ title }</strong>{ text }</span><Icon name="chevron-right" size={ 16 } /></a></li> ) }</ul>
 			</section> }
 
-			<div className="bk-job__actions">
+			<div className="mantrio-job__actions">
 				{ job.status === 'failed' && <Button kind="primary" icon="refresh-cw" onClick={ resume }>{ __( 'Continue', 'mantrabrain-starter-sites' ) }</Button> }
 				{ ( job.status === 'failed' || job.status === 'running' ) && <Button onClick={ () => setStop( true ) }>{ __( 'Stop', 'mantrabrain-starter-sites' ) }</Button> }
 				{ done && ! isUndo && <>
@@ -166,7 +166,7 @@ export const JobScreen = () => {
 	useEffect( () => {
 		! job && go( '' );
 	}, [ job ] );
-	return job ? <div className="bk-page"><div className="bk-panel"><JobView job={ job } /></div></div> : null;
+	return job ? <div className="mantrio-page"><div className="mantrio-panel"><JobView job={ job } /></div></div> : null;
 };
 
 /* A line on the other screens while something runs or waits for an answer. */
@@ -177,7 +177,7 @@ export const JobBar = () => {
 		on && job.status === 'running' && drive();
 	}, [ on ] );
 	return on ? (
-		<a className={ 'bk-jobbar is-' + job.status } href="#/job">
+		<a className={ 'mantrio-jobbar is-' + job.status } href="#/job">
 			{ job.status === 'running' ? <Spinner /> : <Icon name="triangle-alert" /> }
 			<span>{ job.status === 'running' ? sprintf( /* translators: 1: name of a site, 2: percent */ __( '%1$s: %2$d%% done', 'mantrabrain-starter-sites' ), job.title, job.progress ) : sprintf( __( '%s stopped on the way and waits for you.', 'mantrabrain-starter-sites' ), job.title ) }</span>
 			<strong>{ __( 'Show', 'mantrabrain-starter-sites' ) }</strong>

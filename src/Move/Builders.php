@@ -7,12 +7,12 @@
  * A box is array( 'dir' => 'row' or 'col', 'width' => percent or 0, 'in' => boxes and parts, 'color', 'photo', 'center' ).
  * A part is what the free layout knows, see src/Patterns/sections/free.php.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Move;
+namespace Mantrio\Move;
 
-use Blocklify\Design\Classes;
+use Mantrio\Design\Classes;
 
 defined( 'ABSPATH' ) || exit;
 

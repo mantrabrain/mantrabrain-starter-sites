@@ -4,13 +4,13 @@
  *
  * As long as a list is only planned, the studio shows samples in it. The launch makes the list.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Lists\Block;
-use Blocklify\Lists\Lists;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Lists\Block;
+use Mantrio\Lists\Lists;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 

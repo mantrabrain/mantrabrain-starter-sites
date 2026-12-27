@@ -7,8 +7,8 @@ const tabs = [
 	[ 'general', __( 'General', 'mantrabrain-starter-sites' ), 'sliders-horizontal', __( 'How the studio looks and what a launch does.', 'mantrabrain-starter-sites' ) ],
 	[ 'business', __( 'Your business', 'mantrabrain-starter-sites' ), 'store', __( 'New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own.', 'mantrabrain-starter-sites' ) ],
 	[ 'forms', __( 'Forms', 'mantrabrain-starter-sites' ), 'mail', __( 'Where messages go, your newsletter, and protection against spam.', 'mantrabrain-starter-sites' ) ],
-	[ 'ai', __( 'AI', 'mantrabrain-starter-sites' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify adds no cost and sends nothing until you press an AI button.', 'mantrabrain-starter-sites' ) ],
-	[ 'theme', __( 'Theme and editor', 'mantrabrain-starter-sites' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify. Its demos are under Starter sites.', 'mantrabrain-starter-sites' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'mantrabrain-starter-sites' ), boot.theme.name ) ],
+	[ 'ai', __( 'AI', 'mantrabrain-starter-sites' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Mantrio adds no cost and sends nothing until you press an AI button.', 'mantrabrain-starter-sites' ) ],
+	[ 'theme', __( 'Theme and editor', 'mantrabrain-starter-sites' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Mantrio. Its demos are under Starter sites.', 'mantrabrain-starter-sites' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'mantrabrain-starter-sites' ), boot.theme.name ) ],
 	[ 'import', __( 'Import', 'mantrabrain-starter-sites' ), 'download', __( 'How the demo of a theme comes to your site.', 'mantrabrain-starter-sites' ) ],
 	[ 'people', __( 'Permissions', 'mantrabrain-starter-sites' ), 'users', __( 'Imports, undo and these settings always need an administrator.', 'mantrabrain-starter-sites' ) ],
 	[ 'advanced', __( 'History and advanced', 'mantrabrain-starter-sites' ), 'settings', __( 'What is kept, and help for finding a fault.', 'mantrabrain-starter-sites' ) ],
@@ -59,7 +59,7 @@ export const Settings = ( { args } ) => {
 	const number = ( name, label, help ) => <Text key={ name } type="number" label={ label } help={ help } error={ errors[ name ] } value={ draft[ name ] } onChange={ set( name ) } />;
 	const toggle = ( name, label, help ) => <Toggle key={ name } label={ label } help={ help } checked={ draft[ name ] } onChange={ set( name ) } />;
 	const roles = ( name, label, help ) => (
-		<fieldset className="bk-roles"><legend>{ label }</legend><p>{ help }</p><div>
+		<fieldset className="mantrio-roles"><legend>{ label }</legend><p>{ help }</p><div>
 			{ boot.roles.map( ( r ) => (
 				<label key={ r.slug }><input type="checkbox" disabled={ r.slug === 'administrator' } checked={ draft[ name ].includes( r.slug ) } onChange={ ( e ) => set( name )( e.target.checked ? [ ...draft[ name ], r.slug ] : draft[ name ].filter( ( x ) => x !== r.slug ) ) } />{ r.name }</label>
 			) ) }</div>
@@ -67,9 +67,9 @@ export const Settings = ( { args } ) => {
 	);
 
 	return (
-		<div className="bk-page">
-			<div className="bk-page__head"><h1>{ __( 'Settings', 'mantrabrain-starter-sites' ) }</h1></div>
-			<div className="bk-settings">
+		<div className="mantrio-page">
+			<div className="mantrio-page__head"><h1>{ __( 'Settings', 'mantrabrain-starter-sites' ) }</h1></div>
+			<div className="mantrio-settings">
 				<nav aria-label={ __( 'Settings', 'mantrabrain-starter-sites' ) }>{ tabs.map( ( [ id, title, icon ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }><Icon name={ icon } size={ 17 } />{ title }</a> ) }</nav>
 				<form onSubmit={ ( e ) => {
 					e.preventDefault();
@@ -77,12 +77,12 @@ export const Settings = ( { args } ) => {
 				} }><Card title={ name } help={ about } className="is-rows">
 					{ error && <Notice kind="error">{ error }</Notice> }
 					{ tab === 'general' && <>
-						<Choice label={ __( 'Look of Blocklify, for everybody who works in it', 'mantrabrain-starter-sites' ) } value={ draft.admin_theme } onChange={ ( v ) => {
+						<Choice label={ __( 'Look of Mantrio, for everybody who works in it', 'mantrabrain-starter-sites' ) } value={ draft.admin_theme } onChange={ ( v ) => {
 							set( 'admin_theme' )( v );
 							update( { theme: v } );
 						} } options={ [ [ 'light', __( 'Light', 'mantrabrain-starter-sites' ) ], [ 'dark', __( 'Dark', 'mantrabrain-starter-sites' ) ], [ 'auto', __( 'Like my device', 'mantrabrain-starter-sites' ) ] ] } />
 						<Choice label={ __( 'When I launch, pages are first', 'mantrabrain-starter-sites' ) } value={ draft.page_status } onChange={ set( 'page_status' ) } options={ [ [ 'draft', __( 'Drafts', 'mantrabrain-starter-sites' ) ], [ 'publish', __( 'Public at once', 'mantrabrain-starter-sites' ) ] ] } />
-						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'mantrabrain-starter-sites' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'mantrabrain-starter-sites' ) ) }
+						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'mantrabrain-starter-sites' ), __( 'New pages get the page template "Mantrio: whole width", without the title and the sidebar of the theme.', 'mantrabrain-starter-sites' ) ) }
 					</> }
 					{ tab === 'forms' && <>
 						<Text type="email" label={ __( 'Send messages from forms to', 'mantrabrain-starter-sites' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'mantrabrain-starter-sites' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
@@ -98,8 +98,8 @@ export const Settings = ( { args } ) => {
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
 					{ tab === 'theme' && <>
 						{ toggle( 'show_other_themes', __( 'Show demos of other themes', 'mantrabrain-starter-sites' ), __( 'You can look at them, and install the theme when you like it.', 'mantrabrain-starter-sites' ) ) }
-						{ toggle( 'native_patterns', __( 'Offer the sections in the block editor', 'mantrabrain-starter-sites' ), __( 'They appear among the patterns, in groups that begin with "Blocklify".', 'mantrabrain-starter-sites' ) ) }
-						{ toggle( 'ai_editor', __( 'Show the Blocklify panel in the block editor', 'mantrabrain-starter-sites' ), __( 'Sections and AI help for the block you have selected.', 'mantrabrain-starter-sites' ) ) }
+						{ toggle( 'native_patterns', __( 'Offer the sections in the block editor', 'mantrabrain-starter-sites' ), __( 'They appear among the patterns, in groups that begin with "Mantrio".', 'mantrabrain-starter-sites' ) ) }
+						{ toggle( 'ai_editor', __( 'Show the Mantrio panel in the block editor', 'mantrabrain-starter-sites' ), __( 'Sections and AI help for the block you have selected.', 'mantrabrain-starter-sites' ) ) }
 					</> }
 					{ tab === 'import' && <>
 						{ toggle( 'import_identity', __( 'Take the name and logo of the demo', 'mantrabrain-starter-sites' ), __( 'Off keeps them when your site has a logo of its own. Without one, the header would stay empty, so the demo brings its own. You choose again at every import.', 'mantrabrain-starter-sites' ) ) }
@@ -116,9 +116,9 @@ export const Settings = ( { args } ) => {
 						{ number( 'history_limit', __( 'Entries to keep in the history', 'mantrabrain-starter-sites' ), __( 'Older ones can no longer be undone.', 'mantrabrain-starter-sites' ) ) }
 						{ toggle( 'debug_log', __( 'Write errors to the PHP log', 'mantrabrain-starter-sites' ), __( 'Helps support to find a fault. It never contains keys.', 'mantrabrain-starter-sites' ) ) }
 						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'mantrabrain-starter-sites' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, everything in the studio goes too: its websites and versions, the header and footer, your own fonts, the history and the messages of forms. The pages of your site and the entries of lists always stay.', 'mantrabrain-starter-sites' ) ) }
-						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify %1$s, WordPress %2$s', 'mantrabrain-starter-sites' ), boot.version, boot.wp ) }</p>
+						<p className="mantrio-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Mantrio %1$s, WordPress %2$s', 'mantrabrain-starter-sites' ), boot.version, boot.wp ) }</p>
 					</> }
-					<div className="bk-savebar"><span role="status">{ changed && __( 'Not saved yet', 'mantrabrain-starter-sites' ) }</span>{ changed && <Button kind="ghost" onClick={ () => {
+					<div className="mantrio-savebar"><span role="status">{ changed && __( 'Not saved yet', 'mantrabrain-starter-sites' ) }</span>{ changed && <Button kind="ghost" onClick={ () => {
 						setDraft( settings );
 						setErrors( {} );
 						update( { theme: settings.admin_theme } );
@@ -152,7 +152,7 @@ const KeyField = ( { service, name, label, help, hint, fixed, onSaved, button } 
 	}
 	return <>
 		<Field label={ label } help={ hint ? __( 'A key is stored, encrypted. Type a new one to replace it.', 'mantrabrain-starter-sites' ) : help } error={ error }>
-			{ ( a ) => <div className="bk-key">
+			{ ( a ) => <div className="mantrio-key">
 				<input type="password" autoComplete="new-password" { ...a } value={ key } placeholder={ hint } onChange={ ( e ) => setKey( e.target.value ) } onKeyDown={ ( e ) => {
 					if ( e.key === 'Enter' ) {
 						e.preventDefault();
@@ -225,13 +225,13 @@ const FormSettings = ( { draft, set, toggle, errors } ) => {
 			{ ! service.key && <p><a href={ service.key_url } target="_blank" rel="noreferrer">{ __( 'Where do I get a key?', 'mantrabrain-starter-sites' ) }</a></p> }
 		</> }
 		{ error && <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ error }</Notice> }
-		{ busy && ! lists && <p className="bk-muted" role="status">{ __( 'Loading the lists…', 'mantrabrain-starter-sites' ) }</p> }
+		{ busy && ! lists && <p className="mantrio-muted" role="status">{ __( 'Loading the lists…', 'mantrabrain-starter-sites' ) }</p> }
 		{ lists && ( lists.length || service.id === 'mailerlite'
 			? <Select label={ service.id === 'mailerlite' ? __( 'Group', 'mantrabrain-starter-sites' ) : __( 'List', 'mantrabrain-starter-sites' ) } value={ draft.news_list } onChange={ set( 'news_list' ) } options={ [ [ '', service.id === 'mailerlite' ? __( 'No group', 'mantrabrain-starter-sites' ) : __( 'Choose a list', 'mantrabrain-starter-sites' ) ], ...lists.map( ( l ) => [ l.id, l.name ] ) ] } />
 			: <Notice kind="warning">{ sprintf( /* translators: %s: name of a service */ __( 'There is no list yet. Make one in %s first.', 'mantrabrain-starter-sites' ), service.name ) }</Notice> ) }
-		{ service && service.id === 'brevo' && <p className="bk-muted">{ __( 'Brevo adds the address at once. If your law asks for a mail to confirm, set that up in Brevo as an automation for this list.', 'mantrabrain-starter-sites' ) }</p> }
+		{ service && service.id === 'brevo' && <p className="mantrio-muted">{ __( 'Brevo adds the address at once. If your law asks for a mail to confirm, set that up in Brevo as an automation for this list.', 'mantrabrain-starter-sites' ) }</p> }
 		<HookSettings value={ draft.form_hook } onChange={ set( 'form_hook' ) } error={ errors.form_hook } />
-		<p className="bk-muted">{ __( 'Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:', 'mantrabrain-starter-sites' ) }</p>
+		<p className="mantrio-muted">{ __( 'Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:', 'mantrabrain-starter-sites' ) }</p>
 		{ toggle( 'form_akismet', __( 'Ask Akismet about each message', 'mantrabrain-starter-sites' ), forms.guard.akismet ? __( 'The message, the name, the email and the network address of the sender go to Akismet. Say so in your privacy policy.', 'mantrabrain-starter-sites' ) : __( 'Works once the plugin Akismet is active and has its key.', 'mantrabrain-starter-sites' ) ) }
 		<Text label={ __( 'Cloudflare Turnstile: site key', 'mantrabrain-starter-sites' ) } help={ __( 'A small box that tells people from programs, without puzzles. Free at Cloudflare. It works when both keys are here.', 'mantrabrain-starter-sites' ) } value={ draft.turnstile_key } onChange={ set( 'turnstile_key' ) } />
 		{ !! draft.turnstile_key !== !! ( forms.guard.turnstile || forms.guard.fixed ) && <Notice kind="warning">{ __( 'The box does not show in your forms yet: one of the two keys is missing.', 'mantrabrain-starter-sites' ) }</Notice> }
@@ -276,13 +276,13 @@ const AiSettings = ( { draft, set, errors, save } ) => {
 	return <>
 		<Select label={ __( 'Provider', 'mantrabrain-starter-sites' ) } value={ draft.ai_provider } onChange={ set( 'ai_provider' ) } options={ [ [ '', __( 'None', 'mantrabrain-starter-sites' ) ], ...ai.providers.map( ( p ) => [ p.id, p.label ] ) ] } />
 		{ provider && <>
-			{ provider.help && <p className="bk-muted">{ provider.help }</p> }
+			{ provider.help && <p className="mantrio-muted">{ provider.help }</p> }
 			{ provider.id === 'wordpress' && <p><Button small href={ provider.key_url }>{ __( 'Open the connectors', 'mantrabrain-starter-sites' ) }</Button></p> }
 			{ provider.needs_url && <Text label={ __( 'Address', 'mantrabrain-starter-sites' ) } type="url" placeholder="https://example.com/v1" value={ draft.ai_base_url } onChange={ set( 'ai_base_url' ) } error={ errors.ai_base_url } /> }
 			{ provider.id !== 'wordpress' && ( provider.key_fixed
 				? <p><Badge kind="good">{ __( 'Key set in wp-config.php', 'mantrabrain-starter-sites' ) }</Badge></p>
 				: <Field label={ __( 'Key', 'mantrabrain-starter-sites' ) } help={ provider.key ? __( 'A key is stored, encrypted. Type a new one to replace it.', 'mantrabrain-starter-sites' ) : __( 'It is stored encrypted on your server and never shown again.', 'mantrabrain-starter-sites' ) }>
-					{ ( a ) => <div className="bk-key">
+					{ ( a ) => <div className="mantrio-key">
 						<input type="password" autoComplete="new-password" { ...a } value={ key } placeholder={ provider.key } onChange={ ( e ) => setKey( e.target.value ) } onKeyDown={ ( e ) => {
 							if ( e.key === 'Enter' ) {
 								e.preventDefault();
@@ -292,7 +292,7 @@ const AiSettings = ( { draft, set, errors, save } ) => {
 						{ provider.key && <Button icon="trash-2" label={ __( 'Remove the key', 'mantrabrain-starter-sites' ) } onClick={ () => setRemove( true ) } /> }
 					</div> }
 				</Field> ) }
-			<p className="bk-row">
+			<p className="mantrio-row">
 				<Button icon="refresh-cw" busy={ state.busy } onClick={ test } disabled={ provider.needs_key && ! provider.key && ! key }>{ key ? __( 'Save the key and test it', 'mantrabrain-starter-sites' ) : __( 'Test the connection', 'mantrabrain-starter-sites' ) }</Button>
 				{ provider.key_url && provider.id !== 'wordpress' && ! provider.key && <a href={ provider.key_url } target="_blank" rel="noreferrer">{ __( 'Where do I get a key?', 'mantrabrain-starter-sites' ) }</a> }
 			</p>

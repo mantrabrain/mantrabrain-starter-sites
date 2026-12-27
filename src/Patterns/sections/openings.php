@@ -2,12 +2,12 @@
 /**
  * Sections that open a page.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Design\Section;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Design\Section;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ return array(
 			}
 
 			$tall = Blocks::image( $d['photo'], $small ? '3/4' : '4/5', $t->radius() );
-			$side = $tall && $photos ? Blocks::columns( array( $tall, $photos ), array( 'vertical' => 'center', 'isStackedOnMobile' => false, 'className' => 'bk-mosaic' ) ) : $tall . $photos;
+			$side = $tall && $photos ? Blocks::columns( array( $tall, $photos ), array( 'vertical' => 'center', 'isStackedOnMobile' => false, 'className' => 'mantrio-mosaic' ) ) : $tall . $photos;
 
 			return $t->section(
 				Blocks::columns(
@@ -91,7 +91,7 @@ return array(
 					'height'    => 'large' === $t->design['space'] ? 760 : ( 'small' === $t->design['space'] ? 460 : 620 ),
 					'align'     => 'full',
 					'width'     => '820px',
-					'className' => 'bk-section',
+					'className' => 'mantrio-section',
 					'padding'   => array( 'top' => $t->space(), 'bottom' => $t->space(), 'left' => '24px', 'right' => '24px' ),
 				)
 			);

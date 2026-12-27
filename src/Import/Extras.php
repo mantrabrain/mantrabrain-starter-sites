@@ -3,10 +3,10 @@
  * Remembers what an import made outside of posts and categories: product attributes of WooCommerce, and products and
  * categories of Ambikly and trips of Yatra, which have tables of their own. So these can be taken back, too.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Extras {
 
-	const OPTION = 'blocklify_ai_made_';
+	const OPTION = 'mantrio_made_';
 
 	/**
 	 * @param string $record Import in the history.

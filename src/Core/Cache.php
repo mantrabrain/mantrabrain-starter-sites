@@ -2,10 +2,10 @@
 /**
  * Keeps saved pages of cache plugins true.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 final class Cache {
 
 	/** Options that visitors see on many pages. */
-	const SEEN = array( 'blocklify_ai_frame', 'blocklify_ai_styles', 'blocklify_ai_facts', 'blocklify_ai_fonts', 'blocklify_ai_lists', 'blocklify_ai_shown_fields', 'show_on_front', 'page_on_front' );
+	const SEEN = array( 'mantrio_frame', 'mantrio_styles', 'mantrio_facts', 'mantrio_fonts', 'mantrio_lists', 'mantrio_shown_fields', 'show_on_front', 'page_on_front' );
 
 	/** @var array<int,bool> Sites of the network whose cache is to go. */
 	private static $sites = array();
@@ -64,7 +64,7 @@ final class Cache {
 	 * @param \WP_Post $post
 	 */
 	public static function entry( $new, $old, $post ) {
-		if ( 0 === strpos( $post->post_type, 'bk_' ) && in_array( 'publish', array( $new, $old ), true ) ) {
+		if ( 0 === strpos( $post->post_type, 'mantrio_' ) && in_array( 'publish', array( $new, $old ), true ) ) {
 			self::later();
 		}
 	}
@@ -118,6 +118,6 @@ final class Cache {
 		/**
 		 * Something changed that visitors see on many pages: the place for the cache of a host.
 		 */
-		do_action( 'blocklify_ai_clear_cache' );
+		do_action( 'mantrio_clear_cache' );
 	}
 }

@@ -2,10 +2,10 @@
 /**
  * The settings, their defaults and their validation.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Settings {
 
-	const OPTION = 'blocklify_ai_settings';
+	const OPTION = 'mantrio_settings';
 
 	/**
 	 * Name => array( type, default, allowed values or limits ).
@@ -178,7 +178,7 @@ final class Settings {
 		global $wpdb;
 		static $depth = 0;
 
-		$lock = 'blocklify_' . md5( DB_NAME . $wpdb->options );
+		$lock = 'mantrio_' . md5( DB_NAME . $wpdb->options );
 
 		if ( ! $depth ) {
 			// Where the database knows no locks, the work is done all the same.
@@ -275,7 +275,7 @@ final class Settings {
 		}
 
 		if ( $errors ) {
-			return new \WP_Error( 'blocklify_ai_invalid', __( 'Some settings need another look.', 'mantrabrain-starter-sites' ), array( 'status' => 400, 'fields' => $errors ) );
+			return new \WP_Error( 'mantrio_invalid', __( 'Some settings need another look.', 'mantrabrain-starter-sites' ), array( 'status' => 400, 'fields' => $errors ) );
 		}
 
 		update_option( self::OPTION, $all, false );

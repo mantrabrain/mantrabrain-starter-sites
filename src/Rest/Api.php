@@ -2,36 +2,36 @@
 /**
  * The REST interface of the screens. Every route checks who asks; WordPress checks the nonce.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Rest;
+namespace Mantrio\Rest;
 
-use Blocklify\Admin\App;
-use Blocklify\Ai\Assistant;
-use Blocklify\Ai\Keys;
-use Blocklify\Ai\Providers;
-use Blocklify\Ai\Usage;
-use Blocklify\Ai\Writer;
-use Blocklify\Builder\Composer;
-use Blocklify\Builder\Parts;
-use Blocklify\Builder\Preview;
-use Blocklify\Builder\Reader;
-use Blocklify\Builder\Sites;
-use Blocklify\Builder\Share;
-use Blocklify\Builder\Versions;
-use Blocklify\Builder\Drafts;
-use Blocklify\Core\Access;
-use Blocklify\Core\History;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Styles;
-use Blocklify\Import\Job;
-use Blocklify\Import\Plugins;
-use Blocklify\Import\Remote;
-use Blocklify\Partners\Partners;
-use Blocklify\Patterns\Library;
-use Blocklify\Shop\Shop;
-use Blocklify\Themes\Registry;
+use Mantrio\Admin\App;
+use Mantrio\Ai\Assistant;
+use Mantrio\Ai\Keys;
+use Mantrio\Ai\Providers;
+use Mantrio\Ai\Usage;
+use Mantrio\Ai\Writer;
+use Mantrio\Builder\Composer;
+use Mantrio\Builder\Parts;
+use Mantrio\Builder\Preview;
+use Mantrio\Builder\Reader;
+use Mantrio\Builder\Sites;
+use Mantrio\Builder\Share;
+use Mantrio\Builder\Versions;
+use Mantrio\Builder\Drafts;
+use Mantrio\Core\Access;
+use Mantrio\Core\History;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Styles;
+use Mantrio\Import\Job;
+use Mantrio\Import\Plugins;
+use Mantrio\Import\Remote;
+use Mantrio\Partners\Partners;
+use Mantrio\Patterns\Library;
+use Mantrio\Shop\Shop;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +40,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Api {
 
-	const SPACE = 'blocklify-ai/v1';
+	const SPACE = 'mantrio/v1';
 
 	/**
 	 * Hooks.
@@ -198,7 +198,7 @@ final class Api {
 	 * Posts and categories, after someone wrote an article in another tab.
 	 */
 	public static function news() {
-		return self::answer( array( 'news' => \Blocklify\News\Stories::for_screen() ) );
+		return self::answer( array( 'news' => \Mantrio\News\Stories::for_screen() ) );
 	}
 
 	public static function shop() {
@@ -261,7 +261,7 @@ final class Api {
 		$themes = Registry::themes();
 
 		// An undo may need the theme of that time, whatever it was. It has to be here already.
-		if ( ! isset( $themes[ $slug ] ) && wp_get_theme( $slug )->exists() && \Blocklify\Import\Backup::needs( $slug ) ) {
+		if ( ! isset( $themes[ $slug ] ) && wp_get_theme( $slug )->exists() && \Mantrio\Import\Backup::needs( $slug ) ) {
 			$themes[ $slug ] = true;
 		}
 
@@ -395,7 +395,7 @@ final class Api {
 	 * @param \WP_REST_Request $request
 	 */
 	public static function outlook( $request ) {
-		$item = \Blocklify\Core\History::get( sanitize_key( (string) $request['record'] ) );
+		$item = \Mantrio\Core\History::get( sanitize_key( (string) $request['record'] ) );
 
 		if ( ! Access::import() && ( ! $item || ! App::is_own( $item ) ) ) {
 			return self::not_allowed();
@@ -409,7 +409,7 @@ final class Api {
 	}
 
 	public static function undo( $request ) {
-		$item = \Blocklify\Core\History::get( sanitize_key( $request['record'] ) );
+		$item = \Mantrio\Core\History::get( sanitize_key( $request['record'] ) );
 
 		if ( ! Access::import() && ( ! $item || ! App::is_own( $item ) ) ) {
 			return self::not_allowed();
@@ -460,7 +460,7 @@ final class Api {
 			}
 		} else {
 			unset( $input['id'] );
-			$site = Sites::create( \Blocklify\News\Stories::dress( $input ) );
+			$site = Sites::create( \Mantrio\News\Stories::dress( $input ) );
 			if ( is_wp_error( $site ) ) {
 				return self::fail( $site );
 			}
@@ -710,7 +710,7 @@ final class Api {
 
 		$data = is_array( $request['data'] ) ? Library::clean_data( $request['data'], $section['fields'] ) : Library::example( $section );
 
-		return self::answer( array( 'blocks' => \Blocklify\Patterns\Older::adapt( Library::render( sanitize_key( $request['section'] ), $data, (array) $request['design'], array( 'facts' => Sites::default_facts() ) ) ) ) );
+		return self::answer( array( 'blocks' => \Mantrio\Patterns\Older::adapt( Library::render( sanitize_key( $request['section'] ), $data, (array) $request['design'], array( 'facts' => Sites::default_facts() ) ) ) ) );
 	}
 
 	/*
@@ -742,7 +742,7 @@ final class Api {
 		$service = sanitize_key( $request['service'] );
 		$names   = array( 'turnstile' => 'turnstile' );
 
-		foreach ( \Blocklify\Forms\Newsletter::for_screen() as $one ) {
+		foreach ( \Mantrio\Forms\Newsletter::for_screen() as $one ) {
 			if ( ! $one['local'] ) {
 				$names[ $one['id'] ] = 'news-' . $one['id'];
 			}
@@ -761,7 +761,7 @@ final class Api {
 	 * The lists of a newsletter service, which also shows that the key works.
 	 */
 	public static function form_lists( $request ) {
-		$lists = \Blocklify\Forms\Newsletter::lists( sanitize_key( $request['service'] ) );
+		$lists = \Mantrio\Forms\Newsletter::lists( sanitize_key( $request['service'] ) );
 
 		return is_wp_error( $lists ) ? $lists : self::answer( array( 'lists' => $lists ) );
 	}
@@ -771,7 +771,7 @@ final class Api {
 	 */
 	public static function form_test( $request ) {
 		$url  = esc_url_raw( is_string( $request['url'] ) ? $request['url'] : '', array( 'https', 'http' ) );
-		$done = $url ? \Blocklify\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
+		$done = $url ? \Mantrio\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 
 		return is_wp_error( $done ) ? $done : self::answer( array( 'sent' => true ) );
 	}
@@ -889,11 +889,11 @@ final class Api {
 	 * Pages of this site that can be brought into the studio.
 	 */
 	public static function move_pages() {
-		return self::answer( array( 'pages' => \Blocklify\Move\Mover::pages(), 'most' => \Blocklify\Move\Mover::MOST ) );
+		return self::answer( array( 'pages' => \Mantrio\Move\Mover::pages(), 'most' => \Mantrio\Move\Mover::MOST ) );
 	}
 
 	public static function move( $request ) {
-		$done = \Blocklify\Move\Mover::make( (array) $request['pages'], 'own' === $request['frame'] ? 'own' : 'theme' );
+		$done = \Mantrio\Move\Mover::make( (array) $request['pages'], 'own' === $request['frame'] ? 'own' : 'theme' );
 
 		if ( is_wp_error( $done ) ) {
 			return self::fail( $done );

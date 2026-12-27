@@ -6,16 +6,16 @@
  * A website without an arrangement of its own shows its pages one after the other. A page that comes later stands at the
  * end, and one that is taken out of the menu goes from here, too.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Text;
-use Blocklify\News\Stories;
-use Blocklify\Partners\Partners;
-use Blocklify\Patterns\Library;
-use Blocklify\Shop\Shop;
+use Mantrio\Core\Text;
+use Mantrio\News\Stories;
+use Mantrio\Partners\Partners;
+use Mantrio\Patterns\Library;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -306,11 +306,11 @@ final class Menu {
 		} elseif ( in_array( $from, array( 'destinations', 'activities' ), true ) && Partners::active( 'trips' ) ) {
 			$link = 'destinations' === $from ? 'yatra_get_destination_permalink' : 'yatra_get_activity_permalink';
 
-			foreach ( function_exists( $link ) ? \Blocklify\Partners\Trips::groups( 'destinations' === $from ? 'Destination' : 'Activity' ) : array() as $row ) {
+			foreach ( function_exists( $link ) ? \Mantrio\Partners\Trips::groups( 'destinations' === $from ? 'Destination' : 'Activity' ) : array() as $row ) {
 				$add( '', $row['name'], $link( $row['id'] ) );
 			}
 		} elseif ( 'courses' === $from && Partners::active( 'courses' ) ) {
-			$terms = get_terms( array( 'taxonomy' => \Blocklify\Partners\Courses::GROUP, 'hide_empty' => true, 'number' => 50 ) );
+			$terms = get_terms( array( 'taxonomy' => \Mantrio\Partners\Courses::GROUP, 'hide_empty' => true, 'number' => 50 ) );
 
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 				$add( '', html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ), get_term_link( $term ) );

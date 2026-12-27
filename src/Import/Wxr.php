@@ -2,10 +2,10 @@
 /**
  * Reads a WordPress export file.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -31,7 +31,7 @@
 		var set = function ( next ) {
 			props.onChange( many ? next : ( next[ 0 ] ? String( next[ 0 ] ) : '' ) );
 		};
-		return el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'bk-f-' + props.field.key, label: props.field.label },
+		return el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'mantrio-f-' + props.field.key, label: props.field.label },
 			ids.length ? el( 'div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } }, ids.map( function ( id, i ) {
 				return el( 'span', { key: id, style: { position: 'relative', display: 'block', width: 72, height: 72 } },
 					el( 'img', { src: images[ id ] || '', alt: '', style: { width: 72, height: 72, objectFit: 'cover', borderRadius: 4, display: 'block' } } ),
@@ -47,7 +47,7 @@
 					}, el( 'svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.5, strokeLinecap: 'round', 'aria-hidden': true, focusable: false, style: { display: 'block', margin: 'auto' } }, el( 'path', { d: 'M18 6 6 18M6 6l12 12' } ) ) )
 				);
 			} ) ) : null,
-			el( 'div', null, el( C.Button, { id: 'bk-f-' + props.field.key, variant: 'secondary', onClick: function () {
+			el( 'div', null, el( C.Button, { id: 'mantrio-f-' + props.field.key, variant: 'secondary', onClick: function () {
 				choose( many, ids, set );
 			} }, many ? ( ids.length ? __( 'Add or change photos', 'mantrabrain-starter-sites' ) : __( 'Choose photos', 'mantrabrain-starter-sites' ) ) : ( ids.length ? __( 'Change the photo', 'mantrabrain-starter-sites' ) : __( 'Choose a photo', 'mantrabrain-starter-sites' ) ) ) )
 		);
@@ -112,7 +112,7 @@
 		var state = wp.element.useState( { values: data.values, star: data.star } );
 		var now = state[ 0 ];
 		wp.element.useEffect( function () {
-			document.getElementById( 'bk-entry-values' ).value = JSON.stringify( now );
+			document.getElementById( 'mantrio-entry-values' ).value = JSON.stringify( now );
 		}, [ now ] );
 		return el( 'div', { style: { padding: '10px 0' } }, el( Fields, {
 			columns: true,
@@ -146,35 +146,35 @@
 		};
 		// WordPress keeps panels of plugins closed. The facts are what an entry is about, so they open once.
 		wp.element.useEffect( function () {
-			var name = 'blocklify-entry/blocklify-entry';
+			var name = 'mantrio-entry/mantrio-entry';
 			var is = wp.data.select( 'core/editor' );
 			try {
-				if ( ! window.localStorage.getItem( 'blocklify-entry-open' ) && is.isEditorPanelOpened && ! is.isEditorPanelOpened( name ) ) {
+				if ( ! window.localStorage.getItem( 'mantrio-entry-open' ) && is.isEditorPanelOpened && ! is.isEditorPanelOpened( name ) ) {
 					wp.data.dispatch( 'core/editor' ).toggleEditorPanelOpened( name );
 				}
-				window.localStorage.setItem( 'blocklify-entry-open', '1' );
+				window.localStorage.setItem( 'mantrio-entry-open', '1' );
 			} catch ( e ) {} // Without storage it stays as WordPress has it.
 		}, [] );
 		var values = {};
 		data.fields.forEach( function ( field ) {
-			values[ field.key ] = now[ 'bk_' + field.key ];
+			values[ field.key ] = now[ 'mantrio_' + field.key ];
 		} );
-		return el( Sidebar, { name: 'blocklify-entry', title: data.title, initialOpen: true }, el( Fields, {
+		return el( Sidebar, { name: 'mantrio-entry', title: data.title, initialOpen: true }, el( Fields, {
 			values: values,
-			star: now._blocklify_ai_star,
+			star: now._mantrio_star,
 			onChange: function ( key, value ) {
-				set( 'bk_' + key, value );
+				set( 'mantrio_' + key, value );
 			},
 			onStar: function ( on ) {
-				set( '_blocklify_ai_star', on ? '1' : '' );
+				set( '_mantrio_star', on ? '1' : '' );
 			},
 		} ) );
 	}
 
-	var box = document.getElementById( 'bk-entry-fields' );
+	var box = document.getElementById( 'mantrio-entry-fields' );
 
 	if ( wp.plugins && Sidebar ) {
-		wp.plugins.registerPlugin( 'blocklify-entry', { render: Panel, icon: null } );
+		wp.plugins.registerPlugin( 'mantrio-entry', { render: Panel, icon: null } );
 	} else if ( box ) {
 		if ( wp.element.createRoot ) {
 			wp.element.createRoot( box ).render( el( Box ) );
@@ -182,4 +182,4 @@
 			wp.element.render( el( Box ), box );
 		}
 	}
-}( window.wp, window.blocklifyAiEntry ) );
+}( window.wp, window.mantrioEntry ) );

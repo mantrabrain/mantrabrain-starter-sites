@@ -5,14 +5,14 @@
  * Both work in the header and footer of a launched website and in those of the theme. A theme that brings a template for
  * a list, or an owner who made one in the site editor, goes first.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Builder\Frame;
-use Blocklify\Builder\Preview;
-use Blocklify\Forms\Form;
+use Mantrio\Builder\Frame;
+use Mantrio\Builder\Preview;
+use Mantrio\Forms\Form;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,8 +25,8 @@ final class Page {
 	 * Hooks.
 	 */
 	public static function hooks() {
-		add_filter( 'blocklify_ai_frame_site', array( __CLASS__, 'site' ), 10, 2 );
-		add_filter( 'blocklify_ai_frame_template', array( __CLASS__, 'own_template' ) );
+		add_filter( 'mantrio_frame_site', array( __CLASS__, 'site' ), 10, 2 );
+		add_filter( 'mantrio_frame_template', array( __CLASS__, 'own_template' ) );
 		add_filter( 'template_include', array( __CLASS__, 'template' ), 96 );
 		add_action( 'pre_get_posts', array( __CLASS__, 'query' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect' ) );
@@ -69,7 +69,7 @@ final class Page {
 
 		$term = is_tax() ? get_queried_object() : null;
 
-		return $term instanceof \WP_Term && preg_match( '/^(bk_.+)_group$/', $term->taxonomy, $m ) ? Lists::of_type( $m[1] ) : null;
+		return $term instanceof \WP_Term && preg_match( '/^(mantrio_.+)_group$/', $term->taxonomy, $m ) ? Lists::of_type( $m[1] ) : null;
 	}
 
 	/*
@@ -94,7 +94,7 @@ final class Page {
 	 * @return string
 	 */
 	public static function own_template( $file ) {
-		return self::current() ? BLOCKLIFY_AI_DIR . 'templates/list.php' : $file;
+		return self::current() ? MANTRIO_DIR . 'templates/list.php' : $file;
 	}
 
 	/**
@@ -111,7 +111,7 @@ final class Page {
 		// A template that was made just for this list goes first.
 		$name = isset( $GLOBALS['_wp_current_template_id'] ) && wp_is_block_theme() ? (string) $GLOBALS['_wp_current_template_id'] : wp_basename( $template );
 
-		return false !== strpos( $name, Lists::type( $list['id'] ) ) ? $template : BLOCKLIFY_AI_DIR . 'templates/list.php';
+		return false !== strpos( $name, Lists::type( $list['id'] ) ) ? $template : MANTRIO_DIR . 'templates/list.php';
 	}
 
 	/**
@@ -137,7 +137,7 @@ final class Page {
 			$is_heading = 'h' === $one[1][0];
 
 			if ( ( $is_heading || false !== strpos( $one[2], 'title' ) ) && '' !== $plain( $title[1] ) && false !== mb_stripos( $plain( $one[3] ), $plain( $title[1] ) ) ) {
-				return str_replace( $title[0], 'h1' === $one[1] ? '' : '<h1 class="bk-hide">' . $title[1] . '</h1>', $main );
+				return str_replace( $title[0], 'h1' === $one[1] ? '' : '<h1 class="mantrio-hide">' . $title[1] . '</h1>', $main );
 			}
 		}
 
@@ -207,7 +207,7 @@ final class Page {
 	 */
 	public static function body_class( $classes ) {
 		if ( self::current() ) {
-			$classes[] = 'bk-list-page';
+			$classes[] = 'mantrio-list-page';
 		}
 
 		return $classes;
@@ -222,15 +222,15 @@ final class Page {
 		}
 
 		Block::enqueue();
-		wp_enqueue_style( 'blocklify-ai-form' );
+		wp_enqueue_style( 'mantrio-form' );
 		$css = Block::read_css( 'list-entry.css' );
 
 		if ( Frame::is_own() ) {
 			// A block theme gives these to its own pages only.
 			$css = ( wp_is_block_theme() ? wp_get_global_stylesheet( array( 'variables', 'presets' ) ) : '' ) . $css;
 		} else {
-			$css .= '.bk-list-page{overflow-x:clip}.bk-list-page .bk-one{width:100vw;max-width:none;margin:0 calc(50% - 50vw);clear:both;float:none;flex:none}'
-				. '.bk-list-page :has(.bk-one):not(body):not(#page):not(.site):not(.wp-site-blocks){padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}';
+			$css .= '.mantrio-list-page{overflow-x:clip}.mantrio-list-page .mantrio-one{width:100vw;max-width:none;margin:0 calc(50% - 50vw);clear:both;float:none;flex:none}'
+				. '.mantrio-list-page :has(.mantrio-one):not(body):not(#page):not(.site):not(.wp-site-blocks){padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}';
 		}
 
 		wp_add_inline_style( Block::STYLE, $css );
@@ -267,24 +267,24 @@ final class Page {
 		$post = get_queried_object();
 		$text = self::summary( $post, $list );
 
-		if ( $text && ! \Blocklify\News\Article::has_seo() ) {
+		if ( $text && ! \Mantrio\News\Article::has_seo() ) {
 			echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
 		}
-		if ( ! \Blocklify\News\Article::has_seo() ) {
-			\Blocklify\Builder\Meta::tags( \Blocklify\News\Article::plain( get_the_title( $post ) ), $text, get_permalink( $post ), \Blocklify\News\Article::photo( (int) get_post_thumbnail_id( $post ) ) );
+		if ( ! \Mantrio\News\Article::has_seo() ) {
+			\Mantrio\Builder\Meta::tags( \Mantrio\News\Article::plain( get_the_title( $post ) ), $text, get_permalink( $post ), \Mantrio\News\Article::photo( (int) get_post_thumbnail_id( $post ) ) );
 		}
 
 		$data = Schema::of( Entries::item( $post->ID, $list ), $list, $post );
 		$back = Lists::url( $list );
 
-		if ( $back && ! \Blocklify\News\Article::has_seo() ) {
+		if ( $back && ! \Mantrio\News\Article::has_seo() ) {
 			$url = get_permalink( $post );
 			$way = array(
-				array( \Blocklify\News\Article::plain( get_bloginfo( 'name', 'raw' ) ), home_url( '/' ) ),
+				array( \Mantrio\News\Article::plain( get_bloginfo( 'name', 'raw' ) ), home_url( '/' ) ),
 				array( $list['many'], $back ),
-				array( \Blocklify\News\Article::plain( get_the_title( $post ) ), $url ),
+				array( \Mantrio\News\Article::plain( get_the_title( $post ) ), $url ),
 			);
-			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org' ) + \Blocklify\Builder\Meta::path( $way, $url ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON.
+			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org' ) + \Mantrio\Builder\Meta::path( $way, $url ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON.
 		}
 		if ( $data ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON.
@@ -355,17 +355,17 @@ final class Page {
 			if ( $i < $shown ) {
 				$small .= '<a href="#photo-' . $n . '" aria-label="' . esc_attr( $name . ( $alt ? ': ' . $alt : '' ) ) . '">'
 					. wp_get_attachment_image( $id, $i ? 'medium_large' : 'large', false, array( 'alt' => '', 'sizes' => $i ? '(max-width:700px) 34vw, 300px' : '(max-width:700px) 100vw, 780px' ) + ( $i ? array() : array( 'loading' => false, 'fetchpriority' => 'high' ) ) )
-					. ( $shown === $n && $count > $shown ? '<span class="bk-photos__more">' . esc_html( sprintf( /* translators: %d: number of photos */ __( 'All %d photos', 'mantrabrain-starter-sites' ), $count ) ) . '</span>' : '' ) . '</a>';
+					. ( $shown === $n && $count > $shown ? '<span class="mantrio-photos__more">' . esc_html( sprintf( /* translators: %d: number of photos */ __( 'All %d photos', 'mantrabrain-starter-sites' ), $count ) ) . '</span>' : '' ) . '</a>';
 			}
 
-			$large .= '<figure class="bk-photo" id="photo-' . $n . '">' . wp_get_attachment_image( $id, 'full', false, array( 'alt' => $alt ? $alt : $title, 'loading' => 'lazy', 'sizes' => '100vw' ) )
+			$large .= '<figure class="mantrio-photo" id="photo-' . $n . '">' . wp_get_attachment_image( $id, 'full', false, array( 'alt' => $alt ? $alt : $title, 'loading' => 'lazy', 'sizes' => '100vw' ) )
 				. '<figcaption>' . esc_html( $name ) . '</figcaption>'
-				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '">' . \Blocklify\Design\Classes::svg( 'arrow-left', 24 ) . '<span class="bk-hide">' . esc_html__( 'Photo before', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
-				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '">' . \Blocklify\Design\Classes::svg( 'arrow-right', 24 ) . '<span class="bk-hide">' . esc_html__( 'Next photo', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
-				. '<a class="is-close" href="#photos">' . \Blocklify\Design\Classes::svg( 'x', 24 ) . '<span class="bk-hide">' . esc_html__( 'Close', 'mantrabrain-starter-sites' ) . '</span></a></figure>';
+				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '">' . \Mantrio\Design\Classes::svg( 'arrow-left', 24 ) . '<span class="mantrio-hide">' . esc_html__( 'Photo before', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
+				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '">' . \Mantrio\Design\Classes::svg( 'arrow-right', 24 ) . '<span class="mantrio-hide">' . esc_html__( 'Next photo', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
+				. '<a class="is-close" href="#photos">' . \Mantrio\Design\Classes::svg( 'x', 24 ) . '<span class="mantrio-hide">' . esc_html__( 'Close', 'mantrabrain-starter-sites' ) . '</span></a></figure>';
 		}
 
-		return '<div class="bk-photos is-' . $shown . '" id="photos">' . $small . '</div>' . $large;
+		return '<div class="mantrio-photos is-' . $shown . '" id="photos">' . $small . '</div>' . $large;
 	}
 
 	/**
@@ -397,11 +397,11 @@ final class Page {
 			$value = Values::html( $item['values'][ $key ], Values::beside_label( $field ), $list );
 
 			if ( '' !== $value ) {
-				$html .= '<div><dt>' . esc_html( $field['label'] ) . '</dt><dd>' . $value . ( 'place' === $field['type'] ? ' <a class="bk-map" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $item['values'][ $key ] ) ) . '" rel="noopener nofollow">' . esc_html__( 'Map', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</dd></div>';
+				$html .= '<div><dt>' . esc_html( $field['label'] ) . '</dt><dd>' . $value . ( 'place' === $field['type'] ? ' <a class="mantrio-map" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $item['values'][ $key ] ) ) . '" rel="noopener nofollow">' . esc_html__( 'Map', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</dd></div>';
 			}
 		}
 
-		return $html ? '<dl class="bk-facts">' . $html . '</dl>' : '';
+		return $html ? '<dl class="mantrio-facts">' . $html . '</dl>' : '';
 	}
 
 	/**
@@ -422,7 +422,7 @@ final class Page {
 			}
 
 			$tag   = 'recipe' === $list['kind'] && in_array( $key, array( 'ingredients', 'steps' ), true ) ? ( 'steps' === $key ? 'ol' : 'ul' ) : '';
-			$html .= '<section class="bk-one__more"><h2>' . esc_html( $field['label'] ) . '</h2>'
+			$html .= '<section class="mantrio-one__more"><h2>' . esc_html( $field['label'] ) . '</h2>'
 				. ( $tag ? "<$tag><li>" . implode( '</li><li>', array_map( 'esc_html', self::lines( $value ) ) ) . "</li></$tag>" : '<p>' . nl2br( esc_html( $value ) ) . '</p>' ) . '</section>';
 		}
 
@@ -449,7 +449,7 @@ final class Page {
 
 		foreach ( $list['fields'] as $key => $field ) {
 			if ( 'link' === $field['type'] && '' !== $item['values'][ $key ] ) {
-				$html .= '<a class="bk-one__link" href="' . esc_url( $item['values'][ $key ] ) . '" rel="noopener">' . esc_html( $field['label'] ) . '</a>';
+				$html .= '<a class="mantrio-one__link" href="' . esc_url( $item['values'][ $key ] ) . '" rel="noopener">' . esc_html( $field['label'] ) . '</a>';
 			}
 		}
 
@@ -468,7 +468,7 @@ final class Page {
 			return '';
 		}
 
-		return '<section class="bk-ask" aria-labelledby="bk-ask"><h2 id="bk-ask">' . esc_html( $list['ask'] ) . '</h2>' . Form::render(
+		return '<section class="mantrio-ask" aria-labelledby="mantrio-ask"><h2 id="mantrio-ask">' . esc_html( $list['ask'] ) . '</h2>' . Form::render(
 			array(
 				'button'  => '',
 				'thanks'  => '',
@@ -501,7 +501,7 @@ final class Page {
 		$fields = array_keys( array_filter( wp_list_pluck( $list['fields'], 'card' ) ) );
 		$url    = Lists::url( $list );
 
-		return '<section class="bk-one__similar"><div class="bk-one__row"><h2>' . esc_html( __( 'See also', 'mantrabrain-starter-sites' ) ) . '</h2>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'See all', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</div><div class="bk-list">'
+		return '<section class="mantrio-one__similar"><div class="mantrio-one__row"><h2>' . esc_html( __( 'See also', 'mantrabrain-starter-sites' ) ) . '</h2>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'See all', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</div><div class="mantrio-list">'
 			. Block::entries( Entries::items( $ids, $list ), $list, $list['photo'] ? 'cards' : 'rows', $fields, 3 ) . '</div></section>';
 	}
 

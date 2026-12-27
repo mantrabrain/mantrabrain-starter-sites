@@ -2,14 +2,14 @@
 /**
  * What the studio asks and says about lists.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Core\Text;
-use Blocklify\Core\Access;
-use Blocklify\Rest\Api;
+use Mantrio\Core\Text;
+use Mantrio\Core\Access;
+use Mantrio\Rest\Api;
 
 defined( 'ABSPATH' ) || exit;
 

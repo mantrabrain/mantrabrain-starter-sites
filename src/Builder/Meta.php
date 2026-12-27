@@ -4,12 +4,12 @@
  *
  * Only when no SEO plugin does it. Articles have their own, see News\Article.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\News\Article;
+use Mantrio\News\Article;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -221,7 +221,7 @@ final class Meta {
 
 		// The facts that visitors read on the pages, too.
 		foreach ( array( 'telephone' => 'phone', 'email' => 'email', 'address' => 'address' ) as $key => $fact ) {
-			$value = Article::plain( \Blocklify\Blocks\Data::value( 'fact:' . $fact ) );
+			$value = Article::plain( \Mantrio\Blocks\Data::value( 'fact:' . $fact ) );
 
 			if ( '' !== $value ) {
 				$who[ $key ] = $value;
@@ -281,7 +281,7 @@ final class Meta {
 			$graph[] = self::path( array_merge( $way, array( array( Article::plain( get_the_title( $post ) ), $url ) ) ), $url );
 		}
 
-		$graph = (array) apply_filters( 'blocklify_ai_structured_data', $graph );
+		$graph = (array) apply_filters( 'mantrio_structured_data', $graph );
 
 		if ( $graph ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON with < and & as codes.
@@ -316,7 +316,7 @@ final class Meta {
 			return Article::plain( $post->post_excerpt );
 		}
 
-		preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Blocklify\Design\When::for_all( $post->post_content ), $found );
+		preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Mantrio\Design\When::for_all( $post->post_content ), $found );
 
 		foreach ( $found[1] as $text ) {
 			$text = Article::plain( $text );
@@ -340,7 +340,7 @@ final class Meta {
 		$id = (int) get_post_meta( $post->ID, Canvas::SEO_IMAGE, true );
 		$id = $id && wp_attachment_is_image( $id ) ? $id : (int) get_post_thumbnail_id( $post );
 
-		if ( ! $id && preg_match( '#<!-- wp:(?:image|cover|media-text) \{[^\n]*?"(?:id|mediaId)":(\d+)#', \Blocklify\Design\When::for_all( $post->post_content ), $found ) ) {
+		if ( ! $id && preg_match( '#<!-- wp:(?:image|cover|media-text) \{[^\n]*?"(?:id|mediaId)":(\d+)#', \Mantrio\Design\When::for_all( $post->post_content ), $found ) ) {
 			$id = (int) $found[1];
 		}
 

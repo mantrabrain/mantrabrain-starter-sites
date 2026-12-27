@@ -69,14 +69,14 @@ export const Kinds = ( { kits, loading, value, onPick, text, onText } ) => {
 	const nothing = text.trim().length > 2 && ! found.length;
 	return <>
 		<Text label={ __( 'What do you do?', 'mantrabrain-starter-sites' ) } value={ text } onChange={ type } placeholder={ __( 'Bakery, dentist, wedding photos', 'mantrabrain-starter-sites' ) } autoFocus maxLength={ 120 } />
-		<p className="bk-kinds__say" role="status">{ nothing
+		<p className="mantrio-kinds__say" role="status">{ nothing
 			? __( 'No design has that name. Take the one that comes closest; the texts and photos are yours to change.', 'mantrabrain-starter-sites' )
 			: chosen && <><b>{ chosen.title }.</b> { chosen.description }</> }</p>
-		<div className="bk-kinds" role="radiogroup" aria-label={ __( 'Kind of website', 'mantrabrain-starter-sites' ) }>
-			{ loading && [ 1, 2, 3, 4, 5, 6, 7, 8 ].map( ( i ) => <div key={ i } className="bk-kind is-skeleton" /> ) }
+		<div className="mantrio-kinds" role="radiogroup" aria-label={ __( 'Kind of website', 'mantrabrain-starter-sites' ) }>
+			{ loading && [ 1, 2, 3, 4, 5, 6, 7, 8 ].map( ( i ) => <div key={ i } className="mantrio-kind is-skeleton" /> ) }
 			{ shown.map( ( k ) => (
-				<label key={ k.id } className={ cx( 'bk-kind', value === k.id && 'is-on' ) } title={ k.description }>
-					<input type="radio" name="bk-kind" checked={ value === k.id } onChange={ () => onPick( k.id ) } />
+				<label key={ k.id } className={ cx( 'mantrio-kind', value === k.id && 'is-on' ) } title={ k.description }>
+					<input type="radio" name="mantrio-kind" checked={ value === k.id } onChange={ () => onPick( k.id ) } />
 					<Icon name={ icons[ slug( k ) ] || 'layout-template' } size={ 18 } /><strong>{ k.title }</strong>
 				</label>
 			) ) }

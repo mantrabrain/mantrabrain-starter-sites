@@ -30,7 +30,7 @@ const topics = [
 	[ 'all', __( 'All', 'mantrabrain-starter-sites' ) ],
 ];
 
-const KEY = 'blocklify-icons';
+const KEY = 'mantrio-icons';
 const recent = () => {
 	try {
 		return JSON.parse( localStorage.getItem( KEY ) ) || [];
@@ -60,7 +60,7 @@ const IconDialog = ( { value, onPick, onClose } ) => {
 	const [ most, setMost ] = useState( 160 );
 	const grid = useRef();
 	const last = useMemo( recent, [] );
-	useEffect( () => document.querySelector( '.bk-iconpick input' )?.focus(), [] );
+	useEffect( () => document.querySelector( '.mantrio-iconpick input' )?.focus(), [] );
 	const names = useMemo( () => {
 		if ( ! set ) {
 			return [];
@@ -94,8 +94,8 @@ const IconDialog = ( { value, onPick, onClose } ) => {
 		all[ i + ( step === 'down' ? row : step === 'up' ? -row : step * side ) ]?.focus();
 	};
 	const one = ( name ) => set.icons[ name ] && <button key={ name } type="button" data-icon={ name } title={ title( name ) } aria-label={ title( name ) } aria-pressed={ name === value } onClick={ () => pick( name ) }><Drawn svg={ set.icons[ name ][ 0 ] } /></button>;
-	return <Dialog title={ __( 'Choose an icon', 'mantrabrain-starter-sites' ) } wide className="bk-iconpick" onClose={ onClose }>
-		<div className="bk-iconpick__top">
+	return <Dialog title={ __( 'Choose an icon', 'mantrabrain-starter-sites' ) } wide className="mantrio-iconpick" onClose={ onClose }>
+		<div className="mantrio-iconpick__top">
 			<Text label={ __( 'Search', 'mantrabrain-starter-sites' ) } type="search" value={ find } placeholder={ __( 'For example: coffee, delivery, heart', 'mantrabrain-starter-sites' ) } onChange={ ( v ) => {
 				setFind( v );
 				setMost( 160 );
@@ -106,18 +106,18 @@ const IconDialog = ( { value, onPick, onClose } ) => {
 					pick( names[ 0 ] );
 				}
 			} } />
-			{ ! find && <div className="bk-iconpick__topics" role="group" aria-label={ __( 'Topic', 'mantrabrain-starter-sites' ) }>{ topics.map( ( [ id, name ] ) => <button key={ id } type="button" aria-pressed={ topic === id } onClick={ () => {
+			{ ! find && <div className="mantrio-iconpick__topics" role="group" aria-label={ __( 'Topic', 'mantrabrain-starter-sites' ) }>{ topics.map( ( [ id, name ] ) => <button key={ id } type="button" aria-pressed={ topic === id } onClick={ () => {
 				setTopic( id );
 				setMost( 160 );
 			} }>{ name }</button> ) }</div> }
 		</div>
 		{ failed && <p>{ __( 'The icons could not be loaded.', 'mantrabrain-starter-sites' ) } <Button small onClick={ again }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button></p> }
-		{ ! set && ! failed && <p className="bk-iconpick__wait"><Spinner /></p> }
+		{ ! set && ! failed && <p className="mantrio-iconpick__wait"><Spinner /></p> }
 		{ set && <>
-			{ ! find && topic === 'popular' && last.length > 0 && <><h3>{ __( 'Used last', 'mantrabrain-starter-sites' ) }</h3><div className="bk-iconpick__grid is-last">{ last.map( one ) }</div><h3>{ __( 'Popular', 'mantrabrain-starter-sites' ) }</h3></> }
-			{ find && <p className="bk-muted" role="status">{ names.length ? sprintf( /* translators: %d: number */ _n( '%d icon', '%d icons', names.length, 'mantrabrain-starter-sites' ), names.length ) : __( 'No icon has this word. The names are English: try another one, such as "truck" for delivery.', 'mantrabrain-starter-sites' ) }</p> }
-			<div className="bk-iconpick__grid" ref={ grid } onKeyDown={ keys }>{ names.slice( 0, most ).map( one ) }</div>
-			{ names.length > most && <p className="bk-iconpick__more"><Button onClick={ () => setMost( most + 320 ) }>{ sprintf( /* translators: %d: number */ __( 'Show %d more', 'mantrabrain-starter-sites' ), Math.min( 320, names.length - most ) ) }</Button></p> }
+			{ ! find && topic === 'popular' && last.length > 0 && <><h3>{ __( 'Used last', 'mantrabrain-starter-sites' ) }</h3><div className="mantrio-iconpick__grid is-last">{ last.map( one ) }</div><h3>{ __( 'Popular', 'mantrabrain-starter-sites' ) }</h3></> }
+			{ find && <p className="mantrio-muted" role="status">{ names.length ? sprintf( /* translators: %d: number */ _n( '%d icon', '%d icons', names.length, 'mantrabrain-starter-sites' ), names.length ) : __( 'No icon has this word. The names are English: try another one, such as "truck" for delivery.', 'mantrabrain-starter-sites' ) }</p> }
+			<div className="mantrio-iconpick__grid" ref={ grid } onKeyDown={ keys }>{ names.slice( 0, most ).map( one ) }</div>
+			{ names.length > most && <p className="mantrio-iconpick__more"><Button onClick={ () => setMost( most + 320 ) }>{ sprintf( /* translators: %d: number */ __( 'Show %d more', 'mantrabrain-starter-sites' ), Math.min( 320, names.length - most ) ) }</Button></p> }
 		</> }
 	</Dialog>;
 };
@@ -126,7 +126,7 @@ const IconDialog = ( { value, onPick, onClose } ) => {
 export const IconField = ( { label, value, onChange } ) => {
 	const [ open, setOpen ] = useState( false );
 	const [ set ] = useIcons();
-	return <fieldset className="bk-iconfield"><legend>{ label }</legend>
+	return <fieldset className="mantrio-iconfield"><legend>{ label }</legend>
 		<button type="button" onClick={ () => setOpen( true ) }><span>{ set?.icons[ value ] ? <Drawn svg={ set.icons[ value ][ 0 ] } size={ 24 } /> : <Icon name={ value } size={ 24 } /> }</span><strong>{ title( value || '' ) }</strong><em>{ __( 'Change', 'mantrabrain-starter-sites' ) }</em></button>
 		{ open && <IconDialog value={ value } onPick={ onChange } onClose={ () => setOpen( false ) } /> }
 	</fieldset>;

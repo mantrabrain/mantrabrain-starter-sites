@@ -2,11 +2,11 @@
 /**
  * Sections that tell what the business is and does.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -69,7 +69,7 @@ return array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ), array( 'width' => '42%' ) ),
 						array( $t->text( $d['text'], 'l', false, '18px' ) . $t->text( $d['text2'] ), array( 'width' => '58%' ) ),
 					),
-					array( 'className' => 'bk-near' )
+					array( 'className' => 'mantrio-near' )
 				)
 			);
 		},
@@ -137,7 +137,7 @@ return array(
 						array( $t->text( $item['text'] ) . $t->link( $item['button'], $item['url'] ), array( 'width' => '60%' ) ),
 					),
 					array(
-						'className' => 'bk-near',
+						'className' => 'mantrio-near',
 						'style'     => array(
 							'spacing' => array( 'padding' => array( 'top' => '28px', 'bottom' => '28px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
 							'border'  => array( 'top' => array( 'color' => $t->color['line'], 'width' => '1px', 'style' => 'solid' ) ),

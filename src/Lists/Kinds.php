@@ -4,10 +4,10 @@
  *
  * A kind is only a start. Once a list is made, its names and fields belong to the owner and are changed in the studio.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -300,7 +300,7 @@ final class Kinds {
 		 *
 		 * @param array[] $all
 		 */
-		$all = (array) apply_filters( 'blocklify_ai_list_kinds', $all );
+		$all = (array) apply_filters( 'mantrio_list_kinds', $all );
 
 		return $all;
 	}

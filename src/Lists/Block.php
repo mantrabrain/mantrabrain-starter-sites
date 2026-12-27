@@ -5,12 +5,12 @@
  *
  * Without the plugin the block shows what is saved in it: a link to the list.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Builder\Preview;
+use Mantrio\Builder\Preview;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,8 +19,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Block {
 
-	const BLOCK   = 'blocklify-ai/list';
-	const STYLE   = 'blocklify-ai-lists';
+	const BLOCK   = 'mantrio/list';
+	const STYLE   = 'mantrio-lists';
 	const LAYOUTS = array( 'cards', 'rows', 'table', 'lead', 'find' );
 
 	/**
@@ -58,9 +58,9 @@ final class Block {
 	 * The block.
 	 */
 	public static function register() {
-		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION, true );
-		wp_set_script_translations( 'blocklify-ai-list-block', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
-		wp_register_style( self::STYLE, false, array(), BLOCKLIFY_AI_VERSION );
+		wp_register_script( 'mantrio-list-block', plugins_url( 'assets/list-block.js', MANTRIO_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-server-side-render', \Mantrio\Blocks\Group::SCRIPT ), MANTRIO_VERSION, true );
+		wp_set_script_translations( 'mantrio-list-block', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
+		wp_register_style( self::STYLE, false, array(), MANTRIO_VERSION );
 
 		if ( is_admin() ) {
 			self::css();
@@ -71,7 +71,7 @@ final class Block {
 			array(
 				'api_version'           => 3,
 				'title'                 => __( 'List', 'mantrabrain-starter-sites' ),
-				'category'              => \Blocklify\Blocks\Group::SLUG,
+				'category'              => \Mantrio\Blocks\Group::SLUG,
 				'icon'                  => 'list-view',
 				'description'           => __( 'Entries of a list of your website: homes, jobs, places and the like.', 'mantrabrain-starter-sites' ),
 				'attributes'            => array(
@@ -89,7 +89,7 @@ final class Block {
 					'linkText' => array( 'type' => 'string', 'default' => '' ),
 				),
 				'supports'              => array( 'html' => false, 'align' => array( 'wide', 'full' ) ),
-				'editor_script_handles' => array( 'blocklify-ai-list-block' ),
+				'editor_script_handles' => array( 'mantrio-list-block' ),
 				'editor_style_handles'  => array( self::STYLE ),
 				'render_callback'       => array( __CLASS__, 'render' ),
 			)
@@ -137,7 +137,7 @@ final class Block {
 	 * @return string
 	 */
 	public static function read_css( $file ) {
-		return trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', file_get_contents( BLOCKLIFY_AI_DIR . 'assets/' . $file ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', file_get_contents( MANTRIO_DIR . 'assets/' . $file ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class Block {
 	 * @return string
 	 */
 	public static function render( $attrs ) {
-		return \Blocklify\Core\Text::still( self::draw( $attrs ) );
+		return \Mantrio\Core\Text::still( self::draw( $attrs ) );
 	}
 
 	/**
@@ -351,7 +351,7 @@ final class Block {
 		$fields  = array_values( array_intersect( (array) $attrs['fields'], array_keys( $list['fields'] ) ) );
 		$fields  = $fields || array( '-' ) === $attrs['fields'] ? $fields : array_keys( array_filter( wp_list_pluck( $list['fields'], 'card' ) ) );
 		$tone    = in_array( $attrs['tone'], array( 'light', 'soft', 'dark', 'brand' ), true ) ? $attrs['tone'] : 'light';
-		$class   = 'bk-list is-tone-' . $tone . ( $filters ? ' has-' . $filters : '' );
+		$class   = 'mantrio-list is-tone-' . $tone . ( $filters ? ' has-' . $filters : '' );
 
 		if ( ! empty( $attrs['align'] ) ) {
 			$class .= ' align' . sanitize_html_class( $attrs['align'] );
@@ -399,7 +399,7 @@ final class Block {
 
 		if ( ! $filters ) {
 			if ( '' === $html ) {
-				return self::$is_studio || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<div class="' . esc_attr( $class ) . '"><p class="bk-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'mantrabrain-starter-sites' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'mantrabrain-starter-sites' ) ) . '</p></div>' : '';
+				return self::$is_studio || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<div class="' . esc_attr( $class ) . '"><p class="mantrio-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'mantrabrain-starter-sites' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'mantrabrain-starter-sites' ) ) . '</p></div>' : '';
 			}
 
 			return '<div class="' . esc_attr( $class ) . '">' . $html . '</div>';
@@ -409,7 +409,7 @@ final class Block {
 
 		return '<div class="' . esc_attr( $class ) . '" id="' . self::anchor() . '">'
 			. self::form( $list, $asked, $filters, $here, $is_virtual, ! empty( $attrs['group'] ) )
-			. '<div class="bk-list__main">' . self::head( $list, $asked, $found['total'], $here, (string) $attrs['order'] )
+			. '<div class="mantrio-list__main">' . self::head( $list, $asked, $found['total'], $here, (string) $attrs['order'] )
 			. ( $html ? $html : self::nothing( $list, $asked, $here ) )
 			. self::numbers( $found, $asked, $here ) . '</div></div>';
 	}
@@ -453,7 +453,7 @@ final class Block {
 	 * @return string
 	 */
 	private static function anchor() {
-		return 'bk-list' . ( self::$turn > 1 ? '-' . self::$turn : '' );
+		return 'mantrio-list' . ( self::$turn > 1 ? '-' . self::$turn : '' );
 	}
 
 	/*
@@ -492,7 +492,7 @@ final class Block {
 			$html .= self::card( $item, $list, $fields, $photos, 'cards' === $show || ( 'lead' === $show && ! $i ) );
 		}
 
-		return '<ul class="bk-entries is-' . esc_attr( $show . ( $photos ? '' : ' is-plain' ) ) . '"' . ( 'cards' === $show ? ' style="--n:' . max( 1, min( 4, $columns ) ) . '"' : '' ) . '>' . $html . '</ul>';
+		return '<ul class="mantrio-entries is-' . esc_attr( $show . ( $photos ? '' : ' is-plain' ) ) . '"' . ( 'cards' === $show ? ' style="--n:' . max( 1, min( 4, $columns ) ) . '"' : '' ) . '>' . $html . '</ul>';
 	}
 
 	/**
@@ -519,11 +519,11 @@ final class Block {
 				continue;
 			}
 			if ( 'choice' === $field['type'] && '' === $badge && $photos && $is_large ) {
-				$badge = '<span class="bk-entry__badge">' . esc_html( $text ) . '</span>';
+				$badge = '<span class="mantrio-entry__badge">' . esc_html( $text ) . '</span>';
 			} elseif ( 'price' === $field['type'] && '' === $price ) {
-				$price = '<p class="bk-entry__price"><span class="bk-hide">' . esc_html( $field['label'] ) . ': </span>' . esc_html( $text ) . '</p>';
+				$price = '<p class="mantrio-entry__price"><span class="mantrio-hide">' . esc_html( $field['label'] ) . ': </span>' . esc_html( $text ) . '</p>';
 			} elseif ( 'place' === $field['type'] && '' === $place ) {
-				$place = '<p class="bk-entry__place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' . esc_html( $text ) . '</p>';
+				$place = '<p class="mantrio-entry__place"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>' . esc_html( $text ) . '</p>';
 			} else {
 				$facts .= '<li>' . self::fact( $text, $item['values'][ $key ], $field ) . '</li>';
 			}
@@ -532,13 +532,13 @@ final class Block {
 		$photo = '';
 
 		if ( $photos ) {
-			$photo = '<div class="bk-entry__photo">' . self::photo( $item, $is_large ? '(max-width:600px) 100vw, 400px' : '240px', $is_large ? 'medium_large' : 'medium' ) . $badge . '</div>';
+			$photo = '<div class="mantrio-entry__photo">' . self::photo( $item, $is_large ? '(max-width:600px) 100vw, 400px' : '240px', $is_large ? 'medium_large' : 'medium' ) . $badge . '</div>';
 		}
 
-		return '<li class="bk-entry' . ( $is_large ? ' is-large' : '' ) . '">' . $photo . '<div class="bk-entry__text">'
-			. ( $item['group'] || $item['sample'] ? '<p class="bk-entry__group">' . ( $item['sample'] ? '<span class="bk-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span> ' : '' ) . esc_html( $item['group'] ) . '</p>' : '' )
-			. '<h3 class="bk-entry__title"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a></h3>'
-			. $place . ( $facts ? '<ul class="bk-entry__facts">' . $facts . '</ul>' : '' ) . $price . '</div></li>';
+		return '<li class="mantrio-entry' . ( $is_large ? ' is-large' : '' ) . '">' . $photo . '<div class="mantrio-entry__text">'
+			. ( $item['group'] || $item['sample'] ? '<p class="mantrio-entry__group">' . ( $item['sample'] ? '<span class="mantrio-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span> ' : '' ) . esc_html( $item['group'] ) . '</p>' : '' )
+			. '<h3 class="mantrio-entry__title"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a></h3>'
+			. $place . ( $facts ? '<ul class="mantrio-entry__facts">' . $facts . '</ul>' : '' ) . $price . '</div></li>';
 	}
 
 	/**
@@ -557,7 +557,7 @@ final class Block {
 		$is_year  = 'number' === $field['type'] && $value >= 1900 && $value <= 2100;
 		$is_clear = ! in_array( $field['type'], array( 'date', 'number', 'price' ), true ) || ! empty( $field['unit'] ) || $is_year;
 
-		return '<span class="' . ( $is_clear ? 'bk-hide' : 'bk-entry__label' ) . '">' . esc_html( $field['label'] ) . ': </span>' . esc_html( $text );
+		return '<span class="' . ( $is_clear ? 'mantrio-hide' : 'mantrio-entry__label' ) . '">' . esc_html( $field['label'] ) . ': </span>' . esc_html( $text );
 	}
 
 	/**
@@ -578,7 +578,7 @@ final class Block {
 			return '<img src="' . esc_url( $item['src'] ) . '" alt="" loading="lazy">';
 		}
 
-		return '<span class="bk-entry__blank" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( trim( $item['title'] ), 0, 1 ) ) ) . '</span>';
+		return '<span class="mantrio-entry__blank" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( trim( $item['title'] ), 0, 1 ) ) ) . '</span>';
 	}
 
 	/**
@@ -608,7 +608,7 @@ final class Block {
 			$head .= '<th scope="col" class="is-' . esc_attr( $list['fields'][ $key ]['type'] ) . '">' . esc_html( $list['fields'][ $key ]['label'] ) . '</th>';
 		}
 		foreach ( $items as $item ) {
-			$rows .= '<tr><th scope="row"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a>' . ( $item['sample'] ? ' <span class="bk-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span>' : '' ) . '</th>';
+			$rows .= '<tr><th scope="row"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a>' . ( $item['sample'] ? ' <span class="mantrio-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span>' : '' ) . '</th>';
 
 			foreach ( $fields as $key ) {
 				$field = $list['fields'][ $key ];
@@ -619,7 +619,7 @@ final class Block {
 			$rows .= '</tr>';
 		}
 
-		return '<div class="bk-table"><table><thead><tr>' . $head . '</tr></thead><tbody>' . $rows . '</tbody></table></div>';
+		return '<div class="mantrio-table"><table><thead><tr>' . $head . '</tr></thead><tbody>' . $rows . '</tbody></table></div>';
 	}
 
 	/*
@@ -673,7 +673,7 @@ final class Block {
 					break;
 
 				case 'yes':
-					$parts[] = '<div class="bk-filter is-checks"><label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . checked( (bool) $now, true, false ) . '> ' . esc_html( $field['label'] ) . '</label></div>';
+					$parts[] = '<div class="mantrio-filter is-checks"><label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1"' . checked( (bool) $now, true, false ) . '> ' . esc_html( $field['label'] ) . '</label></div>';
 					break;
 
 				case 'choice':
@@ -693,21 +693,21 @@ final class Block {
 			}
 		}
 
-		$words  = '<div class="bk-filter is-words"><label for="' . self::anchor() . '-q">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</label><input type="search" id="' . self::anchor() . '-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"></div>';
+		$words  = '<div class="mantrio-filter is-words"><label for="' . self::anchor() . '-q">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</label><input type="search" id="' . self::anchor() . '-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"></div>';
 		$button = '<button type="submit">' . esc_html__( 'Show', 'mantrabrain-starter-sites' ) . '</button>';
 		$count  = count( array_diff_key( $asked['query'], array( 'l_q' => 1 ) ) );
 		$label  = esc_html__( 'Filters', 'mantrabrain-starter-sites' ) . ( $count ? ' <b>' . $count . '</b>' : '' );
-		$html   = '<form class="bk-list__form" role="search" method="get" action="' . esc_url( strtok( '#' === $here ? '#' : $here, '?' ) ) . '#' . self::anchor() . '" aria-label="' . esc_attr( $list['many'] ) . '">' . self::hidden( $here, $asked['sort'] );
+		$html   = '<form class="mantrio-list__form" role="search" method="get" action="' . esc_url( strtok( '#' === $here ? '#' : $here, '?' ) ) . '#' . self::anchor() . '" aria-label="' . esc_attr( $list['many'] ) . '">' . self::hidden( $here, $asked['sort'] );
 
 		if ( 'top' === $where ) {
 			$first = array_splice( $parts, 0, 2 );
 
-			return $html . '<div class="bk-list__line">' . $words . implode( '', $first ) . $button . '</div>'
-				. ( $parts ? '<details class="bk-list__more"><summary>' . $label . '</summary><div class="bk-list__parts">' . implode( '', $parts ) . '</div></details>' : '' ) . '</form>';
+			return $html . '<div class="mantrio-list__line">' . $words . implode( '', $first ) . $button . '</div>'
+				. ( $parts ? '<details class="mantrio-list__more"><summary>' . $label . '</summary><div class="mantrio-list__parts">' . implode( '', $parts ) . '</div></details>' : '' ) . '</form>';
 		}
 
-		return $html . '<div class="bk-list__line">' . $words . '</div>'
-			. ( $parts ? '<details class="bk-list__more"><summary>' . $label . '</summary><div class="bk-list__parts">' . implode( '', $parts ) . '</div></details>' : '' ) . $button . '</form>';
+		return $html . '<div class="mantrio-list__line">' . $words . '</div>'
+			. ( $parts ? '<details class="mantrio-list__more"><summary>' . $label . '</summary><div class="mantrio-list__parts">' . implode( '', $parts ) . '</div></details>' : '' ) . $button . '</form>';
 	}
 
 	/**
@@ -767,7 +767,7 @@ final class Block {
 			$html .= '<option value="' . esc_attr( $value ) . '"' . selected( (string) $value, $now, false ) . '>' . esc_html( $text ) . '</option>';
 		}
 
-		return '<div class="bk-filter"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">' . $html . '</select></div>';
+		return '<div class="mantrio-filter"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">' . $html . '</select></div>';
 	}
 
 	/**
@@ -783,7 +783,7 @@ final class Block {
 			$html .= '<label><input type="checkbox" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $choice ) . '"' . checked( in_array( $choice, $now, true ), true, false ) . '> ' . esc_html( $choice ) . '</label>';
 		}
 
-		return '<fieldset class="bk-filter is-checks"><legend>' . esc_html( $field['label'] ) . '</legend>' . $html . '</fieldset>';
+		return '<fieldset class="mantrio-filter is-checks"><legend>' . esc_html( $field['label'] ) . '</legend>' . $html . '</fieldset>';
 	}
 
 	/**
@@ -809,7 +809,7 @@ final class Block {
 			$html .= '<input ' . ( $is_date ? 'type="date"' : 'type="text" inputmode="decimal" placeholder="' . esc_attr( trim( $word . ' ' . ( '' !== $hint ? Values::short( $hint ) : '' ) ) ) . '"' ) . ' name="' . esc_attr( $name . '_' . $end ) . '" value="' . esc_attr( $value ) . '" aria-label="' . esc_attr( $field['label'] . ' ' . $word ) . '">';
 		}
 
-		return '<fieldset class="bk-filter is-range"><legend>' . esc_html( $field['label'] . ( $unit ? ' (' . $unit . ')' : '' ) ) . '</legend>' . $html . '</fieldset>';
+		return '<fieldset class="mantrio-filter is-range"><legend>' . esc_html( $field['label'] . ( $unit ? ' (' . $unit . ')' : '' ) ) . '</legend>' . $html . '</fieldset>';
 	}
 
 	/**
@@ -827,7 +827,7 @@ final class Block {
 		$chips = '';
 		$chip  = static function ( $text, $rest ) use ( $here ) {
 			/* translators: %s: a filter, for example Garden */
-			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'mantrabrain-starter-sites' ), $text ) ) . '">' . esc_html( $text ) . \Blocklify\Design\Classes::svg( 'x', 15 ) . '</a></li>';
+			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'mantrabrain-starter-sites' ), $text ) ) . '">' . esc_html( $text ) . \Mantrio\Design\Classes::svg( 'x', 15 ) . '</a></li>';
 		};
 
 		foreach ( $asked['query'] as $name => $value ) {
@@ -864,9 +864,9 @@ final class Block {
 		/* translators: %s: a number */
 		$sum = sprintf( _n( '%s result', '%s results', $total, 'mantrabrain-starter-sites' ), number_format_i18n( $total ) );
 
-		return '<div class="bk-list__head"><h2 class="bk-list__sum">' . esc_html( $sum ) . '</h2>'
-			. ( $total > 1 ? '<details class="bk-list__sort"><summary><span class="bk-hide">' . esc_html__( 'Order:', 'mantrabrain-starter-sites' ) . ' </span>' . esc_html( isset( $orders[ $now ] ) ? $orders[ $now ] : $orders['newest'] ) . '</summary><ul>' . $links . '</ul></details>' : '' )
-			. ( $chips ? '<ul class="bk-list__chips" aria-label="' . esc_attr__( 'Chosen filters', 'mantrabrain-starter-sites' ) . '">' . $chips . '<li><a class="is-all" href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'mantrabrain-starter-sites' ) . '</a></li></ul>' : '' ) . '</div>';
+		return '<div class="mantrio-list__head"><h2 class="mantrio-list__sum">' . esc_html( $sum ) . '</h2>'
+			. ( $total > 1 ? '<details class="mantrio-list__sort"><summary><span class="mantrio-hide">' . esc_html__( 'Order:', 'mantrabrain-starter-sites' ) . ' </span>' . esc_html( isset( $orders[ $now ] ) ? $orders[ $now ] : $orders['newest'] ) . '</summary><ul>' . $links . '</ul></details>' : '' )
+			. ( $chips ? '<ul class="mantrio-list__chips" aria-label="' . esc_attr__( 'Chosen filters', 'mantrabrain-starter-sites' ) . '">' . $chips . '<li><a class="is-all" href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'mantrabrain-starter-sites' ) . '</a></li></ul>' : '' ) . '</div>';
 	}
 
 	/**
@@ -876,7 +876,7 @@ final class Block {
 	 * @return string
 	 */
 	private static function nothing( $list, $asked, $here ) {
-		return '<div class="bk-list__none">' . ( $asked['query']
+		return '<div class="mantrio-list__none">' . ( $asked['query']
 			? '<p><strong>' . esc_html__( 'Nothing fits all of this.', 'mantrabrain-starter-sites' ) . '</strong> ' . esc_html__( 'Take away one of the filters, or look at everything.', 'mantrabrain-starter-sites' ) . '</p><p><a href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'mantrabrain-starter-sites' ) . '</a></p>'
 			: '<p>' . esc_html__( 'There is nothing here at the moment.', 'mantrabrain-starter-sites' ) . '</p>' ) . '</div>';
 	}
@@ -900,7 +900,7 @@ final class Block {
 		$link  = static function ( $page, $text, $more = '' ) use ( $query, $here ) {
 			return '<li><a href="' . esc_url( self::address( $here, $page > 1 ? $query + array( 'l_page' => $page ) : $query ) ) . '"' . $more . '>' . $text . '</a></li>';
 		};
-		$html  = $now > 1 ? $link( $now - 1, \Blocklify\Design\Classes::svg( 'arrow-left' ) . '<span class="bk-hide">' . esc_html__( 'Page before', 'mantrabrain-starter-sites' ) . '</span>', ' rel="prev"' ) : '';
+		$html  = $now > 1 ? $link( $now - 1, \Mantrio\Design\Classes::svg( 'arrow-left' ) . '<span class="mantrio-hide">' . esc_html__( 'Page before', 'mantrabrain-starter-sites' ) . '</span>', ' rel="prev"' ) : '';
 		$shown = 0;
 
 		for ( $page = 1; $page <= $last; $page++ ) {
@@ -912,9 +912,9 @@ final class Block {
 			}
 		}
 
-		$html .= $now < $last ? $link( $now + 1, '<span class="bk-hide">' . esc_html__( 'Next page', 'mantrabrain-starter-sites' ) . '</span>' . \Blocklify\Design\Classes::svg( 'arrow-right' ), ' rel="next"' ) : '';
+		$html .= $now < $last ? $link( $now + 1, '<span class="mantrio-hide">' . esc_html__( 'Next page', 'mantrabrain-starter-sites' ) . '</span>' . \Mantrio\Design\Classes::svg( 'arrow-right' ), ' rel="next"' ) : '';
 
-		return '<nav class="bk-list__pages" aria-label="' . esc_attr__( 'Pages', 'mantrabrain-starter-sites' ) . '"><ul>' . $html . '</ul></nav>';
+		return '<nav class="mantrio-list__pages" aria-label="' . esc_attr__( 'Pages', 'mantrabrain-starter-sites' ) . '"><ul>' . $html . '</ul></nav>';
 	}
 
 	/**
@@ -933,9 +933,9 @@ final class Block {
 			$pills .= '<li><a href="' . esc_url( self::address( $url, array( 'l_cat' => $id ) ) ) . '">' . esc_html( $name ) . '</a></li>';
 		}
 
-		return '<form class="bk-finder" role="search" method="get" action="' . esc_url( strtok( $url, '?' ) ) . '">' . self::hidden( $url )
+		return '<form class="mantrio-finder" role="search" method="get" action="' . esc_url( strtok( $url, '?' ) ) . '">' . self::hidden( $url )
 			/* translators: %s: what a list contains, for example Properties */
-			. '<label class="bk-hide" for="bk-find">' . esc_html( sprintf( __( 'Search: %s', 'mantrabrain-starter-sites' ), $list['many'] ) ) . '</label><input type="search" id="bk-find" name="l_q" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"><button type="submit">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>'
-			. ( count( $groups ) > 1 ? '<ul class="bk-pills" aria-label="' . esc_attr( $list['group'] ) . '">' . $pills . '</ul>' : '' );
+			. '<label class="mantrio-hide" for="mantrio-find">' . esc_html( sprintf( __( 'Search: %s', 'mantrabrain-starter-sites' ), $list['many'] ) ) . '</label><input type="search" id="mantrio-find" name="l_q" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"><button type="submit">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>'
+			. ( count( $groups ) > 1 ? '<ul class="mantrio-pills" aria-label="' . esc_attr( $list['group'] ) . '">' . $pills . '</ul>' : '' );
 	}
 }

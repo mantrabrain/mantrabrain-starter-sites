@@ -1,5 +1,5 @@
 /* The cart of Ambikly in the header. */
-.bk-head .ambikly-mini-cart__trigger{position:relative;justify-content:center;width:44px;height:44px;padding:0;border-radius:var(--bk-button-radius,10px)}
-.bk-head .ambikly-mini-cart__trigger svg{width:22px;height:22px}
-.bk-head .ambikly-mini-cart__trigger .ambikly-mini-cart__count{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font:600 11px/18px system-ui;font-family:var(--bk-font,inherit)}
-.bk-head .ambikly-mini-cart__count[data-count="0"]{display:none}
+.mantrio-head .ambikly-mini-cart__trigger{position:relative;justify-content:center;width:44px;height:44px;padding:0;border-radius:var(--mantrio-button-radius,10px)}
+.mantrio-head .ambikly-mini-cart__trigger svg{width:22px;height:22px}
+.mantrio-head .ambikly-mini-cart__trigger .ambikly-mini-cart__count{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font:600 11px/18px system-ui;font-family:var(--mantrio-font,inherit)}
+.mantrio-head .ambikly-mini-cart__count[data-count="0"]{display:none}

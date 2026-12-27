@@ -2,12 +2,12 @@
 /**
  * The AI client of WordPress itself (7.0 and newer), with the provider chosen under Settings > Connectors.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai\Providers;
+namespace Mantrio\Ai\Providers;
 
-use Blocklify\Ai\Provider;
+use Mantrio\Ai\Provider;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,12 +2,12 @@
 /**
  * What every AI provider has to offer. Extend this class to add one; see docs/ai-providers.md.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
-use Blocklify\Core\Settings;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

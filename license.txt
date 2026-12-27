@@ -1,4 +1,4 @@
-Mantrabrain Starter Sites - Starter Sites for Maintrabrain themes
+Mantrio - website builder, page builder and templates for WordPress (before 2.0: MantraBrain Starter Sites)
 
 Copyright 2016 by the contributors
 
@@ -18,11 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 This program incorporates work covered by the following copyright and
 permission notices:
 
-  Mantrabrain Starter Sites - Starter Sites for Maintrabrain themes
+  Mantrio, before 2.0 MantraBrain Starter Sites
 
-  Mantrabrain Starter Sites is Copyright (c) 2019 Mantrabrain
+  Mantrio is Copyright (c) 2019 Mantrabrain
 
-  Mantrabrain Starter Sites is released under the GPL
+  Mantrio is released under the GPL
 
 =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 

@@ -3,13 +3,13 @@
  * Sections made of posts, for news portals, magazines and blogs. They are lists of WordPress itself, so they change with
  * every new post and stay when the plugin goes.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\News\Stories;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\News\Stories;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -95,7 +95,7 @@ $words = static function ( $d, $t, $size, $level, $excerpt = 0, $gap = '10px' ) 
 	return $stack(
 		array(
 			$d['showtopic'] ? $piece( 'post-terms', array( 'term' => 'category' ), $look( $t->color( 'accent' ), '14px', array( 'typography' => array( 'fontWeight' => '600', 'lineHeight' => '1.4' ) ) ) ) : null,
-			$piece( 'post-title', array( 'level' => $level, 'isLink' => true ), $look( $t->color( 'heading' ), $size, array( 'typography' => array( 'fontWeight' => 'var(--bk-weight,700)', 'lineHeight' => false !== strpos( $size, 'vw' ) ? '1.14' : '1.32', 'letterSpacing' => '-0.01em' ) ) ) ),
+			$piece( 'post-title', array( 'level' => $level, 'isLink' => true ), $look( $t->color( 'heading' ), $size, array( 'typography' => array( 'fontWeight' => 'var(--mantrio-weight,700)', 'lineHeight' => false !== strpos( $size, 'vw' ) ? '1.14' : '1.32', 'letterSpacing' => '-0.01em' ) ) ) ),
 			$excerpt && $d['showexcerpt'] ? $piece( 'post-excerpt', array( 'excerptLength' => $excerpt ), $look( $small, $excerpt > 24 ? '18px' : '16px', array( 'typography' => array( 'lineHeight' => '1.6' ) ) ) ) : null,
 			$meta ? static function ( $top ) use ( $meta ) {
 				return Blocks::row( $meta, 'left', array( 'style' => array( 'spacing' => array( 'blockGap' => '8px', 'margin' => array( 'top' => $top, 'bottom' => '0' ) ) ) ) );
@@ -107,7 +107,7 @@ $words = static function ( $d, $t, $size, $level, $excerpt = 0, $gap = '10px' ) 
 
 /** Photo above, words below. */
 $story = static function ( $image, $text, $attrs = array() ) {
-	return Blocks::group( $image . $text, array_replace_recursive( array( 'className' => 'bk-story', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ) ) ), $attrs ) );
+	return Blocks::group( $image . $text, array_replace_recursive( array( 'className' => 'mantrio-story', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ) ) ), $attrs ) );
 };
 
 $under = static function ( $t, $space ) {
@@ -120,7 +120,7 @@ $under = static function ( $t, $space ) {
 /** Words on the left and a small photo on the right, so that the words stand in one line with and without photos. */
 $line = static function ( $d, $t, $size, $level, $excerpt = 0 ) use ( $words, $photo, $under ) {
 	return Blocks::row(
-		Blocks::group( $words( $d, $t, $size, $level, $excerpt, '6px' ), array( 'className' => 'bk-words' ) ) . $photo( $t, '1', 'medium', array( 'left' => '12px' ), 'bk-thumb' ),
+		Blocks::group( $words( $d, $t, $size, $level, $excerpt, '6px' ), array( 'className' => 'mantrio-words' ) ) . $photo( $t, '1', 'medium', array( 'left' => '12px' ), 'mantrio-thumb' ),
 		'space-between',
 		array( 'nowrap' => true, 'vertical' => 'top', 'style' => $under( $t, '18px' ) )
 	);
@@ -153,7 +153,7 @@ $list = static function ( $d, $inner, $o ) use ( $number ) {
 		$query['taxQuery'] = array( 'category' => array( $topic ) );
 	}
 
-	$query['blocklify'] = $own ? $own : array( 'plain' => true );
+	$query['mantrio'] = $own ? $own : array( 'plain' => true );
 	$columns            = isset( $o['columns'] ) ? (int) $o['columns'] : 1;
 	$widths             = array( 2 => '19rem', 3 => '16rem', 4 => '13rem' );
 	$width              = isset( $o['width'] ) ? $o['width'] : ( isset( $widths[ $columns ] ) ? $widths[ $columns ] : '' );
@@ -162,7 +162,7 @@ $list = static function ( $d, $inner, $o ) use ( $number ) {
 		'layout' => $columns > 1 ? array( 'type' => 'grid', 'columnCount' => $columns, 'minimumColumnWidth' => $width ) : array( 'type' => 'default' ),
 	);
 	$name               = 'stories-' . $id;
-	$class              = 'bk-stories ' . $o['class'] . ( $columns > 1 ? ' bk-in-' . $columns : '' );
+	$class              = 'mantrio-stories ' . $o['class'] . ( $columns > 1 ? ' mantrio-in-' . $columns : '' );
 	$pages              = '';
 
 	if ( ! empty( $o['pages'] ) ) {
@@ -209,7 +209,7 @@ $head = static function ( $d, $t ) {
 		'space-between',
 		array(
 			'vertical'  => 'center',
-			'className' => 'bk-storyhead',
+			'className' => 'mantrio-storyhead',
 			'style'     => array(
 				'spacing'  => array( 'padding' => array( 'top' => '14px' ), 'margin' => array( 'top' => '0', 'bottom' => '26px' ), 'blockGap' => '6px 24px' ),
 				'elements' => array( 'link' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ),
@@ -269,8 +269,8 @@ return array(
 
 			$level = '' !== $head( $d, $t ) ? 3 : 2;
 			$first = $number( $d, 'lead' );
-			$large = $list( $d, $story( $photo( $t, '3/2', 'large', array( 'bottom' => '18px' ) ), $words( $d, $t, 'clamp(28px,3.4vw,44px)', $level, 34, '12px' ) ), array( 'id' => $first, 'count' => 1, 'class' => 'bk-first', 'pinned' => true ) );
-			$small = $list( array( 'showauthor' => false, 'showexcerpt' => false ) + $d, $line( array( 'showauthor' => false ) + $d, $t, '18px', $level ), array( 'count' => (int) $d['count'] - 1, 'offset' => 1, 'class' => 'bk-rows', 'after' => $first ) );
+			$large = $list( $d, $story( $photo( $t, '3/2', 'large', array( 'bottom' => '18px' ) ), $words( $d, $t, 'clamp(28px,3.4vw,44px)', $level, 34, '12px' ) ), array( 'id' => $first, 'count' => 1, 'class' => 'mantrio-first', 'pinned' => true ) );
+			$small = $list( array( 'showauthor' => false, 'showexcerpt' => false ) + $d, $line( array( 'showauthor' => false ) + $d, $t, '18px', $level ), array( 'count' => (int) $d['count'] - 1, 'offset' => 1, 'class' => 'mantrio-rows', 'after' => $first ) );
 
 			return $t->section( $head( $d, $t ) . Blocks::columns( array( array( $large, array( 'width' => '62%' ) ), array( $small, array( 'width' => '38%' ) ) ), array( 'style' => array( 'spacing' => array( 'blockGap' => array( 'top' => '32px', 'left' => 'clamp(28px,4vw,52px)' ) ) ) ) ) );
 		},
@@ -291,8 +291,8 @@ return array(
 			$level = '' !== $head( $d, $t ) ? 3 : 2;
 			$first = $number( $d, 'topic' );
 			$small = array( 'showauthor' => false, 'showexcerpt' => false ) + $d;
-			$left  = $list( $d, $story( $photo( $t, '16/10', 'large', array( 'bottom' => '16px' ) ), $words( $d, $t, 'clamp(24px,2.5vw,32px)', $level, 24, '10px' ) ), array( 'id' => $first, 'count' => 1, 'class' => 'bk-first', 'pinned' => true ) );
-			$right = $list( $d, $story( $photo( $t, '16/10', 'medium_large', array( 'bottom' => '12px' ) ), $words( $small, $t, '18px', $level, 0, '6px' ) ), array( 'count' => (int) $d['count'] - 1, 'offset' => 1, 'columns' => (int) $d['count'] > 3 ? 2 : 1, 'width' => '11rem', 'gap' => '28px 24px', 'class' => 'bk-cards is-small', 'after' => $first ) );
+			$left  = $list( $d, $story( $photo( $t, '16/10', 'large', array( 'bottom' => '16px' ) ), $words( $d, $t, 'clamp(24px,2.5vw,32px)', $level, 24, '10px' ) ), array( 'id' => $first, 'count' => 1, 'class' => 'mantrio-first', 'pinned' => true ) );
+			$right = $list( $d, $story( $photo( $t, '16/10', 'medium_large', array( 'bottom' => '12px' ) ), $words( $small, $t, '18px', $level, 0, '6px' ) ), array( 'count' => (int) $d['count'] - 1, 'offset' => 1, 'columns' => (int) $d['count'] > 3 ? 2 : 1, 'width' => '11rem', 'gap' => '28px 24px', 'class' => 'mantrio-cards is-small', 'after' => $first ) );
 
 			return $t->section( $head( $d, $t ) . Blocks::columns( array( $left, $right ), array( 'style' => array( 'spacing' => array( 'blockGap' => array( 'top' => '32px', 'left' => 'clamp(28px,4vw,52px)' ) ) ) ) ) );
 		},
@@ -345,8 +345,8 @@ return array(
 				$post = $story( $photo( $t, '3/2', 'medium_large', array( 'bottom' => '14px' ) ), $words( $plain, $t, '17px', $top ? $level + 1 : $level, 0, '6px' ), array( 'style' => $under( $t, '16px' ) ) );
 
 				$columns[] = Library::spot( 'topics.' . $i ) . Blocks::group(
-					( $top ? Blocks::group( $top, array( 'className' => 'bk-storyhead', 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '12px' ), 'margin' => array( 'top' => '0', 'bottom' => '18px' ) ), 'elements' => array( 'link' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), 'border' => array( 'top' => array( 'color' => $t->color( 'heading' ), 'width' => '2px', 'style' => 'solid' ) ) ) ) ) : '' )
-					. $list( $plain, $post, array( 'topic' => $topic, 'count' => $d['count'], 'gap' => '0px', 'class' => 'bk-column', 'fill' => (bool) $there, 'offset' => 0, 'id' => null === $topic ? 0 : 10 * ( abs( crc32( wp_json_encode( array( $plain, $i ) ) ) ) % 100000 ) + 2 + $i ) )
+					( $top ? Blocks::group( $top, array( 'className' => 'mantrio-storyhead', 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '12px' ), 'margin' => array( 'top' => '0', 'bottom' => '18px' ) ), 'elements' => array( 'link' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ), 'border' => array( 'top' => array( 'color' => $t->color( 'heading' ), 'width' => '2px', 'style' => 'solid' ) ) ) ) ) : '' )
+					. $list( $plain, $post, array( 'topic' => $topic, 'count' => $d['count'], 'gap' => '0px', 'class' => 'mantrio-column', 'fill' => (bool) $there, 'offset' => 0, 'id' => null === $topic ? 0 : 10 * ( abs( crc32( wp_json_encode( array( $plain, $i ) ) ) ) % 100000 ) + 2 + $i ) )
 				);
 			}
 
@@ -364,7 +364,7 @@ return array(
 			$empty   = $waiting( $d, $t, 3 );
 			$columns = (int) substr( $d['columns'], 3 );
 
-			return $t->section( $top . ( $empty ? $empty : $list( $d, $line( $d, $t, '18px', '' !== $top ? 3 : 2, 18 ), array( 'count' => $d['count'], 'columns' => $columns, 'gap' => '0px clamp(24px,4vw,52px)', 'class' => 'bk-rows' ) ) ) );
+			return $t->section( $top . ( $empty ? $empty : $list( $d, $line( $d, $t, '18px', '' !== $top ? 3 : 2, 18 ), array( 'count' => $d['count'], 'columns' => $columns, 'gap' => '0px clamp(24px,4vw,52px)', 'class' => 'mantrio-rows' ) ) ) );
 		},
 	),
 	'news-line'    => array(
@@ -378,7 +378,7 @@ return array(
 			$empty = $waiting( $d, $t, 0 );
 			$plain = array( 'showtopic' => false, 'showauthor' => false, 'showexcerpt' => false, 'fresh' => false ) + $d;
 			$label = '' !== $d['title'] ? Blocks::paragraph( $d['title'], array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ), 'color' => array( 'text' => $t->color( 'accent' ) ), 'typography' => array( 'fontSize' => '15px', 'fontWeight' => '700' ) ) ) ) : '';
-			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 0, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'bk-line', 'quiet' => true ) );
+			$news  = $empty ? $empty : $list( $plain, $words( $plain, $t, '15px', 0, 0, '3px' ), array( 'count' => $d['count'], 'columns' => (int) $d['count'], 'gap' => '12px 28px', 'class' => 'mantrio-line', 'quiet' => true ) );
 			$pad   = array( 'top' => '18px', 'bottom' => '18px', 'left' => '24px', 'right' => '24px' );
 
 			return $t->section(
@@ -399,7 +399,7 @@ return array(
 			$empty   = $waiting( $d, $t, $columns );
 			$post    = $story( $photo( $t, '3/2', 'medium_large', array( 'bottom' => '16px' ) ), $words( $d, $t, 4 === $columns ? '19px' : '21px', '' !== $top ? 3 : 2, 18 ) );
 
-			return $t->section( $top . ( $empty ? $empty : $list( $d, $post, array( 'count' => $d['count'], 'columns' => $columns, 'gap' => 'clamp(32px,4vw,48px) clamp(20px,2.6vw,32px)', 'class' => 'bk-cards', 'pages' => 'nopages' === $d['pages'] ? '' : $d['pages'], 'ink' => $t->color( 'heading' ) ) ) ) );
+			return $t->section( $top . ( $empty ? $empty : $list( $d, $post, array( 'count' => $d['count'], 'columns' => $columns, 'gap' => 'clamp(32px,4vw,48px) clamp(20px,2.6vw,32px)', 'class' => 'mantrio-cards', 'pages' => 'nopages' === $d['pages'] ? '' : $d['pages'], 'ink' => $t->color( 'heading' ) ) ) ) );
 		},
 	),
 	'news-journal' => array(
@@ -412,7 +412,7 @@ return array(
 			$top   = $head( $d, $t );
 			$empty = $waiting( $d, $t, 1 );
 			$post  = $story( $photo( $t, '16/9', 'large', array( 'bottom' => '22px' ) ), $words( $d, $t, 'clamp(26px,3vw,36px)', '' !== $top ? 3 : 2, 45, '12px' ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'bottom' => 'clamp(48px,6vw,80px)' ) ) ) ) );
-			$inner = $top . ( $empty ? $empty : $list( $d, $post, array( 'count' => $d['count'], 'gap' => '0px', 'class' => 'bk-journal', 'pages' => 'nopages' === $d['pages'] ? '' : $d['pages'], 'ink' => $t->color( 'heading' ) ) ) );
+			$inner = $top . ( $empty ? $empty : $list( $d, $post, array( 'count' => $d['count'], 'gap' => '0px', 'class' => 'mantrio-journal', 'pages' => 'nopages' === $d['pages'] ? '' : $d['pages'], 'ink' => $t->color( 'heading' ) ) ) );
 
 			return $t->section( Blocks::group( $inner, array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '760px' ) ) ) );
 		},

@@ -4,14 +4,14 @@
  *
  * The link holds a long secret and ends by itself. Whoever has it sees the pages and the notes and nothing else.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Text;
-use Blocklify\Core\Settings;
-use Blocklify\Rest\Api;
+use Mantrio\Core\Text;
+use Mantrio\Core\Settings;
+use Mantrio\Rest\Api;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Share {
 
-	const OPTION = 'blocklify_ai_share_';
+	const OPTION = 'mantrio_share_';
 	const DAYS   = array( 7, 30, 90 );
 	const NOTES  = 200;
 
@@ -154,7 +154,7 @@ final class Share {
 	 * @return string
 	 */
 	private static function address( $link, $page = '' ) {
-		return add_query_arg( array_filter( array( 'blocklify_share' => $link, 'bk_page' => $page ) ), home_url( '/' ) );
+		return add_query_arg( array_filter( array( 'mantrio_share' => $link, 'mantrio_page' => $page ) ), home_url( '/' ) );
 	}
 
 	/**
@@ -168,10 +168,10 @@ final class Share {
 			$pages[] = array( 'id' => $page['id'], 'title' => $page['title'], 'url' => self::url( $page['id'] ) );
 		}
 
-		wp_enqueue_script( 'blocklify-ai-share', plugins_url( 'assets/share.js', BLOCKLIFY_AI_FILE ), array(), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/share.js' ), true );
+		wp_enqueue_script( 'mantrio-share', plugins_url( 'assets/share.js', MANTRIO_FILE ), array(), MANTRIO_VERSION . '.' . filemtime( MANTRIO_DIR . 'assets/share.js' ), true );
 		wp_add_inline_script(
-			'blocklify-ai-share',
-			'var blocklifyShare=' . wp_json_encode(
+			'mantrio-share',
+			'var mantrioShare=' . wp_json_encode(
 				array(
 					'link'  => self::$link,
 					'rest'  => rest_url( Api::SPACE . '/note' ),
@@ -242,7 +242,7 @@ final class Share {
 			return new \WP_Error( 'share_empty', __( 'Write a few words first.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
-		$who   = 'blocklify_ai_note_' . substr( wp_hash( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ), 0, 20 );
+		$who   = 'mantrio_note_' . substr( wp_hash( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ), 0, 20 );
 		$times = (int) get_transient( $who );
 
 		if ( $times >= 20 ) {
@@ -292,16 +292,16 @@ final class Share {
 	private static function mail( $site, $note, $user_id ) {
 		$user = $user_id ? get_userdata( $user_id ) : null;
 
-		if ( ! $user || ! user_can( $user, 'edit_pages' ) || get_transient( 'blocklify_ai_told_' . $site['id'] ) ) {
+		if ( ! $user || ! user_can( $user, 'edit_pages' ) || get_transient( 'mantrio_told_' . $site['id'] ) ) {
 			return;
 		}
-		set_transient( 'blocklify_ai_told_' . $site['id'], 1, HOUR_IN_SECONDS );
+		set_transient( 'mantrio_told_' . $site['id'], 1, HOUR_IN_SECONDS );
 
 		wp_mail(
 			$user->user_email,
 			/* translators: %s: name of a website */
 			sprintf( __( 'A note about "%s"', 'mantrabrain-starter-sites' ), $site['title'] ),
-			( $note['name'] ? $note['name'] . ":\n\n" : '' ) . $note['text'] . "\n\n--\n" . __( 'All notes are in the studio. For more notes within the next hour no mail is sent.', 'mantrabrain-starter-sites' ) . "\n" . blocklify_ai_url( 'studio/' . $site['id'] )
+			( $note['name'] ? $note['name'] . ":\n\n" : '' ) . $note['text'] . "\n\n--\n" . __( 'All notes are in the studio. For more notes within the next hour no mail is sent.', 'mantrabrain-starter-sites' ) . "\n" . mantrio_url( 'studio/' . $site['id'] )
 		);
 	}
 

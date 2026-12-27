@@ -2,10 +2,10 @@
 /**
  * Installs and activates the plugins a starter site needs.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
 defined( 'ABSPATH' ) || exit;
 

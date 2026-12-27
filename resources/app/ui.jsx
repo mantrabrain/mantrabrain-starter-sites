@@ -7,23 +7,27 @@ import { useKey, boot, photoByName } from './core.js';
 const cx = ( ...names ) => names.filter( Boolean ).join( ' ' );
 
 export const Icon = ( { name, size = 18 } ) => (
-	<svg className={ /^(arrow|chevron)-(left|right)$/.test( name ) ? 'bk-icon is-way' : 'bk-icon' } width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={ { __html: icons[ name ] || '' } } />
+	<svg className={ /^(arrow|chevron)-(left|right)$/.test( name ) ? 'mantrio-icon is-way' : 'mantrio-icon' } width={ size } height={ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={ { __html: icons[ name ] || '' } } />
 );
 
-export const Spinner = ( { size = 18 } ) => <span className="bk-spin"><Icon name="loader-circle" size={ size } /></span>;
+export const Spinner = ( { size = 18 } ) => <span className="mantrio-spin"><Icon name="loader-circle" size={ size } /></span>;
 
-/* A page made of blocks, a header, a side and a content, that together are a B. */
+/* Eleven cubes that make an M. */
 export const Logo = () => (
-	<svg className="bk-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+	<svg className="mantrio-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
 		<rect width="28" height="28" rx="7" fill="#0f7a55" />
-		<path d="M8.8 5h8.2a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-10.4a0.6 0.6 0 0 1-0.6-0.6v-4.6a2.8 2.8 0 0 1 2.8-2.8zM12.6 14h5.9a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-5.9a0.6 0.6 0 0 1-0.6-0.6v-7.8a0.6 0.6 0 0 1 0.6-0.6z" fill="#fff" />
-		<path d="M6.6 14h3.8a0.6 0.6 0 0 1 0.6 0.6v7.8a0.6 0.6 0 0 1-0.6 0.6h-1.6a2.8 2.8 0 0 1-2.8-2.8v-5.6a0.6 0.6 0 0 1 0.6-0.6z" fill="#ffc34d" />
+		<path fill="#fff" d="M7.47 5A0.42 0.42 0 0 1 7.89 5L14 8.53L20.11 5A0.42 0.42 0 0 1 20.53 5L23.27 6.58A0.42 0.42 0 0 1 23.43 6.73L17.16 10.35L14 8.53L10.84 10.35L4.57 6.73A0.42 0.42 0 0 1 4.73 6.58z" />
+		<path fill="#d6ede3" d="M7.68 23.06A0.42 0.42 0 0 1 7.47 23L4.73 21.42A0.42 0.42 0 0 1 4.52 21.06L4.52 6.94A0.42 0.42 0 0 1 4.57 6.73L10.84 10.35L10.84 14L7.68 12.18zM20.32 23.06A0.42 0.42 0 0 1 20.11 23L17.37 21.42A0.42 0.42 0 0 1 17.16 21.06L17.16 14L20.32 12.18z" />
+		<path fill="#7dc0a2" d="M7.68 12.18L10.84 14L10.84 21.06A0.42 0.42 0 0 1 10.63 21.42L7.89 23A0.42 0.42 0 0 1 7.68 23.06zM20.32 12.18L17.16 14L17.16 10.35L23.43 6.73A0.42 0.42 0 0 1 23.48 6.94L23.48 21.06A0.42 0.42 0 0 1 23.27 21.42L20.53 23A0.42 0.42 0 0 1 20.32 23.06z" />
+		<path fill="#ffe6b0" d="M14 12.18L10.84 10.35L14 8.53L17.16 10.35z" />
+		<path fill="#ffc34d" d="M10.84 10.35L14 12.18L14 15.76A0.42 0.42 0 0 1 13.79 15.7L10.84 14z" />
+		<path fill="#e0981a" d="M17.16 10.35L17.16 14L14.21 15.7A0.42 0.42 0 0 1 14 15.76L14 12.18z" />
 	</svg>
 );
 
 export const Button = ( { kind = 'plain', icon, busy, children, href, small, className, label, iconEnd, ...rest } ) => {
 	const props = {
-		className: cx( 'bk-btn', 'is-' + kind, small && 'is-small', ! children && 'is-icon', className ),
+		className: cx( 'mantrio-btn', 'is-' + kind, small && 'is-small', ! children && 'is-icon', className ),
 		...( label ? { 'aria-label': label, title: label } : {} ),
 		...rest,
 	};
@@ -38,16 +42,16 @@ export const Button = ( { kind = 'plain', icon, busy, children, href, small, cla
 };
 
 export const Notice = ( { kind = 'info', children, action, onClose } ) => (
-	<div className={ cx( 'bk-notice', 'is-' + kind ) } role={ kind === 'error' ? 'alert' : 'status' }>
+	<div className={ cx( 'mantrio-notice', 'is-' + kind ) } role={ kind === 'error' ? 'alert' : 'status' }>
 		<Icon name={ kind === 'error' || kind === 'warning' ? 'triangle-alert' : kind === 'success' ? 'check' : 'info' } />
-		<div className="bk-notice__text">{ children }</div>
+		<div className="mantrio-notice__text">{ children }</div>
 		{ action }
 		{ onClose && <Button small icon="x" kind="ghost" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ onClose } /> }
 	</div>
 );
 
 export const Empty = ( { icon, title, children, action } ) => (
-	<div className="bk-empty">
+	<div className="mantrio-empty">
 		<i><Icon name={ icon } size={ 24 } /></i>
 		<h2>{ title }</h2>
 		<p>{ children }</p>
@@ -57,22 +61,22 @@ export const Empty = ( { icon, title, children, action } ) => (
 
 /* A surface with a title: what belongs together stands on one. */
 export const Card = ( { title, help, action, children, className } ) => (
-	<section className={ cx( 'bk-panel', className ) }>
+	<section className={ cx( 'mantrio-panel', className ) }>
 		{ title && <header><div><h2>{ title }</h2>{ help && <p>{ help }</p> }</div>{ action }</header> }
 		{ children }
 	</section>
 );
 
-export const Badge = ( { kind = 'plain', children } ) => <span className={ 'bk-badge is-' + kind }>{ children }</span>;
+export const Badge = ( { kind = 'plain', children } ) => <span className={ 'mantrio-badge is-' + kind }>{ children }</span>;
 
 /* Form fields. */
 export const Field = ( { label, help, error, children, inline } ) => {
 	const id = useId();
 	return (
-		<div className={ cx( 'bk-field', inline && 'is-inline', error && 'has-error' ) }>
+		<div className={ cx( 'mantrio-field', inline && 'is-inline', error && 'has-error' ) }>
 			<label htmlFor={ id }>{ label }</label>
 			{ children( { id, 'aria-describedby': help || error ? id + 'h' : undefined, 'aria-invalid': error ? true : undefined } ) }
-			{ ( error || help ) && <p id={ id + 'h' } className={ error ? 'bk-field__error' : 'bk-field__help' }>{ error || help }</p> }
+			{ ( error || help ) && <p id={ id + 'h' } className={ error ? 'mantrio-field__error' : 'mantrio-field__help' }>{ error || help }</p> }
 		</div>
 	);
 };
@@ -98,7 +102,7 @@ export const Select = ( { label, help, error, value, onChange, options, ...rest 
 export const Toggle = ( { label, help, checked, onChange, disabled } ) => {
 	const id = useId();
 	return (
-		<div className={ cx( 'bk-toggle', disabled && 'is-disabled' ) }>
+		<div className={ cx( 'mantrio-toggle', disabled && 'is-disabled' ) }>
 			<input type="checkbox" role="switch" id={ id } checked={ !! checked } disabled={ disabled } onChange={ ( e ) => onChange( e.target.checked ) } aria-describedby={ help ? id + 'h' : undefined } />
 			<div>
 				<label htmlFor={ id }>{ label }</label>
@@ -112,8 +116,8 @@ export const Toggle = ( { label, help, checked, onChange, disabled } ) => {
 export const Choice = ( { label, value, onChange, options, hideLabel, help } ) => {
 	const name = useId();
 	return (
-		<div className="bk-choice" role="radiogroup" aria-labelledby={ name + 'l' }>
-			<span id={ name + 'l' } className={ hideLabel ? 'screen-reader-text' : 'bk-choice__label' }>{ label }</span>
+		<div className="mantrio-choice" role="radiogroup" aria-labelledby={ name + 'l' }>
+			<span id={ name + 'l' } className={ hideLabel ? 'screen-reader-text' : 'mantrio-choice__label' }>{ label }</span>
 			<div>
 				{ options.map( ( [ v, text, icon ] ) => (
 					<label key={ v } className={ value === v ? 'is-on' : '' } title={ icon ? text : undefined }>
@@ -122,7 +126,7 @@ export const Choice = ( { label, value, onChange, options, hideLabel, help } ) =
 					</label>
 				) ) }
 			</div>
-			{ help && <p className="bk-field__help">{ help }</p> }
+			{ help && <p className="mantrio-field__help">{ help }</p> }
 		</div>
 	);
 };
@@ -130,7 +134,7 @@ export const Choice = ( { label, value, onChange, options, hideLabel, help } ) =
 export const Range = ( { label, value, onChange, min, max, step = 1, unit = '' } ) => (
 	<Field label={ label }>
 		{ ( a ) => (
-			<div className="bk-range">
+			<div className="mantrio-range">
 				<input type="range" { ...a } min={ min } max={ max } step={ step } value={ value } onChange={ ( e ) => onChange( Number( e.target.value ) ) } />
 				<output>{ value }{ unit }</output>
 			</div>
@@ -146,7 +150,7 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 		const back = document.activeElement;
 		ref.current.showModal();
 		// The browser takes the first button, which is Close. The title says more, and shows no ring.
-		if ( document.activeElement?.closest( '.bk-dialog__box>header' ) ) {
+		if ( document.activeElement?.closest( '.mantrio-dialog__box>header' ) ) {
 			ref.current.querySelector( 'h2' ).focus();
 		}
 		return () => back && back.isConnected && back.focus && back.focus();
@@ -154,8 +158,8 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 	return createPortal(
 		<dialog
 			ref={ ref }
-			className={ cx( 'bk-app bk-dialog', wide && 'is-wide', className ) }
-			data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }
+			className={ cx( 'mantrio-app mantrio-dialog', wide && 'is-wide', className ) }
+			data-theme={ document.getElementById( 'mantrio' )?.dataset.theme }
 			aria-labelledby={ id }
 			onCancel={ ( e ) => {
 				// React passes on what happens in a dialog that was opened from this one.
@@ -167,12 +171,12 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 			} }
 			onMouseDown={ ( e ) => e.target === ref.current && ! locked && onClose() }
 		>
-			<div className="bk-dialog__box">
+			<div className="mantrio-dialog__box">
 				<header>
 					<h2 id={ id } tabIndex="-1">{ title }</h2>
 					{ ! locked && <Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ onClose } /> }
 				</header>
-				<div className="bk-dialog__body">{ children }</div>
+				<div className="mantrio-dialog__body">{ children }</div>
 				{ footer && <footer>{ footer }</footer> }
 			</div>
 		</dialog>,
@@ -228,9 +232,9 @@ export const Toasts = () => {
 	};
 	drop = ( about ) => set( ( l ) => ( l.some( ( x ) => x.about === about ) ? l.filter( ( x ) => x.about !== about ) : l ) );
 	return createPortal(
-		<div className="bk-app bk-toasts" aria-live="polite" data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }>
+		<div className="mantrio-app mantrio-toasts" aria-live="polite" data-theme={ document.getElementById( 'mantrio' )?.dataset.theme }>
 			{ list.map( ( item ) => (
-				<div key={ item.id } className={ cx( 'bk-toast', item.kind && 'is-' + item.kind ) }>
+				<div key={ item.id } className={ cx( 'mantrio-toast', item.kind && 'is-' + item.kind ) }>
 					<span>{ item.text }</span>
 					{ item.action && <button type="button" onClick={ () => {
 						item.action.run();
@@ -288,7 +292,7 @@ export const PointMenu = ( { x, y, groups, onClose } ) => {
 		};
 	}, [] );
 	return createPortal(
-		<div className="bk-app bk-menu is-point" data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme } style={ at } ref={ ref } onKeyDown={ ( e ) => {
+		<div className="mantrio-app mantrio-menu is-point" data-theme={ document.getElementById( 'mantrio' )?.dataset.theme } style={ at } ref={ ref } onKeyDown={ ( e ) => {
 			e.key === 'Tab' && onClose();
 			menuKeys( e, ref.current, onClose );
 		} } onContextMenu={ ( e ) => e.preventDefault() }>
@@ -334,7 +338,7 @@ export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
 	// The entry that was pressed is gone. Without this, the next key would start at the top of the page.
 	const back = () => setTimeout( () => document.activeElement === document.body && ref.current?.querySelector( 'button' )?.focus(), 60 );
 	return (
-		<div className="bk-menu" ref={ ref } onKeyDown={ keys }>
+		<div className="mantrio-menu" ref={ ref } onKeyDown={ keys }>
 			<Button kind="ghost" icon={ icon } label={ label } aria-haspopup="menu" aria-expanded={ open } onClick={ () => setOpen( ! open ) } />
 			{ open && (
 				<div role="menu">
@@ -370,7 +374,7 @@ export const Mini = ( { src, title, width = 1280 } ) => {
 		};
 	}, [] );
 	return (
-		<div className={ cx( 'bk-mini', ready && 'is-ready' ) } ref={ ref }>
+		<div className={ cx( 'mantrio-mini', ready && 'is-ready' ) } ref={ ref }>
 			{ seen && <iframe src={ src } title={ title } tabIndex="-1" aria-hidden="true" loading="lazy" style={ { width, height: 100 / scale + '%', transform: `scale(${ scale })` } } onLoad={ () => setReady( true ) } /> }
 		</div>
 	);
@@ -425,7 +429,7 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 	const list = boot.photos.filter( ( p ) => ! find || ( p.name + ' ' + p.alt ).toLowerCase().includes( find.toLowerCase() ) );
 	return (
 		<Dialog title={ __( 'Change the photo', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide>
-			<div className="bk-pick__top">
+			<div className="mantrio-pick__top">
 				{ boot.can.upload && <Button kind="primary" icon="upload" onClick={ () => {
 					onClose();
 					pickFromLibrary( onPick );
@@ -436,7 +440,7 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 					onClose();
 				} }>{ __( 'No photo', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
-			<div className="bk-pick">
+			<div className="mantrio-pick">
 				{ list.map( ( p ) => (
 					<button type="button" key={ p.name } className={ value === p.name ? 'is-on' : '' } aria-pressed={ value === p.name } onClick={ () => {
 						onPick( p.name );

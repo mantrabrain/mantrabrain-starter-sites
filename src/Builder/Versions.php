@@ -6,13 +6,13 @@
  * hours in detail, after that one a day. Those with a name stay until somebody removes them. All are packed together in
  * one option that is only read when somebody asks for them.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Settings;
-use Blocklify\Core\Text;
+use Mantrio\Core\Settings;
+use Mantrio\Core\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Versions {
 
-	const OPTION = 'blocklify_ai_versions_';
+	const OPTION = 'mantrio_versions_';
 	const EVERY  = 600;
 	const AUTO   = 20;
 	const NAMED  = 30;

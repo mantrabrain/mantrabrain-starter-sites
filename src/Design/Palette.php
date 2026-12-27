@@ -5,10 +5,10 @@
  * A colour is one of the roles (primary, soft, ...), one of the own colours of the website (c1, c2, ...), or a plain
  * value such as #ffcc00. The first two follow the look when it changes.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -69,7 +69,7 @@ final class Palette {
 	public static function css( $ref, $tokens ) {
 		$hex = self::hex( $ref, $tokens );
 
-		return '' === $hex || '#' === $ref[0] ? $hex : 'var(--bk-' . $ref . ',' . $hex . ')';
+		return '' === $hex || '#' === $ref[0] ? $hex : 'var(--mantrio-' . $ref . ',' . $hex . ')';
 	}
 
 	/**
@@ -204,7 +204,7 @@ final class Palette {
 			) : null;
 		}
 
-		$photo = 'photo' === $bg['kind'] && ! $is_cover ? \Blocklify\Builder\Photos::get( $bg['photo'] ) : null;
+		$photo = 'photo' === $bg['kind'] && ! $is_cover ? \Mantrio\Builder\Photos::get( $bg['photo'] ) : null;
 
 		if ( ! $photo && ( ! $is_cover || 'photo' !== $bg['kind'] ) ) {
 			return null;

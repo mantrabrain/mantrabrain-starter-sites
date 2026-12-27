@@ -2,14 +2,14 @@
 /**
  * The themes and the starter sites the plugin knows. Themes add their own here.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Themes;
+namespace Mantrio\Themes;
 
-use Blocklify\Core\Settings;
-use Blocklify\Import\Plugins;
-use Blocklify\Import\Remote;
+use Mantrio\Core\Settings;
+use Mantrio\Import\Plugins;
+use Mantrio\Import\Remote;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -111,7 +111,7 @@ final class Registry {
 			$themes[ $slug ]['folder'] = isset( $folders[ $slug ] ) ? sanitize_file_name( $folders[ $slug ] ) : '';
 		}
 
-		return (array) apply_filters( 'blocklify_ai_themes', $themes );
+		return (array) apply_filters( 'mantrio_themes', $themes );
 	}
 
 	/**
@@ -174,7 +174,7 @@ final class Registry {
 
 		$own = array();
 
-		foreach ( array_merge( require BLOCKLIFY_AI_DIR . 'src/Builder/kits.php', self::$sites ) as $slug => $args ) {
+		foreach ( array_merge( require MANTRIO_DIR . 'src/Builder/kits.php', self::$sites ) as $slug => $args ) {
 			$site               = self::normalise( $slug, $args );
 			$own[ $site['id'] ] = $site;
 		}
@@ -188,7 +188,7 @@ final class Registry {
 			}
 		);
 
-		return (array) apply_filters( 'blocklify_ai_starter_sites', $sites );
+		return (array) apply_filters( 'mantrio_starter_sites', $sites );
 	}
 
 	/**

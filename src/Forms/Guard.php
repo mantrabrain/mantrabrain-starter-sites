@@ -3,13 +3,13 @@
  * Help from outside against spam. Both are off until the owner switches them on; without them a hidden field, the time
  * somebody needs, limits and a list of words do the work.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Forms;
+namespace Mantrio\Forms;
 
-use Blocklify\Ai\Keys;
-use Blocklify\Core\Settings;
+use Mantrio\Ai\Keys;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Guard {
 
-	const SCRIPT = 'blocklify-ai-turnstile';
+	const SCRIPT = 'mantrio-turnstile';
 
 	/**
 	 * @return array
@@ -70,7 +70,7 @@ final class Guard {
 		}
 
 		return '<div class="cf-turnstile" data-sitekey="' . esc_attr( $key ) . '" data-size="flexible" data-theme="' . ( $is_dark ? 'dark' : 'light' ) . '"></div>'
-			. '<noscript><p class="bk-form__note">' . esc_html__( 'Please switch on JavaScript to send this form.', 'mantrabrain-starter-sites' ) . '</p></noscript>';
+			. '<noscript><p class="mantrio-form__note">' . esc_html__( 'Please switch on JavaScript to send this form.', 'mantrabrain-starter-sites' ) . '</p></noscript>';
 	}
 
 	/**

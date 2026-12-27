@@ -1,25 +1,25 @@
 # Starter sites and themes
 
-Any theme or plugin can offer starter sites and tell Blocklify how to behave with a theme. There are two kinds of
+Any theme or plugin can offer starter sites and tell Mantrio how to behave with a theme. There are two kinds of
 starter sites:
 
 | Kind | Made of | What people do with it |
 | --- | --- | --- |
 | Pack | Files: a WordPress export, and optionally widgets, customizer settings and products | Import it, undo it |
-| Kit | Sections of Blocklify, written down as an array | Open it in the studio, change it, launch it |
+| Kit | Sections of Mantrio, written down as an array | Open it in the studio, change it, launch it |
 
-Call the functions below on `init` or earlier, for example from `functions.php`. They exist only while Blocklify is
+Call the functions below on `init` or earlier, for example from `functions.php`. They exist only while Mantrio is
 active, so check first.
 
 ## A pack in your theme
 
 ```php
 add_action( 'after_setup_theme', function () {
-	if ( ! function_exists( 'blocklify_ai_register_starter_site' ) ) {
+	if ( ! function_exists( 'mantrio_register_starter_site' ) ) {
 		return;
 	}
 
-	blocklify_ai_register_starter_site( 'my-theme-bakery', array(
+	mantrio_register_starter_site( 'my-theme-bakery', array(
 		'title'       => 'Bakery',
 		'description' => 'Bread, cakes and a page for orders.',
 		'theme'       => 'my-theme',
@@ -61,10 +61,10 @@ Only `title` and `content` are required.
 theme or a plugin. Files elsewhere are refused. A file may have up to 50 MB.
 
 A customizer file changes only settings of its theme, `woocommerce_*` and `gutentor*` options. Allow more with the filter
-`blocklify_ai_import_options`, which gets a list of beginnings of option names:
+`mantrio_import_options`, which gets a list of beginnings of option names:
 
 ```php
-add_filter( 'blocklify_ai_import_options', function ( $starts ) {
+add_filter( 'mantrio_import_options', function ( $starts ) {
 	$starts[] = 'my_plugin_';
 	return $starts;
 } );
@@ -103,7 +103,7 @@ address.
 A kit has `pages` instead of `content`, and fits every theme:
 
 ```php
-blocklify_ai_register_starter_site( 'my-theme-studio', array(
+mantrio_register_starter_site( 'my-theme-studio', array(
 	'title'  => 'Photo studio',
 	'type'   => 'portfolio',
 	'styles' => array( 'font_heading' => 'fraunces', 'radius' => 4 ),
@@ -129,7 +129,7 @@ asks for real ones before the launch. The names of all sections and their fields
 ## Tell more about a theme
 
 ```php
-blocklify_ai_register_theme( 'my-theme', array(
+mantrio_register_theme( 'my-theme', array(
 	'name'           => 'My Theme',
 	'homepage'       => 'https://example.com/my-theme/',
 	'type'           => 'business',
@@ -191,26 +191,26 @@ Filters:
 
 | Name | Gets |
 | --- | --- |
-| `blocklify_ai_starter_sites` | All starter sites, id => site |
-| `blocklify_ai_themes` | All known themes, folder => data |
-| `blocklify_ai_import_options` | Beginnings of the option names a customizer file may set |
-| `blocklify_ai_menu_location` | Place of the main menu, found by its name |
-| `blocklify_ai_leave_theme` | `true`, name of the action, function: whether something the theme prints is left out on pages with their own header and footer |
-| `blocklify_ai_area` | Kind of the page that is shown, which decides about its header and footer: `posts`, `archives`, `shop`, `checkout`, `trips`, `courses`, `entries`, `pages` or `lost` |
-| `blocklify_ai_wide_page` | Whether a page (cart, checkout) gets the full width, and the post |
+| `mantrio_starter_sites` | All starter sites, id => site |
+| `mantrio_themes` | All known themes, folder => data |
+| `mantrio_import_options` | Beginnings of the option names a customizer file may set |
+| `mantrio_menu_location` | Place of the main menu, found by its name |
+| `mantrio_leave_theme` | `true`, name of the action, function: whether something the theme prints is left out on pages with their own header and footer |
+| `mantrio_area` | Kind of the page that is shown, which decides about its header and footer: `posts`, `archives`, `shop`, `checkout`, `trips`, `courses`, `entries`, `pages` or `lost` |
+| `mantrio_wide_page` | Whether a page (cart, checkout) gets the full width, and the post |
 
-| `blocklify_ai_form_limit` | Messages one browser may send in ten minutes |
-| `blocklify_ai_form_file_size` | Largest size of a file in a form, in bytes |
-| `blocklify_ai_form_is_spam` | Whether a message is spam, the values, the answers |
-| `blocklify_ai_share_links` | Links to share an article, and its id |
-| `blocklify_ai_has_seo_plugin` | Whether another plugin writes the data for search engines |
-| `blocklify_ai_structured_data` | Data of an article for search engines |
-| `blocklify_ai_way` | Steps of the breadcrumbs, from the front page to the page that is shown |
-| `blocklify_ai_list_kinds` | Ready-made kinds of lists |
-| `blocklify_ai_list_schema` | Data of an entry for search engines, the post, the list |
+| `mantrio_form_limit` | Messages one browser may send in ten minutes |
+| `mantrio_form_file_size` | Largest size of a file in a form, in bytes |
+| `mantrio_form_is_spam` | Whether a message is spam, the values, the answers |
+| `mantrio_share_links` | Links to share an article, and its id |
+| `mantrio_has_seo_plugin` | Whether another plugin writes the data for search engines |
+| `mantrio_structured_data` | Data of an article for search engines |
+| `mantrio_way` | Steps of the breadcrumbs, from the front page to the page that is shown |
+| `mantrio_list_kinds` | Ready-made kinds of lists |
+| `mantrio_list_schema` | Data of an entry for search engines, the post, the list |
 
-Actions: `blocklify_ai_loaded`, `blocklify_ai_imported` after an import, with the site and the id of the entry in the
-history, and `blocklify_ai_form_received` after a message, with its id and the values.
+Actions: `mantrio_loaded`, `mantrio_imported` after an import, with the site and the id of the entry in the
+history, and `mantrio_form_received` after a message, with its id and the values.
 
 ## Names of version 1
 

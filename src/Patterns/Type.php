@@ -5,10 +5,10 @@
  * This happens after a section is drawn, so that every section takes part, also those of other plugins. The size stands
  * in the attributes of a block and once more in its element; both change together, or the editor would not know the block.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
 defined( 'ABSPATH' ) || exit;
 

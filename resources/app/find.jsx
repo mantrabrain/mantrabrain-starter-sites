@@ -74,7 +74,7 @@ export const FindDialog = ( { doc, onClose, change, show } ) => {
 		setDone( total );
 	};
 	return <Dialog title={ __( 'Find and replace', 'mantrabrain-starter-sites' ) } onClose={ onClose } className="is-find" footer={ <Button kind="primary" icon="replace" disabled={ ! total || find === put } onClick={ run }>{ total ? sprintf( /* translators: %d: number */ _n( 'Replace %d place', 'Replace all %d places', total, 'mantrabrain-starter-sites' ), total ) : __( 'Replace', 'mantrabrain-starter-sites' ) }</Button> }>
-		<div className="bk-two">
+		<div className="mantrio-two">
 			<Text label={ __( 'Find on all pages', 'mantrabrain-starter-sites' ) } value={ find } autoFocus onChange={ ( v ) => {
 				setFind( v );
 				setDone( 0 );
@@ -84,7 +84,7 @@ export const FindDialog = ( { doc, onClose, change, show } ) => {
 		<Toggle label={ __( 'Only whole words', 'mantrabrain-starter-sites' ) } checked={ whole } onChange={ setWhole } />
 		<Toggle label={ __( 'Only with the same capital letters', 'mantrabrain-starter-sites' ) } checked={ exact } onChange={ setExact } />
 		{ done > 0 && <Notice kind="success">{ sprintf( /* translators: %d: number */ _n( '%d place is changed. Undo in the studio brings it back.', '%d places are changed. Undo in the studio brings them back.', done, 'mantrabrain-starter-sites' ), done ) }</Notice> }
-		{ find.trim() && ! hits.length && ! done && <p className="bk-muted">{ __( 'These words stand nowhere on this website.', 'mantrabrain-starter-sites' ) }</p> }
-		{ hits.length > 0 && <ul className="bk-hits" aria-label={ __( 'Where it stands', 'mantrabrain-starter-sites' ) }>{ hits.slice( 0, 100 ).map( ( hit, i ) => <li key={ hit.key + i }><button type="button" onClick={ () => show( hit ) }><small>{ hit.where } › { hit.label }</small><span><Around text={ ( hit.html ? toPlain( hit.value ) : hit.value ).replace( /\s+/g, ' ' ) } find={ find } how={ how } /></span></button></li> ) }</ul> }
+		{ find.trim() && ! hits.length && ! done && <p className="mantrio-muted">{ __( 'These words stand nowhere on this website.', 'mantrabrain-starter-sites' ) }</p> }
+		{ hits.length > 0 && <ul className="mantrio-hits" aria-label={ __( 'Where it stands', 'mantrabrain-starter-sites' ) }>{ hits.slice( 0, 100 ).map( ( hit, i ) => <li key={ hit.key + i }><button type="button" onClick={ () => show( hit ) }><small>{ hit.where } › { hit.label }</small><span><Around text={ ( hit.html ? toPlain( hit.value ) : hit.value ).replace( /\s+/g, ' ' ) } find={ find } how={ how } /></span></button></li> ) }</ul> }
 	</Dialog>;
 };

@@ -4,22 +4,22 @@
  *
  * The studio, the AI generator and the pattern list of the block editor all use this one source.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
-use Blocklify\Blocks\Data;
-use Blocklify\Blocks\Others;
-use Blocklify\Builder\Photos;
-use Blocklify\Lists\Lists;
-use Blocklify\Partners\Partners;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Classes;
-use Blocklify\Design\Part;
-use Blocklify\Design\Section;
-use Blocklify\Design\Needs;
-use Blocklify\Design\Styles;
+use Mantrio\Blocks\Data;
+use Mantrio\Blocks\Others;
+use Mantrio\Builder\Photos;
+use Mantrio\Lists\Lists;
+use Mantrio\Partners\Partners;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Classes;
+use Mantrio\Design\Part;
+use Mantrio\Design\Section;
+use Mantrio\Design\Needs;
+use Mantrio\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -129,7 +129,7 @@ final class Library {
 			}
 		}
 
-		return (array) apply_filters( 'blocklify_ai_sections', $all );
+		return (array) apply_filters( 'mantrio_sections', $all );
 	}
 
 	/**
@@ -236,19 +236,19 @@ final class Library {
 					break;
 
 				case 'term':
-					$clean[ $name ] = \Blocklify\News\Stories::clean( $value, $field['taxonomy'] );
+					$clean[ $name ] = \Mantrio\News\Stories::clean( $value, $field['taxonomy'] );
 					break;
 
 				case 'entrytype':
-					$clean[ $name ] = \Blocklify\News\Types::clean( $value );
+					$clean[ $name ] = \Mantrio\News\Types::clean( $value );
 					break;
 
 				case 'entrygroup':
-					$clean[ $name ] = \Blocklify\News\Types::clean_group( $value );
+					$clean[ $name ] = \Mantrio\News\Types::clean_group( $value );
 					break;
 
 				case 'entrykey':
-					$clean[ $name ] = is_string( $value ) && 0 === strpos( $value, 'entry:' ) ? Data::clean( $value ) : \Blocklify\News\Types::clean_key( $value );
+					$clean[ $name ] = is_string( $value ) && 0 === strpos( $value, 'entry:' ) ? Data::clean( $value ) : \Mantrio\News\Types::clean_key( $value );
 					break;
 
 				case 'amount':
@@ -389,8 +389,8 @@ final class Library {
 	 * @return string Empty for an unknown section.
 	 */
 	public static function render( $slug, $data, $design = array(), $context = array() ) {
-		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points(
+		if ( \Mantrio\Core\Settings::has_comma() ) {
+			return \Mantrio\Core\Settings::with_points(
 				static function () use ( $slug, $data, $design, $context ) {
 					return self::render( $slug, $data, $design, $context );
 				}
@@ -400,7 +400,7 @@ final class Library {
 		$section = self::get( $slug );
 
 		if ( ! $section ) {
-			return empty( $context['mark'] ) ? '' : \Blocklify\Partners\Partners::missing( $slug );
+			return empty( $context['mark'] ) ? '' : \Mantrio\Partners\Partners::missing( $slug );
 		}
 
 		self::$marked = ! empty( $context['mark'] );
@@ -459,7 +459,7 @@ final class Library {
 		if ( $is_cover ) {
 			$inner = $tone->eyebrow( $words['eyebrow'], true ) . $tone->title( $words['title'], 'xl', 1, true ) . $tone->text( $words['text'], 'l', true ) . $note;
 
-			return empty( $data['photo'] ) ? $tone->section( $inner ) : \Blocklify\Design\Section::on_photo(
+			return empty( $data['photo'] ) ? $tone->section( $inner ) : \Mantrio\Design\Section::on_photo(
 				$tone,
 				$data['photo'],
 				$inner,
@@ -469,7 +469,7 @@ final class Library {
 					'height'    => 560,
 					'align'     => 'full',
 					'width'     => '1080px',
-					'className' => 'bk-section',
+					'className' => 'mantrio-section',
 					'padding'   => array( 'top' => $tone->space(), 'bottom' => $tone->space(), 'left' => '24px', 'right' => '24px' ),
 				)
 			);
@@ -542,7 +542,7 @@ final class Library {
 	 * @return bool
 	 */
 	public static function is_draft() {
-		return self::$marked || \Blocklify\Builder\Preview::is_on();
+		return self::$marked || \Mantrio\Builder\Preview::is_on();
 	}
 
 	/**
@@ -552,7 +552,7 @@ final class Library {
 	 * @return string
 	 */
 	public static function spot( $path ) {
-		return self::$marked ? "<!--bk:$path-->" : '';
+		return self::$marked ? "<!--mantrio:$path-->" : '';
 	}
 
 	/**
@@ -592,7 +592,7 @@ final class Library {
 				case 'photo':
 					$value = Photos::get( $value );
 					if ( $value && self::$marked ) {
-						$value['url'] .= '#bk:' . $here;
+						$value['url'] .= '#mantrio:' . $here;
 					}
 					break;
 
@@ -630,7 +630,7 @@ final class Library {
 
 				default:
 					$text  = self::facts( $value, $facts );
-					$value = self::$marked && '' !== $text ? '{{bk:' . $here . '}}' . $text . '{{/bk}}' : $text;
+					$value = self::$marked && '' !== $text ? '{{mantrio:' . $here . '}}' . $text . '{{/mantrio}}' : $text;
 			}
 
 			$data[ $name ] = $value;
@@ -713,12 +713,12 @@ final class Library {
 	 * @return string[]
 	 */
 	public static function lines( $value ) {
-		$path = preg_match( '/^\{\{bk:([a-z0-9_.]+)\}\}(.*)\{\{\/bk\}\}$/s', $value, $m ) ? $m[1] : '';
+		$path = preg_match( '/^\{\{mantrio:([a-z0-9_.]+)\}\}(.*)\{\{\/mantrio\}\}$/s', $value, $m ) ? $m[1] : '';
 		$out  = array();
 
 		foreach ( explode( '<br>', $path ? $m[2] : $value ) as $i => $line ) {
 			if ( '' !== trim( $line ) ) {
-				$out[] = $path ? '{{bk:' . $path . '.' . $i . '}}' . trim( $line ) . '{{/bk}}' : trim( $line );
+				$out[] = $path ? '{{mantrio:' . $path . '.' . $i . '}}' . trim( $line ) . '{{/mantrio}}' : trim( $line );
 			}
 		}
 
@@ -769,12 +769,12 @@ final class Library {
 	 */
 	public static function show_marks( $html ) {
 		$html = preg_replace(
-			array( '/\{\{bk:([a-z0-9_.]+)\}\}/', '/\{\{bf:([a-z]+)\}\}/', '/\{\{bm:([a-z]+)\}\}/', '/\{\{ba:([a-z]+)\}\}/' ),
-			array( '<span data-bk-field="$1">', '<span data-bk-fact="$1">', '<span data-bk-fact="$1" data-bk-missing>', '<span data-bk-auto="$1" contenteditable="false">' ),
+			array( '/\{\{mantrio:([a-z0-9_.]+)\}\}/', '/\{\{bf:([a-z]+)\}\}/', '/\{\{bm:([a-z]+)\}\}/', '/\{\{ba:([a-z]+)\}\}/' ),
+			array( '<span data-mantrio-field="$1">', '<span data-mantrio-fact="$1">', '<span data-mantrio-fact="$1" data-mantrio-missing>', '<span data-mantrio-auto="$1" contenteditable="false">' ),
 			$html
 		);
 
-		return str_replace( array( '{{/bk}}', '{{/bf}}' ), '</span>', $html );
+		return str_replace( array( '{{/mantrio}}', '{{/bf}}' ), '</span>', $html );
 	}
 
 	/**
@@ -797,7 +797,7 @@ final class Library {
 					'description' => $preset[1],
 					'data'        => self::clean_data( $preset[2], $section['fields'], true ),
 					'design'      => self::clean_design( isset( $preset[3] ) ? $preset[3] : array(), $section ),
-					'thumb'       => file_exists( BLOCKLIFY_AI_DIR . $picture ) ? plugins_url( $picture, BLOCKLIFY_AI_FILE ) : '',
+					'thumb'       => file_exists( MANTRIO_DIR . $picture ) ? plugins_url( $picture, MANTRIO_FILE ) : '',
 				);
 			}
 
@@ -814,7 +814,7 @@ final class Library {
 				'by_hand'     => ! empty( $section['by_hand'] ),
 				'frame'       => isset( $section['frame'] ) ? $section['frame'] : '',
 				'site_editor' => ! empty( $section['site_editor'] ),
-				'thumb'       => isset( $section['thumb'] ) ? $section['thumb'] : ( file_exists( BLOCKLIFY_AI_DIR . $thumb ) ? plugins_url( $thumb, BLOCKLIFY_AI_FILE ) : '' ),
+				'thumb'       => isset( $section['thumb'] ) ? $section['thumb'] : ( file_exists( MANTRIO_DIR . $thumb ) ? plugins_url( $thumb, MANTRIO_FILE ) : '' ),
 			);
 		}
 
@@ -830,10 +830,10 @@ final class Library {
 		}
 
 		foreach ( array_diff_key( self::categories(), array( 'top' => 1, 'bottom' => 1, 'notice' => 1, 'forms' => 1 ) ) as $slug => $category ) {
-			register_block_pattern_category( 'blocklify-' . $slug, array( 'label' => 'Blocklify: ' . $category[0], 'description' => $category[1] ) );
+			register_block_pattern_category( 'mantrio-' . $slug, array( 'label' => 'Mantrio: ' . $category[0], 'description' => $category[1] ) );
 		}
 
-		$facts = \Blocklify\Builder\Sites::default_facts();
+		$facts = \Mantrio\Builder\Sites::default_facts();
 
 		foreach ( self::all() as $slug => $section ) {
 			if ( ! empty( $section['by_hand'] ) || isset( $section['frame'] ) || isset( $section['presets'] ) || ( 'lists' === $section['category'] && ! Lists::all() ) ) {
@@ -843,8 +843,8 @@ final class Library {
 			$pattern = array(
 				'title'         => $section['title'],
 				'description'   => isset( $section['description'] ) ? $section['description'] : '',
-				'categories'    => array( 'blocklify-' . $section['category'] ),
-				'keywords'      => array( 'blocklify', $section['category'] ),
+				'categories'    => array( 'mantrio-' . $section['category'] ),
+				'keywords'      => array( 'mantrio', $section['category'] ),
 				'viewportWidth' => 1300,
 				'content'       => Older::adapt( self::render( $slug, self::example( $section ), array(), array( 'facts' => $facts ) ) ),
 			);
@@ -853,7 +853,7 @@ final class Library {
 				$pattern['blockTypes'] = array( 'core/template-part/' . ( 'headers' === $section['category'] ? 'header' : 'footer' ) );
 			}
 
-			register_block_pattern( 'blocklify-ai/' . $slug, $pattern );
+			register_block_pattern( 'mantrio/' . $slug, $pattern );
 		}
 	}
 

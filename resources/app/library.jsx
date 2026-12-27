@@ -4,8 +4,8 @@ import { __, _n, sprintf, api, clone, uid, sectionBySlug, toPlain, ago, titleOf 
 import { Button, Icon, Notice, Spinner, Text, Dialog, Confirm, Menu, toast } from './ui.jsx';
 import { hexOf } from './colors.js';
 
-const MARK = 'blocklify-section';
-const STORE = 'bk-clip';
+const MARK = 'mantrio-section';
+const STORE = 'mantrio-clip';
 
 /* Every value of a section with its field. */
 const each = ( fields, data, fn ) => Object.entries( fields || {} ).forEach( ( [ name, field ] ) => {
@@ -160,8 +160,8 @@ export const KeptList = ( { onAdd, Thumb } ) => {
 	if ( ! list ) {
 		return error ? <Notice kind="error">{ error }</Notice> : <Spinner />;
 	}
-	return <div className="bk-kept">
-		<div className="bk-row">
+	return <div className="mantrio-kept">
+		<div className="mantrio-row">
 			<input ref={ input } type="file" accept=".json,application/json" hidden onChange={ ( e ) => {
 				e.target.files[ 0 ] && load( e.target.files[ 0 ] );
 				e.target.value = '';
@@ -170,8 +170,8 @@ export const KeptList = ( { onAdd, Thumb } ) => {
 			{ list.length > 0 && <Button small icon="download" onClick={ () => save( list, 'kept-sections.json' ) }>{ __( 'Save all as a file', 'mantrabrain-starter-sites' ) }</Button> }
 		</div>
 		{ error && <Notice kind="error">{ error }</Notice> }
-		{ ! list.length && <div className="bk-empty"><Icon name="bookmark" size={ 26 } /><h2>{ __( 'Nothing kept yet', 'mantrabrain-starter-sites' ) }</h2><p>{ __( 'Choose "Keep for later" in the menu of a section. Then it is here, ready for every page and every website.', 'mantrabrain-starter-sites' ) }</p></div> }
-		<div className="bk-add__list">{ list.map( ( s ) => <div key={ s.id } className="bk-kept__one">
+		{ ! list.length && <div className="mantrio-empty"><Icon name="bookmark" size={ 26 } /><h2>{ __( 'Nothing kept yet', 'mantrabrain-starter-sites' ) }</h2><p>{ __( 'Choose "Keep for later" in the menu of a section. Then it is here, ready for every page and every website.', 'mantrabrain-starter-sites' ) }</p></div> }
+		<div className="mantrio-add__list">{ list.map( ( s ) => <div key={ s.id } className="mantrio-kept__one">
 			<button type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }>{ sectionBySlug[ s.section ] && <Thumb section={ sectionBySlug[ s.section ] } /> }<strong>{ s.name }</strong><span>{ sectionBySlug[ s.section ] ? `${ sectionBySlug[ s.section ].title }, ${ ago( s.time ) }` : __( 'Needs a plugin that is not active here', 'mantrabrain-starter-sites' ) }</span></button>
 			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), s.name ) } items={ [
 				{ icon: 'pencil', label: __( 'Rename', 'mantrabrain-starter-sites' ), run: () => setRename( { id: s.id, name: s.name } ) },

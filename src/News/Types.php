@@ -3,12 +3,12 @@
  * Everything on the site that has entries: articles, products, events, recipes, whatever a theme or a plugin has made.
  * Sections list them with the blocks of WordPress itself, together with fields somebody has filled in for them.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\News;
+namespace Mantrio\News;
 
-use Blocklify\Core\Access;
+use Mantrio\Core\Access;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,8 +17,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Types {
 
-	const OPTION = 'blocklify_ai_shown_fields';
-	const FACTS  = 'blocklify_ai_facts';
+	const OPTION = 'mantrio_shown_fields';
+	const FACTS  = 'mantrio_facts';
 
 	/**
 	 * Post types visitors can open.
@@ -167,6 +167,6 @@ final class Types {
 	public static function facts() {
 		$facts = get_option( self::FACTS );
 
-		return ( is_array( $facts ) ? array_filter( $facts ) : array() ) + \Blocklify\Builder\Sites::default_facts();
+		return ( is_array( $facts ) ? array_filter( $facts ) : array() ) + \Mantrio\Builder\Sites::default_facts();
 	}
 }

@@ -2,12 +2,12 @@
 /**
  * Counts what the AI is used for, and keeps to the limits.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
-use Blocklify\Core\Settings;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Usage {
 
-	const OPTION     = 'blocklify_ai_usage';
+	const OPTION     = 'mantrio_usage';
 	const PER_MINUTE = 60;
 
 	/**
@@ -50,7 +50,7 @@ final class Usage {
 			return new \WP_Error( 'ai_monthly_limit', sprintf( __( 'The limit of %d AI requests for this month is reached. An administrator can raise it in the settings.', 'mantrabrain-starter-sites' ), $usage['limit'] ), array( 'status' => 429 ) );
 		}
 
-		$key  = 'blocklify_ai_rate_' . get_current_user_id();
+		$key  = 'mantrio_rate_' . get_current_user_id();
 		$sent = array_filter(
 			(array) get_transient( $key ),
 			static function ( $time ) {

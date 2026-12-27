@@ -9,12 +9,12 @@
  * a card or a window, or a bar that can be closed. Nothing opens on arrival, nothing is loaded, and no cookie is set; the
  * browser of the visitor remembers for itself what was closed.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Patterns\Library;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,21 +24,21 @@ defined( 'ABSPATH' ) || exit;
 final class Announce {
 
 	const PART = 'announce';
-	const ID   = 'bk-announce';
+	const ID   = 'mantrio-announce';
 
 	/**
 	 * The only script for visitors: 1.3 kB, 0.7 kB on its way, no dependency.
 	 *
 	 * k writes down that it was closed, v opens it, z tells that it was closed lately. Once a second it looks whether the moment
-	 * has come, and waits while the visitor is writing or something else is open. A link to #bk-announce always opens it, and an
+	 * has come, and waits while the visitor is writing or something else is open. A link to #mantrio-announce always opens it, and an
 	 * answer to the form inside opens it again after sending.
 	 */
-	const SCRIPT = '(function(d,e,o,h,s,z,i){e=d.getElementById("bk-announce");o=e.dataset;h=o.when;s=0;if(!o.bar&&!e.close&&!e.showPopover)return;function k(){try{localStorage[o.id]=Date.now()}catch(x){}}function v(){clearInterval(i);e.matches(":modal,:popover-open")||(e.close?e.showModal():e.showPopover())}function on(t,n,f){t.addEventListener(n,f)}try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(o.until<Date.now()/1e3||o.bar&&z)return e.remove();if(o.bar){z=e.lastChild;z.hidden=0;z.onclick=function(){k();e.remove()};return}if(h=="leave"){h="read";matchMedia("(hover:hover)").matches&&(h="-",on(d.documentElement,"mouseleave",function(c){c.clientY<1&&(h="")}))}z||h=="click"||(i=setInterval(function(){s++;(h=="wait"?s>=o.wait:h?h=="read"&&s>4&&(scrollY+innerHeight)*2>d.body.scrollHeight:1)&&!d.querySelector(":modal,:popover-open")&&!/^(IN|TEXTA|SEL)/.test(d.activeElement.tagName)&&v()},1e3));on(d,"click",function(c,a){a=c.target;if(a==e)return e.close&&e.close();a=a.closest("a");a&&(a.hash=="#bk-announce"?(c.preventDefault(),v()):e.contains(a)&&k())});on(d,"keydown",function(c){c.key=="Escape"&&!e.close&&e.hidePopover()});e.onsubmit=e.onclose=k;on(e,"toggle",function(c){c.newState=="closed"&&k()});e.querySelector(".bk-form__done,.bk-form__error")&&v()})(document)';
+	const SCRIPT = '(function(d,e,o,h,s,z,i){e=d.getElementById("mantrio-announce");o=e.dataset;h=o.when;s=0;if(!o.bar&&!e.close&&!e.showPopover)return;function k(){try{localStorage[o.id]=Date.now()}catch(x){}}function v(){clearInterval(i);e.matches(":modal,:popover-open")||(e.close?e.showModal():e.showPopover())}function on(t,n,f){t.addEventListener(n,f)}try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(o.until<Date.now()/1e3||o.bar&&z)return e.remove();if(o.bar){z=e.lastChild;z.hidden=0;z.onclick=function(){k();e.remove()};return}if(h=="leave"){h="read";matchMedia("(hover:hover)").matches&&(h="-",on(d.documentElement,"mouseleave",function(c){c.clientY<1&&(h="")}))}z||h=="click"||(i=setInterval(function(){s++;(h=="wait"?s>=o.wait:h?h=="read"&&s>4&&(scrollY+innerHeight)*2>d.body.scrollHeight:1)&&!d.querySelector(":modal,:popover-open")&&!/^(IN|TEXTA|SEL)/.test(d.activeElement.tagName)&&v()},1e3));on(d,"click",function(c,a){a=c.target;if(a==e)return e.close&&e.close();a=a.closest("a");a&&(a.hash=="#mantrio-announce"?(c.preventDefault(),v()):e.contains(a)&&k())});on(d,"keydown",function(c){c.key=="Escape"&&!e.close&&e.hidePopover()});e.onsubmit=e.onclose=k;on(e,"toggle",function(c){c.newState=="closed"&&k()});e.querySelector(".mantrio-form__done,.mantrio-form__error")&&v()})(document)';
 
 	/**
 	 * A bar needs only the part that closes it: 0.3 kB.
 	 */
-	const BAR = '(function(e,o,b,z){o=e.dataset;b=e.lastChild;try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(z||o.until<Date.now()/1e3)return e.remove();b.hidden=0;b.onclick=function(){try{localStorage[o.id]=Date.now()}catch(x){}e.remove()}})(document.getElementById("bk-announce"))';
+	const BAR = '(function(e,o,b,z){o=e.dataset;b=e.lastChild;try{z=Date.now()-localStorage[o.id]<o.days*864e5}catch(x){}if(z||o.until<Date.now()/1e3)return e.remove();b.hidden=0;b.onclick=function(){try{localStorage[o.id]=Date.now()}catch(x){}e.remove()}})(document.getElementById("mantrio-announce"))';
 
 	/**
 	 * Hooks.
@@ -206,7 +206,7 @@ final class Announce {
 			return null;
 		}
 
-		$stamp = md5( BLOCKLIFY_AI_VERSION . get_option( 'home' ) . get_option( 'permalink_structure' ) );
+		$stamp = md5( MANTRIO_VERSION . get_option( 'home' ) . get_option( 'permalink_structure' ) );
 		$locale = Frame::language();
 		$is_old = ! isset( $row['html'], $row['stamp'] ) || $row['stamp'] !== $stamp || ! is_array( $row['html'] );
 
@@ -229,7 +229,7 @@ final class Announce {
 		}
 
 		$now = array(
-			'html'   => \Blocklify\Blocks\Data::fill( $row['html'][ $locale ] ),
+			'html'   => \Mantrio\Blocks\Data::fill( $row['html'][ $locale ] ),
 			'is_bar' => $is_bar,
 			'script' => ! $is_bar || ! empty( $row['item']['data']['close'] ),
 		);
@@ -287,9 +287,9 @@ final class Announce {
 			return;
 		}
 
-		wp_register_style( 'blocklify-ai-announce', false, array(), BLOCKLIFY_AI_VERSION );
-		wp_enqueue_style( 'blocklify-ai-announce' );
-		wp_add_inline_style( 'blocklify-ai-announce', trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', file_get_contents( BLOCKLIFY_AI_DIR . 'assets/notice.css' ) ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		wp_register_style( 'mantrio-announce', false, array(), MANTRIO_VERSION );
+		wp_enqueue_style( 'mantrio-announce' );
+		wp_add_inline_style( 'mantrio-announce', trim( preg_replace( array( '~/\*.*?\*/~s', '/\s*\n\s*/' ), '', file_get_contents( MANTRIO_DIR . 'assets/notice.css' ) ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
 
 	/**
@@ -299,7 +299,7 @@ final class Announce {
 		if ( Preview::is_on() ) {
 			$html = Preview::part( self::PART );
 			// The studio opens it itself; a preview in its own window behaves like the real page, again and again.
-			echo $html . ( false !== strpos( $html, 'bk-announce' ) ? wp_get_inline_script_tag( 'if(self===top){document.getElementById("bk-announce").dataset.days=0;' . self::SCRIPT . '}' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
+			echo $html . ( false !== strpos( $html, 'mantrio-announce' ) ? wp_get_inline_script_tag( 'if(self===top){document.getElementById("mantrio-announce").dataset.days=0;' . self::SCRIPT . '}' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 			return;
 		}
 

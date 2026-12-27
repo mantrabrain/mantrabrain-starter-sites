@@ -21,14 +21,14 @@ const Failed = ( { children } ) => {
 const kept = {
 	get: () => {
 		try {
-			return JSON.parse( window.sessionStorage.getItem( 'bk-ai-draft' ) ) || {};
+			return JSON.parse( window.sessionStorage.getItem( 'mantrio-ai-draft' ) ) || {};
 		} catch ( e ) {
 			return {};
 		}
 	},
 	set: ( v ) => {
 		try {
-			v ? window.sessionStorage.setItem( 'bk-ai-draft', JSON.stringify( v ) ) : window.sessionStorage.removeItem( 'bk-ai-draft' );
+			v ? window.sessionStorage.setItem( 'mantrio-ai-draft', JSON.stringify( v ) ) : window.sessionStorage.removeItem( 'mantrio-ai-draft' );
 		} catch ( e ) {} // No room or not allowed: it works without.
 	},
 };
@@ -46,16 +46,16 @@ const Frame = ( { children, step, steps, onBack, next, side } ) => {
 		}
 		first.current = false;
 	}, [ step ] );
-	return <div className="bk-create">
-		<div className="bk-create__main">
+	return <div className="mantrio-create">
+		<div className="mantrio-create__main">
 			<header>
 				<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
-				<ol className="bk-stages">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
+				<ol className="mantrio-stages">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
 			</header>
-			<div className="bk-create__body" ref={ body }>{ children }</div>
+			<div className="mantrio-create__body" ref={ body }>{ children }</div>
 			<footer>{ onBack && <Button icon="arrow-left" onClick={ onBack }>{ __( 'Back', 'mantrabrain-starter-sites' ) }</Button> }{ next }</footer>
 		</div>
-		<div className="bk-create__side">{ side }</div>
+		<div className="mantrio-create__side">{ side }</div>
 	</div>;
 };
 
@@ -70,8 +70,8 @@ const LivePreview = ( { kit, facts, look } ) => {
 		if ( ! doc || ! doc.body ) {
 			return;
 		}
-		doc.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
-			const name = el.dataset.bkFact;
+		doc.querySelectorAll( '[data-mantrio-fact]' ).forEach( ( el ) => {
+			const name = el.dataset.mantrioFact;
 			el.textContent = facts[ name ] || ( name === 'name' ? facts.name : '' ) || boot.fact_labels[ name ] || '';
 		} );
 		const name = facts.name || boot.fact_labels.name;
@@ -81,11 +81,11 @@ const LivePreview = ( { kit, facts, look } ) => {
 			}
 		} );
 		const css = boot.looks.find( ( l ) => l.id === look )?.css;
-		let style = doc.getElementById( 'bk-look' );
+		let style = doc.getElementById( 'mantrio-look' );
 		if ( css ) {
 			if ( ! style ) {
 				style = doc.createElement( 'style' );
-				style.id = 'bk-look';
+				style.id = 'mantrio-look';
 				doc.head.append( style );
 			}
 			style.textContent = css;
@@ -98,13 +98,13 @@ const LivePreview = ( { kit, facts, look } ) => {
 		return () => size.disconnect();
 	}, [] );
 	return (
-		<div className="bk-live" ref={ box } aria-busy={ ready !== kit }>
+		<div className="mantrio-live" ref={ box } aria-busy={ ready !== kit }>
 			<iframe key={ kit } ref={ frame } src={ previewUrl( 'starter:' + kit ) } title={ __( 'Preview of your website', 'mantrabrain-starter-sites' ) } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
 				frame.current.contentDocument?.addEventListener( 'click', ( e ) => e.preventDefault(), true );
 				apply();
 				setReady( kit );
 			} } />
-			{ ready !== kit && <span className="bk-live__wait"><Spinner size={ 26 } /></span> }
+			{ ready !== kit && <span className="mantrio-live__wait"><Spinner size={ 26 } /></span> }
 		</div>
 	);
 };
@@ -113,18 +113,18 @@ const Swatch = ( { look, on, pick } ) => {
 	const c = look.styles.colors;
 	const font = boot.fonts.find( ( f ) => f.id === look.styles.font_heading );
 	return (
-		<label className={ cx( 'bk-look', on && 'is-on' ) } style={ { background: c.base, color: c.ink, borderRadius: Math.min( 14, look.styles.radius + 4 ) } }>
-			<input type="radio" name="bk-look" checked={ on } onChange={ pick } />
+		<label className={ cx( 'mantrio-look', on && 'is-on' ) } style={ { background: c.base, color: c.ink, borderRadius: Math.min( 14, look.styles.radius + 4 ) } }>
+			<input type="radio" name="mantrio-look" checked={ on } onChange={ pick } />
 			<b style={ { fontFamily: font?.stack, fontWeight: look.styles.heading_weight } }>{ look.title }</b>
 			<span>{ [ c.primary, c.dark, c.soft, c.line ].map( ( x, i ) => <i key={ i } style={ { background: x } } /> ) }</span>
 			<em style={ { background: c.primary, color: c[ 'on-primary' ], borderRadius: Math.min( 20, look.styles.button_radius ) } }>{ __( 'Button', 'mantrabrain-starter-sites' ) }</em>
 		</label>
 	);
 };
-export const Looks = ( { value, onPick } ) => <div className="bk-looks" role="radiogroup" aria-label={ __( 'Look', 'mantrabrain-starter-sites' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
+export const Looks = ( { value, onPick } ) => <div className="mantrio-looks" role="radiogroup" aria-label={ __( 'Look', 'mantrabrain-starter-sites' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
 
 /* Fonts of the looks, for their names in the list. */
-export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).flatMap( ( f ) => ( f.own ? f.files : [ { url: f.file, weight: 'all' } ] ).map( ( x ) => `@font-face{font-family:"BK ${ f.title }";src:url("${ x.url }") format("woff2");font-weight:${ x.weight === 'all' ? '100 900' : x.weight };font-display:swap}` ) ).join( '' ) }</style>;
+export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).flatMap( ( f ) => ( f.own ? f.files : [ { url: f.file, weight: 'all' } ] ).map( ( x ) => `@font-face{font-family:"Mantrio ${ f.title }";src:url("${ x.url }") format("woff2");font-weight:${ x.weight === 'all' ? '100 900' : x.weight };font-display:swap}` ) ).join( '' ) }</style>;
 
 export const FactFields = ( { facts, onChange, only } ) => {
 	const set = ( name ) => ( v ) => onChange( { ...facts, [ name ]: v } );
@@ -158,7 +158,7 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 		}
 	};
 	return (
-		<details className="bk-more"><summary>{ __( 'I have a website already', 'mantrabrain-starter-sites' ) }</summary><form className="bk-bring" onSubmit={ read }>
+		<details className="mantrio-more"><summary>{ __( 'I have a website already', 'mantrabrain-starter-sites' ) }</summary><form className="mantrio-bring" onSubmit={ read }>
 			<Text label={ __( 'Its address', 'mantrabrain-starter-sites' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'mantrabrain-starter-sites' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'mantrabrain-starter-sites' ) } />
 			<Button type="submit" small icon="download" busy={ state.busy } disabled={ ! url.trim() }>{ __( 'Bring it over', 'mantrabrain-starter-sites' ) }</Button>
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
@@ -185,7 +185,7 @@ export const Create = ( { args } ) => {
 		return <FromPages />;
 	}
 	return (
-		<div className="bk-create is-choice">
+		<div className="mantrio-create is-choice">
 			<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
 			<Logo />
 			<h1>{ __( 'How do you want to begin?', 'mantrabrain-starter-sites' ) }</h1>
@@ -281,7 +281,7 @@ const FromDesign = ( { preset } ) => {
 				<h1>{ __( 'How should it look?', 'mantrabrain-starter-sites' ) }</h1>
 				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'mantrabrain-starter-sites' ) }</p>
 				<Looks value={ look || chosen?.look } onPick={ ( l ) => setLook( l.id ) } />
-				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'mantrabrain-starter-sites' ), chosen.pages.join( ', ' ) ) }</p> }
+				{ chosen && <p className="mantrio-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'mantrabrain-starter-sites' ), chosen.pages.join( ', ' ) ) }</p> }
 				<KitNeeds kit={ kit } on={ add } set={ setAdd } />
 				{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			</> }
@@ -320,12 +320,12 @@ const FromAi = () => {
 
 	if ( ! ai.ready ) {
 		return (
-			<div className="bk-create is-choice">
+			<div className="mantrio-create is-choice">
 				<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
-				<i className="bk-create__mark"><Icon name="sparkles" size={ 26 } /></i>
+				<i className="mantrio-create__mark"><Icon name="sparkles" size={ 26 } /></i>
 				<h1>{ __( 'The AI needs a provider first', 'mantrabrain-starter-sites' ) }</h1>
-				<p>{ __( 'Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'mantrabrain-starter-sites' ) }</p>
-				<div className="bk-row">
+				<p>{ __( 'Mantrio works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'mantrabrain-starter-sites' ) }</p>
+				<div className="mantrio-row">
 					{ boot.can.manage ? <Button kind="primary" href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</Button> : <Notice>{ __( 'Ask an administrator of this site to set one up.', 'mantrabrain-starter-sites' ) }</Notice> }
 					<Button href="#/new/design">{ __( 'Start with a design instead', 'mantrabrain-starter-sites' ) }</Button>
 				</div>
@@ -409,9 +409,9 @@ const FromAi = () => {
 			setState( {} );
 			setStep( step - 1 );
 		} : null } next={ next } side={ step === 2 ? <LivePreview kit="any:business" facts={ facts } look={ look } /> : (
-			<div className={ cx( 'bk-aside', plan && step > 0 && 'has-map' ) }>
+			<div className={ cx( 'mantrio-aside', plan && step > 0 && 'has-map' ) }>
 				<h2>{ [ __( 'The more real, the better', 'mantrabrain-starter-sites' ), __( 'This is your plan', 'mantrabrain-starter-sites' ), '', __( 'What you get', 'mantrabrain-starter-sites' ) ][ step ] }</h2>
-				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'mantrabrain-starter-sites' ) }</p><p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p></> }
+				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'mantrabrain-starter-sites' ) }</p><p className="mantrio-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p></> }
 				{ step === 1 && <p>{ __( 'Rename pages, take some out, or change their sections. Each page is written for exactly this plan.', 'mantrabrain-starter-sites' ) }</p> }
 				{ step === 3 && <p>{ __( 'Normal WordPress pages that you can change in the studio by clicking. Where the AI did not know something, such as a price, it left a gap in [brackets] for you.', 'mantrabrain-starter-sites' ) }</p> }
 				{ plan && step > 0 && <SiteMap plan={ plan } made={ step === 3 ? pages : null } /> }
@@ -429,7 +429,7 @@ const FromAi = () => {
 				<Text long rows={ 6 } label={ __( 'What do you do?', 'mantrabrain-starter-sites' ) } value={ brief.about } onChange={ set( 'about' ) } maxLength={ 2000 } placeholder={ __( 'We bake bread and birthday cakes in a small shop. Everything is made in the morning. People can order cakes two days ahead …', 'mantrabrain-starter-sites' ) } />
 				<Text label={ __( 'For whom?', 'mantrabrain-starter-sites' ) } value={ brief.audience } onChange={ set( 'audience' ) } placeholder={ __( 'Families nearby, and offices that order for meetings', 'mantrabrain-starter-sites' ) } />
 				<Text label={ __( 'What should visitors do?', 'mantrabrain-starter-sites' ) } value={ brief.goal } onChange={ set( 'goal' ) } placeholder={ __( 'Call us or come by', 'mantrabrain-starter-sites' ) } />
-				<details className="bk-more"><summary>{ __( 'Phone, address and tone', 'mantrabrain-starter-sites' ) }</summary>
+				<details className="mantrio-more"><summary>{ __( 'Phone, address and tone', 'mantrabrain-starter-sites' ) }</summary>
 					<FactFields facts={ facts } onChange={ setFacts } only={ [ 'phone', 'email', 'address', 'hours' ] } />
 					<Text label={ __( 'How should it sound?', 'mantrabrain-starter-sites' ) } value={ brief.tone } onChange={ set( 'tone' ) } />
 					<Text label={ __( 'Language', 'mantrabrain-starter-sites' ) } value={ brief.language } onChange={ set( 'language' ) } placeholder={ store.settings.ai_language || __( 'The one you write in', 'mantrabrain-starter-sites' ) } />
@@ -437,17 +437,17 @@ const FromAi = () => {
 			</> }
 			{ step === 1 && plan && <>
 				<h1>{ __( 'Does this fit?', 'mantrabrain-starter-sites' ) }</h1>
-				<ol className="bk-plan">
+				<ol className="mantrio-plan">
 					{ plan.pages.map( ( p, i ) => (
 						<li key={ p.id }>
-							<div className="bk-plan__head">
+							<div className="mantrio-plan__head">
 								<input type="text" value={ p.title } aria-label={ __( 'Name of the page', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { title: e.target.value } ) } />
 								<Button kind="ghost" small icon="arrow-up" label={ __( 'Move up', 'mantrabrain-starter-sites' ) } disabled={ i < 2 } onClick={ () => move( i, -1 ) } />
 								<Button kind="ghost" small icon="arrow-down" label={ __( 'Move down', 'mantrabrain-starter-sites' ) } disabled={ ! i || i === plan.pages.length - 1 } onClick={ () => move( i, 1 ) } />
 								<Button kind="ghost" small icon="trash-2" label={ sprintf( __( 'Remove %s', 'mantrabrain-starter-sites' ), p.title ) } disabled={ ! i } onClick={ () => setPlan( { ...plan, pages: plan.pages.filter( ( x ) => x !== p ) } ) } />
 							</div>
 							<textarea rows={ 2 } value={ p.purpose } aria-label={ __( 'What the page is for', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { purpose: e.target.value } ) } />
-							<ul className="bk-chips">
+							<ul className="mantrio-chips">
 								{ p.sections.map( ( s ) => <li key={ s }>{ sectionBySlug[ s ]?.title || s }<button type="button" aria-label={ sprintf( __( 'Remove %s', 'mantrabrain-starter-sites' ), sectionBySlug[ s ]?.title || s ) } onClick={ () => editPage( i, { sections: p.sections.filter( ( x ) => x !== s ) } ) }><Icon name="x" size={ 13 } /></button></li> ) }
 								<li className="is-add"><select value="" aria-label={ __( 'Add a section', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { sections: [ ...p.sections, e.target.value ] } ) }>
 									<option value="">{ __( '+ Section', 'mantrabrain-starter-sites' ) }</option>
@@ -465,13 +465,13 @@ const FromAi = () => {
 			{ step === 2 && <><h1>{ __( 'How should it look?', 'mantrabrain-starter-sites' ) }</h1><p>{ __( 'The AI has chosen one. Take another if you like it better; the preview shows a sample text.', 'mantrabrain-starter-sites' ) }</p><Looks value={ look } onPick={ ( l ) => setLook( l.id ) } /></> }
 			{ step === 3 && plan && <>
 				<h1 aria-live="polite">{ state.paused ? __( 'Some pages are still missing', 'mantrabrain-starter-sites' ) : state.error ? __( 'One page did not work', 'mantrabrain-starter-sites' ) : __( 'Writing your pages', 'mantrabrain-starter-sites' ) }</h1>
-				<ol className="bk-steps">
+				<ol className="mantrio-steps">
 					{ plan.pages.map( ( p ) => {
 						const s = pages[ p.id ];
 						return <li key={ p.id } className={ s?.sections ? 'is-done' : s?.error ? 'is-failed' : s?.busy ? 'is-running' : 'is-waiting' }>{ s?.sections ? <Icon name="check" /> : s?.error ? <Icon name="triangle-alert" /> : s?.busy ? <Spinner /> : <i /> }{ p.title }</li>;
 					} ) }
 				</ol>
-				<p className="bk-muted">{ state.paused ? __( 'You left while they were written. The finished ones are kept.', 'mantrabrain-starter-sites' ) : __( 'Keep this page open. A page can take up to a minute.', 'mantrabrain-starter-sites' ) }</p>
+				<p className="mantrio-muted">{ state.paused ? __( 'You left while they were written. The finished ones are kept.', 'mantrabrain-starter-sites' ) : __( 'Keep this page open. A page can take up to a minute.', 'mantrabrain-starter-sites' ) }</p>
 			</> }
 			{ state.error && <Failed>{ state.error }</Failed> }
 		</Frame>
@@ -480,10 +480,10 @@ const FromAi = () => {
 
 /* The plan as a picture: every page with its sections from top to bottom. */
 const SiteMap = ( { plan, made } ) => (
-	<div className="bk-map" aria-hidden="true">
+	<div className="mantrio-map" aria-hidden="true">
 		{ plan.pages.map( ( p ) => {
 			const s = made && made[ p.id ];
-			return <div key={ p.id } className={ cx( 'bk-map__page', made && ! s?.sections && 'is-open', s?.busy && 'is-busy' ) }>
+			return <div key={ p.id } className={ cx( 'mantrio-map__page', made && ! s?.sections && 'is-open', s?.busy && 'is-busy' ) }>
 				<strong>{ p.title }</strong>
 				<div>{ p.sections.map( ( slug, i ) => ( sectionBySlug[ slug ]?.thumb ? <img key={ slug + i } src={ sectionBySlug[ slug ].thumb } alt="" /> : <span key={ slug + i } /> ) ) }</div>
 			</div>;

@@ -45,7 +45,7 @@ export const pageSections = ( kind, title, doc ) => kind.sections.filter( ( slug
 
 export const NewPageDialog = ( { onPick, onClose } ) => (
 	<Dialog title={ __( 'What is the new page for?', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide>
-		<div className="bk-newpage">{ kinds.map( ( kind ) => {
+		<div className="mantrio-newpage">{ kinds.map( ( kind ) => {
 			const face = sectionBySlug[ kind.sections[ kind.id === 'title' || kind.id === 'contact' || kind.id === 'offer' ? 0 : 1 ] ];
 			return <button key={ kind.id } type="button" onClick={ () => onPick( kind ) }>
 				{ face?.thumb && <img src={ face.thumb } alt="" loading="lazy" /> }
@@ -53,6 +53,6 @@ export const NewPageDialog = ( { onPick, onClose } ) => (
 				<span>{ kind.text }</span>
 			</button>;
 		} ) }</div>
-		<p className="bk-muted">{ __( 'You can change, move and remove every section afterwards.', 'mantrabrain-starter-sites' ) }</p>
+		<p className="mantrio-muted">{ __( 'You can change, move and remove every section afterwards.', 'mantrabrain-starter-sites' ) }</p>
 	</Dialog>
 );

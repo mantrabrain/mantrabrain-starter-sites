@@ -3,10 +3,10 @@
  * Two blocks were saved in another way before WordPress 6.8. Newer versions read both; older ones would call our blocks
  * damaged. So a page gets the form that the WordPress of this site writes itself.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
 defined( 'ABSPATH' ) || exit;
 

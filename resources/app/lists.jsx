@@ -26,9 +26,9 @@ export const firstList = ( lists, doc ) => planned( doc, lists )[ 0 ]?.id || lis
 export const ListPick = ( { value, onChange } ) => {
 	const { lists } = useStore();
 	const isNew = ! lists.lists.some( ( l ) => l.id === value );
-	return <div className="bk-listpick">
+	return <div className="mantrio-listpick">
 		<Select label={ __( 'Which list?', 'mantrabrain-starter-sites' ) } value={ value } onChange={ onChange } options={ choices( lists ) } />
-		{ isNew && <p className="bk-muted">{ __( 'You see samples until you write your own entries. The list itself is made when you start it under Lists, or with the launch.', 'mantrabrain-starter-sites' ) }</p> }
+		{ isNew && <p className="mantrio-muted">{ __( 'You see samples until you write your own entries. The list itself is made when you start it under Lists, or with the launch.', 'mantrabrain-starter-sites' ) }</p> }
 	</div>;
 };
 
@@ -58,7 +58,7 @@ export const ListField = ( { type, label, data, value, onChange } ) => {
 		next.splice( i + by, 0, ...next.splice( i, 1 ) );
 		onChange( next );
 	};
-	return able.length ? <fieldset className="bk-listfields"><legend>{ label }</legend>{ rows.map( ( f, i ) => <div key={ f.key }>
+	return able.length ? <fieldset className="mantrio-listfields"><legend>{ label }</legend>{ rows.map( ( f, i ) => <div key={ f.key }>
 		<label><input type="checkbox" checked={ on.includes( f.key ) } disabled={ on.length === 1 && on[ 0 ] === f.key } onChange={ ( e ) => onChange( e.target.checked ? [ ...on, f.key ] : on.filter( ( k ) => k !== f.key ) ) } />{ f.label }</label>
 		{ i < on.length && <span>
 			<Button kind="ghost" small icon="arrow-up" disabled={ ! i } label={ sprintf( /* translators: %s: name of a field */ __( 'Move up: %s', 'mantrabrain-starter-sites' ), f.label ) } onClick={ () => move( i, -1 ) } />
@@ -69,8 +69,8 @@ export const ListField = ( { type, label, data, value, onChange } ) => {
 
 /* What the launch does with lists. */
 export const LaunchLists = ( { rows } ) => rows?.length ? <>
-	<h4 className="bk-planned__title">{ __( 'Lists', 'mantrabrain-starter-sites' ) }</h4>
-	<ul className="bk-planned">{ rows.map( ( r ) => <li key={ r.id }><span>{ r.title }{ r.samples > 0 && <small>{ sprintf( /* translators: %d: number */ __( 'with %d samples, marked as such', 'mantrabrain-starter-sites' ), r.samples ) }</small> }</span>{ r.action === 'new' ? <Badge kind="good">{ __( 'New', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'show' ? <Badge kind="good">{ __( 'Becomes public', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'live' ? <Badge>{ __( 'Stays', 'mantrabrain-starter-sites' ) }</Badge> : <Badge kind="warning">{ __( 'Needs an administrator', 'mantrabrain-starter-sites' ) }</Badge> }</li> ) }</ul>
+	<h4 className="mantrio-planned__title">{ __( 'Lists', 'mantrabrain-starter-sites' ) }</h4>
+	<ul className="mantrio-planned">{ rows.map( ( r ) => <li key={ r.id }><span>{ r.title }{ r.samples > 0 && <small>{ sprintf( /* translators: %d: number */ __( 'with %d samples, marked as such', 'mantrabrain-starter-sites' ), r.samples ) }</small> }</span>{ r.action === 'new' ? <Badge kind="good">{ __( 'New', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'show' ? <Badge kind="good">{ __( 'Becomes public', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'live' ? <Badge>{ __( 'Stays', 'mantrabrain-starter-sites' ) }</Badge> : <Badge kind="warning">{ __( 'Needs an administrator', 'mantrabrain-starter-sites' ) }</Badge> }</li> ) }</ul>
 </> : null;
 
 /* ---- Making one ---- */
@@ -120,7 +120,7 @@ const Kinds = ( { onClose, onMade } ) => {
 	return <Dialog title={ __( 'What do you want to list?', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide locked={ !! state.busy }>
 		<p>{ __( 'Each kind comes with the fields people expect. You can change all of them later. Visitors see nothing before you launch a page with it.', 'mantrabrain-starter-sites' ) }</p>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		<div className="bk-listkinds">{ lists.kinds.map( ( k ) => <button key={ k.id } type="button" disabled={ !! state.busy } onClick={ () => ( k.fields.length ? start( k.id ) : setOwn( { one: '', many: '' } ) ) }>
+		<div className="mantrio-listkinds">{ lists.kinds.map( ( k ) => <button key={ k.id } type="button" disabled={ !! state.busy } onClick={ () => ( k.fields.length ? start( k.id ) : setOwn( { one: '', many: '' } ) ) }>
 			{ state.busy === k.id ? <Spinner size={ 22 } /> : <Icon name={ k.icon } size={ 22 } /> }<strong>{ k.title }{ k.fields.length > 0 && lists.lists.some( ( l ) => l.kind === k.id ) && <Badge>{ __( 'You have one', 'mantrabrain-starter-sites' ) }</Badge> }</strong><span>{ state.busy === k.id ? __( 'One moment', 'mantrabrain-starter-sites' ) : k.text }</span>
 		</button> ) }</div>
 		<Toggle label={ __( 'Begin with a few samples', 'mantrabrain-starter-sites' ) } help={ __( 'They show how it looks, are marked as samples, and go away with one click.', 'mantrabrain-starter-sites' ) } checked={ samples } onChange={ setSamples } disabled={ !! state.busy } />
@@ -133,12 +133,12 @@ const PhotoButton = ( { value, onChange, label, large } ) => {
 	const [ pick, setPick ] = useState( false );
 	const url = usePhoto( value );
 	return <>
-		<button type="button" className={ cx( 'bk-entryphoto', large && 'is-large' ) } onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ large ? 28 : 20 } /> }<span>{ label ? label + ': ' : '' }{ value ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
+		<button type="button" className={ cx( 'mantrio-entryphoto', large && 'is-large' ) } onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ large ? 28 : 20 } /> }<span>{ label ? label + ': ' : '' }{ value ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
 		{ pick && <PhotoPicker value={ value } onClose={ () => setPick( false ) } onPick={ onChange } /> }
 	</>;
 };
 
-const Gallery = ( { label, value, onChange } ) => <fieldset className="bk-listgallery"><legend>{ label }</legend>
+const Gallery = ( { label, value, onChange } ) => <fieldset className="mantrio-listgallery"><legend>{ label }</legend>
 	<div>{ value.map( ( id, i ) => <span key={ id }><img src={ photoCache[ id ] } alt="" /><button type="button" aria-label={ sprintf( /* translators: %d: number of a photo */ __( 'Remove photo %d', 'mantrabrain-starter-sites' ), i + 1 ) } onClick={ () => onChange( value.filter( ( x ) => x !== id ) ) }><Icon name="x" size={ 13 } /></button></span> ) }
 		{ boot.can.upload && <button type="button" className="is-add" onClick={ () => pickMany( value, onChange ) }><Icon name="plus" size={ 18 } />{ __( 'Photos', 'mantrabrain-starter-sites' ) }</button> }</div>
 </fieldset>;
@@ -157,7 +157,7 @@ const EntryValue = ( { field, value, list, onChange, error } ) => {
 		case 'choice':
 			return <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', '–' ], ...field.choices.map( ( c ) => [ c, c ] ) ] } />;
 		case 'choices':
-			return <fieldset className="bk-listchecks"><legend>{ label }</legend>{ field.choices.map( ( c ) => <label key={ c }><input type="checkbox" checked={ ( value || [] ).includes( c ) } onChange={ ( e ) => onChange( field.choices.filter( ( x ) => ( x === c ? e.target.checked : ( value || [] ).includes( x ) ) ) ) } />{ c }</label> ) }</fieldset>;
+			return <fieldset className="mantrio-listchecks"><legend>{ label }</legend>{ field.choices.map( ( c ) => <label key={ c }><input type="checkbox" checked={ ( value || [] ).includes( c ) } onChange={ ( e ) => onChange( field.choices.filter( ( x ) => ( x === c ? e.target.checked : ( value || [] ).includes( x ) ) ) ) } />{ c }</label> ) }</fieldset>;
 		case 'photo':
 			return <PhotoButton label={ label } value={ value ? Number( value ) : '' } onChange={ ( v ) => onChange( typeof v === 'number' ? String( v ) : v ) } />;
 		case 'gallery':
@@ -230,26 +230,26 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 	</> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ ! e && ! state.error && <Spinner size={ 24 } /> }
-		{ e && <form key={ round } ref={ form } className={ cx( 'bk-entryform', ! list.photo && 'is-plain' ) } onSubmit={ ( x ) => {
+		{ e && <form key={ round } ref={ form } className={ cx( 'mantrio-entryform', ! list.photo && 'is-plain' ) } onSubmit={ ( x ) => {
 			x.preventDefault();
 			e.title.trim() && ! state.busy && save( false );
 		} }>
 			{ list.photo && <PhotoButton large value={ e.photo } onChange={ set( 'photo' ) } /> }
-			<div className="bk-entryform__main">
+			<div className="mantrio-entryform__main">
 				<Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ e.title } onChange={ set( 'title' ) } maxLength={ 200 } required />
 				{ fresh === null
-					? <div className="bk-newgroup">{ list.groups.length > 0 && <Select label={ list.group } value={ e.group || 0 } onChange={ ( v ) => set( 'group' )( Number( v ) ) } options={ [ [ 0, '–' ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> }<Button small icon="plus" onClick={ () => setFresh( '' ) }>{ list.groups.length ? __( 'New', 'mantrabrain-starter-sites' ) : list.group }</Button></div>
-					: <div className="bk-newgroup"><Text label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.group ) } value={ fresh } onChange={ setFresh } maxLength={ 100 } /><Button small icon="x" label={ __( 'Cancel', 'mantrabrain-starter-sites' ) } onClick={ () => setFresh( null ) } /></div> }
+					? <div className="mantrio-newgroup">{ list.groups.length > 0 && <Select label={ list.group } value={ e.group || 0 } onChange={ ( v ) => set( 'group' )( Number( v ) ) } options={ [ [ 0, '–' ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> }<Button small icon="plus" onClick={ () => setFresh( '' ) }>{ list.groups.length ? __( 'New', 'mantrabrain-starter-sites' ) : list.group }</Button></div>
+					: <div className="mantrio-newgroup"><Text label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.group ) } value={ fresh } onChange={ setFresh } maxLength={ 100 } /><Button small icon="x" label={ __( 'Cancel', 'mantrabrain-starter-sites' ) } onClick={ () => setFresh( null ) } /></div> }
 			</div>
-			<div className="bk-entryform__fields">{ list.fields.map( ( f ) => <div key={ f.key } className={ [ 'long', 'gallery', 'choices', 'place' ].includes( f.type ) ? 'is-wide' : '' }><EntryValue field={ f } list={ list } error={ state.fields?.[ f.key ] } value={ e.values[ f.key ] } onChange={ ( v ) => setE( ( old ) => ( { ...old, values: { ...old.values, [ f.key ]: v } } ) ) } /></div> ) }</div>
+			<div className="mantrio-entryform__fields">{ list.fields.map( ( f ) => <div key={ f.key } className={ [ 'long', 'gallery', 'choices', 'place' ].includes( f.type ) ? 'is-wide' : '' }><EntryValue field={ f } list={ list } error={ state.fields?.[ f.key ] } value={ e.values[ f.key ] } onChange={ ( v ) => setE( ( old ) => ( { ...old, values: { ...old.values, [ f.key ]: v } } ) ) } /></div> ) }</div>
 			{ e.is_rich
 				? <Notice action={ <Button small href={ e.edit } target="_blank">{ __( 'Open it', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The description was made in the block editor, with more than text. Change it there.', 'mantrabrain-starter-sites' ) }</Notice>
 				: <Text long rows={ 6 } label={ __( 'Description', 'mantrabrain-starter-sites' ) } value={ e.text } onChange={ set( 'text' ) } help={ __( 'An empty line begins a new paragraph.', 'mantrabrain-starter-sites' ) } /> }
-			<div className="bk-entryform__last">
+			<div className="mantrio-entryform__last">
 				<Toggle label={ __( 'Recommend it', 'mantrabrain-starter-sites' ) } help={ __( 'It gets a star and stands in "Entries you recommend".', 'mantrabrain-starter-sites' ) } checked={ e.star } onChange={ set( 'star' ) } />
 				<Toggle label={ __( 'Show it', 'mantrabrain-starter-sites' ) } help={ list.live ? __( 'Off hides it from visitors.', 'mantrabrain-starter-sites' ) : __( 'Visitors see it after the launch.', 'mantrabrain-starter-sites' ) } checked={ e.visible } onChange={ set( 'visible' ) } />
 			</div>
-			{ id > 0 && <p className="bk-row">{ e.url && <Button small icon="external-link" href={ e.url } target="_blank">{ __( 'See it live', 'mantrabrain-starter-sites' ) }</Button> }<Button small icon="external-link" href={ e.edit } target="_blank">{ __( 'Open in the block editor', 'mantrabrain-starter-sites' ) }</Button></p> }
+			{ id > 0 && <p className="mantrio-row">{ e.url && <Button small icon="external-link" href={ e.url } target="_blank">{ __( 'See it live', 'mantrabrain-starter-sites' ) }</Button> }<Button small icon="external-link" href={ e.edit } target="_blank">{ __( 'Open in the block editor', 'mantrabrain-starter-sites' ) }</Button></p> }
 			<button type="submit" hidden />
 		</form> }
 		{ leave && <Confirm title={ __( 'Close without saving?', 'mantrabrain-starter-sites' ) } yes={ __( 'Close', 'mantrabrain-starter-sites' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'What you have written here is lost.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
@@ -264,7 +264,7 @@ const FieldRow = ( { field, i, count, put: change, move, remove } ) => {
 	const more = [ 'choice', 'choices' ].includes( field.type ) ? 'choices' : [ 'number', 'price' ].includes( field.type ) ? 'unit' : '';
 	const name = field.label || __( 'New field', 'mantrabrain-starter-sites' );
 	return <li className={ open ? 'is-open' : '' }>
-		<div className="bk-items__row">
+		<div className="mantrio-items__row">
 			<button type="button" aria-expanded={ open } onClick={ () => setOpen( ! open ) }><Icon name={ open ? 'chevron-down' : 'chevron-right' } size={ 15 } /><span>{ name }</span><small>{ type?.label }{ field.card ? ' · ' + __( 'on cards', 'mantrabrain-starter-sites' ) : '' }{ field.filter ? ' · ' + __( 'filter', 'mantrabrain-starter-sites' ) : '' }</small></button>
 			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), name ) } items={ [
 				i > 0 && { icon: 'arrow-up', label: __( 'Move up', 'mantrabrain-starter-sites' ), run: () => move( -1 ) },
@@ -272,9 +272,9 @@ const FieldRow = ( { field, i, count, put: change, move, remove } ) => {
 				{ icon: 'trash-2', label: __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: remove },
 			] } />
 		</div>
-		{ open && <div className="bk-items__body">
+		{ open && <div className="mantrio-items__body">
 			<Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ field.label } onChange={ ( v ) => change( { label: v } ) } maxLength={ 60 } />
-			{ field.key ? <p className="bk-muted">{ sprintf( /* translators: %s: type of a field, for example Number */ __( 'Holds: %s. For another type, add a new field.', 'mantrabrain-starter-sites' ), type?.label ) }</p> : <Select label={ __( 'What it holds', 'mantrabrain-starter-sites' ) } value={ field.type } onChange={ ( v ) => change( { type: v } ) } options={ boot.lists.types.map( ( t ) => [ t.id, t.label ] ) } /> }
+			{ field.key ? <p className="mantrio-muted">{ sprintf( /* translators: %s: type of a field, for example Number */ __( 'Holds: %s. For another type, add a new field.', 'mantrabrain-starter-sites' ), type?.label ) }</p> : <Select label={ __( 'What it holds', 'mantrabrain-starter-sites' ) } value={ field.type } onChange={ ( v ) => change( { type: v } ) } options={ boot.lists.types.map( ( t ) => [ t.id, t.label ] ) } /> }
 			{ more === 'choices' && <Text long rows={ 4 } label={ __( 'Choices, one in each line', 'mantrabrain-starter-sites' ) } value={ Array.isArray( field.choices ) ? field.choices.join( '\n' ) : field.choices || '' } onChange={ ( v ) => change( { choices: v } ) } /> }
 			{ more === 'unit' && <Text label={ __( 'After the number', 'mantrabrain-starter-sites' ) } value={ field.unit || '' } onChange={ ( v ) => change( { unit: v } ) } placeholder={ field.type === 'price' ? __( 'a month', 'mantrabrain-starter-sites' ) : 'km' } maxLength={ 20 } /> }
 			{ type?.card && <Toggle label={ __( 'Stands on cards and rows', 'mantrabrain-starter-sites' ) } checked={ field.card } onChange={ ( v ) => change( { card: v } ) } /> }
@@ -312,11 +312,11 @@ const SettingsDialog = ( { list, onClose, onSaved } ) => {
 		<Button kind="primary" busy={ state.busy } disabled={ ! l.one.trim() || ! l.many.trim() } onClick={ () => ( lost.length ? setGone( true ) : save() ) }>{ __( 'Save', 'mantrabrain-starter-sites' ) }</Button>
 	</> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		<div className="bk-listset">
+		<div className="mantrio-listset">
 			<section>
 				<h3>{ __( 'Fields', 'mantrabrain-starter-sites' ) }</h3>
-				<p className="bk-muted">{ __( 'Every entry has a name, a category and a description. Add what else it needs.', 'mantrabrain-starter-sites' ) }</p>
-				<ul className="bk-items">{ l.fields.map( ( f, i ) => <FieldRow key={ f.id } field={ f } i={ i } count={ l.fields.length } put={ ( part ) => fields( ( all ) => all.map( ( x ) => ( x.id === f.id ? { ...x, ...part } : x ) ) ) } move={ ( by ) => fields( ( all ) => {
+				<p className="mantrio-muted">{ __( 'Every entry has a name, a category and a description. Add what else it needs.', 'mantrabrain-starter-sites' ) }</p>
+				<ul className="mantrio-items">{ l.fields.map( ( f, i ) => <FieldRow key={ f.id } field={ f } i={ i } count={ l.fields.length } put={ ( part ) => fields( ( all ) => all.map( ( x ) => ( x.id === f.id ? { ...x, ...part } : x ) ) ) } move={ ( by ) => fields( ( all ) => {
 					all.splice( i + by, 0, ...all.splice( i, 1 ) );
 					return all;
 				} ) } remove={ () => fields( ( all ) => all.filter( ( x ) => x.id !== f.id ) ) } /> ) }</ul>
@@ -507,17 +507,17 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ ! rows && <>
 			<p>{ __( 'Save your table as CSV: every spreadsheet program can do it. The first line has the names of the columns.', 'mantrabrain-starter-sites' ) }</p>
-			<label className="bk-dropfile" onDragOver={ ( e ) => e.preventDefault() } onDrop={ ( e ) => {
+			<label className="mantrio-dropfile" onDragOver={ ( e ) => e.preventDefault() } onDrop={ ( e ) => {
 				e.preventDefault();
 				open( e.dataTransfer.files[ 0 ] );
 			} }><Icon name="upload" size={ 24 } /><strong>{ __( 'Choose a CSV file', 'mantrabrain-starter-sites' ) }</strong><span>{ __( 'or drop it here', 'mantrabrain-starter-sites' ) }</span><input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={ ( e ) => open( e.target.files[ 0 ] ) } /></label>
-			<p className="bk-muted">{ __( 'To begin with the right columns, export this list and fill in the file. An exported file that you bring back changes the entries it came from.', 'mantrabrain-starter-sites' ) }</p>
+			<p className="mantrio-muted">{ __( 'To begin with the right columns, export this list and fill in the file. An exported file that you bring back changes the entries it came from.', 'mantrabrain-starter-sites' ) }</p>
 		</> }
 		{ rows && ! running && ! done && <>
 			<p>{ __( 'Which column goes where? What is left out here is not taken in.', 'mantrabrain-starter-sites' ) }</p>
 			{ idAt >= 0 && <Notice>{ __( 'The file has the numbers of entries (ID). Lines with a number of this list change that entry; the others become new ones.', 'mantrabrain-starter-sites' ) }</Notice> }
 			{ match.title === undefined && idAt < 0 && <Notice kind="warning">{ __( 'Say which column has the name of an entry.', 'mantrabrain-starter-sites' ) }</Notice> }
-			<div className="bk-match"><table>
+			<div className="mantrio-match"><table>
 				<thead><tr><th scope="col">{ __( 'In your list', 'mantrabrain-starter-sites' ) }</th><th scope="col">{ __( 'Column of the file', 'mantrabrain-starter-sites' ) }</th><th scope="col">{ __( 'First lines', 'mantrabrain-starter-sites' ) }</th></tr></thead>
 				<tbody>{ targets.map( ( [ key, label ] ) => <tr key={ key }><th scope="row">{ label }</th><td><select aria-label={ sprintf( /* translators: %s: name of a field */ __( 'Column for %s', 'mantrabrain-starter-sites' ), label ) } value={ match[ key ] ?? '' } onChange={ ( e ) => {
 					const next = { ...match };
@@ -529,15 +529,15 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 					setMatch( next );
 				} }><option value="">{ __( 'Leave out', 'mantrabrain-starter-sites' ) }</option>{ rows[ 0 ].map( ( name, i ) => <option key={ i } value={ i }>{ name || sprintf( /* translators: %d: number */ __( 'Column %d', 'mantrabrain-starter-sites' ), i + 1 ) }</option> ) }</select></td><td>{ rows.slice( 1, 4 ).map( ( r ) => cell( r, key ) ).filter( Boolean ).map( ( v, i ) => <span key={ i }>{ v.slice( 0, 60 ) }</span> ) }</td></tr> ) }</tbody>
 			</table></div>
-			{ unused.length > 0 && <p className="bk-muted">{ sprintf( /* translators: %s: names of columns */ __( 'Not taken in: %s', 'mantrabrain-starter-sites' ), unused.join( ', ' ) ) }</p> }
+			{ unused.length > 0 && <p className="mantrio-muted">{ sprintf( /* translators: %s: names of columns */ __( 'Not taken in: %s', 'mantrabrain-starter-sites' ), unused.join( ', ' ) ) }</p> }
 			{ match.photo !== undefined && <Toggle label={ __( 'Fetch the photos', 'mantrabrain-starter-sites' ) } help={ __( 'They are copied from their addresses to your media library. Take only photos you may use.', 'mantrabrain-starter-sites' ) } checked={ photos } onChange={ setPhotos } /> }
 		</> }
-		{ running && <div className="bk-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'mantrabrain-starter-sites' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'mantrabrain-starter-sites' ), state.at, state.of ) }</p></div> }
+		{ running && <div className="mantrio-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'mantrabrain-starter-sites' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'mantrabrain-starter-sites' ), state.at, state.of ) }</p></div> }
 		{ done && <>
 			<Notice kind={ done.stopped ? 'warning' : 'success' }>{ sprintf( /* translators: %d: number */ _n( '%d new entry', '%d new entries', done.added, 'mantrabrain-starter-sites' ), done.added ) + ( done.changed ? ', ' + sprintf( /* translators: %d: number */ __( '%d changed', 'mantrabrain-starter-sites' ), done.changed ) : '' ) + '.' }</Notice>
 			{ done.date && <Notice>{ done.date }</Notice> }
-			{ done.notes.length > 0 && <><h3>{ __( 'What did not fit', 'mantrabrain-starter-sites' ) }</h3><ul className="bk-importnotes">{ done.notes.slice( 0, 100 ).map( ( n, i ) => <li key={ i }>{ n }</li> ) }{ done.notes.length > 100 && <li>{ sprintf( /* translators: %d: number */ __( 'and %d more', 'mantrabrain-starter-sites' ), done.notes.length - 100 ) }</li> }</ul></> }
-			{ done.changed > 0 && <p className="bk-muted">{ __( '"Take it back" removes the new entries. Changed ones have their earlier versions in the block editor.', 'mantrabrain-starter-sites' ) }</p> }
+			{ done.notes.length > 0 && <><h3>{ __( 'What did not fit', 'mantrabrain-starter-sites' ) }</h3><ul className="mantrio-importnotes">{ done.notes.slice( 0, 100 ).map( ( n, i ) => <li key={ i }>{ n }</li> ) }{ done.notes.length > 100 && <li>{ sprintf( /* translators: %d: number */ __( 'and %d more', 'mantrabrain-starter-sites' ), done.notes.length - 100 ) }</li> }</ul></> }
+			{ done.changed > 0 && <p className="mantrio-muted">{ __( '"Take it back" removes the new entries. Changed ones have their earlier versions in the block editor.', 'mantrabrain-starter-sites' ) }</p> }
 		</> }
 	</Dialog>;
 };
@@ -553,14 +553,14 @@ const CodeDialog = ( { list, onClose } ) => {
 			await window.navigator.clipboard.writeText( code );
 		} catch ( e ) {
 			// Without https the browser only copies what is selected.
-			document.getElementById( 'bk-listcode' ).select();
+			document.getElementById( 'mantrio-listcode' ).select();
 			document.execCommand( 'copy' );
 		}
 		toast( __( 'Copied.', 'mantrabrain-starter-sites' ) );
 	} }>{ __( 'Copy', 'mantrabrain-starter-sites' ) }</Button> }>
-		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'mantrabrain-starter-sites' ), list.slug + '.php' ) }</p>
+		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Mantrio goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'mantrabrain-starter-sites' ), list.slug + '.php' ) }</p>
 		{ error && <Notice kind="error">{ error }</Notice> }
-		<textarea id="bk-listcode" className="bk-code" readOnly rows={ 16 } value={ code } aria-label={ __( 'Code', 'mantrabrain-starter-sites' ) } />
+		<textarea id="mantrio-listcode" className="mantrio-code" readOnly rows={ 16 } value={ code } aria-label={ __( 'Code', 'mantrabrain-starter-sites' ) } />
 	</Dialog>;
 };
 
@@ -620,7 +620,7 @@ const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 	const can = lists.can_change;
 	const ways = [ [ 'list-search', 'layout-grid' ], [ 'list-filter', 'list' ], [ 'list-cards', 'layout-grid' ], [ 'list-featured', 'star' ], [ 'list-rows', 'menu' ], [ 'list-table', 'list' ], [ 'list-find', 'search' ] ].filter( ( [ s ] ) => sectionBySlug[ s ] );
 	return <>
-		<div className="bk-listhead">
+		<div className="mantrio-listhead">
 			<Button kind="primary" icon="plus" onClick={ () => setDialog( { type: 'entry', id: 0 } ) }>{ sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.one ) }</Button>
 			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), list.many ) } items={ [
 				can && { icon: 'settings', label: __( 'Names and fields', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'settings' } ) },
@@ -633,22 +633,22 @@ const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 				can && { icon: 'trash-2', label: __( 'Remove this list', 'mantrabrain-starter-sites' ), danger: true, run: () => setDialog( { type: 'remove' } ) },
 			] } />
 		</div>
-		{ list.samples > 0 && <div className="bk-soon"><Icon name="info" size={ 18 } /><div><p>{ sprintf( /* translators: %d: number of samples */ __( '%d samples show how it looks. A sample you change becomes yours.', 'mantrabrain-starter-sites' ), list.samples ) }</p><div className="bk-row"><Button small busy={ busy === 'samples' } onClick={ work( 'samples', async () => {
+		{ list.samples > 0 && <div className="mantrio-soon"><Icon name="info" size={ 18 } /><div><p>{ sprintf( /* translators: %d: number of samples */ __( '%d samples show how it looks. A sample you change becomes yours.', 'mantrabrain-starter-sites' ), list.samples ) }</p><div className="mantrio-row"><Button small busy={ busy === 'samples' } onClick={ work( 'samples', async () => {
 			put( await api( 'DELETE', `/lists/${ list.id }/samples` ) );
 			fresh();
 		} ) }>{ __( 'Remove samples', 'mantrabrain-starter-sites' ) }</Button></div></div></div> }
 		{ error && <Notice kind="error" action={ <Button small onClick={ () => load() }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ error }</Notice> }
-		{ ( list.total > 8 || find ) && <input className="bk-listsearch" type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ sprintf( /* translators: %d: number of entries */ __( 'Search in %d entries', 'mantrabrain-starter-sites' ), list.total ) } aria-label={ __( 'Search entries', 'mantrabrain-starter-sites' ) } /> }
+		{ ( list.total > 8 || find ) && <input className="mantrio-listsearch" type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ sprintf( /* translators: %d: number of entries */ __( 'Search in %d entries', 'mantrabrain-starter-sites' ), list.total ) } aria-label={ __( 'Search entries', 'mantrabrain-starter-sites' ) } /> }
 		{ ! data && ! error && <Spinner /> }
-		{ data && data.rows.length > 0 && <ul className="bk-entrylist">{ data.rows.map( ( r ) => <li key={ r.id }><button type="button" onClick={ () => setDialog( { type: 'entry', id: r.id } ) }>
+		{ data && data.rows.length > 0 && <ul className="mantrio-entrylist">{ data.rows.map( ( r ) => <li key={ r.id }><button type="button" onClick={ () => setDialog( { type: 'entry', id: r.id } ) }>
 			{ list.photo && ( r.image ? <img src={ r.image } alt="" loading="lazy" /> : <i><Icon name="image" size={ 17 } /></i> ) }
 			<span><b>{ r.title }{ r.star && <Icon name="star" size={ 13 } /> }</b><small>{ [ r.sample && __( 'Sample', 'mantrabrain-starter-sites' ), r.status !== 'publish' && __( 'Hidden', 'mantrabrain-starter-sites' ), r.facts ].filter( Boolean ).join( ' · ' ) }</small></span>
 		</button></li> ) }</ul> }
-		{ data && ! data.rows.length && <p className="bk-muted">{ find ? __( 'No entry with these words.', 'mantrabrain-starter-sites' ) : __( 'No entries yet. Write the first one, or bring in a file with many.', 'mantrabrain-starter-sites' ) }</p> }
+		{ data && ! data.rows.length && <p className="mantrio-muted">{ find ? __( 'No entry with these words.', 'mantrabrain-starter-sites' ) : __( 'No entries yet. Write the first one, or bring in a file with many.', 'mantrabrain-starter-sites' ) }</p> }
 		{ data && data.rows.length < data.total && <Button small busy={ busy === 'more' } onClick={ work( 'more', () => load( data.page + 1 ) ) }>{ __( 'Show more', 'mantrabrain-starter-sites' ) }</Button> }
 		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
-		{ ! list.live && <p className="bk-muted">{ __( 'Visitors see this list after you launch a page with it.', 'mantrabrain-starter-sites' ) }</p> }
-		<div className="bk-show">{ ways.map( ( [ s, icon ] ) => <button key={ s } type="button" onClick={ () => add( s, list.id ) }><Icon name={ icon } size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
+		{ ! list.live && <p className="mantrio-muted">{ __( 'Visitors see this list after you launch a page with it.', 'mantrabrain-starter-sites' ) }</p> }
+		<div className="mantrio-show">{ ways.map( ( [ s, icon ] ) => <button key={ s } type="button" onClick={ () => add( s, list.id ) }><Icon name={ icon } size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 
 		{ dialog?.type === 'entry' && <EntryDialog list={ list } id={ dialog.id } onClose={ () => setDialog( null ) } onSaved={ fresh } onRemove={ remove } /> }
 		{ dialog?.type === 'settings' && <SettingsDialog list={ list } onClose={ () => setDialog( null ) } onSaved={ fresh } /> }
@@ -696,15 +696,15 @@ export const ListsPanel = ( { doc, add, redraw } ) => {
 		setBusy( '' );
 	};
 	return <>
-		{ ! list && ! all.length && ! soon.length && <p className="bk-muted">{ __( 'Many entries of one kind: homes, jobs, places. People can search and filter them, and each one has its own page.', 'mantrabrain-starter-sites' ) }</p> }
-		{ many && <ul className="bk-listtabs">{ all.map( ( l ) => <li key={ l.id }><button type="button" aria-expanded={ list?.id === l.id } onClick={ () => setOpen( list?.id === l.id ? '' : l.id ) }><Icon name={ l.icon } size={ 17 } /><span>{ l.many }</span><small>{ l.total }</small></button></li> ) }</ul> }
-		{ ! list && soon.map( ( k ) => <div key={ k.id } className="bk-soon"><Icon name={ k.icon } size={ 20 } /><div><strong>{ k.many }</strong><p>{ __( 'Your pages show samples so far. Start the list to write your own entries, or leave it to the launch.', 'mantrabrain-starter-sites' ) }</p>
-			<div className="bk-row"><Button small kind="primary" busy={ busy === k.id } disabled={ !! busy } onClick={ () => begin( k, true ) }>{ __( 'Start this list', 'mantrabrain-starter-sites' ) }</Button><Button small kind="ghost" disabled={ !! busy } onClick={ () => begin( k, false ) }>{ __( 'Without samples', 'mantrabrain-starter-sites' ) }</Button></div></div></div> ) }
+		{ ! list && ! all.length && ! soon.length && <p className="mantrio-muted">{ __( 'Many entries of one kind: homes, jobs, places. People can search and filter them, and each one has its own page.', 'mantrabrain-starter-sites' ) }</p> }
+		{ many && <ul className="mantrio-listtabs">{ all.map( ( l ) => <li key={ l.id }><button type="button" aria-expanded={ list?.id === l.id } onClick={ () => setOpen( list?.id === l.id ? '' : l.id ) }><Icon name={ l.icon } size={ 17 } /><span>{ l.many }</span><small>{ l.total }</small></button></li> ) }</ul> }
+		{ ! list && soon.map( ( k ) => <div key={ k.id } className="mantrio-soon"><Icon name={ k.icon } size={ 20 } /><div><strong>{ k.many }</strong><p>{ __( 'Your pages show samples so far. Start the list to write your own entries, or leave it to the launch.', 'mantrabrain-starter-sites' ) }</p>
+			<div className="mantrio-row"><Button small kind="primary" busy={ busy === k.id } disabled={ !! busy } onClick={ () => begin( k, true ) }>{ __( 'Start this list', 'mantrabrain-starter-sites' ) }</Button><Button small kind="ghost" disabled={ !! busy } onClick={ () => begin( k, false ) }>{ __( 'Without samples', 'mantrabrain-starter-sites' ) }</Button></div></div></div> ) }
 		{ list && <OneList key={ list.id } list={ list } doc={ doc } add={ add } redraw={ redraw } isNew={ fresh === list.id } onGone={ () => {
 			setOpen( '' );
 			redraw();
 		} } /> }
-		{ lists.can_change && <div className={ list ? 'bk-listmore' : '' }><Button small={ !! list } kind={ all.length || soon.length ? 'plain' : 'primary' } icon="plus" onClick={ () => setChoose( true ) }>{ __( 'New list', 'mantrabrain-starter-sites' ) }</Button></div> }
+		{ lists.can_change && <div className={ list ? 'mantrio-listmore' : '' }><Button small={ !! list } kind={ all.length || soon.length ? 'plain' : 'primary' } icon="plus" onClick={ () => setChoose( true ) }>{ __( 'New list', 'mantrabrain-starter-sites' ) }</Button></div> }
 		{ choose && lists.can_change && <Kinds onClose={ () => setChoose( false ) } onMade={ ( l ) => {
 			setChoose( false );
 			setFresh( l.kind === 'entry' ? l.id : '' );

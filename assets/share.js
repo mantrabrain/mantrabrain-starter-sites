@@ -1,6 +1,6 @@
 /* The bar on a website that is shown with a link: its pages, and notes for the people who make it. */
 ( () => {
-	const data = window.blocklifyShare;
+	const data = window.mantrioShare;
 	if ( ! data || window.top !== window ) {
 		return;
 	}
@@ -51,7 +51,7 @@
 	const parts = [];
 	const walk = document.createTreeWalker( document.body, NodeFilter.SHOW_COMMENT );
 	while ( walk.nextNode() ) {
-		const id = walk.currentNode.data.startsWith( 'bk-part:' ) && walk.currentNode.data.slice( 8 );
+		const id = walk.currentNode.data.startsWith( 'mantrio-part:' ) && walk.currentNode.data.slice( 'mantrio-part:'.length );
 		const el = walk.currentNode.nextElementSibling;
 		id && id !== 'announce' && el && parts.push( { id, el } );
 	}
@@ -118,7 +118,7 @@
 	};
 	const at = ( e ) => parts.find( ( p ) => p.el.contains( e.target ) );
 
-	name.value = keep( 'bk-note-name' );
+	name.value = keep( 'mantrio-note-name' );
 	choose( null );
 	show();
 
@@ -140,7 +140,7 @@
 	} );
 	// Nothing is taken in from a draft.
 	document.addEventListener( 'submit', ( e ) => {
-		if ( e.target.closest( '.bk-section,.bk-announce' ) && e.target.method === 'post' ) {
+		if ( e.target.closest( '.mantrio-section,.mantrio-announce' ) && e.target.method === 'post' ) {
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			window.alert( words.form ); // eslint-disable-line no-alert
@@ -159,7 +159,7 @@
 				bad = got.message || words.failed;
 			} else {
 				data.notes.push( got.note );
-				keep( 'bk-note-name', name.value );
+				keep( 'mantrio-note-name', name.value );
 				text.value = '';
 				choose( null );
 				show();

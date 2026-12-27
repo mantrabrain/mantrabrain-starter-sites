@@ -5,13 +5,13 @@
  * What the site already has is never changed: an equal post is used as it is, and a store page that is already set up
  * stands in for the store page of the export.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Core\Settings;
-use Blocklify\Shop\Shop;
+use Mantrio\Core\Settings;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -536,7 +536,7 @@ final class Importer {
 
 		if ( 'ambikly' === Shop::active() ) {
 			$names = array( 'shop' => 'shop', 'cart' => 'cart', 'checkout' => 'checkout', 'account' => 'account', 'myaccount' => 'account', 'thankyou' => 'thank_you', 'orderreceived' => 'thank_you' );
-			$url   = isset( $names[ $name ] ) ? \Blocklify\Builder\Sites::ambikly_page( $names[ $name ] ) : '';
+			$url   = isset( $names[ $name ] ) ? \Mantrio\Builder\Sites::ambikly_page( $names[ $name ] ) : '';
 
 			return $url ? url_to_postid( $url ) : 0;
 		}
@@ -717,7 +717,7 @@ final class Importer {
 	 */
 	private static function remove_half_images() {
 		foreach ( Content::record() ? Content::ids( "p.post_type = 'attachment'", 0, Content::record() ) : array() as $id ) {
-			if ( ! get_post_meta( $id, '_blocklify_ai_url', true ) ) {
+			if ( ! get_post_meta( $id, '_mantrio_url', true ) ) {
 				wp_delete_attachment( $id, true );
 			}
 		}
@@ -744,7 +744,7 @@ final class Importer {
 			array(
 				'post_type'      => 'attachment',
 				'post_status'    => 'inherit',
-				'meta_key'       => '_blocklify_ai_url', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_key'       => '_mantrio_url', // phpcs:ignore WordPress.DB.SlowDBQuery
 				'meta_value'     => self::url_key( $url ), // phpcs:ignore WordPress.DB.SlowDBQuery
 				'fields'         => 'ids',
 				'posts_per_page' => 1,
@@ -806,7 +806,7 @@ final class Importer {
 		}
 
 		if ( ! is_wp_error( $id ) ) {
-			update_post_meta( $id, '_blocklify_ai_url', wp_slash( self::url_key( $url ) ) );
+			update_post_meta( $id, '_mantrio_url', wp_slash( self::url_key( $url ) ) );
 		}
 
 		return $id;

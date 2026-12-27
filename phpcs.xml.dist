@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Blocklify">
+<ruleset name="Mantrio">
 	<description>The coding standard of WordPress, with the exceptions named below. Run: phpcs</description>
 
 	<file>src</file>
@@ -17,7 +17,7 @@
 
 	<rule ref="PHPCompatibilityWP"/>
 	<rule ref="WordPress-Extra">
-		<!-- Classes are found by their name: Blocklify\Import\Job is in src/Import/Job.php. -->
+		<!-- Classes are found by their name: Mantrio\Import\Job is in src/Import/Job.php. -->
 		<exclude name="WordPress.Files.FileName"/>
 		<!-- Lists of sections and settings read better with one entry in one line. -->
 		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"/>
@@ -73,7 +73,7 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="blocklify"/>
+				<element value="mantrio"/>
 				<element value="mantrabrain"/>
 				<element value="mb_starter_sites"/>
 			</property>

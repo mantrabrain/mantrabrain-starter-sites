@@ -2,10 +2,10 @@
 /**
  * Short ways to write the fields of a section.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
 defined( 'ABSPATH' ) || exit;
 

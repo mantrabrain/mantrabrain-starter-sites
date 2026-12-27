@@ -2,12 +2,12 @@
 /**
  * Keeps the keys of the AI providers encrypted. They never leave the server.
  *
- * A key can also stand in wp-config.php, for example BLOCKLIFY_AI_KEY_ANTHROPIC.
+ * A key can also stand in wp-config.php, for example MANTRIO_KEY_ANTHROPIC.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Keys {
 
-	const OPTION = 'blocklify_ai_keys';
+	const OPTION = 'mantrio_keys';
 	const CIPHER = 'aes-256-gcm';
 
 	/**
@@ -24,7 +24,7 @@ final class Keys {
 	 * @return string
 	 */
 	private static function constant( $id ) {
-		$name = 'BLOCKLIFY_AI_KEY_' . strtoupper( str_replace( '-', '_', $id ) );
+		$name = 'MANTRIO_KEY_' . strtoupper( str_replace( '-', '_', $id ) );
 
 		return defined( $name ) ? (string) constant( $name ) : '';
 	}
@@ -100,7 +100,7 @@ final class Keys {
 	 * @return string
 	 */
 	private static function secret() {
-		return hash( 'sha256', wp_salt( 'secure_auth' ) . 'blocklify-ai', true );
+		return hash( 'sha256', wp_salt( 'secure_auth' ) . 'mantrio', true );
 	}
 
 	/**

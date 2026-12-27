@@ -2,22 +2,21 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Blocklify 2.0.0\n"
+"Project-Id-Version: Mantrio – Website Builder, Page Builder & Templates 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mantrabrain-starter-sites\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T07:08:19+00:00\n"
+"POT-Creation-Date: 2026-12-27T08:41:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mantrabrain-starter-sites\n"
 
 #. Plugin Name of the plugin
 #: mantrabrain-starter-sites.php
-#: assets/app.js:66
-msgid "Blocklify"
+msgid "Mantrio – Website Builder, Page Builder & Templates"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -27,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: mantrabrain-starter-sites.php
-msgid "Build a whole website visually, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free."
+msgid "Build your whole website in one studio, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free."
 msgstr ""
 
 #. Author of the plugin
@@ -43,7 +42,7 @@ msgstr ""
 #. translators: 1: PHP version, 2: WordPress version
 #: mantrabrain-starter-sites.php:69
 #, php-format
-msgid "Blocklify needs PHP %1$s and WordPress %2$s or newer. It is switched off until then."
+msgid "Mantrio needs PHP %1$s and WordPress %2$s or newer. It is switched off until then."
 msgstr ""
 
 #: src/Admin/App.php:58
@@ -93,7 +92,7 @@ msgid "See what is new"
 msgstr ""
 
 #: src/Admin/App.php:122
-msgid "MantraBrain Starter Sites is now called Blocklify. Your site has not changed."
+msgid "MantraBrain Starter Sites is now called Mantrio. Your site has not changed."
 msgstr ""
 
 #: src/Admin/App.php:131
@@ -101,7 +100,7 @@ msgid "Open"
 msgstr ""
 
 #: src/Admin/App.php:144
-msgid "Blocklify needs JavaScript. Switch it on in your browser and reload this page."
+msgid "Mantrio needs JavaScript. Switch it on in your browser and reload this page."
 msgstr ""
 
 #: src/Admin/App.php:361
@@ -155,8 +154,8 @@ msgstr ""
 #: assets/app.js:5
 #: assets/app.js:61
 #: assets/app.js:64
-#: assets/blocks.js:442
-#: assets/blocks.js:447
+#: assets/blocks.js:449
+#: assets/blocks.js:454
 msgid "Address"
 msgstr ""
 
@@ -361,7 +360,7 @@ msgid "Describe the mood you want."
 msgstr ""
 
 #: src/Blocks/Data.php:50
-#: assets/blocks.js:271
+#: assets/blocks.js:278
 msgid "Dynamic data"
 msgstr ""
 
@@ -391,7 +390,7 @@ msgstr ""
 #: src/Patterns/Fields.php:150
 #: assets/app.js:60
 #: assets/app.js:64
-#: assets/blocks.js:501
+#: assets/blocks.js:508
 msgid "Title"
 msgstr ""
 
@@ -437,7 +436,7 @@ msgid "Link to the entry"
 msgstr ""
 
 #: src/Blocks/Data.php:83
-#: assets/blocks.js:112
+#: assets/blocks.js:119
 msgid "Photo of the entry"
 msgstr ""
 
@@ -487,20 +486,20 @@ msgstr ""
 #: src/Blocks/Extra.php:52
 #: src/Blocks/Extra.php:61
 #: src/Patterns/Fields.php:118
-#: assets/blocks.js:464
+#: assets/blocks.js:471
 msgid "Share this page"
 msgstr ""
 
 #: src/Blocks/Extra.php:53
 #: src/Blocks/Extra.php:355
-#: assets/blocks.js:491
-#: assets/blocks.js:501
+#: assets/blocks.js:498
+#: assets/blocks.js:508
 msgid "On this page"
 msgstr ""
 
 #: src/Blocks/Extra.php:59
 #: src/Patterns/Fields.php:116
-#: assets/blocks.js:433
+#: assets/blocks.js:440
 msgid "Countdown"
 msgstr ""
 
@@ -512,7 +511,7 @@ msgstr ""
 #: src/Lists/Page.php:400
 #: src/Move/Html.php:542
 #: src/Patterns/Fields.php:117
-#: assets/blocks.js:447
+#: assets/blocks.js:454
 msgid "Map"
 msgstr ""
 
@@ -639,7 +638,7 @@ msgstr ""
 #: src/Patterns/sections/frame.php:143
 #: assets/app.js:63
 #: assets/app.js:64
-#: assets/blocks.js:649
+#: assets/blocks.js:656
 msgid "Search"
 msgstr ""
 
@@ -824,7 +823,7 @@ msgid "What the number means"
 msgstr ""
 
 #: src/Blocks/Group.php:144
-#: assets/blocks.js:762
+#: assets/blocks.js:769
 msgid "Progress bar"
 msgstr ""
 
@@ -839,7 +838,7 @@ msgstr ""
 #: src/Blocks/Group.php:145
 #: src/Patterns/Fields.php:112
 #: src/Patterns/Fields.php:140
-#: assets/blocks.js:774
+#: assets/blocks.js:781
 msgid "Stars"
 msgstr ""
 
@@ -987,7 +986,7 @@ msgid "Articles, products, events: choose the kind in the settings of the block.
 msgstr ""
 
 #: src/Blocks/Others.php:57
-#: assets/blocks.js:544
+#: assets/blocks.js:551
 msgid "From another plugin"
 msgstr ""
 
@@ -1009,7 +1008,7 @@ msgstr ""
 
 #: src/Builder/Canvas.php:84
 #: src/Builder/Canvas.php:100
-msgid "Blocklify: whole width"
+msgid "Mantrio: whole width"
 msgstr ""
 
 #: src/Builder/Canvas.php:85
@@ -1692,9 +1691,9 @@ msgstr ""
 #: src/Patterns/Fields.php:151
 #: assets/app.js:60
 #: assets/app.js:64
-#: assets/blocks.js:202
-#: assets/blocks.js:203
-#: assets/blocks.js:204
+#: assets/blocks.js:209
+#: assets/blocks.js:210
+#: assets/blocks.js:211
 msgid "Text"
 msgstr ""
 
@@ -2002,8 +2001,8 @@ msgstr ""
 
 #: src/Forms/Questions.php:41
 #: assets/app.js:60
-#: assets/blocks.js:349
-#: assets/blocks.js:542
+#: assets/blocks.js:356
+#: assets/blocks.js:549
 msgid "Choose one"
 msgstr ""
 
@@ -2019,7 +2018,7 @@ msgstr ""
 #: src/Lists/Kinds.php:154
 #: src/Lists/Kinds.php:225
 #: src/Patterns/Fields.php:314
-#: assets/blocks.js:424
+#: assets/blocks.js:431
 msgid "Time"
 msgstr ""
 
@@ -2645,7 +2644,7 @@ msgstr ""
 #: assets/app.js:60
 #: assets/app.js:63
 #: assets/app.js:66
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 #: assets/list-block.js:66
 msgid "All"
 msgstr ""
@@ -3123,8 +3122,8 @@ msgstr ""
 
 #: src/Lists/Kinds.php:153
 #: src/Patterns/Fields.php:192
-#: assets/blocks.js:423
-#: assets/blocks.js:433
+#: assets/blocks.js:430
+#: assets/blocks.js:440
 msgid "Day"
 msgstr ""
 
@@ -3365,7 +3364,7 @@ msgstr ""
 #: src/Lists/Kinds.php:239
 #: src/Lists/Kinds.php:243
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "People"
 msgstr ""
 
@@ -3600,7 +3599,7 @@ msgstr ""
 #: src/Lists/Values.php:41
 #: assets/app.js:60
 #: assets/app.js:64
-#: assets/blocks.js:204
+#: assets/blocks.js:211
 msgid "Link"
 msgstr ""
 
@@ -3861,7 +3860,7 @@ msgstr ""
 #: src/Patterns/Fields.php:108
 #: src/Patterns/Fields.php:136
 #: assets/blocks.js:103
-#: assets/blocks.js:712
+#: assets/blocks.js:719
 msgid "Icon"
 msgstr ""
 
@@ -4093,7 +4092,7 @@ msgstr ""
 
 #: src/Patterns/Fields.php:188
 #: assets/app.js:64
-#: assets/blocks.js:604
+#: assets/blocks.js:611
 msgid "From"
 msgstr ""
 
@@ -4161,7 +4160,7 @@ msgstr ""
 
 #: src/Patterns/Fields.php:205
 #: assets/app.js:60
-#: assets/blocks.js:342
+#: assets/blocks.js:349
 msgid "What stands here"
 msgstr ""
 
@@ -4324,7 +4323,7 @@ msgid "As it is"
 msgstr ""
 
 #: src/Patterns/Fields.php:258
-#: assets/blocks.js:714
+#: assets/blocks.js:721
 msgid "Size"
 msgstr ""
 
@@ -4489,17 +4488,17 @@ msgid "Show the photo"
 msgstr ""
 
 #: src/Patterns/Fields.php:310
-#: assets/blocks.js:194
+#: assets/blocks.js:201
 msgid "Fields of the entry"
 msgstr ""
 
 #: src/Patterns/Fields.php:312
-#: assets/blocks.js:264
+#: assets/blocks.js:271
 msgid "Before it, such as \"Price:\""
 msgstr ""
 
 #: src/Patterns/Fields.php:313
-#: assets/blocks.js:265
+#: assets/blocks.js:272
 msgid "After it, such as \"per person\""
 msgstr ""
 
@@ -4546,7 +4545,7 @@ msgstr ""
 
 #: src/Patterns/Library.php:82
 #: src/Patterns/sections/tabs.php:24
-#: assets/blocks.js:791
+#: assets/blocks.js:798
 msgid "Tabs"
 msgstr ""
 
@@ -6299,7 +6298,7 @@ msgstr ""
 
 #: assets/app.js:4
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 #: assets/editor.js:3
 msgid "Food"
 msgstr ""
@@ -6321,7 +6320,7 @@ msgstr ""
 
 #: assets/app.js:4
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 #: assets/editor.js:3
 msgid "Travel"
 msgstr ""
@@ -6715,7 +6714,7 @@ msgid "All of it is free"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Header and footer, forms, lists, announcements and own fonts. Blocklify has no paid version. Only some themes have one."
+msgid "Header and footer, forms, lists, announcements and own fonts. Mantrio has no paid version. Only some themes have one."
 msgstr ""
 
 #: assets/app.js:4
@@ -6959,7 +6958,7 @@ msgstr ""
 #: assets/app.js:63
 #: assets/app.js:64
 #: assets/app.js:66
-#: assets/blocks.js:368
+#: assets/blocks.js:375
 #: assets/form-block.js:67
 msgid "Remove"
 msgstr ""
@@ -7698,7 +7697,7 @@ msgstr ""
 
 #: assets/app.js:4
 #, js-format
-msgid "Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design."
+msgid "Your site uses the font %s, which does not come with Mantrio. You can upload it in the studio under Design."
 msgstr ""
 
 #: assets/app.js:4
@@ -8061,7 +8060,7 @@ msgid "The AI needs a provider first"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it."
+msgid "Mantrio works with your own account at an AI service, so that you decide what it costs. Everything else works without it."
 msgstr ""
 
 #: assets/app.js:4
@@ -8257,7 +8256,7 @@ msgid "Where messages go, your newsletter, and protection against spam."
 msgstr ""
 
 #: assets/app.js:5
-msgid "You bring your own AI service and pay it directly. Blocklify adds no cost and sends nothing until you press an AI button."
+msgid "You bring your own AI service and pay it directly. Mantrio adds no cost and sends nothing until you press an AI button."
 msgstr ""
 
 #: assets/app.js:5
@@ -8266,7 +8265,7 @@ msgstr ""
 
 #: assets/app.js:5
 #, js-format
-msgid "Your theme %s is known to Blocklify. Its demos are under Starter sites."
+msgid "Your theme %s is known to Mantrio. Its demos are under Starter sites."
 msgstr ""
 
 #: assets/app.js:5
@@ -8299,7 +8298,7 @@ msgid "Saved."
 msgstr ""
 
 #: assets/app.js:5
-msgid "Look of Blocklify, for everybody who works in it"
+msgid "Look of Mantrio, for everybody who works in it"
 msgstr ""
 
 #: assets/app.js:5
@@ -8323,7 +8322,7 @@ msgid "Use the whole width of the page"
 msgstr ""
 
 #: assets/app.js:5
-msgid "New pages get the page template \"Blocklify: whole width\", without the title and the sidebar of the theme."
+msgid "New pages get the page template \"Mantrio: whole width\", without the title and the sidebar of the theme."
 msgstr ""
 
 #: assets/app.js:5
@@ -8359,11 +8358,11 @@ msgid "Offer the sections in the block editor"
 msgstr ""
 
 #: assets/app.js:5
-msgid "They appear among the patterns, in groups that begin with \"Blocklify\"."
+msgid "They appear among the patterns, in groups that begin with \"Mantrio\"."
 msgstr ""
 
 #: assets/app.js:5
-msgid "Show the Blocklify panel in the block editor"
+msgid "Show the Mantrio panel in the block editor"
 msgstr ""
 
 #: assets/app.js:5
@@ -8448,7 +8447,7 @@ msgstr ""
 
 #: assets/app.js:5
 #, js-format
-msgid "Blocklify %1$s, WordPress %2$s"
+msgid "Mantrio %1$s, WordPress %2$s"
 msgstr ""
 
 #: assets/app.js:5
@@ -9389,7 +9388,7 @@ msgid "It gets a star and stands in \"Entries you recommend\"."
 msgstr ""
 
 #: assets/app.js:60
-#: assets/blocks.js:388
+#: assets/blocks.js:395
 msgid "Show it"
 msgstr ""
 
@@ -9700,7 +9699,7 @@ msgstr ""
 
 #: assets/app.js:63
 #, js-format
-msgid "The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts."
+msgid "The entries are ordinary content of your WordPress and stay when Mantrio goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts."
 msgstr ""
 
 #: assets/app.js:63
@@ -9767,7 +9766,7 @@ msgid "No entries yet. Write the first one, or bring in a file with many."
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:669
+#: assets/blocks.js:676
 msgid "Show more"
 msgstr ""
 
@@ -9819,62 +9818,62 @@ msgid "New list"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Popular"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Shop and money"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Work and contact"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "House and tools"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Health and sport"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Nature"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Learning and art"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Technology"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:619
+#: assets/blocks.js:626
 msgid "Arrows and signs"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:647
+#: assets/blocks.js:654
 msgid "Choose an icon"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:649
+#: assets/blocks.js:656
 msgid "For example: coffee, delivery, heart"
 msgstr ""
 
 #: assets/app.js:63
-#: assets/blocks.js:653
+#: assets/blocks.js:660
 msgid "Topic"
 msgstr ""
 
@@ -9894,7 +9893,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/app.js:63
-#: assets/blocks.js:660
+#: assets/blocks.js:667
 msgid "No icon has this word. The names are English: try another one, such as \"truck\" for delivery."
 msgstr ""
 
@@ -10024,14 +10023,14 @@ msgstr ""
 
 #. translators: %s: day
 #: assets/app.js:64
-#: assets/blocks.js:577
+#: assets/blocks.js:584
 #, js-format
 msgid "from %s"
 msgstr ""
 
 #. translators: %s: day
 #: assets/app.js:64
-#: assets/blocks.js:578
+#: assets/blocks.js:585
 #, js-format
 msgid "until %s"
 msgstr ""
@@ -10055,7 +10054,7 @@ msgid "only with %s in the link"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:605
+#: assets/blocks.js:612
 msgid "Until, that day included"
 msgstr ""
 
@@ -10064,27 +10063,27 @@ msgid "The end is before the start, so nobody ever sees it."
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:606
+#: assets/blocks.js:613
 msgid "On these days"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:613
+#: assets/blocks.js:620
 msgid "Who sees it"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:613
+#: assets/blocks.js:620
 msgid "Everybody"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:613
+#: assets/blocks.js:620
 msgid "Logged in"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:613
+#: assets/blocks.js:620
 msgid "Guests"
 msgstr ""
 
@@ -10153,7 +10152,7 @@ msgid "Point in the photo: %1$d%% from the left, %2$d%% from the top. Move it wi
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:691
+#: assets/blocks.js:698
 msgid "Colour"
 msgstr ""
 
@@ -10335,7 +10334,7 @@ msgid "Width of the content"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:444
+#: assets/blocks.js:451
 msgid "Height"
 msgstr ""
 
@@ -10488,7 +10487,7 @@ msgid "It needs no script. People who have switched off movement on their device
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:602
+#: assets/blocks.js:609
 msgid "When it is shown"
 msgstr ""
 
@@ -10839,7 +10838,7 @@ msgid "Your own CSS for this website"
 msgstr ""
 
 #: assets/app.js:64
-msgid "Every section has the class .bk-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:"
+msgid "Every section has the class .mantrio-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:"
 msgstr ""
 
 #: assets/app.js:64
@@ -11213,7 +11212,7 @@ msgid "It is in the menu now."
 msgstr ""
 
 #: assets/app.js:64
-msgid "What Blocklify does by itself"
+msgid "What Mantrio does by itself"
 msgstr ""
 
 #: assets/app.js:64
@@ -12049,7 +12048,7 @@ msgid "Your SEO plugin looks after the picture and the text that networks show."
 msgstr ""
 
 #: assets/app.js:64
-#: assets/blocks.js:205
+#: assets/blocks.js:212
 msgid "Picture"
 msgstr ""
 
@@ -12744,6 +12743,10 @@ msgid "This screen stopped working. Your saved work is safe; reload the page to 
 msgstr ""
 
 #: assets/app.js:66
+msgid "Mantrio"
+msgstr ""
+
+#: assets/app.js:66
 msgid "Only an administrator of this site can open this. Ask one if something should be different."
 msgstr ""
 
@@ -12751,210 +12754,210 @@ msgstr ""
 msgid "Choose another icon, how large it is, and its colour."
 msgstr ""
 
-#: assets/blocks.js:111
+#: assets/blocks.js:118
 msgid "Dynamic text"
 msgstr ""
 
-#: assets/blocks.js:111
+#: assets/blocks.js:118
 msgid "Phone, opening hours, date, author, a field of an entry: WordPress fills it in when the page is read."
 msgstr ""
 
-#: assets/blocks.js:112
+#: assets/blocks.js:119
 msgid "Shows the photo of the article or product it stands on."
 msgstr ""
 
 #. translators: %s: for example Phone
-#: assets/blocks.js:212
+#: assets/blocks.js:219
 #, js-format
 msgid "%s: nothing is written yet, so visitors see nothing here."
 msgstr ""
 
-#: assets/blocks.js:213
+#: assets/blocks.js:220
 msgid "Write it in the settings"
 msgstr ""
 
-#: assets/blocks.js:213
-msgid "An administrator writes it in the settings of Blocklify."
+#: assets/blocks.js:220
+msgid "An administrator writes it in the settings of Mantrio."
 msgstr ""
 
-#: assets/blocks.js:256
+#: assets/blocks.js:263
 msgid "What I write here"
 msgstr ""
 
-#: assets/blocks.js:266
-#: assets/blocks.js:356
+#: assets/blocks.js:273
+#: assets/blocks.js:363
 msgid "When there is none"
 msgstr ""
 
-#: assets/blocks.js:271
+#: assets/blocks.js:278
 msgid "WordPress fills it in when the page is read. For one word in a sentence, use \"Dynamic word\" in the toolbar."
 msgstr ""
 
-#: assets/blocks.js:271
+#: assets/blocks.js:278
 msgid "WordPress fills it in when the page is read."
 msgstr ""
 
-#: assets/blocks.js:278
-#: assets/blocks.js:335
+#: assets/blocks.js:285
+#: assets/blocks.js:342
 msgid "Dynamic word"
 msgstr ""
 
-#: assets/blocks.js:316
+#: assets/blocks.js:323
 msgid "friend"
 msgstr ""
 
-#: assets/blocks.js:358
+#: assets/blocks.js:365
 msgid "For example \"friend\" in place of a name."
 msgstr ""
 
-#: assets/blocks.js:362
+#: assets/blocks.js:369
 msgid "Insert"
 msgstr ""
 
-#: assets/blocks.js:377
+#: assets/blocks.js:384
 msgid "Visitors see nothing here"
 msgstr ""
 
-#: assets/blocks.js:377
+#: assets/blocks.js:384
 msgid "What this block shows is empty or not here any more. Choose something else in its settings."
 msgstr ""
 
-#: assets/blocks.js:424
+#: assets/blocks.js:431
 msgid "Empty is midnight. It follows the clock of your site."
 msgstr ""
 
-#: assets/blocks.js:425
+#: assets/blocks.js:432
 msgid "Text above"
 msgstr ""
 
-#: assets/blocks.js:426
+#: assets/blocks.js:433
 msgid "Text when it is over"
 msgstr ""
 
-#: assets/blocks.js:426
+#: assets/blocks.js:433
 msgid "Empty: the countdown goes away."
 msgstr ""
 
-#: assets/blocks.js:427
+#: assets/blocks.js:434
 msgid "Numbers in boxes"
 msgstr ""
 
-#: assets/blocks.js:430
+#: assets/blocks.js:437
 msgid "Seconds, too"
 msgstr ""
 
-#: assets/blocks.js:433
+#: assets/blocks.js:440
 msgid "Until which day does it count?"
 msgstr ""
 
-#: assets/blocks.js:443
+#: assets/blocks.js:450
 msgid "Zoom"
 msgstr ""
 
-#: assets/blocks.js:447
+#: assets/blocks.js:454
 msgid "Write the address as you would write it on a letter."
 msgstr ""
 
-#: assets/blocks.js:453
+#: assets/blocks.js:460
 msgid "Text before the links"
 msgstr ""
 
-#: assets/blocks.js:454
+#: assets/blocks.js:461
 msgid "Signs in place of names"
 msgstr ""
 
-#: assets/blocks.js:455
+#: assets/blocks.js:462
 msgid "Share on"
 msgstr ""
 
-#: assets/blocks.js:464
+#: assets/blocks.js:471
 msgid "Tick at least one network in the settings. Until then visitors see nothing here."
 msgstr ""
 
-#: assets/blocks.js:495
+#: assets/blocks.js:502
 msgid "The headings of the page stand here. As long as there are none, visitors do not see this box."
 msgstr ""
 
-#: assets/blocks.js:502
+#: assets/blocks.js:509
 msgid "Smaller headings, too"
 msgstr ""
 
-#: assets/blocks.js:511
+#: assets/blocks.js:518
 msgid "It fills itself in on every page. The front page does not show it."
 msgstr ""
 
-#: assets/blocks.js:520
+#: assets/blocks.js:527
 msgid "Name of the window"
 msgstr ""
 
-#: assets/blocks.js:522
+#: assets/blocks.js:529
 msgid "Read aloud when it opens. Empty: the words on the button."
 msgstr ""
 
-#: assets/blocks.js:525
+#: assets/blocks.js:532
 msgid "More about it"
 msgstr ""
 
-#: assets/blocks.js:526
+#: assets/blocks.js:533
 msgid "Title of the window"
 msgstr ""
 
-#: assets/blocks.js:527
+#: assets/blocks.js:534
 msgid "What stands in the window. Put any block here, for example a form."
 msgstr ""
 
-#: assets/blocks.js:542
+#: assets/blocks.js:549
 msgid "What it shows"
 msgstr ""
 
-#: assets/blocks.js:542
-#: assets/blocks.js:544
-msgid "No plugin with forms is active here. The block \"Form\" of Blocklify needs none."
+#: assets/blocks.js:549
+#: assets/blocks.js:551
+msgid "No plugin with forms is active here. The block \"Form\" of Mantrio needs none."
 msgstr ""
 
-#: assets/blocks.js:544
+#: assets/blocks.js:551
 msgid "Choose the form or the list in the settings of the block."
 msgstr ""
 
-#: assets/blocks.js:582
+#: assets/blocks.js:589
 msgid "logged in"
 msgstr ""
 
-#: assets/blocks.js:582
+#: assets/blocks.js:589
 msgid "not logged in"
 msgstr ""
 
-#: assets/blocks.js:603
+#: assets/blocks.js:610
 msgid "Like this nobody ever sees it: the last day is before the first one."
 msgstr ""
 
-#: assets/blocks.js:615
+#: assets/blocks.js:622
 msgid "The editor always shows the block. It follows the clock of your site."
 msgstr ""
 
-#: assets/blocks.js:711
-#: assets/blocks.js:713
+#: assets/blocks.js:718
+#: assets/blocks.js:720
 msgid "Change icon"
 msgstr ""
 
-#: assets/blocks.js:718
+#: assets/blocks.js:725
 msgid "Coloured background"
 msgstr ""
 
-#: assets/blocks.js:762
+#: assets/blocks.js:769
 msgid "Percent"
 msgstr ""
 
-#: assets/blocks.js:784
+#: assets/blocks.js:791
 msgid "New tab"
 msgstr ""
 
-#: assets/blocks.js:790
-#: assets/blocks.js:792
+#: assets/blocks.js:797
+#: assets/blocks.js:799
 msgid "Add a tab"
 msgstr ""
 
-#: assets/blocks.js:793
+#: assets/blocks.js:800
 msgid "Click a title to change it. To remove a tab, select it and press the delete key."
 msgstr ""
 
@@ -13029,7 +13032,7 @@ msgid "This page is not on your site, so people see the text instead."
 msgstr ""
 
 #: assets/form-block.js:141
-msgid "Choose the service in the settings of Blocklify, under Forms."
+msgid "Choose the service in the settings of Mantrio, under Forms."
 msgstr ""
 
 #: assets/form-block.js:142
@@ -13041,7 +13044,7 @@ msgid "Shown as a link if this plugin is ever removed."
 msgstr ""
 
 #: assets/list-block.js:38
-msgid "This website has no lists yet. Make one in the Blocklify studio, under Pages."
+msgid "This website has no lists yet. Make one in the Mantrio studio, under Pages."
 msgstr ""
 
 #: assets/list-block.js:60

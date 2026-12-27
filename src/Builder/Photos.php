@@ -2,12 +2,12 @@
 /**
  * The photos that come with the plugin, and those of the media library.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Import\Importer;
+use Mantrio\Import\Importer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -62,7 +62,7 @@ final class Photos {
 
 		return array(
 			'id'  => 0,
-			'url' => plugins_url( 'assets/photos/' . $photo . '.webp', BLOCKLIFY_AI_FILE ),
+			'url' => plugins_url( 'assets/photos/' . $photo . '.webp', MANTRIO_FILE ),
 			'alt' => $all[ $photo ][0],
 		);
 	}
@@ -77,7 +77,7 @@ final class Photos {
 		static $found = array();
 
 		if ( empty( $found[ $name ] ) || 'attachment' !== get_post_type( $found[ $name ] ) ) {
-			$found[ $name ] = Importer::find_image( 'blocklify-ai/' . $name );
+			$found[ $name ] = Importer::find_image( 'mantrio/' . $name );
 		}
 
 		return $found[ $name ];
@@ -108,7 +108,7 @@ final class Photos {
 
 		$temp = wp_tempnam( $name . '.webp' );
 
-		if ( ! $temp || ! copy( BLOCKLIFY_AI_DIR . 'assets/photos/' . $name . '.webp', $temp ) ) {
+		if ( ! $temp || ! copy( MANTRIO_DIR . 'assets/photos/' . $name . '.webp', $temp ) ) {
 			return new \WP_Error( 'no_copy', __( 'The photo could not be copied.', 'mantrabrain-starter-sites' ) );
 		}
 
@@ -131,7 +131,7 @@ final class Photos {
 		}
 
 		if ( ! is_wp_error( $id ) ) {
-			update_post_meta( $id, '_blocklify_ai_url', 'blocklify-ai/' . $name );
+			update_post_meta( $id, '_mantrio_url', 'mantrio/' . $name );
 			update_post_meta( $id, '_wp_attachment_image_alt', $all[ $name ][0] );
 		}
 
@@ -193,7 +193,7 @@ final class Photos {
 			return 0;
 		}
 
-		update_post_meta( $id, '_blocklify_ai_url', wp_slash( Importer::url_key( $url ) ) );
+		update_post_meta( $id, '_mantrio_url', wp_slash( Importer::url_key( $url ) ) );
 		if ( '' !== $alt ) {
 			update_post_meta( $id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( $alt ) ) );
 		}
@@ -214,7 +214,7 @@ final class Photos {
 				'name' => $name,
 				'alt'  => $photo[0],
 				'by'   => $photo[3],
-				'url'  => plugins_url( 'assets/photos/' . $name . '.webp', BLOCKLIFY_AI_FILE ),
+				'url'  => plugins_url( 'assets/photos/' . $name . '.webp', MANTRIO_FILE ),
 			);
 		}
 

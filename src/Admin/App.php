@@ -2,26 +2,26 @@
 /**
  * The screens in the admin area: one app with its own address for each screen.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Admin;
+namespace Mantrio\Admin;
 
-use Blocklify\Ai\Providers;
-use Blocklify\Ai\Usage;
-use Blocklify\Ai\Writer;
-use Blocklify\Builder\Photos;
-use Blocklify\Builder\Sites;
-use Blocklify\Core\Access;
-use Blocklify\Core\History;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Styles;
-use Blocklify\Import\Job;
-use Blocklify\Lists\Rest;
-use Blocklify\Patterns\Fields;
-use Blocklify\Patterns\Library;
-use Blocklify\Shop\Shop;
-use Blocklify\Themes\Registry;
+use Mantrio\Ai\Providers;
+use Mantrio\Ai\Usage;
+use Mantrio\Ai\Writer;
+use Mantrio\Builder\Photos;
+use Mantrio\Builder\Sites;
+use Mantrio\Core\Access;
+use Mantrio\Core\History;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Styles;
+use Mantrio\Import\Job;
+use Mantrio\Lists\Rest;
+use Mantrio\Patterns\Fields;
+use Mantrio\Patterns\Library;
+use Mantrio\Shop\Shop;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class App {
 
-	const SLUG = 'blocklify-ai';
+	const SLUG = 'mantrio';
 	const OLD  = 'starter-sites';
 
 	/**
@@ -41,7 +41,7 @@ final class App {
 		add_action( 'admin_init', array( __CLASS__, 'welcome' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'renamed' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( BLOCKLIFY_AI_FILE ), array( __CLASS__, 'links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( MANTRIO_FILE ), array( __CLASS__, 'links' ) );
 	}
 
 	/**
@@ -52,10 +52,10 @@ final class App {
 			return;
 		}
 
-		add_menu_page( 'Blocklify', 'Blocklify', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
+		add_menu_page( 'Mantrio', 'Mantrio', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
 
 		// The screens have addresses of their own behind the #.
-		add_submenu_page( self::SLUG, 'Blocklify', __( 'Home', 'mantrabrain-starter-sites' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
+		add_submenu_page( self::SLUG, 'Mantrio', __( 'Home', 'mantrabrain-starter-sites' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
 		add_submenu_page( self::SLUG, '', __( 'My websites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'websites' ), '', 1 );
 		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'sites' ), '', 2 );
 		add_submenu_page( self::SLUG, '', __( 'History', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'history' ), '', 10 );
@@ -80,7 +80,7 @@ final class App {
 	 * @return string
 	 */
 	private static function icon() {
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M4.2 2h8.3a3.5 3.5 0 0 1 3.5 3.5v0a3.5 3.5 0 0 1-3.5 3.5h-10a0.5 0.5 0 0 1-0.5-0.5v-4.3a2.2 2.2 0 0 1 2.2-2.2zM2.5 10h3a0.5 0.5 0 0 1 0.5 0.5v7a0.5 0.5 0 0 1-0.5 0.5h-1.3a2.2 2.2 0 0 1-2.2-2.2v-5.3a0.5 0.5 0 0 1 0.5-0.5zM7.5 10h6.5a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-6.5a0.5 0.5 0 0 1-0.5-0.5v-7a0.5 0.5 0 0 1 0.5-0.5z"/></svg>';
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M3.58 1.04A0.3 0.3 0 0 1 3.88 1.04L10 4.57L16.12 1.04A0.3 0.3 0 0 1 16.42 1.04L19.26 2.67A0.3 0.3 0 0 1 19.36 2.78L10 8.19L0.64 2.78A0.3 0.3 0 0 1 0.74 2.67z"/><path fill="black" opacity="0.78" d="M3.73 19A0.3 0.3 0 0 1 3.58 18.96L0.74 17.33A0.3 0.3 0 0 1 0.59 17.07L0.59 2.93A0.3 0.3 0 0 1 0.64 2.78L10 8.19L10 11.76A0.3 0.3 0 0 1 9.85 11.72L3.73 8.19zM16.27 19A0.3 0.3 0 0 1 16.12 18.96L13.28 17.33A0.3 0.3 0 0 1 13.13 17.07L13.13 10L16.27 8.19z"/><path fill="black" opacity="0.54" d="M3.73 8.19L6.87 10L6.87 17.07A0.3 0.3 0 0 1 6.72 17.33L3.88 18.96A0.3 0.3 0 0 1 3.73 19zM16.27 8.19L10.15 11.72A0.3 0.3 0 0 1 10 11.76L10 8.19L19.36 2.78A0.3 0.3 0 0 1 19.41 2.93L19.41 17.07A0.3 0.3 0 0 1 19.26 17.33L16.42 18.96A0.3 0.3 0 0 1 16.27 19z"/></svg>';
 
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An icon.
 	}
@@ -89,18 +89,18 @@ final class App {
 	 * Open the app once after the plugin was activated by hand.
 	 */
 	public static function welcome() {
-		if ( ! get_transient( 'blocklify_ai_welcome' ) ) {
+		if ( ! get_transient( 'mantrio_welcome' ) ) {
 			return;
 		}
 
-		delete_transient( 'blocklify_ai_welcome' );
+		delete_transient( 'mantrio_welcome' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification -- Only looks where the user is.
 		if ( wp_doing_ajax() || isset( $_GET['activate-multi'] ) || is_network_admin() || ! Access::build() || 'plugins.php' !== $GLOBALS['pagenow'] ) {
 			return;
 		}
 
-		wp_safe_redirect( blocklify_ai_url() );
+		wp_safe_redirect( mantrio_url() );
 		exit;
 	}
 
@@ -108,18 +108,18 @@ final class App {
 	 * After the update from 1.x the name in the menu is a new one. Say so once, on the two screens people come to.
 	 */
 	public static function renamed() {
-		if ( ! get_option( 'blocklify_ai_renamed' ) || ! Access::build() || ! in_array( $GLOBALS['pagenow'], array( 'plugins.php', 'index.php' ), true ) ) {
+		if ( ! get_option( 'mantrio_renamed' ) || ! Access::build() || ! in_array( $GLOBALS['pagenow'], array( 'plugins.php', 'index.php' ), true ) ) {
 			return;
 		}
 
-		echo '<div class="notice notice-info"><p><strong>' . esc_html( self::news() ) . '</strong> <a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'See what is new', 'mantrabrain-starter-sites' ) . '</a></p></div>';
+		echo '<div class="notice notice-info"><p><strong>' . esc_html( self::news() ) . '</strong> <a href="' . esc_url( mantrio_url() ) . '">' . esc_html__( 'See what is new', 'mantrabrain-starter-sites' ) . '</a></p></div>';
 	}
 
 	/**
 	 * @return string
 	 */
 	private static function news() {
-		return __( 'MantraBrain Starter Sites is now called Blocklify. Your site has not changed.', 'mantrabrain-starter-sites' );
+		return __( 'MantraBrain Starter Sites is now called Mantrio. Your site has not changed.', 'mantrabrain-starter-sites' );
 	}
 
 	/**
@@ -128,10 +128,10 @@ final class App {
 	 */
 	public static function links( $links ) {
 		if ( Access::build() ) {
-			array_unshift( $links, '<a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'Open', 'mantrabrain-starter-sites' ) . '</a>' );
+			array_unshift( $links, '<a href="' . esc_url( mantrio_url() ) . '">' . esc_html__( 'Open', 'mantrabrain-starter-sites' ) . '</a>' );
 		}
 		if ( Access::manage() ) {
-			$links[] = '<a href="' . esc_url( blocklify_ai_url( 'settings' ) ) . '">' . esc_html__( 'Settings', 'mantrabrain-starter-sites' ) . '</a>';
+			$links[] = '<a href="' . esc_url( mantrio_url( 'settings' ) ) . '">' . esc_html__( 'Settings', 'mantrabrain-starter-sites' ) . '</a>';
 		}
 
 		return $links;
@@ -141,7 +141,7 @@ final class App {
 	 * The place the app fills.
 	 */
 	public static function screen() {
-		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify needs JavaScript. Switch it on in your browser and reload this page.', 'mantrabrain-starter-sites' ) . '</p></noscript></div>';
+		echo '<div id="mantrio"><noscript><p>' . esc_html__( 'Mantrio needs JavaScript. Switch it on in your browser and reload this page.', 'mantrabrain-starter-sites' ) . '</p></noscript></div>';
 	}
 
 	/**
@@ -159,13 +159,13 @@ final class App {
 		remove_all_actions( 'all_admin_notices' );
 
 		wp_enqueue_media();
-		wp_enqueue_style( 'blocklify-ai', plugins_url( 'assets/app.css', BLOCKLIFY_AI_FILE ), array(), self::version( 'assets/app.css' ) );
-		wp_enqueue_script( 'blocklify-ai', plugins_url( 'assets/app.js', BLOCKLIFY_AI_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch' ), self::version( 'assets/app.js' ), true );
-		wp_set_script_translations( 'blocklify-ai', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_enqueue_style( 'mantrio', plugins_url( 'assets/app.css', MANTRIO_FILE ), array(), self::version( 'assets/app.css' ) );
+		wp_enqueue_script( 'mantrio', plugins_url( 'assets/app.js', MANTRIO_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch' ), self::version( 'assets/app.js' ), true );
+		wp_set_script_translations( 'mantrio', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 
 		$data          = self::data();
 		$data['route'] = $is_old ? 'sites' : '';
-		wp_add_inline_script( 'blocklify-ai', 'window.blocklifyAi=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'mantrio', 'window.mantrio=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**
@@ -173,7 +173,7 @@ final class App {
 	 * @return string
 	 */
 	public static function version( $file ) {
-		return BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . $file );
+		return MANTRIO_VERSION . '.' . filemtime( MANTRIO_DIR . $file );
 	}
 
 	/**
@@ -182,7 +182,7 @@ final class App {
 	 * @return array
 	 */
 	public static function forms() {
-		return array( 'news' => \Blocklify\Forms\Newsletter::for_screen(), 'guard' => \Blocklify\Forms\Guard::for_screen() );
+		return array( 'news' => \Mantrio\Forms\Newsletter::for_screen(), 'guard' => \Mantrio\Forms\Guard::for_screen() );
 	}
 
 	/**
@@ -277,10 +277,10 @@ final class App {
 	public static function data() {
 		$theme = wp_get_theme();
 		$looks = array();
-		$news  = get_option( 'blocklify_ai_renamed' ) ? self::news() : '';
+		$news  = get_option( 'mantrio_renamed' ) ? self::news() : '';
 
 		if ( $news && ! wp_doing_ajax() && ! wp_is_serving_rest_request() ) {
-			delete_option( 'blocklify_ai_renamed' );
+			delete_option( 'mantrio_renamed' );
 		}
 
 		foreach ( Styles::looks() as $id => $look ) {
@@ -310,9 +310,9 @@ final class App {
 		$known = Registry::current();
 
 		return array(
-			'version'     => BLOCKLIFY_AI_VERSION,
+			'version'     => MANTRIO_VERSION,
 			'wp'          => get_bloginfo( 'version' ),
-			'most'        => array( 'pages' => \Blocklify\Builder\Sites::MOST_PAGES, 'sections' => \Blocklify\Builder\Sites::MOST_SECTIONS ),
+			'most'        => array( 'pages' => \Mantrio\Builder\Sites::MOST_PAGES, 'sections' => \Mantrio\Builder\Sites::MOST_SECTIONS ),
 			'can'         => array(
 				'import' => Access::import(),
 				'manage' => Access::manage(),
@@ -332,24 +332,24 @@ final class App {
 			'renamed'     => $news,
 			// Settings, Reading: search engines are asked to stay away from the whole site.
 			'unseen'      => ! get_option( 'blog_public' ),
-			'seo_plugin'  => \Blocklify\News\Article::has_seo(),
+			'seo_plugin'  => \Mantrio\News\Article::has_seo(),
 			'urls'        => array(
 				'home'       => home_url( '/' ),
 				'pages'      => admin_url( 'edit.php?post_type=page' ),
 				'plugins'    => admin_url( 'plugins.php' ),
 				'reading'    => admin_url( 'options-reading.php' ),
 				'admin'      => admin_url(),
-				'app'        => blocklify_ai_url(),
+				'app'        => mantrio_url(),
 				'connectors' => admin_url( 'options-connectors.php' ),
 				'help'       => 'https://wordpress.org/support/plugin/mantrabrain-starter-sites/',
-				'assets'     => plugins_url( 'assets/', BLOCKLIFY_AI_FILE ),
+				'assets'     => plugins_url( 'assets/', MANTRIO_FILE ),
 				'preview'    => home_url( '/' ),
 			),
-			'nonce'       => wp_create_nonce( 'blocklify_preview' ),
+			'nonce'       => wp_create_nonce( 'mantrio_preview' ),
 			'settings'    => Access::manage() ? Settings::all() : array( 'admin_theme' => Settings::get( 'admin_theme' ) ),
 			'admin_theme' => Settings::get( 'admin_theme' ),
 			'page_status' => Settings::get( 'page_status' ),
-			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'has_logo' => \Blocklify\Import\Setup::has_logo(), 'is_covered' => \Blocklify\Builder\Frame::covers_theme() ),
+			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'has_logo' => \Mantrio\Import\Setup::has_logo(), 'is_covered' => \Mantrio\Builder\Frame::covers_theme() ),
 			'ai'          => self::ai(),
 			'forms'       => Access::manage() ? self::forms() : null,
 			'sites'       => Sites::for_screen(),
@@ -364,22 +364,22 @@ final class App {
 				'address' => __( 'Address', 'mantrabrain-starter-sites' ),
 				'hours'   => __( 'Opening hours', 'mantrabrain-starter-sites' ),
 			),
-			'builders'    => \Blocklify\Move\Mover::builders(),
-			'plugin_forms' => \Blocklify\Blocks\Others::choices( true ),
+			'builders'    => \Mantrio\Move\Mover::builders(),
+			'plugin_forms' => \Mantrio\Blocks\Others::choices( true ),
 			'looks'       => $looks,
 			'fonts'       => $fonts,
 			'styles'      => Styles::get(),
 			'sections'    => Library::for_screen(),
-			'kinds'       => Fields::kinds() + \Blocklify\Forms\Questions::kinds(),
-			'starts'      => \Blocklify\Forms\Questions::starts(),
-			'messages'    => \Blocklify\Forms\Messages::for_screen(),
+			'kinds'       => Fields::kinds() + \Mantrio\Forms\Questions::kinds(),
+			'starts'      => \Mantrio\Forms\Questions::starts(),
+			'messages'    => \Mantrio\Forms\Messages::for_screen(),
 			'shop'        => Shop::for_screen(),
-			'partners'    => \Blocklify\Partners\Partners::for_screen(),
-			'news'        => \Blocklify\News\Stories::for_screen(),
+			'partners'    => \Mantrio\Partners\Partners::for_screen(),
+			'news'        => \Mantrio\News\Stories::for_screen(),
 			'lists'       => Rest::for_screen(),
 			'categories'  => $categories,
-			'areas'       => \Blocklify\Builder\Parts::areas(),
-			'menu_fills'  => \Blocklify\Builder\Menu::for_screen(),
+			'areas'       => \Mantrio\Builder\Parts::areas(),
+			'menu_fills'  => \Mantrio\Builder\Menu::for_screen(),
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),
 			'roles'       => $roles,

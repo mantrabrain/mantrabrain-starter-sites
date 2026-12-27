@@ -4,13 +4,13 @@
  *
  * In a block theme they can also become the global styles of the site itself, so that every block follows them.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
-use Blocklify\Core\Text;
-use Blocklify\Builder\Canvas;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Canvas;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Styles {
 
-	const OPTION = 'blocklify_ai_styles';
+	const OPTION = 'mantrio_styles';
 	const COLORS = array( 'primary', 'on-primary', 'ink', 'text', 'base', 'soft', 'line', 'dark' );
 
 	/**
@@ -94,12 +94,12 @@ final class Styles {
 
 		return FontFiles::fonts() + array(
 			'theme'             => array( __( 'As in the theme', 'mantrabrain-starter-sites' ), '', '' ),
-			'inter'             => array( 'Inter', 'inter', '"BK Inter",' . $sans ),
-			'dm-sans'           => array( 'DM Sans', 'dm-sans', '"BK DM Sans",' . $sans ),
-			'plus-jakarta-sans' => array( 'Plus Jakarta Sans', 'plus-jakarta-sans', '"BK Plus Jakarta Sans",' . $sans ),
-			'space-grotesk'     => array( 'Space Grotesk', 'space-grotesk', '"BK Space Grotesk",' . $sans ),
-			'fraunces'          => array( 'Fraunces', 'fraunces', '"BK Fraunces",' . $serif ),
-			'lora'              => array( 'Lora', 'lora', '"BK Lora",' . $serif ),
+			'inter'             => array( 'Inter', 'inter', '"Mantrio Inter",' . $sans ),
+			'dm-sans'           => array( 'DM Sans', 'dm-sans', '"Mantrio DM Sans",' . $sans ),
+			'plus-jakarta-sans' => array( 'Plus Jakarta Sans', 'plus-jakarta-sans', '"Mantrio Plus Jakarta Sans",' . $sans ),
+			'space-grotesk'     => array( 'Space Grotesk', 'space-grotesk', '"Mantrio Space Grotesk",' . $sans ),
+			'fraunces'          => array( 'Fraunces', 'fraunces', '"Mantrio Fraunces",' . $serif ),
+			'lora'              => array( 'Lora', 'lora', '"Mantrio Lora",' . $serif ),
 			'system'            => array( __( 'Font of the device', 'mantrabrain-starter-sites' ), '', $sans ),
 		);
 	}
@@ -125,7 +125,7 @@ final class Styles {
 		};
 
 		return (array) apply_filters(
-			'blocklify_ai_looks',
+			'mantrio_looks',
 			array(
 				'clear'   => $look( __( 'Clear', 'mantrabrain-starter-sites' ), array( '#1f5eff', '#ffffff', '#10131a', '#4a5160', '#ffffff', '#f4f6fa', '#dfe3ea', '#10131a' ), 'plus-jakarta-sans', 'inter', 700, 14, 10 ),
 				'garden'  => $look( __( 'Garden', 'mantrabrain-starter-sites' ), array( '#1d6b4a', '#ffffff', '#14241c', '#4b5a52', '#ffffff', '#eff5f0', '#d5e1d8', '#123126' ), 'fraunces', 'dm-sans', 600, 18, 999 ),
@@ -301,7 +301,7 @@ final class Styles {
 	 * @return string
 	 */
 	public static function font_url( $file ) {
-		return false === strpos( $file, '/' ) ? plugins_url( 'assets/fonts/' . $file . '.woff2', BLOCKLIFY_AI_FILE ) : $file;
+		return false === strpos( $file, '/' ) ? plugins_url( 'assets/fonts/' . $file . '.woff2', MANTRIO_FILE ) : $file;
 	}
 
 	/**
@@ -336,8 +336,8 @@ final class Styles {
 	 * @return string
 	 */
 	public static function css( $styles ) {
-		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points(
+		if ( \Mantrio\Core\Settings::has_comma() ) {
+			return \Mantrio\Core\Settings::with_points(
 				static function () use ( $styles ) {
 					return self::css( $styles );
 				}
@@ -353,12 +353,12 @@ final class Styles {
 			if ( isset( $font[3] ) ) {
 				$css .= FontFiles::css( $font );
 			} elseif ( $font[1] ) {
-				$css .= '@font-face{font-family:"BK ' . $font[0] . '";src:url("' . esc_url( plugins_url( 'assets/fonts/' . $font[1] . '.woff2', BLOCKLIFY_AI_FILE ) ) . '") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}';
+				$css .= '@font-face{font-family:"Mantrio ' . $font[0] . '";src:url("' . esc_url( plugins_url( 'assets/fonts/' . $font[1] . '.woff2', MANTRIO_FILE ) ) . '") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}';
 			}
 		}
 
 		foreach ( $styles['colors'] as $role => $color ) {
-			$vars .= '--bk-' . $role . ':' . $color . ';';
+			$vars .= '--mantrio-' . $role . ':' . $color . ';';
 		}
 
 		$spaces = array(
@@ -366,14 +366,14 @@ final class Styles {
 			'normal'  => 'clamp(56px,8vw,104px)',
 			'airy'    => 'clamp(72px,10vw,136px)',
 		);
-		$vars  .= '--bk-radius:' . $styles['radius'] . 'px;--bk-button-radius:' . $styles['button_radius'] . 'px;--bk-width:' . $styles['width'] . 'px;--bk-space:' . $spaces[ $styles['space'] ] . ';';
-		foreach ( array( 'font_body' => '--bk-font', 'font_heading' => '--bk-font-heading' ) as $name => $var ) {
+		$vars  .= '--mantrio-radius:' . $styles['radius'] . 'px;--mantrio-button-radius:' . $styles['button_radius'] . 'px;--mantrio-width:' . $styles['width'] . 'px;--mantrio-space:' . $spaces[ $styles['space'] ] . ';';
+		foreach ( array( 'font_body' => '--mantrio-font', 'font_heading' => '--mantrio-font-heading' ) as $name => $var ) {
 			$vars .= $fonts[ $styles[ $name ] ][2] ? $var . ':' . $fonts[ $styles[ $name ] ][2] . ';' : '';
 		}
 		foreach ( isset( $styles['palette'] ) ? $styles['palette'] : array() as $own ) {
-			$vars .= '--bk-' . $own['id'] . ':' . $own['color'] . ';';
+			$vars .= '--mantrio-' . $own['id'] . ':' . $own['color'] . ';';
 		}
-		$vars  .= '--bk-weight:' . $styles['heading_weight'] . ';';
+		$vars  .= '--mantrio-weight:' . $styles['heading_weight'] . ';';
 		$css   .= ':root{' . $vars . '}';
 		$css   .= self::sections_css();
 		$css   .= $styles['motion'] ? self::motion_css() : '';
@@ -382,13 +382,13 @@ final class Styles {
 
 		// Themes name fonts for single elements, some with very strong rules. In the sections the chosen fonts win.
 		if ( $body ) {
-			$css .= ".bk-section :is(p,li,a,summary,label,input,textarea){font-family:$body!important}";
+			$css .= ".mantrio-section :is(p,li,a,summary,label,input,textarea){font-family:$body!important}";
 			// Thin letters and spaces between them were made for the font of the theme.
-			$css .= '.bk-section{font-weight:400;letter-spacing:normal}';
+			$css .= '.mantrio-section{font-weight:400;letter-spacing:normal}';
 			$css .= $styles['whole_site'] ? "body,body p,body li,body input,body textarea,body button{font-family:$body}" : '';
 		}
 		if ( $head ) {
-			$css .= ".bk-section :is(h1,h2,h3,h4),.bk-section :is(h1,h2,h3,h4) a{font-family:$head!important}";
+			$css .= ".mantrio-section :is(h1,h2,h3,h4),.mantrio-section :is(h1,h2,h3,h4) a{font-family:$head!important}";
 			$css .= $styles['whole_site'] ? "body :is(h1,h2,h3,h4),body :is(h1,h2,h3,h4) a{font-family:$head}" : '';
 		}
 
@@ -403,34 +403,34 @@ final class Styles {
 	 */
 	private static function type_css( $styles ) {
 		$styles += self::defaults();
-		$css     = '@media (forced-colors:active){.bk-section .wp-block-button__link{border:1px solid}}'
+		$css     = '@media (forced-colors:active){.mantrio-section .wp-block-button__link{border:1px solid}}'
 			// Some themes take the line away from buttons, or give one to every photo with round corners.
-			. '.bk-section .wp-block-button__link.has-border-color{border-style:solid}.bk-section .has-custom-border img:where(:not([style*=border-width],[style*=border-top],[style*=border-bottom])){border-width:0}';
+			. '.mantrio-section .wp-block-button__link.has-border-color{border-style:solid}.mantrio-section .has-custom-border img:where(:not([style*=border-width],[style*=border-top],[style*=border-bottom])){border-width:0}';
 
 		if ( 100 !== $styles['title_scale'] ) {
 			$f    = $styles['title_scale'] / 100;
-			$css .= '.bk-own :is(.bk-page,.bk-content) :where(h1){font-size:calc(clamp(32px,4.6vw,52px)*' . $f . ')}.bk-own .bk-content :where(h2){font-size:calc(clamp(25px,3vw,34px)*' . $f . ')}';
+			$css .= '.mantrio-own :is(.mantrio-page,.mantrio-content) :where(h1){font-size:calc(clamp(32px,4.6vw,52px)*' . $f . ')}.mantrio-own .mantrio-content :where(h2){font-size:calc(clamp(25px,3vw,34px)*' . $f . ')}';
 		}
 		if ( 'upper' === $styles['title_case'] ) {
-			$css .= '.bk-own :where(h1,h2,h3),.bk-section .wp-block-post-title{text-transform:uppercase}';
+			$css .= '.mantrio-own :where(h1,h2,h3),.mantrio-section .wp-block-post-title{text-transform:uppercase}';
 		}
 		if ( 'normal' !== $styles['title_space'] ) {
-			$css .= '.bk-own :where(h1,h2){letter-spacing:' . ( 'tight' === $styles['title_space'] ? '-.045em' : '.05em' ) . '}';
+			$css .= '.mantrio-own :where(h1,h2){letter-spacing:' . ( 'tight' === $styles['title_space'] ? '-.045em' : '.05em' ) . '}';
 		}
 		if ( 100 !== $styles['text_scale'] || 1.65 !== (float) $styles['text_line'] ) {
-			$css .= '.bk-content{font-size:' . round( 18 * $styles['text_scale'] / 100, 1 ) . 'px;line-height:' . $styles['text_line'] . '}';
+			$css .= '.mantrio-content{font-size:' . round( 18 * $styles['text_scale'] / 100, 1 ) . 'px;line-height:' . $styles['text_line'] . '}';
 		}
 
 		if ( 'outline' === $styles['button_style'] ) {
-			$css .= ':is(.bk-head,.bk-foot) .bk-bar .bk-button{background:none;color:var(--h);box-shadow:inset 0 0 0 2px var(--b)}';
+			$css .= ':is(.mantrio-head,.mantrio-foot) .mantrio-bar .mantrio-button{background:none;color:var(--h);box-shadow:inset 0 0 0 2px var(--b)}';
 		} elseif ( 'underline' === $styles['button_style'] ) {
-			$css .= ':is(.bk-head,.bk-foot) .bk-bar .bk-button{background:none;color:var(--h);padding-inline:4px;text-decoration:underline;text-underline-offset:.35em}.bk-section .wp-block-button__link{text-underline-offset:.35em}';
+			$css .= ':is(.mantrio-head,.mantrio-foot) .mantrio-bar .mantrio-button{background:none;color:var(--h);padding-inline:4px;text-decoration:underline;text-underline-offset:.35em}.mantrio-section .wp-block-button__link{text-underline-offset:.35em}';
 		}
 
 		if ( 'plain' === $styles['link_style'] ) {
-			$css .= ':is(.bk-section,.bk-content) :is(p,li) a:not(:hover,:focus-visible){text-decoration:none}';
+			$css .= ':is(.mantrio-section,.mantrio-content) :is(p,li) a:not(:hover,:focus-visible){text-decoration:none}';
 		} elseif ( 'marker' === $styles['link_style'] ) {
-			$css .= ':is(.bk-section,.bk-content) :is(p,li) a{text-decoration:none;background:linear-gradient(color-mix(in srgb,currentColor 22%,transparent) 0 0) 0 92%/100% .38em no-repeat}:is(.bk-section,.bk-content) :is(p,li) a:hover{background-size:100% 100%}';
+			$css .= ':is(.mantrio-section,.mantrio-content) :is(p,li) a{text-decoration:none;background:linear-gradient(color-mix(in srgb,currentColor 22%,transparent) 0 0) 0 92%/100% .38em no-repeat}:is(.mantrio-section,.mantrio-content) :is(p,li) a:hover{background-size:100% 100%}';
 		}
 
 		return $css;
@@ -444,8 +444,8 @@ final class Styles {
 	 */
 	private static function motion_css() {
 		return '@media screen and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){'
-			. Classes::moving() . '{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry min(260px,85%)}'
-			. '@keyframes bk-rise{from{opacity:0;transform:translateY(36px)}}}}';
+			. Classes::moving() . '{animation:mantrio-rise linear both;animation-timeline:view();animation-range:entry 0% entry min(260px,85%)}'
+			. '@keyframes mantrio-rise{from{opacity:0;transform:translateY(36px)}}}}';
 	}
 
 	/**
@@ -454,16 +454,16 @@ final class Styles {
 	 * @return string
 	 */
 	public static function sections_css() {
-		return '.bk-section .wp-block-image{margin:0}'
-			. '.bk-section .wp-block-image:is(.alignwide,.has-custom-border):not(.is-resized) img[style*="aspect-ratio"]{width:100%}'
-			. '.bk-section .wp-block-gallery.has-nested-images figure.wp-block-image{flex-grow:0}'
-			. '.bk-section .wp-block-column>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
-			. '.bk-section .wp-block-column>.wp-block-group:only-child>.wp-block-buttons:last-child{margin-bottom:0}'
-			. '.bk-section .wp-block-columns{margin-left:0;margin-right:0}'
-			. '.bk-section .wp-block-column{padding-left:0;padding-right:0}'
-			. '.bk-section .wp-block-cover p{padding:0}'
-			. '.bk-section summary{cursor:pointer}'
-			. \Blocklify\News\Stories::css();
+		return '.mantrio-section .wp-block-image{margin:0}'
+			. '.mantrio-section .wp-block-image:is(.alignwide,.has-custom-border):not(.is-resized) img[style*="aspect-ratio"]{width:100%}'
+			. '.mantrio-section .wp-block-gallery.has-nested-images figure.wp-block-image{flex-grow:0}'
+			. '.mantrio-section .wp-block-column>.wp-block-group:only-child{height:100%;box-sizing:border-box}'
+			. '.mantrio-section .wp-block-column>.wp-block-group:only-child>.wp-block-buttons:last-child{margin-bottom:0}'
+			. '.mantrio-section .wp-block-columns{margin-left:0;margin-right:0}'
+			. '.mantrio-section .wp-block-column{padding-left:0;padding-right:0}'
+			. '.mantrio-section .wp-block-cover p{padding:0}'
+			. '.mantrio-section summary{cursor:pointer}'
+			. \Mantrio\News\Stories::css();
 	}
 
 	/**
@@ -474,32 +474,32 @@ final class Styles {
 	 */
 	private static function trust_css() {
 		// A picture does not know the colours of the page.
-		$now = apply_filters( 'blocklify_ai_current_styles', is_array( \Blocklify\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
+		$now = apply_filters( 'mantrio_current_styles', is_array( \Mantrio\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
 		$ink = isset( $now['colors']['ink'] ) ? $now['colors']['ink'] : '#10131a';
 
-		return '.bk-section .bk-logo{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;text-align:center}'
-			. '.bk-section .bk-logo img{width:auto;height:auto;max-width:170px;max-height:56px;object-fit:contain}'
-			. '.bk-section .bk-logo-rows.wp-block-group{gap:20px}.bk-section .bk-logo-rows>*{margin:0}@media (max-width:781px){.bk-section .bk-logo-rows.wp-block-group{gap:12px;grid-template-columns:1fr 1fr}.bk-section .bk-logo-rows>.wp-block-group{padding:18px 10px!important}}.bk-section .bk-logos.wp-block-group{gap:18px clamp(28px,5vw,64px)}.bk-section .bk-logos .bk-logo{opacity:.82}'
-			. '.bk-section .bk-slide.wp-block-group{display:grid;gap:24px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(86%,370px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:4px 4px 22px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}'
-			. '.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(88%,560px)}'
-			. '.bk-section .bk-slide.is-one.wp-block-group{grid-auto-columns:100%}'
-			. '.bk-section .bk-slide>*{scroll-snap-align:start;scroll-margin-inline:4px;margin:0}'
-			. '.bk-section .bk-slide>*>:is(.wp-block-group,.wp-block-cover):only-child{height:100%;box-sizing:border-box}'
-			. '@media (prefers-reduced-motion:no-preference){.bk-section .bk-slide{scroll-behavior:smooth}}'
-			. '.bk-section .bk-slide:focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}'
+		return '.mantrio-section .mantrio-logo{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;text-align:center}'
+			. '.mantrio-section .mantrio-logo img{width:auto;height:auto;max-width:170px;max-height:56px;object-fit:contain}'
+			. '.mantrio-section .mantrio-logo-rows.wp-block-group{gap:20px}.mantrio-section .mantrio-logo-rows>*{margin:0}@media (max-width:781px){.mantrio-section .mantrio-logo-rows.wp-block-group{gap:12px;grid-template-columns:1fr 1fr}.mantrio-section .mantrio-logo-rows>.wp-block-group{padding:18px 10px!important}}.mantrio-section .mantrio-logos.wp-block-group{gap:18px clamp(28px,5vw,64px)}.mantrio-section .mantrio-logos .mantrio-logo{opacity:.82}'
+			. '.mantrio-section .mantrio-slide.wp-block-group{display:grid;gap:24px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(86%,370px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:4px 4px 22px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 35%,transparent) transparent}'
+			. '.mantrio-section .mantrio-slide.is-wide.wp-block-group{grid-auto-columns:min(88%,560px)}'
+			. '.mantrio-section .mantrio-slide.is-one.wp-block-group{grid-auto-columns:100%}'
+			. '.mantrio-section .mantrio-slide>*{scroll-snap-align:start;scroll-margin-inline:4px;margin:0}'
+			. '.mantrio-section .mantrio-slide>*>:is(.wp-block-group,.wp-block-cover):only-child{height:100%;box-sizing:border-box}'
+			. '@media (prefers-reduced-motion:no-preference){.mantrio-section .mantrio-slide{scroll-behavior:smooth}}'
+			. '.mantrio-section .mantrio-slide:focus-visible{outline:2px solid var(--mantrio-primary,#1f5eff);outline-offset:3px}'
 			// Without arrows the next one looks in at the edge.
-			. '@supports not selector(::scroll-button(right)){.bk-section .bk-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}.bk-section .bk-slide.is-one.wp-block-group{grid-auto-columns:94%}}'
-			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.bk-section .bk-slide{anchor-name:--bk-slide;anchor-scope:--bk-slide}'
-			. '.bk-section .bk-slide::scroll-button(*){position:absolute;position-anchor:--bk-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
-			. '.bk-section .bk-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'mantrabrain-starter-sites' ) ) . '";left:calc(anchor(left) - 12px)}'
-			. '.bk-section .bk-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'mantrabrain-starter-sites' ) ) . '";right:calc(anchor(right) - 12px)}'
-			. '.bk-section .bk-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
-			. '.bk-section .bk-slide::scroll-button(*):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}}'
-			. '.bk-section .bk-time{position:relative}.bk-section .bk-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--bk-primary,#1f5eff);border:3px solid var(--bk-base,#fff)}'
-			. '.bk-section .bk-compare{overflow-x:auto;margin:0}.bk-section .bk-compare table{width:100%;border-collapse:collapse}'
-			. '.bk-section .bk-compare :is(th,td){padding:16px 14px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:center;overflow-wrap:anywhere}'
-			. '.bk-section .bk-compare thead{border:0}.bk-section .bk-compare th{font-size:19px;font-weight:600}.bk-section .bk-compare td:first-child{text-align:start;font-weight:500}'
-			. '@media (max-width:600px){.bk-section .bk-compare table{font-size:15px}.bk-section .bk-compare th{font-size:16px}.bk-section .bk-compare :is(th,td){padding:13px 6px}.bk-section .bk-compare :is(th,td):first-child{width:34%}}';
+			. '@supports not selector(::scroll-button(right)){.mantrio-section .mantrio-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.mantrio-section .mantrio-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}.mantrio-section .mantrio-slide.is-one.wp-block-group{grid-auto-columns:94%}}'
+			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.mantrio-section .mantrio-slide{anchor-name:--mantrio-slide;anchor-scope:--mantrio-slide}'
+			. '.mantrio-section .mantrio-slide::scroll-button(*){position:absolute;position-anchor:--mantrio-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--mantrio-base,#fff);color:var(--mantrio-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
+			. '.mantrio-section .mantrio-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'mantrabrain-starter-sites' ) ) . '";left:calc(anchor(left) - 12px)}'
+			. '.mantrio-section .mantrio-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'mantrabrain-starter-sites' ) ) . '";right:calc(anchor(right) - 12px)}'
+			. '.mantrio-section .mantrio-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
+			. '.mantrio-section .mantrio-slide::scroll-button(*):focus-visible{outline:2px solid var(--mantrio-primary,#1f5eff);outline-offset:3px}}'
+			. '.mantrio-section .mantrio-time{position:relative}.mantrio-section .mantrio-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--mantrio-primary,#1f5eff);border:3px solid var(--mantrio-base,#fff)}'
+			. '.mantrio-section .mantrio-compare{overflow-x:auto;margin:0}.mantrio-section .mantrio-compare table{width:100%;border-collapse:collapse}'
+			. '.mantrio-section .mantrio-compare :is(th,td){padding:16px 14px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:center;overflow-wrap:anywhere}'
+			. '.mantrio-section .mantrio-compare thead{border:0}.mantrio-section .mantrio-compare th{font-size:19px;font-weight:600}.mantrio-section .mantrio-compare td:first-child{text-align:start;font-weight:500}'
+			. '@media (max-width:600px){.mantrio-section .mantrio-compare table{font-size:15px}.mantrio-section .mantrio-compare th{font-size:16px}.mantrio-section .mantrio-compare :is(th,td){padding:13px 6px}.mantrio-section .mantrio-compare :is(th,td):first-child{width:34%}}';
 	}
 
 	/**
@@ -510,13 +510,13 @@ final class Styles {
 	 * @return string
 	 */
 	public static function slider( $html, $block ) {
-		if ( ! isset( $block['attrs']['className'] ) || ! preg_match( '/\bbk-slide\b/', (string) $block['attrs']['className'] ) ) {
+		if ( ! isset( $block['attrs']['className'] ) || ! preg_match( '/\bmantrio-slide\b/', (string) $block['attrs']['className'] ) ) {
 			return $html;
 		}
 
 		$tags = new \WP_HTML_Tag_Processor( $html );
 
-		if ( $tags->next_tag( array( 'class_name' => 'bk-slide' ) ) ) {
+		if ( $tags->next_tag( array( 'class_name' => 'mantrio-slide' ) ) ) {
 			$tags->set_attribute( 'tabindex', '0' );
 			$tags->set_attribute( 'role', 'group' );
 			$tags->set_attribute( 'aria-label', __( 'Slider: move with the arrow keys', 'mantrabrain-starter-sites' ) );
@@ -529,32 +529,32 @@ final class Styles {
 	 * Load the style sheet, on the site and in the editor. Without saved styles the sections carry all they need.
 	 */
 	public static function enqueue() {
-		$styles = apply_filters( 'blocklify_ai_current_styles', is_array( \Blocklify\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
+		$styles = apply_filters( 'mantrio_current_styles', is_array( \Mantrio\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
 
 		$content = self::content();
 
-		// Blocks of Blocklify on a site that has no design of Blocklify only bring what they need themselves.
+		// Blocks of Mantrio on a site that has no design of Mantrio only bring what they need themselves.
 		if ( ! $styles && ! is_admin() && ! Canvas::is_canvas() ) {
-			$css = Classes::css( $content ) . ( preg_match( '/bk-slide\b/', $content ) ? self::trust_css() : '' );
+			$css = Classes::css( $content ) . ( preg_match( '/mantrio-slide\b/', $content ) ? self::trust_css() : '' );
 
 			if ( $css ) {
-				wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
-				wp_enqueue_style( 'blocklify-ai-styles' );
-				wp_add_inline_style( 'blocklify-ai-styles', $css );
+				wp_register_style( 'mantrio-styles', false, array(), MANTRIO_VERSION );
+				wp_enqueue_style( 'mantrio-styles' );
+				wp_add_inline_style( 'mantrio-styles', $css );
 			}
 			self::is_given( $content );
 
 			return;
 		}
 
-		wp_register_style( 'blocklify-ai-styles', false, array(), BLOCKLIFY_AI_VERSION );
-		wp_enqueue_style( 'blocklify-ai-styles' );
-		wp_add_inline_style( 'blocklify-ai-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( $content ) . ( is_admin() || \Blocklify\Builder\Preview::is_on() || preg_match( '/bk-(?:slide|logo|time|compare)\b/', $content ) ? self::trust_css() : '' ) );
+		wp_register_style( 'mantrio-styles', false, array(), MANTRIO_VERSION );
+		wp_enqueue_style( 'mantrio-styles' );
+		wp_add_inline_style( 'mantrio-styles', ( $styles ? self::css( $styles ) : self::sections_css() ) . Classes::css( $content ) . ( is_admin() || \Mantrio\Builder\Preview::is_on() || preg_match( '/mantrio-(?:slide|logo|time|compare)\b/', $content ) ? self::trust_css() : '' ) );
 		self::is_given( $content );
 	}
 
 	/**
-	 * Classes of Blocklify in the blocks drawn so far, and those whose rules are already on their way.
+	 * Classes of Mantrio in the blocks drawn so far, and those whose rules are already on their way.
 	 *
 	 * @var bool[]
 	 */
@@ -571,9 +571,9 @@ final class Styles {
 	public static function collect( $html, $block ) {
 		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
 
-		if ( is_string( $class ) && false !== strpos( $class, 'bk-' ) ) {
+		if ( is_string( $class ) && false !== strpos( $class, 'mantrio-' ) ) {
 			foreach ( preg_split( '/\s+/', $class ) as $one ) {
-				if ( 0 === strpos( $one, 'bk-' ) ) {
+				if ( 0 === strpos( $one, 'mantrio-' ) ) {
 					self::$seen[ $one ] = true;
 				}
 			}
@@ -588,7 +588,7 @@ final class Styles {
 	 * @param string $html
 	 */
 	public static function is_given( $html ) {
-		if ( preg_match_all( '/\bbk-[a-z0-9-]+/', $html, $m ) ) {
+		if ( preg_match_all( '/\bmantrio-[a-z0-9-]+/', $html, $m ) ) {
 			self::$given += array_fill_keys( $m[0], true );
 		}
 	}
@@ -603,7 +603,7 @@ final class Styles {
 			return;
 		}
 
-		$css = Classes::css( $new ) . ( preg_match( '/\bbk-(?:slide|logo|time|compare)(?![\w-])/', $new ) ? self::trust_css() : '' );
+		$css = Classes::css( $new ) . ( preg_match( '/\bmantrio-(?:slide|logo|time|compare)(?![\w-])/', $new ) ? self::trust_css() : '' );
 		self::is_given( $new );
 
 		if ( $css ) {
@@ -624,14 +624,14 @@ final class Styles {
 			$html .= $post instanceof \WP_Post ? self::with_patterns( $post->post_content ) : '';
 		}
 		if ( false !== strpos( $html, '"blockVisibility"' ) && has_filter( 'render_block', array( When::class, 'on_screens' ) ) ) {
-			$html .= ' bk-gone-mobile bk-gone-tablet bk-gone-desktop';
+			$html .= ' mantrio-gone-mobile mantrio-gone-tablet mantrio-gone-desktop';
 		}
 
 		if ( ! is_admin() ) {
-			$widgets = \Blocklify\Core\Settings::loaded( 'widget_block' );
+			$widgets = \Mantrio\Core\Settings::loaded( 'widget_block' );
 
 			foreach ( is_array( $widgets ) ? $widgets : array() as $widget ) {
-				if ( is_array( $widget ) && isset( $widget['content'] ) && is_string( $widget['content'] ) && preg_match( '/bk-|wp:block /', $widget['content'] ) ) {
+				if ( is_array( $widget ) && isset( $widget['content'] ) && is_string( $widget['content'] ) && preg_match( '/mantrio-|wp:block /', $widget['content'] ) ) {
 					$html .= self::with_patterns( $widget['content'] );
 				}
 			}
@@ -687,14 +687,14 @@ final class Styles {
 
 		foreach ( $names as $role => $name ) {
 			$list[] = array(
-				'slug'  => 'bk-' . $role,
+				'slug'  => 'mantrio-' . $role,
 				'name'  => $name,
 				'color' => $styles['colors'][ $role ],
 			);
 		}
 
 		foreach ( isset( $data['settings']['color']['palette']['custom'] ) ? $data['settings']['color']['palette']['custom'] : array() as $color ) {
-			if ( 0 !== strpos( isset( $color['slug'] ) ? $color['slug'] : '', 'bk-' ) ) {
+			if ( 0 !== strpos( isset( $color['slug'] ) ? $color['slug'] : '', 'mantrio-' ) ) {
 				$list[] = $color;
 			}
 		}

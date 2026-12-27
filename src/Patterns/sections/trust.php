@@ -3,11 +3,11 @@
  * Partners, sliders, a history, a comparison and opening hours. Normal blocks: what moves is moved by CSS alone, and without
  * the plugin a slider is a grid.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +22,7 @@ $logos = F::items(
 // A picture of the logo, or the name as long as there is none.
 $logo = static function ( $item, $t ) {
 	if ( $item['photo'] ) {
-		return Blocks::image( array_merge( $item['photo'], $item['photo']['alt'] ? array() : array( 'alt' => \Blocklify\Patterns\Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $item['name'] ) ) ) ), '', '' );
+		return Blocks::image( array_merge( $item['photo'], $item['photo']['alt'] ? array() : array( 'alt' => \Mantrio\Patterns\Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $item['name'] ) ) ) ), '', '' );
 	}
 
 	return $t->title( $item['url'] && $item['name'] ? '<a href="' . esc_url( $item['url'] ) . '">' . $item['name'] . '</a>' : $item['name'], 's', 3, true, '0' );
@@ -53,10 +53,10 @@ return array(
 		'render'      => static function ( $d, $t ) use ( $logo ) {
 			$html = '';
 			foreach ( $d['items'] as $item ) {
-				$html .= Blocks::group( $logo( $item, $t ), array( 'className' => 'bk-logo' ) );
+				$html .= Blocks::group( $logo( $item, $t ), array( 'className' => 'mantrio-logo' ) );
 			}
 
-			return $t->section( $t->text( $d['title'], 'm', true, '28px' ) . Blocks::row( $html, 'center', array( 'className' => 'bk-logos', 'style' => array( 'spacing' => array( 'blockGap' => 'clamp(28px,5vw,64px)' ) ) ) ) );
+			return $t->section( $t->text( $d['title'], 'm', true, '28px' ) . Blocks::row( $html, 'center', array( 'className' => 'mantrio-logos', 'style' => array( 'spacing' => array( 'blockGap' => 'clamp(28px,5vw,64px)' ) ) ) ) );
 		},
 	),
 	'logos-cards'         => array(
@@ -67,10 +67,10 @@ return array(
 		'render'      => static function ( $d, $t ) use ( $logo ) {
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$cards[] = $t->card( Blocks::group( $logo( $item, $t ), array( 'className' => 'bk-logo' ) ), '28px' );
+				$cards[] = $t->card( Blocks::group( $logo( $item, $t ), array( 'className' => 'mantrio-logo' ) ), '28px' );
 			}
 
-			return $t->section( $t->intro( $d, true ) . Blocks::group( implode( '', $cards ), array( 'className' => 'bk-logo-rows', 'layout' => array( 'type' => 'grid', 'minimumColumnWidth' => 0 === count( $cards ) % 4 ? '240px' : '300px' ) ) ) );
+			return $t->section( $t->intro( $d, true ) . Blocks::group( implode( '', $cards ), array( 'className' => 'mantrio-logo-rows', 'layout' => array( 'type' => 'grid', 'minimumColumnWidth' => 0 === count( $cards ) % 4 ? '240px' : '300px' ) ) ) );
 		},
 	),
 	'testimonials-slider' => array(
@@ -131,7 +131,7 @@ return array(
 				$html .= Blocks::group(
 					$t->eyebrow( $item['time'] ) . $t->title( $item['title'], 's', 3, false, '6px' ) . $t->text( $item['text'] ),
 					array(
-						'className' => 'bk-time',
+						'className' => 'mantrio-time',
 						'style'     => array(
 							'spacing' => array( 'padding' => array( 'bottom' => $i === $last ? '0' : '36px', 'left' => '30px' ), 'margin' => $none ),
 							'border'  => array( 'left' => array( 'color' => $t->color['line'], 'width' => '2px', 'style' => 'solid' ) ),
@@ -213,8 +213,8 @@ return array(
 			$color = $t->color['heading'];
 			$table = Blocks::block(
 				'table',
-				array( 'className' => 'bk-compare', 'style' => array( 'color' => array( 'text' => $color ), 'typography' => array( 'fontSize' => '17px' ) ) ),
-				'<figure class="wp-block-table bk-compare" style="font-size:17px"><table class="has-text-color has-fixed-layout" style="color:' . esc_attr( $color ) . '"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table></figure>'
+				array( 'className' => 'mantrio-compare', 'style' => array( 'color' => array( 'text' => $color ), 'typography' => array( 'fontSize' => '17px' ) ) ),
+				'<figure class="wp-block-table mantrio-compare" style="font-size:17px"><table class="has-text-color has-fixed-layout" style="color:' . esc_attr( $color ) . '"><thead><tr>' . $head . '</tr></thead><tbody>' . $body . '</tbody></table></figure>'
 			);
 
 			return $t->section( $t->intro( $d, true ) . $table . $t->buttons( $d, true, '36px' ) );

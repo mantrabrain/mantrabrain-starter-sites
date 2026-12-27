@@ -5,10 +5,10 @@
  * What it returns can never open a tag: a "<" is followed by a letter, "/", "!" or "?" nowhere in it. It still has to be
  * escaped where it is printed, like every other text.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 

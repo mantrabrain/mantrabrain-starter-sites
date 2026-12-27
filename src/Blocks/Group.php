@@ -1,23 +1,23 @@
 <?php
 /**
- * The blocks of Blocklify in the block editor, in one group of their own.
+ * The blocks of Mantrio in the block editor, in one group of their own.
  *
  * Most of them are ready arrangements of WordPress blocks (variations): tabs, a price, a note, a slider. They can be changed
  * like every other block and stay when the plugin goes. Only what WordPress cannot do itself is a block of its own: lists,
  * forms, countdown, map, share and contents.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Blocks;
+namespace Mantrio\Blocks;
 
-use Blocklify\Design\Classes;
-use Blocklify\Design\Styles;
-use Blocklify\News\Types;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Library;
-use Blocklify\Patterns\Older;
-use Blocklify\Patterns\Tone;
+use Mantrio\Design\Classes;
+use Mantrio\Design\Styles;
+use Mantrio\News\Types;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Library;
+use Mantrio\Patterns\Older;
+use Mantrio\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,8 +26,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Group {
 
-	const SLUG   = 'blocklify';
-	const SCRIPT = 'blocklify-ai-blocks';
+	const SLUG   = 'mantrio';
+	const SCRIPT = 'mantrio-blocks';
 
 	/**
 	 * The icon of each block, from Lucide.
@@ -89,8 +89,8 @@ final class Group {
 	public static function category( $all ) {
 		array_unshift(
 			$all,
-			array( 'slug' => self::SLUG, 'title' => 'Blocklify', 'icon' => null ),
-			array( 'slug' => self::SLUG . '-data', 'title' => 'Blocklify: ' . __( 'dynamic data', 'mantrabrain-starter-sites' ), 'icon' => null )
+			array( 'slug' => self::SLUG, 'title' => 'Mantrio', 'icon' => null ),
+			array( 'slug' => self::SLUG . '-data', 'title' => 'Mantrio: ' . __( 'dynamic data', 'mantrabrain-starter-sites' ), 'icon' => null )
 		);
 
 		return $all;
@@ -100,8 +100,8 @@ final class Group {
 	 * The script. Its data follow when an editor opens.
 	 */
 	public static function register() {
-		wp_register_script( self::SCRIPT, plugins_url( 'assets/blocks.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-hooks', 'wp-compose', 'wp-rich-text', 'wp-escape-html', 'wp-date', 'wp-core-data', 'wp-server-side-render' ), BLOCKLIFY_AI_VERSION, true );
-		wp_set_script_translations( self::SCRIPT, 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_register_script( self::SCRIPT, plugins_url( 'assets/blocks.js', MANTRIO_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-hooks', 'wp-compose', 'wp-rich-text', 'wp-escape-html', 'wp-date', 'wp-core-data', 'wp-server-side-render' ), MANTRIO_VERSION, true );
+		wp_set_script_translations( self::SCRIPT, 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 	}
 
 	/**
@@ -138,7 +138,7 @@ final class Group {
 			'icon'     => array( __( 'Icon (1,500+)', 'mantrabrain-starter-sites' ), __( 'More than 1,500 icons to choose from, in the colour of the text around it.', 'mantrabrain-starter-sites' ), 'symbol picture', $part( 'icon', array( 'icon' => 'heart' ) ) ),
 			'tabs'     => array( __( 'Tabs in a row', 'mantrabrain-starter-sites' ), __( 'Several texts in one place. On a phone they open below each other.', 'mantrabrain-starter-sites' ), 'tab switch', Blocks::tabs( array( array( __( 'First tab', 'mantrabrain-starter-sites' ), $t->text( $text ) ), array( __( 'Second tab', 'mantrabrain-starter-sites' ), $t->text( $text ) ), array( __( 'Third tab', 'mantrabrain-starter-sites' ), $t->text( $text ) ) ), $t ) ),
 			'answers'  => array( __( 'Questions and answers', 'mantrabrain-starter-sites' ), __( 'Answers that open with a click.', 'mantrabrain-starter-sites' ), 'faq accordion toggle', Blocks::group( str_repeat( $part( 'answer', array( 'question' => __( 'A question people ask', 'mantrabrain-starter-sites' ), 'text' => __( 'The answer in two or three sentences.', 'mantrabrain-starter-sites' ) ) ), 3 ) ) ),
-			'slider'   => array( __( 'Slider', 'mantrabrain-starter-sites' ), __( 'Boxes that move sideways, without a script.', 'mantrabrain-starter-sites' ), 'carousel slideshow', $t->section( Blocks::group( str_repeat( $slide( $box( $t->title( $title, 's', 3 ) . $t->text( $text ) ) ), 5 ), array( 'className' => 'bk-slide', 'layout' => array( 'type' => 'grid', 'minimumColumnWidth' => '18rem' ) ) ) ) ),
+			'slider'   => array( __( 'Slider', 'mantrabrain-starter-sites' ), __( 'Boxes that move sideways, without a script.', 'mantrabrain-starter-sites' ), 'carousel slideshow', $t->section( Blocks::group( str_repeat( $slide( $box( $t->title( $title, 's', 3 ) . $t->text( $text ) ) ), 5 ), array( 'className' => 'mantrio-slide', 'layout' => array( 'type' => 'grid', 'minimumColumnWidth' => '18rem' ) ) ) ) ),
 			'price'    => array( __( 'Price', 'mantrabrain-starter-sites' ), __( 'A card with a price, what is included and a button.', 'mantrabrain-starter-sites' ), 'pricing table plan', $box( $t->title( __( 'Name of the offer', 'mantrabrain-starter-sites' ), 's', 3 ) . $part( 'number', array( 'text' => '100', 'label' => __( 'per month', 'mantrabrain-starter-sites' ) ) ) . Blocks::space( 14 ) . $part( 'list', array( 'text' => __( 'First point<br>Second point<br>Third point', 'mantrabrain-starter-sites' ) ) ) . $t->buttons( $go, false, '22px' ) ) ),
 			'number'   => array( __( 'Large number', 'mantrabrain-starter-sites' ), __( 'A number and what it means.', 'mantrabrain-starter-sites' ), 'counter statistic fact', $part( 'number', array( 'text' => '100', 'label' => __( 'What the number means', 'mantrabrain-starter-sites' ) ) ) ),
 			'bar'      => array( __( 'Progress bar', 'mantrabrain-starter-sites' ), __( 'Draws a share of a hundred as a bar.', 'mantrabrain-starter-sites' ), 'progress skill percent', $part( 'bar', array( 'label' => __( 'What this share means', 'mantrabrain-starter-sites' ), 'percent' => '60%' ) ) ),
@@ -153,12 +153,12 @@ final class Group {
 						'',
 						array_map(
 							static function ( $n ) use ( $t, $title, $text ) {
-								return Blocks::row( Blocks::group( $t->text( (string) $n, 'l', false, '0', 'heading' ) ) . Blocks::group( $t->title( $title, 's', 3 ) . $t->text( $text, 'm', false, '18px' ) ), 'left', array( 'className' => 'bk-order-step', 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'blockGap' => '20px' ) ) ) );
+								return Blocks::row( Blocks::group( $t->text( (string) $n, 'l', false, '0', 'heading' ) ) . Blocks::group( $t->title( $title, 's', 3 ) . $t->text( $text, 'm', false, '18px' ) ), 'left', array( 'className' => 'mantrio-order-step', 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'blockGap' => '20px' ) ) ) );
 							},
 							array( 1, 2, 3 )
 						)
 					),
-					array( 'className' => 'bk-order' )
+					array( 'className' => 'mantrio-order' )
 				),
 			),
 			'table'    => array( __( 'Table with lines', 'mantrabrain-starter-sites' ), __( 'Rows with thin lines between them. It scrolls on a phone.', 'mantrabrain-starter-sites' ), 'compare prices hours', $part( 'table', array( 'heads' => true, 'cells' => __( 'What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30', 'mantrabrain-starter-sites' ) ) ) ),
@@ -168,7 +168,7 @@ final class Group {
 		$film  = Blocks::group( '<!-- wp:embed {"providerNameSlug":"youtube","responsive":true} /-->' . "\n\n" . $t->title( $title, 's', 3 ) . $t->text( $text ) );
 		$all  += array(
 			'download' => array( __( 'File to download', 'mantrabrain-starter-sites' ), __( 'Name, kind and size of a file, with a button.', 'mantrabrain-starter-sites' ), 'pdf attachment brochure form', $part( 'download', array( 'label' => __( 'Name of the file', 'mantrabrain-starter-sites' ), 'about' => 'PDF', 'file' => home_url( '/' ) ) ) ),
-			'compare'  => array( __( 'Before and after', 'mantrabrain-starter-sites' ), __( 'Two photos on top of each other, with a line to pull. In the editor they stand side by side.', 'mantrabrain-starter-sites' ), 'image comparison slider renovation', Blocks::row( Blocks::group( $photo . Blocks::paragraph( __( 'Before', 'mantrabrain-starter-sites' ) ) ) . Blocks::group( $photo . Blocks::paragraph( __( 'After', 'mantrabrain-starter-sites' ) ) ), 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-ba' ) ) ),
+			'compare'  => array( __( 'Before and after', 'mantrabrain-starter-sites' ), __( 'Two photos on top of each other, with a line to pull. In the editor they stand side by side.', 'mantrabrain-starter-sites' ), 'image comparison slider renovation', Blocks::row( Blocks::group( $photo . Blocks::paragraph( __( 'Before', 'mantrabrain-starter-sites' ) ) ) . Blocks::group( $photo . Blocks::paragraph( __( 'After', 'mantrabrain-starter-sites' ) ) ), 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'mantrio-ba' ) ) ),
 			'videos'   => array( __( 'Three videos', 'mantrabrain-starter-sites' ), __( 'Films next to each other, each with a title.', 'mantrabrain-starter-sites' ), 'youtube vimeo film playlist', Blocks::columns( array( $film, $film, $film ) ) ),
 			'links'    => array( __( 'Page of links', 'mantrabrain-starter-sites' ), __( 'Wide buttons below each other, for the link in your profile.', 'mantrabrain-starter-sites' ), 'bio linktree instagram', Blocks::group( str_repeat( $t->buttons( array( 'full' => true ) + $go, true, '12px' ), 4 ) ) ),
 		);
@@ -179,7 +179,7 @@ final class Group {
 			$all['posts'] = array( __( 'Entries of any kind', 'mantrabrain-starter-sites' ), __( 'Articles, products, events: choose the kind in the settings of the block.', 'mantrabrain-starter-sites' ), 'loop query posts dynamic', $list );
 		}
 
-		return (array) apply_filters( 'blocklify_ai_ready_blocks', $all );
+		return (array) apply_filters( 'mantrio_ready_blocks', $all );
 	}
 
 	/**
@@ -246,16 +246,16 @@ final class Group {
 		wp_enqueue_script( self::SCRIPT );
 		wp_add_inline_script(
 			self::SCRIPT,
-			'window.blocklifyAiBlocks=' . wp_json_encode(
+			'window.mantrioBlocks=' . wp_json_encode(
 				array(
 					'ready'    => $ready,
 					'drawn'    => array_map( array( Classes::class, 'drawing' ), self::ICONS ),
-					'icons'    => add_query_arg( 'ver', BLOCKLIFY_AI_VERSION, plugins_url( 'assets/icons.json', BLOCKLIFY_AI_FILE ) ),
+					'icons'    => add_query_arg( 'ver', MANTRIO_VERSION, plugins_url( 'assets/icons.json', MANTRIO_FILE ) ),
 					'data'     => Data::choices(),
 					'now'      => (object) array_filter( $now ),
 					'here'     => (object) array_filter( $here ),
 					'post'     => $post ? $post->ID : 0,
-					'facts'    => \Blocklify\Core\Access::manage() ? admin_url( 'admin.php?page=blocklify-ai#/settings/business' ) : '',
+					'facts'    => \Mantrio\Core\Access::manage() ? admin_url( 'admin.php?page=mantrio#/settings/business' ) : '',
 					'parts'    => Others::choices(),
 					'fields'   => array_values( $fields ),
 					'networks' => $networks,
@@ -273,11 +273,11 @@ final class Group {
 	 * @return string
 	 */
 	private static function editor_css() {
-		return '.bk-data{background:color-mix(in srgb,#0f7a55 14%,transparent);box-shadow:0 1px 0 #0f7a55;border-radius:3px 3px 0 0}'
-			. '.bk-level .block-list-appender,.bk-level .block-editor-button-block-appender{display:none!important}.bk-level .wp-block-group .wp-block-group:empty,.bk-level [data-block] [data-block]{min-height:0}'
+		return '.mantrio-data{background:color-mix(in srgb,#0f7a55 14%,transparent);box-shadow:0 1px 0 #0f7a55;border-radius:3px 3px 0 0}'
+			. '.mantrio-level .block-list-appender,.mantrio-level .block-editor-button-block-appender{display:none!important}.mantrio-level .wp-block-group .wp-block-group:empty,.mantrio-level [data-block] [data-block]{min-height:0}'
 			. ':is(.wp-block-group,.wp-block-column,.wp-block-group__inner-container)>.wp-block-spacer[data-block]{margin-top:0;margin-bottom:0}'
-			. '[data-bk-when]{outline:1px dashed #0f7a5599;outline-offset:3px}[data-bk-when]::after{content:attr(data-bk-when);position:absolute;inset-block-start:0;inset-inline-end:0;z-index:2;width:auto!important;height:auto!important;padding:3px 9px;background:#0f7a55;color:#fff;font:500 12px/1.5 system-ui,sans-serif;pointer-events:none}'
-			. '.bk-share a,.bk-contents a{pointer-events:none}';
+			. '[data-mantrio-when]{outline:1px dashed #0f7a5599;outline-offset:3px}[data-mantrio-when]::after{content:attr(data-mantrio-when);position:absolute;inset-block-start:0;inset-inline-end:0;z-index:2;width:auto!important;height:auto!important;padding:3px 9px;background:#0f7a55;color:#fff;font:500 12px/1.5 system-ui,sans-serif;pointer-events:none}'
+			. '.mantrio-share a,.mantrio-contents a{pointer-events:none}';
 	}
 
 	/**
@@ -288,17 +288,17 @@ final class Group {
 			return;
 		}
 
-		$names = 'bk-pic bk-pic-disc bk-line bk-cells bk-box bk-whole bk-opens bk-order ' . implode(
+		$names = 'mantrio-pic mantrio-pic-disc mantrio-line mantrio-cells mantrio-box mantrio-whole mantrio-opens mantrio-order ' . implode(
 			' ',
 			array_map(
 				static function ( $n ) {
-					return 'bk-tabs-' . $n;
+					return 'mantrio-tabs-' . $n;
 				},
 				range( 1, 8 )
 			)
 		);
 
-		wp_register_style( self::SCRIPT, false, array(), BLOCKLIFY_AI_VERSION );
+		wp_register_style( self::SCRIPT, false, array(), MANTRIO_VERSION );
 		wp_enqueue_style( self::SCRIPT );
 		wp_add_inline_style( self::SCRIPT, Classes::css( $names ) . self::editor_css() );
 	}

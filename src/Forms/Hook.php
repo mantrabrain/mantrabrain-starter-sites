@@ -2,12 +2,12 @@
 /**
  * Sends each new message to an address of the owner, for services such as Zapier, Make or n8n.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Forms;
+namespace Mantrio\Forms;
 
-use Blocklify\Core\Settings;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Hook {
 
-	const RETRY = 'blocklify_ai_hook';
+	const RETRY = 'mantrio_hook';
 	const TRIES = 3;
 
 	/**

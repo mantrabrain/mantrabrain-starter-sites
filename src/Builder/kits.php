@@ -5,7 +5,7 @@
  * The texts are a start, not claims: prices, names, reviews and figures are marked as samples, and the studio asks for
  * them before the launch.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +38,7 @@ $page = static function ( $id, $title, $sections, $description = '', $menu = tru
 };
 
 $look = static function ( $name ) {
-	$looks = Blocklify\Design\Styles::looks();
+	$looks = Mantrio\Design\Styles::looks();
 
 	return isset( $looks[ $name ] ) ? $looks[ $name ]['styles'] : array();
 };
@@ -121,7 +121,7 @@ $kit = static function ( $title, $type, $description, $style, $photo, $pages, $m
 			'title'       => $title,
 			'type'        => $type,
 			'description' => $description,
-			'screenshot'  => file_exists( BLOCKLIFY_AI_DIR . 'assets/kits/' . $photo . '.webp' ) ? plugins_url( 'assets/kits/' . $photo . '.webp', BLOCKLIFY_AI_FILE ) : '',
+			'screenshot'  => file_exists( MANTRIO_DIR . 'assets/kits/' . $photo . '.webp' ) ? plugins_url( 'assets/kits/' . $photo . '.webp', MANTRIO_FILE ) : '',
 			'styles'      => $look( $style ),
 			'pages'       => $pages,
 			'look'        => $style,
@@ -243,7 +243,7 @@ $kits = array(
 				'Home',
 				array_merge(
 					array( $s( 'hero-center', array( 'title' => 'Things you will still like in ten years', 'text' => 'Bowls, vases and small things for the home, made in small numbers.', 'button' => 'Go to the shop', 'button_url' => '{shop}', 'button2' => 'How we work', 'button2_url' => 'page:about', 'photo' => 'bowls' ) ) ),
-					\Blocklify\Shop\Shop::active() ? array( $s( 'shop-new' ) ) : array(),
+					\Mantrio\Shop\Shop::active() ? array( $s( 'shop-new' ) ) : array(),
 					array(
 						$s( 'about-split', array( 'eyebrow' => 'Made by hand', 'title' => 'Each piece is a little different', 'text' => 'We work with clay, glaze and patience. Small marks of the hand are not a mistake; they are how you know it is real.', 'text2' => '', 'button' => 'Our story', 'button_url' => 'page:about', 'photo' => 'vases' ), 'soft' ),
 						$s( 'features-grid', array( 'eyebrow' => '', 'title' => 'Good to know', 'items' => $items( $reason, array( array( 'Packed with care', 'In paper, not in plastic.' ), array( 'Sent within days', 'You get a message when the parcel is on its way.' ), array( 'Easy to return', 'Not what you expected? Send it back.' ) ) ) ), '', true ),

@@ -33,7 +33,7 @@ export const Shot = ( { site } ) => {
 	if ( site.kind === 'kit' && bad ) {
 		return <Mini src={ previewUrl( 'starter:' + site.id ) } title={ site.title } />;
 	}
-	return bad ? <span className="bk-shot__none"><Icon name="image" size={ 26 } /></span> : <img src={ site.screenshot } alt="" loading="lazy" onError={ () => setBad( true ) } />;
+	return bad ? <span className="mantrio-shot__none"><Icon name="image" size={ 26 } /></span> : <img src={ site.screenshot } alt="" loading="lazy" onError={ () => setBad( true ) } />;
 };
 
 export const Starter = ( { args } ) => {
@@ -49,7 +49,7 @@ export const Starter = ( { args } ) => {
 		id && list && ! open && close();
 	}, [ id, list ] );
 	if ( id && ! open ) {
-		return <div className="bk-studio is-look"><div className="bk-studio__wait"><Spinner size={ 26 } /></div></div>;
+		return <div className="mantrio-studio is-look"><div className="mantrio-studio__wait"><Spinner size={ 26 } /></div></div>;
 	}
 	if ( open ) {
 		return open.kind === 'kit' ? <KitLook key={ open.id } site={ open } /> : <PackLook key={ open.id } site={ open } onChange={ change } />;
@@ -71,24 +71,24 @@ export const Starter = ( { args } ) => {
 	const names = { theme: boot.theme.name, any: __( 'Every theme', 'mantrabrain-starter-sites' ), other: __( 'Other themes', 'mantrabrain-starter-sites' ) };
 
 	return (
-		<div className="bk-page">
-			<div className="bk-page__head">
+		<div className="mantrio-page">
+			<div className="mantrio-page__head">
 				<div><h1>{ __( 'Starter sites', 'mantrabrain-starter-sites' ) }</h1><p>{ __( 'Whole websites to start from. Open one to see it live, then take it with one click.', 'mantrabrain-starter-sites' ) }</p></div>
 				<Button icon="refresh-cw" busy={ busy && !! list } onClick={ () => load( true ) }>{ __( 'Check for new demos', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
 
-			<div className="bk-filter" role="search">
+			<div className="mantrio-filter" role="search">
 				{ groups.length > 1 && <Choice label={ __( 'Which sites', 'mantrabrain-starter-sites' ) } hideLabel value={ origin } onChange={ setOrigin } options={ [ [ 'all', sprintf( /* translators: %d: number */ __( 'All (%d)', 'mantrabrain-starter-sites' ), all.length ) ], ...groups.map( ( g ) => [ g.key, `${ names[ g.key ] } (${ g.total })` ] ) ] } /> }
 				<select value={ type } onChange={ ( e ) => setType( e.target.value ) } aria-label={ __( 'Kind of website', 'mantrabrain-starter-sites' ) }>
 					<option value="">{ __( 'All kinds', 'mantrabrain-starter-sites' ) }</option>
 					{ types.map( ( t ) => <option key={ t } value={ t }>{ typeNames[ t ] || t }</option> ) }
 				</select>
-				<div className="bk-search"><Icon name="search" /><input type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ __( 'Restaurant, shop, travel …', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search starter sites', 'mantrabrain-starter-sites' ) } /></div>
+				<div className="mantrio-search"><Icon name="search" /><input type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ __( 'Restaurant, shop, travel …', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search starter sites', 'mantrabrain-starter-sites' ) } /></div>
 			</div>
 
 			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The demos of some themes could not be loaded. The designs below work without them.', 'mantrabrain-starter-sites' ) }<details><summary>{ __( 'What the server answered', 'mantrabrain-starter-sites' ) }</summary>{ error }</details></Notice> }
 
-			{ ! list && <div className="bk-grid" aria-busy="true">{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-card is-skeleton"><i /><b /><b /></div> ) }</div> }
+			{ ! list && <div className="mantrio-grid" aria-busy="true">{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="mantrio-card is-skeleton"><i /><b /><b /></div> ) }</div> }
 
 			{ list && ! shown.length && (
 				<Empty icon="search" title={ __( 'Nothing fits these filters', 'mantrabrain-starter-sites' ) } action={ <Button onClick={ () => {
@@ -99,13 +99,13 @@ export const Starter = ( { args } ) => {
 			) }
 
 			{ shown.map( ( g ) => (
-				<section key={ g.key } className="bk-shelf" aria-labelledby={ 'bk-sites-' + g.key }>
-					<header><h2 id={ 'bk-sites-' + g.key }>{ g.title }</h2><p>{ g.text }</p></header>
-					<div className="bk-grid">
+				<section key={ g.key } className="mantrio-shelf" aria-labelledby={ 'mantrio-sites-' + g.key }>
+					<header><h2 id={ 'mantrio-sites-' + g.key }>{ g.title }</h2><p>{ g.text }</p></header>
+					<div className="mantrio-grid">
 						{ g.items.map( ( s ) => (
-							<a key={ s.id } className="bk-card" href={ '#/sites/' + encodeURIComponent( s.id ) }>
-								<span className="bk-shot"><Shot site={ s } /><em aria-hidden="true"><Icon name="eye" size={ 15 } />{ __( 'See it live', 'mantrabrain-starter-sites' ) }</em></span>
-								<span className="bk-card__text">
+							<a key={ s.id } className="mantrio-card" href={ '#/sites/' + encodeURIComponent( s.id ) }>
+								<span className="mantrio-shot"><Shot site={ s } /><em aria-hidden="true"><Icon name="eye" size={ 15 } />{ __( 'See it live', 'mantrabrain-starter-sites' ) }</em></span>
+								<span className="mantrio-card__text">
 									<strong>{ s.title }</strong>
 									{ s.imported && <Badge kind="good">{ __( 'In use', 'mantrabrain-starter-sites' ) }</Badge> }
 									{ s.pro && <Badge kind={ s.locked ? 'plain' : 'good' }>{ s.locked && <Icon name="lock" size={ 12 } /> }Pro</Badge> }
@@ -158,30 +158,30 @@ const Look = ( { site, src, own, locked, switcher, note, footer, children } ) =>
 		}
 	};
 	return (
-		<div className="bk-studio is-look">
-			<div className="bk-studio__top">
+		<div className="mantrio-studio is-look">
+			<div className="mantrio-studio__top">
 				<Button kind="ghost" icon="arrow-left" label={ __( 'Back to the starter sites', 'mantrabrain-starter-sites' ) } disabled={ locked } href={ locked ? undefined : '#/sites' } />
-				<div className="bk-studio__name"><strong>{ site.title }</strong>{ ( site.kind === 'kit' || site.theme_name !== site.title ) && <span>{ site.kind === 'kit' ? __( 'For every theme', 'mantrabrain-starter-sites' ) : site.theme_name }</span> }</div>
-				<div className="bk-studio__mid">
+				<div className="mantrio-studio__name"><strong>{ site.title }</strong>{ ( site.kind === 'kit' || site.theme_name !== site.title ) && <span>{ site.kind === 'kit' ? __( 'For every theme', 'mantrabrain-starter-sites' ) : site.theme_name }</span> }</div>
+				<div className="mantrio-studio__mid">
 					{ src && <Choice label={ __( 'Screen', 'mantrabrain-starter-sites' ) } hideLabel value={ device } onChange={ setDevice } options={ devices } /> }
 				</div>
-				<div className="bk-studio__acts">
+				<div className="mantrio-studio__acts">
 					{ switcher }
 					{ src && <Button kind="ghost" icon="external-link" href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'mantrabrain-starter-sites' ) }</Button> }
 				</div>
 			</div>
-			<aside className="bk-studio__panel" aria-label={ __( 'Import', 'mantrabrain-starter-sites' ) }>
-				<div className="bk-studio__scroll">
+			<aside className="mantrio-studio__panel" aria-label={ __( 'Import', 'mantrabrain-starter-sites' ) }>
+				<div className="mantrio-studio__scroll">
 					<h1 ref={ title } tabIndex="-1">{ site.title }</h1>
 					{ children }
 				</div>
-				{ footer && <footer className="bk-look__foot">{ footer }{ note && <p>{ note }</p> }</footer> }
+				{ footer && <footer className="mantrio-look__foot">{ footer }{ note && <p>{ note }</p> }</footer> }
 			</aside>
-			<div className="bk-studio__stage" ref={ stage } data-device={ device }>
-				{ src ? size.width > 0 && <div className="bk-studio__frame" style={ { width: width * scale, height: tall } }>
+			<div className="mantrio-studio__stage" ref={ stage } data-device={ device }>
+				{ src ? size.width > 0 && <div className="mantrio-studio__frame" style={ { width: width * scale, height: tall } }>
 					<iframe key={ src } src={ src } title={ own ? __( 'Your site', 'mantrabrain-starter-sites' ) : sprintf( /* translators: %s: name of a demo */ __( 'Live demo: %s', 'mantrabrain-starter-sites' ), site.title ) } sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" style={ { width, height: tall / scale, transform: `scale(${ scale })` } } onLoad={ loaded } />
-				</div> : <div className="bk-look__shot"><Shot site={ site } /></div> }
-				{ src && state !== 'ready' && <div className="bk-studio__wait" role="status">{ state === 'slow'
+				</div> : <div className="mantrio-look__shot"><Shot site={ site } /></div> }
+				{ src && state !== 'ready' && <div className="mantrio-studio__wait" role="status">{ state === 'slow'
 					? <Notice action={ <Button small href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The live demo takes long to answer. You can import it all the same.', 'mantrabrain-starter-sites' ) }</Notice>
 					: <><Spinner size={ 26 } /><span className="screen-reader-text">{ __( 'The page is loading', 'mantrabrain-starter-sites' ) }</span></> }</div> }
 			</div>
@@ -193,7 +193,7 @@ const KitLook = ( { site } ) => (
 	<Look site={ site } src={ previewUrl( 'starter:' + site.id ) } own note={ __( 'It opens in the studio with your name and your theme. Nothing on your live site changes yet.', 'mantrabrain-starter-sites' ) } footer={ <Button kind="primary" iconEnd="arrow-right" href={ '#/new/design/' + encodeURIComponent( site.id ) }>{ __( 'Start with this one', 'mantrabrain-starter-sites' ) }</Button> }>
 		<p>{ site.description }</p>
 		<h2>{ __( 'Pages', 'mantrabrain-starter-sites' ) }</h2>
-		<ul className="bk-ticks">{ site.pages.map( ( p ) => <li key={ p }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
+		<ul className="mantrio-ticks">{ site.pages.map( ( p ) => <li key={ p }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
 	</Look>
 );
 
@@ -226,7 +226,7 @@ const EarlierDialog = ( { items, onClose, onPick } ) => {
 			<p>{ __( 'Your site still has demo content from an earlier import.', 'mantrabrain-starter-sites' ) }</p>
 			{ ! looks && ! error && <p><Spinner /> { __( 'Looking at what would change', 'mantrabrain-starter-sites' ) }</p> }
 			{ error && <Notice kind="error">{ error }</Notice> }
-			{ looks && <ul className="bk-will">
+			{ looks && <ul className="mantrio-will">
 				{ items.map( ( item, i ) => <li key={ item.id }><Icon name="trash-2" /><span><strong>{ sprintf( /* translators: 1: name of a demo, 2: time, such as "2 hours ago" */ __( '"%1$s", imported %2$s', 'mantrabrain-starter-sites' ), item.title, ago( item.started ) ) }</strong>{ goneOf( looks[ i ] ).join( ', ' ) || __( 'Nothing is left to remove.', 'mantrabrain-starter-sites' ) }</span></li> ) }
 				<li><Icon name="shield-check" /><span><strong>{ __( 'What is yours stays', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Your own pages, posts and photos, and demo content you have changed.', 'mantrabrain-starter-sites' ) }{ stay.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'Here: %s', 'mantrabrain-starter-sites' ), stay.join( ', ' ) ) }</span></li>
 			</ul> }
@@ -343,7 +343,7 @@ const PackLook = ( { site, onChange } ) => {
 
 				{ usable && <>
 					<h2>{ __( 'What happens', 'mantrabrain-starter-sites' ) }</h2>
-					<ul className="bk-will">
+					<ul className="mantrio-will">
 						{ chosen.design && <li><Icon name="palette" /><span><strong>{ __( 'Your site will look like the demo', 'mantrabrain-starter-sites' ) }</strong>{ __( 'It gets the front page and the design of the demo.', 'mantrabrain-starter-sites' ) }</span></li> }
 						<li><Icon name="shield-check" /><span><strong>{ __( 'Nothing of yours is lost', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Your pages, posts and images stay. Menus, widgets and settings are saved first.', 'mantrabrain-starter-sites' ) }</span></li>
 						{ chosen.identity && <li><Icon name="pencil" /><span><strong>{ __( 'The name and logo of the demo come along', 'mantrabrain-starter-sites' ) }</strong>{ __( 'So the header is as in the demo until you put your own there. Turn it off below to keep yours.', 'mantrabrain-starter-sites' ) }</span></li> }
@@ -355,11 +355,11 @@ const PackLook = ( { site, onChange } ) => {
 
 				{ site.plugins.length > 0 && <>
 					<h2>{ __( 'Plugins', 'mantrabrain-starter-sites' ) }</h2>
-					<ul className="bk-plugins">{ site.plugins.map( ( p ) => <li key={ p.slug }>
+					<ul className="mantrio-plugins">{ site.plugins.map( ( p ) => <li key={ p.slug }>
 						<Icon name="plug" />
 						<span><strong>{ p.name }</strong><small>{ p.required ? __( 'Needed for some of the content', 'mantrabrain-starter-sites' ) : __( 'Recommended', 'mantrabrain-starter-sites' ) }</small></span>
 						{ p.status === 'active' ? <Badge kind="good">{ __( 'Active', 'mantrabrain-starter-sites' ) }</Badge>
-							: working === p.slug ? <span className="bk-plugins__now" role="status"><Spinner size={ 16 } />{ p.status === 'installed' ? __( 'Is being activated', 'mantrabrain-starter-sites' ) : __( 'Is being installed', 'mantrabrain-starter-sites' ) }</span>
+							: working === p.slug ? <span className="mantrio-plugins__now" role="status"><Spinner size={ 16 } />{ p.status === 'installed' ? __( 'Is being activated', 'mantrabrain-starter-sites' ) : __( 'Is being installed', 'mantrabrain-starter-sites' ) }</span>
 								: ! usable ? null
 									: p.required ? <Badge>{ p.status === 'installed' ? __( 'Will be activated', 'mantrabrain-starter-sites' ) : __( 'Will be installed', 'mantrabrain-starter-sites' ) }</Badge>
 										: <Toggle label={ __( 'Install it, too', 'mantrabrain-starter-sites' ) } checked={ ! without.includes( p.slug ) } disabled={ !! working } onChange={ ( v ) => setWithout( v ? without.filter( ( x ) => x !== p.slug ) : [ ...without, p.slug ] ) } /> }
@@ -368,12 +368,12 @@ const PackLook = ( { site, onChange } ) => {
 
 				{ info && <>
 					<h2>{ __( 'What you take', 'mantrabrain-starter-sites' ) }</h2>
-					<div className="bk-look__parts">{ shown.map( ( [ k, [ label, help ] ] ) => (
+					<div className="mantrio-look__parts">{ shown.map( ( [ k, [ label, help ] ] ) => (
 						<Toggle key={ k } label={ count( k ) ? `${ label } (${ count( k ) })` : label } help={ help } checked={ chosen[ k ] } disabled={ !! working } onChange={ ( v ) => setChosen( { ...chosen, [ k ]: v } ) } />
 					) ) }</div>
-					{ info.pages.length > 0 && <details className="bk-more">
+					{ info.pages.length > 0 && <details className="mantrio-more">
 						<summary>{ sprintf( /* translators: %d: number */ __( 'Pages (%d)', 'mantrabrain-starter-sites' ), info.pages.length ) }</summary>
-						<ul className="bk-ticks">{ info.pages.map( ( p, i ) => <li key={ i }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
+						<ul className="mantrio-ticks">{ info.pages.map( ( p, i ) => <li key={ i }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
 					</details> }
 				</> }
 

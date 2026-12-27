@@ -5,12 +5,12 @@
  * The fields are the same in the block editor, where they stand in the sidebar, and in the classic editor, where they
  * stand in a box below the text.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Admin\App;
+use Mantrio\Admin\App;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Editor {
 
-	const NONCE = 'blocklify_ai_entry';
+	const NONCE = 'mantrio_entry';
 
 	/**
 	 * Hooks.
@@ -75,7 +75,7 @@ final class Editor {
 			);
 		}
 
-		wp_add_inline_script( 'blocklify-ai-list-block', 'window.blocklifyAiLists=' . wp_json_encode( array( 'lists' => $lists, 'can' => \Blocklify\Core\Access::build() && Lists::can_change() ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'mantrio-list-block', 'window.mantrioLists=' . wp_json_encode( array( 'lists' => $lists, 'can' => \Mantrio\Core\Access::build() && Lists::can_change() ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**
@@ -113,11 +113,11 @@ final class Editor {
 
 		wp_enqueue_media();
 		wp_enqueue_style( 'wp-components' );
-		wp_enqueue_script( 'blocklify-ai-list-fields', plugins_url( 'assets/list-fields.js', BLOCKLIFY_AI_FILE ), $needs, App::version( 'assets/list-fields.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-list-fields', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_enqueue_script( 'mantrio-list-fields', plugins_url( 'assets/list-fields.js', MANTRIO_FILE ), $needs, App::version( 'assets/list-fields.js' ), true );
+		wp_set_script_translations( 'mantrio-list-fields', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 		wp_add_inline_script(
-			'blocklify-ai-list-fields',
-			'window.blocklifyAiEntry=' . wp_json_encode(
+			'mantrio-list-fields',
+			'window.mantrioEntry=' . wp_json_encode(
 				array(
 					'type'     => Lists::type( $list['id'] ),
 					/* translators: %s: what one entry of a list is called, for example Property */
@@ -145,11 +145,11 @@ final class Editor {
 		if ( $list ) {
 			remove_meta_box( 'postcustom', $type, 'normal' );
 			add_meta_box(
-				'blocklify-entry',
+				'mantrio-entry',
 				$list['one'],
 				static function () {
-					wp_nonce_field( self::NONCE, 'bk_entry_nonce' );
-					echo '<input type="hidden" name="bk_entry" id="bk-entry-values" value=""><div id="bk-entry-fields"></div>';
+					wp_nonce_field( self::NONCE, 'mantrio_entry_nonce' );
+					echo '<input type="hidden" name="mantrio_entry" id="mantrio-entry-values" value=""><div id="mantrio-entry-fields"></div>';
 				},
 				$type,
 				'normal',
@@ -165,12 +165,12 @@ final class Editor {
 	 * @param int $id
 	 */
 	public static function save( $id ) {
-		if ( ! isset( $_POST['bk_entry'], $_POST['bk_entry_nonce'] ) || ! is_string( $_POST['bk_entry'] ) || ! wp_verify_nonce( sanitize_key( $_POST['bk_entry_nonce'] ), self::NONCE ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
+		if ( ! isset( $_POST['mantrio_entry'], $_POST['mantrio_entry_nonce'] ) || ! is_string( $_POST['mantrio_entry'] ) || ! wp_verify_nonce( sanitize_key( $_POST['mantrio_entry_nonce'] ), self::NONCE ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
 			return;
 		}
 
 		$list  = Lists::of_type( (string) get_post_type( $id ) );
-		$input = json_decode( wp_unslash( $_POST['bk_entry'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Every value is checked by its field.
+		$input = json_decode( wp_unslash( $_POST['mantrio_entry'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Every value is checked by its field.
 
 		// The box may be empty when its script did not run.
 		if ( $list && is_array( $input ) && isset( $input['values'] ) && is_array( $input['values'] ) ) {
@@ -191,10 +191,10 @@ final class Editor {
 	public static function state( $states, $post ) {
 		if ( Lists::of_type( $post->post_type ) ) {
 			if ( get_post_meta( $post->ID, Entries::SAMPLE, true ) ) {
-				$states['bk_sample'] = __( 'Sample', 'mantrabrain-starter-sites' );
+				$states['mantrio_sample'] = __( 'Sample', 'mantrabrain-starter-sites' );
 			}
 			if ( get_post_meta( $post->ID, Entries::STAR, true ) ) {
-				$states['bk_star'] = __( 'Recommended', 'mantrabrain-starter-sites' );
+				$states['mantrio_star'] = __( 'Recommended', 'mantrabrain-starter-sites' );
 			}
 		}
 
@@ -215,7 +215,7 @@ final class Editor {
 
 		foreach ( $list ? $list['fields'] : array() as $key => $field ) {
 			if ( $field['card'] && count( $new ) < 4 ) {
-				$new[ 'bk_' . $key ] = esc_html( $field['label'] );
+				$new[ 'mantrio_' . $key ] = esc_html( $field['label'] );
 			}
 		}
 
@@ -227,8 +227,8 @@ final class Editor {
 	 * @param int    $id
 	 */
 	public static function column( $name, $id ) {
-		$list = 0 === strpos( $name, 'bk_' ) ? Lists::of_type( (string) get_post_type( $id ) ) : null;
-		$key  = substr( $name, 3 );
+		$list = 0 === strpos( $name, 'mantrio_' ) ? Lists::of_type( (string) get_post_type( $id ) ) : null;
+		$key  = substr( $name, strlen( 'mantrio_' ) );
 
 		if ( $list && isset( $list['fields'][ $key ] ) ) {
 			$field = $list['fields'][ $key ];

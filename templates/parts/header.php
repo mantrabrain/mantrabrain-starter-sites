@@ -2,11 +2,11 @@
 /**
  * Stands in for the header of the theme when a template of a plugin asks for it.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;
 
-Blocklify\Builder\Frame::swap_back();
-Blocklify\Builder\Frame::open();
-echo '<div class="bk-wrap">';
+Mantrio\Builder\Frame::swap_back();
+Mantrio\Builder\Frame::open();
+echo '<div class="mantrio-wrap">';

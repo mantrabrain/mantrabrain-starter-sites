@@ -5,16 +5,16 @@
  * The AI only names steps from a fixed list, each about something that exists. What does not fit is dropped here, so a
  * wrong answer can never break a website. The studio carries the steps out one by one, and one click takes them back.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
-use Blocklify\Core\Text;
-use Blocklify\Builder\Frame;
-use Blocklify\Builder\Sites;
-use Blocklify\Design\Styles;
-use Blocklify\Patterns\Library;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Frame;
+use Mantrio\Builder\Sites;
+use Mantrio\Design\Styles;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 

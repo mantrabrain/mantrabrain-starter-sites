@@ -2,7 +2,7 @@
 ( function ( blocks, element, i18n, blockEditor, components, ServerSideRender ) {
 	var el = element.createElement;
 	var __ = i18n.__;
-	var about = window.blocklifyAiForm || { kinds: {}, starts: [] };
+	var about = window.mantrioForm || { kinds: {}, starts: [] };
 	var picks = [ 'select', 'radio', 'checks' ];
 	var next = { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true };
 	var mix = function ( a, b ) {
@@ -69,7 +69,7 @@
 		);
 	};
 
-	blocks.registerBlockType( 'blocklify-ai/form', {
+	blocks.registerBlockType( 'mantrio/form', {
 		variations: about.starts.map( function ( start ) {
 			return { name: start.name, title: start.title, description: start.description, attributes: start.attributes, scope: [ 'inserter' ] };
 		} ),
@@ -135,14 +135,14 @@
 						text( 'mailto', __( 'Send the mail to', 'mantrabrain-starter-sites' ), __( 'Empty: the address in the settings. Several are possible, with commas between them.', 'mantrabrain-starter-sites' ) ),
 						wrong.length > 0 && said( i18n.sprintf( /* translators: %s: what somebody has typed */ __( 'This is no email address, so nothing goes there: %s', 'mantrabrain-starter-sites' ), wrong.join( ', ' ) ) ),
 						text( 'subject', __( 'Subject of the mail', 'mantrabrain-starter-sites' ) ),
-						el( 'div', { style: { marginBottom: 16 } }, blockEditor.URLInput ? el( components.BaseControl, { __nextHasNoMarginBottom: true, label: __( 'Thank-you page', 'mantrabrain-starter-sites' ), id: 'bk-goto', help: __( 'Empty: the text above. Write a word to find a page of this site.', 'mantrabrain-starter-sites' ) }, el( blockEditor.URLInput, { value: props.attributes.goto, onChange: set( 'goto' ), disableSuggestions: false, isFullWidth: true, hasBorder: true, __nextHasNoMarginBottom: true } ) ) : text( 'goto', __( 'Thank-you page', 'mantrabrain-starter-sites' ), __( 'Empty: the text above. Only pages of this site.', 'mantrabrain-starter-sites' ) ) ),
+						el( 'div', { style: { marginBottom: 16 } }, blockEditor.URLInput ? el( components.BaseControl, { __nextHasNoMarginBottom: true, label: __( 'Thank-you page', 'mantrabrain-starter-sites' ), id: 'mantrio-goto', help: __( 'Empty: the text above. Write a word to find a page of this site.', 'mantrabrain-starter-sites' ) }, el( blockEditor.URLInput, { value: props.attributes.goto, onChange: set( 'goto' ), disableSuggestions: false, isFullWidth: true, hasBorder: true, __nextHasNoMarginBottom: true } ) ) : text( 'goto', __( 'Thank-you page', 'mantrabrain-starter-sites' ), __( 'Empty: the text above. Only pages of this site.', 'mantrabrain-starter-sites' ) ) ),
 						isForeign && said( __( 'This page is not on your site, so people see the text instead.', 'mantrabrain-starter-sites' ) ),
 						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Send a copy to the sender', 'mantrabrain-starter-sites' ), checked: props.attributes.copy, onChange: set( 'copy' ) } ),
-						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Add the sender to your newsletter', 'mantrabrain-starter-sites' ), help: __( 'Choose the service in the settings of Blocklify, under Forms.', 'mantrabrain-starter-sites' ), checked: props.attributes.news, onChange: set( 'news' ) } ),
+						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Add the sender to your newsletter', 'mantrabrain-starter-sites' ), help: __( 'Choose the service in the settings of Mantrio, under Forms.', 'mantrabrain-starter-sites' ), checked: props.attributes.news, onChange: set( 'news' ) } ),
 						text( 'email', __( 'Your email address', 'mantrabrain-starter-sites' ), __( 'Shown as a link if this plugin is ever removed.', 'mantrabrain-starter-sites' ) )
 					)
 				),
-				el( components.Disabled, null, el( ServerSideRender, { block: 'blocklify-ai/form', attributes: props.attributes, httpMethod: 'POST' } ) )
+				el( components.Disabled, null, el( ServerSideRender, { block: 'mantrio/form', attributes: props.attributes, httpMethod: 'POST' } ) )
 			);
 		},
 		save: function ( props ) {

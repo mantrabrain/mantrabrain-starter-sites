@@ -2,10 +2,10 @@
 /**
  * The cart in the header: an icon with the number of things in it. No script on pages without products.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Shop;
+namespace Mantrio\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ final class Cart {
 	/**
 	 * Stands in the stored header, because the number differs from visitor to visitor.
 	 */
-	const MARK = '<!--bk:cart-->';
+	const MARK = '<!--mantrio:cart-->';
 
 	/**
 	 * Hooks.
@@ -39,7 +39,7 @@ final class Cart {
 	 * @return string
 	 */
 	private static function html() {
-		$url = \Blocklify\Builder\Frame::cart();
+		$url = \Mantrio\Builder\Frame::cart();
 
 		// Where the script of Ambikly runs anyway, its cart opens at the side without leaving the page.
 		// The header is drawn before the page, so the page is asked whether it shows products.
@@ -87,14 +87,14 @@ final class Cart {
 		/* translators: %d: number of things in the cart */
 		$name = $count ? sprintf( _n( 'Cart, %d thing', 'Cart, %d things', $count, 'mantrabrain-starter-sites' ), $count ) : __( 'Cart', 'mantrabrain-starter-sites' );
 
-		return '<a class="bk-icon bk-cart" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>' . ( $count ? '<b>' . min( 99, $count ) . '</b>' : '' ) . '</a>';
+		return '<a class="mantrio-icon mantrio-cart" href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $name ) . '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>' . ( $count ? '<b>' . min( 99, $count ) . '</b>' : '' ) . '</a>';
 	}
 
 	/**
 	 * The blocks of WooCommerce put things into the cart without its older scripts and without a new page.
 	 */
 	public static function follow() {
-		if ( ! class_exists( 'WooCommerce' ) || ! wp_style_is( 'blocklify-ai-frame', 'enqueued' ) && ! wp_style_is( 'blocklify-ai-frame', 'done' ) ) {
+		if ( ! class_exists( 'WooCommerce' ) || ! wp_style_is( 'mantrio-frame', 'enqueued' ) && ! wp_style_is( 'mantrio-frame', 'done' ) ) {
 			return;
 		}
 
@@ -106,7 +106,7 @@ final class Cart {
 
 		/* translators: %d: number of things in the cart */
 		$words = array( 'url' => rest_url( 'wc/store/v1/cart' ), 'one' => __( 'Cart, %d thing', 'mantrabrain-starter-sites' ), 'many' => __( 'Cart, %d things', 'mantrabrain-starter-sites' ), 'none' => __( 'Cart', 'mantrabrain-starter-sites' ) );
-		$code  = "(function(w){function go(){fetch(w.url,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;var n=c.items_count||0;document.querySelectorAll('a.bk-cart').forEach(function(a){var b=a.querySelector('b');if(n&&!b){b=document.createElement('b');a.appendChild(b)}if(b){n?b.textContent=Math.min(99,n):b.remove()}a.setAttribute('aria-label',(n?n===1?w.one:w.many:w.none).replace('%d',n))})}).catch(function(){})}['wc-blocks_added_to_cart','wc-blocks_removed_from_cart'].forEach(function(e){document.body.addEventListener(e,go)})})(" . wp_json_encode( $words, JSON_HEX_TAG | JSON_HEX_AMP ) . ')';
+		$code  = "(function(w){function go(){fetch(w.url,{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;var n=c.items_count||0;document.querySelectorAll('a.mantrio-cart').forEach(function(a){var b=a.querySelector('b');if(n&&!b){b=document.createElement('b');a.appendChild(b)}if(b){n?b.textContent=Math.min(99,n):b.remove()}a.setAttribute('aria-label',(n?n===1?w.one:w.many:w.none).replace('%d',n))})}).catch(function(){})}['wc-blocks_added_to_cart','wc-blocks_removed_from_cart'].forEach(function(e){document.body.addEventListener(e,go)})})(" . wp_json_encode( $words, JSON_HEX_TAG | JSON_HEX_AMP ) . ')';
 
 		wp_print_inline_script_tag( $code );
 	}
@@ -118,7 +118,7 @@ final class Cart {
 	 * @return array
 	 */
 	public static function fragments( $fragments ) {
-		$fragments['a.bk-cart'] = self::link( wc_get_cart_url(), (int) WC()->cart->get_cart_contents_count() );
+		$fragments['a.mantrio-cart'] = self::link( wc_get_cart_url(), (int) WC()->cart->get_cart_contents_count() );
 
 		return $fragments;
 	}

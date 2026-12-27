@@ -2,11 +2,11 @@
 /**
  * Headers for block themes, and footers.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 

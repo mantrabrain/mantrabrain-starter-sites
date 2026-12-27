@@ -2,14 +2,14 @@
 /**
  * Sections for tours. They show the trips of Yatra; dates, prices and bookings stay there.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Design\Section;
-use Blocklify\Partners\Partners;
-use Blocklify\Partners\Trips;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Design\Section;
+use Mantrio\Partners\Partners;
+use Mantrio\Partners\Trips;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -56,7 +56,7 @@ return array(
 		'cover'       => true,
 		'fields'      => array_merge( F::intro( '', 'Where would you like to wake up?', 'Small groups, local guides and dates you can book right now.' ), array( 'photo' => F::photo( 'ridge' ) ) ),
 		'render'      => static function ( $d, $t ) {
-			$words = $t->eyebrow( $d['eyebrow'], true ) . $t->title( $d['title'], 'xl', 1, true ) . $t->text( $d['text'], 'l', true ) . Blocks::block( 'yatra/trip-search', array( 'className' => 'bk-partner-search' ) );
+			$words = $t->eyebrow( $d['eyebrow'], true ) . $t->title( $d['title'], 'xl', 1, true ) . $t->text( $d['text'], 'l', true ) . Blocks::block( 'yatra/trip-search', array( 'className' => 'mantrio-partner-search' ) );
 
 			if ( ! $d['photo'] ) {
 				return $t->section( $words );
@@ -72,7 +72,7 @@ return array(
 					'height'    => 'large' === $t->design['space'] ? 780 : ( 'small' === $t->design['space'] ? 480 : 640 ),
 					'align'     => 'full',
 					'width'     => '1080px',
-					'className' => 'bk-section',
+					'className' => 'mantrio-section',
 					'padding'   => array( 'top' => $t->space(), 'bottom' => $t->space(), 'left' => '24px', 'right' => '24px' ),
 				)
 			);
@@ -122,7 +122,7 @@ return array(
 		'tone'        => 'soft',
 		'fields'      => F::intro( '', 'Find your trip', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d, true ) . Blocks::block( 'yatra/trip-search', array( 'className' => 'bk-partner-search' ) ) );
+			return $t->section( $t->intro( $d, true ) . Blocks::block( 'yatra/trip-search', array( 'className' => 'mantrio-partner-search' ) ) );
 		},
 	),
 	'trips-one'          => array(
@@ -134,7 +134,7 @@ return array(
 		'fields'      => array_merge( F::intro( '', '', '' ), array( 'trip' => $pick( 'items' ), 'gallery' => array( 'type' => 'toggle', 'default' => true ), 'questions' => array( 'type' => 'toggle', 'default' => true ), 'reviews' => array( 'type' => 'toggle', 'default' => true ) ) ),
 		'render'      => static function ( $d, $t ) {
 			// Where none was chosen it is the newest one at the time of the visit.
-			$trip = $d['trip'] ? array( 'tripId' => (int) $d['trip'] ) : array( 'tripId' => Trips::first(), 'className' => 'bk-newest' );
+			$trip = $d['trip'] ? array( 'tripId' => (int) $d['trip'] ) : array( 'tripId' => Trips::first(), 'className' => 'mantrio-newest' );
 			$part = static function ( $name ) use ( $trip ) {
 				return Blocks::block( 'yatra/trip-' . $name, $trip );
 			};

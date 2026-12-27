@@ -4,16 +4,16 @@
  *
  * They use the colours of the design tokens and work without a script: the menu on phones is a native popover.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Shop\Cart;
-use Blocklify\Builder\Frame;
-use Blocklify\Builder\Photos;
-use Blocklify\Forms\Form;
-use Blocklify\News\Stories;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Shop\Cart;
+use Mantrio\Builder\Frame;
+use Mantrio\Builder\Photos;
+use Mantrio\Forms\Form;
+use Mantrio\News\Stories;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,13 +38,13 @@ $logo = static function ( $d, $c, $size = '' ) use ( $plain ) {
 		$name  = $image . $name;
 	}
 
-	return $name ? '<a class="bk-logo' . ( $size ? ' is-' . $size : '' ) . '" href="' . esc_url( $c['home'] ) . '" rel="home">' . $name . '</a>' : '';
+	return $name ? '<a class="mantrio-logo' . ( $size ? ' is-' . $size : '' ) . '" href="' . esc_url( $c['home'] ) . '" rel="home">' . $name . '</a>' : '';
 };
 
 // One entry of the menu, and what opens below it. A visitor without a mouse gets a button for that.
 $entry = static function ( $row, $deep ) use ( &$entry, $icon ) {
 	$text = esc_html( $row['title'] );
-	$name = $row['url'] ? '<a href="' . esc_url( $row['url'] ) . '"' . ( '' !== (string) $row['id'] ? ' data-bk-nav="' . esc_attr( $row['id'] ) . '"' : '' ) . ( $row['here'] ? ' aria-current="page"' : '' ) . '>' . $text . '</a>' : '';
+	$name = $row['url'] ? '<a href="' . esc_url( $row['url'] ) . '"' . ( '' !== (string) $row['id'] ? ' data-mantrio-nav="' . esc_attr( $row['id'] ) . '"' : '' ) . ( $row['here'] ? ' aria-current="page"' : '' ) . '>' . $text . '</a>' : '';
 
 	if ( $deep ) {
 		$below = '';
@@ -52,14 +52,14 @@ $entry = static function ( $row, $deep ) use ( &$entry, $icon ) {
 			$below .= $entry( $item, $deep + 1 );
 		}
 
-		return '<li' . ( $below ? ' class="bk-group"' : '' ) . '>' . ( $name ? $name : '<span>' . $text . '</span>' ) . ( ! empty( $row['note'] ) ? '<small>' . esc_html( $row['note'] ) . '</small>' : '' ) . ( $below ? '<ul>' . $below . '</ul>' : '' ) . '</li>';
+		return '<li' . ( $below ? ' class="mantrio-group"' : '' ) . '>' . ( $name ? $name : '<span>' . $text . '</span>' ) . ( ! empty( $row['note'] ) ? '<small>' . esc_html( $row['note'] ) . '</small>' : '' ) . ( $below ? '<ul>' . $below . '</ul>' : '' ) . '</li>';
 	}
 
 	if ( empty( $row['items'] ) ) {
-		return '<li>' . ( $name ? $name : '<span class="bk-text">' . $text . '</span>' ) . '</li>';
+		return '<li>' . ( $name ? $name : '<span class="mantrio-text">' . $text . '</span>' ) . '</li>';
 	}
 
-	$id    = 'bk-sub-' . $row['row'];
+	$id    = 'mantrio-sub-' . $row['row'];
 	$arrow = $icon( '<path d="m6 9 6 6 6-6"/>', 16 );
 	$items = '';
 	foreach ( $row['items'] as $item ) {
@@ -68,13 +68,13 @@ $entry = static function ( $row, $deep ) use ( &$entry, $icon ) {
 
 	$photo = $row['wide'] ? Photos::get( $row['photo'] ) : null;
 	$promo = $photo ? '<img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( '' !== $row['promo'] ? '' : $photo['alt'] ) . '" loading="lazy">' . ( '' !== $row['promo'] ? '<strong>' . esc_html( $row['promo'] ) . '</strong>' : '' ) : '';
-	$promo = $promo ? ( $row['url'] ? '<a class="bk-promo" href="' . esc_url( $row['url'] ) . '">' . $promo . '</a>' : '<div class="bk-promo">' . $promo . '</div>' ) : '';
+	$promo = $promo ? ( $row['url'] ? '<a class="mantrio-promo" href="' . esc_url( $row['url'] ) . '">' . $promo . '</a>' : '<div class="mantrio-promo">' . $promo . '</div>' ) : '';
 	/* translators: %s: entry of a menu */
-	$more = '<button type="button" class="bk-more' . ( $name ? '' : ' is-text' ) . '" popovertarget="' . esc_attr( $id ) . '"' . ( $name ? ' aria-label="' . esc_attr( sprintf( __( 'More below %s', 'mantrabrain-starter-sites' ), $row['title'] ) ) . '"' : '' ) . '>' . ( $name ? '' : '<span>' . $text . '</span>' ) . $arrow . '</button>';
+	$more = '<button type="button" class="mantrio-more' . ( $name ? '' : ' is-text' ) . '" popovertarget="' . esc_attr( $id ) . '"' . ( $name ? ' aria-label="' . esc_attr( sprintf( __( 'More below %s', 'mantrabrain-starter-sites' ), $row['title'] ) ) . '"' : '' ) . '>' . ( $name ? '' : '<span>' . $text . '</span>' ) . $arrow . '</button>';
 
-	return '<li class="bk-has' . ( $row['wide'] ? ' is-wide' : '' ) . '" data-bk-item="' . esc_attr( $row['row'] ) . '" style="anchor-name:--' . esc_attr( $id ) . '">' . $name . $more
-		. '<div class="bk-sub" id="' . esc_attr( $id ) . '" popover style="position-anchor:--' . esc_attr( $id ) . '"><button type="button" class="bk-back" popovertarget="' . esc_attr( $id ) . '" popovertargetaction="hide">' . $icon( '<path d="m15 18-6-6 6-6"/>', 20 ) . esc_html__( 'Back', 'mantrabrain-starter-sites' ) . '</button>'
-		. '<p class="bk-here">' . ( $name ? $name : $text ) . '</p><div class="bk-panel"><ul>' . $items . '</ul>' . $promo . '</div></div></li>';
+	return '<li class="mantrio-has' . ( $row['wide'] ? ' is-wide' : '' ) . '" data-mantrio-item="' . esc_attr( $row['row'] ) . '" style="anchor-name:--' . esc_attr( $id ) . '">' . $name . $more
+		. '<div class="mantrio-sub" id="' . esc_attr( $id ) . '" popover style="position-anchor:--' . esc_attr( $id ) . '"><button type="button" class="mantrio-back" popovertarget="' . esc_attr( $id ) . '" popovertargetaction="hide">' . $icon( '<path d="m15 18-6-6 6-6"/>', 20 ) . esc_html__( 'Back', 'mantrabrain-starter-sites' ) . '</button>'
+		. '<p class="mantrio-here">' . ( $name ? $name : $text ) . '</p><div class="mantrio-panel"><ul>' . $items . '</ul>' . $promo . '</div></div></li>';
 };
 
 $menu = static function ( $d, $c, $is_flat = false ) use ( $link, $entry ) {
@@ -115,7 +115,7 @@ $way = static function ( $d, $name ) use ( $plain ) {
 	$text = $plain( $d[ $name ] );
 
 	if ( 'phone' === $name ) {
-		return '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $text ) ) . '">' . $d[ $name ] . '</a>';
+		return '<a href="tel:' . esc_attr( \Mantrio\Lists\Values::dial( $text ) ) . '">' . $d[ $name ] . '</a>';
 	}
 
 	return 'email' === $name && is_email( $text ) ? '<a href="mailto:' . esc_attr( $text ) . '">' . $d[ $name ] . '</a>' : '<span>' . $d[ $name ] . '</span>';
@@ -133,14 +133,14 @@ $social = static function ( $d ) {
 		$html              .= '<li><a href="' . esc_url( $row['url'] ) . '" aria-label="' . esc_attr( $name ) . '">' . $svg . '</a></li>';
 	}
 
-	return $html ? '<ul class="bk-social">' . $html . '</ul>' : '';
+	return $html ? '<ul class="mantrio-social">' . $html . '</ul>' : '';
 };
 
 // Search, cart and account, each a round button.
 $tool = static function ( $name, $c ) use ( $icon ) {
 	if ( 'search' === $name ) {
-		return '<button type="button" class="bk-icon" popovertarget="bk-search" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/>' ) . '</button>'
-			. '<form class="bk-search" id="bk-search" popover role="search" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" autofocus required placeholder="' . esc_attr__( 'What are you looking for?', 'mantrabrain-starter-sites' ) . '" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '"><button class="bk-button">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>';
+		return '<button type="button" class="mantrio-icon" popovertarget="mantrio-search" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/>' ) . '</button>'
+			. '<form class="mantrio-search" id="mantrio-search" popover role="search" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" autofocus required placeholder="' . esc_attr__( 'What are you looking for?', 'mantrabrain-starter-sites' ) . '" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '"><button class="mantrio-button">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>';
 	}
 
 	if ( 'cart' === $name && $c['cart'] ) {
@@ -148,36 +148,36 @@ $tool = static function ( $name, $c ) use ( $icon ) {
 		return Library::is_marked() ? Cart::link( $c['cart'], 2 ) : Cart::MARK;
 	}
 
-	return 'account' === $name && ! empty( $c['account'] ) ? '<a class="bk-icon" href="' . esc_url( $c['account'] ) . '" aria-label="' . esc_attr__( 'Your account', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-3.700 3.800-6 7.500-6s6.700 2.300 7.500 6"/>' ) . '</a>' : '';
+	return 'account' === $name && ! empty( $c['account'] ) ? '<a class="mantrio-icon" href="' . esc_url( $c['account'] ) . '" aria-label="' . esc_attr__( 'Your account', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-3.700 3.800-6 7.500-6s6.700 2.300 7.500 6"/>' ) . '</a>' : '';
 };
 
 // The menu, which is a window on phones. What stands in $more shows only there.
 $window = static function ( $list, $more ) use ( $icon ) {
-	return '<nav class="bk-nav" id="bk-menu" popover aria-label="' . esc_attr__( 'Main menu', 'mantrabrain-starter-sites' ) . '"><button type="button" class="bk-close" popovertarget="bk-menu" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close the menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M18 6 6 18M6 6l12 12"/>', 24 ) . '</button>' . $list . $more . '</nav>';
+	return '<nav class="mantrio-nav" id="mantrio-menu" popover aria-label="' . esc_attr__( 'Main menu', 'mantrabrain-starter-sites' ) . '"><button type="button" class="mantrio-close" popovertarget="mantrio-menu" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close the menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M18 6 6 18M6 6l12 12"/>', 24 ) . '</button>' . $list . $more . '</nav>';
 };
 
-$burger = '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>';
+$burger = '<button type="button" class="mantrio-icon mantrio-burger" popovertarget="mantrio-menu" aria-label="' . esc_attr__( 'Menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>';
 
 $header = static function ( $layout ) use ( $link, $logo, $menu, $way, $plain, $tool, $window, $burger ) {
 	return static function ( $d, $t, $c ) use ( $layout, $link, $logo, $menu, $way, $plain, $tool, $window, $burger ) {
-		$note = '' !== $d['note'] ? '<div class="bk-note">' . $link( $d['note_url'], $d['note'] ) . '</div>' : '';
+		$note = '' !== $d['note'] ? '<div class="mantrio-note">' . $link( $d['note_url'], $d['note'] ) . '</div>' : '';
 		$info = '';
 
 		if ( 'contact' === $layout ) {
 			$info = $way( $d, 'phone' ) . $way( $d, 'email' ) . $way( $d, 'hours' );
-			$info = $info ? '<div class="bk-info"><div>' . $info . '</div></div>' : '';
+			$info = $info ? '<div class="mantrio-info"><div>' . $info . '</div></div>' : '';
 		}
 
 		$date = '';
 
 		if ( 'news' === $layout ) {
 			$date = ( $d['showtoday'] ? '<strong>' . ( Library::is_marked() ? Stories::today() : Stories::TODAY ) . '</strong>' : '' ) . ( '' !== $d['slogan'] ? '<span>' . $d['slogan'] . '</span>' : '' );
-			$date = '<div class="bk-today">' . $date . '</div>';
+			$date = '<div class="mantrio-today">' . $date . '</div>';
 		}
 
-		$button = $link( $d['button_url'], $d['button'], 'bk-button' );
+		$button = $link( $d['button_url'], $d['button'], 'mantrio-button' );
 		$list   = $menu( $d, $c );
-		$again  = '' !== $plain( $d['button'] ) ? $link( $d['button_url'], esc_html( $plain( $d['button'] ) ), 'bk-button' ) : '';
+		$again  = '' !== $plain( $d['button'] ) ? $link( $d['button_url'], esc_html( $plain( $d['button'] ) ), 'mantrio-button' ) : '';
 		$nav    = $list ? $window( $list, $again ) : '';
 		$end    = '';
 
@@ -187,7 +187,7 @@ $header = static function ( $layout ) use ( $link, $logo, $menu, $way, $plain, $
 
 		$end .= $button . ( $nav ? $burger : '' );
 
-		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : '' ) . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
+		return '<header class="mantrio-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : '' ) . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="mantrio-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="mantrio-end">' . $end . '</div></div></header>';
 	};
 };
 
@@ -237,7 +237,7 @@ $footer = static function ( $layout, $inside ) use ( $link, $social ) {
 		$line = '' !== $d['line'] ? '<p>© ' . wp_date( 'Y' ) . ' ' . $d['line'] . '</p>' : '';
 		$last = $line . ( $extra ? '<ul>' . $extra . '</ul>' : '' ) . $social( $d );
 
-		return '<footer class="bk-foot is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . '"><div class="bk-foot__in">' . $inside( $d, $c, $t ) . ( $last ? '<div class="bk-last">' . $last . '</div>' : '' ) . '</div></footer>';
+		return '<footer class="mantrio-foot is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . '"><div class="mantrio-foot__in">' . $inside( $d, $c, $t ) . ( $last ? '<div class="mantrio-last">' . $last . '</div>' : '' ) . '</div></footer>';
 	};
 };
 
@@ -280,7 +280,7 @@ $part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool,
 			return $logo( $d, $c, 'normal' === $d['logosize'] ? '' : $d['logosize'] );
 
 		case 'button':
-			return $link( $p['button_url'], $p['button'], 'bk-button' . ( 'quiet' === $p['buttonlook'] ? ' is-quiet' : '' ) );
+			return $link( $p['button_url'], $p['button'], 'mantrio-button' . ( 'quiet' === $p['buttonlook'] ? ' is-quiet' : '' ) );
 
 		case 'search':
 		case 'cart':
@@ -288,10 +288,10 @@ $part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool,
 			return $tool( $p['kind'], $c );
 
 		case 'text':
-			return '' !== $p['text'] ? '<p class="bk-words">' . ( $p['to'] ? $link( $p['to'], $p['text'] ) : $p['text'] ) . '</p>' : '';
+			return '' !== $p['text'] ? '<p class="mantrio-words">' . ( $p['to'] ? $link( $p['to'], $p['text'] ) : $p['text'] ) . '</p>' : '';
 
 		case 'title':
-			return '' !== $p['text'] ? '<h2 class="bk-cap is-' . $p['size'] . '">' . $p['text'] . '</h2>' : '';
+			return '' !== $p['text'] ? '<h2 class="mantrio-cap is-' . $p['size'] . '">' . $p['text'] . '</h2>' : '';
 
 		case 'phone':
 		case 'email':
@@ -299,7 +299,7 @@ $part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool,
 		case 'hours':
 			$html = $way( array( $p['kind'] => $p['text'] ), $p['kind'] );
 
-			return $html ? '<p class="bk-fact">' . ( $p['sign'] ? $icon( $signs[ $p['kind'] ], 17 ) : '' ) . $html . '</p>' : '';
+			return $html ? '<p class="mantrio-fact">' . ( $p['sign'] ? $icon( $signs[ $p['kind'] ], 17 ) : '' ) . $html . '</p>' : '';
 
 		case 'links':
 			$html = '';
@@ -307,22 +307,22 @@ $part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool,
 				$html .= '' !== $row['label'] && $row['url'] ? '<li>' . $link( $row['url'], $row['label'] ) . '</li>' : '';
 			}
 
-			return $html ? '<ul class="bk-links">' . $html . '</ul>' : '';
+			return $html ? '<ul class="mantrio-links">' . $html . '</ul>' : '';
 
 		case 'social':
 			return $social( array( 'socials' => $p['networks'] ) );
 
 		case 'today':
-			return '<p class="bk-words">' . ( Library::is_marked() ? Stories::today() : Stories::TODAY ) . '</p>';
+			return '<p class="mantrio-words">' . ( Library::is_marked() ? Stories::today() : Stories::TODAY ) . '</p>';
 
 		case 'language':
 			return Library::is_marked() ? Frame::languages( true ) : Frame::LANGUAGE;
 
 		case 'photo':
-			return $p['photo'] ? '<img class="bk-shot" src="' . esc_url( $p['photo']['url'] ) . '" alt="' . esc_attr( $p['photo']['alt'] ) . '" loading="lazy">' : '';
+			return $p['photo'] ? '<img class="mantrio-shot" src="' . esc_url( $p['photo']['url'] ) . '" alt="' . esc_attr( $p['photo']['alt'] ) . '" loading="lazy">' : '';
 
 		case 'line':
-			return '<span class="bk-rule" aria-hidden="true"></span>';
+			return '<span class="mantrio-rule" aria-hidden="true"></span>';
 	}
 
 	return '';
@@ -375,7 +375,7 @@ $own_header = static function ( $d, $t, $c ) use ( $places, $part, $menu, $windo
 				}
 
 				$stays            = $stays || 'nav' !== $kind && 'show' === $phones;
-				$zones[ $place ] .= 'nav' === $kind ? $html : ( 'show' === $phones ? $spot . $html : '<div class="bk-wide">' . $spot . $html . '</div>' );
+				$zones[ $place ] .= 'nav' === $kind ? $html : ( 'show' === $phones ? $spot . $html : '<div class="mantrio-wide">' . $spot . $html . '</div>' );
 			}
 		}
 
@@ -383,7 +383,7 @@ $own_header = static function ( $d, $t, $c ) use ( $places, $part, $menu, $windo
 	}
 
 	// On phones the button for the menu stands beside the name.
-	$nav  = $main >= 0 && ( $list || $extra ) ? $marked . $window( $list, $extra ? '<div class="bk-extra">' . $extra . '</div>' : '' ) : '';
+	$nav  = $main >= 0 && ( $list || $extra ) ? $marked . $window( $list, $extra ? '<div class="mantrio-extra">' . $extra . '</div>' : '' ) : '';
 	$home = $home < 0 || ! $rows[ $home ][0]['phones'] ? $main : $home;
 	$html = '';
 
@@ -397,7 +397,7 @@ $own_header = static function ( $d, $t, $c ) use ( $places, $part, $menu, $windo
 
 		$inside = '';
 		foreach ( $places as $place ) {
-			$inside .= '' === $zones[ $place ] ? ( 'middle' === $place ? '' : '<div class="bk-zone"></div>' ) : '<div class="bk-zone is-' . $place . '">' . str_replace( '<!--menu-->', $nav, $zones[ $place ] ) . '</div>';
+			$inside .= '' === $zones[ $place ] ? ( 'middle' === $place ? '' : '<div class="mantrio-zone"></div>' ) : '<div class="mantrio-zone is-' . $place . '">' . str_replace( '<!--menu-->', $nav, $zones[ $place ] ) . '</div>';
 		}
 
 		if ( '' === implode( '', $zones ) ) {
@@ -405,16 +405,16 @@ $own_header = static function ( $d, $t, $c ) use ( $places, $part, $menu, $windo
 			if ( ! Library::is_marked() ) {
 				continue;
 			}
-			$inside = '<div class="bk-zone is-empty">' . esc_html__( 'This row is still empty.', 'mantrabrain-starter-sites' ) . '</div>';
+			$inside = '<div class="mantrio-zone is-empty">' . esc_html__( 'This row is still empty.', 'mantrabrain-starter-sites' ) . '</div>';
 		}
 
-		$html .= Library::spot( "rows.$r" ) . '<div class="bk-tier is-tone-' . $look['ground'] . ( $look['slim'] ? ' is-slim' : '' ) . ( $r === $main ? ' is-main' : '' ) . ( $stays ? '' : ( $nav && $r === $main ? ' is-only-menu' : ' bk-wide' ) ) . '"><div class="bk-tier__in' . ( '' === $zones['middle'] ? '' : ' has-middle' ) . '">' . $inside . '</div></div>';
+		$html .= Library::spot( "rows.$r" ) . '<div class="mantrio-tier is-tone-' . $look['ground'] . ( $look['slim'] ? ' is-slim' : '' ) . ( $r === $main ? ' is-main' : '' ) . ( $stays ? '' : ( $nav && $r === $main ? ' is-only-menu' : ' mantrio-wide' ) ) . '"><div class="mantrio-tier__in' . ( '' === $zones['middle'] ? '' : ' has-middle' ) . '">' . $inside . '</div></div>';
 	}
 
 	// Over a photo the whole header goes along. In the studio a row alone cannot stay, because each section stands in a frame.
 	$stays = 'menu' === $d['stays'] && ( $d['over'] || $main < 0 || 1 === count( $rows ) || Library::is_marked() ) ? 'whole' : $d['stays'];
 
-	return '<header class="bk-head is-free is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( $d['over'] ? ' is-over' : '' ) . ( 'whole' === $stays ? ' is-sticky' : ( 'menu' === $stays ? ' is-sticky-row' : '' ) ) . '">' . $html . '</header>';
+	return '<header class="mantrio-head is-free is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( $d['over'] ? ' is-over' : '' ) . ( 'whole' === $stays ? ' is-sticky' : ( 'menu' === $stays ? ' is-sticky-row' : '' ) ) . '">' . $html . '</header>';
 };
 
 // The arrangement a ready header or footer has, so that nobody begins with an empty one.
@@ -511,22 +511,22 @@ $own_footer = static function ( $d, $c, $t ) use ( $part, $menu ) {
 				$list = $menu( array(), $c, true );
 				$one  = $list ? '<nav' . ( $p['inline'] ? ' class="is-inline"' : '' ) . ' aria-label="' . esc_attr__( 'Menu at the bottom', 'mantrabrain-starter-sites' ) . '">' . $list . '</nav>' : '';
 			} elseif ( 'form' === $p['kind'] ) {
-				$one = '<div class="bk-ask">' . Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ) . '</div>';
+				$one = '<div class="mantrio-ask">' . Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ) . '</div>';
 			} else {
 				$one = $part( $p, $d, $c );
-				$one = 'links' === $p['kind'] && $p['inline'] ? str_replace( 'class="bk-links"', 'class="bk-links is-inline"', $one ) : $one;
+				$one = 'links' === $p['kind'] && $p['inline'] ? str_replace( 'class="mantrio-links"', 'class="mantrio-links is-inline"', $one ) : $one;
 			}
 
 			$inside .= $one ? Library::spot( "cols.$i.parts.$n" ) . $one : '';
 		}
 
 		if ( '' === $inside && Library::is_marked() ) {
-			$inside = '<p class="bk-zone is-empty">' . esc_html__( 'This column is still empty.', 'mantrabrain-starter-sites' ) . '</p>';
+			$inside = '<p class="mantrio-zone is-empty">' . esc_html__( 'This column is still empty.', 'mantrabrain-starter-sites' ) . '</p>';
 		}
-		$html .= Library::spot( "cols.$i" ) . '<div class="bk-col is-' . $col['span'] . ' is-' . $col['align'] . '">' . $inside . '</div>';
+		$html .= Library::spot( "cols.$i" ) . '<div class="mantrio-col is-' . $col['span'] . ' is-' . $col['align'] . '">' . $inside . '</div>';
 	}
 
-	return '<div class="bk-cols">' . $html . '</div>';
+	return '<div class="mantrio-cols">' . $html . '</div>';
 };
 
 $phones = array( 'phones' => array( 'type' => 'choice', 'choices' => array( 'show', 'inmenu', 'hide' ), 'default' => 'show', 'for' => array_merge( array( 'text', 'button', 'links', 'social', 'today', 'language', 'line' ), $facts ), 'name' => __( 'On phones', 'mantrabrain-starter-sites' ), 'names' => array( 'show' => __( 'Show', 'mantrabrain-starter-sites' ), 'inmenu' => __( 'In the menu', 'mantrabrain-starter-sites' ), 'hide' => __( 'Leave out', 'mantrabrain-starter-sites' ) ) ) );
@@ -538,7 +538,7 @@ $below  = $bits(
 		'size'   => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title' ) ),
 		'inline' => $toggle( false ) + array( 'for' => array( 'nav', 'links' ), 'name' => __( 'Beside each other', 'mantrabrain-starter-sites' ) ),
 		'photo'  => F::photo() + array( 'for' => array( 'photo' ) ),
-	) + \Blocklify\Forms\Questions::fields( 'newsletter', array( 'form' ) )
+	) + \Mantrio\Forms\Questions::fields( 'newsletter', array( 'form' ) )
 );
 $places_of = array(
 	'left'   => F::items( $above, array(), 8 ) + $zone + array( 'name' => __( 'Left', 'mantrabrain-starter-sites' ) ),
@@ -645,7 +645,7 @@ return array(
 					$html .= $column ? '<address>' . $column . '</address>' : '';
 				}
 
-				return '<div class="bk-columns">' . $html . '</div>';
+				return '<div class="mantrio-columns">' . $html . '</div>';
 			}
 		),
 	),
@@ -659,7 +659,7 @@ return array(
 		'render'      => $footer(
 			'simple',
 			static function ( $d, $c ) use ( $logo, $pages ) {
-				return '<div class="bk-row">' . $logo( $d, $c ) . $pages( $c ) . '</div>';
+				return '<div class="mantrio-row">' . $logo( $d, $c ) . $pages( $c ) . '</div>';
 			}
 		),
 	),
@@ -695,7 +695,7 @@ return array(
 					$ways .= $value ? '<p>' . $value . '</p>' : '';
 				}
 
-				return '<div class="bk-row">' . ( '' !== $d['title'] ? '<p class="bk-big">' . $d['title'] . '</p>' : '' ) . $link( $d['button_url'], $d['button'], 'bk-button' ) . '</div><div class="bk-row">' . $pages( $c ) . ( $ways ? '<address>' . $ways . '</address>' : '' ) . '</div>';
+				return '<div class="mantrio-row">' . ( '' !== $d['title'] ? '<p class="mantrio-big">' . $d['title'] . '</p>' : '' ) . $link( $d['button_url'], $d['button'], 'mantrio-button' ) . '</div><div class="mantrio-row">' . $pages( $c ) . ( $ways ? '<address>' . $ways . '</address>' : '' ) . '</div>';
 			}
 		),
 	),

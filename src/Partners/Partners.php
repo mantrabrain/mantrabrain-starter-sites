@@ -5,14 +5,14 @@
  * A partner stays the owner of its content, prices, bookings and orders. Here is only what the studio needs to know: is
  * it there, what is in it, where are its pages, and how do its blocks get the look of the website.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Partners;
+namespace Mantrio\Partners;
 
-use Blocklify\Builder\Preview;
-use Blocklify\Import\Plugins;
-use Blocklify\Shop\Shop;
+use Mantrio\Builder\Preview;
+use Mantrio\Import\Plugins;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ final class Partners {
 		add_filter(
 			'body_class',
 			static function ( $names ) {
-				return self::is_page() ? array_merge( $names, array( 'bk-partner' ) ) : $names;
+				return self::is_page() ? array_merge( $names, array( 'mantrio-partner' ) ) : $names;
 			}
 		);
 
@@ -102,14 +102,14 @@ final class Partners {
 		if ( 'woocommerce' === Shop::active() ) {
 			$url = (string) wc_get_page_permalink( 'myaccount' );
 		} elseif ( 'ambikly' === Shop::active() ) {
-			$url = \Blocklify\Builder\Sites::ambikly_page( 'account' );
+			$url = \Mantrio\Builder\Sites::ambikly_page( 'account' );
 		}
 
 		foreach ( self::ALL as $kind => $class ) {
 			$url = $url || ! self::active( $kind ) ? $url : (string) call_user_func( array( $class, 'account' ) );
 		}
 
-		return (string) apply_filters( 'blocklify_ai_account_url', $url );
+		return (string) apply_filters( 'mantrio_account_url', $url );
 	}
 
 	/**
@@ -146,7 +146,7 @@ final class Partners {
 		$shop = array();
 
 		foreach ( 'ambikly' === Shop::active() ? array( 'cart', 'checkout', 'account' ) : array() as $page ) {
-			$shop[] = \Blocklify\Builder\Sites::ambikly_page( $page );
+			$shop[] = \Mantrio\Builder\Sites::ambikly_page( $page );
 		}
 		foreach ( 'woocommerce' === Shop::active() ? array( 'cart', 'checkout', 'myaccount' ) : array() as $page ) {
 			$shop[] = (string) wc_get_page_permalink( $page );
@@ -249,8 +249,8 @@ final class Partners {
 		try {
 			return $work();
 		} catch ( \Throwable $e ) {
-			if ( \Blocklify\Core\Settings::get( 'debug_log' ) ) {
-				error_log( 'Blocklify: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Switched on in the settings.
+			if ( \Mantrio\Core\Settings::get( 'debug_log' ) ) {
+				error_log( 'Mantrio: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Switched on in the settings.
 			}
 
 			return $else;

@@ -2,11 +2,11 @@
 /**
  * Sections that lead to contact, news or the next step.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ $contact = array(
 );
 
 $ways = static function ( $d, $t ) {
-	$names = \Blocklify\Patterns\Fields::labels();
+	$names = \Mantrio\Patterns\Fields::labels();
 	$list  = array();
 
 	foreach ( array( 'phone', 'email', 'address', 'hours' ) as $way ) {
@@ -32,7 +32,7 @@ $ways = static function ( $d, $t ) {
 		if ( 'email' === $way && is_email( $plain ) ) {
 			$value = '<a href="mailto:' . esc_attr( $plain ) . '">' . $value . '</a>';
 		} elseif ( 'phone' === $way ) {
-			$value = '<a href="tel:' . esc_attr( \Blocklify\Lists\Values::dial( $plain ) ) . '">' . $value . '</a>';
+			$value = '<a href="tel:' . esc_attr( \Mantrio\Lists\Values::dial( $plain ) ) . '">' . $value . '</a>';
 		}
 
 		$list[] = $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' );
@@ -115,7 +115,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'], 'l', 2, false, '10px' ) . $t->text( $d['text'] ), array( 'width' => '64%' ) ),
-						array( $t->buttons( $d, false, '0' ), array( 'width' => '36%', 'className' => 'bk-at-end' ) ),
+						array( $t->buttons( $d, false, '0' ), array( 'width' => '36%', 'className' => 'mantrio-at-end' ) ),
 					),
 					array( 'vertical' => 'center' )
 				)
@@ -128,7 +128,7 @@ return array(
 		'description' => __( 'A photo in a rounded frame with your invitation on it.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $banner, array( 'photo' => F::photo( 'table' ) ) ),
 		'render'      => static function ( $d, $t ) {
-			$dark  = new \Blocklify\Patterns\Tone( array_merge( $t->design, array( 'tone' => 'dark' ) ) );
+			$dark  = new \Mantrio\Patterns\Tone( array_merge( $t->design, array( 'tone' => 'dark' ) ) );
 			$words = $dark->eyebrow( $d['eyebrow'], true ) . $dark->title( $d['title'], 'l', 2, true ) . $dark->text( $d['text'], 'l', true ) . $dark->buttons( $d, true );
 
 			if ( ! $d['photo'] ) {

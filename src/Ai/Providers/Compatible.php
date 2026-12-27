@@ -2,10 +2,10 @@
 /**
  * Any service that speaks the same language as OpenAI: a gateway, or a model on a server of your own.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai\Providers;
+namespace Mantrio\Ai\Providers;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,7 +51,7 @@ final class Compatible extends OpenAi {
 	 */
 	public function ask( $system, $prompt, $schema, $model ) {
 		$ways   = array( 'json_schema', 'json_object', 'none' );
-		$memory = 'blocklify_ai_json_' . md5( $this->url() . '|' . $model );
+		$memory = 'mantrio_json_' . md5( $this->url() . '|' . $model );
 		$known  = get_transient( $memory );
 		$known  = in_array( $known, $ways, true ) ? $known : 'json_schema';
 		$answer = null;

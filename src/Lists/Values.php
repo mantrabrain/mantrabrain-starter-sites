@@ -2,14 +2,14 @@
 /**
  * The types of fields: how a value is checked, stored, and shown.
  *
- * Every value is plain post meta with the name bk_ and the key of the field, readable without this plugin.
+ * Every value is plain post meta with the name mantrio_ and the key of the field, readable without this plugin.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Core\Text;
+use Mantrio\Core\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Values {
 
-	const PREFIX = 'bk_';
+	const PREFIX = 'mantrio_';
 
 	/**
 	 * Types people can choose from.
@@ -133,8 +133,8 @@ final class Values {
 			return '';
 		}
 
-		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points(
+		if ( \Mantrio\Core\Settings::has_comma() ) {
+			return \Mantrio\Core\Settings::with_points(
 				static function () use ( $text ) {
 					return self::number( $text );
 				}

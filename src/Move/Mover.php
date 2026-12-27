@@ -5,15 +5,15 @@
  * The pages on the site are only read. They change when the website is launched, and only if the person wants the new ones
  * in their place; see Takeover.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Move;
+namespace Mantrio\Move;
 
-use Blocklify\Builder\Canvas;
-use Blocklify\Builder\Composer;
-use Blocklify\Builder\Sites;
-use Blocklify\Design\Styles;
+use Mantrio\Builder\Canvas;
+use Mantrio\Builder\Composer;
+use Mantrio\Builder\Sites;
+use Mantrio\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
 

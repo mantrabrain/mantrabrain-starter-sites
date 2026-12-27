@@ -16,14 +16,14 @@ const lean = ( value ) => Object.fromEntries( Object.entries( value ).filter( ( 
 
 /* ---- Fields that know their standard ---- */
 
-const Back = ( { label, onClick } ) => <button type="button" className="bk-back" title={ __( 'Back to the standard', 'mantrabrain-starter-sites' ) } aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Back to the standard: %s', 'mantrabrain-starter-sites' ), label ) } onClick={ onClick }><Icon name="rotate-ccw" size={ 13 } /></button>;
+const Back = ( { label, onClick } ) => <button type="button" className="mantrio-back" title={ __( 'Back to the standard', 'mantrabrain-starter-sites' ) } aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Back to the standard: %s', 'mantrabrain-starter-sites' ), label ) } onClick={ onClick }><Icon name="rotate-ccw" size={ 13 } /></button>;
 
 /* One setting with its name, the dot, and the way back. */
 const Setting = ( { label, own, onBack, id, help, children, group } ) => (
-	<div className="bk-setting" role={ group ? 'group' : undefined } aria-label={ group ? label : undefined }>
-		<div className="bk-setting__top">{ group ? <span>{ label }</span> : <label htmlFor={ id }>{ label }</label> }{ own && <><i className="bk-dot" /><Back label={ label } onClick={ onBack } /></> }</div>
+	<div className="mantrio-setting" role={ group ? 'group' : undefined } aria-label={ group ? label : undefined }>
+		<div className="mantrio-setting__top">{ group ? <span>{ label }</span> : <label htmlFor={ id }>{ label }</label> }{ own && <><i className="mantrio-dot" /><Back label={ label } onClick={ onBack } /></> }</div>
 		{ children }
-		{ help && <p className="bk-field__help">{ help }</p> }
+		{ help && <p className="mantrio-field__help">{ help }</p> }
 	</div>
 );
 
@@ -34,7 +34,7 @@ export const Amount = ( { label, value, standard, onChange, min, max, step = 1, 
 	const shown = value ?? standard;
 	const put = ( v ) => onChange( Math.max( min, Math.min( max, v ) ) );
 	return <Setting label={ label } id={ id } own={ own } onBack={ () => onChange( undefined ) } help={ help }>
-		<div className="bk-amount">
+		<div className="mantrio-amount">
 			<input type="range" aria-label={ label } tabIndex="-1" min={ min } max={ max } step={ step } value={ shown } onChange={ ( e ) => put( Number( e.target.value ) ) } />
 			<span><input id={ id } type="number" min={ min } max={ max } step={ step } value={ text ?? shown } onChange={ ( e ) => {
 				setText( e.target.value );
@@ -62,11 +62,11 @@ export const Pick = ( { label, value, onChange, options, help } ) => {
 const opened = {};
 export const Fold = ( { title, count = 0, name, start = false, children } ) => {
 	const [ open, setOpen ] = useState( opened[ name || title ] ?? start );
-	return <details className="bk-fold" open={ open } onToggle={ ( e ) => {
+	return <details className="mantrio-fold" open={ open } onToggle={ ( e ) => {
 		opened[ name || title ] = e.currentTarget.open;
 		setOpen( e.currentTarget.open );
 	} }>
-		<summary><Icon name="chevron-right" size={ 15 } /><span>{ title }</span>{ count > 0 && <em><i className="bk-dot" />{ sprintf( /* translators: %d: number of settings */ _n( '%d changed', '%d changed', count, 'mantrabrain-starter-sites' ), count ) }</em> }</summary>
+		<summary><Icon name="chevron-right" size={ 15 } /><span>{ title }</span>{ count > 0 && <em><i className="mantrio-dot" />{ sprintf( /* translators: %d: number of settings */ _n( '%d changed', '%d changed', count, 'mantrabrain-starter-sites' ), count ) }</em> }</summary>
 		{ open && <div>{ children }</div> }
 	</details>;
 };
@@ -81,7 +81,7 @@ const ColorPick = ( { label, value, onChange, onBack, first } ) => {
 		// Titles and the dark background often have the same colour.
 		.filter( ( [ id, , color ], i, rows ) => id === value || ! rows.some( ( r, n ) => r[ 2 ] === color && ( r[ 0 ] === value || n < i ) ) );
 	return <Setting group label={ label } own={ !! onBack && !! value } onBack={ onBack }>
-		<div className="bk-swatches">
+		<div className="mantrio-swatches">
 			{ list.map( ( [ id, name, color ] ) => <button key={ id } type="button" title={ name } aria-label={ name } aria-pressed={ value === id } style={ { background: color } } onClick={ () => onChange( id ) } /> ) }
 			<label className={ any ? 'is-on' : '' } title={ __( 'Another colour', 'mantrabrain-starter-sites' ) } style={ any ? { background: value } : undefined }>{ ! any && <Icon name="plus" size={ 15 } /> }<input type="color" aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Another colour: %s', 'mantrabrain-starter-sites' ), label ) } value={ hexOf( value, styles ) || '#888888' } onChange={ ( e ) => onChange( e.target.value, true ) } /></label>
 		</div>
@@ -98,7 +98,7 @@ const FocusPoint = ( { photo, x, y, onChange } ) => {
 		onChange( cut( ( e.clientX - r.left ) / r.width ), cut( ( e.clientY - r.top ) / r.height ) );
 	};
 	return url ? <Setting group label={ __( 'What should stay in view', 'mantrabrain-starter-sites' ) } own={ x !== 50 || y !== 50 } onBack={ () => onChange( 50, 50 ) }>
-		<button type="button" className="bk-focus" ref={ box } aria-label={ sprintf( /* translators: 1, 2: numbers from 0 to 100 */ __( 'Point in the photo: %1$d%% from the left, %2$d%% from the top. Move it with the arrow keys.', 'mantrabrain-starter-sites' ), x, y ) } onPointerDown={ ( e ) => {
+		<button type="button" className="mantrio-focus" ref={ box } aria-label={ sprintf( /* translators: 1, 2: numbers from 0 to 100 */ __( 'Point in the photo: %1$d%% from the left, %2$d%% from the top. Move it with the arrow keys.', 'mantrabrain-starter-sites' ), x, y ) } onPointerDown={ ( e ) => {
 			e.currentTarget.setPointerCapture( e.pointerId );
 			at( e );
 		} } onPointerMove={ ( e ) => e.buttons === 1 && at( e ) } onKeyDown={ ( e ) => {
@@ -116,9 +116,9 @@ const FocusPoint = ( { photo, x, y, onChange } ) => {
 const Tones = ( { value, onChange, label } ) => {
 	const { styles } = useContext( Screen );
 	const c = styles.colors;
-	return <fieldset className="bk-tones"><legend>{ label }</legend>
+	return <fieldset className="mantrio-tones"><legend>{ label }</legend>
 		<div>{ [ [ 'light', __( 'Light', 'mantrabrain-starter-sites' ), c.base, c.ink ], [ 'soft', __( 'Soft', 'mantrabrain-starter-sites' ), c.soft, c.ink ], [ 'dark', __( 'Dark', 'mantrabrain-starter-sites' ), c.dark, '#fff' ], [ 'brand', __( 'Accent', 'mantrabrain-starter-sites' ), c.primary, c[ 'on-primary' ] ] ].map( ( [ id, name, ground, ink ] ) => (
-			<label key={ id }><input type="radio" name="bk-tone" checked={ value === id } onChange={ () => onChange( id ) } /><b style={ { background: ground, color: ink } }>Aa</b><span>{ name }</span></label>
+			<label key={ id }><input type="radio" name="mantrio-tone" checked={ value === id } onChange={ () => onChange( id ) } /><b style={ { background: ground, color: ink } }>Aa</b><span>{ name }</span></label>
 		) ) }</div>
 	</fieldset>;
 };
@@ -148,7 +148,7 @@ const Background = ( { design: d, set, traits, content } ) => {
 			<Choice label={ __( 'Direction', 'mantrabrain-starter-sites' ) } value={ bg.angle } onChange={ ( v ) => put( { angle: v } ) } options={ [ [ 90, __( 'To the right', 'mantrabrain-starter-sites' ), 'arrow-right' ], [ 135, __( 'Down to the right', 'mantrabrain-starter-sites' ), 'arrow-down-right' ], [ 180, __( 'Down', 'mantrabrain-starter-sites' ), 'arrow-down' ], [ 45, __( 'Up to the right', 'mantrabrain-starter-sites' ), 'arrow-up-right' ] ] } />
 		</> }
 		{ kind === 'photo' && <>
-			{ ! traits.photo && <div className="bk-field"><span className="bk-field__label">{ __( 'Photo', 'mantrabrain-starter-sites' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ bg.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button></div> }
+			{ ! traits.photo && <div className="mantrio-field"><span className="mantrio-field__label">{ __( 'Photo', 'mantrabrain-starter-sites' ) }</span><button type="button" className="mantrio-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ bg.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button></div> }
 			<Amount label={ __( 'Strength of the colour', 'mantrabrain-starter-sites' ) } value={ bg.veil } standard={ veilOf( { ...d, bg: null } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => put( { veil: v === undefined ? undefined : Math.round( v / 10 ) * 10 }, 'veil' ) } />
 			<FocusPoint photo={ traits.photo ? content : bg.photo } x={ bg.x } y={ bg.y } onChange={ ( x, y ) => put( { x, y }, 'focus' ) } />
 		</> }
@@ -164,7 +164,7 @@ const pageWidths = { narrow: 760, wide: 1360 };
 /* A clear sign of which screen is changed, and the way back. */
 const ScreenSign = ( { children } ) => {
 	const { device, setDevice } = useContext( Screen );
-	return device === 'desktop' ? null : <div className="bk-screen" role="status">
+	return device === 'desktop' ? null : <div className="mantrio-screen" role="status">
 		<Icon name={ device === 'tablet' ? 'tablet' : 'smartphone' } size={ 18 } />
 		<div><strong>{ device === 'tablet' ? __( 'Only on tablets', 'mantrabrain-starter-sites' ) : __( 'Only on phones', 'mantrabrain-starter-sites' ) }</strong><p>{ children }</p></div>
 		<Button small onClick={ () => setDevice( 'desktop' ) }>{ __( 'All screens', 'mantrabrain-starter-sites' ) }</Button>
@@ -172,9 +172,9 @@ const ScreenSign = ( { children } ) => {
 };
 const OtherScreens = ( { t, m } ) => {
 	const { setDevice } = useContext( Screen );
-	return <div className="bk-others"><p>{ __( 'Something should be different on a small screen? Look at it there, and change it there.', 'mantrabrain-starter-sites' ) }</p><div className="bk-row">
-		<Button small icon="tablet" onClick={ () => setDevice( 'tablet' ) }>{ __( 'Tablet', 'mantrabrain-starter-sites' ) }{ t && <i className="bk-dot" /> }</Button>
-		<Button small icon="smartphone" onClick={ () => setDevice( 'mobile' ) }>{ __( 'Phone', 'mantrabrain-starter-sites' ) }{ m && <i className="bk-dot" /> }</Button>
+	return <div className="mantrio-others"><p>{ __( 'Something should be different on a small screen? Look at it there, and change it there.', 'mantrabrain-starter-sites' ) }</p><div className="mantrio-row">
+		<Button small icon="tablet" onClick={ () => setDevice( 'tablet' ) }>{ __( 'Tablet', 'mantrabrain-starter-sites' ) }{ t && <i className="mantrio-dot" /> }</Button>
+		<Button small icon="smartphone" onClick={ () => setDevice( 'mobile' ) }>{ __( 'Phone', 'mantrabrain-starter-sites' ) }{ m && <i className="mantrio-dot" /> }</Button>
 	</div></div>;
 };
 
@@ -219,8 +219,8 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 	const cols = d.cols || traits.grid || 0;
 	const onScreen = ( value, on ) => Math.round( Math.max( value <= 24 ? value : value * 0.55, value / 1280 * on ) );
 	const devices = [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ];
-	const show = ( only ) => <fieldset className="bk-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
-		{ boot.visibility ? devices.filter( ( [ id ] ) => ! only || id === only ).map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! d.hide.includes( id ) } onChange={ ( e ) => set( { hide: e.target.checked ? d.hide.filter( ( x ) => x !== id ) : [ ...d.hide, id ] } ) } />{ name }</label> ) : <p className="bk-muted">{ __( 'Showing a section only on some screens needs WordPress 7.0 or newer.', 'mantrabrain-starter-sites' ) }</p> }
+	const show = ( only ) => <fieldset className="mantrio-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
+		{ boot.visibility ? devices.filter( ( [ id ] ) => ! only || id === only ).map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! d.hide.includes( id ) } onChange={ ( e ) => set( { hide: e.target.checked ? d.hide.filter( ( x ) => x !== id ) : [ ...d.hide, id ] } ) } />{ name }</label> ) : <p className="mantrio-muted">{ __( 'Showing a section only on some screens needs WordPress 7.0 or newer.', 'mantrabrain-starter-sites' ) }</p> }
 	</fieldset>;
 	const width = <Choice label={ __( 'Width', 'mantrabrain-starter-sites' ) } value={ d.max ? '' : d.width } onChange={ ( v ) => set( { width: v, max: undefined } ) } options={ [ [ 'narrow', __( 'Narrow', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide', 'mantrabrain-starter-sites' ) ] ] } />;
 
@@ -235,7 +235,7 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 			{ [ [ 'top', __( 'Space above', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Space below', 'mantrabrain-starter-sites' ) ] ].map( ( [ name, label ] ) => <Amount key={ name } label={ label } value={ small[ name ] } standard={ onScreen( d[ name ] ?? base, wide ) } min={ 0 } max={ 240 } onChange={ ( v ) => setSmall( { [ name ]: v }, name ) } /> ) }
 			{ traits.grid > 0 && <Pick label={ __( 'Boxes next to each other', 'mantrabrain-starter-sites' ) } value={ small.cols && String( small.cols ) } onChange={ ( v ) => setSmall( { cols: v && Number( v ) } ) } options={ [ [ '', __( 'As many as fit', 'mantrabrain-starter-sites' ) ], ...[ 1, 2, 3, 4 ].slice( 0, device === 'mobile' ? 2 : 4 ).map( ( n ) => [ String( n ), n ] ) ] } /> }
 			{ device === 'mobile' && traits.split > 0 && <Toggle label={ __( 'Second side first', 'mantrabrain-starter-sites' ) } help={ __( 'On a phone the two sides stand below each other. This turns their order round.', 'mantrabrain-starter-sites' ) } checked={ !! small.flip } onChange={ ( v ) => setSmall( { flip: v || undefined } ) } /> }
-			<p className="bk-muted">{ __( 'Background, width and all the rest are the same on every screen.', 'mantrabrain-starter-sites' ) }</p>
+			<p className="mantrio-muted">{ __( 'Background, width and all the rest are the same on every screen.', 'mantrabrain-starter-sites' ) }</p>
 		</>;
 	}
 
@@ -246,7 +246,7 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 		{ width }
 		{ show() }
 		<h3>{ __( 'Fine tuning', 'mantrabrain-starter-sites' ) }</h3>
-		<div className="bk-folds">
+		<div className="mantrio-folds">
 			<Fold title={ __( 'Space and size', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'top', 'bottom', 'max', 'height', 'inset', 'corners' ] ) }>
 				<Amount label={ __( 'Space above', 'mantrabrain-starter-sites' ) } value={ d.top } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { top: v }, 'top' ) } />
 				<Amount label={ __( 'Space below', 'mantrabrain-starter-sites' ) } value={ d.bottom } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { bottom: v }, 'bottom' ) } />
@@ -270,7 +270,7 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 				<Pick label={ __( 'Upper edge', 'mantrabrain-starter-sites' ) } value={ d.edge_top } onChange={ ( v ) => set( { edge_top: v } ) } options={ edges } />
 				<Pick label={ __( 'Lower edge', 'mantrabrain-starter-sites' ) } value={ d.edge_bottom } onChange={ ( v ) => set( { edge_bottom: v } ) } options={ lower } />
 				{ ( d.edge_top || d.edge_bottom ) && <Amount label={ __( 'Height of the shape', 'mantrabrain-starter-sites' ) } value={ d.edge } standard={ 64 } min={ 16 } max={ 200 } onChange={ ( v ) => set( { edge: v }, 'edge' ) } /> }
-				<p className="bk-muted">{ __( 'The shape reaches into the section next to it. It is best seen between two different backgrounds.', 'mantrabrain-starter-sites' ) }</p>
+				<p className="mantrio-muted">{ __( 'The shape reaches into the section next to it. It is best seen between two different backgrounds.', 'mantrabrain-starter-sites' ) }</p>
 			</Fold> }
 			<Fold title={ __( 'Movement', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'move', 'hover' ] ) }>
 				<Pick label={ __( 'Cards and photos under the pointer', 'mantrabrain-starter-sites' ) } value={ d.hover } onChange={ ( v ) => set( { hover: v } ) } options={ [ [ '', __( 'Stand still', 'mantrabrain-starter-sites' ) ], [ 'lift', __( 'Cards rise', 'mantrabrain-starter-sites' ) ], [ 'glow', __( 'Cards glow', 'mantrabrain-starter-sites' ) ], [ 'zoom', __( 'Photos grow', 'mantrabrain-starter-sites' ) ] ] } />
@@ -303,7 +303,7 @@ const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
 	const span = data?.boxes ? spansOf( data )[ at ] : 0;
 	const is = data?.boxed || look.ground || look.photo || look.line || look.shade;
 	if ( own ) {
-		return own === 'm' ? <Toggle label={ __( 'Two next to each other on a phone', 'mantrabrain-starter-sites' ) } help={ __( 'This box takes half of the width there. Switch it on for its neighbour, too.', 'mantrabrain-starter-sites' ) } checked={ !! look.half } onChange={ ( v ) => set( { half: v || undefined }, false, true ) } /> : <p className="bk-muted">{ __( 'On a tablet a box looks as on a computer.', 'mantrabrain-starter-sites' ) }</p>;
+		return own === 'm' ? <Toggle label={ __( 'Two next to each other on a phone', 'mantrabrain-starter-sites' ) } help={ __( 'This box takes half of the width there. Switch it on for its neighbour, too.', 'mantrabrain-starter-sites' ) } checked={ !! look.half } onChange={ ( v ) => set( { half: v || undefined }, false, true ) } /> : <p className="mantrio-muted">{ __( 'On a tablet a box looks as on a computer.', 'mantrabrain-starter-sites' ) }</p>;
 	}
 	return <>
 		{ span > 0 && <Amount label={ __( 'Width, in twelfths of the row', 'mantrabrain-starter-sites' ) } value={ look.span } standard={ span } min={ 2 } max={ 12 } unit="" onChange={ ( v ) => ( v === undefined ? set( { span: undefined } ) : onBoxes( withSpans( data, { [ at ]: v } ) ) ) } /> }
@@ -312,8 +312,8 @@ const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
 			boxes[ at ] = { ...boxes[ at ], look: lean( { ...boxes[ at ].look, under: v || undefined, span: v ? undefined : span || 4 } ) };
 			onBoxes( boxes );
 		} } /> }
-		<div className="bk-field"><span className="bk-field__label">{ __( 'Photo behind it', 'mantrabrain-starter-sites' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ look.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
-			{ look.photo && <button type="button" className="bk-linkish" onClick={ () => set( { photo: undefined, veil: undefined, x: undefined, y: undefined } ) }>{ __( 'Without a photo', 'mantrabrain-starter-sites' ) }</button> }</div>
+		<div className="mantrio-field"><span className="mantrio-field__label">{ __( 'Photo behind it', 'mantrabrain-starter-sites' ) }</span><button type="button" className="mantrio-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ look.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
+			{ look.photo && <button type="button" className="mantrio-linkish" onClick={ () => set( { photo: undefined, veil: undefined, x: undefined, y: undefined } ) }>{ __( 'Without a photo', 'mantrabrain-starter-sites' ) }</button> }</div>
 		{ look.photo && <>
 			<Amount label={ __( 'Strength of the colour', 'mantrabrain-starter-sites' ) } value={ look.veil } standard={ veilOf( { tone: [ 'light', 'soft' ].includes( look.ground ) ? look.ground : 'dark' } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => set( { veil: v }, true ) } />
 			<FocusPoint photo={ look.photo } x={ look.x ?? 50 } y={ look.y ?? 50 } onChange={ ( x, y ) => set( { x, y }, true ) } />
@@ -346,11 +346,11 @@ const NamedLook = ( { styles, named, look, setBoxes, onChange } ) => {
 		setBoxes( [ ...list, { id, name: sprintf( /* translators: %d: number */ __( 'Box look %d', 'mantrabrain-starter-sites' ), n ), look: Object.fromEntries( Object.entries( look ).filter( ( [ k ] ) => namedKeys.includes( k ) ) ) } ] );
 		onChange( { ...free, as: id } );
 	};
-	return <div className="bk-setting">
+	return <div className="mantrio-setting">
 		<Pick label={ __( 'Look of the box', 'mantrabrain-starter-sites' ) } value={ named?.id } onChange={ ( v ) => onChange( v ? { ...free, as: v } : { ...free, ...( named ? named.look : {} ) } ) } options={ [ [ '', __( 'Its own', 'mantrabrain-starter-sites' ) ], ...list.map( ( b ) => [ b.id, b.name ] ) ] } />
 		{ named ? <>
 			<Text label={ __( 'Name of this look', 'mantrabrain-starter-sites' ) } value={ named.name } maxLength={ 40 } onChange={ ( v ) => setBoxes( list.map( ( b ) => ( b === named ? { ...b, name: v } : b ) ), 'boxn' + named.id ) } />
-			<p className="bk-muted">{ __( 'Background, line, shadow, space inside and corners change in every box with this look.', 'mantrabrain-starter-sites' ) }</p>
+			<p className="mantrio-muted">{ __( 'Background, line, shadow, space inside and corners change in every box with this look.', 'mantrabrain-starter-sites' ) }</p>
 		</> : list.length < 20 && <Button small icon="bookmark" onClick={ name }>{ __( 'Give this look a name', 'mantrabrain-starter-sites' ) }</Button> }
 	</div>;
 };
@@ -399,7 +399,7 @@ export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 		{ ! plain && ! icon && kind !== 'answer' && kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'mantrabrain-starter-sites' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
 		{ ( words && kind !== 'answer' || icon ) && ! own && <ColorPick label={ __( 'Colour', 'mantrabrain-starter-sites' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
 		{ box && at > 0 && own !== 't' && ! data?.columns?.startsWith( 'swipe' ) && <Toggle label={ __( 'First of its row on phones', 'mantrabrain-starter-sites' ) } help={ __( 'For example a photo that should stand above its text there.', 'mantrabrain-starter-sites' ) } checked={ !! look.first } onChange={ ( v ) => put( { first: v || undefined } ) } /> }
-		{ ! plain && <fieldset className="bk-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
+		{ ! plain && <fieldset className="mantrio-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
 			{ [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ].map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! look.hide?.includes( id ) } onChange={ ( e ) => {
 				const hide = ( look.hide || [] ).filter( ( x ) => x !== id ).concat( e.target.checked ? [] : [ id ] );
 				put( { hide: hide.length ? hide : undefined } );
@@ -421,8 +421,8 @@ export const OwnColors = ( { styles: s, setStyles } ) => {
 	const list = s.palette || [];
 	const put = ( next, key ) => setStyles( { palette: next }, { key } );
 	return <Fold title={ __( 'More colours of your own', 'mantrabrain-starter-sites' ) } count={ 0 } name="palette">
-		{ ! list.length && <p className="bk-muted">{ __( 'A colour with a name, to use for backgrounds and texts. Change it here, and it changes everywhere.', 'mantrabrain-starter-sites' ) }</p> }
-		{ list.map( ( c, i ) => <div key={ c.id } className="bk-owncolor">
+		{ ! list.length && <p className="mantrio-muted">{ __( 'A colour with a name, to use for backgrounds and texts. Change it here, and it changes everywhere.', 'mantrabrain-starter-sites' ) }</p> }
+		{ list.map( ( c, i ) => <div key={ c.id } className="mantrio-owncolor">
 			<input type="color" value={ c.color } aria-label={ c.name || sprintf( /* translators: %d: number */ __( 'Colour %d', 'mantrabrain-starter-sites' ), i + 1 ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, color: e.target.value } : x ) ), 'pal' + c.id ) } />
 			<input type="text" value={ c.name } maxLength={ 40 } aria-label={ __( 'Name of the colour', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, name: e.target.value } : x ) ), 'paln' + c.id ) } />
 			<Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), c.name ) } onClick={ () => put( list.filter( ( x ) => x !== c ) ) } />
@@ -462,7 +462,7 @@ const FontDialog = ( { onClose, onDone } ) => {
 			for ( const row of files ) {
 				// A broken file shows here, before it is on the server.
 				try {
-					await new window.FontFace( 'bk-test', await row.file.arrayBuffer() ).load();
+					await new window.FontFace( 'mantrio-test', await row.file.arrayBuffer() ).load();
 				} catch ( e ) {
 					throw new Error( sprintf( /* translators: %s: name of a file */ __( 'The browser cannot read "%s" as a font.', 'mantrabrain-starter-sites' ), row.file.name ) );
 				}
@@ -485,10 +485,10 @@ const FontDialog = ( { onClose, onDone } ) => {
 		<Button icon="upload" onClick={ () => input.current.click() }>{ files.length ? __( 'Choose other files', 'mantrabrain-starter-sites' ) : __( 'Choose files', 'mantrabrain-starter-sites' ) }</Button>
 		{ files.length > 0 && <>
 			<Text label={ __( 'Name of the font', 'mantrabrain-starter-sites' ) } value={ name } maxLength={ 60 } onChange={ setName } />
-			<ul className="bk-fontfiles">{ files.map( ( row, i ) => <li key={ row.file.name }><span>{ row.file.name }</span><select aria-label={ sprintf( /* translators: %s: name of a file */ __( 'Weight of %s', 'mantrabrain-starter-sites' ), row.file.name ) } value={ row.weight } onChange={ ( e ) => setFiles( files.map( ( x, n ) => ( n === i ? { ...x, weight: e.target.value } : x ) ) ) }>{ weights.map( ( [ v, text ] ) => <option key={ v } value={ v }>{ text }</option> ) }</select></li> ) }</ul>
+			<ul className="mantrio-fontfiles">{ files.map( ( row, i ) => <li key={ row.file.name }><span>{ row.file.name }</span><select aria-label={ sprintf( /* translators: %s: name of a file */ __( 'Weight of %s', 'mantrabrain-starter-sites' ), row.file.name ) } value={ row.weight } onChange={ ( e ) => setFiles( files.map( ( x, n ) => ( n === i ? { ...x, weight: e.target.value } : x ) ) ) }>{ weights.map( ( [ v, text ] ) => <option key={ v } value={ v }>{ text }</option> ) }</select></li> ) }</ul>
 		</> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		{ own.length > 0 && <><h3>{ __( 'Already here', 'mantrabrain-starter-sites' ) }</h3><ul className="bk-fontfiles">{ own.map( ( f ) => <li key={ f.id }><span style={ { fontFamily: f.stack } }>{ f.title }</span><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), f.title ) } onClick={ () => setRemove( f ) } /></li> ) }</ul></> }
+		{ own.length > 0 && <><h3>{ __( 'Already here', 'mantrabrain-starter-sites' ) }</h3><ul className="mantrio-fontfiles">{ own.map( ( f ) => <li key={ f.id }><span style={ { fontFamily: f.stack } }>{ f.title }</span><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), f.title ) } onClick={ () => setRemove( f ) } /></li> ) }</ul></> }
 		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'mantrabrain-starter-sites' ), remove.title ) } yes={ __( 'Remove', 'mantrabrain-starter-sites' ) } onClose={ () => setRemove( null ) } onYes={ async () => {
 			boot.fonts = ( await api( 'DELETE', '/fonts/' + remove.id ) ).fonts;
 			onDone( '', remove.id );
@@ -549,13 +549,13 @@ const CssField = ( { value, onChange } ) => {
 	useEffect( () => {
 		document.activeElement?.dataset?.css || setText( value );
 	}, [ value ] );
-	return <div className="bk-css">
-		<Text long rows={ 9 } label={ __( 'Your own CSS for this website', 'mantrabrain-starter-sites' ) } value={ text } data-css="1" spellCheck="false" wrap="off" placeholder={ '.bk-section h2 { color: var(--bk-primary); }' } error={ cssSlip( text ) } onChange={ ( v ) => {
+	return <div className="mantrio-css">
+		<Text long rows={ 9 } label={ __( 'Your own CSS for this website', 'mantrabrain-starter-sites' ) } value={ text } data-css="1" spellCheck="false" wrap="off" placeholder={ '.mantrio-section h2 { color: var(--mantrio-primary); }' } error={ cssSlip( text ) } onChange={ ( v ) => {
 			setText( v );
 			clearTimeout( timer.current );
 			timer.current = setTimeout( () => ! cssSlip( v ) && onChange( v ), 500 );
 		} } />
-		<p className="bk-muted">{ __( 'Every section has the class .bk-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:', 'mantrabrain-starter-sites' ) } <code>--bk-primary</code> <code>--bk-ink</code> <code>--bk-text</code> <code>--bk-base</code> <code>--bk-soft</code> <code>--bk-dark</code></p>
+		<p className="mantrio-muted">{ __( 'Every section has the class .mantrio-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:', 'mantrabrain-starter-sites' ) } <code>--mantrio-primary</code> <code>--mantrio-ink</code> <code>--mantrio-text</code> <code>--mantrio-base</code> <code>--mantrio-soft</code> <code>--mantrio-dark</code></p>
 	</div>;
 };
 

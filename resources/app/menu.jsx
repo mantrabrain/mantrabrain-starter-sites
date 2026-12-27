@@ -124,7 +124,7 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 		return part < .3 ? { i, how: 'before', to: i, level: rows[ i ].level } : part < .7 && rows[ i ].level < 2 ? { i, how: 'in', to: i + 1, level: rows[ i ].level + 1 } : { i, how: 'after', to: branch( rows, i ), level: rows[ i ].level };
 	};
 	const free = doc.pages.filter( ( p ) => ! p.menu );
-	return <fieldset className="bk-items bk-menurows" ref={ box }>
+	return <fieldset className="mantrio-items mantrio-menurows" ref={ box }>
 		<legend>{ __( 'Menu', 'mantrabrain-starter-sites' ) }</legend>
 		{ rows.map( ( row, i ) => {
 			const name = nameOf( doc, row );
@@ -133,7 +133,7 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 			const twin = before( i );
 			const next = end < rows.length && rows[ end ].level === row.level ? end : -1;
 			return <div key={ row.id } className={ cx( open === row.id && 'is-open', drag === row.id && 'is-dragged' ) } style={ { '--level': row.level } } data-over={ over?.i === i ? over.how : undefined }>
-				<div className="bk-items__row" draggable onDragStart={ ( e ) => {
+				<div className="mantrio-items__row" draggable onDragStart={ ( e ) => {
 					e.dataTransfer.setData( 'text/plain', row.id );
 					e.dataTransfer.effectAllowed = 'move';
 					setDrag( row.id );
@@ -174,12 +174,12 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 						} },
 					] } />
 				</div>
-				{ open === row.id && <div className="bk-items__body">
+				{ open === row.id && <div className="mantrio-items__body">
 					{ row.kind !== 'fill' && <Text label={ row.kind === 'page' ? __( 'Name in the menu, when it should differ from the page', 'mantrabrain-starter-sites' ) : __( 'Name', 'mantrabrain-starter-sites' ) } value={ row.label } placeholder={ row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : '' } onChange={ ( v ) => set( i, { label: v }, row.id + 'l' ) } /> }
 					{ row.kind === 'link' && <LinkField label={ __( 'Leads to', 'mantrabrain-starter-sites' ) } value={ row.url || '' } doc={ doc } onChange={ ( v ) => set( i, { url: v }, row.id + 'u' ) } /> }
 					{ row.kind === 'fill' && <Select label={ __( 'What stands here', 'mantrabrain-starter-sites' ) } value={ row.from } onChange={ ( v ) => set( i, { from: v } ) } options={ boot.menu_fills.map( ( f ) => [ f.id, f.name ] ) } /> }
-					{ row.kind === 'fill' && <p className="bk-muted">{ __( 'New categories appear here by themselves.', 'mantrabrain-starter-sites' ) }</p> }
-					{ row.kind === 'title' && ! has && <p className="bk-muted">{ __( 'A heading leads nowhere itself. Put something below it.', 'mantrabrain-starter-sites' ) }</p> }
+					{ row.kind === 'fill' && <p className="mantrio-muted">{ __( 'New categories appear here by themselves.', 'mantrabrain-starter-sites' ) }</p> }
+					{ row.kind === 'title' && ! has && <p className="mantrio-muted">{ __( 'A heading leads nowhere itself. Put something below it.', 'mantrabrain-starter-sites' ) }</p> }
 					{ row.level > 0 && row.kind !== 'fill' && <Text label={ __( 'A few words below it', 'mantrabrain-starter-sites' ) } value={ row.note || '' } onChange={ ( v ) => set( i, { note: v }, row.id + 'n' ) } /> }
 					{ row.level === 0 && has && <>
 						<Choice label={ __( 'It opens as', 'mantrabrain-starter-sites' ) } value={ row.wide ? 'wide' : 'list' } onChange={ ( v ) => set( i, { wide: v === 'wide' } ) } options={ [ [ 'list', __( 'List', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide area', 'mantrabrain-starter-sites' ) ] ] } help={ row.wide ? __( 'What stands two levels below makes columns: a heading with its links.', 'mantrabrain-starter-sites' ) : '' } />
@@ -192,9 +192,9 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 			</div>;
 		} ) }
 		<Button small icon="plus" onClick={ () => setAdding( {} ) }>{ __( 'Add to the menu', 'mantrabrain-starter-sites' ) }</Button>
-		<p className="bk-muted">{ __( 'Drag an entry onto another one, and it opens below it. On phones the menu becomes a list by itself.', 'mantrabrain-starter-sites' ) }</p>
+		<p className="mantrio-muted">{ __( 'Drag an entry onto another one, and it opens below it. On phones the menu becomes a list by itself.', 'mantrabrain-starter-sites' ) }</p>
 		{ adding && <Dialog title={ __( 'What should stand in the menu?', 'mantrabrain-starter-sites' ) } onClose={ () => setAdding( null ) }>
-			<div className="bk-parts">
+			<div className="mantrio-parts">
 				<button type="button" onClick={ () => add( [ { kind: 'link', level: 0, label: __( 'New link', 'mantrabrain-starter-sites' ), url: '' } ] ) }><Icon name="link" size={ 22 } />{ __( 'Link', 'mantrabrain-starter-sites' ) }</button>
 				<button type="button" onClick={ () => add( [ { kind: 'title', level: 0, label: __( 'New heading', 'mantrabrain-starter-sites' ) } ] ) }><Icon name="heading" size={ 22 } />{ __( 'Heading', 'mantrabrain-starter-sites' ) }</button>
 				{ ! adding.level && <button type="button" onClick={ () => add( [

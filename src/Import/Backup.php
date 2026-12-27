@@ -4,10 +4,10 @@
  *
  * Posts, pages and images are never touched by an import, so they need no copy.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,8 +15,8 @@ defined( 'ABSPATH' ) || exit;
  * Backup class.
  */
 final class Backup {
-	const OPTION = 'blocklify_ai_backup';
-	const EARLIER = 'blocklify_ai_backup_before_';
+	const OPTION = 'mantrio_backup';
+	const EARLIER = 'mantrio_backup_before_';
 
 	/**
 	 * @return array|null
@@ -43,7 +43,7 @@ final class Backup {
 			return true;
 		}
 
-		if ( $backup && ! \Blocklify\Core\Settings::put( self::EARLIER . $record, $backup ) ) {
+		if ( $backup && ! \Mantrio\Core\Settings::put( self::EARLIER . $record, $backup ) ) {
 			return false;
 		}
 
@@ -52,13 +52,13 @@ final class Backup {
 			'blogname', 'blogdescription', 'show_on_front', 'page_on_front', 'page_for_posts',
 			'woocommerce_shop_page_id', 'woocommerce_cart_page_id', 'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id',
 			'elementor_scheme_color', 'elementor_scheme_typography', 'elementor_scheme_color-picker',
-			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame', \Blocklify\News\Types::FACTS,
+			'ambikly_settings_pages', 'mantrabrain_starter_sites_activated_id', 'mantrio_styles', 'mantrio_frame', \Mantrio\News\Types::FACTS,
 		);
 
 		$names = array_merge( $names, $wpdb->get_col( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'widget\_%'" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$backup = array( 'time' => time(), 'record' => $record, 'stylesheet' => get_stylesheet(), 'options' => array(), 'menus' => array(), 'css' => wp_get_custom_css(), 'native' => null );
 
-		$native = \Blocklify\Design\Styles::native_id();
+		$native = \Mantrio\Design\Styles::native_id();
 
 		if ( $native ) {
 			$backup['native'] = array( $native, get_post_field( 'post_content', $native ) );
@@ -68,7 +68,7 @@ final class Backup {
 			$backup['options'][ $name ] = self::read( $name );
 		}
 
-		if ( \Blocklify\Core\Settings::put( self::OPTION, $backup ) ) {
+		if ( \Mantrio\Core\Settings::put( self::OPTION, $backup ) ) {
 			return true;
 		}
 
@@ -239,7 +239,7 @@ final class Backup {
 	/**
 	 * Options that only this plugin writes. They always go back.
 	 */
-	const OWN = array( 'mantrabrain_starter_sites_activated_id', 'blocklify_ai_styles', 'blocklify_ai_frame', 'blocklify_ai_facts' );
+	const OWN = array( 'mantrabrain_starter_sites_activated_id', 'mantrio_styles', 'mantrio_frame', 'mantrio_facts' );
 
 	/**
 	 * How everything looks now that a copy leads back from. What is different when it is taken back was changed by the owner.
@@ -272,7 +272,7 @@ final class Backup {
 		}
 
 		$state['css'] = $hash( wp_get_custom_css( $backup['stylesheet'] ) );
-		$native = \Blocklify\Design\Styles::native_id();
+		$native = \Mantrio\Design\Styles::native_id();
 		$state['native'] = $native ? $hash( get_post_field( 'post_content', $native ) ) : '';
 
 		return $state;
@@ -733,12 +733,12 @@ final class Backup {
 		}
 
 		if ( ! empty( $backup['native'][0] ) && get_post( $backup['native'][0] ) ) {
-			\Blocklify\Design\Styles::write_native( $backup['native'][0], $backup['native'][1] );
+			\Mantrio\Design\Styles::write_native( $backup['native'][0], $backup['native'][1] );
 		}
 
 		// Header and footer are drawn again: what they link to may have changed since the copy.
-		\Blocklify\Builder\Frame::forget();
-		\Blocklify\Builder\Announce::forget();
+		\Mantrio\Builder\Frame::forget();
+		\Mantrio\Builder\Announce::forget();
 
 		foreach ( $backup['menus'] as $id => $menu ) {
 			if ( is_nav_menu( $id ) && ! get_term_by( 'name', $menu['name'], 'nav_menu' ) ) {

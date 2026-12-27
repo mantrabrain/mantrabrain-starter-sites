@@ -5,10 +5,10 @@
  * Only the ready-made kinds are described, only with what the owner filled in, and only when everything a type needs is
  * there. Half a description does more harm than none. Samples are never described.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -57,7 +57,7 @@ final class Schema {
 		 * @param \WP_Post $post
 		 * @param array    $list
 		 */
-		return (array) apply_filters( 'blocklify_ai_list_schema', $data, $post, $list );
+		return (array) apply_filters( 'mantrio_list_schema', $data, $post, $list );
 	}
 
 	/**

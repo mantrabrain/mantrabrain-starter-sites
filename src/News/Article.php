@@ -3,12 +3,12 @@
  * Articles and lists of articles on a website that does not need the theme: what they show, and what search engines and
  * networks read about them.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\News;
+namespace Mantrio\News;
 
-use Blocklify\Builder\Frame;
+use Mantrio\Builder\Frame;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,7 +53,7 @@ final class Article {
 	 */
 	public static function example() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- The preview has checked it.
-		$is_archive = isset( $_GET['bk_view'] ) && 'archive' === $_GET['bk_view'];
+		$is_archive = isset( $_GET['mantrio_view'] ) && 'archive' === $_GET['mantrio_view'];
 		$topics     = $is_archive ? Stories::topics() : array();
 
 		if ( $topics ) {
@@ -92,7 +92,7 @@ final class Article {
 	 * Search field of our own pages. The one of the theme comes without the styles it needs.
 	 */
 	public static function search() {
-		echo '<form class="bk-find" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
+		echo '<form class="mantrio-find" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
 			. '<input type="search" name="s" value="' . esc_attr( get_search_query( false ) ) . '" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '">'
 			. '<button type="submit">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>';
 	}
@@ -110,7 +110,7 @@ final class Article {
 
 		// Pages begin with titles and buttons. Their first real sentence says more.
 		if ( ! has_excerpt() && 'page' === get_post_type() ) {
-			preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Blocklify\Design\When::for_all( get_the_content() ), $found );
+			preg_match_all( '#<p\b[^>]*>(.*?)</p>#s', \Mantrio\Design\When::for_all( get_the_content() ), $found );
 
 			foreach ( $found[1] as $text ) {
 				$text = trim( wp_strip_all_tags( strip_shortcodes( $text ) ) );
@@ -135,16 +135,16 @@ final class Article {
 		$settings = self::settings();
 		$author   = (int) get_the_author_meta( 'ID' );
 
-		echo '<div class="bk-by' . ( $is_large ? ' is-large' : '' ) . '">';
+		echo '<div class="mantrio-by' . ( $is_large ? ' is-large' : '' ) . '">';
 
 		if ( $is_large && $settings['author'] && $author && get_option( 'show_avatars' ) ) {
-			echo get_avatar( $author, 44, '', '', array( 'class' => 'bk-by__photo' ) );
+			echo get_avatar( $author, 44, '', '', array( 'class' => 'mantrio-by__photo' ) );
 		}
 
 		echo '<div>';
 
 		if ( $settings['author'] && $author ) {
-			echo '<a class="bk-by__name" rel="author" href="' . esc_url( get_author_posts_url( $author ) ) . '">' . esc_html( get_the_author() ) . '</a>';
+			echo '<a class="mantrio-by__name" rel="author" href="' . esc_url( get_author_posts_url( $author ) ) . '">' . esc_html( get_the_author() ) . '</a>';
 		}
 
 		echo '<span><time datetime="' . esc_attr( get_the_date( 'c' ) ) . '">' . esc_html( get_the_date() ) . '</time></span>';
@@ -182,7 +182,7 @@ final class Article {
 			return;
 		}
 
-		echo '<p class="bk-topic">';
+		echo '<p class="mantrio-topic">';
 		foreach ( array_slice( $terms, 0, $most ) as $term ) {
 			echo '<a href="' . esc_url( get_category_link( $term ) ) . '" rel="category tag">' . esc_html( $term->name ) . '</a> ';
 		}
@@ -202,9 +202,9 @@ final class Article {
 			'https://www.linkedin.com/sharing/share-offsite/?url=' . $url,
 		);
 
-		echo '<ul class="bk-share" aria-label="' . esc_attr__( 'Share this article', 'mantrabrain-starter-sites' ) . '"><li class="bk-share__label" aria-hidden="true">' . esc_html__( 'Share', 'mantrabrain-starter-sites' ) . '</li>';
+		echo '<ul class="mantrio-share" aria-label="' . esc_attr__( 'Share this article', 'mantrabrain-starter-sites' ) . '"><li class="mantrio-share__label" aria-hidden="true">' . esc_html__( 'Share', 'mantrabrain-starter-sites' ) . '</li>';
 
-		foreach ( (array) apply_filters( 'blocklify_ai_share_links', $ways, get_the_ID() ) as $way ) {
+		foreach ( (array) apply_filters( 'mantrio_share_links', $ways, get_the_ID() ) as $way ) {
 			list( $name, $svg ) = Frame::social( $way );
 			/* translators: %s: name of a network */
 			echo '<li><a href="' . esc_url( $way ) . '" rel="nofollow noopener" target="_blank" aria-label="' . esc_attr( sprintf( __( 'Share on %s, in a new tab', 'mantrabrain-starter-sites' ), $name ) ) . '">' . $svg . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Icon of WordPress.
@@ -263,21 +263,21 @@ final class Article {
 		$sizes = array( 'card' => 'medium_large', 'lead' => 'large', 'row' => 'medium' );
 		$image = has_post_thumbnail() && ! post_password_required() ? get_the_post_thumbnail( null, $sizes[ $kind ], 'lead' === $kind ? array( 'loading' => false, 'fetchpriority' => 'high', 'alt' => '' ) : array( 'alt' => '' ) ) : '';
 
-		echo '<article class="' . esc_attr( implode( ' ', get_post_class( 'bk-post is-' . $kind . ( $image ? '' : ' is-plain' ) ) ) ) . '">';
-		echo $image ? '<a class="bk-post__photo" href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $image . '</a>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- Made by WordPress.
-		echo '<div class="bk-post__words">';
+		echo '<article class="' . esc_attr( implode( ' ', get_post_class( 'mantrio-post is-' . $kind . ( $image ? '' : ' is-plain' ) ) ) ) . '">';
+		echo $image ? '<a class="mantrio-post__photo" href="' . esc_url( get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $image . '</a>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- Made by WordPress.
+		echo '<div class="mantrio-post__words">';
 
 		if ( ! is_category() && 'post' === get_post_type() ) {
 			self::topics();
 		} elseif ( is_search() && 'post' !== get_post_type() ) {
 			$type = get_post_type_object( get_post_type() );
-			echo $type ? '<p class="bk-topic">' . esc_html( $type->labels->singular_name ) . '</p>' : '';
+			echo $type ? '<p class="mantrio-topic">' . esc_html( $type->labels->singular_name ) . '</p>' : '';
 		}
 
 		$title = get_the_title();
 		echo '<' . $tag . '><a href="' . esc_url( get_permalink() ) . '">' . ( '' !== $title ? $title : esc_html__( '(no title)', 'mantrabrain-starter-sites' ) ) . '</a></' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Title as WordPress prints it.
 		$text = self::summary( 'lead' === $kind ? 40 : 22 );
-		echo '' !== $text ? '<p class="bk-post__text">' . esc_html( $text ) . '</p>' : '';
+		echo '' !== $text ? '<p class="mantrio-post__text">' . esc_html( $text ) . '</p>' : '';
 
 		if ( 'post' === get_post_type() ) {
 			self::byline();
@@ -298,7 +298,7 @@ final class Article {
 	public static function has_seo() {
 		$found = defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' );
 
-		return (bool) apply_filters( 'blocklify_ai_has_seo_plugin', $found );
+		return (bool) apply_filters( 'mantrio_has_seo_plugin', $found );
 	}
 
 	/**
@@ -321,7 +321,7 @@ final class Article {
 		if ( is_singular( 'post' ) ) {
 			$post   = get_queried_object();
 			$locked = '' !== $post->post_password;
-			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( \Blocklify\Design\When::for_all( $post->post_content ) ), 30, ' …' ) );
+			$text   = $locked ? '' : self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( strip_shortcodes( \Mantrio\Design\When::for_all( $post->post_content ) ), 30, ' …' ) );
 			$title  = self::plain( get_the_title( $post ) );
 			$url    = get_permalink( $post );
 			$image  = $locked ? false : self::photo( (int) get_post_thumbnail_id( $post ) );
@@ -395,7 +395,7 @@ final class Article {
 			$graph[] = array( '@type' => 'BreadcrumbList', 'itemListElement' => $list );
 		}
 
-		$graph = (array) apply_filters( 'blocklify_ai_structured_data', $graph );
+		$graph = (array) apply_filters( 'mantrio_structured_data', $graph );
 
 		if ( $graph ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON with < and & as codes.
@@ -429,7 +429,7 @@ final class Article {
 	 */
 	public static function logo() {
 		$header = Frame::about( 'header' );
-		$photo  = isset( $header['data']['logo'] ) ? \Blocklify\Builder\Photos::get( $header['data']['logo'] ) : null;
+		$photo  = isset( $header['data']['logo'] ) ? \Mantrio\Builder\Photos::get( $header['data']['logo'] ) : null;
 
 		return $photo ? $photo['url'] : (string) get_site_icon_url( 512 );
 	}
@@ -445,7 +445,7 @@ final class Article {
 	 * @return int Number of drafts.
 	 */
 	public static function samples( $author ) {
-		if ( Stories::count() || get_posts( array( 'numberposts' => 1, 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'meta_key' => '_blocklify_ai_sample', 'fields' => 'ids' ) ) ) { // phpcs:ignore WordPress.DB.SlowDBQuery -- Once, at a launch.
+		if ( Stories::count() || get_posts( array( 'numberposts' => 1, 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'meta_key' => '_mantrio_sample', 'fields' => 'ids' ) ) ) { // phpcs:ignore WordPress.DB.SlowDBQuery -- Once, at a launch.
 			return 0;
 		}
 
@@ -484,8 +484,8 @@ final class Article {
 				continue;
 			}
 
-			update_post_meta( $id, '_blocklify_ai_sample', 1 );
-			$photo = $row[3] ? \Blocklify\Builder\Photos::attach( $row[3] ) : 0;
+			update_post_meta( $id, '_mantrio_sample', 1 );
+			$photo = $row[3] ? \Mantrio\Builder\Photos::attach( $row[3] ) : 0;
 
 			if ( $photo && ! is_wp_error( $photo ) ) {
 				set_post_thumbnail( $id, $photo );

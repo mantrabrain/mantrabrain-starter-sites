@@ -6,10 +6,10 @@
  * encrypted, has a random name without its ending, and only somebody who may read messages can download it. It never goes
  * to the media library, and it is deleted together with its message.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Forms;
+namespace Mantrio\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Files {
 
-	const KEY    = 'blocklify_ai_files_key';
+	const KEY    = 'mantrio_files_key';
 	const CIPHER = 'aes-256-gcm';
 
 	/**
@@ -65,7 +65,7 @@ final class Files {
 		 *
 		 * @param int $bytes 5 MB.
 		 */
-		return (int) min( wp_max_upload_size(), (int) apply_filters( 'blocklify_ai_form_file_size', 5 * MB_IN_BYTES ) );
+		return (int) min( wp_max_upload_size(), (int) apply_filters( 'mantrio_form_file_size', 5 * MB_IN_BYTES ) );
 	}
 
 	/**
@@ -137,7 +137,7 @@ final class Files {
 	private static function folder() {
 		$secret = self::secret();
 		$up     = wp_upload_dir( null, false );
-		$path   = trailingslashit( $up['basedir'] ) . 'blocklify-messages-' . substr( hash( 'sha256', 'folder' . $secret ), 0, 24 );
+		$path   = trailingslashit( $up['basedir'] ) . 'mantrio-messages-' . substr( hash( 'sha256', 'folder' . $secret ), 0, 24 );
 
 		if ( ! $secret || ! empty( $up['error'] ) ) {
 			return '';
@@ -198,7 +198,7 @@ final class Files {
 		 *
 		 * @param int $most
 		 */
-		return $size > MB_IN_BYTES * max( 1, (int) apply_filters( 'blocklify_ai_form_files_mb', 2048 ) );
+		return $size > MB_IN_BYTES * max( 1, (int) apply_filters( 'mantrio_form_files_mb', 2048 ) );
 	}
 
 	/**

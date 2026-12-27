@@ -1,4 +1,4 @@
-/* The Blocklify panel in the block editor: ready sections, and AI help for the selected block. */
+/* The Mantrio panel in the block editor: ready sections, and AI help for the selected block. */
 import { useState } from '@wordpress/element';
 import { registerPlugin } from '@wordpress/plugins';
 import * as editorPackage from '@wordpress/editor';
@@ -13,7 +13,7 @@ const studioSections = every.filter( ( s ) => ! s.by_hand );
 
 const { PluginSidebar, PluginSidebarMoreMenuItem } = editorPackage.PluginSidebar ? editorPackage : editPost || {};
 
-const Mark = () => <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4.2 2h8.3a3.5 3.5 0 0 1 3.5 3.5v0a3.5 3.5 0 0 1-3.5 3.5h-10a0.5 0.5 0 0 1-0.5-0.5v-4.3a2.2 2.2 0 0 1 2.2-2.2zM2.5 10h3a0.5 0.5 0 0 1 0.5 0.5v7a0.5 0.5 0 0 1-0.5 0.5h-1.3a2.2 2.2 0 0 1-2.2-2.2v-5.3a0.5 0.5 0 0 1 0.5-0.5zM7.5 10h6.5a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-6.5a0.5 0.5 0 0 1-0.5-0.5v-7a0.5 0.5 0 0 1 0.5-0.5z" /></svg>;
+const Mark = () => <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3.58 1.04A0.3 0.3 0 0 1 3.88 1.04L10 4.57L16.12 1.04A0.3 0.3 0 0 1 16.42 1.04L19.26 2.67A0.3 0.3 0 0 1 19.36 2.78L10 8.19L0.64 2.78A0.3 0.3 0 0 1 0.74 2.67z"/><path fill="currentColor" opacity="0.78" d="M3.73 19A0.3 0.3 0 0 1 3.58 18.96L0.74 17.33A0.3 0.3 0 0 1 0.59 17.07L0.59 2.93A0.3 0.3 0 0 1 0.64 2.78L10 8.19L10 11.76A0.3 0.3 0 0 1 9.85 11.72L3.73 8.19zM16.27 19A0.3 0.3 0 0 1 16.12 18.96L13.28 17.33A0.3 0.3 0 0 1 13.13 17.07L13.13 10L16.27 8.19z"/><path fill="currentColor" opacity="0.54" d="M3.73 8.19L6.87 10L6.87 17.07A0.3 0.3 0 0 1 6.72 17.33L3.88 18.96A0.3 0.3 0 0 1 3.73 19zM16.27 8.19L10.15 11.72A0.3 0.3 0 0 1 10 11.76L10 8.19L19.36 2.78A0.3 0.3 0 0 1 19.41 2.93L19.41 17.07A0.3 0.3 0 0 1 19.26 17.33L16.42 18.96A0.3 0.3 0 0 1 16.27 19z"/></svg>;
 
 /* Blocks whose text the AI can write, and the attribute it is in. */
 const textIn = { 'core/paragraph': 'content', 'core/heading': 'content', 'core/list-item': 'content', 'core/button': 'text' };
@@ -47,7 +47,7 @@ const Sections = () => {
 		<PanelBody title={ __( 'Add a section', 'mantrabrain-starter-sites' ) }>
 			<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Purpose', 'mantrabrain-starter-sites' ) } value={ cat } onChange={ setCat } options={ cats.map( ( c ) => ( { value: c.slug, label: c.title } ) ) } />
 			{ state.error && <Notice status="error" isDismissible={ false }>{ state.error }</Notice> }
-			<div className="bk-ed-list">
+			<div className="mantrio-ed-list">
 				{ studioSections.filter( ( s ) => s.category === cat ).map( ( s ) => (
 					<button key={ s.slug } type="button" disabled={ !! state.busy } aria-busy={ state.busy === s.slug } onClick={ () => add( s.slug ) }>
 						{ s.thumb && <img src={ s.thumb } alt="" loading="lazy" /> }<span>{ s.title }</span>
@@ -105,10 +105,10 @@ const AiText = () => {
 	return (
 		<PanelBody title={ __( 'Improve a text with AI', 'mantrabrain-starter-sites' ) }>
 			{ ! html ? <p>{ __( 'Select a paragraph, title, list entry or button with text.', 'mantrabrain-starter-sites' ) }</p> : <>
-				<div className="bk-ed-actions">{ Object.entries( boot.ai.actions ).map( ( [ id, label ] ) => <Button key={ id } variant="secondary" size="compact" isBusy={ state.busy === id } disabled={ !! state.busy } onClick={ () => run( id ) }>{ label }</Button> ) }</div>
+				<div className="mantrio-ed-actions">{ Object.entries( boot.ai.actions ).map( ( [ id, label ] ) => <Button key={ id } variant="secondary" size="compact" isBusy={ state.busy === id } disabled={ !! state.busy } onClick={ () => run( id ) }>{ label }</Button> ) }</div>
 				<TextareaControl __nextHasNoMarginBottom label={ __( 'Or say it in your words', 'mantrabrain-starter-sites' ) } value={ wish } onChange={ setWish } rows={ 2 } maxLength={ 500 } />
 				<Button variant="primary" isBusy={ state.busy === 'wish' } disabled={ !! state.busy || ! wish.trim() } onClick={ () => run( '' ) }>{ __( 'Change it', 'mantrabrain-starter-sites' ) }</Button>
-				<p className="bk-ed-note">{ __( 'Undo brings the old text back.', 'mantrabrain-starter-sites' ) }</p>
+				<p className="mantrio-ed-note">{ __( 'Undo brings the old text back.', 'mantrabrain-starter-sites' ) }</p>
 			</> }
 			{ state.error && <Notice status="error" isDismissible={ false }>{ state.error }</Notice> }
 		</PanelBody>
@@ -116,8 +116,8 @@ const AiText = () => {
 };
 
 const Panel = () => <>
-	<PluginSidebarMoreMenuItem target="blocklify-ai" icon={ <Mark /> }>Blocklify</PluginSidebarMoreMenuItem>
-	<PluginSidebar name="blocklify-ai" title="Blocklify" icon={ <Mark /> }>
+	<PluginSidebarMoreMenuItem target="mantrio" icon={ <Mark /> }>Mantrio</PluginSidebarMoreMenuItem>
+	<PluginSidebar name="mantrio" title="Mantrio" icon={ <Mark /> }>
 		{ boot.studio && <PanelBody>
 			<p>{ __( 'This page comes from the studio. What you change here stays here: the studio then asks before it replaces the page.', 'mantrabrain-starter-sites' ) }</p>
 			<Button variant="secondary" href={ boot.studio }>{ __( 'Edit in Studio', 'mantrabrain-starter-sites' ) }</Button>
@@ -127,8 +127,8 @@ const Panel = () => <>
 			<p>{ __( 'No AI provider is set up yet, so there is nothing here that could write.', 'mantrabrain-starter-sites' ) }</p>
 			{ boot.can.manage && <ExternalLink href={ boot.urls.ai }>{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</ExternalLink> }
 		</PanelBody> ) }
-		{ boot.can.ai && boot.ai.ready && <PanelBody><p className="bk-ed-note">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), boot.ai.label ) }</p></PanelBody> }
+		{ boot.can.ai && boot.ai.ready && <PanelBody><p className="mantrio-ed-note">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), boot.ai.label ) }</p></PanelBody> }
 	</PluginSidebar>
 </>;
 
-PluginSidebar && registerPlugin( 'blocklify-ai', { render: Panel } );
+PluginSidebar && registerPlugin( 'mantrio', { render: Panel } );

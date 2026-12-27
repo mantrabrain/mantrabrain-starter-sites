@@ -5,10 +5,10 @@
  * WordPress refuses private networks, but not every special one, and it does not look again where a name leads when the
  * request really goes out. Here the address is checked once, and the request goes to exactly that address.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 

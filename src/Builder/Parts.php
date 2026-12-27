@@ -5,16 +5,16 @@
  * A website has one header and one footer for all its pages. Beside them there can be versions with a name. Each page, and
  * each area of the site such as the shop or the articles, takes the standard one, a version, or none at all.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Text;
-use Blocklify\Partners\Courses;
-use Blocklify\Partners\Partners;
-use Blocklify\Partners\Trips;
-use Blocklify\Shop\Shop;
+use Mantrio\Core\Text;
+use Mantrio\Partners\Courses;
+use Mantrio\Partners\Partners;
+use Mantrio\Partners\Trips;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -190,6 +190,6 @@ final class Parts {
 		 *
 		 * @param string $area
 		 */
-		return (string) apply_filters( 'blocklify_ai_area', $area );
+		return (string) apply_filters( 'mantrio_area', $area );
 	}
 }

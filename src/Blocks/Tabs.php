@@ -5,10 +5,10 @@
  * People copy a set, add a tab or take the first one away. So the name of each set, and which tab is open, are decided when
  * the page is drawn, and not when it is saved.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Blocks;
+namespace Mantrio\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ final class Tabs {
 	 * @return bool
 	 */
 	private static function is_set( $block ) {
-		return is_array( $block ) && 'core/group' === $block['blockName'] && isset( $block['attrs']['className'] ) && is_string( $block['attrs']['className'] ) && preg_match( '/(?<!\S)bk-tabs(?!\S)/', $block['attrs']['className'] );
+		return is_array( $block ) && 'core/group' === $block['blockName'] && isset( $block['attrs']['className'] ) && is_string( $block['attrs']['className'] ) && preg_match( '/(?<!\S)mantrio-tabs(?!\S)/', $block['attrs']['className'] );
 	}
 
 	/**
@@ -64,9 +64,9 @@ final class Tabs {
 			}
 
 			self::$sets[]         = array( 0, $open );
-			$block['attrs']['bkSet'] = count( self::$sets );
-		} elseif ( 'core/details' === $block['blockName'] && $parent instanceof \WP_Block && isset( $parent->parsed_block['attrs']['bkSet'] ) ) {
-			$block['attrs']['bkTab'] = $parent->parsed_block['attrs']['bkSet'];
+			$block['attrs']['mantrioSet'] = count( self::$sets );
+		} elseif ( 'core/details' === $block['blockName'] && $parent instanceof \WP_Block && isset( $parent->parsed_block['attrs']['mantrioSet'] ) ) {
+			$block['attrs']['mantrioTab'] = $parent->parsed_block['attrs']['mantrioSet'];
 		}
 
 		return $block;
@@ -78,16 +78,16 @@ final class Tabs {
 	 * @return string
 	 */
 	public static function draw( $html, $block ) {
-		if ( empty( $block['attrs']['bkTab'] ) ) {
+		if ( empty( $block['attrs']['mantrioTab'] ) ) {
 			return $html;
 		}
 
-		$set  = (int) $block['attrs']['bkTab'];
+		$set  = (int) $block['attrs']['mantrioTab'];
 		$n    = self::$sets[ $set - 1 ][0]++;
 		$tags = new \WP_HTML_Tag_Processor( $html );
 
 		if ( $tags->next_tag( 'details' ) ) {
-			$tags->set_attribute( 'name', 'bk-tabs-' . $set );
+			$tags->set_attribute( 'name', 'mantrio-tabs-' . $set );
 			$n === self::$sets[ $set - 1 ][1] ? $tags->set_attribute( 'open', true ) : $tags->remove_attribute( 'open' );
 		}
 

@@ -5,12 +5,12 @@
  *
  * They only stand in the preview of a starter. The studio and the visitors see the posts of the site, and nothing is saved.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\News;
+namespace Mantrio\News;
 
-use Blocklify\Builder\Photos;
+use Mantrio\Builder\Photos;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -6,10 +6,10 @@
  * The rule stands in the class of the section, so it goes with it through the block editor, and somebody can also write it
  * there by hand. The server leaves the section out, so that it costs visitors nothing. Without the plugin it always shows.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class When {
 
-	const EVENT = 'blocklify_ai_when';
+	const EVENT = 'mantrio_when';
 
 	/**
 	 * Hooks.
@@ -107,20 +107,20 @@ final class When {
 
 		foreach ( array( 'from', 'until' ) as $name ) {
 			if ( isset( $when[ $name ] ) ) {
-				$classes[] = 'bk-' . $name . '-' . str_replace( '-', '', $when[ $name ] );
+				$classes[] = 'mantrio-' . $name . '-' . str_replace( '-', '', $when[ $name ] );
 			}
 		}
 		if ( isset( $when['days'] ) ) {
-			$classes[] = 'bk-days-' . implode( '', $when['days'] );
+			$classes[] = 'mantrio-days-' . implode( '', $when['days'] );
 		}
 		if ( isset( $when['who'] ) ) {
-			$classes[] = 'bk-who-' . $when['who'];
+			$classes[] = 'mantrio-who-' . $when['who'];
 		}
 		foreach ( isset( $when['roles'] ) ? $when['roles'] : array() as $role ) {
-			$classes[] = 'bk-role-' . $role;
+			$classes[] = 'mantrio-role-' . $role;
 		}
 		if ( isset( $when['link'] ) ) {
-			$classes[] = 'bk-link-' . $when['link'];
+			$classes[] = 'mantrio-link-' . $when['link'];
 		}
 
 		return $classes;
@@ -135,7 +135,7 @@ final class When {
 	public static function read( $class ) {
 		$when = array();
 
-		if ( ! is_string( $class ) || ! preg_match_all( '/(?<!\S)bk-(from|until|days|who|role|link)-(\d{1,8}|in|out|(?<=role-|link-)[a-z0-9_-]{1,40})(?!\S)/', $class, $all, PREG_SET_ORDER ) ) {
+		if ( ! is_string( $class ) || ! preg_match_all( '/(?<!\S)mantrio-(from|until|days|who|role|link)-(\d{1,8}|in|out|(?<=role-|link-)[a-z0-9_-]{1,40})(?!\S)/', $class, $all, PREG_SET_ORDER ) ) {
 			return $when;
 		}
 
@@ -206,8 +206,8 @@ final class When {
 		if ( $tags->next_tag() ) {
 			foreach ( array( 'mobile', 'tablet', 'desktop' ) as $screen ) {
 				if ( isset( $screens[ $screen ] ) && false === $screens[ $screen ] ) {
-					$tags->add_class( 'bk-gone-' . $screen );
-					Styles::collect( '', array( 'attrs' => array( 'className' => 'bk-gone-' . $screen ) ) );
+					$tags->add_class( 'mantrio-gone-' . $screen );
+					Styles::collect( '', array( 'attrs' => array( 'className' => 'mantrio-gone-' . $screen ) ) );
 				}
 			}
 		}
@@ -225,7 +225,7 @@ final class When {
 	public static function leave_out( $html, $block ) {
 		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
 
-		if ( ! is_string( $class ) || false === strpos( $class, 'bk-' ) ) {
+		if ( ! is_string( $class ) || false === strpos( $class, 'mantrio-' ) ) {
 			return $html;
 		}
 
@@ -244,7 +244,7 @@ final class When {
 	public static function excerpt( $text, $post = null ) {
 		$post = get_post( $post );
 
-		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|role|link|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
+		if ( '' !== $text || ! $post || ! preg_match( '/mantrio-(?:from|until|days|who|role|link|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
 			return $text;
 		}
 
@@ -263,7 +263,7 @@ final class When {
 	 * @return string
 	 */
 	public static function for_all( $content ) {
-		if ( ! preg_match( '/bk-(?:from|until|days|who|role|link|needs)-/', $content ) ) {
+		if ( ! preg_match( '/mantrio-(?:from|until|days|who|role|link|needs)-/', $content ) ) {
 			return $content;
 		}
 
@@ -313,7 +313,7 @@ final class When {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		foreach ( $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'publish' AND post_type NOT IN ('revision', 'attachment') AND post_content REGEXP 'bk-(from|until|days)-[0-9]' LIMIT 500" ) as $id ) {
+		foreach ( $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'publish' AND post_type NOT IN ('revision', 'attachment') AND post_content REGEXP 'mantrio-(from|until|days)-[0-9]' LIMIT 500" ) as $id ) {
 			self::plan( (int) $id, get_post( $id ) );
 		}
 	}
@@ -325,7 +325,7 @@ final class When {
 	 * @return int 0 for never.
 	 */
 	public static function next( $content ) {
-		if ( ! preg_match_all( '/bk-(from|until|days)-(\d{1,8})(?!\d)/', $content, $all, PREG_SET_ORDER ) ) {
+		if ( ! preg_match_all( '/mantrio-(from|until|days)-(\d{1,8})(?!\d)/', $content, $all, PREG_SET_ORDER ) ) {
 			return 0;
 		}
 
@@ -358,7 +358,7 @@ final class When {
 
 		if ( $post ) {
 			clean_post_cache( $post );
-			\Blocklify\Core\Cache::later();
+			\Mantrio\Core\Cache::later();
 			self::plan( $post->ID, $post );
 		}
 	}

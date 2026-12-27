@@ -4,13 +4,13 @@
  *
  * What the shop already has stays: a category or a product with the same address in the shop is used as it is.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Builder\Sites;
-use Blocklify\Shop\Shop;
+use Mantrio\Builder\Sites;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -152,14 +152,14 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 
 const Topic = ( { title, icon, rows, undo, done } ) => <section>
 	<h4><Icon name={ icon } size={ 17 } /><span>{ title }</span>{ rows.length ? <b>{ rows.length }</b> : <Icon name="circle-check" size={ 17 } /> }</h4>
-	{ rows.length > 0 && <ul className="bk-left">{ rows.map( ( r ) => <li key={ r.key }>
+	{ rows.length > 0 && <ul className="mantrio-left">{ rows.map( ( r ) => <li key={ r.key }>
 		<button type="button" onClick={ r.run }><Icon name={ r.icon } size={ 16 } /><span>{ r.text }</span><Icon name="chevron-right" size={ 15 } /></button>
 		{ r.fix && <Button small icon="wand-sparkles" onClick={ () => toast( r.fix[ 1 ](), { about: 'step', action: { label: __( 'Undo', 'mantrabrain-starter-sites' ), run: undo } } ) }>{ r.fix[ 0 ] }</Button> }
 	</li> ) }</ul> }
-	<details><summary>{ __( 'What Blocklify does by itself', 'mantrabrain-starter-sites' ) }</summary><ul>{ done.map( ( text ) => <li key={ text }><Icon name="check" size={ 15 } /><span>{ text }</span></li> ) }</ul></details>
+	<details><summary>{ __( 'What Mantrio does by itself', 'mantrabrain-starter-sites' ) }</summary><ul>{ done.map( ( text ) => <li key={ text }><Icon name="check" size={ 15 } /><span>{ text }</span></li> ) }</ul></details>
 </section>;
 
-export const Tips = ( { rows, undo } ) => <div className="bk-tips">
+export const Tips = ( { rows, undo } ) => <div className="mantrio-tips">
 	<h3>{ __( 'Make it even better', 'mantrabrain-starter-sites' ) }</h3>
 	<Topic title={ __( 'Found by search engines', 'mantrabrain-starter-sites' ) } icon="search" rows={ rows.filter( ( r ) => r.about === 'seo' ) } undo={ undo } done={ boot.seo_plugin ? [
 		__( 'Titles and descriptions go to your SEO plugin, which writes the rest', 'mantrabrain-starter-sites' ),
@@ -198,7 +198,7 @@ export const AltDialog = ( { ids, onClose, onDone } ) => {
 	};
 	return <Dialog title={ __( 'Describe your photos', 'mantrabrain-starter-sites' ) } onClose={ onClose } footer={ <Button kind="primary" busy={ state.busy } disabled={ ! Object.values( texts ).some( ( t ) => t.trim() ) } onClick={ save }>{ __( 'Save', 'mantrabrain-starter-sites' ) }</Button> }>
 		<p>{ __( 'Say in a few words what can be seen, as you would on the phone. Screen readers read it aloud, and search engines find the photo by it.', 'mantrabrain-starter-sites' ) }</p>
-		{ ids.map( ( id ) => <div className="bk-alt" key={ id }>{ alts[ id ]?.url ? <img src={ alts[ id ].url } alt="" /> : <Spinner /> }<Text label={ __( 'What can be seen?', 'mantrabrain-starter-sites' ) } value={ texts[ id ] || '' } maxLength={ 200 } onChange={ ( v ) => setTexts( { ...texts, [ id ]: v } ) } /></div> ) }
+		{ ids.map( ( id ) => <div className="mantrio-alt" key={ id }>{ alts[ id ]?.url ? <img src={ alts[ id ].url } alt="" /> : <Spinner /> }<Text label={ __( 'What can be seen?', 'mantrabrain-starter-sites' ) } value={ texts[ id ] || '' } maxLength={ 200 } onChange={ ( v ) => setTexts( { ...texts, [ id ]: v } ) } /></div> ) }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 	</Dialog>;
 };

@@ -2,16 +2,16 @@
 /**
  * Sections for schools. They show the courses of Sikshya; lessons, quizzes and payments stay there.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Design\Section;
-use Blocklify\Partners\Courses;
-use Blocklify\Partners\Partners;
-use Blocklify\Blocks\Others;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Design\Section;
+use Mantrio\Partners\Courses;
+use Mantrio\Partners\Partners;
+use Mantrio\Blocks\Others;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -33,7 +33,7 @@ $grid = static function ( $d, $attrs = array() ) {
 	return Blocks::block( 'sikshya/course-grid', array_merge( array( 'perPage' => $many, 'columns' => $many % 4 ? 3 : 4 ), ! empty( $d['coursegroup'] ) ? array( 'categories' => array( $d['coursegroup'] ) ) : array(), $attrs ) );
 };
 
-$search = Blocks::block( 'sikshya/course-search', array( 'className' => 'bk-partner-search' ) );
+$search = Blocks::block( 'sikshya/course-search', array( 'className' => 'mantrio-partner-search' ) );
 
 return array(
 	'courses-opening'     => array(
@@ -62,7 +62,7 @@ return array(
 					'height'    => 'large' === $t->design['space'] ? 720 : ( 'small' === $t->design['space'] ? 440 : 580 ),
 					'align'     => 'full',
 					'width'     => '820px',
-					'className' => 'bk-section',
+					'className' => 'mantrio-section',
 					'padding'   => array( 'top' => $t->space(), 'bottom' => $t->space(), 'left' => '24px', 'right' => '24px' ),
 				)
 			);
@@ -100,7 +100,7 @@ return array(
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'New', 'The course people ask for', 'Write here for whom it is and what they can do afterwards.' ), array( 'course' => array( 'type' => 'pick', 'from' => 'courses.items', 'default' => 0 ) ), F::buttons( 'See all courses', '{courses}' ) ),
 		'render'      => static function ( $d, $t ) {
-			$card = Blocks::block( 'sikshya/course-grid', array( 'perPage' => 1, 'columns' => 1, 'columnsTablet' => 1, 'includeIds' => array( $d['course'] ? $d['course'] : Courses::newest() ) ) + ( $d['course'] ? array() : array( 'className' => 'bk-newest' ) ) );
+			$card = Blocks::block( 'sikshya/course-grid', array( 'perPage' => 1, 'columns' => 1, 'columnsTablet' => 1, 'includeIds' => array( $d['course'] ? $d['course'] : Courses::newest() ) ) + ( $d['course'] ? array() : array( 'className' => 'mantrio-newest' ) ) );
 
 			return $t->section(
 				Blocks::columns(

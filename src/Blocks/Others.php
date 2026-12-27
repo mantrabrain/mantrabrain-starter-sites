@@ -3,10 +3,10 @@
  * Parts that other plugins only offer as a shortcode, as one block: their forms, and lists of the Pro versions of our
  * partners. People choose them by name. No shortcode is written into a page.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Blocks;
+namespace Mantrio\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Others {
 
-	const NAME = 'blocklify-ai/plugin';
+	const NAME = 'mantrio/plugin';
 
 	/**
 	 * Form plugins: name, tag, type of entry in which they keep their forms (empty where they have tables).

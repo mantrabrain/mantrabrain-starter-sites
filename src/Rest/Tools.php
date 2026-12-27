@@ -2,17 +2,17 @@
 /**
  * Requests of the tools in the studio: kept sections, earlier versions, own fonts.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Rest;
+namespace Mantrio\Rest;
 
-use Blocklify\Builder\Saved;
-use Blocklify\Builder\Sites;
-use Blocklify\Builder\Versions;
-use Blocklify\Core\Access;
-use Blocklify\Design\FontFiles;
-use Blocklify\Design\Styles;
+use Mantrio\Builder\Saved;
+use Mantrio\Builder\Sites;
+use Mantrio\Builder\Versions;
+use Mantrio\Core\Access;
+use Mantrio\Design\FontFiles;
+use Mantrio\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
 

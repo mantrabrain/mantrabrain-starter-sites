@@ -3,14 +3,14 @@
  * The shop plugin of the website, WooCommerce or Ambikly, as far as the studio needs it: is it ready, what is in it, and
  * a quick way to add a product. Everything else stays with the shop plugin.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Shop;
+namespace Mantrio\Shop;
 
-use Blocklify\Core\Text;
-use Blocklify\Builder\Photos;
-use Blocklify\Import\Plugins;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Photos;
+use Mantrio\Import\Plugins;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -229,7 +229,7 @@ final class Shop {
 				$id  = wc_get_page_id( 'account' === $name ? 'myaccount' : $name );
 				$url = $id > 0 && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 			} else {
-				$url = \Blocklify\Builder\Sites::ambikly_page( $name );
+				$url = \Mantrio\Builder\Sites::ambikly_page( $name );
 			}
 
 			$pages[] = compact( 'name', 'title', 'url' );

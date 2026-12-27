@@ -2,10 +2,10 @@
 /**
  * Takes over the data of MantraBrain Starter Sites 1.x.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,9 +25,9 @@ final class Upgrade {
 	 * Runs once for each version.
 	 */
 	public static function run() {
-		$from = get_option( 'blocklify_ai_version', '' );
+		$from = get_option( 'mantrio_version', '' );
 
-		if ( BLOCKLIFY_AI_VERSION === $from ) {
+		if ( MANTRIO_VERSION === $from ) {
 			return;
 		}
 
@@ -45,7 +45,7 @@ final class Upgrade {
 			$imported = (string) get_option( 'mantrabrain_starter_sites_activated_id', '' );
 
 			if ( $imported || get_transient( 'mantrabrain_get_theme_demo_configuration' ) || get_option( '_transient_mantrabrain_product_admin_notice' ) || get_option( '_transient_mantrabrain_product_admin_notice_statuses' ) ) {
-				update_option( 'blocklify_ai_renamed', 1, true );
+				update_option( 'mantrio_renamed', 1, true );
 			}
 
 			// A site imported with 1.x stays in the list, without undo: 1.x kept no copy of the earlier setup.
@@ -68,6 +68,6 @@ final class Upgrade {
 			delete_transient( 'mantrabrain_get_theme_demo_configuration' );
 		}
 
-		update_option( 'blocklify_ai_version', BLOCKLIFY_AI_VERSION );
+		update_option( 'mantrio_version', MANTRIO_VERSION );
 	}
 }

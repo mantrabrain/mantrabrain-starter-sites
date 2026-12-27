@@ -30,15 +30,15 @@ the REST API contains them, only their last four letters. When the secret keys c
 again. A key can also stand in `wp-config.php`; then nobody can see or change it in the settings:
 
 ```
-define( 'BLOCKLIFY_AI_KEY_ANTHROPIC', '...' );
+define( 'MANTRIO_KEY_ANTHROPIC', '...' );
 ```
 
-The name is `BLOCKLIFY_AI_KEY_` and the name of the provider in capitals, with `_` instead of `-`.
+The name is `MANTRIO_KEY_` and the name of the provider in capitals, with `_` instead of `-`.
 
 ## Add a provider
 
 ```php
-class My_Provider extends Blocklify\Ai\Provider {
+class My_Provider extends Mantrio\Ai\Provider {
 
 	public function label() {
 		return 'My service';
@@ -71,7 +71,7 @@ class My_Provider extends Blocklify\Ai\Provider {
 }
 
 add_action( 'init', function () {
-	blocklify_ai_register_ai_provider( 'my-service', 'My_Provider' );
+	mantrio_register_ai_provider( 'my-service', 'My_Provider' );
 } );
 ```
 
@@ -84,7 +84,7 @@ add_action( 'init', function () {
 
 ## What happens to an answer
 
-Nothing the AI writes reaches a page unchecked. `Blocklify\Ai\Writer` asks for the content of fields, never for HTML, and
+Nothing the AI writes reaches a page unchecked. `Mantrio\Ai\Writer` asks for the content of fields, never for HTML, and
 the answer runs through the same cleaning as everything typed into the studio. Names of sections, colours and fonts that do
 not exist are dropped. The AI never launches, deletes or publishes anything.
 
@@ -102,4 +102,4 @@ not exist are dropped. The AI never launches, deletes or publishes anything.
 ## Limits
 
 Each user may send 60 requests a minute. The owner can set a limit for the month and the roles that may use the AI. Both
-are checked by `Blocklify\Ai\Usage` and `Blocklify\Core\Access` before anything is sent.
+are checked by `Mantrio\Ai\Usage` and `Mantrio\Core\Access` before anything is sent.

@@ -2,11 +2,11 @@
 /**
  * Sections that build trust and answer questions.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -123,7 +123,7 @@ return array(
 			$cards = array();
 			foreach ( $d['items'] as $i => $item ) {
 				$main    = 1 === $i && count( $d['items'] ) > 2;
-				$points  = \Blocklify\Patterns\Library::lines( $item['points'] );
+				$points  = \Mantrio\Patterns\Library::lines( $item['points'] );
 				$cards[] = $t->card(
 					$t->title( $item['title'], 's', 3, false, '4px' ) . $t->text( $item['text'], 's', false, '18px' ) . $t->title( $item['price'], 'l', 4, false, '0' ) . $t->text( $item['period'], 's', false, '20px' )
 					. Blocks::items( $points, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ), 'padding' => array( 'left' => '18px' ) ), 'color' => array( 'text' => $t->color['text'] ), 'typography' => array( 'fontSize' => '16px', 'lineHeight' => '1.9' ) ) ) )
@@ -164,7 +164,7 @@ return array(
 			}
 
 			$half = (int) ceil( count( $rows ) / 2 );
-			$list = count( $rows ) > 3 ? Blocks::columns( array( implode( '', array_slice( $rows, 0, $half ) ), implode( '', array_slice( $rows, $half ) ) ), array( 'className' => 'bk-near is-list' ) ) : implode( '', $rows );
+			$list = count( $rows ) > 3 ? Blocks::columns( array( implode( '', array_slice( $rows, 0, $half ) ), implode( '', array_slice( $rows, $half ) ) ), array( 'className' => 'mantrio-near is-list' ) ) : implode( '', $rows );
 
 			return $t->section( $t->intro( $d ) . $list );
 		},

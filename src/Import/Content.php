@@ -2,10 +2,10 @@
 /**
  * Knows which posts, images, menus and terms came from a starter site, and can remove them again.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,12 +16,12 @@ final class Content {
 	/**
 	 * Id of the import in the history, on everything it made.
 	 */
-	const META = '_blocklify_ai_import';
+	const META = '_mantrio_import';
 
 	/**
 	 * What a post looked like when the import ended. Another value now means that the owner changed it.
 	 */
-	const SEAL = '_blocklify_ai_seal';
+	const SEAL = '_mantrio_seal';
 
 	/**
 	 * Import that is running in this request.
@@ -274,12 +274,12 @@ final class Content {
 		// A size of 210 in a list is not the photo with the number 210.
 		$others = array();
 		$photos = array();
-		foreach ( \Blocklify\Lists\Lists::all() as $list ) {
+		foreach ( \Mantrio\Lists\Lists::all() as $list ) {
 			foreach ( $list['fields'] as $key => $field ) {
 				if ( in_array( $field['type'], array( 'photo', 'gallery' ), true ) ) {
-					$photos[] = 'bk_' . $key;
+					$photos[] = 'mantrio_' . $key;
 				} else {
-					$others[] = 'bk_' . $key;
+					$others[] = 'mantrio_' . $key;
 				}
 			}
 		}
@@ -302,7 +302,7 @@ final class Content {
 				(string) $id,
 				$like,
 				$json,
-				$wpdb->esc_like( 'bk_' ) . '%',
+				$wpdb->esc_like( 'mantrio_' ) . '%',
 				$others,
 				(string) $id,
 				'%i:' . (int) $id . ';%',

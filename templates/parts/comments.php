@@ -2,7 +2,7 @@
 /**
  * Comments in the design of the launched website.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +11,7 @@ if ( post_password_required() ) {
 	return;
 }
 ?>
-<section class="bk-read bk-comments" id="comments">
+<section class="mantrio-read mantrio-comments" id="comments">
 	<?php if ( have_comments() ) : ?>
 		<h2>
 			<?php

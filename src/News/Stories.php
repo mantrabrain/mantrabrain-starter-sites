@@ -5,14 +5,14 @@
  * The sections are lists of WordPress itself (core/query). This class only helps them: no story stands twice on a page, a
  * pinned story comes first, and the database is asked less. Without the plugin the lists go on working.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\News;
+namespace Mantrio\News;
 
-use Blocklify\Builder\Frame;
-use Blocklify\Builder\Preview;
-use Blocklify\Patterns\Library;
+use Mantrio\Builder\Frame;
+use Mantrio\Builder\Preview;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,8 +24,8 @@ final class Stories {
 	/**
 	 * Stands in the header until the visit, because the header is drawn long before.
 	 */
-	const TODAY   = '<!--bk:today-->';
-	const NOTHING = '<!--bk:nothing-->';
+	const TODAY   = '<!--mantrio:today-->';
+	const NOTHING = '<!--mantrio:nothing-->';
 
 	/**
 	 * Posts this page has shown so far.
@@ -211,7 +211,7 @@ final class Stories {
 	 * @return array
 	 */
 	public static function query( $args, $block ) {
-		$query = isset( $block->context['query']['blocklify'] ) ? (array) $block->context['query']['blocklify'] : null;
+		$query = isset( $block->context['query']['mantrio'] ) ? (array) $block->context['query']['mantrio'] : null;
 
 		if ( null === $query ) {
 			return $args;
@@ -255,7 +255,7 @@ final class Stories {
 			return $args;
 		}
 
-		$args['blocklify_stories'] = $id;
+		$args['mantrio_stories'] = $id;
 
 		$topic = isset( $block->context['query']['taxQuery']['category'][0] ) ? (int) $block->context['query']['taxQuery']['category'][0] : 0;
 		$leave = empty( $query['fresh'] ) ? array() : self::$before[ $id ];
@@ -295,7 +295,7 @@ final class Stories {
 
 		$is_done = true;
 		$post    = get_queried_object();
-		$lists   = $post instanceof \WP_Post ? substr_count( $post->post_content, '"blocklify":{' ) : 0;
+		$lists   = $post instanceof \WP_Post ? substr_count( $post->post_content, '"mantrio":{' ) : 0;
 
 		if ( $lists > 2 ) {
 			update_post_thumbnail_cache( new \WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 40, 5 * $lists ), 'ignore_sticky_posts' => true, 'no_found_rows' => true ) ) );
@@ -331,7 +331,7 @@ final class Stories {
 	public static function nothing( $html, $block ) {
 		$id = isset( $block['attrs']['queryId'] ) ? (int) $block['attrs']['queryId'] : 0;
 
-		if ( empty( $block['attrs']['query']['blocklify']['fresh'] ) || ! empty( $block['attrs']['query']['blocklify']['after'] ) || empty( self::$before[ $id ] ) || false !== strpos( $html, '<li' ) ) {
+		if ( empty( $block['attrs']['query']['mantrio']['fresh'] ) || ! empty( $block['attrs']['query']['mantrio']['after'] ) || empty( self::$before[ $id ] ) || false !== strpos( $html, '<li' ) ) {
 			return $html;
 		}
 
@@ -346,7 +346,7 @@ final class Stories {
 	 * @return string
 	 */
 	public static function without_nothing( $html, $block ) {
-		if ( false === strpos( $html, self::NOTHING ) || ! isset( $block['attrs']['className'] ) || ! preg_match( '/(?<!\S)bk-section(?!\S)/', (string) $block['attrs']['className'] ) ) {
+		if ( false === strpos( $html, self::NOTHING ) || ! isset( $block['attrs']['className'] ) || ! preg_match( '/(?<!\S)mantrio-section(?!\S)/', (string) $block['attrs']['className'] ) ) {
 			return $html;
 		}
 
@@ -370,7 +370,7 @@ final class Stories {
 			return 0;
 		}
 
-		$found = get_posts( array_merge( $args, array( 'post__in' => $sticky, 'post__not_in' => array(), 'offset' => 0, 'posts_per_page' => 1, 'fields' => 'ids', 'blocklify_stories' => null ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
+		$found = get_posts( array_merge( $args, array( 'post__in' => $sticky, 'post__not_in' => array(), 'offset' => 0, 'posts_per_page' => 1, 'fields' => 'ids', 'mantrio_stories' => null ) ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams
 
 		return $found ? (int) $found[0] : 0;
 	}
@@ -383,7 +383,7 @@ final class Stories {
 	 * @return int 0 when the newest may stand there, or none of the last ones has a photo.
 	 */
 	private static function with_photo( $args ) {
-		$found = get_posts( array_merge( $args, array( 'offset' => 0, 'posts_per_page' => 8, 'blocklify_stories' => null ) ) );
+		$found = get_posts( array_merge( $args, array( 'offset' => 0, 'posts_per_page' => 8, 'mantrio_stories' => null ) ) );
 
 		foreach ( $found as $post ) {
 			if ( has_post_thumbnail( $post ) ) {
@@ -401,10 +401,10 @@ final class Stories {
 	 * @param \WP_Query $query
 	 */
 	public static function seen( $post, $query = null ) {
-		if ( $query instanceof \WP_Query && null !== $query->get( 'blocklify_stories', null ) ) {
+		if ( $query instanceof \WP_Query && null !== $query->get( 'mantrio_stories', null ) ) {
 			self::$shown[ $post->ID ] = $post->ID;
 
-			self::$lists[ $query->get( 'blocklify_stories' ) ][ $post->ID ] = $post->ID;
+			self::$lists[ $query->get( 'mantrio_stories' ) ][ $post->ID ] = $post->ID;
 		}
 	}
 
@@ -417,7 +417,7 @@ final class Stories {
 	 * @return string
 	 */
 	public static function stay( $html, $parsed, $block = null ) {
-		if ( ! $block || empty( $block->context['query']['blocklify']['pages'] ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		if ( ! $block || empty( $block->context['query']['mantrio']['pages'] ) || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			return $html;
 		}
 
@@ -528,44 +528,44 @@ final class Stories {
 	 * @return string
 	 */
 	public static function css() {
-		return '.bk-stories .wp-block-post-template{margin-block:0}.bk-loop .wp-block-post-template{margin-inline:0;padding:0}.bk-loop.bk-cards .wp-block-post.wp-block-post:not(:has(.wp-block-post-featured-image)){border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:var(--bk-radius,14px);background:none}'
-			. '.bk-stories .wp-block-post{min-width:0}'
-			. '.bk-storyhead a{text-decoration:none!important}.bk-storyhead a:hover{text-decoration:underline!important}'
-			. '.bk-section .wp-block-columns:has(.bk-stories){gap:36px clamp(28px,4vw,52px);margin-bottom:0}.bk-section .wp-block-columns:has(.bk-line){gap:8px 24px}'
+		return '.mantrio-stories .wp-block-post-template{margin-block:0}.mantrio-loop .wp-block-post-template{margin-inline:0;padding:0}.mantrio-loop.mantrio-cards .wp-block-post.wp-block-post:not(:has(.wp-block-post-featured-image)){border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:var(--mantrio-radius,14px);background:none}'
+			. '.mantrio-stories .wp-block-post{min-width:0}'
+			. '.mantrio-storyhead a{text-decoration:none!important}.mantrio-storyhead a:hover{text-decoration:underline!important}'
+			. '.mantrio-section .wp-block-columns:has(.mantrio-stories){gap:36px clamp(28px,4vw,52px);margin-bottom:0}.mantrio-section .wp-block-columns:has(.mantrio-line){gap:8px 24px}'
 			// One story alone needs no empty column beside it.
-			. '.bk-section .wp-block-column:has(>.bk-stories):not(:has(.wp-block-post)){display:none}'
-			. '.bk-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a{text-decoration:none}'
-			. '.bk-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em}'
-			. '.bk-stories .wp-block-post-title{overflow-wrap:break-word;text-wrap:pretty}'
-			. '.bk-stories .wp-block-post-excerpt p{margin:0}'
-			. '.bk-stories .bk-thumb{flex:0 0 clamp(84px,26%,128px);margin:0}[dir=rtl] .bk-stories .bk-thumb{margin:0 12px 0 0!important}'
-			. '.bk-stories .bk-words{flex:1 1 0;min-width:0}'
-			. '.bk-cards .wp-block-post-template{gap:clamp(34px,4vw,48px) clamp(20px,2.6vw,32px)}.bk-cards.is-small .wp-block-post-template{gap:28px 24px;--bk-gap:24px}'
+			. '.mantrio-section .wp-block-column:has(>.mantrio-stories):not(:has(.wp-block-post)){display:none}'
+			. '.mantrio-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a{text-decoration:none}'
+			. '.mantrio-stories :is(.wp-block-post-title,.wp-block-post-author-name,.wp-block-post-terms) a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.14em}'
+			. '.mantrio-stories .wp-block-post-title{overflow-wrap:break-word;text-wrap:pretty}'
+			. '.mantrio-stories .wp-block-post-excerpt p{margin:0}'
+			. '.mantrio-stories .mantrio-thumb{flex:0 0 clamp(84px,26%,128px);margin:0}[dir=rtl] .mantrio-stories .mantrio-thumb{margin:0 12px 0 0!important}'
+			. '.mantrio-stories .mantrio-words{flex:1 1 0;min-width:0}'
+			. '.mantrio-cards .wp-block-post-template{gap:clamp(34px,4vw,48px) clamp(20px,2.6vw,32px)}.mantrio-cards.is-small .wp-block-post-template{gap:28px 24px;--mantrio-gap:24px}'
 			// WordPress counts columns with a gap that classic themes do not have.
-			. '.bk-stories[class*=bk-in-] .wp-block-post-template{grid-template-columns:repeat(auto-fill,minmax(max(min(var(--bk-min,16rem),100%),calc((100% - (var(--bk-n) - 1)*var(--bk-gap,52px))/var(--bk-n))),1fr))}'
-			. '.bk-cards{--bk-gap:32px}.bk-line{--bk-gap:28px}.bk-in-2{--bk-n:2;--bk-min:19rem}.bk-in-3{--bk-n:3}.bk-in-4{--bk-n:4;--bk-min:13rem}.is-small.bk-in-2{--bk-min:11rem}'
-			. '.bk-rows .wp-block-post-template.is-layout-grid{gap:0 clamp(24px,4vw,52px)}.bk-rows[class*=bk-in-] .wp-block-post{display:grid}.bk-line .wp-block-post-template{gap:12px 28px}'
-			. ':is(.bk-journal,.bk-column,.bk-rows:not([class*=bk-in-])) .wp-block-post:last-child>*{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}'
+			. '.mantrio-stories[class*=mantrio-in-] .wp-block-post-template{grid-template-columns:repeat(auto-fill,minmax(max(min(var(--mantrio-min,16rem),100%),calc((100% - (var(--mantrio-n) - 1)*var(--mantrio-gap,52px))/var(--mantrio-n))),1fr))}'
+			. '.mantrio-cards{--mantrio-gap:32px}.mantrio-line{--mantrio-gap:28px}.mantrio-in-2{--mantrio-n:2;--mantrio-min:19rem}.mantrio-in-3{--mantrio-n:3}.mantrio-in-4{--mantrio-n:4;--mantrio-min:13rem}.is-small.mantrio-in-2{--mantrio-min:11rem}'
+			. '.mantrio-rows .wp-block-post-template.is-layout-grid{gap:0 clamp(24px,4vw,52px)}.mantrio-rows[class*=mantrio-in-] .wp-block-post{display:grid}.mantrio-line .wp-block-post-template{gap:12px 28px}'
+			. ':is(.mantrio-journal,.mantrio-column,.mantrio-rows:not([class*=mantrio-in-])) .wp-block-post:last-child>*{margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}'
 			// An odd one at the end fills its row.
-			. '@media (min-width:782px){.bk-cards.is-small .wp-block-post:last-child:nth-child(odd){grid-column:1/-1}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.bk-story:not(:has(>.wp-block-group__inner-container)),.bk-story>.wp-block-group__inner-container){display:flex;gap:24px}.bk-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.wp-block-post-featured-image,.wp-block-post-featured-image+*){flex:1 1 0;margin-bottom:0!important}}'
+			. '@media (min-width:782px){.mantrio-cards.is-small .wp-block-post:last-child:nth-child(odd){grid-column:1/-1}.mantrio-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.mantrio-story:not(:has(>.wp-block-group__inner-container)),.mantrio-story>.wp-block-group__inner-container){display:flex;gap:24px}.mantrio-cards.is-small .wp-block-post:last-child:nth-child(odd):not(:only-child) :is(.wp-block-post-featured-image,.wp-block-post-featured-image+*){flex:1 1 0;margin-bottom:0!important}}'
 			// First story of a column.
-			. '.bk-column .wp-block-post:not(:first-child) .wp-block-post-featured-image{display:none}'
-			. '.bk-column .wp-block-post:first-child .wp-block-post-title{font-size:21px!important;line-height:1.28!important}'
+			. '.mantrio-column .wp-block-post:not(:first-child) .wp-block-post-featured-image{display:none}'
+			. '.mantrio-column .wp-block-post:first-child .wp-block-post-title{font-size:21px!important;line-height:1.28!important}'
 			// Without a photo.
-			. '.bk-cards .wp-block-post:not(:has(.wp-block-post-featured-image)){box-sizing:border-box;padding:22px 24px 26px;border-top:3px solid currentColor;background:color-mix(in srgb,currentColor 6%,transparent)}'
-			. '.bk-cards .wp-block-post:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(23px,2.1vw,27px)!important;line-height:1.24!important}'
-			. '.bk-first:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.08!important}'
+			. '.mantrio-cards .wp-block-post:not(:has(.wp-block-post-featured-image)){box-sizing:border-box;padding:22px 24px 26px;border-top:3px solid currentColor;background:color-mix(in srgb,currentColor 6%,transparent)}'
+			. '.mantrio-cards .wp-block-post:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(23px,2.1vw,27px)!important;line-height:1.24!important}'
+			. '.mantrio-first:not(:has(.wp-block-post-featured-image)) .wp-block-post-title{font-size:clamp(34px,4.6vw,60px)!important;line-height:1.08!important}'
 			// None of them has a photo: no empty place beside the list, but one below the other.
-			. '.bk-section .wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image))){display:block}'
-			. '.wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image)))>.wp-block-column+.wp-block-column{margin-top:clamp(28px,3.4vw,44px);--bk-n:4}'
-			. '.wp-block-columns:has(.bk-first .wp-block-post:not(:has(.wp-block-post-featured-image))) .bk-rows .wp-block-post-template{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 clamp(24px,4vw,52px)}'
+			. '.mantrio-section .wp-block-columns:has(.mantrio-first .wp-block-post:not(:has(.wp-block-post-featured-image))){display:block}'
+			. '.wp-block-columns:has(.mantrio-first .wp-block-post:not(:has(.wp-block-post-featured-image)))>.wp-block-column+.wp-block-column{margin-top:clamp(28px,3.4vw,44px);--mantrio-n:4}'
+			. '.wp-block-columns:has(.mantrio-first .wp-block-post:not(:has(.wp-block-post-featured-image))) .mantrio-rows .wp-block-post-template{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 clamp(24px,4vw,52px)}'
 			// One line of headlines, to swipe on small screens.
-			. '.bk-line .wp-block-post-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}'
-			. '@media (max-width:781px){.bk-line .wp-block-post-template{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline-end:-24px;padding-inline-end:24px}.bk-line .wp-block-post{flex:0 0 min(74%,300px);scroll-snap-align:start}}'
-			. '.bk-stories .wp-block-query-pagination{gap:6px}'
-			. '.bk-stories .wp-block-query-pagination :is(a,.page-numbers){display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;box-sizing:border-box;border-radius:min(var(--bk-button-radius,10px),22px);text-decoration:none}'
-			. '.bk-stories .wp-block-query-pagination a:hover{text-decoration:underline}'
-			. '.bk-stories .wp-block-query-pagination .current{outline:1px solid currentColor;font-weight:700}'
-			. '.bk-stories .wp-block-query-pagination .dots{min-width:0;padding:0 4px}';
+			. '.mantrio-line .wp-block-post-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}'
+			. '@media (max-width:781px){.mantrio-line .wp-block-post-template{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline-end:-24px;padding-inline-end:24px}.mantrio-line .wp-block-post{flex:0 0 min(74%,300px);scroll-snap-align:start}}'
+			. '.mantrio-stories .wp-block-query-pagination{gap:6px}'
+			. '.mantrio-stories .wp-block-query-pagination :is(a,.page-numbers){display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;box-sizing:border-box;border-radius:min(var(--mantrio-button-radius,10px),22px);text-decoration:none}'
+			. '.mantrio-stories .wp-block-query-pagination a:hover{text-decoration:underline}'
+			. '.mantrio-stories .wp-block-query-pagination .current{outline:1px solid currentColor;font-weight:700}'
+			. '.mantrio-stories .wp-block-query-pagination .dots{min-width:0;padding:0 4px}';
 	}
 }

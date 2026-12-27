@@ -35,7 +35,7 @@ export const ShareDialog = ( { share, act, save, onClose, notes } ) => {
 		return ok;
 	};
 	const copy = async ( e ) => {
-		const field = e.currentTarget.closest( '.bk-copy' ).querySelector( 'input' );
+		const field = e.currentTarget.closest( '.mantrio-copy' ).querySelector( 'input' );
 		let done = false;
 		try {
 			await window.navigator.clipboard.writeText( share.url );
@@ -55,14 +55,14 @@ export const ShareDialog = ( { share, act, save, onClose, notes } ) => {
 		{ share && ! share.on && <>
 			<p>{ __( 'With a link your customer, partner or team sees the website before it is live, on any device and without an account. They can leave notes right on the page, and you find them here.', 'mantrabrain-starter-sites' ) }</p>
 			{ days }
-			<p className="bk-muted">{ __( 'Whoever has the link can open it. Search engines are told to stay away. Nobody can change anything.', 'mantrabrain-starter-sites' ) }</p>
+			<p className="mantrio-muted">{ __( 'Whoever has the link can open it. Search engines are told to stay away. Nobody can change anything.', 'mantrabrain-starter-sites' ) }</p>
 		</> }
 		{ share?.on && <>
-			<div className="bk-copy"><input type="text" readOnly value={ share.url } aria-label={ __( 'Link', 'mantrabrain-starter-sites' ) } onFocus={ ( e ) => e.target.select() } /><Button icon="copy" onClick={ copy }>{ __( 'Copy', 'mantrabrain-starter-sites' ) }</Button></div>
-			<p className="bk-muted">{ sprintf( /* translators: %s: date */ __( 'It works until %s and always shows what is saved in the studio. Everybody with the link can read the notes.', 'mantrabrain-starter-sites' ), share.until ) }</p>
+			<div className="mantrio-copy"><input type="text" readOnly value={ share.url } aria-label={ __( 'Link', 'mantrabrain-starter-sites' ) } onFocus={ ( e ) => e.target.select() } /><Button icon="copy" onClick={ copy }>{ __( 'Copy', 'mantrabrain-starter-sites' ) }</Button></div>
+			<p className="mantrio-muted">{ sprintf( /* translators: %s: date */ __( 'It works until %s and always shows what is saved in the studio. Everybody with the link can read the notes.', 'mantrabrain-starter-sites' ), share.until ) }</p>
 			{ days }
 			<Toggle label={ __( 'Send me a mail when there are notes', 'mantrabrain-starter-sites' ) } help={ __( 'One an hour at most.', 'mantrabrain-starter-sites' ) } checked={ share.mail } onChange={ ( v ) => run( { do: 'mail', mail: v } ) } />
-			<div className="bk-row">
+			<div className="mantrio-row">
 				{ share.notes.length > 0 && <Button small icon="message-square" onClick={ notes }>{ sprintf( /* translators: %d: number */ __( 'Read the notes (%d)', 'mantrabrain-starter-sites' ), share.notes.length ) }</Button> }
 				<Button small icon="refresh-cw" busy={ busy === 'renew' } onClick={ async () => ( await run( { do: 'renew' } ) ) && toast( __( 'There is a new link. The one before no longer works.', 'mantrabrain-starter-sites' ) ) }>{ __( 'Make a new link', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
@@ -79,9 +79,9 @@ export const Notes = ( { doc, share, act, show } ) => {
 	if ( ! list.length ) {
 		return null;
 	}
-	return <section className="bk-notes" aria-label={ __( 'Notes from others', 'mantrabrain-starter-sites' ) }>
+	return <section className="mantrio-notes" aria-label={ __( 'Notes from others', 'mantrabrain-starter-sites' ) }>
 		<h3>{ __( 'Notes from others', 'mantrabrain-starter-sites' ) }</h3>
-		{ ! shown.length && <p className="bk-muted">{ __( 'All notes are done.', 'mantrabrain-starter-sites' ) }</p> }
+		{ ! shown.length && <p className="mantrio-muted">{ __( 'All notes are done.', 'mantrabrain-starter-sites' ) }</p> }
 		<ul>{ shown.map( ( n ) => {
 			const page = doc.pages.find( ( p ) => p.id === n.page );
 			const item = page?.sections.find( ( s ) => s.id === n.section ) || ( [ 'header', 'footer' ].includes( n.section ) && ( doc.parts?.find( ( p ) => p.key === page?.[ n.section ] ) || doc[ n.section ] ) );
@@ -95,11 +95,11 @@ export const Notes = ( { doc, share, act, show } ) => {
 				</header>
 				<p tabIndex={ n.text.length > 280 ? 0 : undefined }>{ n.text }</p>
 				<footer>
-					{ page ? <button type="button" className="bk-linkish" onClick={ () => show( page.id, item ? n.section : '' ) }>{ place ? `${ page.title } › ${ place }` : page.title }</button> : <span className="bk-muted">{ __( 'The page is gone', 'mantrabrain-starter-sites' ) }</span> }
+					{ page ? <button type="button" className="mantrio-linkish" onClick={ () => show( page.id, item ? n.section : '' ) }>{ place ? `${ page.title } › ${ place }` : page.title }</button> : <span className="mantrio-muted">{ __( 'The page is gone', 'mantrabrain-starter-sites' ) }</span> }
 					{ ! n.done && <Button small icon="check" onClick={ () => act( { do: 'done', note: n.id } ) }>{ __( 'Done', 'mantrabrain-starter-sites' ) }</Button> }
 				</footer>
 			</li>;
 		} ) }</ul>
-		{ done > 0 && <button type="button" className="bk-linkish" onClick={ () => setAll( ! all ) }>{ all ? __( 'Hide what is done', 'mantrabrain-starter-sites' ) : sprintf( /* translators: %d: number */ __( 'Show what is done (%d)', 'mantrabrain-starter-sites' ), done ) }</button> }
+		{ done > 0 && <button type="button" className="mantrio-linkish" onClick={ () => setAll( ! all ) }>{ all ? __( 'Hide what is done', 'mantrabrain-starter-sites' ) : sprintf( /* translators: %d: number */ __( 'Show what is done (%d)', 'mantrabrain-starter-sites' ), done ) }</button> }
 	</section>;
 };

@@ -9,13 +9,13 @@
  * a fingerprint of itself, and the visitor only sends the signed fingerprint. So forms work in pages, popups and patterns,
  * and on pages a cache has kept for months.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Forms;
+namespace Mantrio\Forms;
 
-use Blocklify\Core\Text;
-use Blocklify\Core\Settings;
+use Mantrio\Core\Text;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,10 +24,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Form {
 
-	const BLOCK  = 'blocklify-ai/form';
-	const TYPE   = 'blocklify_message';
-	const ACTION = 'blocklify_ai_form';
-	const KNOWN  = 'blocklify_ai_form_';
+	const BLOCK  = 'mantrio/form';
+	const TYPE   = 'mantrio-message';
+	const ACTION = 'mantrio_form';
+	const KNOWN  = 'mantrio_form_';
 
 	/**
 	 * Hooks.
@@ -44,10 +44,10 @@ final class Form {
 	 * The block.
 	 */
 	public static function register() {
-		wp_register_style( 'blocklify-ai-form', false, array(), BLOCKLIFY_AI_VERSION );
-		wp_add_inline_style( 'blocklify-ai-form', self::css() );
-		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/form-block.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-form-block', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_register_style( 'mantrio-form', false, array(), MANTRIO_VERSION );
+		wp_add_inline_style( 'mantrio-form', self::css() );
+		wp_register_script( 'mantrio-form-block', plugins_url( 'assets/form-block.js', MANTRIO_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Mantrio\Blocks\Group::SCRIPT ), MANTRIO_VERSION . '.' . filemtime( MANTRIO_DIR . 'assets/form-block.js' ), true );
+		wp_set_script_translations( 'mantrio-form-block', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 
 		$text = array( 'type' => 'string', 'default' => '' );
 		$bool = array( 'type' => 'boolean', 'default' => false );
@@ -57,7 +57,7 @@ final class Form {
 			array(
 				'api_version'           => 3,
 				'title'                 => __( 'Form', 'mantrabrain-starter-sites' ),
-				'category'              => \Blocklify\Blocks\Group::SLUG,
+				'category'              => \Mantrio\Blocks\Group::SLUG,
 				'icon'                  => 'email',
 				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'mantrabrain-starter-sites' ),
 				'keywords'              => array( 'contact', 'form', 'newsletter', 'booking' ),
@@ -78,8 +78,8 @@ final class Form {
 					'inline'   => $bool,
 				),
 				'supports'              => array( 'html' => false, 'multiple' => true ),
-				'style_handles'         => array( 'blocklify-ai-form' ),
-				'editor_script_handles' => array( 'blocklify-ai-form-block' ),
+				'style_handles'         => array( 'mantrio-form' ),
+				'editor_script_handles' => array( 'mantrio-form-block' ),
 				'render_callback'       => array( __CLASS__, 'render' ),
 			)
 		);
@@ -100,7 +100,7 @@ final class Form {
 			$starts[] = array( 'name' => $slug, 'title' => $start['title'], 'description' => $start['text'], 'attributes' => array( 'fields' => $fields, 'button' => $start['button'], 'thanks' => $start['thanks'], 'formname' => $start['title'] ) );
 		}
 
-		wp_add_inline_script( 'blocklify-ai-form-block', 'window.blocklifyAiForm=' . wp_json_encode( array( 'kinds' => Questions::kinds(), 'starts' => $starts ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'mantrio-form-block', 'window.mantrioForm=' . wp_json_encode( array( 'kinds' => Questions::kinds(), 'starts' => $starts ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 
 	/**
@@ -128,7 +128,7 @@ final class Form {
 	 * @return string
 	 */
 	public static function of_section( $d, $tone, $email = '', $more = array() ) {
-		$plain = array( \Blocklify\Patterns\Library::class, 'plain' );
+		$plain = array( \Mantrio\Patterns\Library::class, 'plain' );
 
 		return self::markup(
 			array_merge(
@@ -165,40 +165,40 @@ final class Form {
 	 * @return string
 	 */
 	private static function css() {
-		return '.bk-form{container-type:inline-size;margin:0;text-align:start;--f:var(--bk-primary,#1f5eff);--o:var(--bk-on-primary,#fff)}'
-			. '.bk-form.is-dark{--f:#fff;--o:var(--bk-dark,#10131a)}.bk-form.is-brand{--f:var(--bk-on-primary,#fff);--o:var(--bk-primary,#1f5eff)}'
-			. '.bk-form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}'
-			. '.bk-form__grid>*{grid-column:1/-1;min-width:0}'
-			. '@container (min-width:420px){.bk-form .bk-form__grid>.is-half{grid-column:auto}}'
-			. '.bk-form p,.bk-form fieldset{margin:0;padding:0;border:0;min-width:0}'
-			. '.bk-form label,.bk-form legend{display:block;margin:0 0 6px;padding:0;font-size:.95rem;font-weight:600;line-height:1.4;color:inherit}'
-			. '.bk-form .bk-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:50px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--bk-button-radius,10px),14px);background-color:transparent;color:inherit;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
-			. '.bk-form textarea.bk-form__in{min-height:132px;resize:vertical}'
-			. '.bk-form select.bk-form__in{appearance:none;padding-inline-end:42px;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23808080\' stroke-width=\'2.4\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 13px center/18px}[dir=rtl] .bk-form select.bk-form__in{background-position:left 13px center}'
-			. '.bk-form select option{background:#fff;color:#16181d}'
-			. '.bk-form:is(.is-dark,.is-brand) :is(input,select){color-scheme:dark}'
+		return '.mantrio-form{container-type:inline-size;margin:0;text-align:start;--f:var(--mantrio-primary,#1f5eff);--o:var(--mantrio-on-primary,#fff)}'
+			. '.mantrio-form.is-dark{--f:#fff;--o:var(--mantrio-dark,#10131a)}.mantrio-form.is-brand{--f:var(--mantrio-on-primary,#fff);--o:var(--mantrio-primary,#1f5eff)}'
+			. '.mantrio-form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}'
+			. '.mantrio-form__grid>*{grid-column:1/-1;min-width:0}'
+			. '@container (min-width:420px){.mantrio-form .mantrio-form__grid>.is-half{grid-column:auto}}'
+			. '.mantrio-form p,.mantrio-form fieldset{margin:0;padding:0;border:0;min-width:0}'
+			. '.mantrio-form label,.mantrio-form legend{display:block;margin:0 0 6px;padding:0;font-size:.95rem;font-weight:600;line-height:1.4;color:inherit}'
+			. '.mantrio-form .mantrio-form__in{box-sizing:border-box;display:block;width:100%;max-width:none;min-height:50px;height:auto;margin:0;padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:min(var(--mantrio-button-radius,10px),14px);background-color:transparent;color:inherit;font-family:inherit;font-size:1rem;line-height:1.4;box-shadow:none}'
+			. '.mantrio-form textarea.mantrio-form__in{min-height:132px;resize:vertical}'
+			. '.mantrio-form select.mantrio-form__in{appearance:none;padding-inline-end:42px;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23808080\' stroke-width=\'2.4\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E") no-repeat right 13px center/18px}[dir=rtl] .mantrio-form select.mantrio-form__in{background-position:left 13px center}'
+			. '.mantrio-form select option{background:#fff;color:#16181d}'
+			. '.mantrio-form:is(.is-dark,.is-brand) :is(input,select){color-scheme:dark}'
 			// The icon of the browser is black, also on a dark page.
-			. '.bk-form ::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:0;background:currentColor;opacity:.75;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Cpath d=\'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\'/%3E%3C/svg%3E") center/18px 18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Cpath d=\'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\'/%3E%3C/svg%3E") center/18px 18px no-repeat}'
-			. '.bk-form [type=time]::-webkit-calendar-picker-indicator{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10\'/%3E%3Cpath d=\'M12 6v6l4 2\'/%3E%3C/svg%3E") center/18px 18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10\'/%3E%3Cpath d=\'M12 6v6l4 2\'/%3E%3C/svg%3E") center/18px 18px no-repeat}'
-			. '.bk-form input[type=file].bk-form__in{padding:9px 10px}.bk-form ::file-selector-button{margin-inline-end:12px;padding:6px 12px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.9rem;cursor:pointer}'
-			. '.bk-form .bk-form__in:focus{outline:2px solid var(--f);outline-offset:1px}'
-			. '.bk-form .bk-form__pick{display:flex;align-items:flex-start;gap:10px;margin:0;padding:6px 0;font-weight:400;font-size:1rem;cursor:pointer}'
-			. '.bk-form .bk-form__pick input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:.1em 0 0;padding:0;accent-color:var(--f)}'
-			. '.bk-form .bk-form__pick input:focus-visible{outline:2px solid var(--f);outline-offset:2px}'
-			. '.bk-form .bk-form__pick a,.bk-form__note a{color:inherit;text-decoration:underline}'
-			. '.bk-form button{justify-self:start;min-height:48px;margin:0;padding:13px 26px;border:0;border-radius:var(--bk-button-radius,10px);background:var(--f);color:var(--o);font:inherit;font-weight:600;line-height:1.4;text-transform:none;letter-spacing:0;cursor:pointer}'
-			. '.bk-form button:hover{filter:brightness(.92)}'
-			. '.bk-form button:focus-visible{outline:2px solid currentColor;outline-offset:3px}.bk-form:is(.is-dark,.is-brand) button:focus-visible{outline-color:var(--f)}'
-			. '.bk-form__note{font-size:.875rem;font-weight:400}.bk-form label+.bk-form__note,.bk-form legend+.bk-form__note{margin:-2px 0 8px;opacity:.85}'
-			. '.bk-form .bk-form__bad{margin:6px 0 0;padding:5px 10px;border-radius:6px;background:#fbe9e6;color:#8c1f15;font-size:.9rem;font-weight:600}'
-			. '.bk-form [aria-invalid=true]{border:2px solid #c0362c}'
-			. '.bk-form .bk-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.bk-form .bk-form__error a{color:inherit;text-decoration:underline}.bk-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
-			. '.bk-form .bk-form__done{padding:20px;border-radius:var(--bk-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
-			. '.bk-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
-			. '@container (min-width:420px){.bk-form.is-inline .bk-form__grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.bk-form.is-inline .bk-form__grid>:is(.is-first,.bk-form__send){grid-column:auto}}'
-			. '.bk-form__send{display:grid}'
+			. '.mantrio-form ::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:0;background:currentColor;opacity:.75;cursor:pointer;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Cpath d=\'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\'/%3E%3C/svg%3E") center/18px 18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Cpath d=\'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\'/%3E%3C/svg%3E") center/18px 18px no-repeat}'
+			. '.mantrio-form [type=time]::-webkit-calendar-picker-indicator{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10\'/%3E%3Cpath d=\'M12 6v6l4 2\'/%3E%3C/svg%3E") center/18px 18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1.8\' stroke-linecap=\'round\'%3E%3Ccircle cx=\'12\' cy=\'12\' r=\'10\'/%3E%3Cpath d=\'M12 6v6l4 2\'/%3E%3C/svg%3E") center/18px 18px no-repeat}'
+			. '.mantrio-form input[type=file].mantrio-form__in{padding:9px 10px}.mantrio-form ::file-selector-button{margin-inline-end:12px;padding:6px 12px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.9rem;cursor:pointer}'
+			. '.mantrio-form .mantrio-form__in:focus{outline:2px solid var(--f);outline-offset:1px}'
+			. '.mantrio-form .mantrio-form__pick{display:flex;align-items:flex-start;gap:10px;margin:0;padding:6px 0;font-weight:400;font-size:1rem;cursor:pointer}'
+			. '.mantrio-form .mantrio-form__pick input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:.1em 0 0;padding:0;accent-color:var(--f)}'
+			. '.mantrio-form .mantrio-form__pick input:focus-visible{outline:2px solid var(--f);outline-offset:2px}'
+			. '.mantrio-form .mantrio-form__pick a,.mantrio-form__note a{color:inherit;text-decoration:underline}'
+			. '.mantrio-form button{justify-self:start;min-height:48px;margin:0;padding:13px 26px;border:0;border-radius:var(--mantrio-button-radius,10px);background:var(--f);color:var(--o);font:inherit;font-weight:600;line-height:1.4;text-transform:none;letter-spacing:0;cursor:pointer}'
+			. '.mantrio-form button:hover{filter:brightness(.92)}'
+			. '.mantrio-form button:focus-visible{outline:2px solid currentColor;outline-offset:3px}.mantrio-form:is(.is-dark,.is-brand) button:focus-visible{outline-color:var(--f)}'
+			. '.mantrio-form__note{font-size:.875rem;font-weight:400}.mantrio-form label+.mantrio-form__note,.mantrio-form legend+.mantrio-form__note{margin:-2px 0 8px;opacity:.85}'
+			. '.mantrio-form .mantrio-form__bad{margin:6px 0 0;padding:5px 10px;border-radius:6px;background:#fbe9e6;color:#8c1f15;font-size:.9rem;font-weight:600}'
+			. '.mantrio-form [aria-invalid=true]{border:2px solid #c0362c}'
+			. '.mantrio-form .mantrio-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.mantrio-form .mantrio-form__error a{color:inherit;text-decoration:underline}.mantrio-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
+			. '.mantrio-form .mantrio-form__done{padding:20px;border-radius:var(--mantrio-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
+			. '.mantrio-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
+			. '@container (min-width:420px){.mantrio-form.is-inline .mantrio-form__grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.mantrio-form.is-inline .mantrio-form__grid>:is(.is-first,.mantrio-form__send){grid-column:auto}}'
+			. '.mantrio-form__send{display:grid}'
 			// Between other blocks, in themes that leave no room. Sections have their own.
-			. ':where(.entry-content,.wp-block-post-content,.is-layout-constrained)>.bk-form.bk-form:where(:not(.bk-section *)){margin-block:24px}';
+			. ':where(.entry-content,.wp-block-post-content,.is-layout-constrained)>.mantrio-form.mantrio-form:where(:not(.mantrio-section *)){margin-block:24px}';
 	}
 
 	/*
@@ -311,7 +311,7 @@ final class Form {
 		static $count = 0;
 
 		$n      = ++$count;
-		$id     = 'bk-form-' . $n;
+		$id     = 'mantrio-form-' . $n;
 		$post   = is_singular() ? get_queried_object_id() : (int) get_the_ID();
 		$state  = self::state( $n );
 		$form   = self::define( $attrs );
@@ -320,12 +320,12 @@ final class Form {
 		$known  = self::remember( $form );
 		// Who only corrects something is no robot, however fast it goes.
 		$time   = isset( $state['time'] ) ? $state['time'] : time();
-		$open   = '<%s class="bk-form' . $tone . ( $inline ? ' is-inline' : '' ) . '" id="' . esc_attr( $id ) . '"';
+		$open   = '<%s class="mantrio-form' . $tone . ( $inline ? ' is-inline' : '' ) . '" id="' . esc_attr( $id ) . '"';
 
 		if ( ! empty( $state['done'] ) ) {
 			$thanks = $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' );
 
-			return sprintf( $open, 'div' ) . '><p class="bk-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>';
+			return sprintf( $open, 'div' ) . '><p class="mantrio-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>';
 		}
 
 		$errors   = isset( $state['errors'] ) ? $state['errors'] : array();
@@ -336,7 +336,7 @@ final class Form {
 		$policy   = get_the_privacy_policy_link();
 		$is_look  = defined( 'REST_REQUEST' ) && REST_REQUEST && is_user_logged_in();
 		$guard    = $is_look ? '' : Guard::box( (bool) $tone );
-		$send     = '<div class="bk-form__send"><button type="submit">' . esc_html( $form['button'] ) . '</button></div>';
+		$send     = '<div class="mantrio-form__send"><button type="submit">' . esc_html( $form['button'] ) . '</button></div>';
 		// A page may say what the message is about.
 		$about    = isset( $attrs['message'] ) && ! isset( $state['values'] ) ? (string) $attrs['message'] : '';
 
@@ -364,13 +364,13 @@ final class Form {
 		// Whoever is signed in could draw a form of their own through the REST API and have the site send its mail. Such a form is only to look at.
 		$ticket  = $is_look ? '' : implode( '.', array( $known, $post, $n, $time, self::sign( $known, $post, $n, $time ) ) );
 
-		$note = $policy && ! $agrees ? '<p class="bk-form__note">' . $policy . '</p>' : '';
+		$note = $policy && ! $agrees ? '<p class="mantrio-form__note">' . $policy . '</p>' : '';
 
 		return sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
-			. '<input type="hidden" name="bk_form" value="' . esc_attr( $ticket ) . '">'
-			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'mantrabrain-starter-sites' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
-			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $guard . $note : $guard . $note . $send ) . '</div></form>';
+			. '<input type="hidden" name="mantrio_form" value="' . esc_attr( $ticket ) . '">'
+			. '<p class="mantrio-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'mantrabrain-starter-sites' ) . '<input type="text" name="mantrio_website" tabindex="-1" autocomplete="off"></label></p>'
+			. '<div class="mantrio-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $guard . $note : $guard . $note . $send ) . '</div></form>';
 	}
 
 	/**
@@ -383,7 +383,7 @@ final class Form {
 	 */
 	private static function summary( $state, $form, $id ) {
 		if ( ! empty( $state['error'] ) ) {
-			return '<p class="bk-form__error" role="alert">' . esc_html( $state['error'] ) . '</p>';
+			return '<p class="mantrio-form__error" role="alert">' . esc_html( $state['error'] ) . '</p>';
 		}
 
 		if ( empty( $state['errors'] ) ) {
@@ -399,7 +399,7 @@ final class Form {
 
 		$files = isset( $state['files'] ) && $state['files'] ? ' ' . __( 'You also have to choose your file again.', 'mantrabrain-starter-sites' ) : '';
 
-		return '<div class="bk-form__error" role="alert">' . esc_html( __( 'It was not sent yet. Please look at this again:', 'mantrabrain-starter-sites' ) . $files ) . '<ul>' . $list . '</ul></div>';
+		return '<div class="mantrio-form__error" role="alert">' . esc_html( __( 'It was not sent yet. Please look at this again:', 'mantrabrain-starter-sites' ) . $files ) . '<ul>' . $list . '</ul></div>';
 	}
 
 	/**
@@ -415,10 +415,10 @@ final class Form {
 	 */
 	private static function question( $q, $at, $value, $error, $policy, $first ) {
 		$kind  = $q['kind'];
-		$name  = 'bk_' . $q['key'];
+		$name  = 'mantrio_' . $q['key'];
 		$hint  = $q['hint'];
 		$label = nl2br( esc_html( $q['label'] ), false );
-		$spot  = preg_match( '/\{\{bk:([a-z0-9_.]+)\.label\}\}/', $q['label'], $m ) ? '<!--bk:' . $m[1] . '-->' : '';
+		$spot  = preg_match( '/\{\{mantrio:([a-z0-9_.]+)\.label\}\}/', $q['label'], $m ) ? '<!--mantrio:' . $m[1] . '-->' : '';
 
 		if ( 'file' === $kind ) {
 			/* translators: %s: size, for example 5 MB */
@@ -427,19 +427,19 @@ final class Form {
 
 		$tips   = trim( ( $hint ? $at . '-h ' : '' ) . ( $error ? $at . '-e' : '' ) );
 		$state  = ( $q['need'] && 'checks' !== $kind ? ' required' : '' ) . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . ( $error ? ' aria-invalid="true"' : '' );
-		$extra  = $q['need'] ? '' : ' <span class="bk-form__note">' . esc_html__( '(optional)', 'mantrabrain-starter-sites' ) . '</span>';
-		$hint   = $hint ? '<p class="bk-form__note" id="' . esc_attr( $at ) . '-h">' . esc_html( $hint ) . '</p>' : '';
-		$bad    = $error ? '<p class="bk-form__bad" id="' . esc_attr( $at ) . '-e">' . esc_html( $error ) . '</p>' : '';
-		$open   = '<div class="bk-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
+		$extra  = $q['need'] ? '' : ' <span class="mantrio-form__note">' . esc_html__( '(optional)', 'mantrabrain-starter-sites' ) . '</span>';
+		$hint   = $hint ? '<p class="mantrio-form__note" id="' . esc_attr( $at ) . '-h">' . esc_html( $hint ) . '</p>' : '';
+		$bad    = $error ? '<p class="mantrio-form__bad" id="' . esc_attr( $at ) . '-e">' . esc_html( $error ) . '</p>' : '';
+		$open   = '<div class="mantrio-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
 		$text   = is_string( $value ) ? $value : '';
-		$common = ' class="bk-form__in" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '"';
+		$common = ' class="mantrio-form__in" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '"';
 
 		// Part of a free layout: the note stands before the element it means. In a section: inside of it.
 		$open = $spot && substr_count( $m[1], '.' ) > 1 ? $spot . $open : $open . $spot;
 
 		if ( 'consent' === $kind ) {
-			return $open . '<label class="bk-form__pick"><input type="checkbox" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '" value="yes"' . checked( $text, 'yes', false ) . $state . '><span>' . $label . $extra . '</span></label>'
-				. ( $policy ? '<p class="bk-form__note" style="margin-inline-start:30px">' . $policy . '</p>' : '' ) . $bad . '</div>';
+			return $open . '<label class="mantrio-form__pick"><input type="checkbox" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '" value="yes"' . checked( $text, 'yes', false ) . $state . '><span>' . $label . $extra . '</span></label>'
+				. ( $policy ? '<p class="mantrio-form__note" style="margin-inline-start:30px">' . $policy . '</p>' : '' ) . $bad . '</div>';
 		}
 
 		if ( 'radio' === $kind || 'checks' === $kind ) {
@@ -447,7 +447,7 @@ final class Form {
 			foreach ( $q['options'] as $i => $option ) {
 				$plain = self::bare( $option );
 				$is_on = 'radio' === $kind ? $text === $plain : in_array( $plain, (array) $value, true );
-				$list .= '<label class="bk-form__pick"><input type="' . ( 'radio' === $kind ? 'radio' : 'checkbox' ) . '"' . ( $i ? '' : ' id="' . esc_attr( $at ) . '"' ) . ' name="' . esc_attr( $name . ( 'checks' === $kind ? '[]' : '' ) ) . '" value="' . esc_attr( $plain ) . '"' . checked( $is_on, true, false ) . ( 'radio' === $kind && $q['need'] ? ' required' : '' ) . '><span>' . esc_html( $option ) . '</span></label>';
+				$list .= '<label class="mantrio-form__pick"><input type="' . ( 'radio' === $kind ? 'radio' : 'checkbox' ) . '"' . ( $i ? '' : ' id="' . esc_attr( $at ) . '"' ) . ' name="' . esc_attr( $name . ( 'checks' === $kind ? '[]' : '' ) ) . '" value="' . esc_attr( $plain ) . '"' . checked( $is_on, true, false ) . ( 'radio' === $kind && $q['need'] ? ' required' : '' ) . '><span>' . esc_html( $option ) . '</span></label>';
 			}
 
 			return $open . '<fieldset' . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . '><legend>' . $label . $extra . '</legend>' . $hint . $list . '</fieldset>' . $bad . '</div>';
@@ -485,7 +485,7 @@ final class Form {
 	 * @return string
 	 */
 	private static function sign( ...$parts ) {
-		return substr( wp_hash( 'blocklify-form|' . implode( '|', $parts ) ), 0, 20 );
+		return substr( wp_hash( 'mantrio-form|' . implode( '|', $parts ) ), 0, 20 );
 	}
 
 	/**
@@ -496,8 +496,8 @@ final class Form {
 	 */
 	private static function state( $n ) {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Only a name to look up.
-		$key   = isset( $_GET['bk_form'] ) && is_string( $_GET['bk_form'] ) ? sanitize_key( wp_unslash( $_GET['bk_form'] ) ) : '';
-		$state = $key ? get_transient( 'blocklify_ai_sent_' . $key ) : null;
+		$key   = isset( $_GET['mantrio_form'] ) && is_string( $_GET['mantrio_form'] ) ? sanitize_key( wp_unslash( $_GET['mantrio_form'] ) ) : '';
+		$state = $key ? get_transient( 'mantrio_sent_' . $key ) : null;
 
 		return is_array( $state ) && $state['n'] === $n ? $state : array();
 	}
@@ -507,7 +507,7 @@ final class Form {
 	 */
 	public static function fresh() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Only whether it is there.
-		if ( ! isset( $_GET['bk_form'] ) ) {
+		if ( ! isset( $_GET['mantrio_form'] ) ) {
 			return;
 		}
 
@@ -532,7 +532,7 @@ final class Form {
 			wp_die( esc_html( sprintf( __( 'Your files are too large together. Go back and choose smaller ones, up to %s each.', 'mantrabrain-starter-sites' ), size_format( Files::most() ) ) ), '', array( 'response' => 413, 'back_link' => true ) );
 		}
 
-		$parts  = explode( '.', isset( $_POST['bk_form'] ) && is_string( $_POST['bk_form'] ) ? sanitize_text_field( wp_unslash( $_POST['bk_form'] ) ) : '' );
+		$parts  = explode( '.', isset( $_POST['mantrio_form'] ) && is_string( $_POST['mantrio_form'] ) ? sanitize_text_field( wp_unslash( $_POST['mantrio_form'] ) ) : '' );
 		$is_old = 4 === count( $parts );
 		$known  = $is_old ? '' : sanitize_key( $parts[0] );
 		$parts  = $is_old ? $parts : array_slice( $parts, 1 );
@@ -570,10 +570,10 @@ final class Form {
 
 			if ( 'file' === $q['kind'] ) {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Files.
-				list( $files[ $key ], $error ) = Files::check( isset( $_FILES[ 'bk_' . $key ] ) ? $_FILES[ 'bk_' . $key ] : null, $q['need'] );
+				list( $files[ $key ], $error ) = Files::check( isset( $_FILES[ 'mantrio_' . $key ] ) ? $_FILES[ 'mantrio_' . $key ] : null, $q['need'] );
 			} else {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Questions.
-				list( $values[ $key ], $error ) = Questions::check( $q, isset( $_POST[ 'bk_' . $key ] ) ? wp_unslash( $_POST[ 'bk_' . $key ] ) : '' );
+				list( $values[ $key ], $error ) = Questions::check( $q, isset( $_POST[ 'mantrio_' . $key ] ) ? wp_unslash( $_POST[ 'mantrio_' . $key ] ) : '' );
 			}
 
 			if ( $error ) {
@@ -581,7 +581,7 @@ final class Form {
 			}
 		}
 
-		$is_robot = ! empty( $_POST['bk_website'] );
+		$is_robot = ! empty( $_POST['mantrio_website'] );
 		// phpcs:enable
 
 		$state = array( 'n' => $n, 'done' => true );
@@ -614,9 +614,9 @@ final class Form {
 		}
 
 		$key = strtolower( wp_generate_password( 20, false ) );
-		set_transient( 'blocklify_ai_sent_' . $key, $state, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'mantrio_sent_' . $key, $state, 10 * MINUTE_IN_SECONDS );
 
-		wp_safe_redirect( add_query_arg( 'bk_form', $key, self::back( $post ) ) . '#bk-form-' . $n, 303 );
+		wp_safe_redirect( add_query_arg( 'mantrio_form', $key, self::back( $post ) ) . '#mantrio-form-' . $n, 303 );
 		exit;
 	}
 
@@ -631,7 +631,7 @@ final class Form {
 		$from = $from ? wp_validate_redirect( $from, '' ) : '';
 
 		if ( $from && 0 === strpos( set_url_scheme( $from ), set_url_scheme( home_url( '/' ) ) ) && false === strpos( $from, '/wp-admin/' ) ) {
-			return remove_query_arg( 'bk_form', strtok( $from, '#' ) );
+			return remove_query_arg( 'mantrio_form', strtok( $from, '#' ) );
 		}
 
 		return $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' );
@@ -653,16 +653,16 @@ final class Form {
 		 *
 		 * @param int $most
 		 */
-		$most   = max( 1, (int) apply_filters( 'blocklify_ai_form_limit', 5 ) );
+		$most   = max( 1, (int) apply_filters( 'mantrio_form_limit', 5 ) );
 		$limits = array(
-			array( 'blocklify_ai_rate_' . substr( wp_hash( $from . '|' . $agent ), 0, 20 ), $most, 10 * MINUTE_IN_SECONDS ),
-			array( 'blocklify_ai_rate_' . substr( wp_hash( $from ), 0, 20 ), $most * 6, 10 * MINUTE_IN_SECONDS ),
+			array( 'mantrio_rate_' . substr( wp_hash( $from . '|' . $agent ), 0, 20 ), $most, 10 * MINUTE_IN_SECONDS ),
+			array( 'mantrio_rate_' . substr( wp_hash( $from ), 0, 20 ), $most * 6, 10 * MINUTE_IN_SECONDS ),
 		);
 
 		if ( $has_files ) {
 			// Nobody fills the disk through a form, and nobody uses up what all visitors have together.
-			$limits[] = array( 'blocklify_ai_rate_f' . substr( wp_hash( $from ), 0, 20 ), 10, HOUR_IN_SECONDS );
-			$limits[] = array( 'blocklify_ai_rate_files', 60, HOUR_IN_SECONDS );
+			$limits[] = array( 'mantrio_rate_f' . substr( wp_hash( $from ), 0, 20 ), 10, HOUR_IN_SECONDS );
+			$limits[] = array( 'mantrio_rate_files', 60, HOUR_IN_SECONDS );
 		}
 
 		return self::count( $limits );
@@ -676,7 +676,7 @@ final class Form {
 	private static function may_try() {
 		$from = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 
-		return self::count( array( array( 'blocklify_ai_rate_t' . substr( wp_hash( $from ), 0, 20 ), 20 * max( 1, (int) apply_filters( 'blocklify_ai_form_limit', 5 ) ), 10 * MINUTE_IN_SECONDS ) ) );
+		return self::count( array( array( 'mantrio_rate_t' . substr( wp_hash( $from ), 0, 20 ), 20 * max( 1, (int) apply_filters( 'mantrio_form_limit', 5 ) ), 10 * MINUTE_IN_SECONDS ) ) );
 	}
 
 	/**

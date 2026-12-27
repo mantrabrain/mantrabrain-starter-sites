@@ -2,12 +2,12 @@
 /**
  * Brings the look of a starter site: customizer settings, widgets, menus in their places and the front page.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Core\Text;
+use Mantrio\Core\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -214,7 +214,7 @@ final class Setup {
 
 		$ok = array( 'site_icon', 'woocommerce_', 'gutentor', get_template(), str_replace( '-', '_', get_template() ) );
 
-		foreach ( (array) apply_filters( 'blocklify_ai_import_options', $ok ) as $prefix ) {
+		foreach ( (array) apply_filters( 'mantrio_import_options', $ok ) as $prefix ) {
 			if ( $prefix && 0 === strpos( $name, $prefix ) ) {
 				return true;
 			}

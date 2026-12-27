@@ -3,12 +3,12 @@
  * What somebody changed in the studio and has not saved yet. The website itself stays as it was; the preview shows the draft,
  * and whoever comes back after a closed window can go on with it.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Settings;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Drafts {
 
-	const OPTION = 'blocklify_ai_draft_';
+	const OPTION = 'mantrio_draft_';
 
 	/**
 	 * Each person has a draft of their own.

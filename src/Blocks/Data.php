@@ -6,14 +6,14 @@
  * They stand in two places. A whole text, link or picture is bound with the block bindings of WordPress. A word inside a
  * sentence is a span with the name of the value; without the plugin the word stays that was there last.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Blocks;
+namespace Mantrio\Blocks;
 
-use Blocklify\Core\Access;
-use Blocklify\News\Types;
-use Blocklify\Patterns\Library;
+use Mantrio\Core\Access;
+use Mantrio\News\Types;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,8 +22,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Data {
 
-	const SOURCE = 'blocklify-ai/data';
-	const WORD   = 'data-bk-data=';
+	const SOURCE = 'mantrio/data';
+	const WORD   = 'data-mantrio-data=';
 
 	/**
 	 * Words the studio knows as {year} and the like.
@@ -140,7 +140,7 @@ final class Data {
 				$text  = isset( $facts[ $fact ] ) ? trim( (string) $facts[ $fact ] ) : '';
 
 				if ( '' !== $text && 'call' === $name ) {
-					return 'tel:' . \Blocklify\Lists\Values::dial( $text );
+					return 'tel:' . \Mantrio\Lists\Values::dial( $text );
 				}
 
 				return '' !== $text && 'write' === $name ? 'mailto:' . sanitize_email( $text ) : $text;
@@ -295,7 +295,7 @@ final class Data {
 	 * @return string
 	 */
 	public static function span( $key, $now ) {
-		return '<span class="bk-data" ' . self::WORD . '"' . esc_attr( $key ) . '">' . esc_html( $now ) . '</span>';
+		return '<span class="mantrio-data" ' . self::WORD . '"' . esc_attr( $key ) . '">' . esc_html( $now ) . '</span>';
 	}
 
 	/**
@@ -332,7 +332,7 @@ final class Data {
 
 				if ( '' === $value ) {
 					// "Hello, how are you" needs no space before the comma when there is no name.
-					return preg_match( '/\sdata-bk-other="([^"]*)"/', $m[2], $other ) && '' !== $other[1] ? $m[1] . $other[1] : '';
+					return preg_match( '/\sdata-mantrio-other="([^"]*)"/', $m[2], $other ) && '' !== $other[1] ? $m[1] . $other[1] : '';
 				}
 
 				return $m[1] . nl2br( esc_html( $value ), false );

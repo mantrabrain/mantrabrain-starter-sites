@@ -4,7 +4,7 @@
  *
  * Until the launch the lists in them are samples; the launch makes the lists and says so before.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;

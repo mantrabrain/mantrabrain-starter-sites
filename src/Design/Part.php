@@ -2,12 +2,12 @@
 /**
  * Design of one part of a free layout, or of one box. Like that of a section, it only keeps what was changed.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
-use Blocklify\Builder\Photos;
+use Mantrio\Builder\Photos;
 
 defined( 'ABSPATH' ) || exit;
 

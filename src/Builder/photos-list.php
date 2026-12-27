@@ -2,7 +2,7 @@
 /**
  * The photos that come with the plugin, all CC0 from the WordPress Photo Directory.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;

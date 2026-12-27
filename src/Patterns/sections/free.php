@@ -2,14 +2,14 @@
 /**
  * The free layout: boxes next to each other, and in each box whatever is needed, in any order.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Blocks\Extra;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
-use Blocklify\Patterns\Tone;
+use Mantrio\Blocks\Extra;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
+use Mantrio\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ $part  = array(
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large', 'huge' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
 	'look'       => array( 'type' => 'look', 'default' => array() ),
 );
-$part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form', 'formwindow' ) );
+$part += \Mantrio\Forms\Questions::fields( 'contact', array( 'form', 'formwindow' ) );
 
 /** One part of a box. */
 $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
@@ -71,7 +71,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 		return Blocks::group(
 			$html,
 			array(
-				'className' => trim( 'bk-size ' . $own ),
+				'className' => trim( 'mantrio-size ' . $own ),
 				'layout'    => array( 'type' => 'constrained', 'contentSize' => 'max(' . ( isset( $look['width'] ) ? $look['width'] : 100 ) . '%,120px)', 'justifyContent' => 'right' === $aside ? 'right' : ( $aside ? 'center' : 'left' ) ),
 			)
 		);
@@ -137,7 +137,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return $html ? Blocks::group( $html, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) ) : '';
 
 		case 'form':
-			$html = Blocks::group( \Blocklify\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
+			$html = Blocks::group( \Mantrio\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
 
 			return $is_last ? $html : $html . Blocks::space( 20 );
 
@@ -163,10 +163,10 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 				Blocks::row(
 					Blocks::group( Blocks::icon( 'file-down', 26 ), array( 'style' => array( 'color' => array( 'text' => $t->ink( 'accent' ) ) ) ) ) . Blocks::group( $html ),
 					'left',
-					array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
+					array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'mantrio-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
 				) . $t->buttons( array( 'button' => $p['button'] ? $p['button'] : __( 'Download', 'mantrabrain-starter-sites' ), 'button_url' => $p['file'] ? $p['file'] : '#' ), false, '0' ),
 				'space-between',
-				array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
+				array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'mantrio-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
 			);
 
 			return Blocks::group( $t->card( $html, '20px' ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => isset( $look['below'] ) || $is_last ? $under : '12px' ) ) ) ) );
@@ -183,7 +183,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			$size = isset( $look['size'] ) ? $look['size'] : ( 'disc' === $p['iconlook'] ? 56 : 40 );
 
 			return Blocks::row(
-				Blocks::icon( $p['icon'], $size, trim( ( 'disc' === $p['iconlook'] ? 'bk-pic-disc ' : '' ) . $own ) ),
+				Blocks::icon( $p['icon'], $size, trim( ( 'disc' === $p['iconlook'] ? 'mantrio-pic-disc ' : '' ) . $own ) ),
 				true === $aside ? 'center' : ( $aside ? 'right' : 'left' ),
 				array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'accent' ) ) ) )
 			);
@@ -218,7 +218,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 					Blocks::row(
 						Blocks::group( Blocks::icon( $p['icon'], 24 ), array( 'style' => array( 'color' => array( 'text' => $t->ink( 'accent' ) ) ) ) ) . Blocks::group( $html ),
 						'left',
-						array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) )
+						array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'mantrio-line', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) )
 					),
 					'20px'
 				),
@@ -239,7 +239,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			);
 			$t->part( array_diff_key( $look, array( 'size' => 1, 'color' => 1 ) ) );
 
-			return Blocks::group( $html . $t->small( $p['label'], 's', $center ), array( 'className' => 'bk-rating', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) );
+			return Blocks::group( $html . $t->small( $p['label'], 's', $center ), array( 'className' => 'mantrio-rating', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) ) );
 
 		case 'bar':
 			$t->part();
@@ -253,12 +253,12 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return Blocks::group(
 				Blocks::row( $t->text( $p['label'], 's', false, '0', 'heading' ) . $t->text( $p['percent'], 's', false, '0' ), 'space-between', array( 'nowrap' => true, 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '8px' ) ) ) ) )
 				. $thick( $t->color( 'line' ), $thick( $t->color( 'accent' ), '' ), array( 'layout' => array( 'type' => 'constrained', 'contentSize' => $part . '%', 'justifyContent' => 'left' ) ) ),
-				array( 'className' => trim( 'bk-level ' . $own ) ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
+				array( 'className' => trim( 'mantrio-level ' . $own ) ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ) ) )
 			);
 
 		case 'table':
 			$rows = array();
-			foreach ( explode( '<br>', preg_replace( '/\{\{bk:.*?\}\}|\{\{\/bk\}\}/', '', $p['cells'] ) ) as $line ) {
+			foreach ( explode( '<br>', preg_replace( '/\{\{mantrio:.*?\}\}|\{\{\/mantrio\}\}/', '', $p['cells'] ) ) as $line ) {
 				if ( '' !== trim( $line ) ) {
 					$rows[] = array_map( 'trim', array_slice( explode( '|', $line ), 0, 8 ) );
 				}
@@ -296,7 +296,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 		case 'way':
 			$t->part();
 
-			return Blocks::group( Blocks::block( 'blocklify-ai/way', array_filter( array( 'textAlign' => true === $aside ? 'center' : ( $aside ? 'right' : '' ) ) ) ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'text' ) ) ) ) );
+			return Blocks::group( Blocks::block( 'mantrio/way', array_filter( array( 'textAlign' => true === $aside ? 'center' : ( $aside ? 'right' : '' ) ) ) ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'text' ) ) ) ) );
 
 		case 'window':
 		case 'formwindow':
@@ -304,12 +304,12 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			$words = $t->title( $p['label'], 's', 2, false, $p['text'] || 'formwindow' === $p['kind'] ? '10px' : '0' ) . $t->text( $p['text'], 'm', false, 'formwindow' === $p['kind'] ? '20px' : '0' );
 
 			if ( 'formwindow' === $p['kind'] ) {
-				$words .= Blocks::group( \Blocklify\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
+				$words .= Blocks::group( \Mantrio\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
 			}
 			if ( '' === trim( $words ) || '' === trim( $p['opener'] ) ) {
 				return '';
 			}
-			$html = Blocks::block( 'blocklify-ai/window', array_filter( array( 'name' => trim( preg_replace( '/\{\{.*?\}\}/', '', Library::plain( $p['label'] ) ) ), 'shown' => Library::is_marked() ) ), trim( $t->buttons( array( 'button' => $p['opener'], 'button_url' => '#' ), $aside, '0' ) . $t->filled( $words, 'clamp(22px,4vw,36px)' ) ) );
+			$html = Blocks::block( 'mantrio/window', array_filter( array( 'name' => trim( preg_replace( '/\{\{.*?\}\}/', '', Library::plain( $p['label'] ) ) ), 'shown' => Library::is_marked() ) ), trim( $t->buttons( array( 'button' => $p['opener'], 'button_url' => '#' ), $aside, '0' ) . $t->filled( $words, 'clamp(22px,4vw,36px)' ) ) );
 
 			return $html . ( $gap ? Blocks::space( $gap ) : '' );
 
@@ -510,12 +510,12 @@ return array(
 				$html = '';
 				foreach ( $parts as $n => $line ) {
 					$line  = array_filter( $line );
-					$html .= count( $line ) < 2 ? implode( '', $line ) : Blocks::row( implode( '', $line ), true === $side ? 'center' : ( $side ? 'right' : 'left' ), array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px', 'margin' => array( 'top' => '0', 'bottom' => $n === count( $parts ) - 1 ? '0' : '18px' ) ) ) ) );
+					$html .= count( $line ) < 2 ? implode( '', $line ) : Blocks::row( implode( '', $line ), true === $side ? 'center' : ( $side ? 'right' : 'left' ), array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'mantrio-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px', 'margin' => array( 'top' => '0', 'bottom' => $n === count( $parts ) - 1 ? '0' : '18px' ) ) ) ) );
 				}
 
 				$is_box   = $d['boxed'] || $has_own || isset( $look['line'] ) || isset( $look['shade'] );
 				$is_under = isset( $look['under'] ) && $places;
-				$class    = trim( Tone::part_classes( array_intersect_key( $look, array( 'hide' => 1 ) ) ) . ( isset( $look['first'] ) ? ' bk-m-first' : '' ) );
+				$class    = trim( Tone::part_classes( array_intersect_key( $look, array( 'hide' => 1 ) ) ) . ( isset( $look['first'] ) ? ' mantrio-m-first' : '' ) );
 				$own      = $own || isset( $look['span'] ) || $is_under || $class;
 				$places[] = array(
 					'html'  => $is_box ? $tone->shaped( $html, $look, $has_own, $spot ) : $spot . $html,
@@ -555,7 +555,7 @@ return array(
 					foreach ( $row + array( '', '' ) as $side => $inner ) {
 						$columns[] = array( $inner, array( 'width' => $sizes[ $side ] ) );
 					}
-					$html .= Blocks::columns( $columns, $attrs + ( $n ? array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => 'var(--bk-gap,2em)' ) ) ) ) : array() ) );
+					$html .= Blocks::columns( $columns, $attrs + ( $n ? array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => 'var(--mantrio-gap,2em)' ) ) ) ) : array() ) );
 				}
 			} else {
 				$html = Blocks::grid( $boxes, (int) substr( $d['columns'], 3 ), $attrs );

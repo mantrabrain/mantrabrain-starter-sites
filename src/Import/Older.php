@@ -3,14 +3,14 @@
  * Some starter sites were made with earlier versions of Sikshya and Yatra, which kept courses and trips in another way.
  * This brings their courses and trips into the form the versions of today use.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Partners\Courses;
-use Blocklify\Partners\Partners;
-use Blocklify\Partners\Trips;
+use Mantrio\Partners\Courses;
+use Mantrio\Partners\Partners;
+use Mantrio\Partners\Trips;
 
 defined( 'ABSPATH' ) || exit;
 

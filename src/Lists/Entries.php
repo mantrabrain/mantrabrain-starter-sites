@@ -2,14 +2,14 @@
 /**
  * The entries of a list: reading, writing, samples, and files with many of them.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Core\Text;
-use Blocklify\Builder\Photos;
-use Blocklify\Import\Importer;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Photos;
+use Mantrio\Import\Importer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,15 +19,15 @@ defined( 'ABSPATH' ) || exit;
 final class Entries {
 
 	/** Recommended by the owner. */
-	const STAR = '_blocklify_ai_star';
+	const STAR = '_mantrio_star';
 
 	/** Number of the sample, as long as nobody has changed it. */
-	const SAMPLE = '_blocklify_ai_sample';
+	const SAMPLE = '_mantrio_sample';
 
 	/** Import from a file, so that it can be taken back. */
-	const BATCH = '_blocklify_ai_batch';
+	const BATCH = '_mantrio_batch';
 
-	const EXPORT = 'blocklify_ai_list_export';
+	const EXPORT = 'mantrio_list_export';
 
 	/**
 	 * Whether the plugin itself is writing.
@@ -72,7 +72,7 @@ final class Entries {
 	 * @param string    $name
 	 */
 	public static function own_fact( $rows, $id, $name ) {
-		if ( '_thumbnail_id' === $name || self::STAR === $name || 0 === strpos( $name, 'bk_' ) ) {
+		if ( '_thumbnail_id' === $name || self::STAR === $name || 0 === strpos( $name, 'mantrio_' ) ) {
 			self::own( (int) $id );
 		}
 	}
@@ -771,8 +771,8 @@ final class Entries {
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$temp  = wp_tempnam( 'blocklify-photo' );
-		$reply = \Blocklify\Core\Net::get( $url, array( 'timeout' => 10, 'stream' => true, 'filename' => $temp, 'limit_response_size' => 12 * MB_IN_BYTES ) );
+		$temp  = wp_tempnam( 'mantrio-photo' );
+		$reply = \Mantrio\Core\Net::get( $url, array( 'timeout' => 10, 'stream' => true, 'filename' => $temp, 'limit_response_size' => 12 * MB_IN_BYTES ) );
 
 		if ( is_wp_error( $reply ) || 200 !== (int) wp_remote_retrieve_response_code( $reply ) ) {
 			wp_delete_file( $temp );
@@ -797,7 +797,7 @@ final class Entries {
 			wp_delete_file( $temp );
 		}
 		if ( ! is_wp_error( $id ) ) {
-			update_post_meta( $id, '_blocklify_ai_url', Importer::url_key( $url ) );
+			update_post_meta( $id, '_mantrio_url', Importer::url_key( $url ) );
 		}
 
 		return $id;

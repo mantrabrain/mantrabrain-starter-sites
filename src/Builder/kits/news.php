@@ -4,7 +4,7 @@
  *
  * Required inside kits.php, with its short forms.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;

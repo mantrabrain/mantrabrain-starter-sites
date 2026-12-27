@@ -2,35 +2,35 @@
 /**
  * Lists of articles: the blog, a category, a tag, an author, a month, and what the search has found.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\News\Article;
+use Mantrio\News\Article;
 
 defined( 'ABSPATH' ) || exit;
 
-$blocklify_ai_count = (int) $GLOBALS['wp_query']->post_count;
-$blocklify_ai_kinds = array(
+$mantrio_count = (int) $GLOBALS['wp_query']->post_count;
+$mantrio_kinds = array(
 	array( is_category(), __( 'Category', 'mantrabrain-starter-sites' ) ),
 	array( is_tag(), __( 'Tag', 'mantrabrain-starter-sites' ) ),
 	array( is_author(), __( 'Author', 'mantrabrain-starter-sites' ) ),
 	array( is_date(), __( 'Archive', 'mantrabrain-starter-sites' ) ),
 );
-$blocklify_ai_kind  = '';
+$mantrio_kind  = '';
 
-foreach ( $blocklify_ai_kinds as $blocklify_ai_row ) {
-	$blocklify_ai_kind = $blocklify_ai_row[0] ? $blocklify_ai_row[1] : $blocklify_ai_kind;
+foreach ( $mantrio_kinds as $mantrio_row ) {
+	$mantrio_kind = $mantrio_row[0] ? $mantrio_row[1] : $mantrio_kind;
 }
 
 add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 ?>
-<div class="bk-wrap">
-	<header class="bk-top bk-listhead">
+<div class="mantrio-wrap">
+	<header class="mantrio-top mantrio-listhead">
 		<?php if ( is_author() && get_option( 'show_avatars' ) ) : ?>
 			<?php echo get_avatar( get_queried_object_id(), 88 ); ?>
 		<?php endif; ?>
 		<div>
-			<?php echo $blocklify_ai_kind ? '<p class="bk-kind">' . esc_html( $blocklify_ai_kind ) . '</p>' : ''; ?>
+			<?php echo $mantrio_kind ? '<p class="mantrio-kind">' . esc_html( $mantrio_kind ) . '</p>' : ''; ?>
 			<h1>
 				<?php
 				if ( is_search() ) {
@@ -45,14 +45,14 @@ add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 			</h1>
 			<?php
 			if ( ! is_paged() ) {
-				the_archive_description( '<div class="bk-about">', '</div>' );
+				the_archive_description( '<div class="mantrio-about">', '</div>' );
 			}
 			if ( is_search() ) {
 				Article::search();
 				if ( have_posts() ) {
-					$blocklify_ai_found = (int) $GLOBALS['wp_query']->found_posts;
+					$mantrio_found = (int) $GLOBALS['wp_query']->found_posts;
 					/* translators: %s: number of results */
-					echo '<p class="bk-kind">' . esc_html( sprintf( _n( '%s result', '%s results', $blocklify_ai_found, 'mantrabrain-starter-sites' ), number_format_i18n( $blocklify_ai_found ) ) ) . '</p>';
+					echo '<p class="mantrio-kind">' . esc_html( sprintf( _n( '%s result', '%s results', $mantrio_found, 'mantrabrain-starter-sites' ), number_format_i18n( $mantrio_found ) ) ) . '</p>';
 				}
 			}
 			?>
@@ -62,7 +62,7 @@ add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 	if ( ! have_posts() ) {
 		echo '<p>' . esc_html( is_search() ? __( 'Nothing was found. Try another word.', 'mantrabrain-starter-sites' ) : __( 'There is nothing here yet.', 'mantrabrain-starter-sites' ) ) . '</p>';
 	} elseif ( is_search() ) {
-		echo '<div class="bk-results">';
+		echo '<div class="mantrio-results">';
 		while ( have_posts() ) {
 			the_post();
 			Article::story( 'row' );
@@ -70,13 +70,13 @@ add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 		echo '</div>';
 	} else {
 		// With only a few articles, a large first one would look lonely.
-		if ( ! is_paged() && $blocklify_ai_count > 3 ) {
+		if ( ! is_paged() && $mantrio_count > 3 ) {
 			the_post();
 			Article::story( 'lead' );
-			$blocklify_ai_count--;
+			$mantrio_count--;
 		}
 
-		echo '<div class="bk-posts is-' . (int) Article::columns( $blocklify_ai_count ) . '">';
+		echo '<div class="mantrio-posts is-' . (int) Article::columns( $mantrio_count ) . '">';
 		while ( have_posts() ) {
 			the_post();
 			Article::story();

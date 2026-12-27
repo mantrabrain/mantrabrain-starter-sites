@@ -2,10 +2,10 @@
 /**
  * Writes native block markup, the way the block editor saves it.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -383,7 +383,7 @@ final class Blocks {
 		return self::group(
 			$html,
 			array(
-				'className' => 'bk-grid bk-gap-' . $gap . ( isset( $attrs['vertical'] ) ? ' bk-grid-middle' : '' ),
+				'className' => 'mantrio-grid mantrio-gap-' . $gap . ( isset( $attrs['vertical'] ) ? ' mantrio-grid-middle' : '' ),
 				'style'     => array( 'spacing' => array( 'blockGap' => $gap . 'px' ) ),
 				'layout'    => $per_row < 2 ? array( 'type' => 'grid', 'columnCount' => 1 ) : array( 'type' => 'grid', 'minimumColumnWidth' => max( 120, $least ) . 'px' ),
 			)
@@ -405,7 +405,7 @@ final class Blocks {
 			return self::flow( $items, self::$rules['cols'] ? self::$rules['cols'] : $per_row, $attrs );
 		}
 		if ( isset( self::$rules['gap'] ) ) {
-			$attrs['className']                     = 'bk-gap-' . self::$rules['gap'];
+			$attrs['className']                     = 'mantrio-gap-' . self::$rules['gap'];
 			$attrs['style']['spacing']['blockGap'] = array( 'top' => self::$rules['gap'] . 'px', 'left' => self::$rules['gap'] . 'px' );
 		}
 
@@ -420,7 +420,7 @@ final class Blocks {
 			$own = $attrs;
 
 			if ( $i ) {
-				$own['style']['spacing']['margin']['top'] = isset( self::$rules['gap'] ) ? self::$rules['gap'] . 'px' : 'var(--bk-gap,2em)';
+				$own['style']['spacing']['margin']['top'] = isset( self::$rules['gap'] ) ? self::$rules['gap'] . 'px' : 'var(--mantrio-gap,2em)';
 			}
 
 			$html .= self::columns( $row, $own );
@@ -452,7 +452,7 @@ final class Blocks {
 				)
 			),
 			array(
-				'className' => 'bk-slide' . ( $size ? ' is-' . $size : '' ),
+				'className' => 'mantrio-slide' . ( $size ? ' is-' . $size : '' ),
 				'style'     => array( 'spacing' => array( 'blockGap' => '24px' ) ),
 				'layout'    => array( 'type' => 'grid', 'minimumColumnWidth' => $least[ $size ] ),
 			)
@@ -490,11 +490,11 @@ final class Blocks {
 		foreach ( $rows as $i => $row ) {
 			$columns = array();
 			foreach ( $row as $box ) {
-				$class = 'bk-span-' . $box['span'] . ( ! empty( $box['half'] ) ? ' bk-m-half' : '' );
+				$class = 'mantrio-span-' . $box['span'] . ( ! empty( $box['half'] ) ? ' mantrio-m-half' : '' );
 				$inner = $box['html'][0]['html'];
 
 				if ( count( $box['html'] ) > 1 ) {
-					$class .= ' bk-stack';
+					$class .= ' mantrio-stack';
 					$inner  = implode(
 						'',
 						array_map(
@@ -507,12 +507,12 @@ final class Blocks {
 					);
 				}
 				if ( ! empty( $box['class'] ) ) {
-					$class .= count( $box['html'] ) > 1 ? ( false === strpos( $box['class'], 'bk-m-first' ) ? '' : ' bk-m-first' ) : ' ' . $box['class'];
+					$class .= count( $box['html'] ) > 1 ? ( false === strpos( $box['class'], 'mantrio-m-first' ) ? '' : ' mantrio-m-first' ) : ' ' . $box['class'];
 				}
 				$columns[] = array( $inner, array( 'width' => round( $box['span'] / 0.12, 2 ) . '%', 'className' => $class ) );
 			}
 
-			$own                                = $attrs + array( 'fixed' => true, 'className' => 'bk-mosaic-' . $gap );
+			$own                                = $attrs + array( 'fixed' => true, 'className' => 'mantrio-mosaic-' . $gap );
 			$own['style']['spacing']['blockGap'] = array( 'top' => $gap . 'px', 'left' => $gap . 'px' );
 			if ( $i ) {
 				$own['style']['spacing']['margin']['top'] = $gap . 'px';
@@ -532,7 +532,7 @@ final class Blocks {
 	 * @return string
 	 */
 	public static function icon( $name, $size, $class = '' ) {
-		$class = trim( 'bk-pic bk-pic-' . $name . ' ' . $class );
+		$class = trim( 'mantrio-pic mantrio-pic-' . $name . ' ' . $class );
 
 		return self::block( 'spacer', array( 'height' => $size . 'px', 'className' => $class ), '<div style="height:' . $size . 'px" aria-hidden="true" class="wp-block-spacer ' . $class . '"></div>' );
 	}
@@ -664,7 +664,7 @@ final class Blocks {
 	 * @param bool   $zoom   WordPress shows it large after a click. Not in the studio, where a click chooses it.
 	 * @return string
 	 */
-	public static function image( $photo, $ratio = '', $radius = 'var(--bk-radius,14px)', $zoom = false ) {
+	public static function image( $photo, $ratio = '', $radius = 'var(--mantrio-radius,14px)', $zoom = false ) {
 		if ( empty( $photo['url'] ) ) {
 			return '';
 		}
@@ -782,8 +782,8 @@ final class Blocks {
 
 		return self::block(
 			'table',
-			array( 'hasFixedLayout' => false, 'className' => 'bk-cells', 'style' => array( 'color' => array( 'text' => $color ) ) ),
-			'<figure class="wp-block-table bk-cells"><table' . self::html_attrs( $classes, $css ) . '>' . ( $head ? '<thead>' . $draw( $head, 'th' ) . '</thead>' : '' ) . '<tbody>' . $draw( $rows, 'td' ) . '</tbody></table></figure>'
+			array( 'hasFixedLayout' => false, 'className' => 'mantrio-cells', 'style' => array( 'color' => array( 'text' => $color ) ) ),
+			'<figure class="wp-block-table mantrio-cells"><table' . self::html_attrs( $classes, $css ) . '>' . ( $head ? '<thead>' . $draw( $head, 'th' ) . '</thead>' : '' ) . '<tbody>' . $draw( $rows, 'td' ) . '</tbody></table></figure>'
 		);
 	}
 
@@ -798,7 +798,7 @@ final class Blocks {
 	public static function social( $urls, $color, $justify ) {
 		$html = '';
 		foreach ( array_filter( $urls ) as $url ) {
-			$html .= self::block( 'social-link', array( 'url' => $url, 'service' => \Blocklify\Builder\Frame::service( $url ) ) );
+			$html .= self::block( 'social-link', array( 'url' => $url, 'service' => \Mantrio\Builder\Frame::service( $url ) ) );
 		}
 
 		return $html ? self::block(
@@ -877,7 +877,7 @@ final class Blocks {
 	public static function details( $question, $inner, $style ) {
 		list( $css, $classes ) = self::style( $style );
 
-		return self::block( 'details', array( 'className' => 'bk-opens', 'style' => $style ), '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'bk-opens' ), $classes ), $css ) . '><summary>' . self::text( $question ) . '</summary>' . trim( $inner ) . '</details>' );
+		return self::block( 'details', array( 'className' => 'mantrio-opens', 'style' => $style ), '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'mantrio-opens' ), $classes ), $css ) . '><summary>' . self::text( $question ) . '</summary>' . trim( $inner ) . '</details>' );
 	}
 
 	/**
@@ -910,11 +910,11 @@ final class Blocks {
 		list( $css, $classes ) = self::style( $style );
 
 		foreach ( $tabs as $i => $tab ) {
-			$attrs = ( $i ? array() : array( 'showContent' => true ) ) + array( 'className' => 'bk-opens', 'style' => $style );
-			$html .= self::block( 'details', $attrs, '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'bk-opens' ), $classes ), $css ) . ( $knows ? ' name="' . $name . '"' : '' ) . ( $i ? '' : ' open' ) . '><summary>' . self::text( $tab[0] ) . '</summary>' . trim( self::group( $tab[1], array( 'style' => array( 'typography' => array( 'fontWeight' => '400' ) ) ) ) ) . '</details>' );
+			$attrs = ( $i ? array() : array( 'showContent' => true ) ) + array( 'className' => 'mantrio-opens', 'style' => $style );
+			$html .= self::block( 'details', $attrs, '<details' . self::html_attrs( array_merge( array( 'wp-block-details', 'mantrio-opens' ), $classes ), $css ) . ( $knows ? ' name="' . $name . '"' : '' ) . ( $i ? '' : ' open' ) . '><summary>' . self::text( $tab[0] ) . '</summary>' . trim( self::group( $tab[1], array( 'style' => array( 'typography' => array( 'fontWeight' => '400' ) ) ) ) ) . '</details>' );
 		}
 
-		return $html ? self::group( $html, $knows ? array( 'className' => 'bk-tabs bk-tabs-' . count( $tabs ) ) : array() ) : '';
+		return $html ? self::group( $html, $knows ? array( 'className' => 'mantrio-tabs mantrio-tabs-' . count( $tabs ) ) : array() ) : '';
 	}
 
 	/**
@@ -1014,7 +1014,7 @@ final class Blocks {
 			$html .= self::group( $photo . ( '' !== $pair[1] ? self::paragraph( $pair[1], array( 'style' => array( 'typography' => array( 'fontSize' => '14px' ) ) ) ) : '' ) );
 		}
 
-		return self::row( $html, 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-ba', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) ) );
+		return self::row( $html, 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'mantrio-ba', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) ) );
 	}
 
 	/**
@@ -1024,7 +1024,7 @@ final class Blocks {
 	 * @return string
 	 */
 	public static function plugin( $part ) {
-		return 0 === strpos( $part, '[' ) ? self::block( 'shortcode', array(), $part ) : self::block( 'blocklify-ai/plugin', array( 'part' => $part ) );
+		return 0 === strpos( $part, '[' ) ? self::block( 'shortcode', array(), $part ) : self::block( 'mantrio/plugin', array( 'part' => $part ) );
 	}
 
 	/**
@@ -1034,7 +1034,7 @@ final class Blocks {
 	 * @return string
 	 */
 	public static function maybe( $part ) {
-		return self::group( self::plugin( $part ), array( 'className' => 'bk-maybe' ) );
+		return self::group( self::plugin( $part ), array( 'className' => 'mantrio-maybe' ) );
 	}
 
 	/**

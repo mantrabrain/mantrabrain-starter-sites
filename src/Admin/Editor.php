@@ -1,16 +1,16 @@
 <?php
 /**
- * Blocklify inside the block editor: a panel with sections and AI help. Also the way back from a page to the studio.
+ * Mantrio inside the block editor: a panel with sections and AI help. Also the way back from a page to the studio.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Admin;
+namespace Mantrio\Admin;
 
-use Blocklify\Builder\Sites;
-use Blocklify\Core\Access;
-use Blocklify\Core\Settings;
-use Blocklify\Patterns\Library;
+use Mantrio\Builder\Sites;
+use Mantrio\Core\Access;
+use Mantrio\Core\Settings;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +46,7 @@ final class Editor {
 
 			$page = array_search( (int) $post_id, array_map( 'intval', $entry['posts'] ), true );
 
-			return blocklify_ai_url( 'studio/' . $id . '/' . $page );
+			return mantrio_url( 'studio/' . $id . '/' . $page );
 		}
 
 		return '';
@@ -63,7 +63,7 @@ final class Editor {
 		if ( $url ) {
 			$bar->add_node(
 				array(
-					'id'    => 'blocklify-ai',
+					'id'    => 'mantrio',
 					'title' => __( 'Edit in Studio', 'mantrabrain-starter-sites' ),
 					'href'  => $url,
 				)
@@ -82,7 +82,7 @@ final class Editor {
 		$url = 'trash' === $post->post_status ? '' : self::studio_url( $post->ID );
 
 		if ( $url ) {
-			$actions['blocklify_ai'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Edit in Studio', 'mantrabrain-starter-sites' ) . '</a>';
+			$actions['mantrio'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Edit in Studio', 'mantrabrain-starter-sites' ) . '</a>';
 		}
 
 		return $actions;
@@ -105,9 +105,9 @@ final class Editor {
 			$needs[] = 'wp-edit-post';
 		}
 
-		wp_enqueue_script( 'blocklify-ai-editor', plugins_url( 'assets/editor.js', BLOCKLIFY_AI_FILE ), $needs, App::version( 'assets/editor.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-editor', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
-		wp_enqueue_style( 'blocklify-ai-editor', plugins_url( 'assets/editor.css', BLOCKLIFY_AI_FILE ), array( 'wp-components' ), App::version( 'assets/editor.css' ) );
+		wp_enqueue_script( 'mantrio-editor', plugins_url( 'assets/editor.js', MANTRIO_FILE ), $needs, App::version( 'assets/editor.js' ), true );
+		wp_set_script_translations( 'mantrio-editor', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
+		wp_enqueue_style( 'mantrio-editor', plugins_url( 'assets/editor.css', MANTRIO_FILE ), array( 'wp-components' ), App::version( 'assets/editor.css' ) );
 
 		$categories = array();
 		foreach ( Library::categories() as $slug => $category ) {
@@ -133,9 +133,9 @@ final class Editor {
 			'sections'   => $sections,
 			'categories' => $categories,
 			'studio'     => self::studio_url( get_the_ID() ),
-			'urls'       => array( 'app' => blocklify_ai_url(), 'ai' => blocklify_ai_url( 'settings/ai' ) ),
+			'urls'       => array( 'app' => mantrio_url(), 'ai' => mantrio_url( 'settings/ai' ) ),
 		);
 
-		wp_add_inline_script( 'blocklify-ai-editor', 'window.blocklifyAi=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_add_inline_script( 'mantrio-editor', 'window.mantrio=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
 }

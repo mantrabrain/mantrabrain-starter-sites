@@ -18,7 +18,7 @@
  * "title_selector" is for themes that do it without an action of its own.
  * They are left out on pages in the whole width, which have a title of their own.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;

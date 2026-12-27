@@ -2,13 +2,13 @@
 /**
  * Reads the starter sites from the MantraBrain demo server.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Core\Settings;
-use Blocklify\Themes\Registry;
+use Mantrio\Core\Settings;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -67,10 +67,10 @@ final class Remote {
 	 * @return array
 	 */
 	private static function catalogue( $folder, $refresh ) {
-		$key   = 'blocklify_ai_sites_' . $folder;
+		$key   = 'mantrio_sites_' . $folder;
 		$saved = get_option( $key );
 		$saved = is_array( $saved ) && isset( $saved['data'], $saved['time'], $saved['uri'] ) && self::uri() === $saved['uri'] ? $saved : null;
-		$error = get_transient( 'blocklify_ai_sites_error' );
+		$error = get_transient( 'mantrio_sites_error' );
 
 		if ( ! $refresh && $saved && time() - $saved['time'] < Settings::get( 'cache_hours' ) * HOUR_IN_SECONDS ) {
 			return $saved['data'];
@@ -91,7 +91,7 @@ final class Remote {
 
 		if ( is_wp_error( $data ) ) {
 			self::$is_down = 'http_request_failed' === $data->get_error_code();
-			set_transient( 'blocklify_ai_sites_error', $data->get_error_message(), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'mantrio_sites_error', $data->get_error_message(), 5 * MINUTE_IN_SECONDS );
 
 			return $saved ? $saved['data'] : array();
 		}
@@ -115,7 +115,7 @@ final class Remote {
 	 * @return string
 	 */
 	public static function last_error() {
-		return (string) get_transient( 'blocklify_ai_sites_error' );
+		return (string) get_transient( 'mantrio_sites_error' );
 	}
 
 	/**

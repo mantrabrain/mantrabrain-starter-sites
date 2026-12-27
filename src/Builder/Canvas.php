@@ -4,13 +4,13 @@
  *
  * Without the plugin WordPress falls back to the page template of the theme; the content stays as it is.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Settings;
-use Blocklify\Themes\Registry;
+use Mantrio\Core\Settings;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,11 +19,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Canvas {
 
-	const TEMPLATE        = 'blocklify-canvas';
-	const SEO_TITLE       = '_blocklify_ai_seo_title';
-	const SEO_DESCRIPTION = '_blocklify_ai_seo_description';
-	const SEO_HIDE        = '_blocklify_ai_seo_hide';
-	const SEO_IMAGE       = '_blocklify_ai_seo_image';
+	const TEMPLATE        = 'mantrio-canvas';
+	const SEO_TITLE       = '_mantrio_seo_title';
+	const SEO_DESCRIPTION = '_mantrio_seo_description';
+	const SEO_HIDE        = '_mantrio_seo_hide';
+	const SEO_IMAGE       = '_mantrio_seo_image';
 
 	/**
 	 * Hooks.
@@ -79,9 +79,9 @@ final class Canvas {
 		add_filter( 'get_block_templates', 'array_values' );
 
 		register_block_template(
-			'blocklify-ai//' . self::TEMPLATE,
+			'mantrio//' . self::TEMPLATE,
 			array(
-				'title'       => __( 'Blocklify: whole width', 'mantrabrain-starter-sites' ),
+				'title'       => __( 'Mantrio: whole width', 'mantrabrain-starter-sites' ),
 				'description' => __( 'Header, the page without its title, footer.', 'mantrabrain-starter-sites' ),
 				'post_types'  => array( 'page' ),
 				'content'     => '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' . "\n"
@@ -97,7 +97,7 @@ final class Canvas {
 	 */
 	public static function add_template( $templates ) {
 		if ( ! wp_is_block_theme() || ! function_exists( 'register_block_template' ) ) {
-			$templates[ self::TEMPLATE ] = __( 'Blocklify: whole width', 'mantrabrain-starter-sites' );
+			$templates[ self::TEMPLATE ] = __( 'Mantrio: whole width', 'mantrabrain-starter-sites' );
 		}
 
 		return $templates;
@@ -137,7 +137,7 @@ final class Canvas {
 
 		self::no_theme_title();
 
-		return BLOCKLIFY_AI_DIR . 'templates/canvas.php';
+		return MANTRIO_DIR . 'templates/canvas.php';
 	}
 
 	/**
@@ -171,7 +171,7 @@ final class Canvas {
 	 */
 	public static function body_class( $classes ) {
 		if ( self::is_canvas() ) {
-			$classes[] = 'bk-canvas-page';
+			$classes[] = 'mantrio-canvas-page';
 		}
 
 		return $classes;
@@ -185,9 +185,9 @@ final class Canvas {
 			return;
 		}
 
-		wp_register_style( 'blocklify-ai-canvas', false, array(), BLOCKLIFY_AI_VERSION );
-		wp_enqueue_style( 'blocklify-ai-canvas' );
-		wp_add_inline_style( 'blocklify-ai-canvas', self::css() );
+		wp_register_style( 'mantrio-canvas', false, array(), MANTRIO_VERSION );
+		wp_enqueue_style( 'mantrio-canvas' );
+		wp_add_inline_style( 'mantrio-canvas', self::css() );
 	}
 
 	/**
@@ -199,11 +199,11 @@ final class Canvas {
 		$theme = Registry::current();
 		$title = isset( $theme['title_selector'] ) ? preg_replace( '/[^\w .#>-]/', '', $theme['title_selector'] ) : '';
 
-		return ( $title ? '.bk-canvas-page ' . $title . '{display:none}' : '' )
-			. '.bk-canvas-page{overflow-x:clip}'
-			. '.bk-canvas{box-sizing:border-box;clear:both;float:none;flex:none;width:100vw;max-width:none;margin:0 calc(50% - 50vw);padding:0}'
-			. '.bk-canvas-page .bk-section{margin-top:0;margin-bottom:0;box-sizing:border-box}'
-			. '.bk-canvas-page :has(.bk-canvas):not(body):not(#page):not(.site):not(.wp-site-blocks){padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}';
+		return ( $title ? '.mantrio-canvas-page ' . $title . '{display:none}' : '' )
+			. '.mantrio-canvas-page{overflow-x:clip}'
+			. '.mantrio-canvas{box-sizing:border-box;clear:both;float:none;flex:none;width:100vw;max-width:none;margin:0 calc(50% - 50vw);padding:0}'
+			. '.mantrio-canvas-page .mantrio-section{margin-top:0;margin-bottom:0;box-sizing:border-box}'
+			. '.mantrio-canvas-page :has(.mantrio-canvas):not(body):not(#page):not(.site):not(.wp-site-blocks){padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}';
 	}
 
 	/**

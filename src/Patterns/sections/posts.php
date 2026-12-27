@@ -3,13 +3,13 @@
  * Entries of any kind on the site: articles, pages, products, events, whatever a plugin or a theme has added. They are lists
  * of WordPress itself, with the fields of the entries as normal texts.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Blocks\Data;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Blocks\Data;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,11 +72,11 @@ $list = static function ( $d, $t, $columns, $entry, $class ) {
 		$query['taxQuery']  = array( $tax => array( (int) $term ) );
 	}
 
-	$query['blocklify'] = array( 'quiet' => true ) + ( $pages ? array( 'pages' => true ) : array() );
+	$query['mantrio'] = array( 'quiet' => true ) + ( $pages ? array( 'pages' => true ) : array() );
 	$id                 = 10 * ( abs( crc32( (string) wp_json_encode( array( $query, $class ) ) ) ) % 100000 ) + 3;
 	$widths             = array( 1 => '', 2 => '19rem', 3 => '16rem', 4 => '13rem' );
 	$template           = array(
-		'style'  => array( 'spacing' => array( 'blockGap' => $columns > 1 || 'bk-cards' === $class ? '28px' : '0px' ) ),
+		'style'  => array( 'spacing' => array( 'blockGap' => $columns > 1 || 'mantrio-cards' === $class ? '28px' : '0px' ) ),
 		'layout' => $columns > 1 ? array( 'type' => 'grid', 'columnCount' => $columns, 'minimumColumnWidth' => $widths[ $columns ] ) : array( 'type' => 'default' ),
 	);
 	$more               = '';
@@ -90,7 +90,7 @@ $list = static function ( $d, $t, $columns, $entry, $class ) {
 	}
 
 	$none  = Blocks::block( 'query-no-results', array(), trim( Blocks::paragraph( esc_html__( 'There is nothing here yet.', 'mantrabrain-starter-sites' ) ) ) );
-	$class = 'bk-stories bk-loop ' . $class . ( $columns > 1 ? ' bk-in-' . $columns : '' );
+	$class = 'mantrio-stories mantrio-loop ' . $class . ( $columns > 1 ? ' mantrio-in-' . $columns : '' );
 
 	return Blocks::block( 'query', array( 'queryId' => $id, 'query' => $query, 'className' => $class ), '<div class="wp-block-query ' . $class . '" id="stories-' . $id . '">' . trim( Blocks::block( 'post-template', $template, trim( $entry ) ) . $more . $none ) . '</div>' );
 };
@@ -98,7 +98,7 @@ $list = static function ( $d, $t, $columns, $entry, $class ) {
 /** Title, text and fields of an entry. */
 $words = static function ( $d, $t, $size ) use ( $look, $value ) {
 	$html = $d['showdate'] ? Blocks::block( 'post-date', $look( $t->color( 'text' ), '14px', '6px' ) ) : '';
-	$html .= Blocks::block( 'post-title', array( 'level' => '' === $d['title'] ? 2 : 3, 'isLink' => true ) + $look( $t->color( 'heading' ), $size, '8px', array( 'fontWeight' => 'var(--bk-weight,700)', 'lineHeight' => '1.32' ) ) );
+	$html .= Blocks::block( 'post-title', array( 'level' => '' === $d['title'] ? 2 : 3, 'isLink' => true ) + $look( $t->color( 'heading' ), $size, '8px', array( 'fontWeight' => 'var(--mantrio-weight,700)', 'lineHeight' => '1.32' ) ) );
 
 	foreach ( $d['values'] as $row ) {
 		$html .= $row['key'] ? $value( $row, $t ) : '';
@@ -122,9 +122,9 @@ return array(
 		'needs'       => $needs,
 		'fields'      => $fields( 'The latest from us', 6, 'col3' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {
-			$entry = Blocks::group( ( $d['showphoto'] ? $photo( $t, '3/2' ) : '' ) . $words( $d, $t, '21px' ), array( 'className' => 'bk-story', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ) ) ) );
+			$entry = Blocks::group( ( $d['showphoto'] ? $photo( $t, '3/2' ) : '' ) . $words( $d, $t, '21px' ), array( 'className' => 'mantrio-story', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ) ) ) );
 
-			return $t->section( $t->intro( $d ) . $list( $d, $t, (int) substr( $d['columns'], 3 ), $entry, 'bk-cards' ) . $t->buttons( $d, true ) );
+			return $t->section( $t->intro( $d ) . $list( $d, $t, (int) substr( $d['columns'], 3 ), $entry, 'mantrio-cards' ) . $t->buttons( $d, true ) );
 		},
 	),
 	'posts-rows'  => array(
@@ -135,12 +135,12 @@ return array(
 		'fields'      => $fields( 'At a glance', 8, 'col1' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {
 			$entry = Blocks::row(
-				Blocks::group( $words( $d, $t, '19px' ), array( 'className' => 'bk-words' ) ) . ( $d['showphoto'] ? $photo( $t, '1', 'bk-thumb' ) : '' ),
+				Blocks::group( $words( $d, $t, '19px' ), array( 'className' => 'mantrio-words' ) ) . ( $d['showphoto'] ? $photo( $t, '1', 'mantrio-thumb' ) : '' ),
 				'space-between',
 				array( 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '18px' ), 'padding' => array( 'bottom' => '18px' ) ), 'border' => array( 'bottom' => array( 'color' => $t->color( 'line' ), 'width' => '1px', 'style' => 'solid' ) ) ) )
 			);
 
-			return $t->section( $t->intro( $d ) . $list( $d, $t, (int) substr( $d['columns'], 3 ), $entry, 'bk-rows' ) . $t->buttons( $d, false ) );
+			return $t->section( $t->intro( $d ) . $list( $d, $t, (int) substr( $d['columns'], 3 ), $entry, 'mantrio-rows' ) . $t->buttons( $d, false ) );
 		},
 	),
 );

@@ -2,10 +2,10 @@
 /**
  * Courses of Sikshya.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Partners;
+namespace Mantrio\Partners;
 
 defined( 'ABSPATH' ) || exit;
 

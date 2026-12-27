@@ -5,7 +5,7 @@
  * Without the plugin they are complete websites as well; the places for trips and courses then hold sections with words
  * and photos. Read by kits.php, which holds the short forms used here.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,12 +17,12 @@ $around = static function ( $header, $button, $url, $links, $tone ) {
 	);
 };
 
-$trips   = \Blocklify\Partners\Partners::active( 'trips' );
-$courses = \Blocklify\Partners\Partners::active( 'courses' );
+$trips   = \Mantrio\Partners\Partners::active( 'trips' );
+$courses = \Mantrio\Partners\Partners::active( 'courses' );
 
 // A search on a large photo needs something to find. Until then the website opens with words, so that visitors never meet a page without a beginning.
-$found_trips   = $trips && \Blocklify\Design\Needs::is_met( 'trips' );
-$found_courses = $courses && \Blocklify\Design\Needs::is_met( 'courses' );
+$found_trips   = $trips && \Mantrio\Design\Needs::is_met( 'trips' );
+$found_courses = $courses && \Mantrio\Design\Needs::is_met( 'courses' );
 
 $tours   = array( $s( 'services-photos', array( 'eyebrow' => '', 'title' => 'Where we go', 'items' => $items( $service, array( array( 'High paths', 'Five days on foot, with a warm bed every night.', 'ridge', 'Ask for dates', 'page:contact' ), array( 'Waterfalls', 'One long day, one good lunch, home before dark.', 'waterfall', 'Ask for dates', 'page:contact' ), array( 'Hill villages', 'Slow travel with people who live there.', 'hills', 'Ask for dates', 'page:contact' ) ) ) ), '', true ) );
 $lessons = array( $s( 'services-photos', array( 'eyebrow' => '', 'title' => 'What you can learn', 'items' => $items( $service, array( array( 'For beginners', 'We begin at the very start.', 'classroom', 'Ask a question', 'page:contact' ), array( 'For your work', 'Short lessons you can use on Monday.', 'desk', 'Ask a question', 'page:contact' ), array( 'For fun', 'Because you always wanted to.', 'studio', 'Ask a question', 'page:contact' ) ) ) ), '', true ) );

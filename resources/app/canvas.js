@@ -7,32 +7,32 @@ const svg = ( name, size = 16 ) => `<svg width="${ size }" height="${ size }" vi
 
 const pageCss = `
 /* room for the assistant below the last section */
-#bk-canvas{padding-bottom:calc(84px*var(--bk-k,1))}
-.bk-slot{position:relative}
-.bk-slot[data-bk-off]{opacity:.35}
-.bk-window.is-shown:not([data-bk-open])>.bk-window__in{display:none}
-.bk-slot.is-busy{opacity:.55;transition:opacity .2s}
-[data-bk-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
-[data-bk-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
-[data-bk-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
-[data-bk-missing]{opacity:.72;border-bottom:1.5px dashed currentColor}
-.bk-slot a{cursor:default}
-.bk-slot .bk-whole .wp-block-button__link::after{content:none!important}
-.bk-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
-img[src*="#bk:"]{cursor:pointer}
-.bk-form :is(input,select,textarea){pointer-events:none}
-.bk-form :is(label,button){cursor:default}
+#mantrio-canvas{padding-bottom:calc(84px*var(--mantrio-k,1))}
+.mantrio-slot{position:relative}
+.mantrio-slot[data-mantrio-off]{opacity:.35}
+.mantrio-window.is-shown:not([data-mantrio-open])>.mantrio-window__in{display:none}
+.mantrio-slot.is-busy{opacity:.55;transition:opacity .2s}
+[data-mantrio-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
+[data-mantrio-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
+[data-mantrio-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
+[data-mantrio-missing]{opacity:.72;border-bottom:1.5px dashed currentColor}
+.mantrio-slot a{cursor:default}
+.mantrio-slot .mantrio-whole .wp-block-button__link::after{content:none!important}
+.mantrio-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
+img[src*="#mantrio:"]{cursor:pointer}
+.mantrio-form :is(input,select,textarea){pointer-events:none}
+.mantrio-form :is(label,button){cursor:default}
 /* card and window of the announcement: open while they are chosen */
-.bk-slot[data-bk-section=announce]{position:static;opacity:1}
-.bk-slot[data-bk-pick] .bk-announce:is(.is-card,.is-window){display:block;z-index:2147470000}
-.bk-slot[data-bk-pick] .bk-announce.is-window{box-shadow:0 0 0 100vmax rgba(10,16,24,.55)}
-.bk-blank{display:grid;place-items:center;min-height:62vh;padding:40px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#4a5751}
+.mantrio-slot[data-mantrio-section=announce]{position:static;opacity:1}
+.mantrio-slot[data-mantrio-pick] .mantrio-announce:is(.is-card,.is-window){display:block;z-index:2147470000}
+.mantrio-slot[data-mantrio-pick] .mantrio-announce.is-window{box-shadow:0 0 0 100vmax rgba(10,16,24,.55)}
+.mantrio-blank{display:grid;place-items:center;min-height:62vh;padding:40px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#4a5751}
 `;
 const toolCss = `
 :host{all:initial}
 *{box-sizing:border-box}
-:host,button,div{font:500 13px/1.2 "BK Inter",system-ui,sans-serif}
-button{all:unset;font:500 13px/1.2 "BK Inter",system-ui,sans-serif;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:7px;color:inherit}
+:host,button,div{font:500 13px/1.2 "Mantrio Inter",system-ui,sans-serif}
+button{all:unset;font:500 13px/1.2 "Mantrio Inter",system-ui,sans-serif;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:7px;color:inherit}
 button:focus-visible{outline:2px solid #7fd6b1;outline-offset:1px}
 button[disabled]{opacity:.35;cursor:default}
 .frame{border-radius:1px;position:absolute;pointer-events:none;border:calc(2px*var(--k,1)) solid #0f7a55;z-index:2147480000}
@@ -57,7 +57,7 @@ button[disabled]{opacity:.35;cursor:default}
 .pull::before{content:"";position:absolute;inset-block:0;left:50%;width:calc(2px*var(--k,1));translate:-50% 0;border-radius:9px;background:#0f7a55;opacity:0;transition:opacity .15s}
 .pull::after{content:"";position:absolute;top:50%;left:50%;width:calc(7px*var(--k,1));height:calc(34px*var(--k,1));translate:-50% -50%;border-radius:9px;background:#0f7a55;box-shadow:0 0 0 calc(2px*var(--k,1)) #fff,0 2px 8px rgba(10,20,16,.35)}
 .pull:is(:hover,:focus-visible,.is-on)::before{opacity:1}.pull:is(:hover,.is-on)::after{background:#0b6245}.pull:focus-visible::after{box-shadow:0 0 0 calc(2px*var(--k,1)) #fff,0 0 0 calc(5px*var(--k,1)) #1fa377}
-.pull b{position:absolute;top:50%;left:50%;translate:-50% calc(-50% - 40px*var(--k,1));scale:var(--k,1);padding:6px 10px;border-radius:7px;background:#12211c;color:#fff;font:600 13px/1.2 "BK Inter",system-ui,sans-serif;white-space:nowrap}
+.pull b{position:absolute;top:50%;left:50%;translate:-50% calc(-50% - 40px*var(--k,1));scale:var(--k,1);padding:6px 10px;border-radius:7px;background:#12211c;color:#fff;font:600 13px/1.2 "Mantrio Inter",system-ui,sans-serif;white-space:nowrap}
 .drop{position:absolute;z-index:2147480004;background:#0f7a55;border-radius:4px;pointer-events:none}
 [hidden]{display:none!important}
 `;
@@ -71,10 +71,10 @@ const read = ( el, facts, onFact ) => {
 		if ( n.nodeType !== 1 ) {
 			return '';
 		}
-		if ( n.dataset.bkFact ) {
-			const name = n.dataset.bkFact;
+		if ( n.dataset.mantrioFact ) {
+			const name = n.dataset.mantrioFact;
 			const text = n.innerText.replace( /\u00a0/g, ' ' ).trim();
-			if ( ! text && ! n.hasAttribute( 'data-bk-missing' ) ) {
+			if ( ! text && ! n.hasAttribute( 'data-mantrio-missing' ) ) {
 				return '';
 			}
 			if ( text !== boot.fact_labels[ name ] && text !== String( facts[ name ] || '' ).trim() ) {
@@ -82,8 +82,8 @@ const read = ( el, facts, onFact ) => {
 			}
 			return '{' + name + '}';
 		}
-		if ( n.dataset.bkAuto ) {
-			return '{' + n.dataset.bkAuto + '}';
+		if ( n.dataset.mantrioAuto ) {
+			return '{' + n.dataset.mantrioAuto + '}';
 		}
 		if ( n.tagName === 'BR' ) {
 			return '<br>';
@@ -105,46 +105,46 @@ export class Mirror {
 	constructor( frame, on ) {
 		this.doc = frame.contentDocument;
 		this.win = frame.contentWindow;
-		this.root = this.doc.getElementById( 'bk-canvas' );
+		this.root = this.doc.getElementById( 'mantrio-canvas' );
 		if ( ! this.root ) {
 			return;
 		}
 		const style = this.doc.createElement( 'style' );
-		style.textContent = '.bk-slot[data-bk-off],.bk-window.is-shown>.bk-window__in{display:none}.bk-slot{cursor:pointer}[data-bk-missing]{opacity:.72}html{scrollbar-width:none}';
+		style.textContent = '.mantrio-slot[data-mantrio-off],.mantrio-window.is-shown>.mantrio-window__in{display:none}.mantrio-slot{cursor:pointer}[data-mantrio-missing]{opacity:.72}html{scrollbar-width:none}';
 		this.live = this.doc.createElement( 'style' );
 		this.doc.head.append( style, this.live );
 		this.doc.addEventListener( 'click', ( e ) => {
-			const slot = e.target.closest( '.bk-slot' );
-			if ( ! e.target.closest( 'summary' ) && ! e.target.closest( '.bk-head button' ) ) {
+			const slot = e.target.closest( '.mantrio-slot' );
+			if ( ! e.target.closest( 'summary' ) && ! e.target.closest( '.mantrio-head button' ) ) {
 				e.preventDefault();
 				e.stopPropagation();
 			}
-			slot && on.select( slot.dataset.bkSection );
+			slot && on.select( slot.dataset.mantrioSection );
 		}, true );
 		this.doc.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
 	}
 	all() {
-		return [ ...this.doc.querySelectorAll( '#bk-canvas>.bk-slot,body>.bk-slot' ) ];
+		return [ ...this.doc.querySelectorAll( '#mantrio-canvas>.mantrio-slot,body>.mantrio-slot' ) ];
 	}
 	slot( id ) {
-		return this.all().find( ( s ) => s.dataset.bkSection === id );
+		return this.all().find( ( s ) => s.dataset.mantrioSection === id );
 	}
 	sync( sections, frames ) {
-		const known = Object.fromEntries( [ ...this.root.querySelectorAll( ':scope>.bk-slot' ) ].map( ( s ) => [ s.dataset.bkSection, s ] ) );
+		const known = Object.fromEntries( [ ...this.root.querySelectorAll( ':scope>.mantrio-slot' ) ].map( ( s ) => [ s.dataset.mantrioSection, s ] ) );
 		sections.forEach( ( item, i ) => {
 			let slot = known[ item.id ];
 			if ( ! slot ) {
 				slot = this.doc.createElement( 'div' );
-				slot.className = 'bk-slot';
-				slot.dataset.bkSection = item.id;
+				slot.className = 'mantrio-slot';
+				slot.dataset.mantrioSection = item.id;
 			}
 			delete known[ item.id ];
-			const there = this.root.querySelectorAll( ':scope>.bk-slot' )[ i ];
+			const there = this.root.querySelectorAll( ':scope>.mantrio-slot' )[ i ];
 			there !== slot && this.root.insertBefore( slot, there || null );
-			slot.toggleAttribute( 'data-bk-off', ( item.design.hide || [] ).includes( 'mobile' ) );
+			slot.toggleAttribute( 'data-mantrio-off', ( item.design.hide || [] ).includes( 'mobile' ) );
 		} );
 		Object.values( known ).forEach( ( s ) => s.remove() );
-		frames.forEach( ( item ) => this.slot( item.id )?.toggleAttribute( 'data-bk-off', ( item.design.hide || [] ).includes( 'mobile' ) ) );
+		frames.forEach( ( item ) => this.slot( item.id )?.toggleAttribute( 'data-mantrio-off', ( item.design.hide || [] ).includes( 'mobile' ) ) );
 	}
 	draw( { html, css } ) {
 		if ( css ) {
@@ -156,14 +156,14 @@ export class Mirror {
 				const box = this.doc.createElement( 'template' );
 				box.innerHTML = code;
 				const fresh = box.content.firstElementChild;
-				fresh.toggleAttribute( 'data-bk-off', slot.hasAttribute( 'data-bk-off' ) );
+				fresh.toggleAttribute( 'data-mantrio-off', slot.hasAttribute( 'data-mantrio-off' ) );
 				slot.replaceWith( fresh );
 			}
 		} );
 	}
 	/* Words appear while they are written. */
 	write( id, path, html ) {
-		const field = this.slot( id )?.querySelector( `[data-bk-field="${ path }"]` );
+		const field = this.slot( id )?.querySelector( `[data-mantrio-field="${ path }"]` );
 		field && ( field.innerHTML = html );
 	}
 	show( id ) {
@@ -188,7 +188,7 @@ export class Canvas {
 	constructor( frame, on ) {
 		this.doc = frame.contentDocument;
 		this.win = frame.contentWindow;
-		this.root = this.doc.getElementById( 'bk-canvas' );
+		this.root = this.doc.getElementById( 'mantrio-canvas' );
 		this.on = on;
 		this.facts = {};
 		this.selected = '';
@@ -217,7 +217,7 @@ export class Canvas {
 		d.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
 		d.addEventListener( 'mousedown', ( e ) => {
 			// Before the button moves the cursor: was this text being written already?
-			this.writing = e.target.closest?.( '[data-bk-field]' ) === this.doc.activeElement && !! this.doc.activeElement;
+			this.writing = e.target.closest?.( '[data-mantrio-field]' ) === this.doc.activeElement && !! this.doc.activeElement;
 		}, true );
 		d.addEventListener( 'contextmenu', this.menu, true );
 		d.addEventListener( 'mousemove', this.hover, { passive: true } );
@@ -249,15 +249,15 @@ export class Canvas {
 			this.follow();
 			const top = this.slots().find( ( s ) => s.getBoundingClientRect().bottom > 1 );
 			const r = top?.getBoundingClientRect();
-			r && this.on.scroll( top.dataset.bkSection, Math.max( 0, -r.top ) / r.height, r.top > 1 );
+			r && this.on.scroll( top.dataset.mantrioSection, Math.max( 0, -r.top ) / r.height, r.top > 1 );
 		}, { passive: true } );
-		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.bkSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
+		this.win.addEventListener( 'scroll', () => ( [ 'header', 'announce' ].includes( this.selected ) || this.over?.dataset.mantrioSection === 'header' ) && this.win.requestAnimationFrame( () => this.place() ), { passive: true } );
 		this.prepare( this.doc );
 	}
 
 	/* The page is shown smaller than it is; the tools keep their size. */
 	setScale( scale ) {
-		this.doc?.documentElement.style.setProperty( '--bk-k', 1 / scale );
+		this.doc?.documentElement.style.setProperty( '--mantrio-k', 1 / scale );
 		this.host?.style.setProperty( '--k', Math.min( 2, 1 / scale ) );
 	}
 
@@ -267,7 +267,7 @@ export class Canvas {
 		this.size.observe( this.root );
 		[ ...this.slots(), ...this.frames() ].forEach( ( s ) => this.size.observe( s ) );
 		// It hangs in the window, not in the page.
-		const notice = this.doc.querySelector( '.bk-slot .bk-announce' );
+		const notice = this.doc.querySelector( '.mantrio-slot .mantrio-announce' );
 		notice && this.size.observe( notice );
 	}
 
@@ -282,18 +282,18 @@ export class Canvas {
 	}
 
 	slots() {
-		return [ ...this.root.querySelectorAll( ':scope > .bk-slot' ) ];
+		return [ ...this.root.querySelectorAll( ':scope > .mantrio-slot' ) ];
 	}
 	/* Header and footer, when the website brings its own. */
 	frames() {
-		return [ ...this.doc.querySelectorAll( 'body > .bk-slot' ) ];
+		return [ ...this.doc.querySelectorAll( 'body > .mantrio-slot' ) ];
 	}
 	slot( id ) {
-		return [ ...this.slots(), ...this.frames() ].find( ( s ) => s.dataset.bkSection === id );
+		return [ ...this.slots(), ...this.frames() ].find( ( s ) => s.dataset.mantrioSection === id );
 	}
 
 	prepare( root ) {
-		root.querySelectorAll( '[data-bk-field]' ).forEach( ( el ) => {
+		root.querySelectorAll( '[data-mantrio-field]' ).forEach( ( el ) => {
 			el.setAttribute( 'contenteditable', 'true' );
 			el.setAttribute( 'role', 'textbox' );
 			// Screen readers say what this is before they read it.
@@ -307,15 +307,15 @@ export class Canvas {
 		if ( ! this.root ) {
 			return [];
 		}
-		const known = Object.fromEntries( this.slots().map( ( s ) => [ s.dataset.bkSection, s ] ) );
+		const known = Object.fromEntries( this.slots().map( ( s ) => [ s.dataset.mantrioSection, s ] ) );
 		const missing = [];
-		this.root.querySelector( '.bk-blank' )?.remove();
+		this.root.querySelector( '.mantrio-blank' )?.remove();
 		sections.forEach( ( item, i ) => {
 			let slot = known[ item.id ];
 			if ( ! slot ) {
 				slot = this.doc.createElement( 'div' );
-				slot.className = 'bk-slot is-busy';
-				slot.dataset.bkSection = item.id;
+				slot.className = 'mantrio-slot is-busy';
+				slot.dataset.mantrioSection = item.id;
 				slot.style.minHeight = '240px';
 				missing.push( item.id );
 			}
@@ -323,12 +323,12 @@ export class Canvas {
 			if ( this.slots()[ i ] !== slot ) {
 				this.root.insertBefore( slot, this.slots()[ i ] || null );
 			}
-			slot.toggleAttribute( 'data-bk-off', ( item.design.hide || [] ).includes( device ) );
+			slot.toggleAttribute( 'data-mantrio-off', ( item.design.hide || [] ).includes( device ) );
 		} );
 		Object.values( known ).forEach( ( s ) => s.remove() );
 		if ( ! sections.length ) {
 			const blank = this.doc.createElement( 'div' );
-			blank.className = 'bk-blank';
+			blank.className = 'mantrio-blank';
 			blank.textContent = __( 'This page is still empty. Add the first section.', 'mantrabrain-starter-sites' );
 			this.root.append( blank );
 		}
@@ -352,7 +352,7 @@ export class Canvas {
 			const box = this.doc.createElement( 'template' );
 			box.innerHTML = code;
 			const fresh = box.content.firstElementChild;
-			fresh.toggleAttribute( 'data-bk-off', slot.hasAttribute( 'data-bk-off' ) );
+			fresh.toggleAttribute( 'data-mantrio-off', slot.hasAttribute( 'data-mantrio-off' ) );
 			this.prepare( fresh );
 			// A menu that is open stays open.
 			const opened = [ ...slot.querySelectorAll( ':popover-open' ) ].map( ( x ) => x.id );
@@ -369,14 +369,14 @@ export class Canvas {
 	/* Show what opens below an entry of the menu while it is edited. */
 	peek( id ) {
 		this.peeked = id;
-		this.slot( 'header' )?.querySelectorAll( '.bk-has' ).forEach( ( li ) => li.classList.toggle( 'is-peek', !! id && li.dataset.bkItem === id ) );
+		this.slot( 'header' )?.querySelectorAll( '.mantrio-has' ).forEach( ( li ) => li.classList.toggle( 'is-peek', !! id && li.dataset.mantrioItem === id ) );
 	}
 
 	setCss( css ) {
-		let style = this.doc.getElementById( 'bk-look' );
+		let style = this.doc.getElementById( 'mantrio-look' );
 		if ( ! style ) {
 			style = this.doc.createElement( 'style' );
-			style.id = 'bk-look';
+			style.id = 'mantrio-look';
 			this.doc.head.append( style );
 		}
 		style.textContent = css;
@@ -387,14 +387,14 @@ export class Canvas {
 		if ( ! this.root ) {
 			return;
 		}
-		const busy = this.doc.activeElement?.closest( '[data-bk-field]' );
-		this.doc.querySelectorAll( '[data-bk-fact]' ).forEach( ( el ) => {
-			const name = el.dataset.bkFact;
+		const busy = this.doc.activeElement?.closest( '[data-mantrio-field]' );
+		this.doc.querySelectorAll( '[data-mantrio-fact]' ).forEach( ( el ) => {
+			const name = el.dataset.mantrioFact;
 			const text = facts[ name ] || boot.fact_labels[ name ] || '';
 			if ( ! busy?.contains( el ) && el.innerText !== text ) {
 				el.innerHTML = toHtml( text );
 			}
-			el.toggleAttribute( 'data-bk-missing', ! facts[ name ] );
+			el.toggleAttribute( 'data-mantrio-missing', ! facts[ name ] );
 		} );
 	}
 
@@ -414,7 +414,7 @@ export class Canvas {
 	}
 
 	rect( el ) {
-		el = el.dataset.bkSection === 'announce' ? el.querySelector( '.bk-announce' ) || el : el;
+		el = el.dataset.mantrioSection === 'announce' ? el.querySelector( '.mantrio-announce' ) || el : el;
 		const r = el.getBoundingClientRect();
 		const h = this.host.getBoundingClientRect();
 		return { top: r.top - h.top, left: r.left - h.left, width: r.width, height: r.height };
@@ -440,10 +440,10 @@ export class Canvas {
 		const at = this.items.findIndex( ( s ) => s.id === this.selected );
 		const part = at < 0 && this.frameItems.find( ( s ) => s.id === this.selected );
 		const slot = ( at > -1 || part ) && this.slot( this.selected );
-		this.frames().forEach( ( s ) => s.toggleAttribute( 'data-bk-pick', s === slot ) );
+		this.frames().forEach( ( s ) => s.toggleAttribute( 'data-mantrio-pick', s === slot ) );
 		// What opens in a window is shown while somebody works on it. Else the section is as high as visitors see it.
 		const mine = slot && this.entry && this.entryEl( slot, this.entry );
-		this.root.querySelectorAll?.( '.bk-window.is-shown' ).forEach( ( w ) => w.toggleAttribute( 'data-bk-open', !! mine && ( w.contains( mine ) || ( mine.contains( w ) && /pieces\.\d+$/.test( this.entry ) ) ) ) );
+		this.root.querySelectorAll?.( '.mantrio-window.is-shown' ).forEach( ( w ) => w.toggleAttribute( 'data-mantrio-open', !! mine && ( w.contains( mine ) || ( mine.contains( w ) && /pieces\.\d+$/.test( this.entry ) ) ) ) );
 		const over = this.over && this.over.isConnected && this.over !== slot && this.over;
 		this.put( this.el.on, slot && this.rect( slot ) );
 		this.put( this.el.hover, over && this.rect( over ) );
@@ -525,7 +525,7 @@ export class Canvas {
 		const notes = this.doc.createTreeWalker( slot, 128 );
 		while ( notes.nextNode() ) {
 			const note = notes.currentNode;
-			if ( note.data === 'bk:' + path ) {
+			if ( note.data === 'mantrio:' + path ) {
 				if ( path.split( '.' ).length === 2 ) {
 					const holder = note.parentElement;
 					// Older themes put one more element into a group.
@@ -538,7 +538,7 @@ export class Canvas {
 				return next && next.nodeType === 1 ? next : null;
 			}
 		}
-		const fields = [ ...slot.querySelectorAll( '[data-bk-field],img[src*="#bk:"]' ) ].map( ( el ) => [ el, el.dataset.bkField || decodeURIComponent( ( el.src || '' ).split( '#bk:' )[ 1 ] || '' ) ] );
+		const fields = [ ...slot.querySelectorAll( '[data-mantrio-field],img[src*="#mantrio:"]' ) ].map( ( el ) => [ el, el.dataset.mantrioField || decodeURIComponent( ( el.src || '' ).split( '#mantrio:' )[ 1 ] || '' ) ] );
 		const mine = fields.filter( ( [ , p ] ) => p.startsWith( path + '.' ) ).map( ( [ el ] ) => el );
 		if ( ! mine.length ) {
 			return null;
@@ -556,7 +556,7 @@ export class Canvas {
 
 	/* The entry under a click. */
 	entryAt( slot, target, path ) {
-		const item = this.sectionOf( slot.dataset.bkSection );
+		const item = this.sectionOf( slot.dataset.mantrioSection );
 		if ( ! item ) {
 			return '';
 		}
@@ -567,7 +567,7 @@ export class Canvas {
 		let found = '';
 		const notes = this.doc.createTreeWalker( slot, 128 );
 		while ( notes.nextNode() ) {
-			const p = notes.currentNode.data.startsWith( 'bk:' ) ? notes.currentNode.data.slice( 3 ) : '';
+			const p = notes.currentNode.data.startsWith( 'mantrio:' ) ? notes.currentNode.data.slice( 'mantrio:'.length ) : '';
 			if ( p && p.length > found.length && this.entryEl( slot, p )?.contains( target ) ) {
 				found = p;
 			}
@@ -811,22 +811,22 @@ export class Canvas {
 
 	/* Photo under the pointer, also when it lies behind the words. */
 	photoAt( target ) {
-		const slot = target.closest && target.closest( '.bk-slot' );
+		const slot = target.closest && target.closest( '.mantrio-slot' );
 		if ( ! slot ) {
 			return null;
 		}
-		let img = target.closest( 'figure,.wp-block-cover' )?.querySelector( 'img[src*="#bk:"]' );
-		if ( target.tagName === 'IMG' && target.src.includes( '#bk:' ) ) {
+		let img = target.closest( 'figure,.wp-block-cover' )?.querySelector( 'img[src*="#mantrio:"]' );
+		if ( target.tagName === 'IMG' && target.src.includes( '#mantrio:' ) ) {
 			img = target;
 		}
-		return img ? { img, id: slot.dataset.bkSection, path: decodeURIComponent( img.src.split( '#bk:' )[ 1 ] ) } : null;
+		return img ? { img, id: slot.dataset.mantrioSection, path: decodeURIComponent( img.src.split( '#mantrio:' )[ 1 ] ) } : null;
 	}
 
 	hover = ( e ) => {
 		if ( e.target === this.host ) {
 			return;
 		}
-		const over = e.target.closest ? e.target.closest( '.bk-slot' ) : null;
+		const over = e.target.closest ? e.target.closest( '.mantrio-slot' ) : null;
 		const photo = this.photoAt( e.target );
 		if ( photo && ( ! this.photo || this.photo.img !== photo.img ) ) {
 			const r = this.rect( photo.img );
@@ -848,9 +848,9 @@ export class Canvas {
 			return;
 		}
 		const link = e.target.closest( 'a[href]' );
-		const slot = e.target.closest( '.bk-slot' );
+		const slot = e.target.closest( '.mantrio-slot' );
 		// A label would put the cursor into its field, away from the words.
-		const opener = slot?.dataset.bkSection === 'header' && e.target.closest( '.bk-nav,.bk-burger' ) && e.target.closest( 'button[popovertarget]' );
+		const opener = slot?.dataset.mantrioSection === 'header' && e.target.closest( '.mantrio-nav,.mantrio-burger' ) && e.target.closest( 'button[popovertarget]' );
 		if ( ( link || e.target.closest( 'label,button' ) ) && ! opener ) {
 			e.preventDefault();
 		}
@@ -859,8 +859,8 @@ export class Canvas {
 			this.on.select( 'header' );
 			return;
 		}
-		const page = link && link.getAttribute( 'href' ).split( '#bk-page:' )[ 1 ];
-		if ( page && slot && link.dataset.bkNav ) {
+		const page = link && link.getAttribute( 'href' ).split( '#mantrio-page:' )[ 1 ];
+		if ( page && slot && link.dataset.mantrioNav ) {
 			this.on.page( page );
 			return;
 		}
@@ -873,12 +873,12 @@ export class Canvas {
 			}
 			return;
 		}
-		const field = e.target.closest( '[data-bk-field]' );
+		const field = e.target.closest( '[data-mantrio-field]' );
 		const under = ! field && e.target.tagName === 'IMG' ? this.photoAt( e.target ) : null;
-		const entry = this.entryAt( slot, e.target, field ? field.dataset.bkField : under?.path || '' );
-		this.selected = slot.dataset.bkSection;
+		const entry = this.entryAt( slot, e.target, field ? field.dataset.mantrioField : under?.path || '' );
+		this.selected = slot.dataset.mantrioSection;
 		this.entry = entry;
-		this.on.select( slot.dataset.bkSection, field ? field.dataset.bkField : under?.path || ( entry && entry + '.' ) );
+		this.on.select( slot.dataset.mantrioSection, field ? field.dataset.mantrioField : under?.path || ( entry && entry + '.' ) );
 		this.place();
 		if ( ! field && e.target.closest( 'summary' ) ) {
 			return;
@@ -891,17 +891,17 @@ export class Canvas {
 
 	/* The right mouse button. In a text that is being written the browser keeps its own menu, for the spelling. */
 	menu = ( e ) => {
-		const slot = e.target.closest?.( '.bk-slot' );
-		if ( e.shiftKey || ( this.writing && e.target.closest( '[data-bk-field]' ) ) || ( ! slot && e.target !== this.host ) ) {
+		const slot = e.target.closest?.( '.mantrio-slot' );
+		if ( e.shiftKey || ( this.writing && e.target.closest( '[data-mantrio-field]' ) ) || ( ! slot && e.target !== this.host ) ) {
 			return;
 		}
 		e.preventDefault();
 		if ( slot ) {
 			this.doc.activeElement?.blur?.();
-			const field = e.target.closest( '[data-bk-field]' );
+			const field = e.target.closest( '[data-mantrio-field]' );
 			const under = field ? null : this.photoAt( e.target );
-			this.selected = slot.dataset.bkSection;
-			this.entry = this.entryAt( slot, e.target, field ? field.dataset.bkField : under?.path || '' );
+			this.selected = slot.dataset.mantrioSection;
+			this.entry = this.entryAt( slot, e.target, field ? field.dataset.mantrioField : under?.path || '' );
 			this.on.select( this.selected, this.entry && this.entry + '.' );
 			this.place();
 			this.on.menu( { x: e.clientX, y: e.clientY, id: this.selected, entry: this.entry, photo: under, last: this.entry ? this.list( this.entry ).length - 1 : 0 } );
@@ -911,13 +911,13 @@ export class Canvas {
 	};
 
 	focusin = ( e ) => {
-		const field = e.target.closest( '[data-bk-field]' );
+		const field = e.target.closest( '[data-mantrio-field]' );
 		if ( field ) {
 			this.before = field.innerHTML;
-			if ( field.querySelector( '[data-bk-missing]' ) || field.hasAttribute( 'data-bk-missing' ) ) {
+			if ( field.querySelector( '[data-mantrio-missing]' ) || field.hasAttribute( 'data-mantrio-missing' ) ) {
 				// What stands there is only a hint, so typing replaces it.
 				const range = this.doc.createRange();
-				range.selectNodeContents( field.querySelector( '[data-bk-missing]' ) || field );
+				range.selectNodeContents( field.querySelector( '[data-mantrio-missing]' ) || field );
 				const s = this.win.getSelection();
 				setTimeout( () => {
 					s.removeAllRanges();
@@ -928,14 +928,14 @@ export class Canvas {
 	};
 
 	input = ( e ) => {
-		const field = e.target.closest && e.target.closest( '[data-bk-field]' );
+		const field = e.target.closest && e.target.closest( '[data-mantrio-field]' );
 		if ( ! field ) {
 			return;
 		}
 		e.stopPropagation();
-		const slot = field.closest( '.bk-slot' );
+		const slot = field.closest( '.mantrio-slot' );
 		// The browser may take the fact element away with its text; then the text itself is the fact.
-		const only = field.dataset.bkOnly || ( field.dataset.bkOnly = ( this.source( slot.dataset.bkSection, field.dataset.bkField ).match( /^\{([a-z]+)\}$/ ) || [ '', '-' ] )[ 1 ] );
+		const only = field.dataset.mantrioOnly || ( field.dataset.mantrioOnly = ( this.source( slot.dataset.mantrioSection, field.dataset.mantrioField ).match( /^\{([a-z]+)\}$/ ) || [ '', '-' ] )[ 1 ] );
 		if ( only !== '-' ) {
 			const text = field.innerText.replace( /\u00a0/g, ' ' ).trim();
 			this.on.fact( only, text );
@@ -943,7 +943,7 @@ export class Canvas {
 			return;
 		}
 		const value = read( field, this.facts, this.on.fact );
-		this.on.field( slot.dataset.bkSection, field.dataset.bkField, value, field.innerHTML );
+		this.on.field( slot.dataset.mantrioSection, field.dataset.mantrioField, value, field.innerHTML );
 		this.place();
 	};
 
@@ -956,30 +956,30 @@ export class Canvas {
 	}
 
 	focusout = ( e ) => {
-		const field = e.target.closest( '[data-bk-field]' );
+		const field = e.target.closest( '[data-mantrio-field]' );
 		if ( field && this.before !== field.innerHTML ) {
-			const id = field.closest( '.bk-slot' ).dataset.bkSection;
+			const id = field.closest( '.mantrio-slot' ).dataset.mantrioSection;
 			setTimeout( () => this.on.blur( id ) );
 		}
 	};
 
 	paste = ( e ) => {
-		if ( e.target.closest( '[data-bk-field]' ) ) {
+		if ( e.target.closest( '[data-mantrio-field]' ) ) {
 			e.preventDefault();
 			this.doc.execCommand( 'insertText', false, ( e.clipboardData.getData( 'text/plain' ) || '' ).trim() );
 		}
 	};
 
 	keydown = ( e ) => {
-		const field = e.target.closest && e.target.closest( '[data-bk-field]' );
+		const field = e.target.closest && e.target.closest( '[data-mantrio-field]' );
 		if ( field && e.key === 'Escape' ) {
-			const id = field.closest( '.bk-slot' ).dataset.bkSection;
+			const id = field.closest( '.mantrio-slot' ).dataset.mantrioSection;
 			e.stopPropagation();
 			field.blur();
 			if ( this.selected !== id ) {
 				// Reached with the Tab key: now the keys for the section work, too.
 				this.selected = id;
-				this.on.select( id, field.dataset.bkField );
+				this.on.select( id, field.dataset.mantrioField );
 				this.place();
 			}
 			return;

@@ -2,21 +2,21 @@
 /**
  * Lists: homes, jobs, places, events and whatever else people want to collect and show.
  *
- * A list is a name, an address and some fields. Its entries are posts of a type of their own, bk_ and the key of the
+ * A list is a name, an address and some fields. Its entries are posts of a type of their own, mantrio_ and the key of the
  * list, with their values in post meta. So the data belongs to the site; Lists::code() gives the few lines that keep the
  * entries and their pages without this plugin.
  *
  * A new list is only for the people who work on the site. Visitors see it after the launch of a website that shows it.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Lists;
+namespace Mantrio\Lists;
 
-use Blocklify\Core\Settings;
-use Blocklify\Core\Text;
-use Blocklify\Builder\Sites;
-use Blocklify\Shop\Shop;
+use Mantrio\Core\Settings;
+use Mantrio\Core\Text;
+use Mantrio\Builder\Sites;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,10 +25,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Lists {
 
-	const OPTION = 'blocklify_ai_lists';
+	const OPTION = 'mantrio_lists';
 
 	/** Lists the owner removed: id => name. Sections that name one stay empty instead of showing another list. */
-	const GONE = 'blocklify_ai_lists_gone';
+	const GONE = 'mantrio_lists_gone';
 
 	/**
 	 * Hooks.
@@ -166,7 +166,7 @@ final class Lists {
 	 * @return string Post type.
 	 */
 	public static function type( $id ) {
-		return 'bk_' . $id;
+		return 'mantrio_' . $id;
 	}
 
 	/**
@@ -174,7 +174,7 @@ final class Lists {
 	 * @return string Taxonomy.
 	 */
 	public static function taxonomy( $id ) {
-		return 'bk_' . $id . '_group';
+		return 'mantrio_' . $id . '_group';
 	}
 
 	/**
@@ -182,7 +182,7 @@ final class Lists {
 	 * @return array|null
 	 */
 	public static function of_type( $type ) {
-		return 0 === strpos( $type, 'bk_' ) ? self::get( substr( $type, 3 ) ) : null;
+		return 0 === strpos( $type, 'mantrio_' ) ? self::get( substr( $type, strlen( 'mantrio_' ) ) ) : null;
 	}
 
 	/**
@@ -1094,17 +1094,17 @@ final class Lists {
 			$rows .= "\t\t" . $quote( Values::PREFIX . $key ) . ' => ' . $quote( $field['label'] ) . ",\n";
 		}
 
-		return "<?php\n/**\n * Plugin Name: " . str_replace( array( '*', '?>' ), '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Blocklify, with their pages and facts.\n */\n\n"
+		return "<?php\n/**\n * Plugin Name: " . str_replace( array( '*', '?>' ), '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Mantrio, with their pages and facts.\n */\n\n"
 			. "add_action( 'init', function () {\n"
 			. "\tif ( post_type_exists( $type ) ) {\n\t\treturn;\n\t}\n"
 			. "\tregister_taxonomy( $group, $type, array( 'label' => " . $quote( $list['group'] ) . ", 'hierarchical' => true, 'show_in_rest' => true, 'rewrite' => array( 'slug' => " . $quote( $list['slug'] . '/category' ) . ", 'with_front' => false ) ) );\n"
 			. "\tregister_post_type( $type, array(\n\t\t'label' => " . $quote( $list['many'] ) . ",\n\t\t'public' => true,\n\t\t'has_archive' => true,\n\t\t'show_in_rest' => true,\n\t\t'capability_type' => 'page',\n\t\t'rewrite' => array( 'slug' => " . $quote( $list['slug'] ) . ", 'with_front' => false ),\n\t\t'supports' => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ),\n\t) );\n}, 20 );\n\n"
 			. "// The facts stand in a table below the text.\nadd_filter( 'the_content', function ( \$text ) {\n"
-			. "\tif ( ! is_singular( $type ) || ! in_the_loop() || defined( 'BLOCKLIFY_AI_VERSION' ) ) {\n\t\treturn \$text;\n\t}\n"
-			. "\t\$rows = '';\n\tforeach ( bk_{$name}_fields() as \$key => \$label ) {\n"
+			. "\tif ( ! is_singular( $type ) || ! in_the_loop() || defined( 'MANTRIO_VERSION' ) ) {\n\t\treturn \$text;\n\t}\n"
+			. "\t\$rows = '';\n\tforeach ( mantrio_{$name}_fields() as \$key => \$label ) {\n"
 			. "\t\t\$value = array_filter( get_post_meta( get_the_ID(), \$key ), 'is_scalar' );\n"
 			. "\t\tif ( \$value && '' !== implode( '', \$value ) ) {\n\t\t\t\$rows .= '<tr><th>' . esc_html( \$label ) . '</th><td>' . nl2br( esc_html( implode( ', ', \$value ) ) ) . '</td></tr>';\n\t\t}\n\t}\n"
 			. "\treturn \$text . ( \$rows ? '<table>' . \$rows . '</table>' : '' );\n} );\n\n"
-			. "function bk_{$name}_fields() {\n\treturn array(\n$rows\t);\n}\n";
+			. "function mantrio_{$name}_fields() {\n\treturn array(\n$rows\t);\n}\n";
 	}
 }

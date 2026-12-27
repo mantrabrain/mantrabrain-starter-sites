@@ -2,10 +2,10 @@
 /**
  * Starts the modules.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ final class Plugin {
 	 *
 	 * @var string
 	 */
-	public $version = BLOCKLIFY_AI_VERSION;
+	public $version = MANTRIO_VERSION;
 
 	/**
 	 * @var Plugin|null
@@ -44,34 +44,34 @@ final class Plugin {
 		$modules = array(
 			'upgrade'  => Upgrade::class,
 			'cache'    => Cache::class,
-			'admin'    => \Blocklify\Admin\App::class,
-			'editor'   => \Blocklify\Admin\Editor::class,
-			'import'   => \Blocklify\Import\Job::class,
-			'patterns' => \Blocklify\Patterns\Library::class,
-			'lists'    => \Blocklify\Lists\Lists::class,
-			'forms'    => \Blocklify\Forms\Form::class,
-			'messages' => \Blocklify\Forms\Messages::class,
-			'news'     => \Blocklify\Forms\Newsletter::class,
-			'hook'     => \Blocklify\Forms\Hook::class,
-			'canvas'   => \Blocklify\Builder\Canvas::class,
-			'frame'    => \Blocklify\Builder\Frame::class,
-			'menu'     => \Blocklify\Builder\Menu::class,
-			'announce' => \Blocklify\Builder\Announce::class,
-			'preview'  => \Blocklify\Builder\Preview::class,
-			'share'    => \Blocklify\Builder\Share::class,
-			'design'   => \Blocklify\Design\Styles::class,
-			'when'     => \Blocklify\Design\When::class,
-			'needs'    => \Blocklify\Design\Needs::class,
-			'cart'     => \Blocklify\Shop\Cart::class,
-			'partners' => \Blocklify\Partners\Partners::class,
-			'blocks'   => \Blocklify\Blocks\Group::class,
-			'tabs'     => \Blocklify\Blocks\Tabs::class,
-			'extra'    => \Blocklify\Blocks\Extra::class,
-			'data'     => \Blocklify\Blocks\Data::class,
-			'others'   => \Blocklify\Blocks\Others::class,
-			'stories'  => \Blocklify\News\Stories::class,
-			'rest'     => \Blocklify\Rest\Api::class,
-			'tools'    => \Blocklify\Rest\Tools::class,
+			'admin'    => \Mantrio\Admin\App::class,
+			'editor'   => \Mantrio\Admin\Editor::class,
+			'import'   => \Mantrio\Import\Job::class,
+			'patterns' => \Mantrio\Patterns\Library::class,
+			'lists'    => \Mantrio\Lists\Lists::class,
+			'forms'    => \Mantrio\Forms\Form::class,
+			'messages' => \Mantrio\Forms\Messages::class,
+			'news'     => \Mantrio\Forms\Newsletter::class,
+			'hook'     => \Mantrio\Forms\Hook::class,
+			'canvas'   => \Mantrio\Builder\Canvas::class,
+			'frame'    => \Mantrio\Builder\Frame::class,
+			'menu'     => \Mantrio\Builder\Menu::class,
+			'announce' => \Mantrio\Builder\Announce::class,
+			'preview'  => \Mantrio\Builder\Preview::class,
+			'share'    => \Mantrio\Builder\Share::class,
+			'design'   => \Mantrio\Design\Styles::class,
+			'when'     => \Mantrio\Design\When::class,
+			'needs'    => \Mantrio\Design\Needs::class,
+			'cart'     => \Mantrio\Shop\Cart::class,
+			'partners' => \Mantrio\Partners\Partners::class,
+			'blocks'   => \Mantrio\Blocks\Group::class,
+			'tabs'     => \Mantrio\Blocks\Tabs::class,
+			'extra'    => \Mantrio\Blocks\Extra::class,
+			'data'     => \Mantrio\Blocks\Data::class,
+			'others'   => \Mantrio\Blocks\Others::class,
+			'stories'  => \Mantrio\News\Stories::class,
+			'rest'     => \Mantrio\Rest\Api::class,
+			'tools'    => \Mantrio\Rest\Tools::class,
 		);
 
 		/**
@@ -79,15 +79,15 @@ final class Plugin {
 		 *
 		 * @param string[] $modules
 		 */
-		foreach ( (array) apply_filters( 'blocklify_ai_modules', $modules ) as $module ) {
+		foreach ( (array) apply_filters( 'mantrio_modules', $modules ) as $module ) {
 			if ( is_callable( array( $module, 'hooks' ) ) ) {
 				call_user_func( array( $module, 'hooks' ) );
 			}
 		}
 
-		add_filter( 'wpmu_drop_tables', array( \Blocklify\Lists\Index::class, 'drop' ), 10, 2 );
+		add_filter( 'wpmu_drop_tables', array( \Mantrio\Lists\Index::class, 'drop' ), 10, 2 );
 
-		do_action( 'blocklify_ai_loaded' );
+		do_action( 'mantrio_loaded' );
 		do_action( 'mantrabrain_starter_sites_loaded' );
 	}
 
@@ -96,22 +96,22 @@ final class Plugin {
 	 */
 	public static function activate() {
 		if ( ! is_network_admin() ) {
-			set_transient( 'blocklify_ai_welcome', 1, 30 );
+			set_transient( 'mantrio_welcome', 1, 30 );
 		}
 
 		// Days on which a page changes were taken off the calendar when the plugin was switched off.
-		add_action( 'shutdown', array( \Blocklify\Design\When::class, 'plan_all' ) );
+		add_action( 'shutdown', array( \Mantrio\Design\When::class, 'plan_all' ) );
 	}
 
 	/**
 	 * On deactivation: nothing may go on in the background.
 	 */
 	public static function deactivate() {
-		wp_clear_scheduled_hook( \Blocklify\Import\Job::CRON );
-		wp_clear_scheduled_hook( \Blocklify\Forms\Messages::CRON );
-		wp_unschedule_hook( \Blocklify\Design\When::EVENT );
-		wp_unschedule_hook( \Blocklify\Forms\Newsletter::RETRY );
-		wp_unschedule_hook( \Blocklify\Forms\Hook::RETRY );
-		wp_clear_scheduled_hook( \Blocklify\Lists\Index::CRON );
+		wp_clear_scheduled_hook( \Mantrio\Import\Job::CRON );
+		wp_clear_scheduled_hook( \Mantrio\Forms\Messages::CRON );
+		wp_unschedule_hook( \Mantrio\Design\When::EVENT );
+		wp_unschedule_hook( \Mantrio\Forms\Newsletter::RETRY );
+		wp_unschedule_hook( \Mantrio\Forms\Hook::RETRY );
+		wp_clear_scheduled_hook( \Mantrio\Lists\Index::CRON );
 	}
 }

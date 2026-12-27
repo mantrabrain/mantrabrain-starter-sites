@@ -3,14 +3,14 @@
  * Sections for shops. They show the products of the shop plugin that is active, WooCommerce or Ambikly, and add no shop
  * features of their own.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Blocks\Extra;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
-use Blocklify\Shop\Shop;
+use Mantrio\Blocks\Extra;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -96,7 +96,7 @@ return array(
 		'fields'      => array_merge( F::intro( '', '', '' ), array( 'product' => array( 'type' => 'product', 'default' => 0 ), 'photoside' => array( 'type' => 'choice', 'choices' => array( 'left', 'right' ), 'default' => 'left' ) ) ),
 		'render'      => static function ( $d, $t ) {
 			// Where none was chosen it is the newest one at the time of the visit.
-			$product = $d['product'] ? array( 'productId' => $d['product'] ) : array( 'productId' => Shop::newest(), 'className' => 'bk-newest' );
+			$product = $d['product'] ? array( 'productId' => $d['product'] ) : array( 'productId' => Shop::newest(), 'className' => 'mantrio-newest' );
 
 			return $t->section( $t->intro( $d ) . Blocks::block( 'ambikly/featured-product', $product + array( 'mediaPosition' => $d['photoside'] ) ) );
 		},
@@ -109,7 +109,7 @@ return array(
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
 		'render'      => static function ( $d, $t ) {
-			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::group( Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'bk-cats' ) ) ) );
+			return $t->section( $t->intro( $d ) . ( 'ambikly' === Shop::active() ? Blocks::group( Blocks::block( 'ambikly/category-grid', array( 'count' => 8, 'columns' => 4 ) ) ) : Blocks::group( Blocks::block( 'woocommerce/product-categories', array( 'hasCount' => false, 'hasImage' => true, 'isHierarchical' => false ) ), array( 'className' => 'mantrio-cats' ) ) ) );
 		},
 	),
 	'shop-search'     => array(

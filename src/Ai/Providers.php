@@ -2,12 +2,12 @@
 /**
  * List of the AI providers.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai;
+namespace Mantrio\Ai;
 
-use Blocklify\Core\Settings;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,7 +35,7 @@ final class Providers {
 		$id = sanitize_key( $id );
 
 		if ( ! $id || ! is_subclass_of( $class, Provider::class ) ) {
-			_doing_it_wrong( __METHOD__, 'An AI provider is a class that extends Blocklify\Ai\Provider.', '2.0.0' );
+			_doing_it_wrong( __METHOD__, 'An AI provider is a class that extends Mantrio\Ai\Provider.', '2.0.0' );
 
 			return false;
 		}

@@ -22,7 +22,7 @@ const shown = `star heart check circle-check shield-check award badge-check thum
 	tree-pine flower-2 mountain waves tent recycle headphones wifi download file-text arrow-right quote circle-help`.split( /\s+/ );
 
 const inner = ( name ) => readFileSync( new URL( `../node_modules/lucide-static/icons/${ name }.svg`, import.meta.url ), 'utf8' ).replace( /<!--[\s\S]*?-->/g, '' ).replace( /<svg[\s\S]*?>|<\/svg>/g, '' ).replace( /\s+/g, ' ' ).replace( /> </g, '><' ).trim();
-const php = ( file, names ) => writeFileSync( new URL( `../src/Design/${ file }.php`, import.meta.url ), `<?php\n/**\n * Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev).\n *\n * @package Blocklify\n */\n\ndefined( 'ABSPATH' ) || exit;\n\nreturn array(\n${ names.map( ( name ) => `\t'${ name }' => '${ inner( name ) }',` ).join( '\n' ) }\n);\n` );
+const php = ( file, names ) => writeFileSync( new URL( `../src/Design/${ file }.php`, import.meta.url ), `<?php\n/**\n * Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev).\n *\n * @package Mantrio\n */\n\ndefined( 'ABSPATH' ) || exit;\n\nreturn array(\n${ names.map( ( name ) => `\t'${ name }' => '${ inner( name ) }',` ).join( '\n' ) }\n);\n` );
 
 /* All the others, without the marks of companies. The picker reads them, with words to find them, when it is opened. */
 const brands = `airplay apple chrome codepen codesandbox dribbble facebook figma framer github gitlab instagram linkedin pocket rail-symbol slack trello twitch twitter youtube bitcoin copyleft creative-commons`.split( ' ' );
@@ -81,7 +81,7 @@ const options = {
 	minifySyntax: true,
 	minifyWhitespace: true,
 	legalComments: 'none',
-	banner: { js: '/* Blocklify. Source: resources/app in https://github.com/mantrabrain/mantrabrain-starter-sites */' },
+	banner: { js: '/* Mantrio. Source: resources/app in https://github.com/mantrabrain/mantrabrain-starter-sites */' },
 	plugins: [ globals ],
 	logLevel: 'info',
 };

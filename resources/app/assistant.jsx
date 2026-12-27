@@ -259,7 +259,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const where = selected ? sectionBySlug[ [ ...page.sections, ...framesHere( now.current.doc ) ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
-		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'mantrabrain-starter-sites' ) } onKeyDown={ ( e ) => {
+		<div className={ cx( 'mantrio-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'mantrabrain-starter-sites' ) } onKeyDown={ ( e ) => {
 			if ( open && e.key === 'Escape' ) {
 				e.stopPropagation();
 				document.activeElement.blur();
@@ -270,18 +270,18 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 			const box = e.currentTarget;
 			! rounds.length && ! wish && setTimeout( () => document.activeElement !== document.body && ! box.contains( document.activeElement ) && setOpen( false ) );
 		} }>
-			{ open && <div className="bk-assist__card">
+			{ open && <div className="mantrio-assist__card">
 				<header><strong>{ __( 'What should change?', 'mantrabrain-starter-sites' ) }</strong>{ ai.ready && rounds.length > 0 && ! busy && ideas.filter( ( [ kind ] ) => kind ).map( ( [ kind, text ] ) => <Button key={ text } small kind="ghost" icon="search" onClick={ () => begin( text, kind ) }>{ text }</Button> ) }<Button kind="ghost" small icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ () => setOpen( false ) } /></header>
-				{ ! ai.ready ? <div className="bk-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'mantrabrain-starter-sites' ) }</Notice></div>
-					: <div className="bk-assist__talk" ref={ end } aria-live="polite">
+				{ ! ai.ready ? <div className="mantrio-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'mantrabrain-starter-sites' ) }</Notice></div>
+					: <div className="mantrio-assist__talk" ref={ end } aria-live="polite">
 						{ ! rounds.length && <>
-							<p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'It works on the page in front of you, and one click takes it back. Your texts go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p>
-							<div className="bk-row">{ ideas.map( ( [ kind, text ] ) => <Button key={ text } small icon={ kind ? 'search' : undefined } onClick={ () => begin( text, kind ) }>{ text }</Button> ) }</div>
+							<p className="mantrio-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'It works on the page in front of you, and one click takes it back. Your texts go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p>
+							<div className="mantrio-row">{ ideas.map( ( [ kind, text ] ) => <Button key={ text } small icon={ kind ? 'search' : undefined } onClick={ () => begin( text, kind ) }>{ text }</Button> ) }</div>
 						</> }
 						{ rounds.map( ( r ) => (
 							<section key={ r.id }>
-								<p className="bk-assist__wish">{ r.wish }</p>
-								{ r.busy && <p className="bk-assist__wait"><Spinner size={ 15 } />{ __( 'Reading your website', 'mantrabrain-starter-sites' ) }</p> }
+								<p className="mantrio-assist__wish">{ r.wish }</p>
+								{ r.busy && <p className="mantrio-assist__wait"><Spinner size={ 15 } />{ __( 'Reading your website', 'mantrabrain-starter-sites' ) }</p> }
 								{ r.say && <p>{ r.say }</p> }
 								{ r.steps?.length > 0 && <ol>{ r.steps.map( ( s, i ) => (
 									<li key={ i } className={ 'is-' + ( s.state || 'open' ) }>
@@ -290,7 +290,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 										{ ! busy && ( ! s.state || [ 'failed', 'stopped', 'undone' ].includes( s.state ) ) && <Button small onClick={ () => again( r.id, [ i ] ) }>{ s.state === 'failed' ? __( 'Try again', 'mantrabrain-starter-sites' ) : __( 'Do it', 'mantrabrain-starter-sites' ) }</Button> }
 									</li>
 								) ) }</ol> }
-								{ r.lost > 0 && <p className="bk-muted">{ __( 'A step that made no sense here was left out.', 'mantrabrain-starter-sites' ) }</p> }
+								{ r.lost > 0 && <p className="mantrio-muted">{ __( 'A step that made no sense here was left out.', 'mantrabrain-starter-sites' ) }</p> }
 								{ r.error && <Notice kind="error">{ r.error }</Notice> }
 								{ r.after && r.after === now.current.doc && ! busy && r.changed && <Button small icon="undo-2" onClick={ () => back( r ) }>{ __( 'Take it back', 'mantrabrain-starter-sites' ) }</Button> }
 							</section>

@@ -2,15 +2,15 @@
 /**
  * Shows a page of the studio inside the active theme, with its real header, menu and footer, without saving anything.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Access;
-use Blocklify\Design\Classes;
-use Blocklify\Patterns\Library;
-use Blocklify\Themes\Registry;
+use Mantrio\Core\Access;
+use Mantrio\Design\Classes;
+use Mantrio\Patterns\Library;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -58,7 +58,7 @@ final class Preview {
 	 */
 	public static function hooks() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Checked in start().
-		if ( ! is_admin() && ( isset( $_GET['blocklify_preview'] ) || isset( $_GET['blocklify_share'] ) ) ) {
+		if ( ! is_admin() && ( isset( $_GET['mantrio_preview'] ) || isset( $_GET['mantrio_share'] ) ) ) {
 			add_action( 'wp_loaded', array( __CLASS__, 'start' ) );
 		}
 	}
@@ -75,9 +75,9 @@ final class Preview {
 		return add_query_arg(
 			array_merge(
 				array(
-					'blocklify_preview' => rawurlencode( $id ),
-					'bk_page'           => $page,
-					'bk_nonce'          => wp_create_nonce( 'blocklify_preview' ),
+					'mantrio_preview' => rawurlencode( $id ),
+					'mantrio_page'           => $page,
+					'mantrio_nonce'          => wp_create_nonce( 'mantrio_preview' ),
 				),
 				$args
 			),
@@ -123,10 +123,10 @@ final class Preview {
 	 */
 	private static function to( $page ) {
 		if ( ! self::$plain ) {
-			return '#bk-page:' . $page;
+			return '#mantrio-page:' . $page;
 		}
 
-		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) + ( empty( $_GET['bk_draft'] ) ? array() : array( 'bk_draft' => 1 ) ) ); /* phpcs:ignore WordPress.Security.NonceVerification -- Checked in start(). */
+		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'mantrio_plain' => 1 ) + ( empty( $_GET['mantrio_draft'] ) ? array() : array( 'mantrio_draft' => 1 ) ) ); /* phpcs:ignore WordPress.Security.NonceVerification -- Checked in start(). */
 	}
 
 	/**
@@ -150,7 +150,7 @@ final class Preview {
 			$html = $item ? self::section( self::$site, $item ) : '';
 
 			// The launch keeps the places of what changes with each visit, and so does this.
-			return \Blocklify\News\Stories::fill( \Blocklify\Shop\Cart::fill( $html ) );
+			return \Mantrio\News\Stories::fill( \Mantrio\Shop\Cart::fill( $html ) );
 		}
 
 		return $item ? self::section( self::$site, $item ) : self::gap( $which );
@@ -163,7 +163,7 @@ final class Preview {
 	 * @return string
 	 */
 	private static function gap( $which ) {
-		return '<div class="bk-slot" data-bk-section="' . esc_attr( $which ) . '" data-bk-hide=""></div>';
+		return '<div class="mantrio-slot" data-mantrio-section="' . esc_attr( $which ) . '" data-mantrio-hide=""></div>';
 	}
 
 	/**
@@ -171,7 +171,7 @@ final class Preview {
 	 */
 	public static function start() {
 		// phpcs:ignore WordPress.Security.NonceVerification -- The link has a secret of its own.
-		$share = isset( $_GET['blocklify_share'] ) ? sanitize_text_field( wp_unslash( $_GET['blocklify_share'] ) ) : '';
+		$share = isset( $_GET['mantrio_share'] ) ? sanitize_text_field( wp_unslash( $_GET['mantrio_share'] ) ) : '';
 
 		if ( '' !== $share ) {
 			self::$plain = true;
@@ -180,26 +180,26 @@ final class Preview {
 			return;
 		}
 
-		$nonce = isset( $_GET['bk_nonce'] ) ? sanitize_key( $_GET['bk_nonce'] ) : '';
+		$nonce = isset( $_GET['mantrio_nonce'] ) ? sanitize_key( $_GET['mantrio_nonce'] ) : '';
 
-		if ( ! Access::build() || ! wp_verify_nonce( $nonce, 'blocklify_preview' ) ) {
+		if ( ! Access::build() || ! wp_verify_nonce( $nonce, 'mantrio_preview' ) ) {
 			wp_die( esc_html__( 'This preview has expired. Reload the studio.', 'mantrabrain-starter-sites' ), '', array( 'response' => 403 ) );
 		}
 
-		$id = isset( $_GET['blocklify_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['blocklify_preview'] ) ) : '';
+		$id = isset( $_GET['mantrio_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['mantrio_preview'] ) ) : '';
 
 		if ( 0 === strpos( $id, 'starter:' ) ) {
 			$kit  = Registry::site( substr( $id, 8 ) );
 			$site = $kit && 'kit' === $kit['kind'] ? Sites::from_kit( $kit, self::sample_facts( $kit ) ) : null;
 
 			if ( $site ) {
-				\Blocklify\News\Examples::start();
+				\Mantrio\News\Examples::start();
 			}
 		} else {
 			$site    = Sites::get( $id );
-			$draft   = $site && ! empty( $_GET['bk_draft'] ) ? Drafts::get( $id ) : null;
+			$draft   = $site && ! empty( $_GET['mantrio_draft'] ) ? Drafts::get( $id ) : null;
 			$site    = $draft ? $draft['site'] : $site;
-			$version = isset( $_GET['bk_version'] ) ? sanitize_key( $_GET['bk_version'] ) : '';
+			$version = isset( $_GET['mantrio_version'] ) ? sanitize_key( $_GET['mantrio_version'] ) : '';
 
 			// A look at an earlier version.
 			if ( $site && $version ) {
@@ -211,8 +211,8 @@ final class Preview {
 			wp_die( esc_html__( 'This website is not here any more.', 'mantrabrain-starter-sites' ), '', array( 'response' => 404 ) );
 		}
 
-		self::$plain = ! empty( $_GET['bk_plain'] ) && 0 !== strpos( $id, 'starter:' );
-		self::show( $site, isset( $_GET['bk_view'] ) ? sanitize_key( $_GET['bk_view'] ) : '' );
+		self::$plain = ! empty( $_GET['mantrio_plain'] ) && 0 !== strpos( $id, 'starter:' );
+		self::show( $site, isset( $_GET['mantrio_view'] ) ? sanitize_key( $_GET['mantrio_view'] ) : '' );
 	}
 
 	/**
@@ -223,7 +223,7 @@ final class Preview {
 	 */
 	private static function show( $site, $view = '' ) {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Checked in start().
-		$want = isset( $_GET['bk_page'] ) ? sanitize_key( $_GET['bk_page'] ) : '';
+		$want = isset( $_GET['mantrio_page'] ) ? sanitize_key( $_GET['mantrio_page'] ) : '';
 		$page = $site['pages'][0];
 
 		foreach ( $site['pages'] as $row ) {
@@ -238,8 +238,8 @@ final class Preview {
 		self::$here = $page['id'];
 
 		// The launch writes sample articles where there are none.
-		if ( self::$plain && ! \Blocklify\News\Stories::count() ) {
-			\Blocklify\News\Examples::start();
+		if ( self::$plain && ! \Mantrio\News\Stories::count() ) {
+			\Mantrio\News\Examples::start();
 		}
 
 		// Plugins that put files together or delay scripts leave the draft alone: it changes all the time.
@@ -255,7 +255,7 @@ final class Preview {
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'redirect_canonical', '__return_false' );
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
-		add_filter( 'blocklify_ai_current_styles', array( __CLASS__, 'styles' ) );
+		add_filter( 'mantrio_current_styles', array( __CLASS__, 'styles' ) );
 		add_filter( 'pre_option_blogname', array( __CLASS__, 'name' ) );
 		add_filter( 'pre_option_blogdescription', array( __CLASS__, 'tagline' ) );
 
@@ -263,7 +263,7 @@ final class Preview {
 		if ( in_array( $view, array( 'post', 'archive' ), true ) ) {
 			self::$view = $view;
 			self::$here = '';
-			add_filter( 'request', array( \Blocklify\News\Article::class, 'example' ) );
+			add_filter( 'request', array( \Mantrio\News\Article::class, 'example' ) );
 
 			return;
 		}
@@ -455,7 +455,7 @@ final class Preview {
 			(object) array(
 				'term_id'          => self::MENU_ID,
 				'name'             => self::$site['title'],
-				'slug'             => 'blocklify-preview',
+				'slug'             => 'mantrio-preview',
 				'term_group'       => 0,
 				'term_taxonomy_id' => self::MENU_ID,
 				'taxonomy'         => 'nav_menu',
@@ -604,14 +604,14 @@ final class Preview {
 		);
 
 		$css = Classes::css( $html );
-		\Blocklify\Design\Styles::is_given( $html );
+		\Mantrio\Design\Styles::is_given( $html );
 
 		if ( self::$plain ) {
 			// Nothing around it, so that it looks exactly as after the launch. The note says which section follows.
-			return '<!--bk-part:' . esc_html( $item['id'] ) . '-->' . do_shortcode( do_blocks( $html ) ) . ( $css ? '<style>' . $css . '</style>' : '' );
+			return '<!--mantrio-part:' . esc_html( $item['id'] ) . '-->' . do_shortcode( do_blocks( $html ) ) . ( $css ? '<style>' . $css . '</style>' : '' );
 		}
 
-		return '<div class="bk-slot" data-bk-section="' . esc_attr( $item['id'] ) . '" data-bk-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
+		return '<div class="mantrio-slot" data-mantrio-section="' . esc_attr( $item['id'] ) . '" data-mantrio-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
 	}
 
 	/**
@@ -643,7 +643,7 @@ final class Preview {
 
 		foreach ( $items as $item ) {
 			if ( isset( $item['section'] ) ) {
-				\Blocklify\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
+				\Mantrio\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
 			}
 			$html[ $item['id'] ] = isset( $item['section'] ) ? self::section( $site, $item ) : self::gap( $item['id'] );
 		}

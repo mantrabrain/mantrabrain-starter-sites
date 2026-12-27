@@ -1,6 +1,6 @@
-=== Blocklify: Website Builder and Starter Sites ===
+=== Mantrio – Website Builder, Page Builder & Templates ===
 Contributors: MantraBrain, gangadharkashyap
-Tags: website builder, page builder, starter sites, demo import, ai
+Tags: website builder, page builder, templates, demo import, starter sites
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,13 +8,13 @@ Stable tag: 2.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Build a whole website visually, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free.
+Build your whole website in one studio. Start from a ready template or your own ideas, and launch when it is ready. Any theme, all free.
 
 == Description ==
 
-**Blocklify takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, writes normal WordPress blocks, and has no paid version that keeps the good parts back.
+**Mantrio takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, writes normal WordPress blocks, and has no paid version that keeps the good parts back.
 
-It was called MantraBrain Starter Sites before version 2.0.
+It was called MantraBrain Starter Sites before version 2.0. The demo import is still here, and better.
 
 = In short =
 
@@ -24,10 +24,10 @@ It was called MantraBrain Starter Sites before version 2.0.
 * **Undo** for every step, every import and every launch
 * **Header, footer, menus, forms, lists, news and announcements** included
 * **Shops, trips and courses** with Ambikly, WooCommerce, Yatra and Sikshya
-* **AI if you want it**, with the provider you choose
+* **AI if you want it**, with your own key of the provider you choose. Everything else works without it
 * **Free**, all of it
 
-= Why Blocklify =
+= Why Mantrio =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks, without shortcodes. Take the plugin away, and the texts, photos, columns and colours are still there.
 * **Your visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
@@ -61,7 +61,7 @@ Websites for businesses, restaurants, practices, trades, schools, clubs, portfol
 
 = Blocks for the block editor =
 
-The block editor has a group "Blocklify": section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
+The block editor has a group "Mantrio": section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
 
 = Forms and messages =
 
@@ -90,7 +90,7 @@ The other plugin keeps the prices, bookings and orders. The studio shows them in
 * **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, destinations, activities and a search in the opening.
 * **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, subjects, search and a sign-up form.
 
-Their Pro versions bring more sections. Blocklify works without any of them.
+Their Pro versions bring more sections. Mantrio works without any of them.
 
 = The AI is optional =
 
@@ -102,9 +102,9 @@ Themes and plugins can add starter sites, sections and AI providers. The documen
 
 == Installation ==
 
-1. Go to Plugins, Add New, and search for "Blocklify".
+1. Go to Plugins, Add New, and search for "Mantrio".
 2. Install and activate it.
-3. Open Blocklify in the menu on the left and choose how to start.
+3. Open Mantrio in the menu on the left and choose how to start.
 
 For the AI, open Settings, AI in the plugin and enter a key of Anthropic, OpenAI or Google, or the address of a service of your own.
 
@@ -112,7 +112,7 @@ For the AI, open Settings, AI in the plugin and enter a key of Anthropic, OpenAI
 
 = I used MantraBrain Starter Sites. What changes for me? =
 
-This is the same plugin with a new name. Your website stays as it is. The starter sites are now in the menu Blocklify, and the old address in the menu Appearance leads there. An import with an earlier version is in the history, but cannot be undone, because earlier versions kept no copy.
+This is the same plugin with a new name. Your website stays as it is. The starter sites are now in the menu Mantrio, and the old address in the menu Appearance leads there. An import with an earlier version is in the history, but cannot be undone, because earlier versions kept no copy.
 
 = Do I need a certain theme? =
 
@@ -124,7 +124,7 @@ Yes, but make a backup first, as before every large change. Your pages, posts an
 
 = Does it work together with my SEO plugin? =
 
-Yes. With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, Blocklify leaves titles, descriptions and structured data to that plugin. A page you keep out of search results in the studio is kept out with them, too.
+Yes. With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, Mantrio leaves titles, descriptions and structured data to that plugin. A page you keep out of search results in the studio is kept out with them, too.
 
 = My shop and my courses use the same address for the checkout. What now? =
 
@@ -132,7 +132,7 @@ Ambikly or WooCommerce and Sikshya all like to use /cart/ and /checkout/, and on
 
 = Can I build any website with it? =
 
-Most of what a business, a school, a shop or a club needs: complete websites, sections, layouts you draw yourself, forms, lists with their own pages, and shops, trips and courses with the plugins for them. Boxes stand in a grid of twelve columns. You cannot put things freely on the page to the pixel, put boxes into boxes without end, or build animations on a timeline. For a single page of that kind, a page made with another builder works beside those of Blocklify.
+Most of what a business, a school, a shop or a club needs: complete websites, sections, layouts you draw yourself, forms, lists with their own pages, and shops, trips and courses with the plugins for them. Boxes stand in a grid of twelve columns. You cannot put things freely on the page to the pixel, put boxes into boxes without end, or build animations on a timeline. For a single page of that kind, a page made with another builder works beside those of Mantrio.
 
 = Do I need the AI? =
 
@@ -189,7 +189,7 @@ An automatic check for WCAG 2.2, levels A and AA (axe-core), finds nothing to ob
 
 = I use a cache plugin. Do visitors see my changes at once? =
 
-Yes. A new menu, colour, announcement or entry of a list changes many pages at once, so Blocklify tells your cache plugin to forget all saved pages. This works with WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, Speed Optimizer, Hummingbird, Breeze and Nginx Helper. Forms work on saved pages, too. A cache of your host that none of them knows can join with the action `blocklify_ai_clear_cache`.
+Yes. A new menu, colour, announcement or entry of a list changes many pages at once, so Mantrio tells your cache plugin to forget all saved pages. This works with WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, Speed Optimizer, Hummingbird, Breeze and Nginx Helper. Forms work on saved pages, too. A cache of your host that none of them knows can join with the action `mantrio_clear_cache`.
 
 = Can I hide something secret with "When it is shown"? =
 
@@ -353,7 +353,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 == Changelog ==
 
 = 2.0.0 =
-* New name: MantraBrain Starter Sites is now Blocklify.
+* New name: MantraBrain Starter Sites is now Mantrio.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
 * New: 21 complete websites to start with.
 * New: bring pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor, with their addresses.
@@ -462,4 +462,4 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 == Upgrade Notice ==
 
 = 2.0.0 =
-Now called Blocklify: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.
+Now called Mantrio: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.

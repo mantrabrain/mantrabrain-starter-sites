@@ -2,15 +2,15 @@
 /**
  * Turns HTML into parts of the free layout: titles, texts, lists, photos, buttons and so on.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Move;
+namespace Mantrio\Move;
 
-use Blocklify\Core\Text;
-use Blocklify\Blocks\Others;
-use Blocklify\Builder\Photos;
-use Blocklify\Patterns\Blocks;
+use Mantrio\Core\Text;
+use Mantrio\Blocks\Others;
+use Mantrio\Builder\Photos;
+use Mantrio\Patterns\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 

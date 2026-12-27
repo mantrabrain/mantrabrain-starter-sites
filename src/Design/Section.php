@@ -6,13 +6,13 @@
  * cannot say (other values on small screens, shaped edges, movement) becomes a class with a readable name, and Classes
  * writes the few rules those classes need. Without the plugin a page keeps its colours, spaces, photos and heights.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
-use Blocklify\Builder\Photos;
-use Blocklify\Patterns\Blocks;
+use Mantrio\Builder\Photos;
+use Mantrio\Patterns\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -216,27 +216,27 @@ final class Section {
 
 		foreach ( array( 'top', 'bottom' ) as $side ) {
 			if ( isset( $d[ 'edge_' . $side ] ) ) {
-				$classes[] = 'bk-edge-' . $side . '-' . $d[ 'edge_' . $side ];
+				$classes[] = 'mantrio-edge-' . $side . '-' . $d[ 'edge_' . $side ];
 			}
 		}
 		if ( $classes ) {
-			$classes[] = 'bk-edge-' . ( isset( $d['edge'] ) ? $d['edge'] : 64 );
+			$classes[] = 'mantrio-edge-' . ( isset( $d['edge'] ) ? $d['edge'] : 64 );
 		}
 		foreach ( array( 't', 'm' ) as $screen ) {
 			foreach ( array( 'top' => 'pt', 'bottom' => 'pb', 'cols' => 'cols' ) as $name => $short ) {
 				if ( isset( $d[ $screen ][ $name ] ) ) {
-					$classes[] = "bk-$screen-$short-" . $d[ $screen ][ $name ];
+					$classes[] = "mantrio-$screen-$short-" . $d[ $screen ][ $name ];
 				}
 			}
 		}
 		if ( isset( $d['m']['flip'] ) ) {
-			$classes[] = 'bk-m-flip';
+			$classes[] = 'mantrio-m-flip';
 		}
 		if ( isset( $d['move'] ) ) {
-			$classes[] = 'bk-move-' . $d['move'];
+			$classes[] = 'mantrio-move-' . $d['move'];
 		}
 		if ( isset( $d['hover'] ) ) {
-			$classes[] = 'bk-hover-' . $d['hover'];
+			$classes[] = 'mantrio-hover-' . $d['hover'];
 		}
 		if ( isset( $d['cls'] ) ) {
 			$classes[] = $d['cls'];
@@ -393,7 +393,7 @@ final class Section {
 	/**
 	 * A section that always stands on a photo of its content. It stays as it is until somebody tunes it.
 	 *
-	 * @param \Blocklify\Patterns\Tone $t
+	 * @param \Mantrio\Patterns\Tone $t
 	 * @param array                    $photo
 	 * @param string                   $inner
 	 * @param array                    $attrs As for Blocks::cover().

@@ -17,9 +17,9 @@ const Compare = ( { site, page } ) => {
 		return () => size.disconnect();
 	}, [] );
 	return (
-		<div className="bk-compare">
+		<div className="mantrio-compare">
 			<Choice label={ __( 'Compare', 'mantrabrain-starter-sites' ) } hideLabel value={ side } onChange={ setSide } options={ [ [ 'new', __( 'In the studio', 'mantrabrain-starter-sites' ) ], [ 'old', __( 'On your site now', 'mantrabrain-starter-sites' ) ] ] } />
-			<div className="bk-live" ref={ box } aria-busy={ ready !== src }>
+			<div className="mantrio-live" ref={ box } aria-busy={ ready !== src }>
 				<iframe key={ src } ref={ frame } src={ src } title={ page.title } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
 					try {
 						const doc = frame.current.contentDocument;
@@ -31,7 +31,7 @@ const Compare = ( { site, page } ) => {
 					} catch ( e ) {} // A page at another address can only be looked at.
 					setReady( src );
 				} } />
-				{ ready !== src && <span className="bk-live__wait"><Spinner size={ 26 } /></span> }
+				{ ready !== src && <span className="mantrio-live__wait"><Spinner size={ 26 } /></span> }
 			</div>
 		</div>
 	);
@@ -42,15 +42,15 @@ const Report = ( { done } ) => {
 	const lost = done.report.filter( ( p ) => p.left.length || ! p.sections ).length;
 	const now = done.report.find( ( p ) => p.id === at );
 	return (
-		<div className="bk-create">
-			<div className="bk-create__main">
+		<div className="mantrio-create">
+			<div className="mantrio-create__main">
 				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/websites" /></header>
-				<div className="bk-create__body">
+				<div className="mantrio-create__body">
 					<h1>{ sprintf( /* translators: %d: number */ _n( '%d page is in the studio', '%d pages are in the studio', done.report.length, 'mantrabrain-starter-sites' ), done.report.length ) }</h1>
 					<p>{ __( 'Your site has not changed. Look through the pages, change what you like, and launch when it is right. Then the new pages can take the place of the old ones, with the same addresses.', 'mantrabrain-starter-sites' ) }</p>
 					{ lost ? <Notice>{ sprintf( /* translators: %d: number */ _n( 'On %d page something could not come along. It is listed below, so you can add it again.', 'On %d pages something could not come along. It is listed below, so you can add it again.', lost, 'mantrabrain-starter-sites' ), lost ) }</Notice> : <Notice kind="success">{ __( 'All texts, photos and buttons came along.', 'mantrabrain-starter-sites' ) }</Notice> }
-					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design.', 'mantrabrain-starter-sites' ), done.fonts.join( ', ' ) ) }</Notice> }
-					<ul className="bk-moved">{ done.report.map( ( p ) => (
+					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Mantrio. You can upload it in the studio under Design.', 'mantrabrain-starter-sites' ), done.fonts.join( ', ' ) ) }</Notice> }
+					<ul className="mantrio-moved">{ done.report.map( ( p ) => (
 						<li key={ p.id } className={ p.id === at ? 'is-on' : '' }>
 							<button type="button" aria-pressed={ p.id === at } onClick={ () => setAt( p.id ) }>
 								<Icon name={ p.left.length || ! p.sections ? 'info' : 'check' } />
@@ -63,7 +63,7 @@ const Report = ( { done } ) => {
 				</div>
 				<footer><Button kind="primary" iconEnd="arrow-right" onClick={ () => go( 'studio/' + done.site.id ) }>{ __( 'Open in the studio', 'mantrabrain-starter-sites' ) }</Button></footer>
 			</div>
-			<div className="bk-create__side"><Compare site={ done.site.id } page={ now } /></div>
+			<div className="mantrio-create__side"><Compare site={ done.site.id } page={ now } /></div>
 		</div>
 	);
 };
@@ -110,10 +110,10 @@ export const FromPages = () => {
 		setBusy( false );
 	};
 	return (
-		<div className="bk-create is-single">
-			<div className="bk-create__main">
+		<div className="mantrio-create is-single">
+			<div className="mantrio-create__main">
 				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" /></header>
-				<div className="bk-create__body">
+				<div className="mantrio-create__body">
 					<h1>{ __( 'Bring your own pages', 'mantrabrain-starter-sites' ) }</h1>
 					<p>{ __( 'Choose pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. Their texts, photos, buttons, columns and colors come into the studio as sections you can change. Your site stays as it is until you launch.', 'mantrabrain-starter-sites' ) }</p>
 					{ ! data && ! error && <Spinner /> }
@@ -121,8 +121,8 @@ export const FromPages = () => {
 					{ data && ! pages.length && <Empty icon="file-text" title={ __( 'There are no pages to bring', 'mantrabrain-starter-sites' ) } action={ <Button kind="primary" href="#/new/design">{ __( 'Start with a design', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Empty pages, the cart and the like, and pages that come from the studio already are not listed.', 'mantrabrain-starter-sites' ) }</Empty> }
 					{ pages.length > 0 && <>
 						{ pages.length > 8 && <Text type="search" label={ __( 'Find a page', 'mantrabrain-starter-sites' ) } value={ words } onChange={ setWords } /> }
-						<div className="bk-movelist">
-							<label className="bk-movelist__all"><input type="checkbox" checked={ all } onChange={ () => {
+						<div className="mantrio-movelist">
+							<label className="mantrio-movelist__all"><input type="checkbox" checked={ all } onChange={ () => {
 								const ids = shown.map( ( p ) => p.id );
 								setPicked( all ? chosen.filter( ( id ) => ! ids.includes( id ) ) : [ ...new Set( [ ...chosen, ...ids ] ) ] );
 							} } />{ __( 'All', 'mantrabrain-starter-sites' ) }<span>{ sprintf( /* translators: 1: number chosen, 2: number of all */ __( '%1$d of %2$d chosen', 'mantrabrain-starter-sites' ), chosen.length, pages.length ) }</span></label>
@@ -139,7 +139,7 @@ export const FromPages = () => {
 									<a href={ p.url } target="_blank" rel="noreferrer" aria-label={ sprintf( /* translators: %s: title of a page */ __( 'Open %s in a new tab', 'mantrabrain-starter-sites' ), p.title ) }><Icon name="external-link" size={ 16 } /></a>
 								</li>
 							) ) }</ul>
-							{ ! shown.length && <p className="bk-muted">{ __( 'No page with these words.', 'mantrabrain-starter-sites' ) }</p> }
+							{ ! shown.length && <p className="mantrio-muted">{ __( 'No page with these words.', 'mantrabrain-starter-sites' ) }</p> }
 						</div>
 						{ home && <Choice label={ __( 'Header and footer', 'mantrabrain-starter-sites' ) } value={ frame } onChange={ setFrame } options={ [ [ 'theme', __( 'Keep the ones of my theme', 'mantrabrain-starter-sites' ) ], [ 'own', __( 'New ones from the studio', 'mantrabrain-starter-sites' ) ] ] } help={ frame === 'own' ? __( 'You get a header with your menu and a footer, and design both in the studio.', 'mantrabrain-starter-sites' ) : __( 'Your pages stay between the header and footer you have now. You can change this in the studio at any time.', 'mantrabrain-starter-sites' ) } /> }
 						{ over && <Notice kind="error">{ sprintf( /* translators: %d: number */ __( 'Up to %d pages can come along at once. Bring the others as a second website.', 'mantrabrain-starter-sites' ), data.most ) }</Notice> }

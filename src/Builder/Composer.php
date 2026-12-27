@@ -2,20 +2,20 @@
 /**
  * Turns the document of a website into real pages, a menu and a front page.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\History;
-use Blocklify\Core\Settings;
-use Blocklify\Design\Styles;
-use Blocklify\Import\Backup;
-use Blocklify\Import\Content;
-use Blocklify\Lists\Lists;
-use Blocklify\Move\Takeover;
-use Blocklify\Patterns\Library;
-use Blocklify\Patterns\Older;
+use Mantrio\Core\History;
+use Mantrio\Core\Settings;
+use Mantrio\Design\Styles;
+use Mantrio\Import\Backup;
+use Mantrio\Import\Content;
+use Mantrio\Lists\Lists;
+use Mantrio\Move\Takeover;
+use Mantrio\Patterns\Library;
+use Mantrio\Patterns\Older;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,8 +24,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Composer {
 
-	const BEFORE = 'blocklify_ai_before_';
-	const MAKING = '_blocklify_ai_making';
+	const BEFORE = 'mantrio_before_';
+	const MAKING = '_mantrio_making';
 	const FIELDS = array( 'post_title', 'post_name', 'post_content', 'post_status' );
 
 	/**
@@ -159,7 +159,7 @@ final class Composer {
 			'pages'       => $pages,
 			'lists'       => Lists::plan( $site ),
 			'can_front'   => current_user_can( 'manage_options' ),
-			'mail'        => \Blocklify\Forms\Messages::may_read() ? \Blocklify\Forms\Form::receivers( array() )[0] : '',
+			'mail'        => \Mantrio\Forms\Messages::may_read() ? \Mantrio\Forms\Form::receivers( array() )[0] : '',
 			'can_menu'    => current_user_can( 'edit_theme_options' ),
 			'can_publish' => current_user_can( 'publish_pages' ),
 			'front_same'  => self::is_front( $site, $front ),
@@ -394,7 +394,7 @@ final class Composer {
 		}
 
 		if ( 'site' === $site['scope'] && user_can( $job['user'], 'edit_theme_options' ) ) {
-			update_option( \Blocklify\News\Types::FACTS, Sites::facts( $site ) );
+			update_option( \Mantrio\News\Types::FACTS, Sites::facts( $site ) );
 		}
 
 		if ( ! empty( $args['identity'] ) && user_can( $job['user'], 'manage_options' ) ) {
@@ -412,7 +412,7 @@ final class Composer {
 		Lists::settle( $site, $record );
 
 		if ( ! empty( $args['samples'] ) && user_can( $job['user'], 'edit_posts' ) ) {
-			$samples = \Blocklify\News\Article::samples( $job['user'] );
+			$samples = \Mantrio\News\Article::samples( $job['user'] );
 
 			if ( $samples ) {
 				/* translators: %d: number of drafts */
@@ -564,7 +564,7 @@ final class Composer {
 
 			if ( '' !== $value ) {
 				update_post_meta( $post_id, $key, wp_slash( $value ) );
-			} elseif ( ! $new && 0 === strpos( $key, '_blocklify' ) ) {
+			} elseif ( ! $new && 0 === strpos( $key, '_mantrio' ) ) {
 				delete_post_meta( $post_id, $key );
 			}
 		}
@@ -880,7 +880,7 @@ final class Composer {
 			}
 		}
 
-		return (string) apply_filters( 'blocklify_ai_menu_location', $best );
+		return (string) apply_filters( 'mantrio_menu_location', $best );
 	}
 
 	/**

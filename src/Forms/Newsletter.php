@@ -5,13 +5,13 @@
  * Only for forms where the owner has switched it on, and never when the form asks for an agreement that was not given.
  * The message itself is kept first, so an address is never lost when the service does not answer.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Forms;
+namespace Mantrio\Forms;
 
-use Blocklify\Ai\Keys;
-use Blocklify\Core\Settings;
+use Mantrio\Ai\Keys;
+use Mantrio\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Newsletter {
 
-	const RETRY = 'blocklify_ai_newsletter';
+	const RETRY = 'mantrio_newsletter';
 	const TRIES = 3;
 
 	/**
@@ -238,7 +238,7 @@ final class Newsletter {
 				return new \WP_Error( 'bad_key', __( 'A key of Mailchimp ends with a dash and the name of a server, such as -us21. Copy it once more.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 			}
 			$url  = 'https://' . $m[1] . '.api.mailchimp.com/3.0/';
-			$head = array( 'Authorization' => 'Basic ' . base64_encode( 'blocklify:' . $key ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- As HTTP wants it.
+			$head = array( 'Authorization' => 'Basic ' . base64_encode( 'mantrio:' . $key ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- As HTTP wants it.
 		} elseif ( 'brevo' === $id ) {
 			$url  = 'https://api.brevo.com/v3/';
 			$head = array( 'api-key' => $key );

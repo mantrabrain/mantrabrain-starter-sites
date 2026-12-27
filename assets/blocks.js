@@ -1,4 +1,4 @@
-/* The blocks of Blocklify in the block editor: ready arrangements, small blocks, and more settings for those of WordPress. */
+/* The blocks of Mantrio in the block editor: ready arrangements, small blocks, and more settings for those of WordPress. */
 ( function ( wp ) {
 	var el = wp.element.createElement;
 	var Fragment = wp.element.Fragment;
@@ -6,7 +6,7 @@
 	var C = wp.components;
 	var E = wp.blockEditor;
 	var SSR = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
-	var about = window.blocklifyAiBlocks || { ready: [], drawn: {}, icons: '', data: [], now: {}, here: {}, post: 0, facts: '', fields: [], parts: [], networks: [] };
+	var about = window.mantrioBlocks || { ready: [], drawn: {}, icons: '', data: [], now: {}, here: {}, post: 0, facts: '', fields: [], parts: [], networks: [] };
 	var next = { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true };
 	var mix = function ( a, b ) {
 		return Object.assign( {}, a, b );
@@ -15,7 +15,7 @@
 		return [ block.name, block.attributes, block.innerBlocks.map( template ) ];
 	};
 
-	var SOURCE = 'blocklify-ai/data';
+	var SOURCE = 'mantrio/data';
 	var text = function ( label, value, onChange, more ) {
 		return el( C.TextControl, mix( next, mix( { label: label, value: value, onChange: onChange }, more || {} ) ) );
 	};
@@ -25,12 +25,12 @@
 	var svg = function ( inner, size ) {
 		return el( 'svg', { style: { fill: 'none' }, xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24', width: size || 24, height: size || 24, fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false, dangerouslySetInnerHTML: { __html: inner } } );
 	};
-	/* The icons of our own blocks, in the green of Blocklify. */
+	/* The icons of our own blocks, in the green of Mantrio. */
 	var drawn = function ( name ) {
 		return about.drawn[ name ] ? { src: svg( about.drawn[ name ] ), foreground: '#0f7a55' } : undefined;
 	};
-	wp.hooks.addFilter( 'blocks.registerBlockType', 'blocklify-ai/icons', function ( settings, name ) {
-		var icon = /^blocklify-ai\//.test( name ) && drawn( name.slice( 13 ) );
+	wp.hooks.addFilter( 'blocks.registerBlockType', 'mantrio/icons', function ( settings, name ) {
+		var icon = /^mantrio\//.test( name ) && drawn( name.slice( 'mantrio/'.length ) );
 		return icon ? mix( settings, { icon: icon } ) : settings;
 	} );
 
@@ -61,13 +61,13 @@
 		return state[ 0 ];
 	};
 	var iconOf = function ( name ) {
-		return ( String( name || '' ).match( /(?:^|\s)bk-pic-(?!disc(?:\s|$))([a-z0-9-]+)/ ) || [] )[ 1 ];
+		return ( String( name || '' ).match( /(?:^|\s)mantrio-pic-(?!disc(?:\s|$))([a-z0-9-]+)/ ) || [] )[ 1 ];
 	};
 	/* The rule that a page gets from the server, for the icon that was just chosen. */
 	var Shape = function ( props ) {
 		var set = useIcons();
 		var icon = set && set.icons[ props.name ];
-		return icon ? el( 'style', null, '.bk-pic-' + props.name + '{--bk-i:url("data:image/svg+xml,' + encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + icon[ 0 ] + '</svg>' ) + '")}' ) : null;
+		return icon ? el( 'style', null, '.mantrio-pic-' + props.name + '{--mantrio-i:url("data:image/svg+xml,' + encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + icon[ 0 ] + '</svg>' ) + '")}' ) : null;
 	};
 
 	/* ---- Ready arrangements of WordPress blocks ---- */
@@ -87,12 +87,12 @@
 			delete room.queryId;
 			delete room.anchor;
 			wp.blocks.registerBlockVariation( block.name, {
-				name: 'blocklify-' + row.name,
+				name: 'mantrio-' + row.name,
 				title: row.title,
 				description: row.text,
-				category: 'blocklify',
+				category: 'mantrio',
 				icon: drawn( row.name ),
-				keywords: [ 'blocklify' ].concat( row.words ),
+				keywords: [ 'mantrio' ].concat( row.words ),
 				scope: [ 'inserter' ],
 				attributes: room,
 				innerBlocks: inner,
@@ -100,10 +100,17 @@
 			} );
 		} );
 		/* So that the settings say "Icon", and not "Spacer". */
-		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'mantrabrain-starter-sites' ), description: __( 'Choose another icon, how large it is, and its colour.', 'mantrabrain-starter-sites' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
+		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'mantrio-pic', title: __( 'Icon', 'mantrabrain-starter-sites' ), description: __( 'Choose another icon, how large it is, and its colour.', 'mantrabrain-starter-sites' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'mantrio-pic mantrio-pic-star' }, isActive: function ( a ) {
 			return !! iconOf( a.className );
 		} } );
-		wp.blocks.updateCategory && wp.blocks.updateCategory( 'blocklify', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ), el( 'path', { d: 'M8.8 5h8.2a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-10.4a0.6 0.6 0 0 1-0.6-0.6v-4.6a2.8 2.8 0 0 1 2.8-2.8zM12.6 14h5.9a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-5.9a0.6 0.6 0 0 1-0.6-0.6v-7.8a0.6 0.6 0 0 1 0.6-0.6z', fill: '#fff' } ), el( 'path', { d: 'M6.6 14h3.8a0.6 0.6 0 0 1 0.6 0.6v7.8a0.6 0.6 0 0 1-0.6 0.6h-1.6a2.8 2.8 0 0 1-2.8-2.8v-5.6a0.6 0.6 0 0 1 0.6-0.6z', fill: '#ffc34d' } ) ) } );
+		wp.blocks.updateCategory && wp.blocks.updateCategory( 'mantrio', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ),
+			el( 'path', { d: 'M7.47 5A0.42 0.42 0 0 1 7.89 5L14 8.53L20.11 5A0.42 0.42 0 0 1 20.53 5L23.27 6.58A0.42 0.42 0 0 1 23.43 6.73L17.16 10.35L14 8.53L10.84 10.35L4.57 6.73A0.42 0.42 0 0 1 4.73 6.58z', fill: '#fff' } ),
+			el( 'path', { d: 'M7.68 23.06A0.42 0.42 0 0 1 7.47 23L4.73 21.42A0.42 0.42 0 0 1 4.52 21.06L4.52 6.94A0.42 0.42 0 0 1 4.57 6.73L10.84 10.35L10.84 14L7.68 12.18zM20.32 23.06A0.42 0.42 0 0 1 20.11 23L17.37 21.42A0.42 0.42 0 0 1 17.16 21.06L17.16 14L20.32 12.18z', fill: '#d6ede3' } ),
+			el( 'path', { d: 'M7.68 12.18L10.84 14L10.84 21.06A0.42 0.42 0 0 1 10.63 21.42L7.89 23A0.42 0.42 0 0 1 7.68 23.06zM20.32 12.18L17.16 14L17.16 10.35L23.43 6.73A0.42 0.42 0 0 1 23.48 6.94L23.48 21.06A0.42 0.42 0 0 1 23.27 21.42L20.53 23A0.42 0.42 0 0 1 20.32 23.06z', fill: '#7dc0a2' } ),
+			el( 'path', { d: 'M14 12.18L10.84 10.35L14 8.53L17.16 10.35z', fill: '#ffe6b0' } ),
+			el( 'path', { d: 'M10.84 10.35L14 12.18L14 15.76A0.42 0.42 0 0 1 13.79 15.7L10.84 14z', fill: '#ffc34d' } ),
+			el( 'path', { d: 'M17.16 10.35L17.16 14L14.21 15.7A0.42 0.42 0 0 1 14 15.76L14 12.18z', fill: '#e0981a' } )
+		) } );
 		if ( ! wp.blocks.getBlockBindingsSource ) {
 			return;
 		}
@@ -115,7 +122,7 @@
 			Object.keys( row[ 4 ] ).forEach( function ( key ) {
 				bindings[ key ] = { source: SOURCE, args: { key: row[ 4 ][ key ] } };
 			} );
-			wp.blocks.registerBlockVariation( row[ 0 ], { name: 'blocklify-' + row[ 1 ], title: row[ 2 ], description: row[ 3 ], category: 'blocklify-data', icon: drawn( row[ 1 ] ), keywords: [ 'blocklify', 'dynamic', 'custom field', 'meta' ], scope: [ 'inserter' ], attributes: { metadata: { bindings: bindings } } } );
+			wp.blocks.registerBlockVariation( row[ 0 ], { name: 'mantrio-' + row[ 1 ], title: row[ 2 ], description: row[ 3 ], category: 'mantrio-data', icon: drawn( row[ 1 ] ), keywords: [ 'mantrio', 'dynamic', 'custom field', 'meta' ], scope: [ 'inserter' ], attributes: { metadata: { bindings: bindings } } } );
 		} );
 	};
 	/* The blocks of WordPress are registered when the editor starts, after this script. */
@@ -210,7 +217,7 @@
 		var fact = { 'fact:call': 'fact:phone', 'fact:write': 'fact:email' }[ props.of ] || props.of;
 		return /^fact:/.test( fact || '' ) && ! about.now[ fact ] ? el( C.Notice, { status: 'warning', isDismissible: false },
 			wp.i18n.sprintf( /* translators: %s: for example Phone */ __( '%s: nothing is written yet, so visitors see nothing here.', 'mantrabrain-starter-sites' ), labelOf( fact ) ), ' ',
-			about.facts ? el( 'a', { href: about.facts, target: '_blank', rel: 'noreferrer' }, __( 'Write it in the settings', 'mantrabrain-starter-sites' ) ) : __( 'An administrator writes it in the settings of Blocklify.', 'mantrabrain-starter-sites' )
+			about.facts ? el( 'a', { href: about.facts, target: '_blank', rel: 'noreferrer' }, __( 'Write it in the settings', 'mantrabrain-starter-sites' ) ) : __( 'An administrator writes it in the settings of Mantrio.', 'mantrabrain-starter-sites' )
 		) : null;
 	};
 
@@ -273,12 +280,12 @@
 
 	/* One word in a sentence. */
 	var R = wp.richText;
-	var WORD = 'blocklify-ai/word';
+	var WORD = 'mantrio/word';
 	R.registerFormatType( WORD, {
 		title: __( 'Dynamic word', 'mantrabrain-starter-sites' ),
 		tagName: 'span',
-		className: 'bk-data',
-		attributes: { key: 'data-bk-data', other: 'data-bk-other' },
+		className: 'mantrio-data',
+		attributes: { key: 'data-mantrio-data', other: 'data-mantrio-other' },
 		edit: function ( props ) {
 			var state = wp.element.useState( false );
 			var draft = wp.element.useState( { key: '', other: '' } );
@@ -287,7 +294,7 @@
 				return editor ? { postType: editor.getCurrentPostType(), postId: editor.getCurrentPostId() } : {};
 			}, [] );
 			var now = ( props.isActive && props.activeAttributes ) || {};
-			var anchor = R.useAnchor( { editableContentElement: props.contentRef.current, settings: { name: WORD, tagName: 'span', className: 'bk-data', isActive: props.isActive } } );
+			var anchor = R.useAnchor( { editableContentElement: props.contentRef.current, settings: { name: WORD, tagName: 'span', className: 'mantrio-data', isActive: props.isActive } } );
 			var groups = choices( 'text' );
 			/* Where the word stands that the cursor is in. */
 			var range = function () {
@@ -389,7 +396,7 @@
 		) );
 	};
 	var small = function ( name, saved, fields, empty ) {
-		wp.blocks.registerBlockType( 'blocklify-ai/' + name, {
+		wp.blocks.registerBlockType( 'mantrio/' + name, {
 			edit: function ( props ) {
 				var a = props.attributes;
 				var set = function ( key, also ) {
@@ -404,7 +411,7 @@
 					a.textAlign !== undefined && el( E.BlockControls, { group: 'block' }, el( E.AlignmentControl, { value: a.textAlign, onChange: function ( v ) {
 						props.setAttributes( { textAlign: v || '' } );
 					} } ) ),
-					( empty && empty( a, set, props ) ) || el( C.Disabled, null, el( SSR, { block: 'blocklify-ai/' + name, attributes: a, httpMethod: 'POST', skipBlockSupportAttributes: true, EmptyResponsePlaceholder: Nothing } ) )
+					( empty && empty( a, set, props ) ) || el( C.Disabled, null, el( SSR, { block: 'mantrio/' + name, attributes: a, httpMethod: 'POST', skipBlockSupportAttributes: true, EmptyResponsePlaceholder: Nothing } ) )
 				);
 			},
 			save: function ( props ) {
@@ -488,7 +495,7 @@
 				rows.push( [ one.slice( 1 ), [] ] );
 			}
 		} );
-		return el( 'div', { className: 'bk-contents' }, el( 'p', null, props.a.label || __( 'On this page', 'mantrabrain-starter-sites' ) ), rows.length ? el( 'ol', null, rows.map( function ( row, i ) {
+		return el( 'div', { className: 'mantrio-contents' }, el( 'p', null, props.a.label || __( 'On this page', 'mantrabrain-starter-sites' ) ), rows.length ? el( 'ol', null, rows.map( function ( row, i ) {
 			return el( 'li', { key: i }, el( 'a', null, row[ 0 ] ), row[ 1 ].length > 0 && el( 'ul', null, row[ 1 ].map( function ( one, n ) {
 				return el( 'li', { key: n }, el( 'a', null, one ) );
 			} ) ) );
@@ -512,9 +519,9 @@
 	} );
 
 	/* The first block is the button, the rest stands in the window. */
-	wp.blocks.registerBlockType( 'blocklify-ai/window', {
+	wp.blocks.registerBlockType( 'mantrio/window', {
 		edit: function ( props ) {
-			var box = E.useBlockProps( { className: 'bk-window is-edited' } );
+			var box = E.useBlockProps( { className: 'mantrio-window is-edited' } );
 			return el( Fragment, null,
 				el( E.InspectorControls, null, el( C.PanelBody, null,
 					text( __( 'Name of the window', 'mantrabrain-starter-sites' ), props.attributes.name, function ( v ) {
@@ -539,16 +546,16 @@
 		var known = about.parts.some( function ( one ) {
 			return one.value === a.part;
 		} );
-		return el( C.SelectControl, mix( next, { label: __( 'What it shows', 'mantrabrain-starter-sites' ), value: a.part, options: [ { value: '', label: __( 'Choose one', 'mantrabrain-starter-sites' ) } ].concat( a.part && ! known ? [ { value: a.part, label: a.part } ] : [], about.parts ), onChange: set( 'part' ), help: about.parts.length ? '' : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'mantrabrain-starter-sites' ) } ) );
+		return el( C.SelectControl, mix( next, { label: __( 'What it shows', 'mantrabrain-starter-sites' ), value: a.part, options: [ { value: '', label: __( 'Choose one', 'mantrabrain-starter-sites' ) } ].concat( a.part && ! known ? [ { value: a.part, label: a.part } ] : [], about.parts ), onChange: set( 'part' ), help: about.parts.length ? '' : __( 'No plugin with forms is active here. The block "Form" of Mantrio needs none.', 'mantrabrain-starter-sites' ) } ) );
 	}, function ( a ) {
-		return a.part ? null : el( C.Placeholder, { icon: svg( about.drawn.plugin ), label: __( 'From another plugin', 'mantrabrain-starter-sites' ), instructions: about.parts.length ? __( 'Choose the form or the list in the settings of the block.', 'mantrabrain-starter-sites' ) : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'mantrabrain-starter-sites' ) } );
+		return a.part ? null : el( C.Placeholder, { icon: svg( about.drawn.plugin ), label: __( 'From another plugin', 'mantrabrain-starter-sites' ), instructions: about.parts.length ? __( 'Choose the form or the list in the settings of the block.', 'mantrabrain-starter-sites' ) : __( 'No plugin with forms is active here. The block "Form" of Mantrio needs none.', 'mantrabrain-starter-sites' ) } );
 	} );
 
 	/* ---- More settings for blocks of WordPress ---- */
 
-	var RULE = /(?:^|\s)bk-(?:from-\d{8}|until-\d{8}|days-\d{1,7}|who-(?:in|out))(?=\s|$)/g;
+	var RULE = /(?:^|\s)mantrio-(?:from-\d{8}|until-\d{8}|days-\d{1,7}|who-(?:in|out))(?=\s|$)/g;
 	/* Blocks that can be shown only at some times or to some people. */
-	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'blocklify-ai/countdown', 'blocklify-ai/map', 'blocklify-ai/share', 'blocklify-ai/contents', 'blocklify-ai/way', 'blocklify-ai/window', 'blocklify-ai/form', 'blocklify-ai/list' ];
+	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'mantrio/countdown', 'mantrio/map', 'mantrio/share', 'mantrio/contents', 'mantrio/way', 'mantrio/window', 'mantrio/form', 'mantrio/list' ];
 	var read = function ( name ) {
 		var when = {};
 		( String( name || '' ).match( RULE ) || [] ).forEach( function ( one ) {
@@ -561,7 +568,7 @@
 		return [ String( name || '' ).replace( RULE, '' ).trim() ].concat( [ 'from', 'until', 'days', 'who' ].filter( function ( k ) {
 			return when[ k ];
 		} ).map( function ( k ) {
-			return 'bk-' + k + '-' + when[ k ];
+			return 'mantrio-' + k + '-' + when[ k ];
 		} ) ).filter( Boolean ).join( ' ' ) || undefined;
 	};
 	var dayName = function ( n ) {
@@ -688,7 +695,7 @@
 		}, [ row ] ) || {};
 		var update = wp.data.useDispatch( 'core/block-editor' ).updateBlockAttributes;
 		var colors = E.useSettings ? E.useSettings( 'color.palette' )[ 0 ] : [];
-		return row ? el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'bk-icon-colour' }, el( C.BaseControl.VisualLabel, null, __( 'Colour', 'mantrabrain-starter-sites' ) ), el( C.ColorPalette, { 'aria-label': __( 'Colour', 'mantrabrain-starter-sites' ), colors: colors || [], value: style.color && /^#/.test( style.color.text || '' ) ? style.color.text : undefined, onChange: function ( v ) {
+		return row ? el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'mantrio-icon-colour' }, el( C.BaseControl.VisualLabel, null, __( 'Colour', 'mantrabrain-starter-sites' ) ), el( C.ColorPalette, { 'aria-label': __( 'Colour', 'mantrabrain-starter-sites' ), colors: colors || [], value: style.color && /^#/.test( style.color.text || '' ) ? style.color.text : undefined, onChange: function ( v ) {
 			update( row, { textColor: undefined, style: mix( style, { color: mix( style.color || {}, { text: v || undefined } ) } ) } );
 		} } ) ) : null;
 	};
@@ -696,12 +703,12 @@
 	var Icons = function ( props ) {
 		var name = props.attributes.className;
 		var now = iconOf( name );
-		var disc = /(?:^|\s)bk-pic-disc(?:\s|$)/.test( name );
+		var disc = /(?:^|\s)mantrio-pic-disc(?:\s|$)/.test( name );
 		var open = wp.element.useState( false );
 		var set = useIcons();
 		var put = function ( icon, round ) {
-			props.setAttributes( { className: [ 'bk-pic', 'bk-pic-' + icon, round ? 'bk-pic-disc' : '' ].concat( name.split( /\s+/ ).filter( function ( c ) {
-				return ! /^bk-pic/.test( c );
+			props.setAttributes( { className: [ 'mantrio-pic', 'mantrio-pic-' + icon, round ? 'mantrio-pic-disc' : '' ].concat( name.split( /\s+/ ).filter( function ( c ) {
+				return ! /^mantrio-pic/.test( c );
 			} ) ).filter( Boolean ).join( ' ' ) } );
 		};
 		var choose = function () {
@@ -742,7 +749,7 @@
 	/* One control for what is spread over several blocks: a bar, a rating, the tabs. */
 	var Simple = function ( props ) {
 		var name = String( props.attributes.className || '' );
-		var kind = ( name.match( /(?:^|\s)bk-(level|rating|tabs)(?=\s|$)/ ) || [] )[ 1 ];
+		var kind = ( name.match( /(?:^|\s)mantrio-(level|rating|tabs)(?=\s|$)/ ) || [] )[ 1 ];
 		var inner = wp.data.useSelect( function ( select ) {
 			return kind ? select( 'core/block-editor' ).getBlocks( props.clientId ) : null;
 		}, [ props.clientId, kind ] );
@@ -795,7 +802,7 @@
 		);
 	};
 
-	wp.hooks.addFilter( 'editor.BlockEdit', 'blocklify-ai/more', wp.compose.createHigherOrderComponent( function ( Edit ) {
+	wp.hooks.addFilter( 'editor.BlockEdit', 'mantrio/more', wp.compose.createHigherOrderComponent( function ( Edit ) {
 		return function ( props ) {
 			var pic = props.name === 'core/spacer' && iconOf( props.attributes.className );
 			var fills = FILLED[ props.name ] && wp.blocks.getBlockBindingsSource;
@@ -812,14 +819,14 @@
 				props.isSelected && ( fills || timed ) ? el( E.InspectorControls, null, fills ? el( Filled, props ) : null, timed ? el( When, props ) : null ) : null
 			);
 		};
-	}, 'withBlocklify' ) );
+	}, 'withMantrio' ) );
 
 	/* A note on blocks that not everybody sees. */
-	wp.hooks.addFilter( 'editor.BlockListBlock', 'blocklify-ai/when', wp.compose.createHigherOrderComponent( function ( One ) {
+	wp.hooks.addFilter( 'editor.BlockListBlock', 'mantrio/when', wp.compose.createHigherOrderComponent( function ( One ) {
 		return function ( props ) {
 			var name = props.attributes && props.attributes.className;
-			var words = name && TIMED.indexOf( props.name ) > -1 && /bk-(?:from|until|days|who)-/.test( name ) ? inWords( read( name ) ) : '';
-			return el( One, words ? mix( props, { wrapperProps: mix( props.wrapperProps || {}, { 'data-bk-when': words } ) } ) : props );
+			var words = name && TIMED.indexOf( props.name ) > -1 && /mantrio-(?:from|until|days|who)-/.test( name ) ? inWords( read( name ) ) : '';
+			return el( One, words ? mix( props, { wrapperProps: mix( props.wrapperProps || {}, { 'data-mantrio-when': words } ) } ) : props );
 		};
-	}, 'withBlocklifyNote' ) );
+	}, 'withMantrioNote' ) );
 }( window.wp ) );

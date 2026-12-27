@@ -2,18 +2,18 @@
 /**
  * Colours and spaces of one section.
  *
- * Every value names a design token of the plugin and the plain value behind it: var(--bk-primary,#2563eb). So the global
+ * Every value names a design token of the plugin and the plain value behind it: var(--mantrio-primary,#2563eb). So the global
  * styles change all sections at once, and the page still looks right when the plugin is gone.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Patterns;
+namespace Mantrio\Patterns;
 
-use Blocklify\Design\Palette;
-use Blocklify\Design\Part;
-use Blocklify\Design\Section;
-use Blocklify\Design\Styles;
+use Mantrio\Design\Palette;
+use Mantrio\Design\Part;
+use Mantrio\Design\Section;
+use Mantrio\Design\Styles;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,7 +73,7 @@ final class Tone {
 
 		$c = array();
 		foreach ( Styles::COLORS as $role ) {
-			$c[ $role ] = 'var(--bk-' . $role . ',' . $this->tokens['colors'][ $role ] . ')';
+			$c[ $role ] = 'var(--mantrio-' . $role . ',' . $this->tokens['colors'][ $role ] . ')';
 		}
 
 		// A pale main colour is fine for a button, but not for a small line of text.
@@ -314,7 +314,7 @@ final class Tone {
 	public function shaped( $inner, $look, $is_own, $spot = '' ) {
 		$pad   = isset( $look['pad'] ) ? Section::fluid( $look['pad'] ) : 'clamp(22px,2.6vw,34px)';
 		$at    = isset( $look['at'] ) ? $look['at'] : '';
-		$class = 'bk-box' . ( isset( $look['whole'] ) ? ' bk-whole' : '' );
+		$class = 'mantrio-box' . ( isset( $look['whole'] ) ? ' mantrio-whole' : '' );
 		$style = array();
 
 		if ( isset( $look['round'] ) ) {
@@ -378,13 +378,13 @@ final class Tone {
 		foreach ( array( 't', 'm' ) as $screen ) {
 			foreach ( array( 'size' => 'fs', 'align' => 'al', 'width' => 'w' ) as $name => $short ) {
 				if ( isset( $look[ $screen ][ $name ] ) ) {
-					$classes[] = "bk-$screen-$short-" . $look[ $screen ][ $name ];
+					$classes[] = "mantrio-$screen-$short-" . $look[ $screen ][ $name ];
 				}
 			}
 		}
 
 		foreach ( isset( $look['hide'] ) ? $look['hide'] : array() as $screen ) {
-			$classes[] = 'bk-gone-' . $screen;
+			$classes[] = 'mantrio-gone-' . $screen;
 		}
 
 		return implode( ' ', $classes );
@@ -398,7 +398,7 @@ final class Tone {
 	public function space() {
 		$sizes = array(
 			'small'  => 'clamp(36px,5vw,64px)',
-			'normal' => 'var(--bk-space,clamp(56px,8vw,104px))',
+			'normal' => 'var(--mantrio-space,clamp(56px,8vw,104px))',
 			'large'  => 'clamp(80px,11vw,152px)',
 		);
 
@@ -417,7 +417,7 @@ final class Tone {
 
 		$sizes = array(
 			'narrow' => '760px',
-			'normal' => 'var(--bk-width,1160px)',
+			'normal' => 'var(--mantrio-width,1160px)',
 			'wide'   => '1360px',
 		);
 
@@ -441,7 +441,7 @@ final class Tone {
 			array(
 				'tagName'   => 'section',
 				'align'     => 'full',
-				'className' => 'bk-section',
+				'className' => 'mantrio-section',
 				'style'     => array(
 					'spacing' => array(
 						'padding' => array( 'top' => $space, 'bottom' => $space, 'left' => '24px', 'right' => '24px' ),
@@ -504,7 +504,7 @@ final class Tone {
 			's'  => array( '20px', '1.35', '8px' ),
 		);
 		list( $font, $line, $space ) = $sizes[ $size ];
-		$type                        = array( 'fontSize' => $font, 'fontWeight' => 'var(--bk-heading-weight,700)', 'lineHeight' => $line );
+		$type                        = array( 'fontSize' => $font, 'fontWeight' => 'var(--mantrio-heading-weight,700)', 'lineHeight' => $line );
 
 		// Only the plain weights are known to the editor.
 		$type['fontWeight'] = (string) $this->tokens['heading_weight'];
@@ -607,7 +607,7 @@ final class Tone {
 	 * @return string
 	 */
 	public function buttons( $d, $center = false, $top = '32px' ) {
-		$radius = 'var(--bk-button-radius,' . $this->tokens['button_radius'] . 'px)';
+		$radius = 'var(--mantrio-button-radius,' . $this->tokens['button_radius'] . 'px)';
 		$sizes  = array( 'small' => array( '11px', '20px', '15px' ), 'normal' => array( '15px', '26px', '16px' ), 'large' => array( '19px', '36px', '18px' ) );
 		$look   = $this->tokens['button_style'];
 		list( $tall, $wide, $font ) = $sizes[ $this->tokens['button_size'] ];
@@ -645,7 +645,7 @@ final class Tone {
 		$first  = isset( $d['button'] ) ? $draw( $d['button'], $d['button_url'], $full ) : '';
 		$second = isset( $d['button2'] ) ? $draw( $d['button2'], $d['button2_url'], $line ) : '';
 
-		return Blocks::buttons( $first . $second, $this->side( $center ), $top, trim( self::part_classes( $this->part ) . ( empty( $d['full'] ) ? '' : ' bk-fill' ) ) );
+		return Blocks::buttons( $first . $second, $this->side( $center ), $top, trim( self::part_classes( $this->part ) . ( empty( $d['full'] ) ? '' : ' mantrio-fill' ) ) );
 	}
 
 	/**
@@ -700,7 +700,7 @@ final class Tone {
 	 * @return string
 	 */
 	public function radius() {
-		return 'var(--bk-radius,' . $this->tokens['radius'] . 'px)';
+		return 'var(--mantrio-radius,' . $this->tokens['radius'] . 'px)';
 	}
 
 	/**

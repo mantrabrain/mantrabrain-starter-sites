@@ -1,14 +1,14 @@
 <?php
 /**
- * Rules for the classes that fine tuning puts on blocks: bk-m-pt-40, bk-edge-top-wave, bk-move-fade and the like.
+ * Rules for the classes that fine tuning puts on blocks: mantrio-m-pt-40, mantrio-edge-top-wave, mantrio-move-fade and the like.
  *
  * The name says everything, so a page only gets the rules of the classes it uses, and people who work in the block
  * editor can write such a class by hand.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,15 +44,15 @@ final class Classes {
 	 * @return string
 	 */
 	public static function css( $html ) {
-		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points(
+		if ( \Mantrio\Core\Settings::has_comma() ) {
+			return \Mantrio\Core\Settings::with_points(
 				static function () use ( $html ) {
 					return self::css( $html );
 				}
 			);
 		}
 
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'mantrio-' ) || ! preg_match_all( '/\bmantrio-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -66,7 +66,7 @@ final class Classes {
 			$value = isset( $parts[3] ) ? $parts[3] : '';
 
 			if ( 'pic' === $parts[1] ) {
-				$css .= self::icon( (string) substr( $class, 7 ) );
+				$css .= self::icon( (string) substr( $class, strlen( 'mantrio-pic-' ) ) );
 			} elseif ( isset( $screens[ $parts[1] ] ) ) {
 				$screens[ $parts[1] ] .= self::small( $class, $parts[2], $value );
 			} elseif ( 'edge' === $parts[1] ) {
@@ -80,7 +80,7 @@ final class Classes {
 			} elseif ( 'mosaic' === $parts[1] ) {
 				$css .= self::mosaic( $class, (int) $parts[2] );
 			} elseif ( 'span' === $parts[1] ) {
-				$css .= '@media (min-width:782px){[class*="bk-mosaic-"]>.' . $class . '.' . $class . '{flex:0 0 calc((100% + var(--bk-g))*' . max( 1, min( 12, (int) $parts[2] ) ) . '/12 - var(--bk-g))!important}}';
+				$css .= '@media (min-width:782px){[class*="mantrio-mosaic-"]>.' . $class . '.' . $class . '{flex:0 0 calc((100% + var(--mantrio-g))*' . max( 1, min( 12, (int) $parts[2] ) ) . '/12 - var(--mantrio-g))!important}}';
 			} elseif ( 'hover' === $parts[1] ) {
 				$css .= self::hover( $class, $parts[2] );
 			} elseif ( 'tabs' === $parts[1] ) {
@@ -88,45 +88,45 @@ final class Classes {
 			} elseif ( 'gone' === $parts[1] ) {
 				$sizes = array( 'mobile' => '(max-width:480px)', 'tablet' => '(min-width:480.02px) and (max-width:782px)', 'desktop' => '(min-width:782.02px)' );
 				$css  .= '@media ' . $sizes[ $parts[2] ] . "{.$class.$class{display:none!important}}";
-			} elseif ( 'bk-opens' === $class ) {
+			} elseif ( 'mantrio-opens' === $class ) {
 				// Some themes take the sign away that says "this opens".
-				$css .= '.bk-opens.bk-opens>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;list-style:none;cursor:pointer}.bk-opens>summary::-webkit-details-marker{display:none}'
-					. '.bk-opens.bk-opens>summary::after{content:"";flex:none;width:9px;height:9px;margin:.42em 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.bk-opens.bk-opens[open]>summary::after{margin-top:.7em;transform:rotate(225deg)}'
-					. '@media (prefers-reduced-motion:reduce){.bk-opens.bk-opens>summary::after{transition:none}}';
-			} elseif ( 'bk-order' === $class ) {
+				$css .= '.mantrio-opens.mantrio-opens>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;list-style:none;cursor:pointer}.mantrio-opens>summary::-webkit-details-marker{display:none}'
+					. '.mantrio-opens.mantrio-opens>summary::after{content:"";flex:none;width:9px;height:9px;margin:.42em 4px 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.mantrio-opens.mantrio-opens[open]>summary::after{margin-top:.7em;transform:rotate(225deg)}'
+					. '@media (prefers-reduced-motion:reduce){.mantrio-opens.mantrio-opens>summary::after{transition:none}}';
+			} elseif ( 'mantrio-order' === $class ) {
 				// The numbers are as wide as each other, so that the titles stand in one line.
-				$css .= '.bk-order :is(.bk-order-step,.bk-order-step>.wp-block-group__inner-container){gap:20px}.bk-order .bk-order-step>:first-child:not(.wp-block-group__inner-container),.bk-order .bk-order-step>.wp-block-group__inner-container>:first-child{flex:0 0 1.6em;min-width:34px}.bk-order .bk-order-step :is(h2,h3,h4):first-child{margin-top:0}';
-			} elseif ( 'bk-box' === $class ) {
-				$css .= '.wp-block-column>.bk-box:only-child{height:100%;box-sizing:border-box}.bk-box>.wp-block-cover__inner-container{width:100%}';
-			} elseif ( 'bk-cells' === $class ) {
+				$css .= '.mantrio-order :is(.mantrio-order-step,.mantrio-order-step>.wp-block-group__inner-container){gap:20px}.mantrio-order .mantrio-order-step>:first-child:not(.wp-block-group__inner-container),.mantrio-order .mantrio-order-step>.wp-block-group__inner-container>:first-child{flex:0 0 1.6em;min-width:34px}.mantrio-order .mantrio-order-step :is(h2,h3,h4):first-child{margin-top:0}';
+			} elseif ( 'mantrio-box' === $class ) {
+				$css .= '.wp-block-column>.mantrio-box:only-child{height:100%;box-sizing:border-box}.mantrio-box>.wp-block-cover__inner-container{width:100%}';
+			} elseif ( 'mantrio-cells' === $class ) {
 				// Lines between the rows instead of a frame around every cell.
-				$css .= '.bk-cells.bk-cells{margin:6px 0 0;overflow-x:auto}.bk-cells table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px}.bk-cells.bk-cells :is(th,td){padding:13px 20px 13px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);background:none;text-align:start;vertical-align:top}.bk-cells.bk-cells thead{border:0}.bk-cells.bk-cells th{font-size:14px;font-weight:600;border-bottom-color:currentColor}';
-			} elseif ( 'bk-fill' === $class ) {
-				$css .= '.bk-fill.bk-fill>.wp-block-button{flex:1 0 100%;width:100%}.bk-fill .wp-block-button__link{display:block;box-sizing:border-box;width:100%;text-align:center}';
-			} elseif ( 'bk-ba' === $class ) {
+				$css .= '.mantrio-cells.mantrio-cells{margin:6px 0 0;overflow-x:auto}.mantrio-cells table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px}.mantrio-cells.mantrio-cells :is(th,td){padding:13px 20px 13px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);background:none;text-align:start;vertical-align:top}.mantrio-cells.mantrio-cells thead{border:0}.mantrio-cells.mantrio-cells th{font-size:14px;font-weight:600;border-bottom-color:currentColor}';
+			} elseif ( 'mantrio-fill' === $class ) {
+				$css .= '.mantrio-fill.mantrio-fill>.wp-block-button{flex:1 0 100%;width:100%}.mantrio-fill .wp-block-button__link{display:block;box-sizing:border-box;width:100%;text-align:center}';
+			} elseif ( 'mantrio-ba' === $class ) {
 				// The second photo lies on the first and is cut at the line. assets/compare.js moves the line.
-				$css .= '.bk-ba.bk-ba{--bk-at:50%;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;border-radius:var(--bk-radius,14px)}.bk-ba.bk-ba>*{grid-area:1/1;position:relative;width:100%;max-width:none;margin:0}.bk-ba figure.wp-block-image{margin:0}.bk-ba .wp-block-image img{display:block;width:100%;border-radius:0!important}.bk-ba>:nth-child(2){clip-path:inset(0 0 0 var(--bk-at))}'
-					. '.bk-ba.bk-ba p{position:absolute;bottom:14px;left:14px;margin:0;padding:5px 13px;border-radius:99px;background:rgba(12,16,22,.74);color:#fff;font-weight:600;line-height:1.4}.bk-ba.bk-ba>:nth-child(2) p{left:auto;right:14px}'
-					. '.bk-ba::before,.bk-ba::after{content:"";position:absolute;z-index:2;left:var(--bk-at);transform:translate(-50%,-50%);top:50%;pointer-events:none}.bk-ba::before{width:3px;height:100%;background:#fff}.bk-ba::after{width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'none\' stroke=\'%23111\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m9 7-5 5 5 5M15 7l5 5-5 5\'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 14px rgba(0,0,0,.3)}'
-					. '.bk-ba.bk-ba>input{z-index:3;height:100%;padding:0;opacity:0;direction:ltr;cursor:ew-resize;touch-action:pan-y}.bk-ba:has(input:focus-visible){outline:3px solid var(--bk-primary,currentColor);outline-offset:3px}'
-					. '@media (forced-colors:active){.bk-ba::before,.bk-ba::after{forced-color-adjust:none;outline:1px solid #111}}@media (scripting:none){.bk-ba.bk-ba{display:flex;gap:14px}.bk-ba>:nth-child(2){clip-path:none}.bk-ba::before,.bk-ba::after{display:none}}';
-			} elseif ( 'bk-cats' === $class ) {
+				$css .= '.mantrio-ba.mantrio-ba{--mantrio-at:50%;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;border-radius:var(--mantrio-radius,14px)}.mantrio-ba.mantrio-ba>*{grid-area:1/1;position:relative;width:100%;max-width:none;margin:0}.mantrio-ba figure.wp-block-image{margin:0}.mantrio-ba .wp-block-image img{display:block;width:100%;border-radius:0!important}.mantrio-ba>:nth-child(2){clip-path:inset(0 0 0 var(--mantrio-at))}'
+					. '.mantrio-ba.mantrio-ba p{position:absolute;bottom:14px;left:14px;margin:0;padding:5px 13px;border-radius:99px;background:rgba(12,16,22,.74);color:#fff;font-weight:600;line-height:1.4}.mantrio-ba.mantrio-ba>:nth-child(2) p{left:auto;right:14px}'
+					. '.mantrio-ba::before,.mantrio-ba::after{content:"";position:absolute;z-index:2;left:var(--mantrio-at);transform:translate(-50%,-50%);top:50%;pointer-events:none}.mantrio-ba::before{width:3px;height:100%;background:#fff}.mantrio-ba::after{width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'none\' stroke=\'%23111\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m9 7-5 5 5 5M15 7l5 5-5 5\'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 14px rgba(0,0,0,.3)}'
+					. '.mantrio-ba.mantrio-ba>input{z-index:3;height:100%;padding:0;opacity:0;direction:ltr;cursor:ew-resize;touch-action:pan-y}.mantrio-ba:has(input:focus-visible){outline:3px solid var(--mantrio-primary,currentColor);outline-offset:3px}'
+					. '@media (forced-colors:active){.mantrio-ba::before,.mantrio-ba::after{forced-color-adjust:none;outline:1px solid #111}}@media (scripting:none){.mantrio-ba.mantrio-ba{display:flex;gap:14px}.mantrio-ba>:nth-child(2){clip-path:none}.mantrio-ba::before,.mantrio-ba::after{display:none}}';
+			} elseif ( 'mantrio-cats' === $class ) {
 				// Product categories of WooCommerce as pictures next to each other.
-				$css .= '.bk-cats ul.wc-block-product-categories-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px;margin:0;padding:0;list-style:none}.bk-cats li.wc-block-product-categories-list-item{margin:0}.bk-cats li a{display:grid;gap:12px;color:var(--bk-ink,inherit);font-weight:600;text-decoration:none}.bk-cats li a:hover{text-decoration:underline;text-underline-offset:.14em}.bk-cats .wc-block-product-categories-list-item__image{display:block;width:100%;max-width:none;margin:0;border:0;padding:0}.bk-cats .wc-block-product-categories-list-item__image img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--bk-radius,14px)}';
-			} elseif ( 'bk-whole' === $class ) {
+				$css .= '.mantrio-cats ul.wc-block-product-categories-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px;margin:0;padding:0;list-style:none}.mantrio-cats li.wc-block-product-categories-list-item{margin:0}.mantrio-cats li a{display:grid;gap:12px;color:var(--mantrio-ink,inherit);font-weight:600;text-decoration:none}.mantrio-cats li a:hover{text-decoration:underline;text-underline-offset:.14em}.mantrio-cats .wc-block-product-categories-list-item__image{display:block;width:100%;max-width:none;margin:0;border:0;padding:0}.mantrio-cats .wc-block-product-categories-list-item__image img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--mantrio-radius,14px)}';
+			} elseif ( 'mantrio-whole' === $class ) {
 				// The first button of the box is its link; its area reaches to the edges.
-				$css .= '.bk-whole{position:relative}.bk-whole .wp-block-button:first-child .wp-block-button__link{position:static}.bk-whole .wp-block-button:first-child .wp-block-button__link::after{content:"";position:absolute;inset:0;z-index:1}';
-			} elseif ( 'bk-grid' === $class ) {
-				$css .= '.bk-grid>.wp-block-group>.wp-block-group:only-child{height:100%;box-sizing:border-box}';
-			} elseif ( 'bk-grid-middle' === $class ) {
-				$css .= '.bk-grid-middle{align-items:center}';
+				$css .= '.mantrio-whole{position:relative}.mantrio-whole .wp-block-button:first-child .wp-block-button__link{position:static}.mantrio-whole .wp-block-button:first-child .wp-block-button__link::after{content:"";position:absolute;inset:0;z-index:1}';
+			} elseif ( 'mantrio-grid' === $class ) {
+				$css .= '.mantrio-grid>.wp-block-group>.wp-block-group:only-child{height:100%;box-sizing:border-box}';
+			} elseif ( 'mantrio-grid-middle' === $class ) {
+				$css .= '.mantrio-grid-middle{align-items:center}';
 			}
 		}
 
 		if ( $has ) {
 			// The shape is cut out of the section, which lies a little over its neighbour. So it fits every background.
-			$css .= '[class*="bk-edge-"]{position:relative;z-index:1;--bk-full:linear-gradient(#000 0 0);-webkit-mask:var(--bk-mask);mask:var(--bk-mask);'
-				. '--bk-mask:var(--bk-et,var(--bk-full)) top/100% calc(var(--bk-ht,0px) + 1px) no-repeat,var(--bk-eb,var(--bk-full)) bottom/100% calc(var(--bk-hb,0px) + 1px) no-repeat,var(--bk-full) 0 var(--bk-ht,0px)/100% calc(100% - var(--bk-ht,0px) - var(--bk-hb,0px)) no-repeat}';
+			$css .= '[class*="mantrio-edge-"]{position:relative;z-index:1;--mantrio-full:linear-gradient(#000 0 0);-webkit-mask:var(--mantrio-mask);mask:var(--mantrio-mask);'
+				. '--mantrio-mask:var(--mantrio-et,var(--mantrio-full)) top/100% calc(var(--mantrio-ht,0px) + 1px) no-repeat,var(--mantrio-eb,var(--mantrio-full)) bottom/100% calc(var(--mantrio-hb,0px) + 1px) no-repeat,var(--mantrio-full) 0 var(--mantrio-ht,0px)/100% calc(100% - var(--mantrio-ht,0px) - var(--mantrio-hb,0px)) no-repeat}';
 		}
 
 		foreach ( $screens as $name => $rules ) {
@@ -194,7 +194,7 @@ final class Classes {
 			'x'           => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 		);
 
-		return '<svg class="bk-sign is-' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( isset( $signs[ $name ] ) ? $signs[ $name ] : self::drawing( $name ) ) . '</svg>';
+		return '<svg class="mantrio-sign is-' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( isset( $signs[ $name ] ) ? $signs[ $name ] : self::drawing( $name ) ) . '</svg>';
 	}
 
 	/**
@@ -205,16 +205,16 @@ final class Classes {
 	 */
 	private static function icon( $name ) {
 		if ( '' === $name ) {
-			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}@media (forced-colors:active){.bk-pic::before{forced-color-adjust:none;background:CanvasText}}'
-				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>:is(.wp-block-group:has(>.bk-pic),.wp-block-buttons){flex:none}.bk-line>.bk-line{flex:1;min-width:0}';
+			return '.mantrio-pic.mantrio-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.mantrio-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--mantrio-i) center/contain no-repeat;mask:var(--mantrio-i) center/contain no-repeat}@media (forced-colors:active){.mantrio-pic::before{forced-color-adjust:none;background:CanvasText}}'
+				. '.mantrio-line>*{margin-top:0;margin-bottom:0}.mantrio-line>:is(.wp-block-group:has(>.mantrio-pic),.wp-block-buttons){flex:none}.mantrio-line>.mantrio-line{flex:1;min-width:0}';
 		}
 		if ( 'disc' === $name ) {
-			return '.bk-pic.bk-pic-disc{border-radius:min(var(--bk-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.bk-pic.bk-pic-disc::before{width:50%;height:50%}';
+			return '.mantrio-pic.mantrio-pic-disc{border-radius:min(var(--mantrio-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.mantrio-pic.mantrio-pic-disc::before{width:50%;height:50%}';
 		}
 
 		$svg = self::drawing( $name );
 
-		return $svg ? '.bk-pic-' . $name . '{--bk-i:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $svg . '</svg>' ) . '")}' : '';
+		return $svg ? '.mantrio-pic-' . $name . '{--mantrio-i:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $svg . '</svg>' ) . '")}' : '';
 	}
 
 	/**
@@ -227,9 +227,9 @@ final class Classes {
 	private static function mosaic( $class, $gap ) {
 		$gap = min( 200, $gap );
 
-		return ".$class.$class{--bk-g:" . ( $gap > 14 ? 'clamp(14px,' . round( $gap / 10, 1 ) . "vw,{$gap}px)" : $gap . 'px' ) . ";gap:var(--bk-g)!important}.$class+.$class{margin-top:var(--bk-g)!important}"
-			. ".$class>.bk-stack{display:flex;flex-direction:column;gap:var(--bk-g)}.$class>.bk-stack>*{display:grid;flex:1 1 auto;margin:0!important}.$class>.bk-stack>*>.wp-block-group__inner-container{display:grid}.$class:has(+.$class){margin-bottom:0!important}"
-			. "@media (max-width:781px){.$class.$class>.bk-m-half.bk-m-half{flex:0 0 calc(50% - var(--bk-g)/2 - .5px)!important}.$class.$class:not(:has(>*>.bk-box)){row-gap:max(var(--bk-g),32px)!important}}";
+		return ".$class.$class{--mantrio-g:" . ( $gap > 14 ? 'clamp(14px,' . round( $gap / 10, 1 ) . "vw,{$gap}px)" : $gap . 'px' ) . ";gap:var(--mantrio-g)!important}.$class+.$class{margin-top:var(--mantrio-g)!important}"
+			. ".$class>.mantrio-stack{display:flex;flex-direction:column;gap:var(--mantrio-g)}.$class>.mantrio-stack>*{display:grid;flex:1 1 auto;margin:0!important}.$class>.mantrio-stack>*>.wp-block-group__inner-container{display:grid}.$class:has(+.$class){margin-bottom:0!important}"
+			. "@media (max-width:781px){.$class.$class>.mantrio-m-half.mantrio-m-half{flex:0 0 calc(50% - var(--mantrio-g)/2 - .5px)!important}.$class.$class:not(:has(>*>.mantrio-box)){row-gap:max(var(--mantrio-g),32px)!important}}";
 	}
 
 	/**
@@ -256,14 +256,14 @@ final class Classes {
 				. "{$s}details.wp-block-details{display:contents}"
 				. "{$s}details>summary{grid-row:1;display:block!important;padding:14px 26px 16px 0;margin-inline-end:20px;list-style:none;border-bottom:3px solid transparent;cursor:pointer}"
 				. "{$s}details>summary::-webkit-details-marker{display:none}{$s}details>summary::after{content:none!important}"
-				. "{$s}details>summary{padding-inline:4px}{$s}details[open]>summary{border-bottom-color:var(--bk-primary,currentColor);pointer-events:none}{$s}details:not([open])>summary{opacity:.72}{$s}details>summary:hover{opacity:1}"
+				. "{$s}details>summary{padding-inline:4px}{$s}details[open]>summary{border-bottom-color:var(--mantrio-primary,currentColor);pointer-events:none}{$s}details:not([open])>summary{opacity:.72}{$s}details>summary:hover{opacity:1}"
 				. "{$s}details::details-content{grid-area:2/1/3/-1;align-self:start}{$s}details>:not(summary){margin-top:0!important;padding-top:28px}"
 				. $places;
 		};
 
 		// In a column its width decides, everywhere else that of the window.
 		return '@supports selector(::details-content){@media (min-width:782px){' . $at( "$class:not(.wp-block-column>*)" ) . '}'
-			. ".wp-block-column:has(>$class){container:bk-col/inline-size}@container bk-col (min-width:460px){" . $at( ".wp-block-column>$class" ) . '}}';
+			. ".wp-block-column:has(>$class){container:mantrio-col/inline-size}@container mantrio-col (min-width:460px){" . $at( ".wp-block-column>$class" ) . '}}';
 	}
 
 	/**
@@ -274,17 +274,17 @@ final class Classes {
 	 * @return string
 	 */
 	private static function hover( $class, $what ) {
-		$cards = ".$class :is(.wp-block-column,.bk-stack>.wp-block-group,.bk-stack>.wp-block-group>.wp-block-group__inner-container,.bk-grid>.wp-block-group,.bk-grid>.wp-block-group>.wp-block-group__inner-container)>:is(.wp-block-group,.bk-box):is(.has-border-color,.has-background,.wp-block-cover):only-child";
+		$cards = ".$class :is(.wp-block-column,.mantrio-stack>.wp-block-group,.mantrio-stack>.wp-block-group>.wp-block-group__inner-container,.mantrio-grid>.wp-block-group,.mantrio-grid>.wp-block-group>.wp-block-group__inner-container)>:is(.wp-block-group,.mantrio-box):is(.has-border-color,.has-background,.wp-block-cover):only-child";
 
 		switch ( $what ) {
 			case 'lift':
 				$css = "$cards{transition:transform .25s,box-shadow .25s}$cards:hover{transform:translateY(-6px);box-shadow:0 2px 4px #1018280f,0 22px 44px -16px #10182842}";
 				break;
 			case 'glow':
-				$css = "$cards{transition:box-shadow .25s}$cards:hover{box-shadow:0 0 0 2px var(--bk-primary,#1f5eff),0 14px 36px -14px var(--bk-primary,#1f5eff)}";
+				$css = "$cards{transition:box-shadow .25s}$cards:hover{box-shadow:0 0 0 2px var(--mantrio-primary,#1f5eff),0 14px 36px -14px var(--mantrio-primary,#1f5eff)}";
 				break;
 			case 'zoom':
-				$css = ".$class :is(.wp-block-image,.bk-box.wp-block-cover){overflow:clip}.$class .wp-block-image{border-radius:var(--bk-radius,14px)}.$class :is(.wp-block-image img,.bk-box>.wp-block-cover__image-background){transition:transform .5s}.$class :is(.wp-block-image:hover img,.bk-box:hover>.wp-block-cover__image-background){transform:scale(1.05)}";
+				$css = ".$class :is(.wp-block-image,.mantrio-box.wp-block-cover){overflow:clip}.$class .wp-block-image{border-radius:var(--mantrio-radius,14px)}.$class :is(.wp-block-image img,.mantrio-box>.wp-block-cover__image-background){transition:transform .5s}.$class :is(.wp-block-image:hover img,.mantrio-box:hover>.wp-block-cover__image-background){transform:scale(1.05)}";
 				break;
 			default:
 				return '';
@@ -314,7 +314,7 @@ final class Classes {
 		if ( 'al' === $what ) {
 			$sides = array( 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' );
 
-			return isset( $sides[ $value ] ) ? ".$class{text-align:$value!important;justify-content:{$sides[ $value ]}!important}.$class.bk-size>*{margin-inline:" . array( 'left' => '0 auto', 'center' => 'auto', 'right' => 'auto 0' )[ $value ] . '!important}' : '';
+			return isset( $sides[ $value ] ) ? ".$class{text-align:$value!important;justify-content:{$sides[ $value ]}!important}.$class.mantrio-size>*{margin-inline:" . array( 'left' => '0 auto', 'center' => 'auto', 'right' => 'auto 0' )[ $value ] . '!important}' : '';
 		}
 
 		$value = min( 400, (int) $value );
@@ -327,9 +327,9 @@ final class Classes {
 			case 'fs':
 				return $value ? ".$class{font-size:{$value}px!important}" : '';
 			case 'w':
-				return ".$class.bk-size>*{max-width:" . min( 100, $value ) . '%!important}';
+				return ".$class.mantrio-size>*{max-width:" . min( 100, $value ) . '%!important}';
 			case 'cols':
-				return ".$class .bk-grid{grid-template-columns:repeat(" . max( 1, min( 6, $value ) ) . ',minmax(0,1fr))!important}';
+				return ".$class .mantrio-grid{grid-template-columns:repeat(" . max( 1, min( 6, $value ) ) . ',minmax(0,1fr))!important}';
 		}
 
 		return '';
@@ -345,7 +345,7 @@ final class Classes {
 		if ( is_numeric( $side ) ) {
 			$size = max( 16, min( 200, (int) $side ) );
 
-			return ".$class{--bk-edge:clamp(" . round( $size * 0.45 ) . 'px,' . round( $size / 12.8, 2 ) . "vw,{$size}px)}";
+			return ".$class{--mantrio-edge:clamp(" . round( $size * 0.45 ) . 'px,' . round( $size / 12.8, 2 ) . "vw,{$size}px)}";
 		}
 
 		if ( ! isset( self::SHAPES[ $shape ] ) || ! in_array( $side, array( 'top', 'bottom' ), true ) ) {
@@ -356,18 +356,18 @@ final class Classes {
 		$url  = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 10\' preserveAspectRatio=\'none\'%3E' . $path . '%3C/svg%3E")';
 		$s    = 'top' === $side ? 't' : 'b';
 
-		return ".$class{--bk-e$s:$url;--bk-h$s:var(--bk-edge,48px);margin-$side:calc(var(--bk-edge,48px)*-1)!important}";
+		return ".$class{--mantrio-e$s:$url;--mantrio-h$s:var(--mantrio-edge,48px);margin-$side:calc(var(--mantrio-edge,48px)*-1)!important}";
 	}
 
 	/**
 	 * What moves when a section comes into view: its content, not the photo behind it. The first section of a page never
 	 * moves, because it has to be there at once.
 	 *
-	 * @param string $class For example .bk-move-fade, or nothing for all sections.
+	 * @param string $class For example .mantrio-move-fade, or nothing for all sections.
 	 * @return string
 	 */
 	public static function moving( $class = '' ) {
-		return ':is(.bk-section~.bk-section' . $class . ',.bk-slot~.bk-slot .bk-section' . $class . ')>:not(.wp-block-cover__image-background,.wp-block-cover__background)';
+		return ':is(.mantrio-section~.mantrio-section' . $class . ',.mantrio-slot~.mantrio-slot .mantrio-section' . $class . ')>:not(.wp-block-cover__image-background,.wp-block-cover__background)';
 	}
 
 	/**
@@ -388,9 +388,9 @@ final class Classes {
 
 		foreach ( $names as $name ) {
 			if ( 'none' === $name ) {
-				$css .= self::moving( '.bk-move-none' ) . '{animation:none!important}';
+				$css .= self::moving( '.mantrio-move-none' ) . '{animation:none!important}';
 			} elseif ( isset( $from[ $name ] ) ) {
-				$css .= self::moving( '.bk-move-' . $name ) . "{animation:bk-$name linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry min(260px,85%)!important}@keyframes bk-$name{from{" . $from[ $name ] . '}}' . ( in_array( $name, array( 'left', 'right' ), true ) ? ".bk-move-$name{overflow-x:clip}" : '' );
+				$css .= self::moving( '.mantrio-move-' . $name ) . "{animation:mantrio-$name linear both!important;animation-timeline:view()!important;animation-range:entry 0% entry min(260px,85%)!important}@keyframes mantrio-$name{from{" . $from[ $name ] . '}}' . ( in_array( $name, array( 'left', 'right' ), true ) ? ".mantrio-move-$name{overflow-x:clip}" : '' );
 			}
 		}
 

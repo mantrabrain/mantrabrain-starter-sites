@@ -5,12 +5,12 @@
  *
  * The other builder keeps its data on the page. It is only told not to draw it any more, and the undo gives it back.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Move;
+namespace Mantrio\Move;
 
-use Blocklify\Builder\Canvas;
+use Mantrio\Builder\Canvas;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,14 +2,14 @@
 /**
  * Sections people keep to use them again, on every website of the studio.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Settings;
-use Blocklify\Core\Text;
-use Blocklify\Patterns\Library;
+use Mantrio\Core\Settings;
+use Mantrio\Core\Text;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Saved {
 
-	const OPTION = 'blocklify_ai_saved';
+	const OPTION = 'mantrio_saved';
 	const MOST   = 100;
 
 	/**

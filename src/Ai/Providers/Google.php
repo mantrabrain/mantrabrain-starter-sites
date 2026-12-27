@@ -2,12 +2,12 @@
 /**
  * Gemini, over the Generative Language API.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Ai\Providers;
+namespace Mantrio\Ai\Providers;
 
-use Blocklify\Ai\Provider;
+use Mantrio\Ai\Provider;
 
 defined( 'ABSPATH' ) || exit;
 

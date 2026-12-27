@@ -2,14 +2,14 @@
 /**
  * Forms people put together themselves: bookings, quotes, sign-ups.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Forms\Form;
-use Blocklify\Forms\Questions;
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Forms\Form;
+use Mantrio\Forms\Questions;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 

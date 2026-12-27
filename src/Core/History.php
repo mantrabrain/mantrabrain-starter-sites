@@ -2,10 +2,10 @@
 /**
  * Remembers every import and every generated site, with its log.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Core;
+namespace Mantrio\Core;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class History {
 
-	const OPTION = 'blocklify_ai_history';
+	const OPTION = 'mantrio_history';
 
 	/**
 	 * Newest first.
@@ -117,9 +117,9 @@ final class History {
 
 		// What only served to undo an entry goes with it.
 		foreach ( array_diff( wp_list_pluck( self::all(), 'id' ), wp_list_pluck( array_slice( $list, 0, $limit ), 'id' ) ) as $id ) {
-			delete_option( \Blocklify\Builder\Composer::BEFORE . $id );
-			delete_option( \Blocklify\Import\Extras::OPTION . $id );
-			\Blocklify\Import\Backup::take_out( $id, false );
+			delete_option( \Mantrio\Builder\Composer::BEFORE . $id );
+			delete_option( \Mantrio\Import\Extras::OPTION . $id );
+			\Mantrio\Import\Backup::take_out( $id, false );
 		}
 
 		update_option( self::OPTION, array_slice( $list, 0, $limit ), false );

@@ -5,12 +5,12 @@
  * No AI is needed: facts come from links and from the data that sites keep for search engines. What was found is shown
  * before it is used.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Builder;
+namespace Mantrio\Builder;
 
-use Blocklify\Core\Net;
+use Mantrio\Core\Net;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,7 +78,7 @@ final class Reader {
 			array(
 				'timeout'             => $timeout,
 				'limit_response_size' => 2 * MB_IN_BYTES,
-				'user-agent'          => 'Mozilla/5.0 (compatible; Blocklify)',
+				'user-agent'          => 'Mozilla/5.0 (compatible; Mantrio)',
 				'headers'             => array( 'accept' => 'text/html' ),
 			)
 		);

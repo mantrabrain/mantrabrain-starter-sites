@@ -4,7 +4,7 @@
  *
  * Read by kits.php, which holds the short forms used here.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,7 +17,7 @@ $around = static function ( $header, $button, $url, $footer, $tones, $fields = a
 };
 
 $slot = array( 'time', 'title', 'text', 'button', 'url' );
-$shop = \Blocklify\Shop\Shop::active();
+$shop = \Mantrio\Shop\Shop::active();
 
 return array(
 	'event'      => $kit(

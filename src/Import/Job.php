@@ -5,15 +5,15 @@
  * The screen asks for one step after the other. When the browser tab is closed, WP-Cron goes on with the job. Every step
  * can be repeated, so a server that stops in the middle does no harm.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Import;
+namespace Mantrio\Import;
 
-use Blocklify\Builder\Composer;
-use Blocklify\Core\History;
-use Blocklify\Core\Settings;
-use Blocklify\Themes\Registry;
+use Mantrio\Builder\Composer;
+use Mantrio\Core\History;
+use Mantrio\Core\Settings;
+use Mantrio\Themes\Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,11 +22,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Job {
 
-	const OPTION = 'blocklify_ai_job';
-	const LOCK   = 'blocklify_ai_job_lock';
-	const CRON   = 'blocklify_ai_job_step';
-	const THEME  = 'blocklify_ai_theme_before';
-	const STOP   = 'blocklify_ai_job_stop';
+	const OPTION = 'mantrio_job';
+	const LOCK   = 'mantrio_job_lock';
+	const CRON   = 'mantrio_job_step';
+	const THEME  = 'mantrio_theme_before';
+	const STOP   = 'mantrio_job_stop';
 	const MOST   = 50 * MB_IN_BYTES;
 
 	/**
@@ -566,7 +566,7 @@ final class Job {
 		if ( time() - $job['updated'] > 40 ) {
 			wp_set_current_user( $job['user'] );
 
-			if ( ! \Blocklify\Core\Access::import() && ( empty( $job['args']['project'] ) || ! \Blocklify\Core\Access::build() ) ) {
+			if ( ! \Mantrio\Core\Access::import() && ( empty( $job['args']['project'] ) || ! \Mantrio\Core\Access::build() ) ) {
 				// Whoever began it is gone or may not do it any more. The screen lets others go on with it.
 				return;
 			}
@@ -701,7 +701,7 @@ final class Job {
 				$done = new \WP_Error( 'crash', $error->getMessage() );
 
 				if ( Settings::get( 'debug_log' ) ) {
-					error_log( 'Blocklify: ' . $error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+					error_log( 'Mantrio: ' . $error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 				}
 			}
 
@@ -836,7 +836,7 @@ final class Job {
 			);
 		}
 
-		$key  = 'blocklify_ai_in_' . md5( $site['content'] . '|' . ( empty( $site['ambikly'] ) ? '' : $site['ambikly'] ) );
+		$key  = 'mantrio_in_' . md5( $site['content'] . '|' . ( empty( $site['ambikly'] ) ? '' : $site['ambikly'] ) );
 		$info = get_transient( $key );
 
 		if ( ! is_array( $info ) ) {
@@ -894,7 +894,7 @@ final class Job {
 	 * @param string $dir
 	 */
 	private static function remove_dir( $dir ) {
-		if ( ! $dir || false === strpos( $dir, 'blocklify-ai' ) || ! is_dir( $dir ) ) {
+		if ( ! $dir || false === strpos( $dir, 'mantrio' ) || ! is_dir( $dir ) ) {
 			return;
 		}
 
@@ -915,7 +915,7 @@ final class Job {
 	private static function step_download( &$job, $until ) {
 		$site    = $job['site'];
 		$uploads = wp_upload_dir();
-		$dir     = $uploads['basedir'] . '/blocklify-ai/' . $job['id'] . strtolower( wp_generate_password( 12, false ) );
+		$dir     = $uploads['basedir'] . '/mantrio/' . $job['id'] . strtolower( wp_generate_password( 12, false ) );
 
 		if ( $uploads['error'] || ! wp_mkdir_p( $dir ) ) {
 			return new \WP_Error( 'no_uploads', __( 'The uploads folder cannot be written to.', 'mantrabrain-starter-sites' ) );
@@ -1214,7 +1214,7 @@ final class Job {
 		$design = self::file( $job, 'design' );
 
 		// Header, footer and fonts of a website from the studio would hide the design that is about to come.
-		if ( $job['parts']['design'] && \Blocklify\Builder\Frame::uncover_theme() ) {
+		if ( $job['parts']['design'] && \Mantrio\Builder\Frame::uncover_theme() ) {
 			$job['notes'][] = __( 'Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back.', 'mantrabrain-starter-sites' );
 		}
 
@@ -1259,7 +1259,7 @@ final class Job {
 				continue;
 			}
 
-			$id = \Blocklify\Builder\Photos::attach( $photo );
+			$id = \Mantrio\Builder\Photos::attach( $photo );
 
 			if ( is_wp_error( $id ) ) {
 				/* translators: 1: name of a photo, 2: error */
@@ -1340,7 +1340,7 @@ final class Job {
 
 		// A launch that does not take the front page shows its own home page, a draft as a preview.
 		if ( ! $is_front && ! empty( $job['args']['project'] ) ) {
-			$made = \Blocklify\Builder\Sites::get( $job['args']['project'] );
+			$made = \Mantrio\Builder\Sites::get( $job['args']['project'] );
 
 			foreach ( $made ? $made['pages'] : array() as $page ) {
 				if ( $page['home'] && $page['post_id'] && get_post( $page['post_id'] ) ) {
@@ -1369,7 +1369,7 @@ final class Job {
 		);
 
 		delete_option( 'rewrite_rules' );
-		do_action( 'blocklify_ai_imported', $site, $job['record'] );
+		do_action( 'mantrio_imported', $site, $job['record'] );
 
 		return true;
 	}
@@ -1383,7 +1383,7 @@ final class Job {
 				Backup::look( $job['record'] );
 			}
 
-			$entries             = "LEFT( p.post_type, 3 ) = 'bk_'";
+			$entries             = "LEFT( p.post_type, 8 ) = 'mantrio_'";
 			$before              = count( Content::ids( $entries, 0, $job['record'] ) );
 			list( $kept, $back ) = Composer::undo( $job['record'] );
 

@@ -2,10 +2,10 @@
 /**
  * Fonts people bring along. They are stored in the uploads of this site, so visitors load nothing from other servers.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,8 +14,8 @@ defined( 'ABSPATH' ) || exit;
  */
 final class FontFiles {
 
-	const OPTION = 'blocklify_ai_fonts';
-	const FOLDER = 'blocklify-fonts';
+	const OPTION = 'mantrio_fonts';
+	const FOLDER = 'mantrio-fonts';
 	const LARGE  = 1572864;
 
 	/**
@@ -44,7 +44,7 @@ final class FontFiles {
 			foreach ( $font['files'] as $file ) {
 				$files[] = array( 'url' => set_url_scheme( $home . $file['file'] ), 'weight' => $file['weight'] );
 			}
-			$list[ $id ] = array( $font['name'], $files ? $files[0]['url'] : '', '"BK ' . $font['name'] . '",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', $files );
+			$list[ $id ] = array( $font['name'], $files ? $files[0]['url'] : '', '"Mantrio ' . $font['name'] . '",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', $files );
 		}
 
 		return $list;
@@ -58,7 +58,7 @@ final class FontFiles {
 		$css = '';
 
 		foreach ( $font[3] as $file ) {
-			$css .= '@font-face{font-family:"BK ' . $font[0] . '";src:url("' . esc_url( $file['url'] ) . '") format("woff2");font-weight:' . ( 'all' === $file['weight'] ? '100 900' : (int) $file['weight'] ) . ';font-style:normal;font-display:swap}';
+			$css .= '@font-face{font-family:"Mantrio ' . $font[0] . '";src:url("' . esc_url( $file['url'] ) . '") format("woff2");font-weight:' . ( 'all' === $file['weight'] ? '100 900' : (int) $file['weight'] ) . ';font-style:normal;font-display:swap}';
 		}
 
 		return $css;

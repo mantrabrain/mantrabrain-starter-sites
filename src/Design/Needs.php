@@ -5,16 +5,16 @@
  * It stands in the class of the section and is asked for at each visit. So a section launched too early appears with its first
  * entry, and goes when the plugin behind it is switched off, without another launch. The studio always shows it, with a note.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-namespace Blocklify\Design;
+namespace Mantrio\Design;
 
-use Blocklify\Lists\Lists;
-use Blocklify\Partners\Courses;
-use Blocklify\Partners\Partners;
-use Blocklify\Partners\Trips;
-use Blocklify\Shop\Shop;
+use Mantrio\Lists\Lists;
+use Mantrio\Partners\Courses;
+use Mantrio\Partners\Partners;
+use Mantrio\Partners\Trips;
+use Mantrio\Shop\Shop;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ final class Needs {
 	 * @return string
 	 */
 	public static function name( $word ) {
-		return 'bk-needs-' . $word;
+		return 'mantrio-needs-' . $word;
 	}
 
 	/**
@@ -142,7 +142,7 @@ final class Needs {
 	public static function leave_out( $html, $block ) {
 		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
 
-		if ( null !== $html || ! is_string( $class ) || ! preg_match_all( '/(?<!\S)bk-needs-([a-z0-9_-]+)(?!\S)/', $class, $all ) ) {
+		if ( null !== $html || ! is_string( $class ) || ! preg_match_all( '/(?<!\S)mantrio-needs-([a-z0-9_-]+)(?!\S)/', $class, $all ) ) {
 			return $html;
 		}
 
@@ -165,18 +165,18 @@ final class Needs {
 	public static function is_filled( $html, $block ) {
 		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
 
-		if ( ! is_string( $class ) || ! preg_match( '/(?<!\S)bk-needs-filled(?!\S)/', $class ) ) {
+		if ( ! is_string( $class ) || ! preg_match( '/(?<!\S)mantrio-needs-filled(?!\S)/', $class ) ) {
 			return $html;
 		}
 
 		$is_empty = preg_match( '/class="(?:yatra-[a-z]+-empty|ambikly-(?:shop|category-grid)__empty|sikshya-[a-z-]*empty)/', $html )
 			|| ( false !== strpos( $html, 'wp-block-woocommerce-product-collection' ) && false === strpos( $html, 'wc-block-product' ) )
-			|| ( false !== strpos( $html, 'bk-cats' ) && false === strpos( $html, '<li' ) );
+			|| ( false !== strpos( $html, 'mantrio-cats' ) && false === strpos( $html, '<li' ) );
 
 		if ( ! $is_empty ) {
 			return $html;
 		}
-		if ( ! \Blocklify\Builder\Preview::is_on() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( ! \Mantrio\Builder\Preview::is_on() && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return '';
 		}
 
@@ -195,8 +195,8 @@ final class Needs {
 	public static function never_blank( $html ) {
 		$post = get_post();
 
-		if ( ! $post || ! is_singular() || ! is_main_query() || get_queried_object_id() !== $post->ID || post_password_required( $post ) || \Blocklify\Builder\Preview::is_on()
-			|| ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $post->post_content )
+		if ( ! $post || ! is_singular() || ! is_main_query() || get_queried_object_id() !== $post->ID || post_password_required( $post ) || \Mantrio\Builder\Preview::is_on()
+			|| ! preg_match( '/mantrio-(?:from|until|days|who|needs)-/', $post->post_content )
 			|| preg_match( '/<(?:img|video|audio|iframe|form|canvas|input|svg|object)\b/i', $html )
 			|| '' !== trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ), " \n\r\t\0\x0B\xC2\xA0" ) ) {
 			return $html;
@@ -207,7 +207,7 @@ final class Needs {
 		$is_home = is_front_page();
 
 		return do_blocks(
-			\Blocklify\Patterns\Library::render(
+			\Mantrio\Patterns\Library::render(
 				'hero-plain',
 				array(
 					'eyebrow'     => '',
@@ -231,7 +231,7 @@ final class Needs {
 	public static function newest( $block ) {
 		$class = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
 
-		if ( ! is_string( $class ) || ! preg_match( '/(?<!\S)bk-newest(?!\S)/', $class ) ) {
+		if ( ! is_string( $class ) || ! preg_match( '/(?<!\S)mantrio-newest(?!\S)/', $class ) ) {
 			return $block;
 		}
 

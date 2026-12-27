@@ -96,7 +96,7 @@ export const listAt = ( slug, path ) => {
 
 export const KindDialog = ( { field, without = [], onPick, onClose } ) => (
 	<Dialog title={ field?.starts ? __( 'What do you want to ask?', 'mantrabrain-starter-sites' ) : __( 'What should stand here?', 'mantrabrain-starter-sites' ) } onClose={ onClose }>
-		<div className="bk-parts">{ ( field?.zone ? field.fields.kind.choices.map( ( id ) => [ id, boot.kinds[ id ] ] ) : Object.entries( boot.kinds ) ).filter( ( [ id ] ) => ! without.includes( id ) && ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
+		<div className="mantrio-parts">{ ( field?.zone ? field.fields.kind.choices.map( ( id ) => [ id, boot.kinds[ id ] ] ) : Object.entries( boot.kinds ) ).filter( ( [ id ] ) => ! without.includes( id ) && ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
 	</Dialog>
 );
 

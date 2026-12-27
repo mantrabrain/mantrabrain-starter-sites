@@ -3,12 +3,12 @@
  * Tabs: several texts in one place. They are the normal "Details" blocks of WordPress. The browser makes tabs of them where
  * it can; on small screens, in older browsers and without the plugin they open below each other.
  *
- * @package Blocklify
+ * @package Mantrio
  */
 
-use Blocklify\Patterns\Blocks;
-use Blocklify\Patterns\Fields as F;
-use Blocklify\Patterns\Library;
+use Mantrio\Patterns\Blocks;
+use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Library;
 
 defined( 'ABSPATH' ) || exit;
 

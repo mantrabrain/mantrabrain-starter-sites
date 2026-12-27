@@ -110,12 +110,12 @@ export const PartnerPanel = ( { kind, doc, change, add } ) => {
 		{ saleNotes( doc ).filter( ( n ) => n.kind === kind ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'mantrabrain-starter-sites' ) }</Button> }>{ n.text }</Notice> ) }
 		{ data.total
 			? <Button icon="plus" href={ create.url } target="_blank">{ create.title }</Button>
-			: <div className="bk-soon"><Icon name={ words.icon } /><div><strong>{ words.empty }</strong><p>{ words.text }</p><Button small kind="primary" icon="plus" href={ create.url } target="_blank">{ words.first }</Button></div></div> }
+			: <div className="mantrio-soon"><Icon name={ words.icon } /><div><strong>{ words.empty }</strong><p>{ words.text }</p><Button small kind="primary" icon="plus" href={ create.url } target="_blank">{ words.first }</Button></div></div> }
 		{ data.total > 0 && <h3>{ sprintf( words.count, data.total ) }</h3> }
-		{ data.total > 0 && <ul className="bk-products">{ data.items.slice( 0, 12 ).map( ( x ) => <li key={ x.id }>{ x.image ? <img src={ x.image } alt="" loading="lazy" /> : <i><Icon name={ words.icon } size={ 18 } /></i> }<span>{ x.name }<small>{ x.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a trip or a course */ __( 'Edit %s', 'mantrabrain-starter-sites' ), x.name ) } href={ x.edit } target="_blank" /></li> ) }</ul> }
-		<div className="bk-row">{ links.map( ( l ) => <Button key={ l.url } small icon="external-link" href={ l.url } target="_blank">{ l.title }</Button> ) }</div>
+		{ data.total > 0 && <ul className="mantrio-products">{ data.items.slice( 0, 12 ).map( ( x ) => <li key={ x.id }>{ x.image ? <img src={ x.image } alt="" loading="lazy" /> : <i><Icon name={ words.icon } size={ 18 } /></i> }<span>{ x.name }<small>{ x.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a trip or a course */ __( 'Edit %s', 'mantrabrain-starter-sites' ), x.name ) } href={ x.edit } target="_blank" /></li> ) }</ul> }
+		<div className="mantrio-row">{ links.map( ( l ) => <Button key={ l.url } small icon="external-link" href={ l.url } target="_blank">{ l.title }</Button> ) }</div>
 		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
-		<div className="bk-show">{ words.ways.filter( ( s ) => sectionBySlug[ s ] ).map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
+		<div className="mantrio-show">{ words.ways.filter( ( s ) => sectionBySlug[ s ] ).map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 		{ doc.frame === 'own' && menu && <Toggle label={ words.inMenu } checked={ menu.some( ( l ) => l.url === url ) } onChange={ ( on ) => change( ( d ) => {
 			d.header.data.links = on ? [ ...d.header.data.links, { label: words.title, url } ] : d.header.data.links.filter( ( l ) => l.url !== url );
 		}, { draw: [ 'header' ] } ) } /> }
@@ -133,7 +133,7 @@ export const MoreToSell = ( { save } ) => {
 	return <>
 		<h3>{ __( 'More to offer', 'mantrabrain-starter-sites' ) }</h3>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		{ rest.map( ( k ) => <div className="bk-soon" key={ k }><Icon name={ partnerWords[ k ].icon } /><div>
+		{ rest.map( ( k ) => <div className="mantrio-soon" key={ k }><Icon name={ partnerWords[ k ].icon } /><div>
 			<strong>{ partnerWords[ k ].offer }</strong>
 			<p>{ sprintf( partnerWords[ k ].about, partners[ k ].name ) }</p>
 			<Button small busy={ state.busy === k } disabled={ !! state.busy } onClick={ async () => {
@@ -165,10 +165,10 @@ export const KitNeeds = ( { kit, on, set } ) => {
 	if ( ! need ) {
 		return null;
 	}
-	return <div className="bk-soon"><Icon name="plug" /><div>
+	return <div className="mantrio-soon"><Icon name="plug" /><div>
 		<p>{ sprintf( need.about, need.name ) }</p>
 		{ need.can_install
 			? <Toggle label={ sprintf( /* translators: %s: name of a plugin */ __( 'Install %s now', 'mantrabrain-starter-sites' ), need.name ) } checked={ on } onChange={ set } />
-			: <p className="bk-muted">{ sprintf( /* translators: %s: name of a plugin */ __( 'Ask the administrator of this site to install %s. The website works without it as well.', 'mantrabrain-starter-sites' ), need.name ) }</p> }
+			: <p className="mantrio-muted">{ sprintf( /* translators: %s: name of a plugin */ __( 'Ask the administrator of this site to install %s. The website works without it as well.', 'mantrabrain-starter-sites' ), need.name ) }</p> }
 	</div></div>;
 };

@@ -2,12 +2,12 @@
 ( function ( blocks, element, i18n, blockEditor, components, ServerSideRender ) {
 	var el = element.createElement;
 	var __ = i18n.__;
-	var about = window.blocklifyAiLists || {};
+	var about = window.mantrioLists || {};
 	var lists = about.lists || [];
 	/* Lists that were shown to visitors since this editor is open. */
 	var made = {};
 
-	blocks.registerBlockType( 'blocklify-ai/list', {
+	blocks.registerBlockType( 'mantrio/list', {
 		supports: { html: false, align: [ 'wide', 'full' ], },
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -35,7 +35,7 @@
 			}, [] );
 
 			if ( ! list ) {
-				return el( 'div', blockEditor.useBlockProps(), el( components.Placeholder, { icon: 'list-view', label: __( 'List', 'mantrabrain-starter-sites' ), instructions: __( 'This website has no lists yet. Make one in the Blocklify studio, under Pages.', 'mantrabrain-starter-sites' ) } ) );
+				return el( 'div', blockEditor.useBlockProps(), el( components.Placeholder, { icon: 'list-view', label: __( 'List', 'mantrabrain-starter-sites' ), instructions: __( 'This website has no lists yet. Make one in the Mantrio studio, under Pages.', 'mantrabrain-starter-sites' ) } ) );
 			}
 
 			var shown = a.fields.length ? a.fields.filter( function ( key ) {
@@ -84,14 +84,14 @@
 					} ) ) : null
 				),
 				! list.live && ! made[ list.id ] ? el( components.Notice, { status: 'warning', isDismissible: false, actions: about.can ? [ { label: __( 'Show it to visitors', 'mantrabrain-starter-sites' ), onClick: function () {
-					window.wp.apiFetch( { path: '/blocklify-ai/v1/lists/' + list.id, method: 'PUT', data: { live: true } } ).then( function () {
+					window.wp.apiFetch( { path: '/mantrio/v1/lists/' + list.id, method: 'PUT', data: { live: true } } ).then( function () {
 						made[ list.id ] = true;
 						redraw[ 1 ]( redraw[ 0 ] + 1 );
 					}, function ( e ) {
 						window.wp.data.dispatch( 'core/notices' ).createErrorNotice( e.message, { type: 'snackbar' } );
 					} );
 				} } ] : [] }, __( 'Only you see this list so far. Visitors see nothing here.', 'mantrabrain-starter-sites' ) ) : null,
-				el( components.Disabled, null, el( ServerSideRender, { block: 'blocklify-ai/list', attributes: a, httpMethod: 'POST' } ) )
+				el( components.Disabled, null, el( ServerSideRender, { block: 'mantrio/list', attributes: a, httpMethod: 'POST' } ) )
 			);
 		},
 		save: function ( props ) {
