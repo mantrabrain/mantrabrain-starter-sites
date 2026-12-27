@@ -269,7 +269,7 @@ final class Content {
 				}
 			}
 		}
-		$others = ',' . implode(',', array_diff($others, $photos)) . ',';
+		$others = implode(',', array_diff($others, $photos));
 
 		$plain = preg_replace('/\.[^.]+$/', '', $file);
 		$like = '%' . $wpdb->esc_like($plain) . '%';
@@ -280,7 +280,7 @@ final class Content {
 		$found = $wpdb->get_var($wpdb->prepare(
 			"SELECT p.ID FROM $wpdb->posts p LEFT JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' AND m.meta_value = %s
 			WHERE p.post_type NOT IN ('attachment', 'revision') AND p.post_status NOT IN ('trash', 'auto-draft') AND (p.post_content LIKE %s OR m.meta_id IS NOT NULL
-				OR EXISTS (SELECT 1 FROM $wpdb->postmeta g WHERE g.post_id = p.ID AND ((g.meta_key = '_product_image_gallery' AND FIND_IN_SET(%s, g.meta_value)) OR g.meta_value LIKE %s OR g.meta_value LIKE %s OR (g.meta_key LIKE %s AND %s NOT LIKE CONCAT('%%,', g.meta_key, ',%%') AND (g.meta_value = %s OR g.meta_value LIKE %s)))))
+				OR EXISTS (SELECT 1 FROM $wpdb->postmeta g WHERE g.post_id = p.ID AND ((g.meta_key = '_product_image_gallery' AND FIND_IN_SET(%s, g.meta_value)) OR g.meta_value LIKE %s OR g.meta_value LIKE %s OR (g.meta_key LIKE %s AND NOT FIND_IN_SET(g.meta_key, %s) AND (g.meta_value = %s OR g.meta_value LIKE %s)))))
 			AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta t WHERE t.post_id = p.ID AND t.meta_key = %s AND (%s = '' OR t.meta_value = %s)) ORDER BY EXISTS (SELECT 1 FROM $wpdb->postmeta x WHERE x.post_id = p.ID AND x.meta_key = %s) LIMIT 1",
 			(string) $id,
 			$like,

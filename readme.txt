@@ -18,140 +18,71 @@ It was called MantraBrain Starter Sites before version 2.0.
 
 = Why Blocklify =
 
-* **You are never stuck in it.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos, columns and colours are still there.
-* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines, and photos that open large use the small script of WordPress.
-* **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
-* **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
-* **It is ready to be found, and usable for everybody.** Search engines get titles, descriptions and structured data. Menus, forms and windows work with the keyboard and with screen readers in mind. A check-up tells you what is still missing.
-* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch or import. Before an undo you read what goes, what comes back and what stays because you changed it.
+* **You are never stuck in it.** Your pages are normal WordPress blocks, without shortcodes. Take the plugin away, and the texts, photos, columns and colours are still there.
+* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
+* **It is complete.** Header and footer, menus, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
+* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch or import.
 * **You can move in.** Bring pages made with other builders. They keep their addresses, and the old pages stay until you launch.
-* **It works with what you sell.** Products, trips and courses of other plugins stand in your design. See below.
 
 = Four ways to start =
 
-* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. They work with any theme. Each has a form with the questions its visitors answer, such as day, time and number of people for a table. Sample texts are marked, so that you know what to replace.
-* **Bring your own pages.** Pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor come into the studio as sections: titles, texts, photos, buttons, columns and colours. What could not come along is named.
-* **Describe your business.** The AI plans the pages and writes the texts. You need a key of an AI provider for this.
-* **Import a theme demo.** Pages, posts, products, menus, widgets and settings, as in the demo of your theme. See the next part.
-
-= Demo import =
-
-1. **Look.** Choose a starter site, see its pages and open the live demo.
-2. **Start.** One button installs the free plugins the demo needs from WordPress.org and imports everything. You can also choose only some parts.
-3. **Make it yours.** At the end you are led to the name, the logo, the colours, the words and the other pages.
-
-* **Safe for a site you already have.** Your pages, posts and products stay. The setup is saved first, and one click takes the whole import back, except what you changed since.
-* **Goes on where it stopped.** The import runs in small steps, so a slow server or a closed window does not break it. All files are checked before anything changes.
-* **No doubles.** What is already there is found and used.
-* **For the MantraBrain themes** Agency Ecommerce, MagazineNP, Pragyan, Resa, Mantranews and November Zero, and for every other theme that brings starter sites. Some starter sites need the Pro version of their theme; they say so.
+* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. Sample texts are in English and marked, so that you know what to replace.
+* **Bring your own pages** from Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. What could not come along is named.
+* **Describe your business.** The AI plans the pages and writes the texts, in your language. You need a key of an AI provider for this.
+* **Import a theme demo.** One button installs the free plugins the demo needs and imports pages, posts, products, menus, widgets and settings. Your own content stays, the import goes on where it stopped, and one click takes it back. For the MantraBrain themes Agency Ecommerce, MagazineNP, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some starter sites need the Pro version of their theme; they say so.
 
 = The studio =
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
-* Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos, questions that open, a window that a button opens (with words or a form) and the way to the page into the boxes, in any order. A click on a photo can show it large.
-* Choose from more than 1,500 icons: search for a word, or look through eleven topics.
-* Give the look of a box a name. Change it once, and all boxes with this look change.
-* See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
-* Click with the right button on anything to move, copy, change or remove it.
-* Find a word on all pages and replace it everywhere in one step.
-* Save when you are ready. The button says whether everything is saved. Undo every step.
-* Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
-* Header and footer from the studio, or those of your theme.
-* Menus in up to three levels: a list that opens, or a wide area with columns, a photo and a few words. Categories of the shop, trips and courses can fill in by themselves. On phones the menu becomes a list with a way back.
-* Another header or footer, or none, for a single page, the shop, the checkout, articles and more. A header can lie over the first photo.
-* Set colours, spaces, edges, photos behind the text and movement for one section, also for phones only. Use your own fonts from your own site.
-* Use one section on several pages. Write it once and it changes everywhere; a page can keep a title or a photo of its own.
-* Show a section only from one day to another, on some days of the week, or only to people who are logged in.
-* Let values fill themselves in: your phone number, the year, today's date.
-* What is not saved waits for you, even when the window closes. Go back to earlier versions, and keep sections you like for other pages and websites.
-
-= Show it before it is live =
-
-Send your client or colleague a link to the draft. They need no account: they look around, choose a page, click a section and leave a note. You read the notes in the studio, jump to the place and tick them off. The link ends after 7, 30 or 90 days, or when you switch it off, and search engines are told to stay away.
-
-= A second look before you launch =
-
-The studio lists what is still missing: sample texts, facts, descriptions for photos and search engines, links that lead nowhere, pages nobody can reach and colours that are hard to read. If your shop and your courses want the same address for the checkout, it says that, too. Many things are put right with one click. It needs no AI.
+* Draw your own layout: boxes beside and below each other, with titles, photos, galleries, icons, buttons, tables, videos, a map, windows and more, in any order.
+* See the page as on a computer, a tablet and a phone, or on two of them side by side.
+* Header and footer of your own, also another one for a single page, the shop or the checkout. Menus in up to three levels, or a wide area with columns and a photo.
+* Colours, spaces, photos behind the text and movement for one section, also for phones only.
+* Use one section on several pages, or show it only on some days or to people who are logged in.
+* Find a word on all pages and replace it. Go back to earlier versions.
+* Send your client a link to the draft. They need no account and leave notes, which you tick off in the studio.
+* Before you launch, a check-up lists what is missing: sample texts, descriptions, links that lead nowhere, colours that are hard to read. Many things are put right with one click.
 
 = Blocks for the block editor =
 
-You like to work in the block editor? There is a group "Blocklify" at the top of the list of blocks:
-
-* **To arrange:** section, opening, three cards, tabs, questions and answers, slider, steps, table.
-* **To show:** icon, icon with a text, price, large number, bar, stars, review, note, person, next step.
-* **What WordPress does not have, or only in new versions:** form, list, countdown, map, links to share, contents of the page, a window that a button opens, and a block that shows a form of another plugin by its name.
-* **Dynamic data:** in the settings of a paragraph, title, button or image you choose what it shows: phone, opening hours, title, date, author, photo or a custom field of the entry. In the toolbar, "Dynamic word" does the same for one word in a sentence.
-* **Entries of any kind:** articles, products, events or whatever your plugins add, with their fields.
-
-Most of them are arrangements of normal WordPress blocks. No shortcodes are written into your pages.
+You like to work in the block editor? There is a group "Blocklify" at the top of the list of blocks: section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
 
 = Forms and messages =
 
-* Forms with your own questions: bookings, quotes, applications, sign-ups. Choices, dates and files, too.
-* They work without scripts. Every message arrives by mail and in WordPress, where you can search and export it, and answer by mail.
-* The sender can get a copy with a thank-you by mail.
-* Add who signs up to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite. If the form asks for an agreement, only with it. An address is never lost: when the service does not answer, it waits under Messages and is tried again.
-* Send each message on to Zapier, Make, n8n or any other service with a webhook.
-* Spam stays out without puzzles and without a service. If you need more, switch on Akismet or Cloudflare Turnstile.
-* You decide after how many days messages are deleted by themselves.
+* Bookings, quotes, applications, sign-ups, with your own questions, choices, dates and files. They work without scripts.
+* Every message arrives by mail and in WordPress, where you can search, export and answer it.
+* Add who signs up to MailPoet, Mailchimp, Brevo or MailerLite, or send each message on with a webhook.
+* Spam stays out without puzzles. If you need more, switch on Akismet or Cloudflare Turnstile.
 
-= News =
+= News, lists and announcements =
 
-Sections for articles, from a simple blog to the front page of a newspaper, with your own header, article pages and pages of categories. They show the normal posts of WordPress.
+* **News:** from a simple blog to the front page of a newspaper, with your own article pages.
+* **Lists:** homes, jobs, places, events, courses, cars, recipes, people or something of your own, by hand or from a CSV file, with search, filters and a page for each entry.
+* **Announcements:** a bar or a small window, on the pages, days and moments you choose.
 
-= Lists =
+= Found by search engines, usable for everybody =
 
-Homes, jobs, places, events, courses, cars, recipes, people, projects or something of your own: name the fields, write the entries or bring them from a CSV file, and show them with search, filters and a page for each entry. A section without entries hides from visitors and appears by itself with the first one.
-
-= Announcements =
-
-News, an offer or a sign-up as a bar or a small window, on the pages and days you choose: at once, after some seconds, after half of the page, or when somebody is about to leave.
-
-= Fast for visitors =
-
-The sections, forms, lists and articles load no script of this plugin. Only an announcement, a countdown and a before and after of two photos bring a few lines of their own, on the pages where they show. For photos that open large, WordPress loads its own small script. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, switch on Cloudflare Turnstile, or a visitor opens a map. A site that uses only the importer gets nothing at all.
-
-= Found by search engines =
-
-* Title, description and share picture for each page, with a preview of the search result and of the card networks show. The AI can write the words.
-* Structured data about your business, each page, article and entry, and the way to it. Canonical addresses and one main heading on each page.
-* Keep a page out of search results and out of the sitemap with one switch.
-* The studio says what is missing, such as a page without a description, two pages with the same title, or a site that asks search engines to stay away.
-* With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, that plugin writes these things and Blocklify stays out of its way. Yoast SEO and Rank Math receive the titles and descriptions of the studio.
-
-= Usable for everybody =
-
-* Menus, tabs, questions, sliders and windows work with the keyboard, with a visible frame around the place. A link skips the menu.
-* Forms say what is missing, next to the question and aloud.
-* The studio warns of colours that are hard to read, photos without a description, and links with the same name that lead to different places.
-* Movement stops for people who have switched it off, and the high contrast of Windows keeps icons and buttons visible.
-* Languages that are written from right to left work in the studio and on the pages.
-* There is no "accessibility widget" that lies over the page: the pages themselves are made well.
-
-= Nothing to be afraid of =
-
-* Every import and every launch can be undone. The plugin keeps a copy of the setup before it starts.
-* What you changed yourself is never overwritten or deleted without a question.
-* Without the plugin your pages stay. They are normal blocks. What needs the plugin is listed in the questions below.
+* Title, description, share picture, structured data and canonical address for each page. With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, that plugin writes them.
+* Menus, tabs, forms and windows work with the keyboard. Forms say what is missing next to the question and aloud. Movement stops for people who have switched it off.
+* Languages that are written from right to left work in the studio and on the pages. With Polylang, your menus follow the language of the page.
 
 = With a shop, trips or courses =
 
-The other plugin keeps the prices, bookings and orders. The studio shows them in your design, with your colours, fonts and corners, and lets you choose a trip or a course by its name.
+The other plugin keeps the prices, bookings and orders. The studio shows them in your design.
 
-* **Products** with [Ambikly](https://wordpress.org/plugins/ambikly/) or WooCommerce: new and popular products, one product, categories, search, a cart in the header. You can add your first products in the studio.
-* **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, one trip, destinations, activities, kinds of trips, and a search in the opening. Booking and payment stay in Yatra.
-* **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, one course, subjects, search and a sign-up form. Lessons and payment stay in Sikshya.
+* **Products** with [Ambikly](https://wordpress.org/plugins/ambikly/) or WooCommerce: new and popular products, one product, categories, search, a cart in the header.
+* **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, destinations, activities and a search in the opening.
+* **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, subjects, search and a sign-up form.
 
-With the Pro versions of these plugins there are more sections, for example products seen before, memberships and a leaderboard. Blocklify works without any of these plugins, and installs one only when you ask it to.
+The Pro versions of these plugins bring more sections. Blocklify works without any of them, and installs one only when you ask it to.
 
 = The AI is optional =
 
-Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly, or use the AI you have connected in WordPress under Settings, Connectors. You can set a limit for each month.
+Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly, with a limit for each month if you like.
 
 = For developers =
 
-Themes and plugins can add starter sites, sections and AI providers. The documentation and the source of the scripts are on [GitHub](https://github.com/mantrabrain/mantrabrain-starter-sites). The source of the scripts is also in the folder `resources` of this plugin; `npm install` and `npm run build` make the files in `assets`.
+Themes and plugins can add starter sites, sections and AI providers. The documentation and the source of the scripts are on [GitHub](https://github.com/mantrabrain/mantrabrain-starter-sites). The source is also in the folder `resources` of this plugin; `npm install` and `npm run build` make the files in `assets`.
 
 == Installation ==
 
