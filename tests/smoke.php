@@ -701,7 +701,24 @@ $smoke = new class() {
 		$part = static function ( $class, $text ) {
 			return '<!-- wp:group {"className":"' . $class . '"} --><div class="wp-block-group ' . $class . '"><!-- wp:paragraph --><p>' . $text . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		};
-		$html = \Blocklify\Design\When::for_all( $part( 'bk-who-in', 'Smoke secret' ) . $part( 'bk-until-20200101', 'Smoke old' ) . $part( 'plain', 'Smoke open' ) );
+		// By role and by a word in the link; the class is all there is, so it has to come back as it went.
+		$when = \Blocklify\Design\When::clean( array( 'who' => 'in', 'roles' => array( 'shop_manager', 'x"y', 'administrator' ), 'link' => 'Spring Mail<', 'from' => '2020-01-05' ) );
+		$this->check( $when === \Blocklify\Design\When::read( implode( ' ', \Blocklify\Design\When::classes( $when ) ) ) && 'spring-mail' === $when['link'] && array( 'shop_manager', 'xy', 'administrator' ) === $when['roles'], 'The rule for a section gets lost in its class.' );
+		$this->check( array() === \Blocklify\Design\When::clean( array( 'roles' => array( 'editor' ) ) ), 'A role without a login hides a section.' );
+		$seen = static function ( $class ) use ( $part ) {
+			return false !== strpos( do_blocks( $part( $class, 'Smoke seen' ) ), 'Smoke seen' );
+		};
+		$for  = isset( $_GET['for'] ) ? $_GET['for'] : null; // phpcs:ignore
+		unset( $_GET['for'] );
+		$this->check( $seen( 'bk-who-in bk-role-administrator' ) && ! $seen( 'bk-who-in bk-role-subscriber' ) && $seen( 'bk-who-in bk-role-subscriber bk-role-administrator' ), 'A section for a role is shown to the wrong people.' );
+		$no = $seen( 'bk-link-mail' );
+		$_GET['for'] = 'mail';
+		$this->check( ! $no && $seen( 'bk-link-mail' ) && ! $seen( 'bk-link-other' ), 'A section for a link is shown to the wrong people.' );
+		unset( $_GET['for'] );
+		if ( null !== $for ) {
+			$_GET['for'] = $for;
+		}
+		$html = \Blocklify\Design\When::for_all( $part( 'bk-link-mail', 'Smoke secret' ) . $part( 'bk-who-in', 'Smoke secret' ) . $part( 'bk-until-20200101', 'Smoke old' ) . $part( 'plain', 'Smoke open' ) );
 		$this->check( false === strpos( $html, 'secret' ), 'Text for members stands in descriptions.' );
 		$this->check( false === strpos( $html, 'Smoke old' ), 'Text whose time is over stands in descriptions.' );
 		$this->check( false !== strpos( $html, 'Smoke open' ), 'Open text is missing in descriptions.' );

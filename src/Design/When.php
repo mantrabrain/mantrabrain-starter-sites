@@ -1,6 +1,7 @@
 <?php
 /**
- * When a section is shown: from a day, until a day, on some days of the week, to people who are logged in or not.
+ * When a section is shown: from a day, until a day, on some days of the week, to people who are logged in or not, to people with
+ * certain roles, or to visitors who come by a certain link.
  *
  * The rule stands in the class of the section, so it goes with it through the block editor, and somebody can also write it
  * there by hand. The server leaves the section out, so that it costs visitors nothing. Without the plugin it always shows.
@@ -63,6 +64,23 @@ final class When {
 			$clean['who'] = $input['who'];
 		}
 
+		$words = static function ( $list ) {
+			return array_slice( array_values( array_unique( array_filter( array_map( static function ( $word ) {
+				return is_scalar( $word ) ? substr( preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $word ) ), 0, 40 ) : '';
+			}, (array) $list ), 'strlen' ) ) ), 0, 20 );
+		};
+
+		// A role is only asked for of somebody who is logged in.
+		$roles = isset( $clean['who'] ) && 'in' === $clean['who'] && isset( $input['roles'] ) ? $words( $input['roles'] ) : array();
+		if ( $roles ) {
+			$clean['roles'] = $roles;
+		}
+
+		$link = isset( $input['link'] ) && is_string( $input['link'] ) ? $words( preg_replace( '/\s+/', '-', trim( $input['link'] ) ) ) : array();
+		if ( $link ) {
+			$clean['link'] = $link[0];
+		}
+
 		return $clean;
 	}
 
@@ -84,6 +102,12 @@ final class When {
 		if ( isset( $when['who'] ) ) {
 			$classes[] = 'bk-who-' . $when['who'];
 		}
+		foreach ( isset( $when['roles'] ) ? $when['roles'] : array() as $role ) {
+			$classes[] = 'bk-role-' . $role;
+		}
+		if ( isset( $when['link'] ) ) {
+			$classes[] = 'bk-link-' . $when['link'];
+		}
 
 		return $classes;
 	}
@@ -97,7 +121,7 @@ final class When {
 	public static function read( $class ) {
 		$when = array();
 
-		if ( ! is_string( $class ) || ! preg_match_all( '/(?<!\S)bk-(from|until|days|who)-(\d{1,8}|in|out)(?!\S)/', $class, $all, PREG_SET_ORDER ) ) {
+		if ( ! is_string( $class ) || ! preg_match_all( '/(?<!\S)bk-(from|until|days|who|role|link)-(\d{1,8}|in|out|(?<=role-|link-)[a-z0-9_-]{1,40})(?!\S)/', $class, $all, PREG_SET_ORDER ) ) {
 			return $when;
 		}
 
@@ -106,6 +130,12 @@ final class When {
 				$when['days'] = str_split( $m[2] );
 			} elseif ( 'who' === $m[1] ) {
 				$when['who'] = $m[2];
+			} elseif ( 'role' === $m[1] ) {
+				$when['roles'][] = $m[2];
+			} elseif ( 'link' === $m[1] ) {
+				$when['link'] = $m[2];
+			} elseif ( ! ctype_digit( $m[2] ) ) {
+				continue;
 			} else {
 				$when[ $m[1] ] = preg_replace( '/^(\d{4})(\d\d)(\d\d)$/', '$1-$2-$3', $m[2] );
 			}
@@ -126,7 +156,18 @@ final class When {
 		return ! ( isset( $when['from'] ) && $today < $when['from'] )
 			&& ! ( isset( $when['until'] ) && $today > $when['until'] )
 			&& ! ( isset( $when['days'] ) && ! in_array( (int) wp_date( 'N' ), $when['days'], true ) )
-			&& ! ( isset( $when['who'] ) && ( 'in' === $when['who'] ) !== is_user_logged_in() );
+			&& ! ( isset( $when['who'] ) && ( 'in' === $when['who'] ) !== is_user_logged_in() )
+			&& ! ( isset( $when['roles'] ) && ! array_intersect( $when['roles'], wp_get_current_user()->roles ) )
+			&& ! ( isset( $when['link'] ) && self::came_by() !== $when['link'] );
+	}
+
+	/**
+	 * The word in the link somebody came by: ?for=newsletter.
+	 *
+	 * @return string
+	 */
+	private static function came_by() {
+		return isset( $_GET['for'] ) && is_string( $_GET['for'] ) ? sanitize_key( wp_unslash( $_GET['for'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- It only chooses what is shown.
 	}
 
 	/**
@@ -184,7 +225,7 @@ final class When {
 	public static function excerpt( $text, $post = null ) {
 		$post = get_post( $post );
 
-		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
+		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|link|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
 			return $text;
 		}
 
@@ -203,7 +244,7 @@ final class When {
 	 * @return string
 	 */
 	public static function for_all( $content ) {
-		if ( ! preg_match( '/bk-(?:from|until|days|who|needs)-/', $content ) ) {
+		if ( ! preg_match( '/bk-(?:from|until|days|who|link|needs)-/', $content ) ) {
 			return $content;
 		}
 
@@ -211,7 +252,7 @@ final class When {
 			foreach ( $blocks as $i => $block ) {
 				$when = self::read( isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '' );
 
-				if ( isset( $when['who'] ) || ( $when && ! self::is_now( $when ) ) || '' === Needs::leave_out( null, $block ) ) {
+				if ( isset( $when['who'] ) || isset( $when['link'] ) || ( $when && ! self::is_now( $when ) ) || '' === Needs::leave_out( null, $block ) ) {
 					$blocks[ $i ] = array( 'blockName' => null, 'attrs' => array(), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array( '' ) );
 				} elseif ( $block['innerBlocks'] ) {
 					$blocks[ $i ]['innerBlocks'] = $walk( $block['innerBlocks'] );

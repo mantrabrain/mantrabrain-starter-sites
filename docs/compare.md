@@ -35,7 +35,7 @@ Kadence and Extendify have them, too.
 | Classes and variables of your own | Elementor 4, Divi 5, Bricks | Look of the website (colours, fonts, corners) and named looks for boxes, changed in one place. No free CSS classes |
 | Animations that react to clicks and scrolling | Divi 5, Elementor Pro | Movement when a section appears, three effects under the mouse |
 | Loops over any content | Divi 5, Bricks, and the paid versions of Elementor, Breakdance, Kadence and Spectra | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
-| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
+| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by role, by a word in the link, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
 | Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 132 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `blocklify_ai_form_sent` |
@@ -93,7 +93,7 @@ measured.
 ## Next, in this order
 
 1. Drawing the card of a list of entries freely.
-2. More rules for showing sections: role, what is in the basket, the page someone came from.
+2. More rules for showing sections: what is in the basket, the page someone came from.
 3. The same measurement with Divi, Beaver Builder and Bricks, once there are licences for it.
 
 ## Sources

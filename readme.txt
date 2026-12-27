@@ -38,7 +38,7 @@ It was called MantraBrain Starter Sites before version 2.0.
 * See the page as on a computer, a tablet and a phone, or on two of them side by side.
 * Header and footer of your own, also another one for a single page, the shop or the checkout. Menus in up to three levels, or a wide area with columns and a photo.
 * Colours, spaces, photos behind the text and movement for one section, also for phones only.
-* Use one section on several pages, or show it only on some days or to people who are logged in.
+* Use one section on several pages, or show it only on some days, to people with a certain role, or to who comes by the link in your newsletter.
 * Find a word on all pages and replace it. Go back to earlier versions.
 * Send your client a link to the draft. They need no account and leave notes, which you tick off in the studio.
 * Before you launch, a check-up lists what is missing: sample texts, descriptions, links that lead nowhere, colours that are hard to read. Many things are put right with one click.

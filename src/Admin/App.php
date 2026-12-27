@@ -298,7 +298,9 @@ final class App {
 		}
 
 		$roles = array();
+		$all   = array();
 		foreach ( wp_roles()->roles as $slug => $role ) {
+			$all[] = array( 'slug' => $slug, 'name' => translate_user_role( $role['name'] ) );
 			if ( ! empty( $role['capabilities']['edit_pages'] ) ) {
 				$roles[] = array( 'slug' => $slug, 'name' => translate_user_role( $role['name'] ) );
 			}
@@ -380,6 +382,7 @@ final class App {
 			'labels'      => Fields::labels(),
 			'photos'      => Photos::for_screen(),
 			'roles'       => $roles,
+			'all_roles'   => $all,
 			'visibility'  => version_compare( get_bloginfo( 'version' ), '7.0', '>=' ),
 		);
 	}
