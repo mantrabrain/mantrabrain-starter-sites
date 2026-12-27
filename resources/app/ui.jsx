@@ -213,7 +213,8 @@ export const toast = ( text, options = {} ) => push( { text, id: Math.random(), 
 export const Toasts = () => {
 	const [ list, set ] = useState( [] );
 	push = ( item ) => {
-		set( ( l ) => [ ...l.slice( -2 ), item ] );
+		// News on the same matter takes the place of the old one.
+		set( ( l ) => [ ...l.filter( ( x ) => ! item.about || x.about !== item.about ).slice( -2 ), item ] );
 		setTimeout( () => set( ( l ) => l.filter( ( x ) => x.id !== item.id ) ), item.action ? 9000 : 5000 );
 	};
 	return createPortal(

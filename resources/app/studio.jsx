@@ -165,6 +165,8 @@ const Workshop = ( { first } ) => {
 	// Changed since the server last heard of it.
 	const loose = useRef( false );
 	const drawing = useRef( {} );
+	const undrawn = useRef( new Set() );
+	const again = useRef();
 	const followers = useRef( 0 );
 	const css = useRef( '' );
 	const styleRun = useRef( 0 );
@@ -218,8 +220,11 @@ const Workshop = ( { first } ) => {
 					setSaved( 'saved' );
 					setFresh( Date.now() );
 				}
-				lost.current && toast( __( 'Your changes are saved again.', 'blocklify-ai' ) );
-				lost.current = false;
+				if ( lost.current ) {
+					lost.current = false;
+					toast( __( 'Your changes are saved again.', 'blocklify-ai' ), { about: 'server' } );
+					again.current( [ ...undrawn.current ].filter( ( id ) => canvas.current?.slot( id ) ) );
+				}
 				return true;
 			} catch ( e ) {
 				dirty.current = true;
@@ -228,7 +233,10 @@ const Workshop = ( { first } ) => {
 				// Small screens have no room for the word next to the name.
 				if ( e.code !== 'conflict' && ! lost.current ) {
 					lost.current = true;
-					toast( __( 'Your changes could not be saved. Leave this page open, check your connection and press Save again.', 'blocklify-ai' ), { kind: 'error' } );
+					toast( e.out
+						? __( 'You were signed out, so your changes could not be saved. Leave this page open, sign in again in another tab, come back and press Save.', 'blocklify-ai' )
+						: __( 'Your changes could not be saved. Leave this page open, check your connection and press Save again.', 'blocklify-ai' ),
+					{ kind: 'error', about: 'server', action: e.out && { label: __( 'Sign in', 'blocklify-ai' ), run: () => window.open( boot.urls.admin ) } } );
 				}
 				if ( e.code === 'conflict' ) {
 					rev.current = e.data.rev;
@@ -277,16 +285,21 @@ const Workshop = ( { first } ) => {
 		} );
 		try {
 			const data = await api( 'POST', '/render', { site: seen( now.current.doc ), sections: ids, page: now.current.pageId } );
+			ids.forEach( ( id ) => undrawn.current.delete( id ) );
 			Object.keys( data.html ).forEach( ( id ) => run[ id ] !== drawing.current[ id ] && delete data.html[ id ] );
 			canvas.current?.draw( data );
 			mirror.current?.draw( data );
 			mirror.current?.setFacts( { ...now.current.doc.facts, name: now.current.doc.facts.name || now.current.doc.title } );
 			canvas.current?.setFacts( { ...now.current.doc.facts, name: now.current.doc.facts.name || now.current.doc.title } );
 		} catch ( e ) {
-			toast( e.message, { kind: 'error', action: { label: __( 'Try again', 'blocklify-ai' ), run: () => draw( ids ) } } );
+			ids.forEach( ( id ) => undrawn.current.add( id ) );
+			// One message is enough: that nothing could be saved says more.
+			lost.current || toast( e.message, { kind: 'error', about: 'server', action: { label: __( 'Try again', 'blocklify-ai' ), run: () => draw( ids ) } } );
 		}
 		ids.forEach( ( id ) => canvas.current?.slot( id )?.classList.remove( 'is-busy' ) );
 	}, [] );
+
+	again.current = draw;
 
 	const shown = ( d = now.current.doc ) => ( d.pages.find( ( p ) => p.id === now.current.pageId ) || d.pages[ 0 ] ).sections;
 
@@ -919,21 +932,22 @@ const Workshop = ( { first } ) => {
 				</div>
 				<div className="bk-studio__acts">
 					<Button kind="ghost" icon="undo-2" label={ __( 'Undo', 'blocklify-ai' ) } disabled={ ! history.past } onClick={ undo } />
-					<Button kind="ghost" icon="redo-2" label={ __( 'Redo', 'blocklify-ai' ) } disabled={ ! history.future } onClick={ redo } />
+					<Button kind="ghost" icon="redo-2" className="is-redo" label={ __( 'Redo', 'blocklify-ai' ) } disabled={ ! history.future } onClick={ redo } />
 					<i />
 					<Todo count={ todo.length + notes.length } on={ side === 'todo' } onClick={ () => setSide( side === 'todo' ? '' : 'todo' ) } />
 					<Button kind="ghost" icon="share-2" className="bk-share" label={ __( 'Show it to others', 'blocklify-ai' ) } onClick={ () => setDialog( { type: 'share' } ) } />
 					<Button kind="ghost" icon="eye" onClick={ openPreview }>{ __( 'Preview', 'blocklify-ai' ) }</Button>
 					<Menu label={ __( 'More', 'blocklify-ai' ) } items={ [
 						{ icon: 'search', label: __( 'Search', 'blocklify-ai' ), run: () => setDialog( { type: 'palette' } ) },
-						window.innerWidth <= 520 && { icon: 'eye', label: __( 'Preview in a new tab', 'blocklify-ai' ), run: openPreview },
+						window.innerWidth <= 380 && history.future && { icon: 'redo-2', label: __( 'Redo', 'blocklify-ai' ), run: redo },
+						window.innerWidth < 782 && { icon: 'eye', label: __( 'Preview in a new tab', 'blocklify-ai' ), run: openPreview },
 						{ icon: 'replace', label: __( 'Find and replace', 'blocklify-ai' ), run: () => setDialog( { type: 'find' } ) },
 						{ icon: 'share-2', label: __( 'Show it to others', 'blocklify-ai' ), run: () => setDialog( { type: 'share' } ) },
 						{ icon: 'clock', label: __( 'Earlier versions', 'blocklify-ai' ), run: () => setDialog( { type: 'versions' } ) },
 						{ icon: 'keyboard', label: __( 'Show all keys', 'blocklify-ai' ), run: () => setDialog( { type: 'keys' } ) },
 					] } />
 					<Button key={ 'save' + ( saved === 'saved' ? fresh : '' ) } className={ cx( 'bk-save', 'is-' + saved, saved === 'saved' && fresh && 'is-fresh' ) } icon={ saved === 'saved' ? 'check' : 'save' } label={ saved === 'saved' ? __( 'Everything is saved', 'blocklify-ai' ) : __( 'Save', 'blocklify-ai' ) } busy={ saved === 'saving' } disabled={ saved === 'saved' } onClick={ () => save() }>{ { saved: __( 'Saved', 'blocklify-ai' ), saving: __( 'Saving', 'blocklify-ai' ) }[ saved ] || __( 'Save', 'blocklify-ai' ) }</Button>
-					<Button kind="primary" onClick={ () => setDialog( { type: 'launch' } ) }>{ doc.status === 'live' ? __( 'Launch changes', 'blocklify-ai' ) : __( 'Launch', 'blocklify-ai' ) }</Button>
+					<Button kind="primary" onClick={ () => setDialog( { type: 'launch' } ) }>{ doc.status === 'live' ? <><span className="bk-long">{ __( 'Launch changes', 'blocklify-ai' ) }</span><span className="bk-short">{ __( 'Launch', 'blocklify-ai' ) }</span></> : __( 'Launch', 'blocklify-ai' ) }</Button>
 				</div>
 			</div>
 

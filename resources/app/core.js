@@ -45,17 +45,20 @@ export const api = async ( method, path, data, options = {} ) => {
 			throw error;
 		}
 		const code = error && error.code;
-		const lost = ! error || code === 'fetch_error' || error instanceof TypeError;
+		const lost = ! error || code === 'fetch_error' || code === 'offline_error' || error instanceof TypeError;
+		// Without a session WordPress knows nobody (401), or only the old key (403).
+		const out = code === 'rest_cookie_invalid_nonce' || error?.data?.status === 401;
 		const text = lost
 			? __( 'The site did not answer. Check your connection and try again.', 'blocklify-ai' )
 			: code === 'invalid_json'
 				? __( 'The server stopped in the middle of the answer. Try again; if it happens again, the error log of the server says why.', 'blocklify-ai' )
-				: code === 'rest_cookie_invalid_nonce'
-					? __( 'You were signed out. Reload the page and sign in again.', 'blocklify-ai' )
+				: out
+					? __( 'You were signed out. Sign in again in another tab; this page can stay open.', 'blocklify-ai' )
 					: error.message || __( 'Something went wrong. Try again.', 'blocklify-ai' );
 		const nice = new Error( text );
 		nice.code = code;
 		nice.lost = lost || code === 'invalid_json';
+		nice.out = out;
 		nice.data = ( error && error.data ) || {};
 		throw nice;
 	}
