@@ -82,6 +82,8 @@ $smoke = new class() {
 		'POST /settings'          => 'manage',
 		'POST /keys'              => 'manage',
 		'GET /ai/models'          => 'manage',
+		'POST /forms/key'         => 'manage',
+		'GET /forms/lists'        => 'manage',
 		'GET /news'               => 'build',
 		'GET /patterns'           => 'build',
 		'GET /sites/*/share'      => 'build',
@@ -481,8 +483,63 @@ $smoke = new class() {
 		}
 
 		$this->orders( $kits );
+		$this->failed( $kits );
 
 		return 'launches, changes by hand and undo';
+	}
+
+	/**
+	 * A launch that stops on the way and waits: what the owner does until the undo stays.
+	 *
+	 * @param array[] $kits
+	 */
+	private function failed( $kits ) {
+		$name  = get_option( 'blogname' );
+		$site  = Sites::from_kit( reset( $kits ), array( 'name' => 'Smoke' ) );
+		$pages = array();
+		$stop  = static function ( $post_id, $post ) use ( &$pages ) {
+			if ( 'page' === $post->post_type ) {
+				$pages[ $post_id ] = 1;
+				if ( 3 === count( $pages ) ) {
+					throw new RuntimeException( 'Smoke' );
+				}
+			}
+		};
+
+		Sites::write( $site );
+		add_action( 'wp_insert_post', $stop, 99, 2 );
+		$this->rest( 'POST', '/sites/' . $site['id'] . '/launch', array( 'publish' => true, 'identity' => true ) );
+		$job = $this->finish();
+		remove_action( 'wp_insert_post', $stop, 99 );
+		$this->check( 'failed' === $job['status'], 'A launch with an error ends with ' . $job['status'] );
+
+		// Days later.
+		$raw            = get_option( Blocklify\Import\Job::OPTION );
+		$raw['updated'] = time() - 60;
+		update_option( Blocklify\Import\Job::OPTION, $raw, false );
+		list( $mine, $theirs ) = array_keys( $pages );
+		$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->posts, array( 'post_modified_gmt' => gmdate( 'Y-m-d H:i:s', time() - 90 ) ), array( 'ID' => $theirs ) ); // phpcs:ignore WordPress.DB
+		clean_post_cache( $theirs );
+		wp_update_post( array( 'ID' => $mine, 'post_title' => 'Smoke by hand' ) );
+		update_option( 'blogname', 'Smoke by hand' );
+		$icon = get_option( 'site_icon' );
+		$photos = \Blocklify\Import\Content::ids( "p.post_type = 'attachment'", 1, $job['record'] );
+		$photos && update_option( 'site_icon', $photos[0] );
+
+		$plan = $this->rest( 'GET', '/undo', array( 'record' => $job['record'] ) )->get_data();
+		$this->check( in_array( 'Smoke by hand', $plan['stay'], true ), 'Before the undo of a launch that failed, nobody says that a changed page stays.' );
+		$this->rest( 'POST', '/undo', array( 'record' => $job['record'] ) );
+		$this->finish();
+		$this->check( get_post( $mine ) && ! get_post( $theirs ), 'The undo of a launch that failed deletes what somebody wrote since, or leaves the rest.' );
+		$this->check( 'Smoke by hand' === get_option( 'blogname' ), 'The undo of a launch that failed takes back a title of the owner.' );
+		$this->check( ! $photos || get_post( $photos[0] ), 'An undo deletes the icon of the site.' );
+
+		update_option( 'site_icon', $icon );
+		update_option( 'blogname', $name );
+		wp_delete_post( $mine, true );
+		$photos && wp_delete_post( $photos[0], true );
+		Sites::delete( $site['id'] );
+		History::remove( $job['record'] );
 	}
 
 	/**
@@ -901,6 +958,22 @@ $smoke = new class() {
 		}
 		wp_set_current_user( $was );
 		$this->check( false !== strpos( $box( 'bk-who-in' ), 'here' ), 'People who are logged in do not see what is for them.' );
+
+		// What an author writes into the link of a window stays what it is.
+		$html   = do_blocks( '<!-- wp:blocklify-ai/window --><!-- wp:html --><a class="wp-block-button__link" title=\' href="\' rel="nofollow" data-x=\' onmouseover=alert(1) \'>Open</a><!-- /wp:html --><!-- wp:paragraph --><p>In</p><!-- /wp:paragraph --><!-- /wp:blocklify-ai/window -->' );
+		$button = new WP_HTML_Tag_Processor( $html );
+		$this->check( $button->next_tag( 'button' ) && ! $button->get_attribute_names_with_prefix( 'on' ), 'The button of a window takes a script out of its link.' );
+
+		// An entry with a password tells its facts only to who knows it.
+		$post = new WP_Post( (object) array( 'ID' => 0, 'post_password' => 'pw' ) );
+		foreach ( array( '' => false, 'pw' => true ) as $word => $shown ) {
+			wp_set_current_user( 0 );
+			$ask = new WP_REST_Request( 'GET', '/' );
+			$ask->set_param( 'password', $word );
+			$data = Blocklify\Lists\Lists::hide_facts( new WP_REST_Response( array( 'meta' => array( 'bk_price' => 1 ) ) ), $post, $ask )->get_data();
+			$this->check( $shown === isset( $data['meta']['bk_price'] ), 'An entry with a password tells its facts to anybody, or to nobody.' );
+		}
+		wp_set_current_user( $was );
 
 		// Fields of an entry: only those that somebody with the right to it has shown.
 		$option = get_option( Types::OPTION );

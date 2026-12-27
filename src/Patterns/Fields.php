@@ -167,6 +167,8 @@ final class Fields {
 			'subject'     => __( 'Subject of the mail', 'blocklify-ai' ),
 			'goto'        => __( 'Then people see', 'blocklify-ai' ),
 			'copy'        => __( 'Send a copy to the sender', 'blocklify-ai' ),
+			'news'        => __( 'Add the sender to your newsletter', 'blocklify-ai' ),
+			'zoom'        => __( 'A click shows the photo large', 'blocklify-ai' ),
 			'showing'     => __( 'When and where', 'blocklify-ai' ),
 			'when'        => __( 'It opens', 'blocklify-ai' ),
 			'seconds'     => __( 'Seconds to wait', 'blocklify-ai' ),

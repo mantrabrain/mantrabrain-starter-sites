@@ -29,6 +29,10 @@ final class Settings {
 			'admin_theme'       => array( 'choice', 'light', array( 'light', 'dark', 'auto' ) ),
 			'form_email'        => array( 'email', '' ),
 			'form_days'         => array( 'int', 0, array( 0, 3650 ) ),
+			'form_akismet'      => array( 'bool', false ),
+			'turnstile_key'     => array( 'text', '' ),
+			'news_service'      => array( 'choice', '', array( '', 'mailpoet', 'mailchimp', 'brevo', 'mailerlite' ) ),
+			'news_list'         => array( 'text', '' ),
 			// What is known about the business, until a website that was launched says more.
 			'fact_phone'        => array( 'text', '' ),
 			'fact_email'        => array( 'email', '' ),

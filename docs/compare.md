@@ -6,15 +6,16 @@ Do not use this page as advertising.
 
 ## The difference in one sentence
 
-Others give you an empty page and many widgets. Blocklify AI gives you a finished website of normal WordPress blocks, and lets you
-change and redraw all of it.
+Others give you an editor with many widgets, and templates in the format of that editor. Blocklify AI gives you a finished website
+of normal WordPress blocks, and lets you change and redraw all of it. Many ready websites alone are no difference: Starter Templates,
+Kadence and Extendify have them, too.
 
 ## Where Blocklify AI is strong
 
 | | Blocklify AI |
 | --- | --- |
 | Without the plugin | Pages stay as blocks that can be edited. Header, footer, forms, lists, icons and fonts of the studio go (see the readme) |
-| Scripts for visitors | None, except where a section needs one (a countdown, a before and after, filters of a list) |
+| Scripts for visitors | None, except where a section needs one (a countdown, a before and after, photos that open large, which is the script of WordPress) |
 | In the WordPress editor | A group of blocks named Blocklify, made of core blocks where that is possible. No shortcodes |
 | Icons and data | More than 1,500 icons drawn in the page, without an icon font. Phone, address, year, title, fields and more, filled in when the page is shown |
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
@@ -32,11 +33,14 @@ change and redraw all of it.
 | Containers in containers, to any depth | Elementor, Divi 5, Bricks | Boxes in a grid of twelve, boxes below each other in one place, parts beside each other. Not deeper, on purpose: it stays valid blocks and works on phones |
 | Free position to the pixel | Elementor, Wix | No |
 | Classes and variables of your own | Elementor 4, Divi 5, Bricks | Look of the website (colours, fonts, corners) and named looks for boxes, changed in one place. No free CSS classes |
-| Animations on a timeline, reactions to clicks | Divi 5, Elementor | Movement when a section appears, three effects under the mouse |
-| Loops over any content | Divi 5, Bricks | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
-| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
+| Animations that react to clicks and scrolling | Divi 5, Elementor Pro | Movement when a section appears, three effects under the mouse |
+| Loops over any content | Divi 5, Bricks, and the paid versions of Elementor, Breakdance, Kadence and Spectra | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
+| Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
 | Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 132 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, all free. No webhooks and no other services; plugins can use the action `blocklify_ai_form_sent` |
+| Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate. Header, footer and announcement of the studio have one language |
+| Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
 
 ## Taken from others for 2.0
@@ -50,6 +54,7 @@ change and redraw all of it.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).
 - A window that a button opens, with any blocks or a form in it, and breadcrumbs (Elementor Pro, Kadence), both without a script.
+- A photo opens large on a click; newsletter services, Akismet and Turnstile for forms (Bricks, Kadence Pro, Otter).
 - Before and after, sound, files to download, donations with a goal and a page of links, as parts and ready starts (widgets and add-ons elsewhere).
 
 ## Ours alone, as far as we know

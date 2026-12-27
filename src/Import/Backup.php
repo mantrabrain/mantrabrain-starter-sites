@@ -91,12 +91,81 @@ final class Backup {
 	}
 
 	/**
+	 * An import has failed. Until somebody ends it, days can pass: remember how it has left everything.
+	 *
+	 * @param string $record
+	 */
+	public static function note($record) {
+		$backup = self::get();
+
+		if (!$backup || $backup['record'] !== $record || !empty($backup['sealed'])) {
+			return;
+		}
+
+		$copy = $backup;
+		$copy['mods'] = (array) get_option('theme_mods_' . $backup['stylesheet'], array());
+		$backup['failed'] = self::state($copy);
+		update_option(self::OPTION, $backup, false);
+	}
+
+	/**
+	 * Whether the owner shows an image as icon or logo of the site, in a setting of the theme or in a widget.
+	 *
+	 * @param int $id
+	 * @param string $file
+	 * @param string $record Import that is taken back. What it has put there itself does not count.
+	 * @return bool
+	 */
+	public static function shows($id, $file, $record) {
+		// No import touches the icon.
+		if ((int) get_option('site_icon') === $id) {
+			return true;
+		}
+
+		$backup = self::get();
+
+		// While a new import cleans up after an earlier one, the copy of the earlier one waits.
+		if ($backup && $backup['record'] !== $record) {
+			$backup = get_option(self::EARLIER . $backup['record']);
+		}
+
+		$is_mine = is_array($backup) && isset($backup['record'], $backup['options']) && $backup['record'] === $record;
+		$owner = $is_mine ? (isset($backup['owner']) ? $backup['owner'] : self::compare($backup)) : array();
+		$plain = preg_replace('/\.[^.]+$/', '', $file);
+		$has = static function ($value) use ($id, $plain) {
+			$text = (string) wp_json_encode($value, JSON_UNESCAPED_SLASHES);
+
+			return $value === $id || $value === (string) $id || false !== strpos($text, $plain) || preg_match('/"attachment_id":"?' . $id . '\b/', $text);
+		};
+
+		foreach ((array) get_option('theme_mods_' . get_stylesheet(), array()) as $name => $value) {
+			$by_import = $is_mine && isset($backup['mods']) && array_key_exists($name, $backup['mods']) && !in_array($name, isset($owner['mods']) ? $owner['mods'] : array(), true);
+
+			// A number is only a photo where the name says so.
+			if (!$by_import && $has($value) && (!is_numeric($value) || preg_match('/logo|image|photo|icon|banner|background/', (string) $name))) {
+				return true;
+			}
+		}
+
+		foreach (self::sidebars(get_option('sidebars_widgets', array())) as $sidebar => $ids) {
+			foreach ('wp_inactive_widgets' === $sidebar ? array() : $ids as $name) {
+				if ((!$is_mine || isset($owner['widgets'][$name])) && $has(self::widget($name))) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * The import or the launch is done: forget what it has not touched. What the owner changes there from now on is no part
 	 * of it, and going back must not take it away.
 	 *
 	 * @param string $record
+	 * @param bool $is_failed It failed some time ago; what is different since then is the work of the owner.
 	 */
-	public static function seal($record) {
+	public static function seal($record, $is_failed = false) {
 		$backup = self::get();
 
 		if (!$backup || $backup['record'] !== $record || !empty($backup['sealed'])) {
@@ -155,6 +224,15 @@ final class Backup {
 
 		$backup['sealed'] = true;
 		$backup['after'] = self::state($backup);
+
+		if ($is_failed && isset($backup['failed'])) {
+			$was = $backup['failed'];
+			$was['options'] = array_intersect_key($was['options'], $backup['after']['options']);
+			// A setting that was not there then is new.
+			$was['mods'] = array_intersect_key($was['mods'], $backup['after']['mods']) + array_fill_keys(array_keys($backup['after']['mods']), '');
+			$backup['after'] = $was;
+		}
+		unset($backup['failed']);
 		update_option(self::OPTION, $backup, false);
 	}
 
@@ -171,7 +249,7 @@ final class Backup {
 	 */
 	private static function state($backup) {
 		$hash = static function ($value) {
-			return md5(maybe_serialize($value));
+			return md5((string) maybe_serialize($value));
 		};
 		$mods = (array) get_option('theme_mods_' . $backup['stylesheet'], array());
 		$state = array('options' => array(), 'mods' => array(), 'widgets' => array());

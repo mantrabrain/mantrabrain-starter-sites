@@ -181,6 +181,27 @@ final class Files {
 	}
 
 	/**
+	 * Whether the files of all messages together take as much room as they may.
+	 *
+	 * @return bool
+	 */
+	public static function is_full() {
+		$folder = self::folder();
+		$size   = 0;
+
+		foreach ( $folder ? (array) glob( $folder . '/*.bin' ) : array() as $file ) {
+			$size += (int) filesize( $file );
+		}
+
+		/**
+		 * Filters how many megabytes the files of all messages may take together.
+		 *
+		 * @param int $most
+		 */
+		return $size > MB_IN_BYTES * max( 1, (int) apply_filters( 'blocklify_ai_form_files_mb', 2048 ) );
+	}
+
+	/**
 	 * Keep a file that was checked.
 	 *
 	 * @param array $file From check().

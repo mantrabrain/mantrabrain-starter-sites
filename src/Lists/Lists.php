@@ -730,11 +730,39 @@ final class Lists {
 			register_post_meta( $type, Values::PREFIX . $key, Values::meta( $field ) );
 		}
 
+		// WordPress leaves the text of an entry with a password out, but not its facts.
+		add_filter( 'rest_prepare_' . $type, array( __CLASS__, 'hide_facts' ), 10, 3 );
+
 		register_post_meta( $type, Entries::STAR, array( 'type' => 'string', 'single' => true, 'show_in_rest' => true, 'sanitize_callback' => static function ( $value ) {
 			return $value ? '1' : '';
 		}, 'auth_callback' => static function ( $ok, $key, $id ) {
 			return current_user_can( 'edit_post', $id );
 		} ) );
+	}
+
+	/**
+	 * @param \WP_REST_Response $response
+	 * @param \WP_Post          $post
+	 * @param \WP_REST_Request  $request
+	 * @return \WP_REST_Response
+	 */
+	public static function hide_facts( $response, $post, $request ) {
+		$data = $response->get_data();
+
+		if ( '' === $post->post_password || empty( $data['meta'] ) || current_user_can( 'edit_post', $post->ID ) || ( is_string( $request['password'] ) && hash_equals( $post->post_password, $request['password'] ) ) ) {
+			return $response;
+		}
+
+		$data['meta'] = array_filter(
+			(array) $data['meta'],
+			static function ( $key ) {
+				return 0 !== strpos( $key, Values::PREFIX );
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+		$response->set_data( $data );
+
+		return $response;
 	}
 
 	/**

@@ -597,9 +597,10 @@ final class Blocks {
 	 * @param array  $photo  url, alt, id.
 	 * @param string $ratio  For example "4/3".
 	 * @param string $radius
+	 * @param bool   $zoom   WordPress shows it large after a click. Not in the studio, where a click chooses it.
 	 * @return string
 	 */
-	public static function image( $photo, $ratio = '', $radius = 'var(--bk-radius,14px)' ) {
+	public static function image( $photo, $ratio = '', $radius = 'var(--bk-radius,14px)', $zoom = false ) {
 		if ( empty( $photo['url'] ) ) {
 			return '';
 		}
@@ -620,6 +621,10 @@ final class Blocks {
 
 		$attrs['sizeSlug']        = $size;
 		$attrs['linkDestination'] = 'none';
+
+		if ( $zoom && ! Library::is_marked() ) {
+			$attrs['lightbox'] = array( 'enabled' => true );
+		}
 
 		if ( $radius ) {
 			$attrs['style'] = array( 'border' => array( 'radius' => $radius ) );
@@ -671,12 +676,13 @@ final class Blocks {
 	 * @param int     $columns
 	 * @param string  $ratio
 	 * @param string  $radius
+	 * @param bool    $zoom
 	 * @return string
 	 */
-	public static function gallery( $photos, $columns, $ratio, $radius ) {
+	public static function gallery( $photos, $columns, $ratio, $radius, $zoom = false ) {
 		$html = '';
 		foreach ( $photos as $photo ) {
-			$html .= self::image( $photo, $ratio, $radius );
+			$html .= self::image( $photo, $ratio, $radius, $zoom );
 		}
 
 		return $html ? self::block( 'gallery', array( 'columns' => $columns, 'linkTo' => 'none' ), '<figure class="wp-block-gallery has-nested-images columns-' . $columns . ' is-cropped">' . trim( $html ) . '</figure>' ) : '';

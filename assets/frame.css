@@ -122,6 +122,7 @@ body:has(.bk-head.is-over) :is(.bk-canvas>.bk-section:first-child,#bk-canvas>.bk
 	.bk-promo{flex:0 0 min(300px,26%)}
 	.bk-head .bk-sub:popover-open{position:fixed;display:block;margin:0;inset:auto;top:calc(anchor(bottom) + 15px);left:calc(anchor(left) - 20px);position-try-fallbacks:flip-inline}
 	.bk-head .is-wide>.bk-sub:popover-open{position-anchor:--bk-head!important;top:anchor(bottom);left:anchor(left);right:anchor(right)}
+	[dir=rtl] .bk-head .bk-has:not(.is-wide)>.bk-sub:popover-open{left:auto;right:calc(anchor(right) - 20px)}
 	.bk-has:has(>.bk-sub:popover-open)>.bk-more svg{transform:rotate(180deg)}
 	@supports not (anchor-name:--a){.bk-head .bk-sub:popover-open{top:76px;left:auto;right:24px}.bk-head .is-wide>.bk-sub:popover-open{left:0;right:0}}
 }

@@ -588,6 +588,19 @@ final class Extra {
 			return $button . $inside;
 		}
 
+		// Read as a browser reads it. What an author has written into the link must not become something else in the button.
+		$tag = new \WP_HTML_Tag_Processor( substr( $m[0], 0, strpos( $m[0], '>' ) + 1 ) );
+
+		if ( ! $tag->next_tag( 'a' ) ) {
+			return $button . $inside;
+		}
+
+		$link = '';
+		foreach ( array( 'class', 'style', 'id', 'title' ) as $name ) {
+			$value = $tag->get_attribute( $name );
+			$link .= is_string( $value ) && '' !== $value ? ' ' . $name . '="' . esc_attr( $value ) . '"' : '';
+		}
+
 		$name = ! empty( $a['name'] ) ? $a['name'] : trim( wp_strip_all_tags( $m[1] ) );
 
 		if ( ! empty( $a['shown'] ) ) {
@@ -597,7 +610,6 @@ final class Extra {
 		// After sending a form the page comes back with thanks or with what is missing. Nobody should have to look for it.
 		$is_back = preg_match( '/bk-form__(?:done|error)"/', $inside );
 		$id      = wp_unique_id( 'bk-window-' );
-		$link    = preg_replace( '/\s(?:href|target|rel)="[^"]*"/', '', substr( $m[0], 2, strpos( $m[0], '>' ) - 2 ) );
 		$button  = str_replace( $m[0], '<button type="button" popovertarget="' . $id . '" aria-haspopup="dialog"' . $link . '>' . $m[1] . '</button>', $button );
 		$close   = '<button type="button" class="bk-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . \Blocklify\Design\Classes::svg( 'x', 22 ) . '</button>';
 

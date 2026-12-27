@@ -118,7 +118,7 @@ final class Messages {
 		 * @param array $values  name, email, phone, message.
 		 * @param array $answers Rows of label, kind, value.
 		 */
-		$is_spam = (bool) apply_filters( 'blocklify_ai_form_is_spam', $is_fast || self::looks_like_spam( $old, $text ), $old, $answers );
+		$is_spam = (bool) apply_filters( 'blocklify_ai_form_is_spam', $is_fast || self::looks_like_spam( $old, $text ) || Guard::is_spam( $old, $text, $post ), $old, $answers );
 
 		foreach ( $answers as $i => $answer ) {
 			if ( isset( $answer['file'] ) ) {
@@ -168,6 +168,8 @@ final class Messages {
 		self::mail( $id, $form, $answers, $name, $who['mail'], $post );
 
 		do_action( 'blocklify_ai_form_received', $id, $old );
+
+		Newsletter::take( $id, $form, (bool) wp_list_filter( $answers, array( 'kind' => 'consent' ) ), self::has_agreed( $answers ) );
 
 		/**
 		 * Fires when somebody has sent a form, after it was kept and mailed. The place to hand an address to a newsletter
@@ -448,6 +450,7 @@ final class Messages {
 			'text'    => self::excerpt( $post ),
 			'unread'  => (bool) get_post_meta( $post->ID, '_blocklify_unread', true ),
 			'mailed'  => 'no' !== get_post_meta( $post->ID, '_mailed', true ),
+			'news'    => (string) get_post_meta( $post->ID, '_news', true ),
 			'state'   => self::SPAM === $post->post_status ? 'spam' : ( 'trash' === $post->post_status ? 'trash' : '' ),
 			'page'    => $page && 'publish' === get_post_status( $page ) ? array( 'title' => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $page ) ) : null,
 		);
@@ -723,6 +726,30 @@ final class Messages {
 	}
 
 	/**
+	 * Services that get something from a form, for the privacy policy.
+	 *
+	 * @return string
+	 */
+	private static function services() {
+		$news = Newsletter::services();
+		$id   = Settings::get( 'news_service' );
+		$text = '';
+
+		if ( $id && 'mailpoet' !== $id && isset( $news[ $id ] ) ) {
+			/* translators: %s: name of a service */
+			$text .= sprintf( __( 'When you sign up for our newsletter with a form, your email address and your name go to %s, which sends it for us.', 'blocklify-ai' ), $news[ $id ]['name'] ) . ' ';
+		}
+		if ( Settings::get( 'form_akismet' ) ) {
+			$text .= __( 'To keep spam out, your message, your name, your email address, your address on the network (IP) and the name of your browser are checked by Akismet.', 'blocklify-ai' ) . ' ';
+		}
+		if ( Settings::get( 'turnstile_key' ) ) {
+			$text .= __( 'To keep robots out, pages with a form load Cloudflare Turnstile, which gets your address on the network (IP) and facts about your browser.', 'blocklify-ai' ) . ' ';
+		}
+
+		return $text;
+	}
+
+	/**
 	 * A text for the privacy page, offered by WordPress.
 	 */
 	public static function policy() {
@@ -731,6 +758,7 @@ final class Messages {
 			wp_add_privacy_policy_content(
 				'Blocklify AI',
 				'<p>' . esc_html__( 'When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP).', 'blocklify-ai' ) . ' '
+				. esc_html( self::services() )
 				/* translators: %d: number of days */
 				. esc_html( $days ? sprintf( __( 'After %d days it is deleted here by itself.', 'blocklify-ai' ), $days ) : __( 'We delete it when it is no longer needed.', 'blocklify-ai' ) ) . '</p>'
 			);

@@ -91,6 +91,8 @@ final class Api {
 			array( 'POST', '/settings', 'settings', 'manage' ),
 			array( 'POST', '/keys', 'keys', 'manage' ),
 			array( 'GET', '/ai/models', 'ai_models', 'manage' ),
+			array( 'POST', '/forms/key', 'form_key', 'manage' ),
+			array( 'GET', '/forms/lists', 'form_lists', 'manage' ),
 			array( 'POST', '/read', 'read', 'build' ),
 			array( 'GET', '/move', 'move_pages', 'build' ),
 			array( 'POST', '/move', 'move', 'build' ),
@@ -718,6 +720,37 @@ final class Api {
 		$done = Keys::set( sanitize_key( $request['provider'] ), sanitize_text_field( $request['key'] ) );
 
 		return is_wp_error( $done ) ? $done : self::answer( array( 'ai' => App::ai() ) );
+	}
+
+	/**
+	 * The key of a newsletter service or of the protection against spam.
+	 */
+	public static function form_key( $request ) {
+		$service = sanitize_key( $request['service'] );
+		$names   = array( 'turnstile' => 'turnstile' );
+
+		foreach ( \Blocklify\Forms\Newsletter::for_screen() as $one ) {
+			if ( ! $one['local'] ) {
+				$names[ $one['id'] ] = 'news-' . $one['id'];
+			}
+		}
+
+		if ( ! isset( $names[ $service ] ) ) {
+			return new \WP_Error( 'no_service', __( 'This service is not known.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		}
+
+		$done = Keys::set( $names[ $service ], sanitize_text_field( $request['key'] ) );
+
+		return is_wp_error( $done ) ? $done : self::answer( array( 'forms' => App::forms() ) );
+	}
+
+	/**
+	 * The lists of a newsletter service, which also shows that the key works.
+	 */
+	public static function form_lists( $request ) {
+		$lists = \Blocklify\Forms\Newsletter::lists( sanitize_key( $request['service'] ) );
+
+		return is_wp_error( $lists ) ? $lists : self::answer( array( 'lists' => $lists ) );
 	}
 
 	/**

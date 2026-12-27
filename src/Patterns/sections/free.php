@@ -42,6 +42,7 @@ $part  = array(
 	'photo2'     => F::photo() + array( 'for' => array( 'compare' ) ),
 	'onsecond'   => F::text() + array( 'for' => array( 'compare' ) ),
 	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery', 'compare' ) ),
+	'zoom'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'photo', 'gallery' ) ),
 	'button'     => F::text() + array( 'for' => array( 'button', 'form', 'formwindow', 'download' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
 	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
@@ -93,7 +94,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 		case 'photo':
 			$shapes = array( 'wide' => '16/9', 'flat' => '4/3', 'square' => '1', 'tall' => '3/4', 'asitis' => '' );
-			$html   = Blocks::image( $p['photo'], $shapes[ $p['shape'] ], $t->radius() );
+			$html   = Blocks::image( $p['photo'], $shapes[ $p['shape'] ], $t->radius(), $p['zoom'] );
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
@@ -202,7 +203,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 		case 'gallery':
 			$shapes = array( 'wide' => '16/9', 'flat' => '4/3', 'square' => '1', 'tall' => '3/4', 'asitis' => '' );
-			$html   = Blocks::gallery( array_column( $p['photos'], 'photo' ), (int) substr( $p['across'], 3 ), $shapes[ $p['shape'] ], $t->radius() );
+			$html   = Blocks::gallery( array_column( $p['photos'], 'photo' ), (int) substr( $p['across'], 3 ), $shapes[ $p['shape'] ], $t->radius(), $p['zoom'] );
 			$html   = $html || ! Library::is_marked() ? $html : $t->text( __( 'Add photos in the panel.', 'blocklify-ai' ), 's', $center );
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';

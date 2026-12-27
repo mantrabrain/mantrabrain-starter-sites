@@ -103,6 +103,29 @@ final class Content {
 	}
 
 	/**
+	 * An import has failed and waited. What somebody has written on its pages since is theirs, and never goes with it.
+	 *
+	 * @param string $record
+	 * @param int $since When it failed.
+	 */
+	public static function spare($record, $since) {
+		foreach (self::ids("p.post_type NOT IN ('attachment', 'nav_menu_item')", 0, $record) as $id) {
+			if (self::is_later($id, $since)) {
+				update_post_meta($id, self::SEAL, 'changed');
+			}
+		}
+	}
+
+	/**
+	 * @param int $id
+	 * @param int $since
+	 * @return bool
+	 */
+	public static function is_later($id, $since) {
+		return strtotime(get_post_field('post_modified_gmt', $id, 'raw') . ' +0000') > $since;
+	}
+
+	/**
 	 * Whether a post still looks as its import has left it.
 	 *
 	 * @param int $id
@@ -214,7 +237,7 @@ final class Content {
 	 *
 	 * @param int $id
 	 * @param string $record Import that is taken back. What other imports have made stays, and with it their images.
-	 * @return int|null Post.
+	 * @return int|null Post; 0 when it is something else, such as the icon of the site.
 	 */
 	private static function image_user($id, $record) {
 		global $wpdb;
@@ -223,6 +246,15 @@ final class Content {
 
 		if (!$file) {
 			return null;
+		}
+
+		if (Backup::shows($id, $file, $record)) {
+			return 0;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- A category or a brand of the owner.
+		if ($wpdb->get_var($wpdb->prepare("SELECT m.term_id FROM $wpdb->termmeta m WHERE m.meta_key IN ('thumbnail_id', 'image_id', 'image') AND m.meta_value = %s AND NOT EXISTS (SELECT 1 FROM $wpdb->termmeta t WHERE t.term_id = m.term_id AND t.meta_key = %s) LIMIT 1", (string) $id, self::META))) {
+			return 0;
 		}
 
 		// A size of 210 in a list is not the photo with the number 210.
@@ -239,17 +271,22 @@ final class Content {
 		}
 		$others = ',' . implode(',', array_diff($others, $photos)) . ',';
 
-		$like = '%' . $wpdb->esc_like(preg_replace('/\.[^.]+$/', '', $file)) . '%';
+		$plain = preg_replace('/\.[^.]+$/', '', $file);
+		$like = '%' . $wpdb->esc_like($plain) . '%';
+		// Page builders keep their pages beside the post, some of them as JSON.
+		$json = '%' . $wpdb->esc_like(str_replace('/', '\\/', $plain)) . '%';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
 		$found = $wpdb->get_var($wpdb->prepare(
 			"SELECT p.ID FROM $wpdb->posts p LEFT JOIN $wpdb->postmeta m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' AND m.meta_value = %s
 			WHERE p.post_type NOT IN ('attachment', 'revision') AND p.post_status NOT IN ('trash', 'auto-draft') AND (p.post_content LIKE %s OR m.meta_id IS NOT NULL
-				OR EXISTS (SELECT 1 FROM $wpdb->postmeta g WHERE g.post_id = p.ID AND ((g.meta_key = '_product_image_gallery' AND FIND_IN_SET(%s, g.meta_value)) OR (g.meta_key LIKE %s AND %s NOT LIKE CONCAT('%%,', g.meta_key, ',%%') AND (g.meta_value = %s OR g.meta_value LIKE %s)))))
+				OR EXISTS (SELECT 1 FROM $wpdb->postmeta g WHERE g.post_id = p.ID AND ((g.meta_key = '_product_image_gallery' AND FIND_IN_SET(%s, g.meta_value)) OR g.meta_value LIKE %s OR g.meta_value LIKE %s OR (g.meta_key LIKE %s AND %s NOT LIKE CONCAT('%%,', g.meta_key, ',%%') AND (g.meta_value = %s OR g.meta_value LIKE %s)))))
 			AND NOT EXISTS (SELECT 1 FROM $wpdb->postmeta t WHERE t.post_id = p.ID AND t.meta_key = %s AND (%s = '' OR t.meta_value = %s)) ORDER BY EXISTS (SELECT 1 FROM $wpdb->postmeta x WHERE x.post_id = p.ID AND x.meta_key = %s) LIMIT 1",
 			(string) $id,
 			$like,
 			(string) $id,
+			$like,
+			$json,
 			$wpdb->esc_like('bk_') . '%',
 			$others,
 			(string) $id,

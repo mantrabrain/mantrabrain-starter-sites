@@ -650,6 +650,8 @@ export class Canvas {
 			}
 			const [ a, b ] = [ this.rect( left ), this.rect( right ) ];
 			const row = this.rect( left.parentElement );
+			// In Arabic, Hebrew and others the first box stands on the right.
+			const back = 'rtl' === this.win.getComputedStyle( left.parentElement ).direction;
 			const both = spans[ i ] + spans[ next ];
 			const pull = this.doc.createElement( 'button' );
 			pull.type = 'button';
@@ -657,7 +659,7 @@ export class Canvas {
 			pull.dataset.pull = i;
 			pull.title = __( 'Pull to change the widths', 'blocklify-ai' );
 			pull.setAttribute( 'aria-label', sprintf( /* translators: 1, 2: numbers of twelfths */ __( 'Widths %1$d to %2$d. Change them with the arrow keys.', 'blocklify-ai' ), spans[ i ], spans[ next ] ) );
-			Object.assign( pull.style, { left: ( a.left + a.width + b.left ) / 2 + 'px', top: a.top + 'px', height: Math.max( a.height, b.height ) + 'px' } );
+			Object.assign( pull.style, { left: ( back ? b.left + b.width + a.left : a.left + a.width + b.left ) / 2 + 'px', top: a.top + 'px', height: Math.max( a.height, b.height ) + 'px' } );
 			const done = ( v ) => v !== spans[ i ] && this.on.entry( this.selected, 'boxes.' + i, 'share', { [ i ]: v, [ next ]: both - v } );
 			const keep = ( v ) => Math.max( 2, Math.min( both - 2, v ) );
 			pull.onkeydown = ( e ) => {
@@ -665,7 +667,7 @@ export class Canvas {
 				if ( by ) {
 					e.preventDefault();
 					e.stopPropagation();
-					done( keep( spans[ i ] + by ) );
+					done( keep( spans[ i ] + ( back ? -by : by ) ) );
 				}
 			};
 			pull.onpointerdown = ( e ) => {
@@ -674,19 +676,20 @@ export class Canvas {
 				pull.classList.add( 'is-on' );
 				const sign = this.doc.createElement( 'b' );
 				pull.append( sign );
-				const gap = b.left - a.left - a.width;
+				const gap = back ? a.left - b.left - b.width : b.left - a.left - a.width;
 				const host = this.host.getBoundingClientRect().left;
 				let v = spans[ i ];
 				const show = () => {
 					const wide = ( n ) => ( row.width + gap ) * n / 12 - gap;
 					left.style.setProperty( 'flex', `0 0 ${ wide( v ) }px`, 'important' );
 					right.style.setProperty( 'flex', `0 0 ${ wide( both - v ) }px`, 'important' );
-					pull.style.left = a.left + wide( v ) + gap / 2 + 'px';
+					pull.style.left = ( back ? a.left + a.width - wide( v ) - gap / 2 : a.left + wide( v ) + gap / 2 ) + 'px';
 					sign.textContent = `${ v } : ${ both - v }`;
 				};
 				show();
 				pull.onpointermove = ( m ) => {
-					v = keep( Math.round( ( m.clientX - host - a.left + gap / 2 ) / ( row.width + gap ) * 12 ) );
+					const x = m.clientX - host;
+					v = keep( Math.round( ( ( back ? a.left + a.width - x : x - a.left ) + gap / 2 ) / ( row.width + gap ) * 12 ) );
 					show();
 				};
 				pull.onpointerup = pull.onpointercancel = ( u ) => {
@@ -740,6 +743,7 @@ export class Canvas {
 		// The places were measured before the page began to scroll.
 		const view = this.doc.defaultView;
 		const start = view.scrollY;
+		const back = 'rtl' === view.getComputedStyle( slot ).direction;
 		const scroll = () => {
 			const y = last.clientY;
 			const by = y < 90 ? y - 90 : y > view.innerHeight - 70 ? y - view.innerHeight + 70 : 0;
@@ -763,7 +767,7 @@ export class Canvas {
 				const far = dx * 2 + dy;
 				if ( far < best ) {
 					best = far;
-					const after = ! p.empty && ( p.beside ? m.clientX > p.r.left + p.r.width / 2 : m.clientY > p.r.top + p.r.height / 2 );
+					const after = ! p.empty && ( p.beside ? m.clientX > p.r.left + p.r.width / 2 !== back : m.clientY > p.r.top + p.r.height / 2 );
 					target = { ...p, to: p.at + ( after ? 1 : 0 ), after };
 				}
 			} );
@@ -773,7 +777,7 @@ export class Canvas {
 				const t = { left: q.left, right: q.right, width: q.width, height: q.height, top: q.top + start - view.scrollY, bottom: q.bottom + start - view.scrollY };
 				this.el.drop.hidden = false;
 				Object.assign( this.el.drop.style, target.beside
-					? { left: ( target.after ? t.right + 6 : t.left - 10 ) - h.left + 'px', top: t.top - h.top + 'px', width: '4px', height: t.height + 'px' }
+					? { left: ( target.after !== back ? t.right + 6 : t.left - 10 ) - h.left + 'px', top: t.top - h.top + 'px', width: '4px', height: t.height + 'px' }
 					: { left: t.left - h.left + 'px', top: ( target.empty ? t.top + t.height / 2 : target.after ? t.bottom + 3 : t.top - 7 ) - h.top + 'px', width: t.width + 'px', height: '4px' } );
 			}
 		};

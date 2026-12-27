@@ -90,6 +90,7 @@ final class Questions {
 			'subject'  => F::text() + $sending + array( 'help' => __( 'Empty: the name of the form and of the sender.', 'blocklify-ai' ) ),
 			'goto'     => array( 'type' => 'url', 'default' => '', 'only' => 'pages' ) + $sending,
 			'copy'     => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'People get their answers by email. It needs a question for the email address.', 'blocklify-ai' ) ) + $sending,
+			'news'     => array( 'type' => 'toggle', 'default' => ! empty( $start['news'] ), 'help' => __( 'Choose the service under Settings, Forms. If the form asks "I agree", only who ticks it is added.', 'blocklify-ai' ) ) + $sending,
 		);
 
 		// Only the contact form was there before people could choose the questions.

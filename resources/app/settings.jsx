@@ -4,8 +4,9 @@ import { __, sprintf, boot, api, update, useStore, go } from './core.js';
 import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Confirm, Icon, Card } from './ui.jsx';
 
 const tabs = [
-	[ 'general', __( 'General', 'blocklify-ai' ), 'sliders-horizontal', __( 'How the studio looks, what a launch does, and where messages go.', 'blocklify-ai' ) ],
+	[ 'general', __( 'General', 'blocklify-ai' ), 'sliders-horizontal', __( 'How the studio looks and what a launch does.', 'blocklify-ai' ) ],
 	[ 'business', __( 'Your business', 'blocklify-ai' ), 'store', __( 'New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own.', 'blocklify-ai' ) ],
+	[ 'forms', __( 'Forms', 'blocklify-ai' ), 'mail', __( 'Where messages go, your newsletter, and protection against spam.', 'blocklify-ai' ) ],
 	[ 'ai', __( 'AI', 'blocklify-ai' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) ],
 	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) ],
 	[ 'import', __( 'Import', 'blocklify-ai' ), 'download', __( 'How the demo of a theme comes to your site.', 'blocklify-ai' ) ],
@@ -15,7 +16,7 @@ const tabs = [
 
 /* What is not saved yet waits here while another screen is open. */
 let left = null;
-const tabOf = ( name ) => ( /^form_/.test( name ) ? 'general' : /^fact_/.test( name ) ? 'business' : /^ai_/.test( name ) ? 'ai' : name === 'history_limit' ? 'advanced' : 'import' );
+const tabOf = ( name ) => ( /^(form|news|turnstile)_/.test( name ) ? 'forms' : /^fact_/.test( name ) ? 'business' : /^ai_/.test( name ) ? 'ai' : name === 'history_limit' ? 'advanced' : 'import' );
 
 export const Settings = ( { args } ) => {
 	const tab = tabs.some( ( t ) => t[ 0 ] === args[ 0 ] ) ? args[ 0 ] : 'general';
@@ -81,9 +82,12 @@ export const Settings = ( { args } ) => {
 							update( { theme: v } );
 						} } options={ [ [ 'light', __( 'Light', 'blocklify-ai' ) ], [ 'dark', __( 'Dark', 'blocklify-ai' ) ], [ 'auto', __( 'Like my device', 'blocklify-ai' ) ] ] } />
 						<Choice label={ __( 'When I launch, pages are first', 'blocklify-ai' ) } value={ draft.page_status } onChange={ set( 'page_status' ) } options={ [ [ 'draft', __( 'Drafts', 'blocklify-ai' ) ], [ 'publish', __( 'Public at once', 'blocklify-ai' ) ] ] } />
+						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
+					</> }
+					{ tab === 'forms' && <>
 						<Text type="email" label={ __( 'Send messages from forms to', 'blocklify-ai' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'blocklify-ai' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
 						{ number( 'form_days', __( 'Days to keep messages', 'blocklify-ai' ), __( '0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it.', 'blocklify-ai' ) ) }
-						{ toggle( 'canvas_default', __( 'Use the whole width of the page', 'blocklify-ai' ), __( 'New pages get the page template "Blocklify: whole width", without the title and the sidebar of the theme.', 'blocklify-ai' ) ) }
+						<FormSettings draft={ draft } set={ set } toggle={ toggle } />
 					</> }
 					{ tab === 'business' && <>
 						<Text label={ __( 'Phone', 'blocklify-ai' ) } value={ draft.fact_phone } onChange={ set( 'fact_phone' ) } />
@@ -124,6 +128,91 @@ export const Settings = ( { args } ) => {
 			</div>
 		</div>
 	);
+};
+
+/* A key goes to the server on its own button and is never shown again. */
+const KeyField = ( { service, name, label, help, hint, fixed, onSaved, button } ) => {
+	const [ key, setKey ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const [ error, setError ] = useState( '' );
+	const [ remove, setRemove ] = useState( false );
+	const send = async ( value ) => {
+		setBusy( true );
+		setError( '' );
+		try {
+			update( await api( 'POST', '/forms/key', { service, key: value } ) );
+			setKey( '' );
+			onSaved?.( value );
+		} catch ( e ) {
+			setError( e.message );
+		}
+		setBusy( false );
+	};
+	if ( fixed ) {
+		return <p><Badge kind="good">{ __( 'Key set in wp-config.php', 'blocklify-ai' ) }</Badge></p>;
+	}
+	return <>
+		<Field label={ label } help={ hint ? __( 'A key is stored, encrypted. Type a new one to replace it.', 'blocklify-ai' ) : help } error={ error }>
+			{ ( a ) => <div className="bk-key">
+				<input type="password" autoComplete="new-password" { ...a } value={ key } placeholder={ hint } onChange={ ( e ) => setKey( e.target.value ) } onKeyDown={ ( e ) => {
+					if ( e.key === 'Enter' ) {
+						e.preventDefault();
+						key && send( key );
+					}
+				} } />
+				{ hint && <Button icon="trash-2" label={ __( 'Remove the key', 'blocklify-ai' ) } onClick={ () => setRemove( true ) } /> }
+			</div> }
+		</Field>
+		{ key && <p><Button icon="check" busy={ busy } onClick={ () => send( key ) }>{ button }</Button></p> }
+		{ remove && <Confirm title={ sprintf( /* translators: %s: name of a service */ __( 'Remove the key of %s?', 'blocklify-ai' ), name ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ () => setRemove( false ) } onYes={ () => send( '' ) }><p>{ __( 'The service stops working here until you enter a key again.', 'blocklify-ai' ) }</p></Confirm> }
+	</>;
+};
+
+const FormSettings = ( { draft, set, toggle } ) => {
+	const { forms } = useStore();
+	const [ lists, setLists ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const service = forms.news.find( ( s ) => s.id === draft.news_service );
+	const ready = service && ( service.local ? service.here : service.key );
+	const load = async () => {
+		setBusy( true );
+		setError( '' );
+		try {
+			setLists( ( await api( 'GET', '/forms/lists?service=' + service.id ) ).lists );
+		} catch ( e ) {
+			setLists( null );
+			setError( e.message );
+		}
+		setBusy( false );
+	};
+	useEffect( () => {
+		setLists( null );
+		setError( '' );
+		ready && load();
+	}, [ draft.news_service, service?.key ] );
+
+	return <>
+		<Select label={ __( 'Newsletter', 'blocklify-ai' ) } help={ __( 'Then switch on "Add the sender to your newsletter" in the form. Only the email address and the name go there.', 'blocklify-ai' ) } value={ draft.news_service } onChange={ ( v ) => {
+			set( 'news_service' )( v );
+			set( 'news_list' )( '' );
+		} } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...forms.news.map( ( s ) => [ s.id, s.name ] ) ] } />
+		{ service && service.local && ! service.here && <Notice kind="warning">{ __( 'The plugin MailPoet is not active on this site.', 'blocklify-ai' ) }</Notice> }
+		{ service && ! service.local && <>
+			<KeyField key={ service.id } service={ service.id } name={ service.name } hint={ service.key } fixed={ service.fixed } label={ sprintf( /* translators: %s: name of a service */ __( 'Key of %s', 'blocklify-ai' ), service.name ) } help={ __( 'It is stored encrypted on your server and never shown again.', 'blocklify-ai' ) } button={ __( 'Save the key and load the lists', 'blocklify-ai' ) } />
+			{ ! service.key && <p><a href={ service.key_url } target="_blank" rel="noreferrer">{ __( 'Where do I get a key?', 'blocklify-ai' ) }</a></p> }
+		</> }
+		{ error && <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
+		{ busy && ! lists && <p className="bk-muted" role="status">{ __( 'Loading the lists…', 'blocklify-ai' ) }</p> }
+		{ lists && ( lists.length || service.id === 'mailerlite'
+			? <Select label={ service.id === 'mailerlite' ? __( 'Group', 'blocklify-ai' ) : __( 'List', 'blocklify-ai' ) } value={ draft.news_list } onChange={ set( 'news_list' ) } options={ [ [ '', service.id === 'mailerlite' ? __( 'No group', 'blocklify-ai' ) : __( 'Choose a list', 'blocklify-ai' ) ], ...lists.map( ( l ) => [ l.id, l.name ] ) ] } />
+			: <Notice kind="warning">{ sprintf( /* translators: %s: name of a service */ __( 'There is no list yet. Make one in %s first.', 'blocklify-ai' ), service.name ) }</Notice> ) }
+		{ service && service.id === 'brevo' && <p className="bk-muted">{ __( 'Brevo adds the address at once. If your law asks for a mail to confirm, set that up in Brevo as an automation for this list.', 'blocklify-ai' ) }</p> }
+		<p className="bk-muted">{ __( 'Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:', 'blocklify-ai' ) }</p>
+		{ toggle( 'form_akismet', __( 'Ask Akismet about each message', 'blocklify-ai' ), forms.guard.akismet ? __( 'The message, the name, the email and the network address of the sender go to Akismet. Say so in your privacy policy.', 'blocklify-ai' ) : __( 'Works once the plugin Akismet is active and has its key.', 'blocklify-ai' ) ) }
+		<Text label={ __( 'Cloudflare Turnstile: site key', 'blocklify-ai' ) } help={ __( 'A small box that tells people from programs, without puzzles. Free at Cloudflare. It works when both keys are here.', 'blocklify-ai' ) } value={ draft.turnstile_key } onChange={ set( 'turnstile_key' ) } />
+		{ ( draft.turnstile_key || forms.guard.turnstile ) && <KeyField service="turnstile" name="Turnstile" hint={ forms.guard.turnstile } fixed={ forms.guard.fixed } label={ __( 'Cloudflare Turnstile: secret key', 'blocklify-ai' ) } help={ __( 'It is stored encrypted on your server and never shown again.', 'blocklify-ai' ) } button={ __( 'Save the secret key', 'blocklify-ai' ) } /> }
+	</>;
 };
 
 const AiSettings = ( { draft, set, errors, save } ) => {

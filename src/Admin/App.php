@@ -176,6 +176,15 @@ final class App {
 	}
 
 	/**
+	 * Services for forms: newsletter and protection against spam. No keys.
+	 *
+	 * @return array
+	 */
+	public static function forms() {
+		return array( 'news' => \Blocklify\Forms\Newsletter::for_screen(), 'guard' => \Blocklify\Forms\Guard::for_screen() );
+	}
+
+	/**
 	 * What the AI part of the screens has to know. No keys.
 	 *
 	 * @return array
@@ -339,6 +348,7 @@ final class App {
 			'page_status' => Settings::get( 'page_status' ),
 			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'clean' => Settings::get( 'import_clean' ) ),
 			'ai'          => self::ai(),
+			'forms'       => Access::manage() ? self::forms() : null,
 			'sites'       => Sites::for_screen(),
 			'history'     => self::history(),
 			'job'         => Job::status(),

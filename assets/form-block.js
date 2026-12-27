@@ -138,6 +138,7 @@
 						el( 'div', { style: { marginBottom: 16 } }, blockEditor.URLInput ? el( components.BaseControl, { __nextHasNoMarginBottom: true, label: __( 'Thank-you page', 'blocklify-ai' ), id: 'bk-goto', help: __( 'Empty: the text above. Write a word to find a page of this site.', 'blocklify-ai' ) }, el( blockEditor.URLInput, { value: props.attributes.goto, onChange: set( 'goto' ), disableSuggestions: false, isFullWidth: true, hasBorder: true, __nextHasNoMarginBottom: true } ) ) : text( 'goto', __( 'Thank-you page', 'blocklify-ai' ), __( 'Empty: the text above. Only pages of this site.', 'blocklify-ai' ) ) ),
 						isForeign && said( __( 'This page is not on your site, so people see the text instead.', 'blocklify-ai' ) ),
 						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Send a copy to the sender', 'blocklify-ai' ), checked: props.attributes.copy, onChange: set( 'copy' ) } ),
+						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Add the sender to your newsletter', 'blocklify-ai' ), help: __( 'Choose the service in the settings of Blocklify, under Forms.', 'blocklify-ai' ), checked: props.attributes.news, onChange: set( 'news' ) } ),
 						text( 'email', __( 'Your email address', 'blocklify-ai' ), __( 'Shown as a link if this plugin is ever removed.', 'blocklify-ai' ) )
 					)
 				),

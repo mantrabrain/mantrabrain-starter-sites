@@ -73,6 +73,7 @@ final class Form {
 					'subject'  => $text,
 					'goto'     => $text,
 					'copy'     => $bool,
+					'news'     => $bool,
 					'tone'     => $text,
 					'inline'   => $bool,
 				),
@@ -141,6 +142,7 @@ final class Form {
 					// In the studio, and when the page is gone, it is no address.
 					'goto'     => 0 === strpos( $d['goto'], '#' ) ? '' : $d['goto'],
 					'copy'     => (bool) $d['copy'],
+					'news'     => ! empty( $d['news'] ),
 					'tone'     => in_array( $tone, array( 'dark', 'brand' ), true ) ? $tone : '',
 				),
 				$more
@@ -237,7 +239,7 @@ final class Form {
 			'subject' => Text::line( $text( 'subject', 200 ) ),
 			'goto'    => esc_url_raw( $text( 'goto', 500 ), array( 'http', 'https' ) ),
 			'copy'    => ! empty( $attrs['copy'] ),
-		);
+		) + ( empty( $attrs['news'] ) ? array() : array( 'news' => true ) );
 	}
 
 	/**
@@ -332,6 +334,8 @@ final class Form {
 		$has_file = false;
 		$agrees   = false;
 		$policy   = get_the_privacy_policy_link();
+		$is_look  = defined( 'REST_REQUEST' ) && REST_REQUEST && is_user_logged_in();
+		$guard    = $is_look ? '' : Guard::box( (bool) $tone );
 		$send     = '<div class="bk-form__send"><button type="submit">' . esc_html( $form['button'] ) . '</button></div>';
 		// A page may say what the message is about.
 		$about    = isset( $attrs['message'] ) && ! isset( $state['values'] ) ? (string) $attrs['message'] : '';
@@ -358,7 +362,6 @@ final class Form {
 		}
 
 		// Whoever is signed in could draw a form of their own through the REST API and have the site send its mail. Such a form is only to look at.
-		$is_look = defined( 'REST_REQUEST' ) && REST_REQUEST && is_user_logged_in();
 		$ticket  = $is_look ? '' : implode( '.', array( $known, $post, $n, $time, self::sign( $known, $post, $n, $time ) ) );
 
 		$note = $policy && ! $agrees ? '<p class="bk-form__note">' . $policy . '</p>' : '';
@@ -367,7 +370,7 @@ final class Form {
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
 			. '<input type="hidden" name="bk_form" value="' . esc_attr( $ticket ) . '">'
 			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'blocklify-ai' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
-			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $note : $note . $send ) . '</div></form>';
+			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $guard . $note : $guard . $note . $send ) . '</div></form>';
 	}
 
 	/**
@@ -554,6 +557,7 @@ final class Form {
 		if ( $post && 'publish' !== get_post_status( $post ) ) {
 			$form['mailto'] = '';
 			$form['copy']   = false;
+			$form['news']   = false;
 		}
 
 		$values = array();
@@ -585,6 +589,10 @@ final class Form {
 		if ( ! $errors && ! $is_robot ) {
 			if ( ! array_filter( $values ) && ! array_filter( $files ) ) {
 				$error = __( 'The form is still empty.', 'blocklify-ai' );
+			} elseif ( ! Guard::is_person() ) {
+				$error = __( 'We could not see whether you are a person. Wait until the box above the button is ticked, then send it again.', 'blocklify-ai' );
+			} elseif ( array_filter( $files ) && Files::is_full() ) {
+				$error = __( 'This website cannot take files at the moment. Please send your message without them.', 'blocklify-ai' );
 			} elseif ( ! self::may_send( (bool) array_filter( $files ) ) ) {
 				$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'blocklify-ai' );
 			} elseif ( ! Messages::take( $form, $values, $files, $post, time() - $time < 2 ) ) {
@@ -651,7 +659,8 @@ final class Form {
 		);
 
 		if ( $has_files ) {
-			// Nobody fills the disk through a form.
+			// Nobody fills the disk through a form, and nobody uses up what all visitors have together.
+			$limits[] = array( 'blocklify_ai_rate_f' . substr( wp_hash( $from ), 0, 20 ), 10, HOUR_IN_SECONDS );
 			$limits[] = array( 'blocklify_ai_rate_files', 60, HOUR_IN_SECONDS );
 		}
 
@@ -670,21 +679,25 @@ final class Form {
 	}
 
 	/**
+	 * The first limit that is reached ends it: who is turned away does not count for the limits of everybody.
+	 *
 	 * @param array[] $limits Rows of name, most, seconds.
 	 * @return bool Whether none of them is reached.
 	 */
 	private static function count( $limits ) {
-		$is_ok = true;
-
 		foreach ( $limits as $limit ) {
 			$count = get_transient( $limit[0] );
 			$count = is_array( $count ) && $count[1] > time() ? $count : array( 0, time() + $limit[2] );
-			$is_ok = $is_ok && $count[0] < $limit[1];
+			$is_ok = $count[0] < $limit[1];
 			$count[0]++;
 			set_transient( $limit[0], $count, max( 1, $count[1] - time() ) );
+
+			if ( ! $is_ok ) {
+				return false;
+			}
 		}
 
-		return $is_ok;
+		return true;
 	}
 
 	/**

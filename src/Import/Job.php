@@ -243,6 +243,8 @@ final class Job {
 	 * @return array
 	 */
 	public static function outlook( $record ) {
+		$job   = self::get();
+		$since = $job && 'failed' === $job['status'] && $job['record'] === $record ? $job['updated'] : 0;
 		$pages = Composer::outlook( $record );
 		$gone  = array();
 		$stay  = $pages['stay'];
@@ -254,7 +256,7 @@ final class Job {
 
 			$type = get_post_type( $id );
 
-			if ( 'attachment' !== $type && Content::is_changed( $id ) ) {
+			if ( 'attachment' !== $type && ( Content::is_changed( $id ) || ( $since && Content::is_later( $id, $since ) ) ) ) {
 				$stay[ $id ] = get_the_title( $id );
 			} else {
 				$gone[ $type ] = isset( $gone[ $type ] ) ? $gone[ $type ] + 1 : 1;
@@ -429,6 +431,8 @@ final class Job {
 			return new \WP_Error( 'no_job', __( 'There is nothing to continue.', 'blocklify-ai' ), array( 'status' => 409 ) );
 		}
 
+		Content::spare( $job['record'], $job['updated'] );
+
 		$job['status'] = 'running';
 		$job['tries']  = 0;
 		$job['error']  = '';
@@ -477,7 +481,12 @@ final class Job {
 	 */
 	private static function end( $job ) {
 		self::remove_dir( $job['dir'] );
-		$made = Content::ids( '1=1', 1, $job['record'] ) || Extras::get( $job['record'] );
+		$made      = Content::ids( '1=1', 1, $job['record'] ) || Extras::get( $job['record'] );
+		$is_failed = 'failed' === $job['status'];
+
+		if ( $is_failed ) {
+			Content::spare( $job['record'], $job['updated'] );
+		}
 
 		$job['status'] = 'cancelled';
 		$job['dir']    = '';
@@ -493,7 +502,7 @@ final class Job {
 			)
 		);
 		Content::seal( $job['record'] );
-		Backup::seal( $job['record'] );
+		Backup::seal( $job['record'], $is_failed );
 		delete_option( self::STOP );
 		wp_clear_scheduled_hook( self::CRON );
 	}
@@ -686,6 +695,7 @@ final class Job {
 		$job['tries']  = 0;
 		$job['error']  = $message;
 		self::save( $job );
+		Backup::note( $job['record'] );
 		History::update(
 			$job['record'],
 			array(

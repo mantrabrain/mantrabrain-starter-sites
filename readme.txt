@@ -19,7 +19,7 @@ It was called MantraBrain Starter Sites before version 2.0.
 = Why Blocklify =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos, columns and colours are still there.
-* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
+* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines, and photos that open large use the small script of WordPress.
 * **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
 * **It is ready to be found, and usable for everybody.** Search engines get titles, descriptions and structured data. Menus, forms and windows work with the keyboard and with screen readers in mind. A check-up tells you what is still missing.
@@ -49,7 +49,7 @@ It was called MantraBrain Starter Sites before version 2.0.
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
 * Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos, questions that open, a window that a button opens (with words or a form) and the way to the page into the boxes, in any order.
+* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos, questions that open, a window that a button opens (with words or a form) and the way to the page into the boxes, in any order. A click on a photo can show it large.
 * Choose from more than 1,500 icons: search for a word, or look through eleven topics.
 * Give the look of a box a name. Change it once, and all boxes with this look change.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
@@ -80,7 +80,7 @@ You like to work in the block editor? There is a group "Blocklify" at the top of
 
 * **To arrange:** section, opening, three cards, tabs, questions and answers, slider, steps, table.
 * **To show:** icon, icon with a text, price, large number, bar, stars, review, note, person, next step.
-* **What WordPress does not have:** form, list, countdown, map, links to share, contents of the page, the way to the page (breadcrumbs), a window that a button opens, and a block that shows a form of another plugin by its name.
+* **What WordPress does not have, or only in new versions:** form, list, countdown, map, links to share, contents of the page, a window that a button opens, and a block that shows a form of another plugin by its name.
 * **Dynamic data:** in the settings of a paragraph, title, button or image you choose what it shows: phone, opening hours, title, date, author, photo or a custom field of the entry. In the toolbar, "Dynamic word" does the same for one word in a sentence.
 * **Entries of any kind:** articles, products, events or whatever your plugins add, with their fields.
 
@@ -90,6 +90,9 @@ Most of them are arrangements of normal WordPress blocks. No shortcodes are writ
 
 * Forms with your own questions: bookings, quotes, applications, sign-ups. Choices, dates and files, too.
 * They work without scripts. Every message arrives by mail and in WordPress, where you can search and export it, and answer by mail.
+* The sender can get a copy with a thank-you by mail.
+* Add who signs up to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite. If the form asks for an agreement, only with it. An address is never lost: when the service does not answer, it waits under Messages and is tried again.
+* Spam stays out without puzzles and without a service. If you need more, switch on Akismet or Cloudflare Turnstile.
 * You decide after how many days messages are deleted by themselves.
 
 = News =
@@ -102,11 +105,11 @@ Homes, jobs, places, events, courses, cars, recipes, people, projects or somethi
 
 = Announcements =
 
-News, an offer or a sign-up as a bar or a small window, on the pages and days you choose.
+News, an offer or a sign-up as a bar or a small window, on the pages and days you choose: at once, after some seconds, after half of the page, or when somebody is about to leave.
 
 = Fast for visitors =
 
-The sections, forms, lists and articles load no script of this plugin. Only an announcement, a countdown and a before and after of two photos bring a few lines of their own, on the pages where they show. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, or a visitor opens a map. A site that uses only the importer gets nothing at all.
+The sections, forms, lists and articles load no script of this plugin. Only an announcement, a countdown and a before and after of two photos bring a few lines of their own, on the pages where they show. For photos that open large, WordPress loads its own small script. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, switch on Cloudflare Turnstile, or a visitor opens a map. A site that uses only the importer gets nothing at all.
 
 = Found by search engines =
 
@@ -122,6 +125,7 @@ The sections, forms, lists and articles load no script of this plugin. Only an a
 * Forms say what is missing, next to the question and aloud.
 * The studio warns of colours that are hard to read, photos without a description, and links with the same name that lead to different places.
 * Movement stops for people who have switched it off, and the high contrast of Windows keeps icons and buttons visible.
+* Languages that are written from right to left work in the studio and on the pages.
 * There is no "accessibility widget" that lies over the page: the pages themselves are made well.
 
 = Nothing to be afraid of =
@@ -142,7 +146,7 @@ With the Pro versions of these plugins there are more sections, for example prod
 
 = The AI is optional =
 
-Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly. You can set a limit for each month.
+Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly, or use the AI you have connected in WordPress under Settings, Connectors. You can set a limit for each month.
 
 = For developers =
 
@@ -245,7 +249,7 @@ Your pages, posts, images, menus and the entries of your lists stay. Settings an
 
 = What is kept when somebody sends a form? =
 
-The answers, the page and the time, in the database of your site, and they are sent to the email address of the form. Files are kept encrypted in the uploads folder. Only administrators and editors can read messages and download files. The network address (IP) is not stored. To stop floods of messages, codes made of it and the browser are kept for ten minutes.
+The answers, the page and the time, in the database of your site, and they are sent to the email address of the form. Files are kept encrypted in the uploads folder. Only administrators and editors can read messages and download files. The network address (IP) is not stored. To stop floods of messages, codes made of it and the browser are kept for ten minutes, or an hour when there are files. If you switch on a newsletter service, Akismet or Turnstile, they get what is written under External services.
 
 In the settings you can choose after how many days messages are deleted. Spam goes after 30 days, and what you deleted is gone for good 30 days later. The tools of WordPress for exporting and erasing personal data include the messages, and WordPress offers a text for your privacy page. The mails that were sent are not in the hands of the plugin.
 
@@ -301,6 +305,22 @@ Only when you enter a key, choose a provider and use the AI. Then your descripti
 * OpenAI (api.openai.com): [terms](https://openai.com/policies/terms-of-use/), [privacy](https://openai.com/policies/privacy-policy/)
 * Google (generativelanguage.googleapis.com): [terms](https://ai.google.dev/gemini-api/terms), [privacy](https://policies.google.com/privacy)
 * A service of your own choice, at the address you enter in the settings.
+
+* The AI you have connected in WordPress itself (Settings, Connectors). The terms of that provider apply.
+
+= Newsletter services for forms =
+
+Only when you choose a service in the settings, enter its key and switch on "Add the sender to your newsletter" in a form. Then the email address and the name of who sends this form go to that service. When you choose the service in the settings, your site asks it for the names of your lists. MailPoet works on your own site; what it sends elsewhere is up to its settings.
+
+* Mailchimp (api.mailchimp.com): [terms](https://mailchimp.com/legal/terms/), [privacy](https://www.intuit.com/privacy/statement/)
+* Brevo (api.brevo.com): [terms](https://www.brevo.com/legal/termsofuse/), [privacy](https://www.brevo.com/legal/privacypolicy/)
+* MailerLite (connect.mailerlite.com): [terms](https://www.mailerlite.com/legal/terms-of-service), [privacy](https://www.mailerlite.com/legal/privacy-policy)
+
+= Protection of forms against spam =
+
+Both are off at first. With "Ask Akismet" the message, the name, the email address, the network address (IP), the browser and the page of a sender go to Akismet, through the plugin Akismet and with its key: [terms](https://wordpress.com/tos/), [privacy](https://automattic.com/privacy/).
+
+With the keys of Cloudflare Turnstile, pages with a form load a script from challenges.cloudflare.com. It gets the network address and facts about the browser of the visitor, and your site asks Cloudflare whether the answer is right: [terms](https://www.cloudflare.com/website-terms/), [privacy](https://www.cloudflare.com/privacypolicy/).
 
 = Photos of a list =
 
@@ -385,6 +405,8 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: menus with lists and wide areas below an entry, made for phones, too.
 * New: versions of header and footer for single pages and for parts of the site, such as the checkout.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
+* New: who signs up with a form can be added to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite; Akismet and Cloudflare Turnstile against spam, both optional.
+* New: photos of galleries and projects open large on a click.
 * New: sections for news and blogs, article pages and pages of categories.
 * New: lists of homes, jobs, places, events and more, with search, filters, a page for each entry, and import and export as CSV.
 * New: announcements as a bar or a small window.

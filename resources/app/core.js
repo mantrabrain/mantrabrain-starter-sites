@@ -14,6 +14,7 @@ export const store = {
 	history: boot.history || [],
 	job: boot.job || null,
 	ai: boot.ai || {},
+	forms: boot.forms || { news: [], guard: {} },
 	shop: boot.shop || { plugin: '' },
 	partners: boot.partners || {},
 	news: boot.news || { total: 0, topics: [], top: [] },

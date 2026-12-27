@@ -8,7 +8,8 @@ const setUnread = ( unread ) => {
 	update( { unread } );
 	const link = document.querySelector( '#adminmenu a[href$="#/messages"] .awaiting-mod' );
 	if ( link ) {
-		link.hidden = ! unread;
+		// WordPress gives the badge a display of its own, which is stronger than "hidden".
+		link.style.display = unread ? '' : 'none';
 		link.firstElementChild.textContent = unread;
 	}
 };
@@ -67,6 +68,8 @@ const One = ( { id, act, onGone } ) => {
 			</div>
 		</header>
 		{ ! m.mailed && <Notice kind="warning">{ __( 'The email about this message could not be sent. The site cannot send mail at the moment; your host or a mail plugin can help.', 'blocklify-ai' ) }</Notice> }
+		{ m.news === 'yes' && <p><Badge kind="good">{ __( 'Sent to your newsletter', 'blocklify-ai' ) }</Badge></p> }
+		{ m.news && m.news !== 'yes' && <Notice kind="warning">{ sprintf( /* translators: %s: what went wrong */ __( 'The address is not in your newsletter yet: %s', 'blocklify-ai' ), m.news ) }</Notice> }
 		<dl>{ m.answers.map( ( a, i ) => <Answer key={ i } answer={ a } /> ) }</dl>
 	</>;
 };

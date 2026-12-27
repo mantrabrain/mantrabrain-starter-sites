@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T02:47:46+00:00\n"
+"POT-Creation-Date: 2026-12-27T03:17:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -98,9 +98,9 @@ msgstr ""
 msgid "Blocklify AI needs JavaScript. Switch it on in your browser and reload this page."
 msgstr ""
 
-#: src/Admin/App.php:348
+#: src/Admin/App.php:358
 #: src/Blocks/Group.php:149
-#: src/Forms/Messages.php:486
+#: src/Forms/Messages.php:489
 #: src/Forms/Questions.php:35
 #: src/Lists/Entries.php:829
 #: src/Patterns/Fields.php:150
@@ -109,14 +109,14 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: src/Admin/App.php:349
-#: src/Forms/Messages.php:488
+#: src/Admin/App.php:359
+#: src/Forms/Messages.php:491
 #: src/Forms/Questions.php:37
 #: src/Lists/Kinds.php:125
 #: src/Lists/Kinds.php:252
 #: src/Lists/Values.php:39
 #: src/Move/Builders.php:843
-#: src/Patterns/Fields.php:265
+#: src/Patterns/Fields.php:267
 #: assets/app.js:4
 #: assets/app.js:5
 #: assets/app.js:59
@@ -124,23 +124,23 @@ msgstr ""
 msgid "Phone"
 msgstr ""
 
-#: src/Admin/App.php:350
+#: src/Admin/App.php:360
 #: src/Blocks/Extra.php:299
-#: src/Forms/Messages.php:487
+#: src/Forms/Messages.php:490
 #: src/Forms/Questions.php:36
 #: src/Lists/Kinds.php:126
 #: src/Lists/Kinds.php:251
 #: src/Lists/Values.php:40
-#: src/Patterns/Fields.php:266
+#: src/Patterns/Fields.php:268
 #: assets/app.js:5
 msgid "Email"
 msgstr ""
 
-#: src/Admin/App.php:351
+#: src/Admin/App.php:361
 #: src/Lists/Kinds.php:69
 #: src/Lists/Kinds.php:124
-#: src/Patterns/Fields.php:267
-#: src/Patterns/Fields.php:296
+#: src/Patterns/Fields.php:269
+#: src/Patterns/Fields.php:298
 #: assets/app.js:4
 #: assets/app.js:5
 #: assets/app.js:60
@@ -150,9 +150,9 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: src/Admin/App.php:352
+#: src/Admin/App.php:362
 #: src/Lists/Kinds.php:128
-#: src/Patterns/Fields.php:268
+#: src/Patterns/Fields.php:270
 #: src/Patterns/sections/trust.php:236
 #: assets/app.js:4
 #: assets/app.js:5
@@ -390,8 +390,8 @@ msgid "Short text"
 msgstr ""
 
 #: src/Blocks/Data.php:77
-#: src/Forms/Messages.php:634
-#: src/Forms/Messages.php:766
+#: src/Forms/Messages.php:637
+#: src/Forms/Messages.php:794
 #: src/Forms/Questions.php:43
 #: src/Lists/Values.php:34
 #: assets/app.js:59
@@ -410,7 +410,7 @@ msgid "Author"
 msgstr ""
 
 #: src/Blocks/Data.php:80
-#: src/Patterns/Fields.php:270
+#: src/Patterns/Fields.php:272
 #: assets/app.js:59
 #: assets/app.js:62
 msgid "Categories"
@@ -622,7 +622,7 @@ msgstr ""
 #: src/Lists/Lists.php:700
 #: src/News/Article.php:96
 #: src/News/Article.php:97
-#: src/Patterns/Fields.php:199
+#: src/Patterns/Fields.php:201
 #: src/Patterns/sections/frame.php:159
 #: src/Patterns/sections/frame.php:160
 #: assets/app.js:62
@@ -644,7 +644,7 @@ msgstr ""
 msgid "This page"
 msgstr ""
 
-#: src/Blocks/Extra.php:602
+#: src/Blocks/Extra.php:614
 #: src/Builder/Share.php:197
 #: src/Lists/Page.php:365
 #: src/Patterns/sections/notices.php:100
@@ -695,7 +695,7 @@ msgid "Say what you do in one line"
 msgstr ""
 
 #: src/Blocks/Group.php:135
-#: src/Forms/Questions.php:134
+#: src/Forms/Questions.php:135
 #: src/Move/Builders.php:289
 #: src/Patterns/Library.php:96
 msgid "Contact"
@@ -746,7 +746,7 @@ msgid "Third tab"
 msgstr ""
 
 #: src/Blocks/Group.php:140
-#: src/Patterns/Fields.php:208
+#: src/Patterns/Fields.php:210
 msgid "Questions and answers"
 msgstr ""
 
@@ -928,7 +928,7 @@ msgstr ""
 
 #: src/Blocks/Group.php:160
 #: src/Patterns/Fields.php:95
-#: src/Patterns/sections/free.php:435
+#: src/Patterns/sections/free.php:436
 msgid "Before and after"
 msgstr ""
 
@@ -949,12 +949,12 @@ msgid "Three videos"
 msgstr ""
 
 #: src/Blocks/Group.php:161
-#: src/Patterns/sections/free.php:421
+#: src/Patterns/sections/free.php:422
 msgid "Films next to each other, each with a title."
 msgstr ""
 
 #: src/Blocks/Group.php:162
-#: src/Patterns/sections/free.php:455
+#: src/Patterns/sections/free.php:456
 msgid "Page of links"
 msgstr ""
 
@@ -1008,7 +1008,7 @@ msgstr ""
 #: src/Builder/Preview.php:211
 #: src/Builder/Sites.php:422
 #: src/Builder/Sites.php:458
-#: src/Rest/Api.php:425
+#: src/Rest/Api.php:427
 #: src/Rest/Tools.php:141
 msgid "This website is not here any more."
 msgstr ""
@@ -1348,7 +1348,7 @@ msgid "Draft"
 msgstr ""
 
 #: src/Builder/Share.php:186
-#: src/Forms/Messages.php:634
+#: src/Forms/Messages.php:637
 msgid "Page"
 msgstr ""
 
@@ -1379,7 +1379,7 @@ msgid "this part of the page"
 msgstr ""
 
 #: src/Builder/Share.php:194
-#: src/Forms/Questions.php:200
+#: src/Forms/Questions.php:201
 #: src/Move/Builders.php:843
 #: src/Patterns/Library.php:686
 #: assets/form-block.js:21
@@ -1392,7 +1392,7 @@ msgid "What should be different?"
 msgstr ""
 
 #: src/Builder/Share.php:196
-#: src/Forms/Form.php:234
+#: src/Forms/Form.php:236
 #: src/Move/Builders.php:286
 #: assets/form-block.js:109
 msgid "Send"
@@ -1485,33 +1485,33 @@ msgstr ""
 msgid "The address leads from one page to the next without an end."
 msgstr ""
 
-#: src/Core/Settings.php:155
+#: src/Core/Settings.php:159
 msgid "The database of your site did not take it. It may be full; ask your host. Keep this window open, so that nothing is lost."
 msgstr ""
 
-#: src/Core/Settings.php:253
+#: src/Core/Settings.php:257
 msgid "Only an administrator of the network can set this address."
 msgstr ""
 
-#: src/Core/Settings.php:267
+#: src/Core/Settings.php:271
 msgid "Some settings need another look."
 msgstr ""
 
 #. translators: 1: smallest number, 2: largest number
-#: src/Core/Settings.php:290
+#: src/Core/Settings.php:294
 #, php-format
 msgid "Enter a number from %1$d to %2$d."
 msgstr ""
 
-#: src/Core/Settings.php:295
+#: src/Core/Settings.php:299
 msgid "Choose one of the options."
 msgstr ""
 
-#: src/Core/Settings.php:306
+#: src/Core/Settings.php:310
 msgid "Enter a full address that starts with https://"
 msgstr ""
 
-#: src/Core/Settings.php:310
+#: src/Core/Settings.php:314
 msgid "This is not an email address."
 msgstr ""
 
@@ -1707,12 +1707,12 @@ msgstr ""
 msgid "This kind of file is not possible here. Send a PDF, a photo (JPG, PNG, WebP), a Word or OpenDocument file, or a text."
 msgstr ""
 
-#: src/Forms/Files.php:244
+#: src/Forms/Files.php:265
 msgid "This file is not here any more."
 msgstr ""
 
 #: src/Forms/Form.php:59
-#: src/Forms/Messages.php:634
+#: src/Forms/Messages.php:637
 #: src/Move/Html.php:304
 #: src/Patterns/Fields.php:112
 #: assets/app.js:64
@@ -1725,66 +1725,78 @@ msgid "Contact, booking, sign-up and more. Works without scripts."
 msgstr ""
 
 #. translators: %s: name of the site
-#: src/Forms/Form.php:324
-#: src/Forms/Messages.php:279
+#: src/Forms/Form.php:326
+#: src/Forms/Messages.php:281
 #: assets/form-block.js:110
 msgid "Thank you. Your message has arrived, and we will answer soon."
 msgstr ""
 
-#: src/Forms/Form.php:369
+#: src/Forms/Form.php:372
 msgid "Leave this empty"
 msgstr ""
 
-#: src/Forms/Form.php:397
+#: src/Forms/Form.php:400
 msgid "You also have to choose your file again."
 msgstr ""
 
-#: src/Forms/Form.php:399
+#: src/Forms/Form.php:402
 msgid "It was not sent yet. Please look at this again:"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:422
+#: src/Forms/Form.php:425
 #, php-format
 msgid "PDF, photo, Word, OpenDocument or text, up to %s."
 msgstr ""
 
-#: src/Forms/Form.php:427
+#: src/Forms/Form.php:430
 msgid "(optional)"
 msgstr ""
 
-#: src/Forms/Form.php:466
+#: src/Forms/Form.php:469
 msgid "Please choose"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:528
+#: src/Forms/Form.php:531
 #, php-format
 msgid "Your files are too large together. Go back and choose smaller ones, up to %s each."
 msgstr ""
 
-#: src/Forms/Form.php:546
+#: src/Forms/Form.php:549
 msgid "This form is not valid any more. Go back, reload the page and try again."
 msgstr ""
 
-#: src/Forms/Form.php:550
+#: src/Forms/Form.php:553
 msgid "There were too many tries from your address just now. Wait a few minutes and try again."
 msgstr ""
 
-#: src/Forms/Form.php:587
+#: src/Forms/Form.php:591
 msgid "The form is still empty."
 msgstr ""
 
-#: src/Forms/Form.php:589
+#: src/Forms/Form.php:593
+msgid "We could not see whether you are a person. Wait until the box above the button is ticked, then send it again."
+msgstr ""
+
+#: src/Forms/Form.php:595
+msgid "This website cannot take files at the moment. Please send your message without them."
+msgstr ""
+
+#: src/Forms/Form.php:597
 msgid "You have sent several messages just now. Try again in a few minutes."
 msgstr ""
 
-#: src/Forms/Form.php:591
+#: src/Forms/Form.php:599
 msgid "Your message could not be kept. Please try again."
 msgstr ""
 
+#: src/Forms/Guard.php:66
+msgid "Please switch on JavaScript to send this form."
+msgstr ""
+
 #: src/Forms/Messages.php:48
-#: src/Forms/Messages.php:337
+#: src/Forms/Messages.php:339
 #: assets/app.js:4
 #: assets/app.js:64
 msgid "Messages"
@@ -1800,91 +1812,143 @@ msgid "Someone"
 msgstr ""
 
 #. translators: %s: address of a page
-#: src/Forms/Messages.php:262
+#: src/Forms/Messages.php:264
 #, php-format
 msgid "Sent from %s"
 msgstr ""
 
-#: src/Forms/Messages.php:263
+#: src/Forms/Messages.php:265
 msgid "The files are kept safely with the message:"
 msgstr ""
 
 #. translators: 1: name of the site, 2: name of the form, 3: name of the sender
-#: src/Forms/Messages.php:267
+#: src/Forms/Messages.php:269
 #, php-format
 msgid "[%1$s] %2$s: %3$s"
 msgstr ""
 
 #. translators: 1: name of the site, 2: name of the sender
-#: src/Forms/Messages.php:269
+#: src/Forms/Messages.php:271
 #, php-format
 msgid "[%1$s] Message from %2$s"
 msgstr ""
 
-#: src/Forms/Messages.php:277
+#: src/Forms/Messages.php:279
 msgid "(link)"
 msgstr ""
 
 #. translators: %s: name of the site
-#: src/Forms/Messages.php:279
+#: src/Forms/Messages.php:281
 #, php-format
 msgid "Your message to %s"
 msgstr ""
 
 #. translators: %s: name of the site
-#: src/Forms/Messages.php:279
+#: src/Forms/Messages.php:281
 msgid "This is what you sent us:"
 msgstr ""
 
-#: src/Forms/Messages.php:317
-#: src/Forms/Messages.php:625
+#: src/Forms/Messages.php:319
+#: src/Forms/Messages.php:628
 #: src/Lists/Rest.php:75
-#: src/Rest/Api.php:116
-#: src/Rest/Api.php:374
+#: src/Rest/Api.php:118
+#: src/Rest/Api.php:376
 #: src/Rest/Tools.php:64
 msgid "Your account may not do this. Ask an administrator of the site."
 msgstr ""
 
 #. translators: %s: number
-#: src/Forms/Messages.php:337
+#: src/Forms/Messages.php:339
 #, php-format
 msgid "%s new message"
 msgid_plural "%s new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Forms/Messages.php:489
+#: src/Forms/Messages.php:492
 msgid "Message"
 msgstr ""
 
-#: src/Forms/Messages.php:523
+#: src/Forms/Messages.php:526
 #: src/Patterns/sections/more.php:22
 msgid "Contact form"
 msgstr ""
 
-#: src/Forms/Messages.php:543
+#: src/Forms/Messages.php:546
 msgid "This message is not here any more."
 msgstr ""
 
-#: src/Forms/Messages.php:733
+#. translators: %s: name of a service
+#: src/Forms/Messages.php:740
+#, php-format
+msgid "When you sign up for our newsletter with a form, your email address and your name go to %s, which sends it for us."
+msgstr ""
+
+#: src/Forms/Messages.php:743
+msgid "To keep spam out, your message, your name, your email address, your address on the network (IP) and the name of your browser are checked by Akismet."
+msgstr ""
+
+#: src/Forms/Messages.php:746
+msgid "To keep robots out, pages with a form load Cloudflare Turnstile, which gets your address on the network (IP) and facts about your browser."
+msgstr ""
+
+#: src/Forms/Messages.php:760
 msgid "When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP)."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Forms/Messages.php:735
+#: src/Forms/Messages.php:763
 #, php-format
 msgid "After %d days it is deleted here by itself."
 msgstr ""
 
 #. translators: %d: number of days
-#: src/Forms/Messages.php:735
+#: src/Forms/Messages.php:763
 msgid "We delete it when it is no longer needed."
 msgstr ""
 
-#: src/Forms/Messages.php:741
-#: src/Forms/Messages.php:747
-#: src/Forms/Messages.php:770
+#: src/Forms/Messages.php:769
+#: src/Forms/Messages.php:775
+#: src/Forms/Messages.php:798
 msgid "Messages from forms"
+msgstr ""
+
+#: src/Forms/Newsletter.php:75
+#: src/Forms/Newsletter.php:191
+#: assets/app.js:5
+msgid "The plugin MailPoet is not active on this site."
+msgstr ""
+
+#: src/Forms/Newsletter.php:84
+#: src/Forms/Newsletter.php:173
+#: src/Rest/Api.php:739
+msgid "This service is not known."
+msgstr ""
+
+#: src/Forms/Newsletter.php:183
+msgid "No list is chosen under Settings, Forms."
+msgstr ""
+
+#. translators: %s: name of a service
+#: src/Forms/Newsletter.php:232
+#, php-format
+msgid "The key of %s is missing."
+msgstr ""
+
+#: src/Forms/Newsletter.php:238
+msgid "A key of Mailchimp ends with a dash and the name of a server, such as -us21. Copy it once more."
+msgstr ""
+
+#. translators: 1: name of a service, 2: number of an error, 3: what the service says
+#: src/Forms/Newsletter.php:274
+#, php-format
+msgid "%s does not accept the key."
+msgstr ""
+
+#. translators: 1: name of a service, 2: number of an error, 3: what the service says
+#: src/Forms/Newsletter.php:274
+#, php-format
+msgid "%1$s answers with error %2$d. %3$s"
 msgstr ""
 
 #: src/Forms/Questions.php:38
@@ -1913,7 +1977,7 @@ msgstr ""
 #: src/Forms/Questions.php:44
 #: src/Lists/Kinds.php:154
 #: src/Lists/Kinds.php:225
-#: src/Patterns/Fields.php:294
+#: src/Patterns/Fields.php:296
 #: assets/blocks.js:424
 msgid "Time"
 msgstr ""
@@ -1956,60 +2020,65 @@ msgstr ""
 msgid "People get their answers by email. It needs a question for the email address."
 msgstr ""
 
-#: src/Forms/Questions.php:135
+#: src/Forms/Questions.php:93
+msgid "Choose the service under Settings, Forms. If the form asks \"I agree\", only who ticks it is added."
+msgstr ""
+
+#: src/Forms/Questions.php:136
 msgid "Name, email and a message."
 msgstr ""
 
-#: src/Forms/Questions.php:141
+#: src/Forms/Questions.php:142
 msgid "Appointment or booking"
 msgstr ""
 
-#: src/Forms/Questions.php:142
+#: src/Forms/Questions.php:143
 msgid "People say what they need and when. You confirm it yourself."
 msgstr ""
 
-#: src/Forms/Questions.php:148
+#: src/Forms/Questions.php:149
 #: src/Patterns/Fields.php:91
 msgid "Quote"
 msgstr ""
 
-#: src/Forms/Questions.php:149
+#: src/Forms/Questions.php:150
 msgid "Everything you need to name a price."
 msgstr ""
 
-#: src/Forms/Questions.php:155
+#: src/Forms/Questions.php:156
 msgid "Event sign-up"
 msgstr ""
 
-#: src/Forms/Questions.php:156
+#: src/Forms/Questions.php:157
 msgid "Who comes, and how many."
 msgstr ""
 
-#: src/Forms/Questions.php:162
+#: src/Forms/Questions.php:163
+#: assets/app.js:5
 msgid "Newsletter"
 msgstr ""
 
-#: src/Forms/Questions.php:163
+#: src/Forms/Questions.php:164
 msgid "Collects email addresses for your news. You can download them as a list."
 msgstr ""
 
-#: src/Forms/Questions.php:169
+#: src/Forms/Questions.php:170
 msgid "Feedback"
 msgstr ""
 
-#: src/Forms/Questions.php:170
+#: src/Forms/Questions.php:171
 msgid "How was it? One click and a few words."
 msgstr ""
 
-#: src/Forms/Questions.php:176
+#: src/Forms/Questions.php:177
 msgid "Job application"
 msgstr ""
 
-#: src/Forms/Questions.php:177
+#: src/Forms/Questions.php:178
 msgid "With a CV as a file, kept private."
 msgstr ""
 
-#: src/Forms/Questions.php:200
+#: src/Forms/Questions.php:201
 #: src/Move/Builders.php:262
 #: src/Move/Builders.php:843
 #: src/Patterns/Library.php:689
@@ -2017,63 +2086,63 @@ msgstr ""
 msgid "Your email"
 msgstr ""
 
-#: src/Forms/Questions.php:203
+#: src/Forms/Questions.php:204
 #: src/Patterns/Library.php:688
 #: assets/form-block.js:23
 msgid "Your phone number"
 msgstr ""
 
-#: src/Forms/Questions.php:206
+#: src/Forms/Questions.php:207
 #: src/Move/Builders.php:262
 #: src/Move/Builders.php:843
 #: assets/form-block.js:24
 msgid "Your message"
 msgstr ""
 
-#: src/Forms/Questions.php:297
+#: src/Forms/Questions.php:298
 msgid "Choose at least one."
 msgstr ""
 
-#: src/Forms/Questions.php:306
+#: src/Forms/Questions.php:307
 msgid "Please tick this box, or we cannot take your message."
 msgstr ""
 
-#: src/Forms/Questions.php:311
-#: src/Forms/Questions.php:341
+#: src/Forms/Questions.php:312
+#: src/Forms/Questions.php:342
 msgid "Choose one of the answers."
 msgstr ""
 
-#: src/Forms/Questions.php:311
+#: src/Forms/Questions.php:312
 msgid "Please fill this in."
 msgstr ""
 
-#: src/Forms/Questions.php:319
+#: src/Forms/Questions.php:320
 msgid "This email address does not look right. Please check it."
 msgstr ""
 
-#: src/Forms/Questions.php:323
+#: src/Forms/Questions.php:324
 msgid "Write the number with digits, for example +1 555 0100."
 msgstr ""
 
-#: src/Forms/Questions.php:327
+#: src/Forms/Questions.php:328
 msgid "Write a number."
 msgstr ""
 
-#: src/Forms/Questions.php:331
+#: src/Forms/Questions.php:332
 msgid "Write the date like this: 2027-03-31."
 msgstr ""
 
-#: src/Forms/Questions.php:335
+#: src/Forms/Questions.php:336
 msgid "Write the time like this: 14:30."
 msgstr ""
 
-#: src/Forms/Questions.php:361
+#: src/Forms/Questions.php:362
 #: src/Lists/Entries.php:856
 #: src/Lists/Values.php:482
 msgid "Yes"
 msgstr ""
 
-#: src/Forms/Questions.php:361
+#: src/Forms/Questions.php:362
 #: src/Lists/Values.php:93
 msgid "No"
 msgstr ""
@@ -2098,7 +2167,7 @@ msgstr ""
 #. translators: 1: name of an image, 2: error
 #: src/Import/Ambikly.php:182
 #: src/Import/Importer.php:615
-#: src/Import/Job.php:1115
+#: src/Import/Job.php:1125
 #, php-format
 msgid "Could not fetch the image \"%1$s\": %2$s"
 msgstr ""
@@ -2111,53 +2180,53 @@ msgstr ""
 msgid "Could not import \"%1$s\": %2$s"
 msgstr ""
 
-#: src/Import/Backup.php:307
+#: src/Import/Backup.php:385
 msgid "the title of the site"
 msgstr ""
 
-#: src/Import/Backup.php:308
+#: src/Import/Backup.php:386
 msgid "the tagline"
 msgstr ""
 
-#: src/Import/Backup.php:309
-#: src/Import/Backup.php:310
+#: src/Import/Backup.php:387
+#: src/Import/Backup.php:388
 msgid "the front page"
 msgstr ""
 
-#: src/Import/Backup.php:311
+#: src/Import/Backup.php:389
 msgid "the page of the articles"
 msgstr ""
 
-#: src/Import/Backup.php:312
+#: src/Import/Backup.php:390
 msgid "the articles that stay on top"
 msgstr ""
 
-#: src/Import/Backup.php:325
+#: src/Import/Backup.php:403
 msgid "settings of the shop"
 msgstr ""
 
 #. translators: %d: number of settings
-#: src/Import/Backup.php:333
+#: src/Import/Backup.php:411
 #, php-format
 msgid "%d setting of the theme"
 msgid_plural "%d settings of the theme"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Import/Backup.php:340
+#: src/Import/Backup.php:418
 msgid "the menus you have put in place"
 msgstr ""
 
-#: src/Import/Backup.php:345
+#: src/Import/Backup.php:423
 msgid "the additional CSS"
 msgstr ""
 
-#: src/Import/Backup.php:350
+#: src/Import/Backup.php:428
 msgid "the styles in the site editor"
 msgstr ""
 
 #. translators: %d: number of widgets
-#: src/Import/Backup.php:375
+#: src/Import/Backup.php:453
 #, php-format
 msgid "%d widget"
 msgid_plural "%d widgets"
@@ -2165,18 +2234,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a theme
-#: src/Import/Backup.php:440
+#: src/Import/Backup.php:518
 #, php-format
 msgid "The earlier setup belongs to the theme %s. Activate that theme first. Nothing has been changed so far."
 msgstr ""
 
 #. translators: %s: name of a menu
-#: src/Import/Backup.php:578
+#: src/Import/Backup.php:656
 #, php-format
 msgid "%s (before import)"
 msgstr ""
 
-#: src/Import/Backup.php:603
+#: src/Import/Backup.php:681
 msgid "There is no earlier setup to go back to."
 msgstr ""
 
@@ -2257,108 +2326,108 @@ msgstr ""
 msgid "Activate the theme %s first."
 msgstr ""
 
-#: src/Import/Job.php:316
-#: src/Rest/Api.php:390
+#: src/Import/Job.php:318
+#: src/Rest/Api.php:392
 msgid "This import cannot be undone."
 msgstr ""
 
-#: src/Import/Job.php:405
+#: src/Import/Job.php:407
 msgid "Another import or launch has not ended yet. Continue it or stop it first."
 msgstr ""
 
-#: src/Import/Job.php:429
+#: src/Import/Job.php:431
 msgid "There is nothing to continue."
 msgstr ""
 
-#: src/Import/Job.php:450
+#: src/Import/Job.php:454
 msgid "There is nothing to stop."
 msgstr ""
 
 #. translators: %s: name of a step
-#: src/Import/Job.php:636
+#: src/Import/Job.php:645
 #, php-format
 msgid "The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP."
 msgstr ""
 
-#: src/Import/Job.php:741
+#: src/Import/Job.php:751
 msgid "A file of this site is missing."
 msgstr ""
 
 #. translators: %s: error
-#: src/Import/Job.php:754
+#: src/Import/Job.php:764
 #, php-format
 msgid "The demo server could not be reached: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: src/Import/Job.php:761
+#: src/Import/Job.php:771
 #: src/Import/Remote.php:54
 #, php-format
 msgid "The demo server answered with error %d."
 msgstr ""
 
-#: src/Import/Job.php:766
+#: src/Import/Job.php:776
 msgid "A file of this site is too large to import."
 msgstr ""
 
-#: src/Import/Job.php:865
-#: src/Import/Job.php:928
+#: src/Import/Job.php:875
+#: src/Import/Job.php:938
 msgid "The uploads folder cannot be written to."
 msgstr ""
 
-#: src/Import/Job.php:887
+#: src/Import/Job.php:897
 msgid "This site has no file with design settings, so the design of your theme stays."
 msgstr ""
 
-#: src/Import/Job.php:905
+#: src/Import/Job.php:915
 msgid "This site has no readable widgets file, so no widgets were placed."
 msgstr ""
 
-#: src/Import/Job.php:916
+#: src/Import/Job.php:926
 msgid "This site has no file with products, so none were added."
 msgstr ""
 
-#: src/Import/Job.php:939
+#: src/Import/Job.php:949
 msgid "Your current setup could not be saved, so nothing was changed."
 msgstr ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:981
+#: src/Import/Job.php:991
 #, php-format
 msgid "%d items of the earlier demo stay, because you changed them or still use them."
 msgstr ""
 
 #. translators: 1: number of items, 2: type of content, for example product
-#: src/Import/Job.php:1000
-#: src/Import/Job.php:1099
+#: src/Import/Job.php:1010
+#: src/Import/Job.php:1109
 #, php-format
 msgid "%1$d items of the type \"%2$s\" were left out, because the plugin they belong to is not active."
 msgstr ""
 
-#: src/Import/Job.php:1051
+#: src/Import/Job.php:1061
 msgid "The downloaded files are gone. Undo this import and start again."
 msgstr ""
 
 #. translators: %d: number of menu entries
-#: src/Import/Job.php:1097
+#: src/Import/Job.php:1107
 #, php-format
 msgid "%d menu entries were left out, because their pages were not imported."
 msgstr ""
 
 #. translators: %d: number of images
-#: src/Import/Job.php:1130
+#: src/Import/Job.php:1140
 #, php-format
 msgid "%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there."
 msgstr ""
 
 #. translators: 1: name of a photo, 2: error
-#: src/Import/Job.php:1191
+#: src/Import/Job.php:1201
 #, php-format
 msgid "Could not add the photo \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Import/Job.php:1317
+#: src/Import/Job.php:1327
 #, php-format
 msgid "%d page stays as it is, because somebody changed it after the launch."
 msgid_plural "%d pages stay as they are, because somebody changed them after the launch."
@@ -2366,7 +2435,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:1330
+#: src/Import/Job.php:1340
 #, php-format
 msgid "%d item stays, because you changed it or still use it."
 msgid_plural "%d items stay, because you changed them or still use them."
@@ -2374,13 +2443,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products
-#: src/Import/Job.php:1334
+#: src/Import/Job.php:1344
 #, php-format
 msgid "%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there."
 msgstr ""
 
 #. translators: %s: list, for example "2 widgets, the tagline"
-#: src/Import/Job.php:1352
+#: src/Import/Job.php:1362
 #, php-format
 msgid "You have changed these since then, so they stay as they are: %s."
 msgstr ""
@@ -2420,7 +2489,8 @@ msgstr ""
 
 #: src/Lists/Block.php:73
 #: src/Patterns/Fields.php:89
-#: src/Patterns/Fields.php:255
+#: src/Patterns/Fields.php:257
+#: assets/app.js:5
 #: assets/app.js:62
 #: assets/list-block.js:38
 #: assets/list-block.js:51
@@ -2433,13 +2503,13 @@ msgid "Entries of a list of your website: homes, jobs, places and the like."
 msgstr ""
 
 #: src/Lists/Block.php:284
-#: src/Patterns/Fields.php:284
+#: src/Patterns/Fields.php:286
 #: assets/app.js:60
 msgid "Newest first"
 msgstr ""
 
 #: src/Lists/Block.php:285
-#: src/Patterns/Fields.php:286
+#: src/Patterns/Fields.php:288
 #: assets/app.js:60
 msgid "By name"
 msgstr ""
@@ -2803,7 +2873,7 @@ msgstr ""
 
 #: src/Lists/Kinds.php:90
 #: src/Lists/Kinds.php:267
-#: src/Patterns/Fields.php:291
+#: src/Patterns/Fields.php:293
 msgid "Field"
 msgstr ""
 
@@ -2976,7 +3046,7 @@ msgid "Ask about this event"
 msgstr ""
 
 #: src/Lists/Kinds.php:153
-#: src/Patterns/Fields.php:178
+#: src/Patterns/Fields.php:180
 #: assets/blocks.js:423
 #: assets/blocks.js:433
 msgid "Day"
@@ -3004,7 +3074,7 @@ msgid "Car"
 msgstr ""
 
 #: src/Lists/Kinds.php:173
-#: src/Patterns/Fields.php:235
+#: src/Patterns/Fields.php:237
 msgid "Shape"
 msgstr ""
 
@@ -3086,7 +3156,7 @@ msgid "Classes, trainings and workshops"
 msgstr ""
 
 #: src/Lists/Kinds.php:195
-#: src/Patterns/Fields.php:211
+#: src/Patterns/Fields.php:213
 msgid "Course"
 msgstr ""
 
@@ -3303,10 +3373,10 @@ msgstr ""
 
 #: src/Lists/Kinds.php:290
 #: src/Lists/Lists.php:295
-#: src/Patterns/Fields.php:204
-#: src/Patterns/Fields.php:210
-#: src/Patterns/Fields.php:253
-#: src/Patterns/Fields.php:269
+#: src/Patterns/Fields.php:206
+#: src/Patterns/Fields.php:212
+#: src/Patterns/Fields.php:255
+#: src/Patterns/Fields.php:271
 #: templates/parts/stories.php:14
 #: assets/app.js:59
 msgid "Category"
@@ -3384,7 +3454,7 @@ msgid "Describe it: what is special, what should people know?"
 msgstr ""
 
 #. translators: %s: name of a list, for example Properties
-#: src/Lists/Lists.php:924
+#: src/Lists/Lists.php:952
 #, php-format
 msgid "The list \"%s\" was not made, because your account may not make lists."
 msgstr ""
@@ -3515,7 +3585,7 @@ msgstr ""
 
 #: src/Move/Mover.php:82
 #: src/News/Article.php:278
-#: src/Rest/Api.php:680
+#: src/Rest/Api.php:682
 #: assets/app.js:4
 msgid "(no title)"
 msgstr ""
@@ -3701,7 +3771,7 @@ msgid "Bar with a share"
 msgstr ""
 
 #: src/Patterns/Fields.php:102
-#: src/Patterns/Fields.php:259
+#: src/Patterns/Fields.php:261
 #: assets/list-block.js:60
 msgid "Table"
 msgstr ""
@@ -3715,7 +3785,7 @@ msgid "Window with words"
 msgstr ""
 
 #: src/Patterns/Fields.php:109
-#: src/Patterns/sections/free.php:450
+#: src/Patterns/sections/free.php:451
 msgid "Window with a form"
 msgstr ""
 
@@ -3752,19 +3822,19 @@ msgid "Share, such as 60%"
 msgstr ""
 
 #: src/Patterns/Fields.php:130
-#: src/Patterns/Fields.php:207
+#: src/Patterns/Fields.php:209
 #: assets/app.js:4
 #: assets/app.js:59
 msgid "Photos"
 msgstr ""
 
 #: src/Patterns/Fields.php:131
-#: src/Patterns/Fields.php:223
+#: src/Patterns/Fields.php:225
 msgid "Next to each other"
 msgstr ""
 
 #: src/Patterns/Fields.php:132
-#: src/Patterns/Fields.php:258
+#: src/Patterns/Fields.php:260
 #: src/Patterns/sections/content.php:127
 #: assets/list-block.js:60
 msgid "Rows"
@@ -3775,7 +3845,7 @@ msgid "The first row is the heading"
 msgstr ""
 
 #: src/Patterns/Fields.php:134
-#: src/Patterns/Fields.php:216
+#: src/Patterns/Fields.php:218
 msgid "Networks such as Instagram"
 msgstr ""
 
@@ -3889,358 +3959,367 @@ msgid "Send a copy to the sender"
 msgstr ""
 
 #: src/Patterns/Fields.php:170
-msgid "When and where"
+#: assets/form-block.js:141
+msgid "Add the sender to your newsletter"
 msgstr ""
 
 #: src/Patterns/Fields.php:171
-msgid "It opens"
+msgid "A click shows the photo large"
 msgstr ""
 
 #: src/Patterns/Fields.php:172
-msgid "Seconds to wait"
+msgid "When and where"
 msgstr ""
 
 #: src/Patterns/Fields.php:173
-msgid "On these pages"
+msgid "It opens"
 msgstr ""
 
 #: src/Patterns/Fields.php:174
+msgid "Seconds to wait"
+msgstr ""
+
+#: src/Patterns/Fields.php:175
+msgid "On these pages"
+msgstr ""
+
+#: src/Patterns/Fields.php:176
 #: assets/app.js:62
 #: assets/blocks.js:604
 msgid "From"
 msgstr ""
 
-#: src/Patterns/Fields.php:175
+#: src/Patterns/Fields.php:177
 msgid "Until, with this day"
 msgstr ""
 
-#: src/Patterns/Fields.php:176
+#: src/Patterns/Fields.php:178
 msgid "Whoever closes it sees it again after"
 msgstr ""
 
-#: src/Patterns/Fields.php:177
+#: src/Patterns/Fields.php:179
 msgid "Visitors can close it"
 msgstr ""
 
-#: src/Patterns/Fields.php:179
+#: src/Patterns/Fields.php:181
 msgid "Name of the first column"
 msgstr ""
 
-#: src/Patterns/Fields.php:180
+#: src/Patterns/Fields.php:182
 msgid "Name of the second column"
 msgstr ""
 
-#: src/Patterns/Fields.php:181
+#: src/Patterns/Fields.php:183
 msgid "Name of the third column"
 msgstr ""
 
-#: src/Patterns/Fields.php:182
+#: src/Patterns/Fields.php:184
 #: assets/app.js:62
 msgid "First column"
 msgstr ""
 
-#: src/Patterns/Fields.php:183
+#: src/Patterns/Fields.php:185
 #: assets/app.js:62
 msgid "Second column"
 msgstr ""
 
-#: src/Patterns/Fields.php:184
+#: src/Patterns/Fields.php:186
 msgid "Third column"
 msgstr ""
 
-#: src/Patterns/Fields.php:185
+#: src/Patterns/Fields.php:187
 msgid "After some seconds"
 msgstr ""
 
-#: src/Patterns/Fields.php:186
+#: src/Patterns/Fields.php:188
 msgid "When half of the page is read"
 msgstr ""
 
-#: src/Patterns/Fields.php:187
+#: src/Patterns/Fields.php:189
 msgid "When the mouse leaves the page"
 msgstr ""
 
-#: src/Patterns/Fields.php:188
+#: src/Patterns/Fields.php:190
 msgid "Only when a button opens it"
 msgstr ""
 
-#: src/Patterns/Fields.php:189
+#: src/Patterns/Fields.php:191
 msgid "Button of the form"
 msgstr ""
 
-#: src/Patterns/Fields.php:190
+#: src/Patterns/Fields.php:192
 msgid "Show a form in it"
 msgstr ""
 
-#: src/Patterns/Fields.php:191
+#: src/Patterns/Fields.php:193
 #: assets/app.js:62
 #: assets/blocks.js:342
 msgid "What stands here"
 msgstr ""
 
-#: src/Patterns/Fields.php:192
+#: src/Patterns/Fields.php:194
 msgid "Logo"
 msgstr ""
 
-#: src/Patterns/Fields.php:193
+#: src/Patterns/Fields.php:195
 msgid "Size of name and logo"
 msgstr ""
 
-#: src/Patterns/Fields.php:194
+#: src/Patterns/Fields.php:196
 msgid "More links"
 msgstr ""
 
-#: src/Patterns/Fields.php:195
+#: src/Patterns/Fields.php:197
 msgid "News in a line above"
 msgstr ""
 
-#: src/Patterns/Fields.php:196
+#: src/Patterns/Fields.php:198
 msgid "The news lead to"
 msgstr ""
 
-#: src/Patterns/Fields.php:197
+#: src/Patterns/Fields.php:199
 msgid "Lies over the first section"
 msgstr ""
 
-#: src/Patterns/Fields.php:198
+#: src/Patterns/Fields.php:200
 msgid "Stays in view while people scroll"
 msgstr ""
 
-#: src/Patterns/Fields.php:200
+#: src/Patterns/Fields.php:202
 msgid "Cart, when there is a shop"
 msgstr ""
 
-#: src/Patterns/Fields.php:201
+#: src/Patterns/Fields.php:203
 msgid "Account, where visitors sign in"
 msgstr ""
 
-#: src/Patterns/Fields.php:202
+#: src/Patterns/Fields.php:204
 msgid "Destination"
 msgstr ""
 
-#: src/Patterns/Fields.php:203
+#: src/Patterns/Fields.php:205
 msgid "Activity"
 msgstr ""
 
-#: src/Patterns/Fields.php:205
+#: src/Patterns/Fields.php:207
 msgid "Only featured trips"
 msgstr ""
 
-#: src/Patterns/Fields.php:206
+#: src/Patterns/Fields.php:208
 msgid "Trip"
 msgstr ""
 
-#: src/Patterns/Fields.php:209
+#: src/Patterns/Fields.php:211
 #: src/Patterns/Library.php:84
 msgid "Reviews"
 msgstr ""
 
-#: src/Patterns/Fields.php:212
+#: src/Patterns/Fields.php:214
 msgid "Who joins here"
 msgstr ""
 
-#: src/Patterns/Fields.php:213
+#: src/Patterns/Fields.php:215
 msgid "Student"
 msgstr ""
 
-#: src/Patterns/Fields.php:214
+#: src/Patterns/Fields.php:216
 msgid "Teacher"
 msgstr ""
 
-#: src/Patterns/Fields.php:215
+#: src/Patterns/Fields.php:217
 msgid "Last day of the sale"
 msgstr ""
 
-#: src/Patterns/Fields.php:217
+#: src/Patterns/Fields.php:219
 msgid "After the © and the year"
 msgstr ""
 
-#: src/Patterns/Fields.php:218
+#: src/Patterns/Fields.php:220
 #: assets/app.js:59
 #: assets/app.js:62
 msgid "Normal"
 msgstr ""
 
-#: src/Patterns/Fields.php:219
+#: src/Patterns/Fields.php:221
 #: assets/app.js:62
 msgid "Small"
 msgstr ""
 
-#: src/Patterns/Fields.php:220
+#: src/Patterns/Fields.php:222
 #: assets/app.js:62
 msgid "Large"
 msgstr ""
 
-#: src/Patterns/Fields.php:221
+#: src/Patterns/Fields.php:223
 #: src/Patterns/sections/content.php:98
 #: assets/app.js:62
 msgid "Boxes"
 msgstr ""
 
-#: src/Patterns/Fields.php:222
+#: src/Patterns/Fields.php:224
 msgid "In this box"
 msgstr ""
 
-#: src/Patterns/Fields.php:230
+#: src/Patterns/Fields.php:232
 msgid "Text stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:231
+#: src/Patterns/Fields.php:233
 #: assets/app.js:62
 msgid "Left"
 msgstr ""
 
-#: src/Patterns/Fields.php:232
+#: src/Patterns/Fields.php:234
 #: src/Patterns/sections/frame.php:321
 #: assets/app.js:62
 msgid "In the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:233
+#: src/Patterns/Fields.php:235
 msgid "Boxes with a border"
 msgstr ""
 
-#: src/Patterns/Fields.php:234
+#: src/Patterns/Fields.php:236
 msgid "Short boxes stand in the middle"
 msgstr ""
 
-#: src/Patterns/Fields.php:236
+#: src/Patterns/Fields.php:238
 #: assets/app.js:59
 #: assets/app.js:62
 msgid "Wide"
 msgstr ""
 
-#: src/Patterns/Fields.php:237
+#: src/Patterns/Fields.php:239
 msgid "Landscape"
 msgstr ""
 
-#: src/Patterns/Fields.php:238
+#: src/Patterns/Fields.php:240
 msgid "Square"
 msgstr ""
 
-#: src/Patterns/Fields.php:239
+#: src/Patterns/Fields.php:241
 msgid "Tall"
 msgstr ""
 
-#: src/Patterns/Fields.php:240
+#: src/Patterns/Fields.php:242
 msgid "As it is"
 msgstr ""
 
-#: src/Patterns/Fields.php:241
+#: src/Patterns/Fields.php:243
 #: assets/blocks.js:714
 msgid "Size"
 msgstr ""
 
-#: src/Patterns/Fields.php:242
+#: src/Patterns/Fields.php:244
 msgid "Address of the video"
 msgstr ""
 
-#: src/Patterns/Fields.php:243
+#: src/Patterns/Fields.php:245
 msgid "Address of the sound"
 msgstr ""
 
-#: src/Patterns/Fields.php:244
+#: src/Patterns/Fields.php:246
 msgid "Address of the file"
 msgstr ""
 
-#: src/Patterns/Fields.php:245
+#: src/Patterns/Fields.php:247
 msgid "As wide as the box"
 msgstr ""
 
-#: src/Patterns/Fields.php:246
+#: src/Patterns/Fields.php:248
 msgid "Kind and size"
 msgstr ""
 
-#: src/Patterns/Fields.php:247
+#: src/Patterns/Fields.php:249
 msgid "Written on the first photo"
 msgstr ""
 
-#: src/Patterns/Fields.php:248
+#: src/Patterns/Fields.php:250
 msgid "Written on the second photo"
 msgstr ""
 
-#: src/Patterns/Fields.php:249
+#: src/Patterns/Fields.php:251
 msgid "Photo stands"
 msgstr ""
 
-#: src/Patterns/Fields.php:250
+#: src/Patterns/Fields.php:252
 #: assets/app.js:62
 msgid "Right"
 msgstr ""
 
-#: src/Patterns/Fields.php:251
+#: src/Patterns/Fields.php:253
 msgid "Time or date"
 msgstr ""
 
-#: src/Patterns/Fields.php:252
+#: src/Patterns/Fields.php:254
 msgid "Product"
 msgstr ""
 
-#: src/Patterns/Fields.php:254
+#: src/Patterns/Fields.php:256
 #: assets/list-block.js:63
 msgid "How many"
 msgstr ""
 
-#: src/Patterns/Fields.php:256
+#: src/Patterns/Fields.php:258
 #: assets/app.js:59
 #: assets/app.js:64
 #: assets/list-block.js:60
 msgid "Layout"
 msgstr ""
 
-#: src/Patterns/Fields.php:257
+#: src/Patterns/Fields.php:259
 #: assets/list-block.js:60
 msgid "Cards"
 msgstr ""
 
-#: src/Patterns/Fields.php:260
+#: src/Patterns/Fields.php:262
 msgid "Only from"
 msgstr ""
 
-#: src/Patterns/Fields.php:261
-#: src/Patterns/Fields.php:283
+#: src/Patterns/Fields.php:263
+#: src/Patterns/Fields.php:285
 #: assets/app.js:60
 #: assets/list-block.js:71
 msgid "Order"
 msgstr ""
 
-#: src/Patterns/Fields.php:262
+#: src/Patterns/Fields.php:264
 msgid "What stands on an entry"
 msgstr ""
 
-#: src/Patterns/Fields.php:263
+#: src/Patterns/Fields.php:265
 msgid "Only entries with a star"
 msgstr ""
 
-#: src/Patterns/Fields.php:264
+#: src/Patterns/Fields.php:266
 msgid "Included, one in each line"
 msgstr ""
 
-#: src/Patterns/Fields.php:271
+#: src/Patterns/Fields.php:273
 msgid "Link to all of them"
 msgstr ""
 
-#: src/Patterns/Fields.php:272
+#: src/Patterns/Fields.php:274
 msgid "Show the category"
 msgstr ""
 
-#: src/Patterns/Fields.php:273
+#: src/Patterns/Fields.php:275
 msgid "Show the date"
 msgstr ""
 
-#: src/Patterns/Fields.php:274
+#: src/Patterns/Fields.php:276
 msgid "Show the author"
 msgstr ""
 
-#: src/Patterns/Fields.php:275
+#: src/Patterns/Fields.php:277
 msgid "Show a few sentences"
 msgstr ""
 
-#: src/Patterns/Fields.php:276
+#: src/Patterns/Fields.php:278
 msgid "Leave out stories that stand further up"
 msgstr ""
 
-#: src/Patterns/Fields.php:277
+#: src/Patterns/Fields.php:279
 #: assets/app.js:5
 #: assets/app.js:59
 #: assets/app.js:62
@@ -4249,62 +4328,62 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: src/Patterns/Fields.php:278
+#: src/Patterns/Fields.php:280
 msgid "Page numbers"
 msgstr ""
 
-#: src/Patterns/Fields.php:279
+#: src/Patterns/Fields.php:281
 msgid "A link"
 msgstr ""
 
-#: src/Patterns/Fields.php:280
+#: src/Patterns/Fields.php:282
 msgid "Categories in the menu"
 msgstr ""
 
-#: src/Patterns/Fields.php:281
+#: src/Patterns/Fields.php:283
 msgid "Date of today"
 msgstr ""
 
-#: src/Patterns/Fields.php:282
+#: src/Patterns/Fields.php:284
 msgid "What to list"
 msgstr ""
 
-#: src/Patterns/Fields.php:285
+#: src/Patterns/Fields.php:287
 msgid "Oldest first"
 msgstr ""
 
-#: src/Patterns/Fields.php:287
+#: src/Patterns/Fields.php:289
 msgid "As you have put them in order"
 msgstr ""
 
-#: src/Patterns/Fields.php:288
+#: src/Patterns/Fields.php:290
 msgid "By chance, new on every visit"
 msgstr ""
 
-#: src/Patterns/Fields.php:289
+#: src/Patterns/Fields.php:291
 msgid "Show the photo"
 msgstr ""
 
-#: src/Patterns/Fields.php:290
+#: src/Patterns/Fields.php:292
 #: assets/blocks.js:194
 msgid "Fields of the entry"
 msgstr ""
 
-#: src/Patterns/Fields.php:292
+#: src/Patterns/Fields.php:294
 #: assets/blocks.js:264
 msgid "Before it, such as \"Price:\""
 msgstr ""
 
-#: src/Patterns/Fields.php:293
+#: src/Patterns/Fields.php:295
 #: assets/blocks.js:265
 msgid "After it, such as \"per person\""
 msgstr ""
 
-#: src/Patterns/Fields.php:295
+#: src/Patterns/Fields.php:297
 msgid "What stands there when the time is over"
 msgstr ""
 
-#: src/Patterns/Fields.php:297
+#: src/Patterns/Fields.php:299
 msgid "Below the date"
 msgstr ""
 
@@ -4453,6 +4532,7 @@ msgid "Help people reach you"
 msgstr ""
 
 #: src/Patterns/Library.php:97
+#: assets/app.js:5
 msgid "Forms"
 msgstr ""
 
@@ -4465,7 +4545,7 @@ msgid "Ask visitors to act"
 msgstr ""
 
 #: src/Patterns/Library.php:99
-#: src/Patterns/sections/free.php:350
+#: src/Patterns/sections/free.php:351
 msgid "Free layout"
 msgstr ""
 
@@ -4658,19 +4738,23 @@ msgstr ""
 msgid "Your work as photos with a title."
 msgstr ""
 
-#: src/Patterns/sections/content.php:244
+#: src/Patterns/sections/content.php:230
+msgid "Not for photos with a link."
+msgstr ""
+
+#: src/Patterns/sections/content.php:245
 msgid "One project in detail"
 msgstr ""
 
-#: src/Patterns/sections/content.php:246
+#: src/Patterns/sections/content.php:247
 msgid "A wide photo with a title, a text and a button."
 msgstr ""
 
-#: src/Patterns/sections/content.php:262
+#: src/Patterns/sections/content.php:263
 msgid "People in boxes"
 msgstr ""
 
-#: src/Patterns/sections/content.php:264
+#: src/Patterns/sections/content.php:265
 msgid "Name, role and a sentence for each person. Photos are optional."
 msgstr ""
 
@@ -4940,191 +5024,191 @@ msgstr ""
 msgid "For example 18:30. Empty is midnight."
 msgstr ""
 
-#: src/Patterns/sections/free.php:143
+#: src/Patterns/sections/free.php:144
 msgid "Paste the address of a video in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:149
+#: src/Patterns/sections/free.php:150
 msgid "Choose the sound in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:165
+#: src/Patterns/sections/free.php:166
 msgid "Download"
 msgstr ""
 
-#: src/Patterns/sections/free.php:176
+#: src/Patterns/sections/free.php:177
 msgid "Choose both photos in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:206
+#: src/Patterns/sections/free.php:207
 msgid "Add photos in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:265
+#: src/Patterns/sections/free.php:266
 msgid "Write the rows in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:271
+#: src/Patterns/sections/free.php:272
 msgid "Paste the addresses of your pages in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:323
+#: src/Patterns/sections/free.php:324
 msgid "Choose the form in the panel."
 msgstr ""
 
-#: src/Patterns/sections/free.php:352
+#: src/Patterns/sections/free.php:353
 msgid "Boxes next to each other. In each one: titles, texts, photos, galleries, videos, sound, files to download, two photos to compare, lists, tables, icons, notes, stars, bars, questions, numbers, quotes, networks and buttons, in any order. Only for what no other section can show."
 msgstr ""
 
-#: src/Patterns/sections/free.php:368
+#: src/Patterns/sections/free.php:369
 msgid "Two empty boxes"
 msgstr ""
 
-#: src/Patterns/sections/free.php:368
+#: src/Patterns/sections/free.php:369
 msgid "Start from nothing."
 msgstr ""
 
-#: src/Patterns/sections/free.php:369
+#: src/Patterns/sections/free.php:370
 msgid "Video with text"
 msgstr ""
 
-#: src/Patterns/sections/free.php:369
+#: src/Patterns/sections/free.php:370
 msgid "A film, and next to it what it is about."
 msgstr ""
 
-#: src/Patterns/sections/free.php:370
+#: src/Patterns/sections/free.php:371
 msgid "Photos and texts"
 msgstr ""
 
-#: src/Patterns/sections/free.php:370
+#: src/Patterns/sections/free.php:371
 msgid "Three columns, each with a photo and more."
 msgstr ""
 
-#: src/Patterns/sections/free.php:371
+#: src/Patterns/sections/free.php:372
 msgid "Cards with lists"
 msgstr ""
 
-#: src/Patterns/sections/free.php:371
+#: src/Patterns/sections/free.php:372
 msgid "Boxes with a border, a list and a button."
 msgstr ""
 
-#: src/Patterns/sections/free.php:372
+#: src/Patterns/sections/free.php:373
 msgid "Numbers and a quote"
 msgstr ""
 
-#: src/Patterns/sections/free.php:372
+#: src/Patterns/sections/free.php:373
 msgid "Figures on one side, a voice on the other."
 msgstr ""
 
-#: src/Patterns/sections/free.php:374
+#: src/Patterns/sections/free.php:375
 msgid "Boxes of every size"
 msgstr ""
 
-#: src/Patterns/sections/free.php:375
+#: src/Patterns/sections/free.php:376
 msgid "A large photo, small boxes beside and below it. Pull their edges to change the widths."
 msgstr ""
 
-#: src/Patterns/sections/free.php:389
+#: src/Patterns/sections/free.php:390
 msgid "Photos with words on them"
 msgstr ""
 
-#: src/Patterns/sections/free.php:390
+#: src/Patterns/sections/free.php:391
 msgid "Each photo is a link. Good for areas, rooms or subjects."
 msgstr ""
 
-#: src/Patterns/sections/free.php:395
+#: src/Patterns/sections/free.php:396
 msgid "Small pictures and texts"
 msgstr ""
 
-#: src/Patterns/sections/free.php:396
+#: src/Patterns/sections/free.php:397
 msgid "Three reasons, each with an icon."
 msgstr ""
 
-#: src/Patterns/sections/free.php:400
+#: src/Patterns/sections/free.php:401
 msgid "Photo with questions"
 msgstr ""
 
-#: src/Patterns/sections/free.php:401
+#: src/Patterns/sections/free.php:402
 msgid "A photo, and beside it answers that open with a click."
 msgstr ""
 
-#: src/Patterns/sections/free.php:405
+#: src/Patterns/sections/free.php:406
 msgid "Photos with a few words"
 msgstr ""
 
-#: src/Patterns/sections/free.php:406
+#: src/Patterns/sections/free.php:407
 msgid "A small gallery, and beside it what it shows."
 msgstr ""
 
-#: src/Patterns/sections/free.php:410
+#: src/Patterns/sections/free.php:411
 msgid "Table with a note"
 msgstr ""
 
-#: src/Patterns/sections/free.php:411
+#: src/Patterns/sections/free.php:412
 msgid "Rows and columns, such as sizes, times or prices."
 msgstr ""
 
-#: src/Patterns/sections/free.php:415
+#: src/Patterns/sections/free.php:416
 msgid "Text with bars"
 msgstr ""
 
-#: src/Patterns/sections/free.php:416
+#: src/Patterns/sections/free.php:417
 msgid "Shares and progress, drawn as bars."
 msgstr ""
 
-#: src/Patterns/sections/free.php:420
+#: src/Patterns/sections/free.php:421
 msgid "Several videos"
 msgstr ""
 
-#: src/Patterns/sections/free.php:425
+#: src/Patterns/sections/free.php:426
 msgid "Episodes to listen to"
 msgstr ""
 
-#: src/Patterns/sections/free.php:426
+#: src/Patterns/sections/free.php:427
 msgid "For a podcast, music or a talk."
 msgstr ""
 
-#: src/Patterns/sections/free.php:430
+#: src/Patterns/sections/free.php:431
 msgid "Files to download"
 msgstr ""
 
-#: src/Patterns/sections/free.php:431
+#: src/Patterns/sections/free.php:432
 msgid "Brochures, forms, menus, notices."
 msgstr ""
 
-#: src/Patterns/sections/free.php:436
+#: src/Patterns/sections/free.php:437
 msgid "Two photos on top of each other, with a line to pull."
 msgstr ""
 
-#: src/Patterns/sections/free.php:440
+#: src/Patterns/sections/free.php:441
 msgid "Donations with a goal"
 msgstr ""
 
-#: src/Patterns/sections/free.php:441
+#: src/Patterns/sections/free.php:442
 msgid "What the money is for, how far you are, and a button to give."
 msgstr ""
 
-#: src/Patterns/sections/free.php:445
+#: src/Patterns/sections/free.php:446
 msgid "Countdown to a day"
 msgstr ""
 
-#: src/Patterns/sections/free.php:446
+#: src/Patterns/sections/free.php:447
 msgid "For an opening, an event or a wedding."
 msgstr ""
 
-#: src/Patterns/sections/free.php:451
+#: src/Patterns/sections/free.php:452
 msgid "A few words and a button. The form opens over the page."
 msgstr ""
 
-#: src/Patterns/sections/free.php:456
+#: src/Patterns/sections/free.php:457
 msgid "One address for your profile on Instagram, TikTok or YouTube."
 msgstr ""
 
-#: src/Patterns/sections/free.php:460
+#: src/Patterns/sections/free.php:461
 msgid "Long text"
 msgstr ""
 
-#: src/Patterns/sections/free.php:460
+#: src/Patterns/sections/free.php:461
 msgid "One narrow column, for terms, an article or a letter."
 msgstr ""
 
@@ -5716,55 +5800,55 @@ msgstr ""
 msgid "Day by day, next to your address and a button to call."
 msgstr ""
 
-#: src/Rest/Api.php:187
-#: src/Rest/Api.php:439
+#: src/Rest/Api.php:189
+#: src/Rest/Api.php:441
 msgid "This starter site does not exist any more. Reload the list."
 msgstr ""
 
-#: src/Rest/Api.php:244
+#: src/Rest/Api.php:246
 msgid "This plugin does not belong to the starter site."
 msgstr ""
 
-#: src/Rest/Api.php:266
+#: src/Rest/Api.php:268
 msgid "This theme is not in the list."
 msgstr ""
 
-#: src/Rest/Api.php:271
+#: src/Rest/Api.php:273
 msgid "This theme is not allowed on this site. Ask the administrator of the network."
 msgstr ""
 
-#: src/Rest/Api.php:276
+#: src/Rest/Api.php:278
 msgid "You are not allowed to install themes on this site."
 msgstr ""
 
-#: src/Rest/Api.php:285
+#: src/Rest/Api.php:287
 msgid "Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back."
 msgstr ""
 
-#: src/Rest/Api.php:302
+#: src/Rest/Api.php:304
 msgid "The theme could not be installed."
 msgstr ""
 
-#: src/Rest/Api.php:324
+#: src/Rest/Api.php:326
 msgid "Open this website in the studio."
 msgstr ""
 
-#: src/Rest/Api.php:667
-#: src/Rest/Api.php:693
-#: src/Rest/Api.php:810
+#: src/Rest/Api.php:669
+#: src/Rest/Api.php:695
+#: src/Rest/Api.php:843
 msgid "This section does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:715
-#: src/Rest/Api.php:730
+#: src/Rest/Api.php:717
+#: src/Rest/Api.php:763
 msgid "This AI provider does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:783
+#: src/Rest/Api.php:816
 msgid "This page is not in the plan."
 msgstr ""
 
-#: src/Rest/Api.php:867
+#: src/Rest/Api.php:900
 msgid "This page is not here any more."
 msgstr ""
 
@@ -7720,11 +7804,15 @@ msgid "General"
 msgstr ""
 
 #: assets/app.js:5
-msgid "How the studio looks, what a launch does, and where messages go."
+msgid "How the studio looks and what a launch does."
 msgstr ""
 
 #: assets/app.js:5
 msgid "New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Where messages go, your newsletter, and protection against spam."
 msgstr ""
 
 #: assets/app.js:5
@@ -7800,6 +7888,14 @@ msgid "Public at once"
 msgstr ""
 
 #: assets/app.js:5
+msgid "Use the whole width of the page"
+msgstr ""
+
+#: assets/app.js:5
+msgid "New pages get the page template \"Blocklify: whole width\", without the title and the sidebar of the theme."
+msgstr ""
+
+#: assets/app.js:5
 msgid "Send messages from forms to"
 msgstr ""
 
@@ -7813,14 +7909,6 @@ msgstr ""
 
 #: assets/app.js:5
 msgid "0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it."
-msgstr ""
-
-#: assets/app.js:5
-msgid "Use the whole width of the page"
-msgstr ""
-
-#: assets/app.js:5
-msgid "New pages get the page template \"Blocklify: whole width\", without the title and the sidebar of the theme."
 msgstr ""
 
 #: assets/app.js:5
@@ -7957,6 +8045,105 @@ msgid "Save"
 msgstr ""
 
 #: assets/app.js:5
+msgid "Key set in wp-config.php"
+msgstr ""
+
+#: assets/app.js:5
+msgid "A key is stored, encrypted. Type a new one to replace it."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Remove the key"
+msgstr ""
+
+#: assets/app.js:5
+#, js-format
+msgid "Remove the key of %s?"
+msgstr ""
+
+#: assets/app.js:5
+msgid "The service stops working here until you enter a key again."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Then switch on \"Add the sender to your newsletter\" in the form. Only the email address and the name go there."
+msgstr ""
+
+#: assets/app.js:5
+#, js-format
+msgid "Key of %s"
+msgstr ""
+
+#: assets/app.js:5
+msgid "It is stored encrypted on your server and never shown again."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Save the key and load the lists"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Where do I get a key?"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Loading the lists…"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Group"
+msgstr ""
+
+#: assets/app.js:5
+msgid "No group"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Choose a list"
+msgstr ""
+
+#: assets/app.js:5
+#, js-format
+msgid "There is no list yet. Make one in %s first."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Brevo adds the address at once. If your law asks for a mail to confirm, set that up in Brevo as an automation for this list."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Ask Akismet about each message"
+msgstr ""
+
+#: assets/app.js:5
+msgid "The message, the name, the email and the network address of the sender go to Akismet. Say so in your privacy policy."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Works once the plugin Akismet is active and has its key."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Cloudflare Turnstile: site key"
+msgstr ""
+
+#: assets/app.js:5
+msgid "A small box that tells people from programs, without puzzles. Free at Cloudflare. It works when both keys are here."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Cloudflare Turnstile: secret key"
+msgstr ""
+
+#: assets/app.js:5
+msgid "Save the secret key"
+msgstr ""
+
+#: assets/app.js:5
 msgid "Provider"
 msgstr ""
 
@@ -7965,23 +8152,7 @@ msgid "Open the connectors"
 msgstr ""
 
 #: assets/app.js:5
-msgid "Key set in wp-config.php"
-msgstr ""
-
-#: assets/app.js:5
 msgid "Key"
-msgstr ""
-
-#: assets/app.js:5
-msgid "A key is stored, encrypted. Type a new one to replace it."
-msgstr ""
-
-#: assets/app.js:5
-msgid "It is stored encrypted on your server and never shown again."
-msgstr ""
-
-#: assets/app.js:5
-msgid "Remove the key"
 msgstr ""
 
 #: assets/app.js:5
@@ -7990,10 +8161,6 @@ msgstr ""
 
 #: assets/app.js:5
 msgid "Test the connection"
-msgstr ""
-
-#: assets/app.js:5
-msgid "Where do I get a key?"
 msgstr ""
 
 #: assets/app.js:5
@@ -11863,6 +12030,15 @@ msgid "The email about this message could not be sent. The site cannot send mail
 msgstr ""
 
 #: assets/app.js:64
+msgid "Sent to your newsletter"
+msgstr ""
+
+#: assets/app.js:64
+#, js-format
+msgid "The address is not in your newsletter yet: %s"
+msgstr ""
+
+#: assets/app.js:64
 msgid "Message deleted."
 msgstr ""
 
@@ -12261,10 +12437,14 @@ msgid "This page is not on your site, so people see the text instead."
 msgstr ""
 
 #: assets/form-block.js:141
+msgid "Choose the service in the settings of Blocklify, under Forms."
+msgstr ""
+
+#: assets/form-block.js:142
 msgid "Your email address"
 msgstr ""
 
-#: assets/form-block.js:141
+#: assets/form-block.js:142
 msgid "Shown as a link if this plugin is ever removed."
 msgstr ""
 

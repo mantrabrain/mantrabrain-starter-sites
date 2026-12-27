@@ -227,6 +227,7 @@ return array(
 					array( array( 'house', 'House by the park', 'Interior', '' ), array( 'tower', 'North tower', 'Facade', '' ), array( 'studio', 'Shared studio', 'Workspace', '' ), array( 'corner', 'Sunny corner', 'Interior', '' ) ),
 					12
 				),
+				'zoom'  => array( 'type' => 'toggle', 'default' => true, 'help' => __( 'Not for photos with a link.', 'blocklify-ai' ) ),
 			),
 			F::buttons( '', '' )
 		),
@@ -234,7 +235,7 @@ return array(
 			$boxes = array();
 			foreach ( $d['items'] as $item ) {
 				$title   = $item['url'] && $item['title'] ? '<a href="' . esc_url( $item['url'] ) . '">' . $item['title'] . '</a>' : $item['title'];
-				$boxes[] = Blocks::image( $item['photo'], '4/3', $t->radius() ) . Blocks::group( $t->title( $title, 's', 3, false, '2px' ) . $t->text( $item['text'], 's' ), array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '14px' ) ) ) ) );
+				$boxes[] = Blocks::image( $item['photo'], '4/3', $t->radius(), $d['zoom'] && ! $item['url'] ) . Blocks::group( $t->title( $title, 's', 3, false, '2px' ) . $t->text( $item['text'], 's' ), array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '14px' ) ) ) ) );
 			}
 
 			return $t->section( $t->intro( $d ) . Blocks::grid( $boxes, 0 === count( $boxes ) % 3 ? 3 : 2 ) . $t->buttons( $d, true, '48px' ) );
