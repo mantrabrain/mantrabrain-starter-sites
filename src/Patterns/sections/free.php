@@ -360,7 +360,7 @@ return array(
 					array(),
 					12
 				),
-				'columns' => array( 'type' => 'choice', 'choices' => array( 'col1', 'col2', 'col3', 'col4', 'wideleft', 'wideright' ), 'default' => 'col2' ),
+				'columns' => array( 'type' => 'choice', 'choices' => array( 'col1', 'col2', 'col3', 'col4', 'wideleft', 'wideright', 'swipe', 'swipeone' ), 'default' => 'col2' ),
 				'align'   => array( 'type' => 'choice', 'choices' => array( 'left', 'center' ), 'default' => 'left' ),
 				'boxed'   => array( 'type' => 'toggle', 'default' => false ),
 				'middle'  => array( 'type' => 'toggle', 'default' => false ),
@@ -386,6 +386,13 @@ return array(
 					),
 				),
 				array( 'hover' => 'lift' ),
+			),
+			'slides'  => array(
+				__( 'Slider with photos', 'blocklify-ai' ),
+				__( 'One large photo after the other, with a title and a button on each. Any part can stand in it.', 'blocklify-ai' ),
+				array( 'columns' => 'swipeone', 'boxes' => array_map( static function ( $slide ) use ( $p, $box, $look ) {
+					return $look( $box( $p( 'title', $slide[0], array( 'size' => 'huge' ) ), $p( 'text', $slide[1], array( 'size' => 'large' ) ), $p( 'button', '', array( 'button' => 'Have a look', 'button_url' => 'page:contact' ) ) ), array( 'photo' => $slide[2], 'ground' => 'dark', 'high' => 520, 'at' => 'bottom' ) );
+				}, array( array( 'What you are proud of', 'One sentence that makes people want to see more.', 'lounge' ), array( 'Something new', 'Say what it is, and for whom.', 'studio' ), array( 'A place to come to', 'Where you are, and when you are there.', 'corner' ) ) ) ),
 			),
 			'tiles'   => array(
 				__( 'Photos with words on them', 'blocklify-ai' ),
@@ -464,7 +471,9 @@ return array(
 		'render'      => static function ( $d, $t ) use ( $draw ) {
 			$center = 'center' === $d['align'];
 			$titled = '' !== $d['title'];
-			$widths = array( 'col1' => array( 12 ), 'col2' => array( 6 ), 'col3' => array( 4 ), 'col4' => array( 3 ), 'wideleft' => array( 8, 4 ), 'wideright' => array( 4, 8 ) )[ $d['columns'] ];
+			$widths = array( 'col1' => array( 12 ), 'col2' => array( 6 ), 'col3' => array( 4 ), 'col4' => array( 3 ), 'wideleft' => array( 8, 4 ), 'wideright' => array( 4, 8 ) );
+			$swipe  = in_array( $d['columns'], array( 'swipe', 'swipeone' ), true );
+			$widths = $swipe ? array( 12 ) : $widths[ $d['columns'] ];
 			$places = array();
 			$own    = false;
 			$turn   = 0;
@@ -513,6 +522,20 @@ return array(
 				$turn    += $is_under ? 0 : 1;
 			}
 			$boxes = array_column( $places, 'html' );
+
+			if ( $swipe ) {
+				// What stands below another box stays below it, in the same step.
+				$steps = array();
+				foreach ( $places as $place ) {
+					if ( $place['under'] ) {
+						$steps[ count( $steps ) - 1 ][0] .= Blocks::space( 24 ) . $place['html'];
+					} else {
+						$steps[] = array( $place['html'], $place['class'] );
+					}
+				}
+
+				return $t->section( $t->intro( $d, $center ) . Blocks::slides( $steps, 'swipeone' === $d['columns'] ? 'one' : '' ) );
+			}
 
 			$attrs = $d['middle'] ? array( 'vertical' => 'center' ) : array();
 

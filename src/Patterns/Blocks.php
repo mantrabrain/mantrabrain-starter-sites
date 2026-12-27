@@ -430,6 +430,30 @@ final class Blocks {
 	}
 
 	/**
+	 * Boxes that move sideways, without a script. The rules are in Styles::trust_css().
+	 *
+	 * @param array  $items HTML, or HTML and a class.
+	 * @param string $size  '' for several side by side, "wide", or "one" at a time.
+	 * @return string
+	 */
+	public static function slides( $items, $size = '' ) {
+		$least = array( '' => '300px', 'wide' => '420px', 'one' => '600px' );
+
+		return self::group(
+			implode( '', array_map( static function ( $item ) {
+				list( $html, $class ) = array_pad( (array) $item, 2, '' );
+
+				return self::group( $html, $class ? array( 'className' => $class ) : array() );
+			}, $items ) ),
+			array(
+				'className' => 'bk-slide' . ( $size ? ' is-' . $size : '' ),
+				'style'     => array( 'spacing' => array( 'blockGap' => '24px' ) ),
+				'layout'    => array( 'type' => 'grid', 'minimumColumnWidth' => $least[ $size ] ),
+			)
+		);
+	}
+
+	/**
 	 * Boxes of different width, in twelfths. Rows of native columns: without the plugin they keep their places, too.
 	 *
 	 * @param array[] $boxes   html, span, under (stands below the one before it), half (two in a row on a phone), class.

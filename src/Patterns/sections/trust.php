@@ -29,19 +29,7 @@ $logo = static function ( $item, $t ) {
 };
 
 $slides = static function ( $items, $wide = false ) {
-	$html = '';
-	foreach ( $items as $item ) {
-		$html .= Blocks::group( $item );
-	}
-
-	return Blocks::group(
-		$html,
-		array(
-			'className' => 'bk-slide' . ( $wide ? ' is-wide' : '' ),
-			'style'     => array( 'spacing' => array( 'blockGap' => '24px' ) ),
-			'layout'    => array( 'type' => 'grid', 'minimumColumnWidth' => $wide ? '420px' : '300px' ),
-		)
-	);
+	return Blocks::slides( $items, $wide ? 'wide' : '' );
 };
 
 $steps = F::items(

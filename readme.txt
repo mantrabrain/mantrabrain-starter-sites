@@ -354,6 +354,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a link that shows the draft to others without an account, with notes for each section.
 * New: a check before the launch, with corrections by one click.
 * New: computer and phone side by side, a menu for the right mouse button, and find and replace on all pages.
+* New: a slider with large photos, and any boxes of a free layout as a slider, without a script.
 * New: sections for logos, sliders, a history with years, a comparison of prices and opening hours.
 * New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
 * New: a demo import in two steps. One button installs the plugins it needs and imports everything, and at the end you are led to what to change first.

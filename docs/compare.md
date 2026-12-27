@@ -37,7 +37,7 @@ Kadence and Extendify have them, too.
 | Loops over any content | Divi 5, Bricks, and the paid versions of Elementor, Breakdance, Kadence and Spectra | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by role, by a word in the link, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
-| Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 132 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 133 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `blocklify_ai_form_sent` |
 | Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate, and the menus of header and footer follow the language of the page (tested with Polylang; the way for WPML is built, but not tested). Free words in the header, such as a button, and announcements have one language |
 | Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
@@ -56,6 +56,7 @@ Kadence and Extendify have them, too.
 - A window that a button opens, with any blocks or a form in it, and breadcrumbs (Elementor Pro, Kadence), both without a script.
 - A photo opens large on a click; newsletter services, Akismet and Turnstile for forms (Bricks, Kadence Pro, Otter).
 - Before and after, sound, files to download, donations with a goal and a page of links, as parts and ready starts (widgets and add-ons elsewhere).
+- Any boxes as a slider, one or several at a time (Elementor Pro, Bricks), without a script. It does not move on by itself.
 
 ## Ours alone, as far as we know
 

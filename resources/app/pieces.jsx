@@ -48,6 +48,9 @@ const ownStart = ( fields ) => clone( { ...Object.fromEntries( Object.entries( f
 
 /* Width of each box of a free layout in twelfths, as the server counts them: 0 for one that stands below another. */
 export const spansOf = ( data ) => {
+	if ( data.columns?.startsWith( 'swipe' ) ) {
+		return data.boxes.map( () => 0 );
+	}
 	const widths = { col1: [ 12 ], col2: [ 6 ], col3: [ 4 ], col4: [ 3 ], wideleft: [ 8, 4 ], wideright: [ 4, 8 ] }[ data.columns ] || [ 6 ];
 	let turn = 0;
 	return data.boxes.map( ( b, i ) => {

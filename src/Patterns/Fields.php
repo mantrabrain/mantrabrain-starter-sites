@@ -230,6 +230,8 @@ final class Fields {
 			'col4'        => '4',
 			'wideleft'    => '⅔ ⅓',
 			'wideright'   => '⅓ ⅔',
+			'swipe'       => __( 'Slider', 'blocklify-ai' ),
+			'swipeone'    => __( 'Slider, one at a time', 'blocklify-ai' ),
 			'align'       => __( 'Text stands', 'blocklify-ai' ),
 			'left'        => __( 'Left', 'blocklify-ai' ),
 			'center'      => __( 'In the middle', 'blocklify-ai' ),
