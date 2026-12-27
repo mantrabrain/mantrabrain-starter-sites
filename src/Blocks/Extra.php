@@ -42,62 +42,53 @@ final class Extra {
 		wp_add_inline_style( self::STYLE, ListBlock::read_css( 'extra.css' ) );
 		wp_register_script( self::SCRIPT, plugins_url( 'assets/countdown.js', MANTRIO_FILE ), array(), MANTRIO_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 
-		$text = array( 'type' => 'string', 'default' => '' );
-		$own  = array( 'html' => false, 'align' => array( 'wide', 'full' ), 'color' => array( 'background' => false, 'text' => true ), 'spacing' => array( 'margin' => true ), 'typography' => array( 'fontSize' => true ) );
-
-		// What the list of blocks shows of them.
-		$examples = array(
-			'countdown' => array( 'day' => gmdate( 'Y-m-d', time() + 12 * DAY_IN_SECONDS ), 'label' => __( 'The sale ends in', 'mantrabrain-starter-sites' ) ),
-			'map'       => array( 'address' => __( '12 Main Street, your town', 'mantrabrain-starter-sites' ), 'height' => 260 ),
-			'share'     => array( 'label' => __( 'Share this page', 'mantrabrain-starter-sites' ) ),
-			'contents'  => array( 'label' => __( 'On this page', 'mantrabrain-starter-sites' ) ),
-			'way'       => array(),
+		Group::block(
+			'countdown',
+			array(
+				'icon'            => 'clock',
+				'example'         => array( 'attributes' => (object) array( 'day' => gmdate( 'Y-m-d', time() + 12 * DAY_IN_SECONDS ), 'label' => __( 'The sale ends in', 'mantrabrain-starter-sites' ) ) ),
+				'render_callback' => array( __CLASS__, 'countdown' ),
+			)
 		);
-
-		foreach (
+		Group::block(
+			'map',
 			array(
-				'countdown' => array( __( 'Countdown', 'mantrabrain-starter-sites' ), __( 'Days, hours and minutes until something begins or ends.', 'mantrabrain-starter-sites' ), 'clock', array( 'day' => $text, 'time' => $text, 'label' => $text, 'done' => $text, 'note' => $text, 'look' => $text, 'seconds' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'timer', 'sale', 'offer', 'event' ) ),
-				'map'       => array( __( 'Map', 'mantrabrain-starter-sites' ), __( 'Shows where you are. The map is loaded when a visitor opens it, not before.', 'mantrabrain-starter-sites' ), 'location-alt', array( 'address' => $text, 'zoom' => array( 'type' => 'number', 'default' => 15 ), 'height' => array( 'type' => 'number', 'default' => 380 ), 'link' => $text ), array( 'google', 'address', 'location' ) ),
-				'share'     => array( __( 'Share this page', 'mantrabrain-starter-sites' ), __( 'Plain links to share the page. Nobody is followed.', 'mantrabrain-starter-sites' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'icons' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
-				'contents'  => array( __( 'Contents of the page', 'mantrabrain-starter-sites' ), __( 'Links to the headings of a long page or article.', 'mantrabrain-starter-sites' ), 'editor-ol', array( 'label' => $text, 'deep' => array( 'type' => 'boolean', 'default' => false ) ), array( 'toc', 'table of contents', 'jump' ) ),
-				'way'       => array( __( 'Way to this page', 'mantrabrain-starter-sites' ), __( 'Links to the front page and to what stands above this page, also known as breadcrumbs.', 'mantrabrain-starter-sites' ), 'arrow-right-alt', array( 'textAlign' => $text ), array( 'breadcrumbs', 'path', 'navigation' ) ),
-			) as $name => $block
-		) {
-			register_block_type(
-				'mantrio/' . $name,
-				array(
-					'api_version'           => 3,
-					'title'                 => $block[0],
-					'description'           => $block[1],
-					'icon'                  => $block[2],
-					'category'              => Group::SLUG,
-					'keywords'              => $block[4],
-					'example'               => array( 'attributes' => (object) $examples[ $name ] ),
-					'attributes'            => $block[3],
-					'supports'              => $own,
-					'style_handles'         => array( self::STYLE ),
-					'editor_script_handles' => array( Group::SCRIPT ),
-					'render_callback'       => array( __CLASS__, $name ),
-				)
-			);
-		}
-
-		register_block_type(
-			'mantrio/window',
+				'icon'            => 'location-alt',
+				'example'         => array( 'attributes' => (object) array( 'address' => __( '12 Main Street, your town', 'mantrabrain-starter-sites' ), 'height' => 260 ) ),
+				'render_callback' => array( __CLASS__, 'map' ),
+			)
+		);
+		Group::block(
+			'share',
 			array(
-				'api_version'           => 3,
-				'title'                 => __( 'Button that opens a window', 'mantrabrain-starter-sites' ),
-				'description'           => __( 'A window with whatever you put into it, opened by a button: a form, a table of sizes, a video.', 'mantrabrain-starter-sites' ),
-				'icon'                  => 'external',
-				'category'              => Group::SLUG,
-				'keywords'              => array( 'popup', 'modal', 'dialog', 'lightbox' ),
-				// "shown" is only for the studio, where people write what stands in the window.
-				'attributes'            => array( 'name' => $text, 'shown' => array( 'type' => 'boolean', 'default' => false ) ),
-				'supports'              => array( 'html' => false, 'align' => array( 'wide', 'full' ), 'spacing' => array( 'margin' => true ) ),
-				'style_handles'         => array( self::STYLE ),
-				'editor_script_handles' => array( Group::SCRIPT ),
-				'skip_inner_blocks'     => true,
-				'render_callback'       => array( __CLASS__, 'window' ),
+				'icon'            => 'share',
+				'example'         => array( 'attributes' => (object) array( 'label' => __( 'Share this page', 'mantrabrain-starter-sites' ) ) ),
+				'render_callback' => array( __CLASS__, 'share' ),
+			)
+		);
+		Group::block(
+			'contents',
+			array(
+				'icon'            => 'editor-ol',
+				'example'         => array( 'attributes' => (object) array( 'label' => __( 'On this page', 'mantrabrain-starter-sites' ) ) ),
+				'render_callback' => array( __CLASS__, 'contents' ),
+			)
+		);
+		Group::block(
+			'way',
+			array(
+				'icon'            => 'arrow-right-alt',
+				'example'         => array( 'attributes' => (object) array() ),
+				'render_callback' => array( __CLASS__, 'way' ),
+			)
+		);
+		// Its attribute "shown" is only for the studio, where people write what stands in the window.
+		Group::block(
+			'window',
+			array(
+				'icon'              => 'external',
+				'skip_inner_blocks' => true,
+				'render_callback'   => array( __CLASS__, 'window' ),
 			)
 		);
 

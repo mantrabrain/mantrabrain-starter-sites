@@ -71,6 +71,18 @@ final class Group {
 	);
 
 	/**
+	 * Registers one of our blocks. Its name, texts, attributes and files are in blocks/<name>/block.json, which WordPress.org
+	 * reads as well to list the blocks of the plugin. The drawing in there is for that list; the editor gets its own from
+	 * assets/blocks.js, so WordPress is given a plain name of an icon.
+	 *
+	 * @param string $name
+	 * @param array  $more
+	 */
+	public static function block( $name, $more ) {
+		register_block_type( MANTRIO_DIR . 'blocks/' . $name, $more );
+	}
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {

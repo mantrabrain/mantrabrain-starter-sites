@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Mantrio – Website Builder, Page Builder & Templates 2.0.0\n"
+"Project-Id-Version: Mantrio – Website Builder, Page Builder & Templates 2.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mantrabrain-starter-sites\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T09:18:07+00:00\n"
+"POT-Creation-Date: 2026-12-27T09:32:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mantrabrain-starter-sites\n"
@@ -46,8 +46,8 @@ msgid "Mantrio needs PHP %1$s and WordPress %2$s or newer. It is switched off un
 msgstr ""
 
 #: src/Admin/App.php:58
-#: src/Blocks/Extra.php:497
-#: src/Blocks/Extra.php:560
+#: src/Blocks/Extra.php:488
+#: src/Blocks/Extra.php:551
 #: src/Builder/Sites.php:327
 #: assets/app.js:4
 #: assets/app.js:66
@@ -104,7 +104,7 @@ msgid "Mantrio needs JavaScript. Switch it on in your browser and reload this pa
 msgstr ""
 
 #: src/Admin/App.php:361
-#: src/Blocks/Group.php:149
+#: src/Blocks/Group.php:161
 #: src/Forms/Messages.php:491
 #: src/Forms/Questions.php:35
 #: src/Lists/Entries.php:850
@@ -132,7 +132,7 @@ msgid "Phone"
 msgstr ""
 
 #: src/Admin/App.php:363
-#: src/Blocks/Extra.php:306
+#: src/Blocks/Extra.php:297
 #: src/Forms/Messages.php:492
 #: src/Forms/Questions.php:36
 #: src/Lists/Kinds.php:126
@@ -475,160 +475,106 @@ msgstr ""
 msgid "Out of stock"
 msgstr ""
 
-#: src/Blocks/Extra.php:50
+#: src/Blocks/Extra.php:49
 msgid "The sale ends in"
 msgstr ""
 
-#: src/Blocks/Extra.php:51
+#: src/Blocks/Extra.php:57
 msgid "12 Main Street, your town"
 msgstr ""
 
-#: src/Blocks/Extra.php:52
-#: src/Blocks/Extra.php:61
+#: src/Blocks/Extra.php:65
 #: src/Patterns/Fields.php:118
-#: assets/blocks.js:471
 msgid "Share this page"
 msgstr ""
 
-#: src/Blocks/Extra.php:53
-#: src/Blocks/Extra.php:355
+#: src/Blocks/Extra.php:73
+#: src/Blocks/Extra.php:346
 #: assets/blocks.js:498
 #: assets/blocks.js:508
 msgid "On this page"
 msgstr ""
 
-#: src/Blocks/Extra.php:59
-#: src/Patterns/Fields.php:116
-#: assets/blocks.js:440
-msgid "Countdown"
-msgstr ""
-
-#: src/Blocks/Extra.php:59
-msgid "Days, hours and minutes until something begins or ends."
-msgstr ""
-
-#: src/Blocks/Extra.php:60
-#: src/Lists/Page.php:400
-#: src/Move/Html.php:542
-#: src/Patterns/Fields.php:117
-#: assets/blocks.js:454
-msgid "Map"
-msgstr ""
-
-#: src/Blocks/Extra.php:60
-msgid "Shows where you are. The map is loaded when a visitor opens it, not before."
-msgstr ""
-
-#: src/Blocks/Extra.php:61
-msgid "Plain links to share the page. Nobody is followed."
-msgstr ""
-
-#: src/Blocks/Extra.php:62
-msgid "Contents of the page"
-msgstr ""
-
-#: src/Blocks/Extra.php:62
-msgid "Links to the headings of a long page or article."
-msgstr ""
-
-#: src/Blocks/Extra.php:63
-#: src/Blocks/Extra.php:568
-#: src/Patterns/Fields.php:119
-msgid "Way to this page"
-msgstr ""
-
-#: src/Blocks/Extra.php:63
-msgid "Links to the front page and to what stands above this page, also known as breadcrumbs."
-msgstr ""
-
-#: src/Blocks/Extra.php:89
-msgid "Button that opens a window"
-msgstr ""
-
-#: src/Blocks/Extra.php:90
-msgid "A window with whatever you put into it, opened by a button: a form, a table of sizes, a video."
-msgstr ""
-
 #. translators: 1: number of stars, 2: most there can be
-#: src/Blocks/Extra.php:139
+#: src/Blocks/Extra.php:130
 #, php-format
 msgid "%1$d of %2$d stars"
 msgstr ""
 
-#: src/Blocks/Extra.php:203
+#: src/Blocks/Extra.php:194
 msgid "Choose a day in the settings of the countdown."
 msgstr ""
 
-#: src/Blocks/Extra.php:210
+#: src/Blocks/Extra.php:201
 msgid "This day is over, so visitors see nothing here."
 msgstr ""
 
-#: src/Blocks/Extra.php:243
+#: src/Blocks/Extra.php:234
 msgid "day"
 msgid_plural "days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Blocks/Extra.php:245
+#: src/Blocks/Extra.php:236
 msgid "hour"
 msgid_plural "hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Blocks/Extra.php:247
+#: src/Blocks/Extra.php:238
 msgid "minute"
 msgid_plural "minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Blocks/Extra.php:249
+#: src/Blocks/Extra.php:240
 msgid "second"
 msgid_plural "seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Blocks/Extra.php:274
+#: src/Blocks/Extra.php:265
 msgid "Write the address in the settings of the map."
 msgstr ""
 
 #. translators: %s: address
-#: src/Blocks/Extra.php:280
+#: src/Blocks/Extra.php:271
 #, php-format
 msgid "Map: %s"
 msgstr ""
 
-#: src/Blocks/Extra.php:284
+#: src/Blocks/Extra.php:275
 msgid "Show the map"
 msgstr ""
 
-#: src/Blocks/Extra.php:284
+#: src/Blocks/Extra.php:275
 msgid "Hide the map"
 msgstr ""
 
-#: src/Blocks/Extra.php:284
+#: src/Blocks/Extra.php:275
 msgid "It is loaded from Google Maps."
 msgstr ""
 
-#: src/Blocks/Extra.php:285
+#: src/Blocks/Extra.php:276
 msgid "Get directions"
 msgstr ""
 
-#: src/Blocks/Extra.php:363
+#: src/Blocks/Extra.php:354
 msgid "First heading"
 msgstr ""
 
-#: src/Blocks/Extra.php:363
+#: src/Blocks/Extra.php:354
 msgid "Second heading"
 msgstr ""
 
-#: src/Blocks/Extra.php:363
+#: src/Blocks/Extra.php:354
 msgid "Third heading"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Blocks/Extra.php:542
-#: src/Lists/Block.php:696
-#: src/Lists/Block.php:938
+#: src/Blocks/Extra.php:533
+#: src/Lists/Block.php:669
+#: src/Lists/Block.php:911
 #: src/Lists/Lists.php:708
 #: src/News/Article.php:96
 #: src/News/Article.php:97
@@ -642,21 +588,26 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/Blocks/Extra.php:544
+#: src/Blocks/Extra.php:535
 #: src/Patterns/Library.php:89
 #: templates/parts/stories.php:40
 msgid "News"
 msgstr ""
 
-#: src/Blocks/Extra.php:546
+#: src/Blocks/Extra.php:537
 msgid "Not found"
 msgstr ""
 
-#: src/Blocks/Extra.php:560
+#: src/Blocks/Extra.php:551
 msgid "This page"
 msgstr ""
 
-#: src/Blocks/Extra.php:621
+#: src/Blocks/Extra.php:559
+#: src/Patterns/Fields.php:119
+msgid "Way to this page"
+msgstr ""
+
+#: src/Blocks/Extra.php:612
 #: src/Builder/Share.php:205
 #: src/Lists/Page.php:365
 #: src/Patterns/sections/notices.php:100
@@ -668,45 +619,45 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/Blocks/Group.php:93
+#: src/Blocks/Group.php:105
 msgid "dynamic data"
 msgstr ""
 
-#: src/Blocks/Group.php:120
+#: src/Blocks/Group.php:132
 msgid "Write something here."
 msgstr ""
 
-#: src/Blocks/Group.php:121
+#: src/Blocks/Group.php:133
 msgid "A title"
 msgstr ""
 
-#: src/Blocks/Group.php:122
+#: src/Blocks/Group.php:134
 msgid "Read more"
 msgstr ""
 
-#: src/Blocks/Group.php:134
+#: src/Blocks/Group.php:146
 #: assets/app.js:60
 #: assets/app.js:64
 msgid "Section"
 msgstr ""
 
-#: src/Blocks/Group.php:134
+#: src/Blocks/Group.php:146
 msgid "A part of the page over the full width, with its content in the middle. It can be shown only on some days."
 msgstr ""
 
-#: src/Blocks/Group.php:135
+#: src/Blocks/Group.php:147
 msgid "Opening (hero)"
 msgstr ""
 
-#: src/Blocks/Group.php:135
+#: src/Blocks/Group.php:147
 msgid "Large title, text and buttons at the top of a page."
 msgstr ""
 
-#: src/Blocks/Group.php:135
+#: src/Blocks/Group.php:147
 msgid "Say what you do in one line"
 msgstr ""
 
-#: src/Blocks/Group.php:135
+#: src/Blocks/Group.php:147
 #: src/Forms/Questions.php:136
 #: src/Move/Builders.php:289
 #: src/Patterns/Library.php:96
@@ -714,78 +665,78 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
-#: src/Blocks/Group.php:136
+#: src/Blocks/Group.php:148
 msgid "Three cards"
 msgstr ""
 
-#: src/Blocks/Group.php:136
+#: src/Blocks/Group.php:148
 msgid "Boxes next to each other, each with an icon, a title and a text."
 msgstr ""
 
-#: src/Blocks/Group.php:137
+#: src/Blocks/Group.php:149
 msgid "Icon with a text"
 msgstr ""
 
-#: src/Blocks/Group.php:137
+#: src/Blocks/Group.php:149
 msgid "An icon, a title and a sentence."
 msgstr ""
 
-#: src/Blocks/Group.php:138
+#: src/Blocks/Group.php:150
 msgid "Icon (1,500+)"
 msgstr ""
 
-#: src/Blocks/Group.php:138
+#: src/Blocks/Group.php:150
 msgid "More than 1,500 icons to choose from, in the colour of the text around it."
 msgstr ""
 
-#: src/Blocks/Group.php:139
+#: src/Blocks/Group.php:151
 msgid "Tabs in a row"
 msgstr ""
 
-#: src/Blocks/Group.php:139
+#: src/Blocks/Group.php:151
 msgid "Several texts in one place. On a phone they open below each other."
 msgstr ""
 
-#: src/Blocks/Group.php:139
+#: src/Blocks/Group.php:151
 msgid "First tab"
 msgstr ""
 
-#: src/Blocks/Group.php:139
+#: src/Blocks/Group.php:151
 msgid "Second tab"
 msgstr ""
 
-#: src/Blocks/Group.php:139
+#: src/Blocks/Group.php:151
 msgid "Third tab"
 msgstr ""
 
-#: src/Blocks/Group.php:140
+#: src/Blocks/Group.php:152
 #: src/Patterns/Fields.php:222
 #: assets/app.js:64
 msgid "Questions and answers"
 msgstr ""
 
-#: src/Blocks/Group.php:140
+#: src/Blocks/Group.php:152
 msgid "Answers that open with a click."
 msgstr ""
 
-#: src/Blocks/Group.php:140
+#: src/Blocks/Group.php:152
 msgid "A question people ask"
 msgstr ""
 
-#: src/Blocks/Group.php:140
+#: src/Blocks/Group.php:152
 msgid "The answer in two or three sentences."
 msgstr ""
 
-#: src/Blocks/Group.php:141
+#: src/Blocks/Group.php:153
 #: src/Patterns/Fields.php:245
 msgid "Slider"
 msgstr ""
 
-#: src/Blocks/Group.php:141
+#: src/Blocks/Group.php:153
 msgid "Boxes that move sideways, without a script."
 msgstr ""
 
-#: src/Blocks/Group.php:142
+#: src/Blocks/Group.php:154
 #: src/Lists/Kinds.php:51
 #: src/Lists/Values.php:33
 #: src/Patterns/Fields.php:164
@@ -793,216 +744,207 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
-#: src/Blocks/Group.php:142
+#: src/Blocks/Group.php:154
 msgid "A card with a price, what is included and a button."
 msgstr ""
 
-#: src/Blocks/Group.php:142
+#: src/Blocks/Group.php:154
 msgid "Name of the offer"
 msgstr ""
 
-#: src/Blocks/Group.php:142
+#: src/Blocks/Group.php:154
 msgid "per month"
 msgstr ""
 
-#: src/Blocks/Group.php:142
+#: src/Blocks/Group.php:154
 msgid "First point<br>Second point<br>Third point"
 msgstr ""
 
-#: src/Blocks/Group.php:143
+#: src/Blocks/Group.php:155
 #: src/Patterns/Fields.php:102
 msgid "Large number"
 msgstr ""
 
-#: src/Blocks/Group.php:143
+#: src/Blocks/Group.php:155
 msgid "A number and what it means."
 msgstr ""
 
-#: src/Blocks/Group.php:143
+#: src/Blocks/Group.php:155
 msgid "What the number means"
 msgstr ""
 
-#: src/Blocks/Group.php:144
+#: src/Blocks/Group.php:156
 #: assets/blocks.js:769
 msgid "Progress bar"
 msgstr ""
 
-#: src/Blocks/Group.php:144
+#: src/Blocks/Group.php:156
 msgid "Draws a share of a hundred as a bar."
 msgstr ""
 
-#: src/Blocks/Group.php:144
+#: src/Blocks/Group.php:156
 msgid "What this share means"
 msgstr ""
 
-#: src/Blocks/Group.php:145
+#: src/Blocks/Group.php:157
 #: src/Patterns/Fields.php:112
 #: src/Patterns/Fields.php:140
 #: assets/blocks.js:781
 msgid "Stars"
 msgstr ""
 
-#: src/Blocks/Group.php:145
+#: src/Blocks/Group.php:157
 msgid "A rating, and where it comes from."
 msgstr ""
 
-#: src/Blocks/Group.php:145
+#: src/Blocks/Group.php:157
 msgid "Your real rating, and where it stands"
 msgstr ""
 
-#: src/Blocks/Group.php:146
+#: src/Blocks/Group.php:158
 msgid "Review"
 msgstr ""
 
-#: src/Blocks/Group.php:146
+#: src/Blocks/Group.php:158
 msgid "What a customer said, with the name."
 msgstr ""
 
-#: src/Blocks/Group.php:146
+#: src/Blocks/Group.php:158
 msgid "What somebody said about you."
 msgstr ""
 
-#: src/Blocks/Group.php:146
+#: src/Blocks/Group.php:158
 msgid "Name, place"
 msgstr ""
 
-#: src/Blocks/Group.php:147
+#: src/Blocks/Group.php:159
 #: src/Patterns/Fields.php:111
 msgid "Note"
 msgstr ""
 
-#: src/Blocks/Group.php:147
+#: src/Blocks/Group.php:159
 msgid "A box for what people must not miss."
 msgstr ""
 
-#: src/Blocks/Group.php:147
+#: src/Blocks/Group.php:159
 #: src/Lists/Kinds.php:129
 msgid "Good to know"
 msgstr ""
 
-#: src/Blocks/Group.php:148
+#: src/Blocks/Group.php:160
 #: src/Patterns/Library.php:98
 msgid "Next step"
 msgstr ""
 
-#: src/Blocks/Group.php:148
+#: src/Blocks/Group.php:160
 msgid "A box that asks visitors to act."
 msgstr ""
 
-#: src/Blocks/Group.php:148
+#: src/Blocks/Group.php:160
 msgid "Shall we talk?"
 msgstr ""
 
-#: src/Blocks/Group.php:149
+#: src/Blocks/Group.php:161
 #: src/Lists/Kinds.php:242
 msgid "Person"
 msgstr ""
 
-#: src/Blocks/Group.php:149
+#: src/Blocks/Group.php:161
 msgid "Name, role and a few words about somebody in the team."
 msgstr ""
 
-#: src/Blocks/Group.php:149
+#: src/Blocks/Group.php:161
 msgid "What this person does"
 msgstr ""
 
-#: src/Blocks/Group.php:151
+#: src/Blocks/Group.php:163
 #: src/Lists/Kinds.php:230
 #: src/Patterns/sections/content.php:196
 msgid "Steps"
 msgstr ""
 
-#: src/Blocks/Group.php:151
+#: src/Blocks/Group.php:163
 msgid "What happens one after the other."
 msgstr ""
 
-#: src/Blocks/Group.php:164
+#: src/Blocks/Group.php:176
 msgid "Table with lines"
 msgstr ""
 
-#: src/Blocks/Group.php:164
+#: src/Blocks/Group.php:176
 msgid "Rows with thin lines between them. It scrolls on a phone."
 msgstr ""
 
-#: src/Blocks/Group.php:164
+#: src/Blocks/Group.php:176
 msgid "What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30"
 msgstr ""
 
-#: src/Blocks/Group.php:170
+#: src/Blocks/Group.php:182
 #: src/Patterns/Fields.php:106
 msgid "File to download"
 msgstr ""
 
-#: src/Blocks/Group.php:170
+#: src/Blocks/Group.php:182
 msgid "Name, kind and size of a file, with a button."
 msgstr ""
 
-#: src/Blocks/Group.php:170
+#: src/Blocks/Group.php:182
 msgid "Name of the file"
 msgstr ""
 
-#: src/Blocks/Group.php:171
+#: src/Blocks/Group.php:183
 #: src/Patterns/Fields.php:107
 #: src/Patterns/sections/free.php:449
 msgid "Before and after"
 msgstr ""
 
-#: src/Blocks/Group.php:171
+#: src/Blocks/Group.php:183
 msgid "Two photos on top of each other, with a line to pull. In the editor they stand side by side."
 msgstr ""
 
-#: src/Blocks/Group.php:171
+#: src/Blocks/Group.php:183
 msgid "Before"
 msgstr ""
 
-#: src/Blocks/Group.php:171
+#: src/Blocks/Group.php:183
 msgid "After"
 msgstr ""
 
-#: src/Blocks/Group.php:172
+#: src/Blocks/Group.php:184
 msgid "Three videos"
 msgstr ""
 
-#: src/Blocks/Group.php:172
+#: src/Blocks/Group.php:184
 #: src/Patterns/sections/free.php:435
 msgid "Films next to each other, each with a title."
 msgstr ""
 
-#: src/Blocks/Group.php:173
+#: src/Blocks/Group.php:185
 #: src/Patterns/sections/free.php:469
 msgid "Page of links"
 msgstr ""
 
-#: src/Blocks/Group.php:173
+#: src/Blocks/Group.php:185
 msgid "Wide buttons below each other, for the link in your profile."
 msgstr ""
 
-#: src/Blocks/Group.php:179
+#: src/Blocks/Group.php:191
 msgid "Entries of any kind"
 msgstr ""
 
-#: src/Blocks/Group.php:179
+#: src/Blocks/Group.php:191
 msgid "Articles, products, events: choose the kind in the settings of the block."
 msgstr ""
 
-#: src/Blocks/Others.php:57
-#: assets/blocks.js:551
-msgid "From another plugin"
-msgstr ""
-
-#: src/Blocks/Others.php:58
-msgid "A form or a list that another plugin has made. Choose it by its name."
-msgstr ""
-
-#: src/Blocks/Others.php:97
+#: src/Blocks/Others.php:83
 msgid "Ambikly Pro: products seen before"
 msgstr ""
 
-#: src/Blocks/Others.php:98
+#: src/Blocks/Others.php:84
 msgid "Sikshya Pro: memberships"
 msgstr ""
 
-#: src/Blocks/Others.php:99
+#: src/Blocks/Others.php:85
 msgid "Sikshya Pro: leaderboard"
 msgstr ""
 
@@ -1413,7 +1355,7 @@ msgid "What should be different?"
 msgstr ""
 
 #: src/Builder/Share.php:204
-#: src/Forms/Form.php:236
+#: src/Forms/Form.php:204
 #: src/Move/Builders.php:286
 #: assets/form-block.js:109
 msgid "Send"
@@ -1735,83 +1677,70 @@ msgstr ""
 msgid "This file is not here any more."
 msgstr ""
 
-#: src/Forms/Form.php:59
-#: src/Forms/Messages.php:639
-#: src/Move/Html.php:306
-#: src/Patterns/Fields.php:124
-#: assets/app.js:66
-#: assets/form-block.js:108
-msgid "Form"
-msgstr ""
-
-#: src/Forms/Form.php:62
-msgid "Contact, booking, sign-up and more. Works without scripts."
-msgstr ""
-
 #. translators: %s: name of the site
-#: src/Forms/Form.php:326
+#: src/Forms/Form.php:294
 #: src/Forms/Messages.php:282
 #: assets/form-block.js:110
 msgid "Thank you. Your message has arrived, and we will answer soon."
 msgstr ""
 
-#: src/Forms/Form.php:372
+#: src/Forms/Form.php:340
 msgid "Leave this empty"
 msgstr ""
 
-#: src/Forms/Form.php:400
+#: src/Forms/Form.php:368
 msgid "You also have to choose your file again."
 msgstr ""
 
-#: src/Forms/Form.php:402
+#: src/Forms/Form.php:370
 msgid "It was not sent yet. Please look at this again:"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:425
+#: src/Forms/Form.php:393
 #, php-format
 msgid "PDF, photo, Word, OpenDocument or text, up to %s."
 msgstr ""
 
-#: src/Forms/Form.php:430
+#: src/Forms/Form.php:398
 msgid "(optional)"
 msgstr ""
 
-#: src/Forms/Form.php:470
+#: src/Forms/Form.php:438
 msgid "Please choose"
 msgstr ""
 
 #. translators: %s: size, for example 5 MB
-#: src/Forms/Form.php:532
+#: src/Forms/Form.php:500
 #, php-format
 msgid "Your files are too large together. Go back and choose smaller ones, up to %s each."
 msgstr ""
 
-#: src/Forms/Form.php:550
+#: src/Forms/Form.php:518
 msgid "This form is not valid any more. Go back, reload the page and try again."
 msgstr ""
 
-#: src/Forms/Form.php:554
+#: src/Forms/Form.php:522
 msgid "There were too many tries from your address just now. Wait a few minutes and try again."
 msgstr ""
 
-#: src/Forms/Form.php:592
+#: src/Forms/Form.php:560
 msgid "The form is still empty."
 msgstr ""
 
-#: src/Forms/Form.php:594
+#: src/Forms/Form.php:562
 msgid "We could not see whether you are a person. Wait until the box above the button is ticked, then send it again."
 msgstr ""
 
-#: src/Forms/Form.php:596
+#: src/Forms/Form.php:564
 msgid "This website cannot take files at the moment. Please send your message without them."
 msgstr ""
 
-#: src/Forms/Form.php:598
+#: src/Forms/Form.php:566
 msgid "You have sent several messages just now. Try again in a few minutes."
 msgstr ""
 
-#: src/Forms/Form.php:600
+#: src/Forms/Form.php:568
 msgid "Your message could not be kept. Please try again."
 msgstr ""
 
@@ -1906,6 +1835,14 @@ msgstr ""
 
 #: src/Forms/Messages.php:548
 msgid "This message is not here any more."
+msgstr ""
+
+#: src/Forms/Messages.php:639
+#: src/Move/Html.php:306
+#: src/Patterns/Fields.php:124
+#: assets/app.js:66
+#: assets/form-block.js:108
+msgid "Form"
 msgstr ""
 
 #. translators: %s: name of a service
@@ -2578,62 +2515,47 @@ msgstr ""
 msgid "Your server has no SimpleXML extension for PHP. Ask your host to switch it on."
 msgstr ""
 
-#: src/Lists/Block.php:73
-#: src/Patterns/Fields.php:101
-#: src/Patterns/Fields.php:275
-#: assets/app.js:5
-#: assets/app.js:60
-#: assets/list-block.js:38
-#: assets/list-block.js:51
-#: assets/list-block.js:52
-msgid "List"
-msgstr ""
-
-#: src/Lists/Block.php:76
-msgid "Entries of a list of your website: homes, jobs, places and the like."
-msgstr ""
-
-#: src/Lists/Block.php:284
+#: src/Lists/Block.php:257
 #: src/Patterns/Fields.php:304
 #: assets/app.js:61
 msgid "Newest first"
 msgstr ""
 
-#: src/Lists/Block.php:285
+#: src/Lists/Block.php:258
 #: src/Patterns/Fields.php:306
 #: assets/app.js:61
 msgid "By name"
 msgstr ""
 
 #. translators: %s: name of a date, for example Starts
-#: src/Lists/Block.php:295
+#: src/Lists/Block.php:268
 #: assets/app.js:61
 #, php-format,js-format
 msgid "%s: soonest first"
 msgstr ""
 
 #. translators: %s: name of a number, for example Price
-#: src/Lists/Block.php:298
+#: src/Lists/Block.php:271
 #, php-format
 msgid "%s: low to high"
 msgstr ""
 
 #. translators: %s: name of a number, for example Price
-#: src/Lists/Block.php:300
+#: src/Lists/Block.php:273
 #, php-format
 msgid "%s: high to low"
 msgstr ""
 
-#: src/Lists/Block.php:402
+#: src/Lists/Block.php:375
 msgid "This list has no entries yet. Add the first one under Lists."
 msgstr ""
 
-#: src/Lists/Block.php:402
+#: src/Lists/Block.php:375
 msgid "No entry is recommended yet. Mark some with the star under Lists."
 msgstr ""
 
-#: src/Lists/Block.php:539
-#: src/Lists/Block.php:611
+#: src/Lists/Block.php:512
+#: src/Lists/Block.php:584
 #: src/Lists/Editor.php:194
 #: templates/list-entry.php:56
 #: assets/app.js:63
@@ -2641,23 +2563,23 @@ msgid "Sample"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Lists/Block.php:696
-#: src/Lists/Block.php:938
+#: src/Lists/Block.php:669
+#: src/Lists/Block.php:911
 msgid "Name, place or word"
 msgstr ""
 
-#: src/Lists/Block.php:697
+#: src/Lists/Block.php:670
 #: src/Patterns/sections/frame.php:537
 #: assets/app.js:4
 #: assets/app.js:66
 msgid "Show"
 msgstr ""
 
-#: src/Lists/Block.php:699
+#: src/Lists/Block.php:672
 msgid "Filters"
 msgstr ""
 
-#: src/Lists/Block.php:764
+#: src/Lists/Block.php:737
 #: assets/app.js:4
 #: assets/app.js:60
 #: assets/app.js:63
@@ -2667,25 +2589,25 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: src/Lists/Block.php:806
-#: src/Lists/Block.php:848
+#: src/Lists/Block.php:779
+#: src/Lists/Block.php:821
 msgid "from"
 msgstr ""
 
-#: src/Lists/Block.php:806
-#: src/Lists/Block.php:848
+#: src/Lists/Block.php:779
+#: src/Lists/Block.php:821
 msgid "to"
 msgstr ""
 
 #. translators: %s: a filter, for example Garden
-#: src/Lists/Block.php:830
+#: src/Lists/Block.php:803
 #, php-format
 msgid "Remove: %s"
 msgstr ""
 
 #. translators: %s: a number
 #. translators: %s: number of results
-#: src/Lists/Block.php:865
+#: src/Lists/Block.php:838
 #: templates/parts/stories.php:55
 #, php-format
 msgid "%s result"
@@ -2693,46 +2615,46 @@ msgid_plural "%s results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Lists/Block.php:868
+#: src/Lists/Block.php:841
 msgid "Order:"
 msgstr ""
 
-#: src/Lists/Block.php:869
+#: src/Lists/Block.php:842
 msgid "Chosen filters"
 msgstr ""
 
-#: src/Lists/Block.php:869
-#: src/Lists/Block.php:880
+#: src/Lists/Block.php:842
+#: src/Lists/Block.php:853
 msgid "Show all"
 msgstr ""
 
-#: src/Lists/Block.php:880
+#: src/Lists/Block.php:853
 msgid "Nothing fits all of this."
 msgstr ""
 
-#: src/Lists/Block.php:880
+#: src/Lists/Block.php:853
 msgid "Take away one of the filters, or look at everything."
 msgstr ""
 
-#: src/Lists/Block.php:881
+#: src/Lists/Block.php:854
 msgid "There is nothing here at the moment."
 msgstr ""
 
-#: src/Lists/Block.php:903
+#: src/Lists/Block.php:876
 msgid "Page before"
 msgstr ""
 
 #. translators: %s: number of a page
-#: src/Lists/Block.php:910
+#: src/Lists/Block.php:883
 #, php-format
 msgid "Page %s"
 msgstr ""
 
-#: src/Lists/Block.php:915
+#: src/Lists/Block.php:888
 msgid "Next page"
 msgstr ""
 
-#: src/Lists/Block.php:917
+#: src/Lists/Block.php:890
 #: assets/app.js:4
 #: assets/app.js:60
 #: assets/app.js:64
@@ -2740,7 +2662,7 @@ msgid "Pages"
 msgstr ""
 
 #. translators: %s: what a list contains, for example Properties
-#: src/Lists/Block.php:938
+#: src/Lists/Block.php:911
 #, php-format
 msgid "Search: %s"
 msgstr ""
@@ -3568,6 +3490,13 @@ msgstr ""
 msgid "Next photo"
 msgstr ""
 
+#: src/Lists/Page.php:400
+#: src/Move/Html.php:542
+#: src/Patterns/Fields.php:117
+#: assets/blocks.js:454
+msgid "Map"
+msgstr ""
+
 #. translators: %s: name of an entry, for example of a house
 #: src/Lists/Page.php:478
 #, php-format
@@ -3867,6 +3796,16 @@ msgstr ""
 msgid "Button"
 msgstr ""
 
+#: src/Patterns/Fields.php:101
+#: src/Patterns/Fields.php:275
+#: assets/app.js:5
+#: assets/app.js:60
+#: assets/list-block.js:38
+#: assets/list-block.js:51
+#: assets/list-block.js:52
+msgid "List"
+msgstr ""
+
 #: src/Patterns/Fields.php:104
 msgid "Video"
 msgstr ""
@@ -3902,6 +3841,11 @@ msgstr ""
 
 #: src/Patterns/Fields.php:115
 msgid "Networks"
+msgstr ""
+
+#: src/Patterns/Fields.php:116
+#: assets/blocks.js:440
+msgid "Countdown"
 msgstr ""
 
 #: src/Patterns/Fields.php:120
@@ -12928,6 +12872,10 @@ msgid "Share on"
 msgstr ""
 
 #: assets/blocks.js:471
+msgid "Share buttons"
+msgstr ""
+
+#: assets/blocks.js:471
 msgid "Tick at least one network in the settings. Until then visitors see nothing here."
 msgstr ""
 
@@ -12970,6 +12918,10 @@ msgstr ""
 #: assets/blocks.js:549
 #: assets/blocks.js:551
 msgid "No plugin with forms is active here. The block \"Form\" of Mantrio needs none."
+msgstr ""
+
+#: assets/blocks.js:551
+msgid "From another plugin"
 msgstr ""
 
 #: assets/blocks.js:551
@@ -13162,4 +13114,249 @@ msgstr ""
 
 #: assets/list-fields.js:106
 msgid "Stands in sections that show recommended entries."
+msgstr ""
+
+#: blocks/contents/block.json
+msgctxt "block title"
+msgid "Table of contents"
+msgstr ""
+
+#: blocks/contents/block.json
+msgctxt "block description"
+msgid "Links to the headings of a long page or article, made by itself."
+msgstr ""
+
+#: blocks/contents/block.json
+msgctxt "block keyword"
+msgid "toc"
+msgstr ""
+
+#: blocks/contents/block.json
+msgctxt "block keyword"
+msgid "contents"
+msgstr ""
+
+#: blocks/contents/block.json
+msgctxt "block keyword"
+msgid "jump"
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block title"
+msgid "Countdown"
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block description"
+msgid "Days, hours and minutes until a sale, an event or an opening begins or ends."
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block keyword"
+msgid "timer"
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block keyword"
+msgid "sale"
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block keyword"
+msgid "offer"
+msgstr ""
+
+#: blocks/countdown/block.json
+msgctxt "block keyword"
+msgid "event"
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block title"
+msgid "Form"
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block description"
+msgid "A form for contact, booking, sign-up or your own questions, files included. Messages arrive by email and in WordPress. Works without scripts."
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block keyword"
+msgid "contact form"
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block keyword"
+msgid "booking"
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block keyword"
+msgid "newsletter"
+msgstr ""
+
+#: blocks/form/block.json
+msgctxt "block keyword"
+msgid "survey"
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block title"
+msgid "List of entries"
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block description"
+msgid "Shows entries of a list of your website, such as homes, jobs, events or places, as cards, rows or a table, with filters for visitors."
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block keyword"
+msgid "directory"
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block keyword"
+msgid "jobs"
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block keyword"
+msgid "listing"
+msgstr ""
+
+#: blocks/list/block.json
+msgctxt "block keyword"
+msgid "custom post type"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block title"
+msgid "Map"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block description"
+msgid "Shows where you are. The map is loaded when a visitor opens it, not before, which is good for speed and privacy."
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "google"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "address"
+msgstr ""
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "location"
+msgstr ""
+
+#: blocks/plugin/block.json
+msgctxt "block title"
+msgid "From another plugin"
+msgstr ""
+
+#: blocks/plugin/block.json
+msgctxt "block description"
+msgid "Puts in a form or a list that another plugin has made. Choose it by its name, without a shortcode."
+msgstr ""
+
+#: blocks/plugin/block.json
+msgctxt "block keyword"
+msgid "form"
+msgstr ""
+
+#: blocks/plugin/block.json
+msgctxt "block keyword"
+msgid "contact form 7"
+msgstr ""
+
+#: blocks/plugin/block.json
+msgctxt "block keyword"
+msgid "wpforms"
+msgstr ""
+
+#: blocks/share/block.json
+msgctxt "block title"
+msgid "Share buttons"
+msgstr ""
+
+#: blocks/share/block.json
+msgctxt "block description"
+msgid "Plain links to share the page on social networks, by WhatsApp or by email. Nobody is followed."
+msgstr ""
+
+#: blocks/share/block.json
+msgctxt "block keyword"
+msgid "social"
+msgstr ""
+
+#: blocks/share/block.json
+msgctxt "block keyword"
+msgid "facebook"
+msgstr ""
+
+#: blocks/share/block.json
+msgctxt "block keyword"
+msgid "whatsapp"
+msgstr ""
+
+#: blocks/way/block.json
+msgctxt "block title"
+msgid "Breadcrumbs"
+msgstr ""
+
+#: blocks/way/block.json
+msgctxt "block description"
+msgid "The way to this page: links to the front page and to what stands above it."
+msgstr ""
+
+#: blocks/way/block.json
+msgctxt "block keyword"
+msgid "breadcrumb"
+msgstr ""
+
+#: blocks/way/block.json
+msgctxt "block keyword"
+msgid "path"
+msgstr ""
+
+#: blocks/way/block.json
+msgctxt "block keyword"
+msgid "navigation"
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block title"
+msgid "Popup window"
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block description"
+msgid "A button that opens a window with whatever you put into it: a form, a table of sizes, a video."
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block keyword"
+msgid "popup"
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block keyword"
+msgid "modal"
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block keyword"
+msgid "dialog"
+msgstr ""
+
+#: blocks/window/block.json
+msgctxt "block keyword"
+msgid "lightbox"
 msgstr ""

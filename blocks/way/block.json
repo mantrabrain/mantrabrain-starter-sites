@@ -1,0 +1,40 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/way",
+	"title": "Breadcrumbs",
+	"category": "mantrio",
+	"description": "The way to this page: links to the front page and to what stands above it.",
+	"keywords": [
+		"breadcrumb",
+		"path",
+		"navigation"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 17 5-5-5-5\" /><path d=\"m13 17 5-5-5-5\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"textAlign": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": false,
+			"text": true
+		},
+		"spacing": {
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "mantrio-blocks",
+	"style": "mantrio-extra"
+}

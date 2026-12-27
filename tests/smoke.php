@@ -1076,6 +1076,18 @@ $smoke = new class() {
 	 * @return string
 	 */
 	private function blocks() {
+		// WordPress.org lists what these files say. A file without a script of the editor is left out there.
+		foreach ( glob( MANTRIO_DIR . 'blocks/*/block.json' ) as $file ) {
+			$about = wp_json_file_decode( $file, array( 'associative' => true ) );
+			$name  = 'mantrio/' . basename( dirname( $file ) );
+			$type  = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
+			$this->check( $type && isset( $about['name'], $about['title'], $about['description'], $about['editorScript'] ) && $about['name'] === $name && 0 === strpos( $about['icon'], '<svg ' ), "The block $name is not complete." );
+			$this->check( $type && $type->render_callback && false === strpos( (string) $type->icon, '<' ), "The block $name is not registered well." );
+		}
+		foreach ( array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() ) as $name ) {
+			$this->check( 0 !== strpos( $name, 'mantrio/' ) || is_file( MANTRIO_DIR . 'blocks/' . substr( $name, 8 ) . '/block.json' ), "WordPress.org does not see the block $name." );
+		}
+
 		$box = static function ( $class ) {
 			return do_blocks( '<!-- wp:group {"className":"' . $class . '"} --><div class="wp-block-group ' . $class . '">here</div><!-- /wp:group -->' );
 		};

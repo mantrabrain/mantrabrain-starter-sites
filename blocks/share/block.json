@@ -1,0 +1,60 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/share",
+	"title": "Share buttons",
+	"category": "mantrio",
+	"description": "Plain links to share the page on social networks, by WhatsApp or by email. Nobody is followed.",
+	"keywords": [
+		"social",
+		"facebook",
+		"whatsapp"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"18\" cy=\"5\" r=\"3\" /><circle cx=\"6\" cy=\"12\" r=\"3\" /><circle cx=\"18\" cy=\"19\" r=\"3\" /><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"to": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": [
+				"facebook",
+				"x",
+				"whatsapp",
+				"email"
+			]
+		},
+		"icons": {
+			"type": "boolean",
+			"default": false
+		},
+		"textAlign": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": false,
+			"text": true
+		},
+		"spacing": {
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "mantrio-blocks",
+	"style": "mantrio-extra"
+}

@@ -1,10 +1,10 @@
 === Mantrio – Website Builder, Page Builder & Templates ===
 Contributors: MantraBrain, gangadharkashyap
-Tags: website builder, page builder, templates, demo import, starter sites
+Tags: website builder, page builder, templates, header footer builder, starter sites
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -61,7 +61,26 @@ Websites for businesses, restaurants, practices, trades, schools, clubs, portfol
 
 = Blocks for the block editor =
 
-The block editor has a group "Mantrio": section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
+The block editor has a group "Mantrio". Nine blocks are our own:
+
+* **Form**: contact, booking, sign-up or your own questions, files included.
+* **List of entries**: homes, jobs, events or places, with filters for visitors.
+* **Countdown**: until a sale, an event or an opening begins or ends.
+* **Map**: loaded when a visitor opens it, not before.
+* **Share buttons**: plain links, nobody is followed.
+* **Table of contents**: links to the headings of a long page.
+* **Breadcrumbs**: the way to the page.
+* **Popup window**: opened by a button, with whatever you put into it.
+* **From another plugin**: a form or a list of another plugin, chosen by its name.
+
+23 more are ready made from the blocks of WordPress, so they can still be edited without Mantrio:
+
+* **Layout**: section, opening, three cards, tabs, slider, steps, table with lines.
+* **Trust**: review, stars, person, large number, progress bar, before and after.
+* **Selling and help**: price, next step, note, questions and answers, file to download.
+* **Icons, media and more**: more than 1,500 icons, icon with a text, three videos, page of links, entries of any kind.
+
+Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
 
 = Forms and messages =
 
@@ -352,6 +371,10 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 
 == Changelog ==
 
+= 2.0.1 =
+* Improved: WordPress.org now lists all nine blocks of the plugin, each with its icon and what it does. It showed only one.
+* Improved: clearer names in the block editor: Popup window, Breadcrumbs, Table of contents, Share buttons and List of entries. Blocks on your pages stay as they are.
+
 = 2.0.0 =
 * New name: MantraBrain Starter Sites is now Mantrio.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
@@ -460,6 +483,9 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * Initial Release
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Clearer names and descriptions for the blocks. Your pages stay as they are.
 
 = 2.0.0 =
 Now called Mantrio: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.

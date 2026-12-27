@@ -1,0 +1,44 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/contents",
+	"title": "Table of contents",
+	"category": "mantrio",
+	"description": "Links to the headings of a long page or article, made by itself.",
+	"keywords": [
+		"toc",
+		"contents",
+		"jump"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 12H3\" /><path d=\"M16 18H3\" /><path d=\"M16 6H3\" /><path d=\"M21 12h.01\" /><path d=\"M21 18h.01\" /><path d=\"M21 6h.01\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"deep": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": false,
+			"text": true
+		},
+		"spacing": {
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "mantrio-blocks",
+	"style": "mantrio-extra"
+}

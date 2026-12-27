@@ -468,7 +468,7 @@
 			} ) )
 		);
 	}, function ( a ) {
-		return a.to.length ? null : el( C.Placeholder, { icon: svg( about.drawn.share ), label: __( 'Share this page', 'mantrabrain-starter-sites' ), instructions: __( 'Tick at least one network in the settings. Until then visitors see nothing here.', 'mantrabrain-starter-sites' ) } );
+		return a.to.length ? null : el( C.Placeholder, { icon: svg( about.drawn.share ), label: __( 'Share buttons', 'mantrabrain-starter-sites' ), instructions: __( 'Tick at least one network in the settings. Until then visitors see nothing here.', 'mantrabrain-starter-sites' ) } );
 	} );
 	/* The headings of the page as they are now. */
 	var Headings = function ( props ) {

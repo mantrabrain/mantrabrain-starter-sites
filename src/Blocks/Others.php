@@ -50,21 +50,7 @@ final class Others {
 	 * The block. Its settings are in assets/blocks.js.
 	 */
 	public static function register() {
-		register_block_type(
-			self::NAME,
-			array(
-				'api_version'           => 3,
-				'title'                 => __( 'From another plugin', 'mantrabrain-starter-sites' ),
-				'description'           => __( 'A form or a list that another plugin has made. Choose it by its name.', 'mantrabrain-starter-sites' ),
-				'icon'                  => 'admin-plugins',
-				'category'              => Group::SLUG,
-				'keywords'              => array( 'form', 'contact form 7', 'wpforms' ),
-				'attributes'            => array( 'part' => array( 'type' => 'string', 'default' => '' ) ),
-				'supports'              => array( 'html' => false, 'className' => false, 'customClassName' => false ),
-				'editor_script_handles' => array( Group::SCRIPT ),
-				'render_callback'       => array( __CLASS__, 'draw' ),
-			)
-		);
+		Group::block( 'plugin', array( 'icon' => 'admin-plugins', 'render_callback' => array( __CLASS__, 'draw' ) ) );
 	}
 
 	/**

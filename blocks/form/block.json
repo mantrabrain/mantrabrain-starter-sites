@@ -1,0 +1,78 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/form",
+	"title": "Form",
+	"category": "mantrio",
+	"description": "A form for contact, booking, sign-up or your own questions, files included. Messages arrive by email and in WordPress. Works without scripts.",
+	"keywords": [
+		"contact form",
+		"booking",
+		"newsletter",
+		"survey"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"button": {
+			"type": "string",
+			"default": ""
+		},
+		"thanks": {
+			"type": "string",
+			"default": ""
+		},
+		"phone": {
+			"type": "boolean",
+			"default": false
+		},
+		"email": {
+			"type": "string",
+			"default": ""
+		},
+		"fields": {
+			"type": "array",
+			"items": {
+				"type": "object"
+			}
+		},
+		"formname": {
+			"type": "string",
+			"default": ""
+		},
+		"mailto": {
+			"type": "string",
+			"default": ""
+		},
+		"subject": {
+			"type": "string",
+			"default": ""
+		},
+		"goto": {
+			"type": "string",
+			"default": ""
+		},
+		"copy": {
+			"type": "boolean",
+			"default": false
+		},
+		"news": {
+			"type": "boolean",
+			"default": false
+		},
+		"tone": {
+			"type": "string",
+			"default": ""
+		},
+		"inline": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true
+	},
+	"editorScript": "mantrio-form-block",
+	"style": "mantrio-form"
+}

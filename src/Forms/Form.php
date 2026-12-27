@@ -49,40 +49,8 @@ final class Form {
 		wp_register_script( 'mantrio-form-block', plugins_url( 'assets/form-block.js', MANTRIO_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Mantrio\Blocks\Group::SCRIPT ), MANTRIO_VERSION . '.' . filemtime( MANTRIO_DIR . 'assets/form-block.js' ), true );
 		wp_set_script_translations( 'mantrio-form-block', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 
-		$text = array( 'type' => 'string', 'default' => '' );
-		$bool = array( 'type' => 'boolean', 'default' => false );
-
-		register_block_type(
-			self::BLOCK,
-			array(
-				'api_version'           => 3,
-				'title'                 => __( 'Form', 'mantrabrain-starter-sites' ),
-				'category'              => \Mantrio\Blocks\Group::SLUG,
-				'icon'                  => 'email',
-				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'mantrabrain-starter-sites' ),
-				'keywords'              => array( 'contact', 'form', 'newsletter', 'booking' ),
-				'attributes'            => array(
-					'button'   => $text,
-					'thanks'   => $text,
-					'phone'    => $bool,
-					'email'    => $text,
-					// Without a list it is the contact form of version 2.0: name, email, message.
-					'fields'   => array( 'type' => 'array', 'items' => array( 'type' => 'object' ) ),
-					'formname' => $text,
-					'mailto'   => $text,
-					'subject'  => $text,
-					'goto'     => $text,
-					'copy'     => $bool,
-					'news'     => $bool,
-					'tone'     => $text,
-					'inline'   => $bool,
-				),
-				'supports'              => array( 'html' => false, 'multiple' => true ),
-				'style_handles'         => array( 'mantrio-form' ),
-				'editor_script_handles' => array( 'mantrio-form-block' ),
-				'render_callback'       => array( __CLASS__, 'render' ),
-			)
-		);
+		// Without a list of fields it is the contact form of version 2.0: name, email, message.
+		\Mantrio\Blocks\Group::block( 'form', array( 'icon' => 'email', 'render_callback' => array( __CLASS__, 'render' ) ) );
 	}
 
 	/**

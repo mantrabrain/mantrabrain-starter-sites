@@ -1,0 +1,38 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/window",
+	"title": "Popup window",
+	"category": "mantrio",
+	"description": "A button that opens a window with whatever you put into it: a form, a table of sizes, a video.",
+	"keywords": [
+		"popup",
+		"modal",
+		"dialog",
+		"lightbox"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" /><path d=\"M6 8h.01\" /><path d=\"M10 8h.01\" /><path d=\"M14 8h.01\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"name": {
+			"type": "string",
+			"default": ""
+		},
+		"shown": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "mantrio-blocks",
+	"style": "mantrio-extra"
+}

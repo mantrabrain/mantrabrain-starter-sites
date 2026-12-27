@@ -66,34 +66,7 @@ final class Block {
 			self::css();
 		}
 
-		register_block_type(
-			self::BLOCK,
-			array(
-				'api_version'           => 3,
-				'title'                 => __( 'List', 'mantrabrain-starter-sites' ),
-				'category'              => \Mantrio\Blocks\Group::SLUG,
-				'icon'                  => 'list-view',
-				'description'           => __( 'Entries of a list of your website: homes, jobs, places and the like.', 'mantrabrain-starter-sites' ),
-				'attributes'            => array(
-					'list'     => array( 'type' => 'string', 'default' => '' ),
-					'show'     => array( 'type' => 'string', 'default' => 'cards' ),
-					'filters'  => array( 'type' => 'string', 'default' => '' ),
-					'columns'  => array( 'type' => 'number', 'default' => 3 ),
-					'count'    => array( 'type' => 'number', 'default' => 6 ),
-					'order'    => array( 'type' => 'string', 'default' => '' ),
-					'group'    => array( 'type' => 'number', 'default' => 0 ),
-					'star'     => array( 'type' => 'boolean', 'default' => false ),
-					'fields'   => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array() ),
-					'tone'     => array( 'type' => 'string', 'default' => 'light' ),
-					'link'     => array( 'type' => 'string', 'default' => '' ),
-					'linkText' => array( 'type' => 'string', 'default' => '' ),
-				),
-				'supports'              => array( 'html' => false, 'align' => array( 'wide', 'full' ) ),
-				'editor_script_handles' => array( 'mantrio-list-block' ),
-				'editor_style_handles'  => array( self::STYLE ),
-				'render_callback'       => array( __CLASS__, 'render' ),
-			)
-		);
+		\Mantrio\Blocks\Group::block( 'list', array( 'icon' => 'list-view', 'render_callback' => array( __CLASS__, 'render' ) ) );
 	}
 
 	/**

@@ -1,0 +1,78 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mantrio/list",
+	"title": "List of entries",
+	"category": "mantrio",
+	"description": "Shows entries of a list of your website, such as homes, jobs, events or places, as cards, rows or a table, with filters for visitors.",
+	"keywords": [
+		"directory",
+		"jobs",
+		"listing",
+		"custom post type"
+	],
+	"icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke=\"#0f7a55\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h.01\" /><path d=\"M3 18h.01\" /><path d=\"M3 6h.01\" /><path d=\"M8 12h13\" /><path d=\"M8 18h13\" /><path d=\"M8 6h13\" /></g></svg>",
+	"textdomain": "mantrabrain-starter-sites",
+	"attributes": {
+		"list": {
+			"type": "string",
+			"default": ""
+		},
+		"show": {
+			"type": "string",
+			"default": "cards"
+		},
+		"filters": {
+			"type": "string",
+			"default": ""
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"count": {
+			"type": "number",
+			"default": 6
+		},
+		"order": {
+			"type": "string",
+			"default": ""
+		},
+		"group": {
+			"type": "number",
+			"default": 0
+		},
+		"star": {
+			"type": "boolean",
+			"default": false
+		},
+		"fields": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": []
+		},
+		"tone": {
+			"type": "string",
+			"default": "light"
+		},
+		"link": {
+			"type": "string",
+			"default": ""
+		},
+		"linkText": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"editorScript": "mantrio-list-block",
+	"editorStyle": "mantrio-lists"
+}
