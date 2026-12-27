@@ -159,7 +159,7 @@ body:has(.bk-studio) .bk-toasts{inset-block:68px auto}
 .bk-range input{flex:1;min-width:0;margin:0;accent-color:var(--accent)}
 .bk-range output{min-width:48px;text-align:end;font-size:var(--t-sm);color:var(--soft-ink);font-variant-numeric:tabular-nums}
 .bk-roles{display:grid;gap:8px}.bk-roles legend{margin-bottom:8px}
-.bk-roles label{display:flex;align-items:center;gap:8px}
+.bk-roles label{display:flex;min-height:28px;align-items:center;gap:8px}
 .bk-app input[type=checkbox]:not([role=switch]){appearance:auto;width:16px;height:16px;min-width:16px;border:0;box-shadow:none;accent-color:var(--accent);margin:0}.bk-app input[type=checkbox]:not([role=switch])::before{content:none}
 .bk-search{position:relative;flex:1 1 260px}
 .bk-search .bk-icon{position:absolute;inset-inline-start:11px;inset-block-start:10px;color:var(--soft-ink);pointer-events:none}

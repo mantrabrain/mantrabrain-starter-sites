@@ -48,7 +48,7 @@ $part  = array(
 	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
-	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
+	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large', 'huge' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
 	'look'       => array( 'type' => 'look', 'default' => array() ),
 );
 $part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form', 'formwindow' ) );
@@ -83,12 +83,12 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 	switch ( $p['kind'] ) {
 		case 'title':
-			$sizes = array( 'small' => 's', 'normal' => 'm', 'large' => 'l' );
+			$sizes = array( 'small' => 's', 'normal' => 'm', 'large' => 'l', 'huge' => 'xl' );
 
-			return $t->title( $p['text'], $sizes[ $p['size'] ], 'large' === $p['size'] || $is_first_title ? 2 : 3, $center );
+			return $t->title( $p['text'], $sizes[ $p['size'] ], in_array( $p['size'], array( 'large', 'huge' ), true ) || $is_first_title ? 2 : 3, $center );
 
 		case 'text':
-			$sizes = array( 'small' => 's', 'normal' => 'm', 'large' => 'l' );
+			$sizes = array( 'small' => 's', 'normal' => 'm', 'large' => 'l', 'huge' => 'l' );
 
 			return $t->text( $p['text'], $sizes[ $p['size'] ], $center, $under );
 
@@ -316,7 +316,7 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return Blocks::line( $t->color( 'line' ) );
 
 		case 'space':
-			$sizes = array( 'small' => 20, 'normal' => 44, 'large' => 88 );
+			$sizes = array( 'small' => 20, 'normal' => 44, 'large' => 88, 'huge' => 88 );
 
 			return Blocks::space( $sizes[ $p['size'] ] );
 

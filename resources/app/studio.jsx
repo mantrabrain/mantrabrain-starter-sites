@@ -1549,7 +1549,7 @@ const PatternField = ( { label, value, onChange } ) => {
 };
 
 /* The standard comes first in the data, but sizes are read from small to large. */
-const sizes = [ 'small', 'normal', 'large' ];
+const sizes = [ 'small', 'normal', 'large', 'huge' ];
 const inOrder = ( list ) => ( list.includes( 'normal' ) && list.every( ( c ) => sizes.includes( c ) ) ? sizes.filter( ( c ) => list.includes( c ) ) : list );
 
 const ToFacts = createContext( () => {} );
@@ -1632,7 +1632,7 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		return <PatternField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
 	}
 	if ( field.type === 'choice' ) {
-		return <Choice key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } options={ inOrder( field.choices ).map( ( c ) => [ c, boot.labels[ c ] || c ] ) } />;
+		return <Choice key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } options={ inOrder( field.choices.filter( ( c ) => c !== 'huge' || data.kind === 'title' || c === value ) ).map( ( c ) => [ c, boot.labels[ c ] || c ] ) } />;
 	}
 	if ( field.type === 'shortcode' ) {
 		const forms = boot.plugin_forms;

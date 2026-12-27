@@ -369,7 +369,7 @@ final class Html {
 		$text = trim( preg_replace( '/\s+/u', ' ', preg_replace( '/<br\s*\/?>/i', ' ', (string) $html ) ) );
 		$text = self::shorten( Blocks::text( wp_kses( $text, array( 'em' => array(), 'strong' => array(), 'a' => array( 'href' => true ) ) ) ), 280 );
 
-		return array( 'kind' => 'title', 'text' => $text, 'size' => $level < 3 ? 'large' : ( 3 === $level ? 'normal' : 'small' ) );
+		return array( 'kind' => 'title', 'text' => $text, 'size' => 1 === $level ? 'huge' : ( $level < 3 ? 'large' : ( 3 === $level ? 'normal' : 'small' ) ) );
 	}
 
 	/**

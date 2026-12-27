@@ -220,6 +220,7 @@ final class Fields {
 			'normal'      => __( 'Normal', 'blocklify-ai' ),
 			'small'       => __( 'Small', 'blocklify-ai' ),
 			'large'       => __( 'Large', 'blocklify-ai' ),
+			'huge'        => __( 'Very large', 'blocklify-ai' ),
 			'boxes'       => __( 'Boxes', 'blocklify-ai' ),
 			'pieces'      => __( 'In this box', 'blocklify-ai' ),
 			'columns'     => __( 'Next to each other', 'blocklify-ai' ),

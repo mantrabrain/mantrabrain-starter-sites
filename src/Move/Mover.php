@@ -554,7 +554,7 @@ final class Mover {
 				}
 				$pieces = isset( $node['in'] ) ? self::flat( array( $node ) ) : array( $node );
 				if ( $pieces ) {
-					$columns[] = array( 'width' => isset( $node['width'] ) ? $node['width'] : 0, 'pieces' => $pieces ) + array_intersect_key( self::lift( $node ), array( 'color' => 1, 'photo' => 1, 'over' => 1, 'veil' => 1, 'ink' => 1 ) );
+					$columns[] = array( 'width' => isset( $node['width'] ) ? $node['width'] : 0, 'pieces' => $pieces ) + array_intersect_key( isset( $node['kind'] ) ? array() : self::lift( $node ), array( 'color' => 1, 'photo' => 1, 'over' => 1, 'veil' => 1, 'ink' => 1 ) );
 				}
 			}
 			if ( $columns ) {
