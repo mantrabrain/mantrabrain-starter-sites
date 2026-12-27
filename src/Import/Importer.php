@@ -40,6 +40,11 @@ final class Importer {
 		'thumbnail_id'            => 'post',
 		'activity_image_id'       => 'post',
 		'destination_image_id'    => 'post',
+		'_sikshya_chapters'          => 'post',
+		'_sikshya_contents'          => 'post',
+		'_sikshya_chapter_id'        => 'post',
+		'_sikshya_chapter_course_id' => 'post',
+		'_sikshya_lesson_course'     => 'post',
 	);
 
 	/**
@@ -81,6 +86,7 @@ final class Importer {
 				'urls'    => array(),
 				'orphans' => array(),
 				'items'   => array(),
+				'places'  => array(),
 				'later'   => array(),
 				'counts'  => array(),
 				'skipped' => array(),
@@ -237,6 +243,11 @@ final class Importer {
 			return;
 		}
 
+		if ( Older::is_trip( $taxonomy ) ) {
+			$this->place( $term );
+			return;
+		}
+
 		if ( 'wp_theme' === $taxonomy || ! $this->taxonomy( $taxonomy ) ) {
 			return;
 		}
@@ -267,6 +278,48 @@ final class Importer {
 				}
 			}
 		}
+	}
+
+	/**
+	 * A destination or an activity of Yatra.
+	 *
+	 * @param array $term
+	 */
+	private function place( $term ) {
+		if ( ! $this->parts['other'] ) {
+			return;
+		}
+
+		list( $id, $is_new ) = Older::place( $term );
+
+		$this->state['places'][ $term['taxonomy'] ][ $term['slug'] ] = $id;
+
+		if ( ! $is_new ) {
+			return;
+		}
+
+		$this->count( 'terms' );
+
+		foreach ( $term['meta'] as $row ) {
+			if ( $term['taxonomy'] . '_image_id' === $row[0] ) {
+				$this->state['later'][] = array( $term['taxonomy'], $id, $row[0], $row[1] );
+			}
+		}
+	}
+
+	/**
+	 * A trip of Yatra.
+	 *
+	 * @param array $post
+	 */
+	private function trip( $post ) {
+		$image = function ( $old ) {
+			return isset( $this->state['posts'][ $old ] ) ? $this->state['posts'][ $old ] : 0;
+		};
+
+		list( , $is_new ) = Older::trip( $post, $this->state['places'], $image, array( $this, 'rewrite' ) );
+
+		$this->count( $is_new ? 'trip' : 'existing' );
 	}
 
 	/**
@@ -381,6 +434,11 @@ final class Importer {
 
 		if ( 'nav_menu_item' === $type ) {
 			$this->menu_item( $post );
+			return;
+		}
+
+		if ( Older::is_trip( $type ) ) {
+			$this->trip( $post );
 			return;
 		}
 
@@ -846,7 +904,9 @@ final class Importer {
 
 			$value = $this->map_ids( self::unserialize( $value ) );
 
-			if ( $value ) {
+			if ( $value && 'post' !== $where && 'term' !== $where ) {
+				Older::place_image( $where, $id, (int) $value );
+			} elseif ( $value ) {
 				update_metadata( $where, $id, $key, wp_slash( $value ) );
 			}
 		}

@@ -49,7 +49,7 @@ const Report = ( { done } ) => {
 					<h1>{ sprintf( /* translators: %d: number */ _n( '%d page is in the studio', '%d pages are in the studio', done.report.length, 'blocklify-ai' ), done.report.length ) }</h1>
 					<p>{ __( 'Your site has not changed. Look through the pages, change what you like, and launch when it is right. Then the new pages can take the place of the old ones, with the same addresses.', 'blocklify-ai' ) }</p>
 					{ lost ? <Notice>{ sprintf( /* translators: %d: number */ _n( 'On %d page something could not come along. It is listed below, so you can add it again.', 'On %d pages something could not come along. It is listed below, so you can add it again.', lost, 'blocklify-ai' ), lost ) }</Notice> : <Notice kind="success">{ __( 'All texts, photos and buttons came along.', 'blocklify-ai' ) }</Notice> }
-					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Blocklify AI. You can upload it in the studio under Design.', 'blocklify-ai' ), done.fonts.join( ', ' ) ) }</Notice> }
+					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design.', 'blocklify-ai' ), done.fonts.join( ', ' ) ) }</Notice> }
 					<ul className="bk-moved">{ done.report.map( ( p ) => (
 						<li key={ p.id } className={ p.id === at ? 'is-on' : '' }>
 							<button type="button" aria-pressed={ p.id === at } onClick={ () => setAt( p.id ) }>

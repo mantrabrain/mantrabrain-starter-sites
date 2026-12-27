@@ -1,14 +1,14 @@
 # Starter sites and themes
 
-Any theme or plugin can offer starter sites and tell Blocklify AI how to behave with a theme. There are two kinds of
+Any theme or plugin can offer starter sites and tell Blocklify how to behave with a theme. There are two kinds of
 starter sites:
 
 | Kind | Made of | What people do with it |
 | --- | --- | --- |
 | Pack | Files: a WordPress export, and optionally widgets, customizer settings and products | Import it, undo it |
-| Kit | Sections of Blocklify AI, written down as an array | Open it in the studio, change it, launch it |
+| Kit | Sections of Blocklify, written down as an array | Open it in the studio, change it, launch it |
 
-Call the functions below on `init` or earlier, for example from `functions.php`. They exist only while Blocklify AI is
+Call the functions below on `init` or earlier, for example from `functions.php`. They exist only while Blocklify is
 active, so check first.
 
 ## A pack in your theme

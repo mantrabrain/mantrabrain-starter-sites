@@ -1,4 +1,4 @@
-=== Blocklify AI: Website Builder and Starter Sites ===
+=== Blocklify: Website Builder and Starter Sites ===
 Contributors: MantraBrain, gangadharkashyap
 Tags: website builder, page builder, starter sites, demo import, ai
 Requires at least: 6.5
@@ -8,28 +8,43 @@ Stable tag: 2.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Build a whole website from ready sections, or import a theme demo that you can undo. Any theme, normal WordPress blocks, AI if you like.
+Build a whole website visually, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free.
 
 == Description ==
 
-Blocklify AI takes you from an empty WordPress to a finished website. Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, and everything in it is free.
+**Blocklify takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, writes normal WordPress blocks, and has no paid version that keeps the good parts back.
 
 It was called MantraBrain Starter Sites before version 2.0.
+
+= In short =
+
+* **21 complete websites** with 76 pages, for any theme
+* **A visual studio**: click on the page, type, launch
+* **Demo import with a live preview**: see the demo, press one button, compare it with your site
+* **Undo** for every step, every import and every launch
+* **Header, footer, menus, forms, lists, news and announcements** included
+* **Shops, trips and courses** with Ambikly, WooCommerce, Yatra and Sikshya
+* **AI if you want it**, with the provider you choose
+* **Free**, all of it
 
 = Why Blocklify =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks, without shortcodes. Take the plugin away, and the texts, photos, columns and colours are still there.
-* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
-* **It is complete.** Header and footer, menus, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
-* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch or import.
+* **Your visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
+* **It is complete.** Other builders often sell headers, forms, windows and lists as an extra. Here they are in the free plugin.
+* **Nothing goes live by accident.** You work on a draft. Before a launch you see what changes, and an undo shows beforehand what goes and what stays.
 * **You can move in.** Bring pages made with other builders. They keep their addresses, and the old pages stay until you launch.
+
+= What people build with it =
+
+A business, a restaurant, a practice, trades, a school, a club, a portfolio, a landing page, a shop, a tour operator, an online academy, a newspaper, a blog, homes, jobs, a directory, an event, a guest house. For each of them a complete website is ready. Sample texts are in English and marked, so that you know what to replace.
 
 = Four ways to start =
 
-* **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. Sample texts are in English and marked, so that you know what to replace.
+* **Choose a website** and put your name on it.
+* **Import a theme demo.** Open it, look at it live on a computer, a tablet and a phone, and import it with one button. The plugin installs the free plugins the demo needs and brings pages, posts, products, menus, widgets, colours and settings. Your own content stays. If there is an older demo on the site, it asks whether that one goes or stays. At the end you switch between the demo and your site and compare. For the MantraBrain themes Agency Ecommerce, MagazineNP, Magazineplus, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some need the Pro version of their theme; they say so.
 * **Bring your own pages** from Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. What could not come along is named.
 * **Describe your business.** The AI plans the pages and writes the texts, in your language. You need a key of an AI provider for this.
-* **Import a theme demo.** One button installs the free plugins the demo needs and imports pages, posts, products, menus, widgets and settings. Your own content stays, the import goes on where it stopped, and one click takes it back. For the MantraBrain themes Agency Ecommerce, MagazineNP, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some starter sites need the Pro version of their theme; they say so.
 
 = The studio =
 
@@ -86,9 +101,9 @@ Themes and plugins can add starter sites, sections and AI providers. The documen
 
 == Installation ==
 
-1. Go to Plugins, Add New, and search for "Blocklify AI".
+1. Go to Plugins, Add New, and search for "Blocklify".
 2. Install and activate it.
-3. Open Blocklify AI in the menu on the left and choose how to start.
+3. Open Blocklify in the menu on the left and choose how to start.
 
 For the AI, open Settings, AI in the plugin and enter a key of Anthropic, OpenAI or Google, or the address of a service of your own.
 
@@ -96,7 +111,7 @@ For the AI, open Settings, AI in the plugin and enter a key of Anthropic, OpenAI
 
 = I used MantraBrain Starter Sites. What changes for me? =
 
-This is the same plugin with a new name. Your website stays as it is. The starter sites are now in the menu Blocklify AI, and the old address in the menu Appearance leads there. An import with an earlier version is in the history, but cannot be undone, because earlier versions kept no copy.
+This is the same plugin with a new name. Your website stays as it is. The starter sites are now in the menu Blocklify, and the old address in the menu Appearance leads there. An import with an earlier version is in the history, but cannot be undone, because earlier versions kept no copy.
 
 = Do I need a certain theme? =
 
@@ -116,7 +131,7 @@ Ambikly or WooCommerce and Sikshya all like to use /cart/ and /checkout/, and on
 
 = Can I build any website with it? =
 
-Most of what a business, a school, a shop or a club needs: complete websites, sections, layouts you draw yourself, forms, lists with their own pages, and shops, trips and courses with the plugins for them. Boxes stand in a grid of twelve columns. You cannot put things freely on the page to the pixel, put boxes into boxes without end, or build animations on a timeline. For a single page of that kind, a page made with another builder works beside those of Blocklify AI.
+Most of what a business, a school, a shop or a club needs: complete websites, sections, layouts you draw yourself, forms, lists with their own pages, and shops, trips and courses with the plugins for them. Boxes stand in a grid of twelve columns. You cannot put things freely on the page to the pixel, put boxes into boxes without end, or build animations on a timeline. For a single page of that kind, a page made with another builder works beside those of Blocklify.
 
 = Do I need the AI? =
 
@@ -126,13 +141,21 @@ No. All websites and sections can be used and changed by hand.
 
 The plugin is free. If you use the AI, your provider charges you for it.
 
+= Will my site look like the demo? =
+
+Yes, with the same theme: the same front page, menus, widgets, colours, categories and photos. If a demo needs another theme or another language, the plugin tells you and sets it up when you agree. What differs: posts carry your name as their author, comments and numbers that visitors made on the demo are not copied, and a newer version of a theme or plugin can draw a small thing, such as an icon, in another way. If your site has a logo of its own, choose "Name and logo of the demo" to get those of the demo.
+
+= The plugin asks whether to remove the earlier demo. What should I choose? =
+
+"Yes" removes what the earlier import made, and nothing else. Your own content and demo content you have changed stay. This cannot be undone. "No" keeps both. "Cancel" changes nothing.
+
 = What happens to my content when I import a starter site? =
 
-Your pages, posts and products stay. If you chose to remove an earlier import first, only what that import made is removed, and not what you changed since. Settings of the theme, widgets and menus are replaced, and come back when you undo the import.
+Your pages, posts and products stay. Settings of the theme, widgets and menus are replaced, and come back when you undo the import.
 
 = Can I undo it? =
 
-Yes. Open the history in the plugin and choose Undo. It works for the number of entries you set, 50 at first.
+Yes. Open the history in the plugin and choose Undo. It works for the number of entries you set, 50 at first. If a website of the studio stood around your whole site before, it is back, too.
 
 = I built my site with another builder. Can I change over? =
 
@@ -209,7 +232,7 @@ Yes. Each site has its own websites, settings and keys.
 
 1. The studio: click a text on the page and type.
 2. Start with a whole website. 21 complete designs work with any theme.
-3. Import a theme demo with its pages, products, menus and photos.
+3. See a theme demo live and import it with one button, beside it what will happen.
 4. Change colours and fonts of the whole website at once.
 5. Ready sections for everything, from the opening to the form.
 6. Or put together your own layout from boxes.
@@ -225,6 +248,8 @@ The plugin talks to other servers only in these cases.
 = Lists and files of starter sites =
 
 When an administrator or an editor opens the list of starter sites, the plugin fetches the lists of the MantraBrain themes from GitHub (raw.githubusercontent.com). When you import one, its files come from there, and its images from the demo websites of MantraBrain (demo.mantrabrain.com). Your server's address and the address of your website (in the name WordPress gives itself) are sent with these requests, as with any request of WordPress. No other data is sent.
+
+When you open a demo, your browser shows it live from the server of the theme's author, for MantraBrain demo.mantrabrain.com and demo.wpyatra.com, and loads what that website loads. The address of your website is not sent with it.
 
 * GitHub: [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 * MantraBrain: [website](https://mantrabrain.com/)
@@ -327,7 +352,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 == Changelog ==
 
 = 2.0.0 =
-* New name: MantraBrain Starter Sites is now Blocklify AI.
+* New name: MantraBrain Starter Sites is now Blocklify.
 * New: a studio in which you build a website from ready sections, with any theme, and launch it as pages of normal blocks.
 * New: 21 complete websites to start with.
 * New: bring pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor, with their addresses.
@@ -358,7 +383,10 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a slider with large photos, and any boxes of a free layout as a slider, without a script.
 * New: sections for logos, sliders, a history with years, a comparison of prices and opening hours.
 * New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
-* New: a demo import in two steps. One button installs the plugins it needs and imports everything, and at the end you are led to what to change first.
+* New: open a starter site to see it live on three screens, with the import beside it. One button installs the plugins it needs and imports everything. Then compare the demo with your site.
+* New: the list of starter sites in three groups: for your theme, for every theme, and for other themes.
+* New: a question before demo content of an earlier import is removed.
+* Fixed: imported demos look like the live demos. Categories, colours, sliders and widgets find their new numbers, courses and trips come into Sikshya and Yatra, and a website of the studio no longer covers the theme.
 * New: titles, descriptions, structured data, and a picture and preview for sharing; pages can be kept out of search results, also with five known SEO plugins.
 * New: a check-up in two parts, found by search engines and usable for everybody.
 * New: a window that a button opens, with words or a form, and breadcrumbs, both without a script.
@@ -429,4 +457,4 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 == Upgrade Notice ==
 
 = 2.0.0 =
-Now called Blocklify AI: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.
+Now called Blocklify: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.

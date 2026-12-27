@@ -48,7 +48,7 @@ final class Job {
 	 * @return string[]
 	 */
 	public static function parts() {
-		return array( 'pages', 'posts', 'other', 'media', 'menus', 'design', 'widgets', 'identity' );
+		return array( 'pages', 'posts', 'other', 'media', 'menus', 'design', 'widgets', 'identity', 'language' );
 	}
 
 	/**
@@ -264,7 +264,11 @@ final class Job {
 		}
 
 		foreach ( Extras::get( $record ) as $row ) {
-			$kind          = 'product' === $row[0] ? 'product' : 'terms';
+			if ( in_array( $row[0], array( 'sample', 'locale' ), true ) ) {
+				continue;
+			}
+
+			$kind          = in_array( $row[0], array( 'product', 'trip' ), true ) ? $row[0] : 'terms';
 			$gone[ $kind ] = isset( $gone[ $kind ] ) ? $gone[ $kind ] + 1 : 1;
 		}
 
@@ -655,7 +659,7 @@ final class Job {
 				$done = new \WP_Error( 'crash', $error->getMessage() );
 
 				if ( Settings::get( 'debug_log' ) ) {
-					error_log( 'Blocklify AI: ' . $error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+					error_log( 'Blocklify: ' . $error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 				}
 			}
 
@@ -885,7 +889,7 @@ final class Job {
 			return $all;
 		}
 
-		$files = array( 'content' => Importer::sort( $all ) );
+		$files = array( 'content' => Importer::sort( Older::courses( $all ) ) );
 
 		if ( $job['parts']['design'] && $site['customizer'] ) {
 			$design = self::read( $site['customizer'] );
@@ -1101,12 +1105,21 @@ final class Job {
 		$job['state'] = $importer->state();
 		$job['notes'] = array_merge( $job['notes'], self::few( $job['state']['notes'] ) );
 
+		if ( ! empty( $job['counts']['post'] ) ) {
+			$sample = Older::set_sample_aside();
+
+			if ( $sample ) {
+				/* translators: %s: title of a post */
+				$job['notes'][] = sprintf( __( 'The sample post "%s" of WordPress is a draft now, so that it does not stand between the posts of the demo.', 'blocklify-ai' ), $sample );
+			}
+		}
+
 		foreach ( $job['state']['skipped'] as $type => $number ) {
 			$job['notes'][] = 'nav_menu_item' === $type
 				/* translators: %d: number of menu entries */
 				? sprintf( __( '%d menu entries were left out, because their pages were not imported.', 'blocklify-ai' ), $number )
 				/* translators: 1: number of items, 2: type of content, for example product */
-				: sprintf( __( '%1$d items of the type "%2$s" were left out, because the plugin they belong to is not active.', 'blocklify-ai' ), $number, $type );
+				: sprintf( __( '%1$d items of the type "%2$s" were left out, because no active plugin knows this type.', 'blocklify-ai' ), $number, $type );
 		}
 
 		do_action( 'mantrabrain_ajax_dummy_xml_imported', $job['site']['config'], $job['site']['slug'] );
@@ -1158,13 +1171,23 @@ final class Job {
 	private static function step_design( &$job, $until ) {
 		$design = self::file( $job, 'design' );
 
+		// Header, footer and fonts of a website from the studio would hide the design that is about to come.
+		if ( $job['parts']['design'] && \Blocklify\Builder\Frame::uncover_theme() ) {
+			$job['notes'][] = __( 'Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back.', 'blocklify-ai' );
+		}
+
 		if ( $job['parts']['design'] && $design ) {
 			Setup::customizer( $design, $job['site'], self::importer( $job ), $job['parts'] );
 		} elseif ( $job['parts']['menus'] ) {
 			Setup::customizer( array( 'mods' => array() ), $job['site'], self::importer( $job ), $job['parts'] );
 		}
 
-		Setup::reading( $job['site'], $job['parts'] );
+		$content = self::file( $job, 'content' );
+		Setup::reading( $job['site'], $job['parts'], isset( $content['about'] ) ? $content['about'] : '' );
+
+		if ( ! empty( $job['parts']['language'] ) && ! empty( $job['site']['language'] ) ) {
+			$job['notes'] = array_merge( $job['notes'], array_filter( array( Setup::language( $job['site']['language'] ) ) ) );
+		}
 
 		return true;
 	}

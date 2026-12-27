@@ -7,6 +7,13 @@
  *
  * "on_org" is false for themes that are not on WordPress.org: their sites are only shown when the theme is installed.
  *
+ * "exact" are facts about a demo that its files do not tell, or tell wrongly, because they were exported from another copy
+ * of it: "theme" (it runs on a child theme), "language", "terms" (settings that name a category: setting => name) and
+ * "term_colors" (settings with the number of a category in their name: start of the name => name of the category => value),
+ * "settings" and "options" (name => value), and "leave_out" (starts of the names of settings that the live demo does not have).
+ *
+ * "child_of" is the theme a child theme belongs to. Its demos are in the folder of that theme.
+ *
  * "title_actions" are the actions with which the theme prints a title or breadcrumbs above the content: hook => function.
  * "title_selector" is for themes that do it without an action of its own.
  * They are left out on pages in the whole width, which have a title of their own.
@@ -50,6 +57,39 @@ return array(
 			'magazinenp-gutentor-1' => $plugins( array( 'contact-form-7' ) ),
 			'magazinenp-gutentor-2' => $plugins( array( 'contact-form-7' ) ),
 		),
+		'exact'    => array(
+			'magazinenp-free'     => array(
+				'terms'       => array(
+					'magazinenp_banner_slider_post_category' => 'Economy',
+					'magazinenp_post_col_1_post_category'    => 'Sports',
+					'magazinenp_post_col_2_post_category'    => 'Health',
+				),
+				'term_colors' => array(
+					'magazinenp_category_color_' => array( 'Economy' => '#8224e3', 'Fashion' => '#59d600', 'Health' => '#dd3333', 'Sports' => '#f92794' ),
+				),
+			),
+			'magazinenp-gutentor' => array(
+				'leave_out' => array( 'gutentor-cat-', 'gutentor-pf-' ),
+				// Without a setting, new versions of Gutentor draw a blue circle.
+				'options'   => array( 'gutentor-pf-standard' => '{"icon":"","bg_color":"transparent","icon_color":"#555555"}' ),
+			),
+			'magazinenp-rtl'      => array(
+				'language' => 'ar',
+				'settings' => array(
+					'magazinenp_banner_slider_post_from' => 'category',
+					'magazinenp_post_col_1_post_from'    => 'category',
+					'magazinenp_post_col_2_post_from'    => 'category',
+				),
+			),
+			'magazineplus'        => array( 'theme' => 'magazineplus' ),
+		),
+	),
+	'magazineplus'      => array(
+		'name'     => 'Magazineplus',
+		'folder'   => '',
+		'child_of' => 'magazinenp',
+		'homepage' => 'https://mantrabrain.com/downloads/magazine-plus-wordpress-theme/',
+		'type'     => 'magazine',
 	),
 	'pragyan'           => array(
 		'name'     => 'Pragyan',

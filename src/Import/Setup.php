@@ -17,6 +17,12 @@ defined( 'ABSPATH' ) || exit;
 final class Setup {
 
 	/**
+	 * Names of settings that hold the number of a category, and of a page.
+	 */
+	const TERM_KEY = '/(^|_)(category|categories|cat|term)(_id)?(_\d+)?$/';
+	const PAGE_KEY = '/(^|_)(page|page_id|attachment_id|image_id)(_\d+)?$/';
+
+	/**
 	 * Check the customizer file of a starter site.
 	 *
 	 * @param string $file Its content.
@@ -56,23 +62,27 @@ final class Setup {
 		$mods = $importer->rewrite_deep( $mods );
 		$mods = self::fetch_images( $mods );
 
-		foreach ( $mods as $key => $value ) {
-			if ( 'custom_logo' === $key ) {
-				$mods[ $key ] = $importer->map_ids( $value );
-				if ( ! $mods[ $key ] ) {
-					unset( $mods[ $key ] );
-				}
-			} elseif ( is_numeric( $value ) && $value > 0 && preg_match( '/_(category|cat|term)(_id)?$/', $key ) ) {
-				$mods[ $key ] = isset( $state['terms'][ (int) $value ] ) ? $state['terms'][ (int) $value ] : $value;
-			} elseif ( is_numeric( $value ) && $value > 0 && preg_match( '/_page(_id)?$/', $key ) ) {
-				$mods[ $key ] = isset( $state['posts'][ (int) $value ] ) ? $state['posts'][ (int) $value ] : $value;
-			} elseif ( preg_match( '/^(.+_category_color_)(\d+)$/', $key, $m ) && isset( $state['terms'][ (int) $m[2] ] ) ) {
-				unset( $mods[ $key ] );
-				$mods[ $m[1] . $state['terms'][ (int) $m[2] ] ] = $value;
+		if ( isset( $mods['custom_logo'] ) ) {
+			$mods['custom_logo'] = $importer->map_ids( $mods['custom_logo'] );
+
+			if ( ! $mods['custom_logo'] ) {
+				unset( $mods['custom_logo'] );
 			}
 		}
 
+		// The demo hides its title because it has a logo. Without one, the header would have no name at all.
+		if ( isset( $mods['header_textcolor'] ) && 'blank' === $mods['header_textcolor'] && empty( $mods['custom_logo'] ) && ! get_theme_mod( 'custom_logo' ) ) {
+			unset( $mods['header_textcolor'] );
+		}
+
+		$mods = self::new_ids( $mods, $state );
 		$mods = self::by_name( $mods, isset( $config['customizer_data_update'] ) ? (array) $config['customizer_data_update'] : array() );
+
+		if ( ! empty( $config['exact'] ) ) {
+			$mods            = self::exact( $mods, $config['exact'] );
+			$data['options'] = self::left_out( isset( $data['options'] ) ? (array) $data['options'] : array(), $config['exact'] );
+			$data['options'] = array_merge( $data['options'], isset( $config['exact']['options'] ) ? (array) $config['exact']['options'] : array() );
+		}
 
 		// Menus: by id, then by the name in the file of the site.
 		$places = array();
@@ -104,9 +114,15 @@ final class Setup {
 			set_theme_mod( $key, $value );
 		}
 
-		foreach ( isset( $data['options'] ) ? (array) $data['options'] : array() as $name => $value ) {
+		foreach ( self::new_ids( isset( $data['options'] ) ? (array) $data['options'] : array(), $state ) as $name => $value ) {
 			if ( 'site_icon' === $name ) {
 				$value = (int) $importer->map_ids( $value );
+			}
+
+			// Gutentor keeps the signs of post formats in one option since version 3.
+			if ( 0 === strpos( $name, 'gutentor-pf-' ) && function_exists( 'gutentor_get_options' ) ) {
+				$value = array_merge( (array) get_option( 'gutentor_settings_options', array() ), array( substr( $name, 9 ) => $value ) );
+				$name  = 'gutentor_settings_options';
 			}
 
 			if ( self::may_set_option( $name ) && $value ) {
@@ -121,13 +137,74 @@ final class Setup {
 	}
 
 	/**
-	 * A starter site may set options of its theme and of its shop, and nothing else.
+	 * Settings that name a page or a category by its number, also those within a list of settings.
+	 *
+	 * @param array $values
+	 * @param array $state Of the importer.
+	 * @return array
+	 */
+	private static function new_ids( $values, $state ) {
+		$new = array();
+
+		foreach ( $values as $key => $value ) {
+			if ( is_array( $value ) && 'nav_menu_locations' !== $key ) {
+				$value = preg_match( self::TERM_KEY, (string) $key ) && wp_is_numeric_array( $value ) ? self::ids( $value, $state['terms'] ) : self::new_ids( $value, $state );
+			} elseif ( is_numeric( $value ) && $value > 0 && preg_match( self::TERM_KEY, (string) $key ) ) {
+				$value = self::ids( $value, $state['terms'] );
+			} elseif ( is_numeric( $value ) && $value > 0 && preg_match( self::PAGE_KEY, (string) $key ) && ! preg_match( '/per_page/', (string) $key ) ) {
+				$value = self::ids( $value, $state['posts'] );
+			} elseif ( preg_match( '/^(.+_category_color_|gutentor-cat-)(\d+)$/', (string) $key, $m ) && isset( $state['terms'][ (int) $m[2] ] ) ) {
+				// The number is in the name. Written to a new list, because the new number of one may be the old number of another.
+				$key = $m[1] . $state['terms'][ (int) $m[2] ];
+			}
+
+			$new[ $key ] = $value;
+		}
+
+		return $new;
+	}
+
+	/**
+	 * @param mixed $value An id or a list of them.
+	 * @param int[] $map   Old id => new id.
+	 * @return mixed
+	 */
+	private static function ids( $value, $map ) {
+		if ( is_array( $value ) ) {
+			return array_map(
+				static function ( $id ) use ( $map ) {
+					return self::ids( $id, $map );
+				},
+				$value
+			);
+		}
+
+		return is_numeric( $value ) && isset( $map[ (int) $value ] ) ? $map[ (int) $value ] : $value;
+	}
+
+	/**
+	 * Whether the owner shows a logo of their own. The logo of a demo, or one that was deleted, does not count.
+	 *
+	 * @return bool
+	 */
+	public static function has_logo() {
+		foreach ( array( get_theme_mod( 'custom_logo' ), get_option( 'site_logo' ) ) as $id ) {
+			if ( $id && get_post( (int) $id ) && ! get_post_meta( (int) $id, Content::META, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * A starter site may set options of its theme and of its shop, and nothing else. A key for maps belongs to the demo.
 	 *
 	 * @param string $name
 	 * @return bool
 	 */
 	private static function may_set_option( $name ) {
-		$no = array( 'woocommerce_demo_store', 'woocommerce_demo_store_notice', 'woocommerce_terms_page_id', 'users_can_register', 'default_role', 'siteurl', 'home', 'admin_email', 'active_plugins', 'template', 'stylesheet' );
+		$no = array( 'woocommerce_demo_store', 'woocommerce_demo_store_notice', 'woocommerce_terms_page_id', 'users_can_register', 'default_role', 'siteurl', 'home', 'admin_email', 'active_plugins', 'template', 'stylesheet', 'gutentor_map_api' );
 
 		if ( in_array( $name, $no, true ) ) {
 			return false;
@@ -142,6 +219,88 @@ final class Setup {
 		}
 
 		return false;
+	}
+
+	/**
+	 * What the live demo has and its export has not.
+	 *
+	 * @param array $mods
+	 * @param array $exact See Themes/mantrabrain.php.
+	 * @return array
+	 */
+	private static function exact( $mods, $exact ) {
+		$mods = array_merge( self::left_out( $mods, $exact ), isset( $exact['settings'] ) ? (array) $exact['settings'] : array() );
+
+		foreach ( isset( $exact['terms'] ) ? (array) $exact['terms'] : array() as $key => $name ) {
+			$term = get_term_by( 'name', (string) $name, 'category' );
+
+			if ( $term ) {
+				$mods[ $key ] = $term->term_id;
+			}
+		}
+
+		foreach ( isset( $exact['term_colors'] ) ? (array) $exact['term_colors'] : array() as $start => $colors ) {
+			foreach ( (array) $colors as $name => $color ) {
+				$term = get_term_by( 'name', (string) $name, 'category' );
+
+				if ( $term && sanitize_hex_color( $color ) ) {
+					$mods[ $start . $term->term_id ] = $color;
+				}
+			}
+		}
+
+		return $mods;
+	}
+
+	/**
+	 * @param array $values
+	 * @param array $exact
+	 * @return array
+	 */
+	private static function left_out( $values, $exact ) {
+		foreach ( isset( $exact['leave_out'] ) ? (array) $exact['leave_out'] : array() as $start ) {
+			foreach ( array_keys( $values ) as $key ) {
+				if ( $start && 0 === strpos( (string) $key, (string) $start ) ) {
+					unset( $values[ $key ] );
+				}
+			}
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Some demos are written in another language, from right to left. Without that language the theme lays them out wrongly.
+	 * Those who work in the dashboard keep the language they have there now.
+	 *
+	 * @param string $locale
+	 * @return string What to tell the owner.
+	 */
+	public static function language( $locale ) {
+		if ( ! $locale || get_locale() === $locale ) {
+			return '';
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
+
+		if ( ! in_array( $locale, get_available_languages(), true ) && ( ! wp_can_install_language_pack() || ! wp_download_language_pack( $locale ) ) ) {
+			return __( 'This demo is written in another language, and its language files could not be installed. Choose the language in Settings > General to get the same layout.', 'blocklify-ai' );
+		}
+
+		$now = get_locale();
+
+		foreach ( get_users( array( 'capability' => 'edit_posts', 'number' => 100, 'fields' => 'ID' ) ) as $id ) {
+			if ( '' === (string) get_user_meta( $id, 'locale', true ) ) {
+				update_user_meta( $id, 'locale', $now );
+				Extras::add( Content::record(), 'locale', $id, $now );
+			}
+		}
+
+		Backup::add_option( 'WPLANG' );
+		update_option( 'WPLANG', $locale );
+
+		return __( 'Your website now has the language and the reading direction of the demo. Your dashboard keeps its language. You can change both in Settings > General and in your profile.', 'blocklify-ai' );
 	}
 
 	/**
@@ -226,8 +385,9 @@ final class Setup {
 	 *
 	 * @param array $site
 	 * @param array $parts
+	 * @param string $about Tagline of the demo.
 	 */
-	public static function reading( $site, $parts ) {
+	public static function reading( $site, $parts, $about = '' ) {
 		$options = isset( $site['config']['core_options'] ) ? (array) $site['config']['core_options'] : array();
 
 		if ( $parts['pages'] ) {
@@ -248,6 +408,11 @@ final class Setup {
 		}
 
 		if ( $parts['identity'] ) {
+			// "Just another WordPress site" says nothing.
+			if ( $about && 'Just another WordPress site' !== $about ) {
+				$options += array( 'blogdescription' => $about );
+			}
+
 			foreach ( array( 'blogname', 'blogdescription' ) as $name ) {
 				if ( ! empty( $options[ $name ] ) ) {
 					update_option( $name, Text::line( $options[ $name ] ) );
@@ -338,23 +503,15 @@ final class Setup {
 			$widget['content'] = $importer->content( $widget['content'] );
 		}
 
-		foreach ( $widget as $key => $value ) {
-			if ( ! is_numeric( $value ) || $value < 1 ) {
-				continue;
-			}
-
-			$kind = '';
-
-			if ( 'nav_menu' === $key || preg_match( '/(^|_)(category|cat|term)(_id)?$/', $key ) ) {
-				$kind = 'terms';
-			} elseif ( preg_match( '/(^|_)(page|page_id|attachment_id|image_id)$/', $key ) ) {
-				$kind = 'posts';
-			}
-
-			if ( $kind && isset( $state[ $kind ][ (int) $value ] ) ) {
-				$widget[ $key ] = $state[ $kind ][ (int) $value ];
-			}
+		if ( isset( $widget['nav_menu'] ) ) {
+			$widget['nav_menu'] = self::ids( $widget['nav_menu'], $state['terms'] );
 		}
+		if ( isset( $widget['ids'] ) ) {
+			// Pictures of a gallery.
+			$widget['ids'] = is_array( $widget['ids'] ) ? $importer->map_ids( $widget['ids'] ) : self::ids( $widget['ids'], $state['posts'] );
+		}
+
+		$widget = self::new_ids( $widget, $state );
 
 		$names = isset( $config['widgets_data_update'] ) ? (array) $config['widgets_data_update'] : array();
 

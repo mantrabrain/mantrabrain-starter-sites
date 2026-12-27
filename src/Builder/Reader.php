@@ -78,7 +78,7 @@ final class Reader {
 			array(
 				'timeout'             => $timeout,
 				'limit_response_size' => 2 * MB_IN_BYTES,
-				'user-agent'          => 'Mozilla/5.0 (compatible; Blocklify AI)',
+				'user-agent'          => 'Mozilla/5.0 (compatible; Blocklify)',
 				'headers'             => array( 'accept' => 'text/html' ),
 			)
 		);

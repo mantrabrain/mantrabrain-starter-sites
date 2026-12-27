@@ -250,7 +250,7 @@ final class Partners {
 			return $work();
 		} catch ( \Throwable $e ) {
 			if ( \Blocklify\Core\Settings::get( 'debug_log' ) ) {
-				error_log( 'Blocklify AI: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Switched on in the settings.
+				error_log( 'Blocklify: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions -- Switched on in the settings.
 			}
 
 			return $else;

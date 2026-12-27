@@ -1,6 +1,6 @@
 # Design system of the screens
 
-All screens of Blocklify AI in the admin area share `assets/app.css`. The values stand at its top as custom properties.
+All screens of Blocklify in the admin area share `assets/app.css`. The values stand at its top as custom properties.
 Use them instead of numbers; a new screen then looks like the others, in light and dark.
 
 ## Values

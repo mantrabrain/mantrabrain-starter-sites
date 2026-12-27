@@ -763,7 +763,7 @@ final class Messages {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
 			$days = (int) Settings::get( 'form_days' );
 			wp_add_privacy_policy_content(
-				'Blocklify AI',
+				'Blocklify',
 				'<p>' . esc_html__( 'When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP).', 'blocklify-ai' ) . ' '
 				. esc_html( self::services() )
 				/* translators: %d: number of days */

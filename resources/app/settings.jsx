@@ -7,8 +7,8 @@ const tabs = [
 	[ 'general', __( 'General', 'blocklify-ai' ), 'sliders-horizontal', __( 'How the studio looks and what a launch does.', 'blocklify-ai' ) ],
 	[ 'business', __( 'Your business', 'blocklify-ai' ), 'store', __( 'New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own.', 'blocklify-ai' ) ],
 	[ 'forms', __( 'Forms', 'blocklify-ai' ), 'mail', __( 'Where messages go, your newsletter, and protection against spam.', 'blocklify-ai' ) ],
-	[ 'ai', __( 'AI', 'blocklify-ai' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) ],
-	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify AI. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) ],
+	[ 'ai', __( 'AI', 'blocklify-ai' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Blocklify adds no cost and sends nothing until you press an AI button.', 'blocklify-ai' ) ],
+	[ 'theme', __( 'Theme and editor', 'blocklify-ai' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Blocklify. Its demos are under Starter sites.', 'blocklify-ai' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'blocklify-ai' ), boot.theme.name ) ],
 	[ 'import', __( 'Import', 'blocklify-ai' ), 'download', __( 'How the demo of a theme comes to your site.', 'blocklify-ai' ) ],
 	[ 'people', __( 'Permissions', 'blocklify-ai' ), 'users', __( 'Imports, undo and these settings always need an administrator.', 'blocklify-ai' ) ],
 	[ 'advanced', __( 'History and advanced', 'blocklify-ai' ), 'settings', __( 'What is kept, and help for finding a fault.', 'blocklify-ai' ) ],
@@ -37,7 +37,7 @@ export const Settings = ( { args } ) => {
 			update( { ...data, theme: data.settings.admin_theme } );
 			setDraft( data.settings );
 			boot.page_status = data.settings.page_status;
-			boot.import = { identity: data.settings.import_identity, clean: data.settings.import_clean };
+			boot.import = { ...boot.import, identity: data.settings.import_identity };
 			toast( __( 'Saved.', 'blocklify-ai' ) );
 		} catch ( e ) {
 			const wrong = Object.keys( e.data.fields || {} );
@@ -102,8 +102,7 @@ export const Settings = ( { args } ) => {
 						{ toggle( 'ai_editor', __( 'Show the Blocklify panel in the block editor', 'blocklify-ai' ), __( 'Sections and AI help for the block you have selected.', 'blocklify-ai' ) ) }
 					</> }
 					{ tab === 'import' && <>
-						{ toggle( 'import_clean', __( 'Remove earlier demo content', 'blocklify-ai' ), __( 'The start value for each import. You can change it there.', 'blocklify-ai' ) ) }
-						{ toggle( 'import_identity', __( 'Take the name and logo of the demo', 'blocklify-ai' ), __( 'Off keeps your site title, tagline and logo.', 'blocklify-ai' ) ) }
+						{ toggle( 'import_identity', __( 'Take the name and logo of the demo', 'blocklify-ai' ), __( 'Off keeps them when your site has a logo of its own. Without one, the header would stay empty, so the demo brings its own. You choose again at every import.', 'blocklify-ai' ) ) }
 						{ number( 'import_timeout', __( 'Seconds to wait for the demo server', 'blocklify-ai' ), __( 'Raise this when files often fail to load.', 'blocklify-ai' ) ) }
 						{ number( 'batch_seconds', __( 'Seconds of work in one step', 'blocklify-ai' ), __( 'Lower it when your server stops during imports. Higher is faster.', 'blocklify-ai' ) ) }
 						{ toggle( 'background', __( 'Go on when the page is closed', 'blocklify-ai' ), __( 'Uses the scheduled tasks of WordPress.', 'blocklify-ai' ) ) }
@@ -117,7 +116,7 @@ export const Settings = ( { args } ) => {
 						{ number( 'history_limit', __( 'Entries to keep in the history', 'blocklify-ai' ), __( 'Older ones can no longer be undone.', 'blocklify-ai' ) ) }
 						{ toggle( 'debug_log', __( 'Write errors to the PHP log', 'blocklify-ai' ), __( 'Helps support to find a fault. It never contains keys.', 'blocklify-ai' ) ) }
 						{ toggle( 'remove_data', __( 'Remove all data with the plugin', 'blocklify-ai' ), __( 'When you delete the plugin, its settings and AI keys always go. With this on, everything in the studio goes too: its websites and versions, the header and footer, your own fonts, the history and the messages of forms. The pages of your site and the entries of lists always stay.', 'blocklify-ai' ) ) }
-						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify AI %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
+						<p className="bk-muted">{ sprintf( /* translators: 1: version of the plugin, 2: version of WordPress */ __( 'Blocklify %1$s, WordPress %2$s', 'blocklify-ai' ), boot.version, boot.wp ) }</p>
 					</> }
 					<div className="bk-savebar"><span role="status">{ changed && __( 'Not saved yet', 'blocklify-ai' ) }</span>{ changed && <Button kind="ghost" onClick={ () => {
 						setDraft( settings );

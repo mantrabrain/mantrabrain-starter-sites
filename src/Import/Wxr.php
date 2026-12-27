@@ -58,6 +58,7 @@ final class Wxr {
 		$url  = trim( (string) $info->base_blog_url );
 		$data = array(
 			'url'   => untrailingslashit( $url ? $url : trim( (string) $info->base_site_url ) ),
+			'about' => trim( html_entity_decode( (string) $channel->description, ENT_QUOTES ) ),
 			'terms' => array(),
 			'posts' => array(),
 		);

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Blocklify AI
+ * Plugin Name: Blocklify
  * Plugin URI: https://wordpress.org/plugins/mantrabrain-starter-sites/
  * Description: AI Website Builder & Starter Sites Importer. Build, import, customize and launch WordPress sites with native blocks.
  * Version: 2.0.0
@@ -66,6 +66,6 @@ Blocklify\Core\Plugin::instance()->boot();
 function blocklify_ai_requirements_notice() {
 	if ( current_user_can( 'activate_plugins' ) ) {
 		/* translators: 1: PHP version, 2: WordPress version */
-		echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Blocklify AI needs PHP %1$s and WordPress %2$s or newer. It is switched off until then.', 'blocklify-ai' ), BLOCKLIFY_AI_MIN_PHP, BLOCKLIFY_AI_MIN_WP ) ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Blocklify needs PHP %1$s and WordPress %2$s or newer. It is switched off until then.', 'blocklify-ai' ), BLOCKLIFY_AI_MIN_PHP, BLOCKLIFY_AI_MIN_WP ) ) . '</p></div>';
 	}
 }

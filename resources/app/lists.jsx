@@ -558,7 +558,7 @@ const CodeDialog = ( { list, onClose } ) => {
 		}
 		toast( __( 'Copied.', 'blocklify-ai' ) );
 	} }>{ __( 'Copy', 'blocklify-ai' ) }</Button> }>
-		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Blocklify AI goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'blocklify-ai' ), list.slug + '.php' ) }</p>
+		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'blocklify-ai' ), list.slug + '.php' ) }</p>
 		{ error && <Notice kind="error">{ error }</Notice> }
 		<textarea id="bk-listcode" className="bk-code" readOnly rows={ 16 } value={ code } aria-label={ __( 'Code', 'blocklify-ai' ) } />
 	</Dialog>;

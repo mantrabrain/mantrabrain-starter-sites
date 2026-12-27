@@ -44,7 +44,7 @@ const App = () => {
 	const { theme, unread, history = [], lists } = useStore();
 	// Everybody sees the launches they have made; only administrators see all.
 	const allowed = ( t ) => ! t[ 2 ] || boot.can[ t[ 2 ] ] || ( t[ 0 ] === 'history' && history.length > 0 );
-	const full = [ 'new', 'studio' ].includes( screen );
+	const full = [ 'new', 'studio' ].includes( screen ) || ( screen === 'sites' && !! rest[ 0 ] );
 
 	useEffect( () => {
 		const root = document.getElementById( 'blocklify-ai' );
@@ -93,8 +93,8 @@ const App = () => {
 		<div className={ cx( 'bk-app', full && 'is-full' ) }>
 			{ ! full && (
 				<div className="bk-top">
-					<a className="bk-top__name" href="#/"><Logo />Blocklify AI</a>
-					<nav aria-label={ __( 'Blocklify AI', 'blocklify-ai' ) }>
+					<a className="bk-top__name" href="#/"><Logo />Blocklify</a>
+					<nav aria-label={ __( 'Blocklify', 'blocklify-ai' ) }>
 						{ tabs.filter( allowed ).map( ( [ id, name ] ) => (
 							<a key={ id } href={ '#/' + id } aria-current={ screen === id ? 'page' : undefined }>{ name }{ id === 'messages' && unread > 0 && <b className="bk-count"><span aria-hidden="true">{ unread > 99 ? '99+' : unread }</span><span className="screen-reader-text">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</span></b> }</a>
 						) ) }

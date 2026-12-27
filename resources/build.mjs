@@ -81,7 +81,7 @@ const options = {
 	minifySyntax: true,
 	minifyWhitespace: true,
 	legalComments: 'none',
-	banner: { js: '/* Blocklify AI. Source: resources/app in https://github.com/mantrabrain/mantrabrain-starter-sites */' },
+	banner: { js: '/* Blocklify. Source: resources/app in https://github.com/mantrabrain/mantrabrain-starter-sites */' },
 	plugins: [ globals ],
 	logLevel: 'info',
 };

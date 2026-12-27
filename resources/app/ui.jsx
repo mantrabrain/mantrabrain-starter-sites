@@ -12,10 +12,12 @@ export const Icon = ( { name, size = 18 } ) => (
 
 export const Spinner = ( { size = 18 } ) => <span className="bk-spin"><Icon name="loader-circle" size={ size } /></span>;
 
+/* A page made of blocks, a header, a side and a content, that together are a B. */
 export const Logo = () => (
 	<svg className="bk-logo" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-		<rect width="28" height="28" rx="7" className="bk-logo__ground" />
-		<path d="M8 7h6.500a3.500 3.500 0 0 1 0 7H8zM8 14h8.500a3.500 3.500 0 0 1 0 7H8z" className="bk-logo__mark" />
+		<rect width="28" height="28" rx="7" fill="#0f7a55" />
+		<path d="M8.8 5h8.2a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-10.4a0.6 0.6 0 0 1-0.6-0.6v-4.6a2.8 2.8 0 0 1 2.8-2.8zM12.6 14h5.9a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-5.9a0.6 0.6 0 0 1-0.6-0.6v-7.8a0.6 0.6 0 0 1 0.6-0.6z" fill="#fff" />
+		<path d="M6.6 14h3.8a0.6 0.6 0 0 1 0.6 0.6v7.8a0.6 0.6 0 0 1-0.6 0.6h-1.6a2.8 2.8 0 0 1-2.8-2.8v-5.6a0.6 0.6 0 0 1 0.6-0.6z" fill="#ffc34d" />
 	</svg>
 );
 
@@ -156,6 +158,10 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 			data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }
 			aria-labelledby={ id }
 			onCancel={ ( e ) => {
+				// React passes on what happens in a dialog that was opened from this one.
+				if ( e.target !== ref.current ) {
+					return;
+				}
 				e.preventDefault();
 				! locked && onClose();
 			} }

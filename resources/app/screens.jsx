@@ -160,6 +160,7 @@ const kinds = { import: __( 'Theme demo', 'blocklify-ai' ), kit: __( 'Launch', '
 export const countNames = {
 	page: __( 'Pages', 'blocklify-ai' ),
 	post: __( 'Posts', 'blocklify-ai' ),
+	trip: __( 'Trips', 'blocklify-ai' ),
 	product: __( 'Products', 'blocklify-ai' ),
 	attachment: __( 'Photos', 'blocklify-ai' ),
 	nav_menu_item: __( 'Menu entries', 'blocklify-ai' ),
@@ -242,6 +243,11 @@ export const History = () => {
 	);
 };
 
+const titles = ( list ) => list.slice( 0, 4 ).map( ( t ) => `“${ t || __( '(no title)', 'blocklify-ai' ) }”` ).join( ', ' ) + ( list.length > 4 ? ' ' + sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), list.length - 4 ) : '' );
+/* What an undo removes, and what it leaves alone, in words. */
+export const goneOf = ( look ) => Object.entries( look.gone ).filter( ( [ , n ] ) => n ).map( ( [ k, n ] ) => `${ countNames[ k ] || look.names[ k ] || __( 'Other content', 'blocklify-ai' ) }: ${ n }` );
+export const stayOf = ( look ) => [ ...( look.stay.length ? [ titles( look.stay ) ] : [] ), ...look.own ];
+
 /* Says what goes and what stays before anything happens. */
 export const UndoDialog = ( { item, onClose } ) => {
 	const [ look, setLook ] = useState( null );
@@ -263,9 +269,8 @@ export const UndoDialog = ( { item, onClose } ) => {
 			setBusy( false );
 		}
 	};
-	const names = ( list ) => list.slice( 0, 4 ).map( ( t ) => `“${ t || __( '(no title)', 'blocklify-ai' ) }”` ).join( ', ' ) + ( list.length > 4 ? ' ' + sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), list.length - 4 ) : '' );
-	const gone = look ? Object.entries( look.gone ).filter( ( [ , n ] ) => n ).map( ( [ k, n ] ) => `${ countNames[ k ] || look.names[ k ] || __( 'Other content', 'blocklify-ai' ) }: ${ n }` ) : [];
-	const stay = look ? [ ...( look.stay.length ? [ names( look.stay ) ] : [] ), ...look.own ] : [];
+	const gone = look ? goneOf( look ) : [];
+	const stay = look ? stayOf( look ) : [];
 	return (
 		<Confirm title={ sprintf( isLaunch ? /* translators: %s: name of a website */ __( 'Undo the launch of "%s"?', 'blocklify-ai' ) : __( 'Undo "%s"?', 'blocklify-ai' ), item.title ) } yes={ __( 'Undo', 'blocklify-ai' ) } danger disabled={ ! look || !! look.theme } onClose={ onClose } onYes={ () => undoRecord( item.id ) }>
 			{ ! look && ! error && <p><Spinner /> { __( 'Looking at what would change', 'blocklify-ai' ) }</p> }
@@ -273,7 +278,7 @@ export const UndoDialog = ( { item, onClose } ) => {
 			{ look && look.theme && <Notice kind="warning" action={ boot.can.import && <Button small busy={ busy } onClick={ activate }>{ sprintf( /* translators: %s: name of a theme */ __( 'Activate %s', 'blocklify-ai' ), look.theme.name ) }</Button> }>{ sprintf( /* translators: %s: name of a theme */ __( 'The earlier setup belongs to the theme %s. Activate it first. You can change back to the present theme afterwards.', 'blocklify-ai' ), look.theme.name ) }</Notice> }
 			{ look && <ul className="bk-will">
 				{ gone.length > 0 && <li><Icon name="trash-2" /><span><strong>{ __( 'Is removed:', 'blocklify-ai' ) }</strong> { gone.join( ', ' ) }</span></li> }
-				{ look.back.length > 0 && <li><Icon name="undo-2" /><span><strong>{ __( 'Goes back to what it was:', 'blocklify-ai' ) }</strong> { names( look.back ) }</span></li> }
+				{ look.back.length > 0 && <li><Icon name="undo-2" /><span><strong>{ __( 'Goes back to what it was:', 'blocklify-ai' ) }</strong> { titles( look.back ) }</span></li> }
 				{ look.setup && <li><Icon name="undo-2" /><span><strong>{ __( 'Goes back to what it was:', 'blocklify-ai' ) }</strong> { __( 'menus, front page and design', 'blocklify-ai' ) }</span></li> }
 				{ look.later > 0 && <li><Icon name="history" /><span>{ sprintf( _n( '%d page stays, because a later launch has changed it. Undo that one to go back further.', '%d pages stay, because a later launch has changed them. Undo that one to go back further.', look.later, 'blocklify-ai' ), look.later ) }</span></li> }
 				{ stay.length > 0 && <li><Icon name="shield-check" /><span><strong>{ __( 'Stays, because you changed it:', 'blocklify-ai' ) }</strong> { stay.join( ', ' ) }</span></li> }

@@ -1066,7 +1066,7 @@ final class Lists {
 			$rows .= "\t\t" . $quote( Values::PREFIX . $key ) . ' => ' . $quote( $field['label'] ) . ",\n";
 		}
 
-		return "<?php\n/**\n * Plugin Name: " . str_replace( array( '*', '?>' ), '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Blocklify AI, with their pages and facts.\n */\n\n"
+		return "<?php\n/**\n * Plugin Name: " . str_replace( array( '*', '?>' ), '', $list['many'] ) . "\n * Description: Keeps the entries that were written with Blocklify, with their pages and facts.\n */\n\n"
 			. "add_action( 'init', function () {\n"
 			. "\tif ( post_type_exists( $type ) ) {\n\t\treturn;\n\t}\n"
 			. "\tregister_taxonomy( $group, $type, array( 'label' => " . $quote( $list['group'] ) . ", 'hierarchical' => true, 'show_in_rest' => true, 'rewrite' => array( 'slug' => " . $quote( $list['slug'] . '/category' ) . ", 'with_front' => false ) ) );\n"

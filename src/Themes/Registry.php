@@ -109,7 +109,7 @@ final class Registry {
 		$themes = self::themes();
 
 		foreach ( array( get_stylesheet(), get_template() ) as $slug ) {
-			if ( isset( $themes[ $slug ] ) ) {
+			if ( isset( $themes[ $slug ] ) && empty( $themes[ $slug ]['child_of'] ) ) {
 				return array_merge( array( 'slug' => $slug ), $themes[ $slug ] );
 			}
 		}
@@ -201,6 +201,7 @@ final class Registry {
 				'title'       => $slug,
 				'description' => '',
 				'theme'       => '',
+				'language'    => '',
 				'type'        => 'business',
 				'categories'  => array(),
 				'builder'     => array( 'blocks' ),
@@ -225,7 +226,7 @@ final class Registry {
 		);
 
 		// What comes from a file or from another plugin is checked before it reaches a screen.
-		foreach ( array( 'title', 'description', 'theme', 'type', 'content', 'widgets', 'customizer', 'ambikly', 'notice' ) as $name ) {
+		foreach ( array( 'title', 'description', 'theme', 'language', 'type', 'content', 'widgets', 'customizer', 'ambikly', 'notice' ) as $name ) {
 			$site[ $name ] = is_scalar( $site[ $name ] ) ? (string) $site[ $name ] : '';
 		}
 		foreach ( array( 'screenshot', 'preview_url', 'buy_url' ) as $name ) {
@@ -263,6 +264,12 @@ final class Registry {
 		// A Pro theme takes the sites of its free theme.
 		$fits               = ! $site['theme'] || in_array( $site['theme'], array( $template, get_stylesheet() ), true );
 		$fits               = $fits || ( isset( $themes[ $template ]['folder'], $themes[ $site['theme'] ]['folder'] ) && $themes[ $template ]['folder'] && $themes[ $template ]['folder'] === $themes[ $site['theme'] ]['folder'] );
+
+		// The demo of a child theme looks right only in that one.
+		if ( ! empty( $themes[ $site['theme'] ]['child_of'] ) ) {
+			$fits = get_stylesheet() === $site['theme'];
+		}
+
 		$site['fits_theme'] = $fits;
 
 		$has_pro        = $fits && apply_filters( 'mantrabrain_starter_sites_pro_demo_import', false !== strpos( $template, '-pro' ) );
@@ -270,6 +277,16 @@ final class Registry {
 		$site['rank']   = $site['theme'] ? ( $fits ? 0 : 2 ) : 1;
 
 		return $site;
+	}
+
+	/**
+	 * @param string $locale For example ar or de_DE.
+	 * @return string Its name in the language of the reader, where PHP knows it.
+	 */
+	private static function language_name( $locale ) {
+		$name = class_exists( 'Locale' ) ? (string) \Locale::getDisplayLanguage( $locale, get_user_locale() ) : '';
+
+		return $name && $name !== $locale ? $name : ( 'ar' === $locale ? __( 'Arabic', 'blocklify-ai' ) : $locale );
 	}
 
 	/**
@@ -291,6 +308,8 @@ final class Registry {
 		} else {
 			$data['theme_status'] = 'active';
 		}
+
+		$data['language'] = $site['language'] && get_locale() !== $site['language'] ? self::language_name( $site['language'] ) : '';
 
 		if ( 'kit' === $site['kind'] ) {
 			$data['pages'] = wp_list_pluck( $site['pages'], 'title' );

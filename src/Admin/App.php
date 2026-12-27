@@ -52,10 +52,10 @@ final class App {
 			return;
 		}
 
-		add_menu_page( 'Blocklify AI', 'Blocklify AI', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
+		add_menu_page( 'Blocklify', 'Blocklify', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
 
 		// The screens have addresses of their own behind the #.
-		add_submenu_page( self::SLUG, 'Blocklify AI', __( 'Home', 'blocklify-ai' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
+		add_submenu_page( self::SLUG, 'Blocklify', __( 'Home', 'blocklify-ai' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
 		add_submenu_page( self::SLUG, '', __( 'My websites', 'blocklify-ai' ), 'edit_pages', self::link( 'websites' ), '', 1 );
 		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'blocklify-ai' ), 'edit_pages', self::link( 'sites' ), '', 2 );
 		if ( Access::manage() ) {
@@ -79,7 +79,7 @@ final class App {
 	 * @return string
 	 */
 	private static function icon() {
-		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M3 2h8a3 3 0 0 1 3 3v2h1a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1.500 2.500v4h6A1 1 0 0 0 11.500 7.500V5.500a1 1 0 0 0-1-1zm0 6.500v4.500h10a1 1 0 0 0 1-1V10.500a1 1 0 0 0-1-1h-1.200A3 3 0 0 1 11 11z"/></svg>';
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M4.2 2h8.3a3.5 3.5 0 0 1 3.5 3.5v0a3.5 3.5 0 0 1-3.5 3.5h-10a0.5 0.5 0 0 1-0.5-0.5v-4.3a2.2 2.2 0 0 1 2.2-2.2zM2.5 10h3a0.5 0.5 0 0 1 0.5 0.5v7a0.5 0.5 0 0 1-0.5 0.5h-1.3a2.2 2.2 0 0 1-2.2-2.2v-5.3a0.5 0.5 0 0 1 0.5-0.5zM7.5 10h6.5a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-6.5a0.5 0.5 0 0 1-0.5-0.5v-7a0.5 0.5 0 0 1 0.5-0.5z"/></svg>';
 
 		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An icon.
 	}
@@ -118,7 +118,7 @@ final class App {
 	 * @return string
 	 */
 	private static function news() {
-		return __( 'MantraBrain Starter Sites is now called Blocklify AI. Your site has not changed.', 'blocklify-ai' );
+		return __( 'MantraBrain Starter Sites is now called Blocklify. Your site has not changed.', 'blocklify-ai' );
 	}
 
 	/**
@@ -140,7 +140,7 @@ final class App {
 	 * The place the app fills.
 	 */
 	public static function screen() {
-		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify AI needs JavaScript. Switch it on in your browser and reload this page.', 'blocklify-ai' ) . '</p></noscript></div>';
+		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify needs JavaScript. Switch it on in your browser and reload this page.', 'blocklify-ai' ) . '</p></noscript></div>';
 	}
 
 	/**
@@ -348,7 +348,7 @@ final class App {
 			'settings'    => Access::manage() ? Settings::all() : array( 'admin_theme' => Settings::get( 'admin_theme' ) ),
 			'admin_theme' => Settings::get( 'admin_theme' ),
 			'page_status' => Settings::get( 'page_status' ),
-			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'clean' => Settings::get( 'import_clean' ) ),
+			'import'      => array( 'identity' => Settings::get( 'import_identity' ), 'has_logo' => \Blocklify\Import\Setup::has_logo(), 'is_covered' => \Blocklify\Builder\Frame::covers_theme() ),
 			'ai'          => self::ai(),
 			'forms'       => Access::manage() ? self::forms() : null,
 			'sites'       => Sites::for_screen(),

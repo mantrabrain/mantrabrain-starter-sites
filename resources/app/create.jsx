@@ -324,7 +324,7 @@ const FromAi = () => {
 				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
 				<i className="bk-create__mark"><Icon name="sparkles" size={ 26 } /></i>
 				<h1>{ __( 'The AI needs a provider first', 'blocklify-ai' ) }</h1>
-				<p>{ __( 'Blocklify AI works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'blocklify-ai' ) }</p>
+				<p>{ __( 'Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'blocklify-ai' ) }</p>
 				<div className="bk-row">
 					{ boot.can.manage ? <Button kind="primary" href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask an administrator of this site to set one up.', 'blocklify-ai' ) }</Notice> }
 					<Button href="#/new/design">{ __( 'Start with a design instead', 'blocklify-ai' ) }</Button>

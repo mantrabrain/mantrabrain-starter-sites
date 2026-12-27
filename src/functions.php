@@ -19,7 +19,7 @@ function blocklify_ai_register_starter_site( $slug, $args ) {
 }
 
 /**
- * Tell Blocklify AI about a theme: its required and recommended plugins and its design defaults.
+ * Tell Blocklify about a theme: its required and recommended plugins and its design defaults.
  *
  * @param string $stylesheet Folder of the theme.
  * @param array  $args See docs/theme-integration.md.

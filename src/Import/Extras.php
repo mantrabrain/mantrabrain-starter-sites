@@ -1,7 +1,7 @@
 <?php
 /**
  * Remembers what an import made outside of posts and categories: product attributes of WooCommerce, and products and
- * categories of Ambikly, which has tables of its own. So these can be taken back, too.
+ * categories of Ambikly and trips of Yatra, which have tables of their own. So these can be taken back, too.
  *
  * @package Blocklify
  */
@@ -29,7 +29,7 @@ final class Extras {
 
 	/**
 	 * @param string $record
-	 * @param string $kind attribute, product or category.
+	 * @param string $kind attribute, product, category, trip, destination, activity, sample or locale (of a user).
 	 * @param int    $id
 	 * @param string $look What it looked like, to see later whether the owner has changed it.
 	 */
@@ -55,7 +55,21 @@ final class Extras {
 		while ( $list ) {
 			list( $kind, $id, $look ) = array_pop( $list );
 
-			$done = 'attribute' === $kind ? self::remove_attribute( $id ) : Ambikly::remove( $kind, $id, $look );
+			if ( 'attribute' === $kind ) {
+				$done = self::remove_attribute( $id );
+			} elseif ( 'locale' === $kind ) {
+				$done = 'removed';
+
+				if ( get_user_meta( $id, 'locale', true ) === $look ) {
+					delete_user_meta( $id, 'locale' );
+				}
+			} elseif ( 'sample' === $kind ) {
+				$done = Older::bring_sample_back( $id, $look );
+			} elseif ( in_array( $kind, array( 'trip', 'destination', 'activity' ), true ) ) {
+				$done = Older::remove( $kind, $id, $look );
+			} else {
+				$done = Ambikly::remove( $kind, $id, $look );
+			}
 
 			$notes[ $done ] = isset( $notes[ $done ] ) ? $notes[ $done ] + 1 : 1;
 

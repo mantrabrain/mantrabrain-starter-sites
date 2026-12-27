@@ -51,7 +51,6 @@ final class Settings {
 			'native_patterns'   => array( 'bool', true ),
 			// Demo import.
 			'import_identity'   => array( 'bool', false ),
-			'import_clean'      => array( 'bool', true ),
 			'import_timeout'    => array( 'int', 30, array( 5, 120 ) ),
 			// Performance.
 			'batch_seconds'     => array( 'int', 8, array( 2, 25 ) ),

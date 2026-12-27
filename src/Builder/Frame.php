@@ -319,6 +319,51 @@ final class Frame {
 	}
 
 	/**
+	 * Whether a website of the studio stands around the posts, the archives and the shop, in place of the theme.
+	 *
+	 * @return bool
+	 */
+	public static function covers_theme() {
+		$all    = get_option( self::OPTION );
+		$styles = get_option( \Blocklify\Design\Styles::OPTION );
+
+		return ( is_array( $all ) && ( ! empty( $all['everywhere'] ) || array_filter( array_column( isset( $all['notices'] ) ? $all['notices'] : array(), 'everywhere' ) ) ) ) || ( is_array( $styles ) && ! empty( $styles['whole_site'] ) );
+	}
+
+	/**
+	 * Give posts, archives and the shop back to the theme. The pages of the websites keep their own header and footer.
+	 *
+	 * @return bool Whether there was something to give back.
+	 */
+	public static function uncover_theme() {
+		if ( ! self::covers_theme() ) {
+			return false;
+		}
+
+		self::change(
+			static function ( $all ) {
+				$all['everywhere'] = '';
+				$all['stamp']      = '';
+
+				foreach ( isset( $all['notices'] ) ? $all['notices'] : array() as $id => $row ) {
+					$all['notices'][ $id ]['everywhere'] = false;
+				}
+
+				return $all;
+			}
+		);
+
+		$styles = get_option( \Blocklify\Design\Styles::OPTION );
+
+		if ( is_array( $styles ) && ! empty( $styles['whole_site'] ) ) {
+			$styles['whole_site'] = false;
+			update_option( \Blocklify\Design\Styles::OPTION, $styles, true );
+		}
+
+		return true;
+	}
+
+	/**
 	 * @param array     $all
 	 * @param array     $site
 	 * @param bool|null $everywhere

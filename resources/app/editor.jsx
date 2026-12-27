@@ -13,7 +13,7 @@ const studioSections = every.filter( ( s ) => ! s.by_hand );
 
 const { PluginSidebar, PluginSidebarMoreMenuItem } = editorPackage.PluginSidebar ? editorPackage : editPost || {};
 
-const Mark = () => <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 2h8a3 3 0 0 1 3 3v2h1a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1.500 2.500v4h6A1 1 0 0 0 11.500 7.500V5.500a1 1 0 0 0-1-1zm0 6.500v4.500h10a1 1 0 0 0 1-1V10.500a1 1 0 0 0-1-1h-1.200A3 3 0 0 1 11 11z" /></svg>;
+const Mark = () => <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4.2 2h8.3a3.5 3.5 0 0 1 3.5 3.5v0a3.5 3.5 0 0 1-3.5 3.5h-10a0.5 0.5 0 0 1-0.5-0.5v-4.3a2.2 2.2 0 0 1 2.2-2.2zM2.5 10h3a0.5 0.5 0 0 1 0.5 0.5v7a0.5 0.5 0 0 1-0.5 0.5h-1.3a2.2 2.2 0 0 1-2.2-2.2v-5.3a0.5 0.5 0 0 1 0.5-0.5zM7.5 10h6.5a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-6.5a0.5 0.5 0 0 1-0.5-0.5v-7a0.5 0.5 0 0 1 0.5-0.5z" /></svg>;
 
 /* Blocks whose text the AI can write, and the attribute it is in. */
 const textIn = { 'core/paragraph': 'content', 'core/heading': 'content', 'core/list-item': 'content', 'core/button': 'text' };
@@ -116,8 +116,8 @@ const AiText = () => {
 };
 
 const Panel = () => <>
-	<PluginSidebarMoreMenuItem target="blocklify-ai" icon={ <Mark /> }>Blocklify AI</PluginSidebarMoreMenuItem>
-	<PluginSidebar name="blocklify-ai" title="Blocklify AI" icon={ <Mark /> }>
+	<PluginSidebarMoreMenuItem target="blocklify-ai" icon={ <Mark /> }>Blocklify</PluginSidebarMoreMenuItem>
+	<PluginSidebar name="blocklify-ai" title="Blocklify" icon={ <Mark /> }>
 		{ boot.studio && <PanelBody>
 			<p>{ __( 'This page comes from the studio. What you change here stays here: the studio then asks before it replaces the page.', 'blocklify-ai' ) }</p>
 			<Button variant="secondary" href={ boot.studio }>{ __( 'Edit in Studio', 'blocklify-ai' ) }</Button>

@@ -137,6 +137,11 @@ final class Remote {
 				continue;
 			}
 
+			$exact = isset( $theme['exact'][ $name ] ) ? $theme['exact'][ $name ] : array();
+			$exact = array_merge( $exact, isset( $demo['exact'] ) && is_array( $demo['exact'] ) ? $demo['exact'] : array() );
+
+			$demo['exact'] = $exact;
+
 			$uri  = self::uri() . $theme['folder'] . '/' . $name . '/';
 
 			$plugins = isset( $demo['plugins_list'] ) && is_array( $demo['plugins_list'] ) ? $demo['plugins_list'] : array();
@@ -148,7 +153,8 @@ final class Remote {
 				array(
 					'title'       => isset( $demo['title'] ) ? $demo['title'] : $name,
 					'description' => isset( $demo['description'] ) ? $demo['description'] : '',
-					'theme'       => $slug,
+					'theme'       => isset( $exact['theme'] ) && isset( Registry::themes()[ $exact['theme'] ] ) ? $exact['theme'] : $slug,
+					'language'    => isset( $exact['language'] ) && is_string( $exact['language'] ) && preg_match( '/^[a-z]{2,3}(_[A-Za-z0-9_]+)?$/', $exact['language'] ) ? $exact['language'] : '',
 					'type'        => isset( $demo['type'] ) ? sanitize_key( $demo['type'] ) : ( isset( $theme['type'] ) ? $theme['type'] : 'business' ),
 					'categories'  => array_values( array_diff( isset( $demo['category'] ) ? (array) $demo['category'] : array(), array( 'all' ) ) ),
 					'builder'     => isset( $demo['pagebuilder'] ) ? (array) $demo['pagebuilder'] : array( 'default' ),

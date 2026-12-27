@@ -103,7 +103,7 @@
 		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'blocklify-ai' ), description: __( 'Choose another icon, how large it is, and its colour.', 'blocklify-ai' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
 			return !! iconOf( a.className );
 		} } );
-		wp.blocks.updateCategory && wp.blocks.updateCategory( 'blocklify', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ), el( 'path', { d: 'M8 7h6.5a3.5 3.5 0 0 1 0 7H8zM8 14h8.5a3.5 3.5 0 0 1 0 7H8z', fill: 'none', stroke: '#fff', strokeWidth: 2.4, strokeLinejoin: 'round' } ) ) } );
+		wp.blocks.updateCategory && wp.blocks.updateCategory( 'blocklify', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ), el( 'path', { d: 'M8.8 5h8.2a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-10.4a0.6 0.6 0 0 1-0.6-0.6v-4.6a2.8 2.8 0 0 1 2.8-2.8zM12.6 14h5.9a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-5.9a0.6 0.6 0 0 1-0.6-0.6v-7.8a0.6 0.6 0 0 1 0.6-0.6z', fill: '#fff' } ), el( 'path', { d: 'M6.6 14h3.8a0.6 0.6 0 0 1 0.6 0.6v7.8a0.6 0.6 0 0 1-0.6 0.6h-1.6a2.8 2.8 0 0 1-2.8-2.8v-5.6a0.6 0.6 0 0 1 0.6-0.6z', fill: '#ffc34d' } ) ) } );
 		if ( ! wp.blocks.getBlockBindingsSource ) {
 			return;
 		}

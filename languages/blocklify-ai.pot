@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Blocklify AI 2.0.0\n"
+"Project-Id-Version: Blocklify 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mantrabrain-starter-sites\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T04:44:52+00:00\n"
+"POT-Creation-Date: 2026-12-27T06:19:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: mantrabrain-starter-sites.php
 #: assets/app.js:65
-msgid "Blocklify AI"
+msgid "Blocklify"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -43,7 +43,7 @@ msgstr ""
 #. translators: 1: PHP version, 2: WordPress version
 #: mantrabrain-starter-sites.php:69
 #, php-format
-msgid "Blocklify AI needs PHP %1$s and WordPress %2$s or newer. It is switched off until then."
+msgid "Blocklify needs PHP %1$s and WordPress %2$s or newer. It is switched off until then."
 msgstr ""
 
 #: src/Admin/App.php:58
@@ -87,7 +87,7 @@ msgid "See what is new"
 msgstr ""
 
 #: src/Admin/App.php:121
-msgid "MantraBrain Starter Sites is now called Blocklify AI. Your site has not changed."
+msgid "MantraBrain Starter Sites is now called Blocklify. Your site has not changed."
 msgstr ""
 
 #: src/Admin/App.php:130
@@ -95,7 +95,7 @@ msgid "Open"
 msgstr ""
 
 #: src/Admin/App.php:143
-msgid "Blocklify AI needs JavaScript. Switch it on in your browser and reload this page."
+msgid "Blocklify needs JavaScript. Switch it on in your browser and reload this page."
 msgstr ""
 
 #: src/Admin/App.php:360
@@ -1064,7 +1064,7 @@ msgstr ""
 msgid "Your theme has no place for a menu, so none was made."
 msgstr ""
 
-#: src/Builder/Frame.php:1012
+#: src/Builder/Frame.php:1057
 msgid "Skip to content"
 msgstr ""
 
@@ -1486,35 +1486,35 @@ msgstr ""
 msgid "The address leads from one page to the next without an end."
 msgstr ""
 
-#: src/Core/Settings.php:160
+#: src/Core/Settings.php:159
 msgid "The database of your site did not take it. It may be full; ask your host. Keep this window open, so that nothing is lost."
 msgstr ""
 
-#: src/Core/Settings.php:258
+#: src/Core/Settings.php:257
 msgid "Only an administrator of the network can set this address."
 msgstr ""
 
-#: src/Core/Settings.php:272
+#: src/Core/Settings.php:271
 msgid "Some settings need another look."
 msgstr ""
 
 #. translators: 1: smallest number, 2: largest number
-#: src/Core/Settings.php:295
+#: src/Core/Settings.php:294
 #, php-format
 msgid "Enter a number from %1$d to %2$d."
 msgstr ""
 
-#: src/Core/Settings.php:300
+#: src/Core/Settings.php:299
 msgid "Choose one of the options."
 msgstr ""
 
-#: src/Core/Settings.php:311
-#: src/Core/Settings.php:317
+#: src/Core/Settings.php:310
+#: src/Core/Settings.php:316
 #: src/Rest/Api.php:762
 msgid "Enter a full address that starts with https://"
 msgstr ""
 
-#: src/Core/Settings.php:321
+#: src/Core/Settings.php:320
 msgid "This is not an email address."
 msgstr ""
 
@@ -2168,7 +2168,7 @@ msgstr ""
 
 #. translators: %s: name of a post or an image
 #: src/Import/Ambikly.php:127
-#: src/Import/Importer.php:175
+#: src/Import/Importer.php:181
 #, php-format
 msgid "Left out \"%s\": the server stopped while importing it."
 msgstr ""
@@ -2181,16 +2181,16 @@ msgstr ""
 
 #. translators: 1: name of an image, 2: error
 #: src/Import/Ambikly.php:182
-#: src/Import/Importer.php:615
-#: src/Import/Job.php:1125
+#: src/Import/Importer.php:673
+#: src/Import/Job.php:1138
 #, php-format
 msgid "Could not fetch the image \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: 1: title of a post, 2: error
 #: src/Import/Ambikly.php:210
-#: src/Import/Importer.php:192
-#: src/Import/Importer.php:441
+#: src/Import/Importer.php:198
+#: src/Import/Importer.php:499
 #, php-format
 msgid "Could not import \"%1$s\": %2$s"
 msgstr ""
@@ -2265,16 +2265,16 @@ msgid "There is no earlier setup to go back to."
 msgstr ""
 
 #. translators: 1: name of a menu, 2: its new name
-#: src/Import/Importer.php:350
+#: src/Import/Importer.php:403
 #, php-format
 msgid "Your menu \"%1$s\" is now called \"%2$s\"."
 msgstr ""
 
-#: src/Import/Importer.php:707
+#: src/Import/Importer.php:765
 msgid "This type of file is not allowed on your site."
 msgstr ""
 
-#: src/Import/Importer.php:715
+#: src/Import/Importer.php:773
 msgid "The server did not answer."
 msgstr ""
 
@@ -2341,108 +2341,123 @@ msgstr ""
 msgid "Activate the theme %s first."
 msgstr ""
 
-#: src/Import/Job.php:318
+#: src/Import/Job.php:322
 #: src/Rest/Api.php:393
 msgid "This import cannot be undone."
 msgstr ""
 
-#: src/Import/Job.php:407
+#: src/Import/Job.php:411
 msgid "Another import or launch has not ended yet. Continue it or stop it first."
 msgstr ""
 
-#: src/Import/Job.php:431
+#: src/Import/Job.php:435
 msgid "There is nothing to continue."
 msgstr ""
 
-#: src/Import/Job.php:454
+#: src/Import/Job.php:458
 msgid "There is nothing to stop."
 msgstr ""
 
 #. translators: %s: name of a step
-#: src/Import/Job.php:645
+#: src/Import/Job.php:649
 #, php-format
 msgid "The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP."
 msgstr ""
 
-#: src/Import/Job.php:751
+#: src/Import/Job.php:755
 msgid "A file of this site is missing."
 msgstr ""
 
 #. translators: %s: error
-#: src/Import/Job.php:764
+#: src/Import/Job.php:768
 #, php-format
 msgid "The demo server could not be reached: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: src/Import/Job.php:771
+#: src/Import/Job.php:775
 #: src/Import/Remote.php:54
 #, php-format
 msgid "The demo server answered with error %d."
 msgstr ""
 
-#: src/Import/Job.php:776
+#: src/Import/Job.php:780
 msgid "A file of this site is too large to import."
 msgstr ""
 
-#: src/Import/Job.php:875
-#: src/Import/Job.php:938
+#: src/Import/Job.php:879
+#: src/Import/Job.php:942
 msgid "The uploads folder cannot be written to."
 msgstr ""
 
-#: src/Import/Job.php:897
+#: src/Import/Job.php:901
 msgid "This site has no file with design settings, so the design of your theme stays."
 msgstr ""
 
-#: src/Import/Job.php:915
+#: src/Import/Job.php:919
 msgid "This site has no readable widgets file, so no widgets were placed."
 msgstr ""
 
-#: src/Import/Job.php:926
+#: src/Import/Job.php:930
 msgid "This site has no file with products, so none were added."
 msgstr ""
 
-#: src/Import/Job.php:949
+#: src/Import/Job.php:953
 msgid "Your current setup could not be saved, so nothing was changed."
 msgstr ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:991
+#: src/Import/Job.php:995
 #, php-format
 msgid "%d items of the earlier demo stay, because you changed them or still use them."
 msgstr ""
 
 #. translators: 1: number of items, 2: type of content, for example product
-#: src/Import/Job.php:1010
-#: src/Import/Job.php:1109
+#: src/Import/Job.php:1014
 #, php-format
 msgid "%1$d items of the type \"%2$s\" were left out, because the plugin they belong to is not active."
 msgstr ""
 
-#: src/Import/Job.php:1061
+#: src/Import/Job.php:1065
 msgid "The downloaded files are gone. Undo this import and start again."
 msgstr ""
 
+#. translators: %s: title of a post
+#: src/Import/Job.php:1113
+#, php-format
+msgid "The sample post \"%s\" of WordPress is a draft now, so that it does not stand between the posts of the demo."
+msgstr ""
+
 #. translators: %d: number of menu entries
-#: src/Import/Job.php:1107
+#: src/Import/Job.php:1120
 #, php-format
 msgid "%d menu entries were left out, because their pages were not imported."
 msgstr ""
 
+#. translators: 1: number of items, 2: type of content, for example product
+#: src/Import/Job.php:1122
+#, php-format
+msgid "%1$d items of the type \"%2$s\" were left out, because no active plugin knows this type."
+msgstr ""
+
 #. translators: %d: number of images
-#: src/Import/Job.php:1140
+#: src/Import/Job.php:1153
 #, php-format
 msgid "%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there."
 msgstr ""
 
+#: src/Import/Job.php:1176
+msgid "Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back."
+msgstr ""
+
 #. translators: 1: name of a photo, 2: error
-#: src/Import/Job.php:1201
+#: src/Import/Job.php:1224
 #, php-format
 msgid "Could not add the photo \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Import/Job.php:1327
+#: src/Import/Job.php:1350
 #, php-format
 msgid "%d page stays as it is, because somebody changed it after the launch."
 msgid_plural "%d pages stay as they are, because somebody changed them after the launch."
@@ -2450,7 +2465,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:1340
+#: src/Import/Job.php:1363
 #, php-format
 msgid "%d item stays, because you changed it or still use it."
 msgid_plural "%d items stay, because you changed them or still use them."
@@ -2458,13 +2473,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products
-#: src/Import/Job.php:1344
+#: src/Import/Job.php:1367
 #, php-format
 msgid "%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there."
 msgstr ""
 
 #. translators: %s: list, for example "2 widgets, the tagline"
-#: src/Import/Job.php:1362
+#: src/Import/Job.php:1385
 #, php-format
 msgid "You have changed these since then, so they stay as they are: %s."
 msgstr ""
@@ -2490,8 +2505,16 @@ msgstr ""
 msgid "The demo server sent something that could not be read."
 msgstr ""
 
-#: src/Import/Setup.php:29
+#: src/Import/Setup.php:35
 msgid "The design settings of this site could not be read."
+msgstr ""
+
+#: src/Import/Setup.php:288
+msgid "This demo is written in another language, and its language files could not be installed. Choose the language in Settings > General to get the same layout."
+msgstr ""
+
+#: src/Import/Setup.php:303
+msgid "Your website now has the language and the reading direction of the demo. Your dashboard keeps its language. You can change both in Settings > General and in your profile."
 msgstr ""
 
 #: src/Import/Wxr.php:24
@@ -5959,6 +5982,10 @@ msgstr ""
 msgid "Write the price as a number, for example 24.50."
 msgstr ""
 
+#: src/Themes/Registry.php:289
+msgid "Arabic"
+msgstr ""
+
 #: templates/frame.php:23
 msgid "This page is not here"
 msgstr ""
@@ -6926,11 +6953,39 @@ msgstr ""
 
 #: assets/app.js:4
 #, js-format
-msgid "Whole websites to start from. The ones for %s come first."
+msgid "Demos of %s"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Whole websites to start from. The designs for every theme work with yours."
+msgid "The demo websites of your theme. Imported with their pages, posts, images and settings."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Designs for every theme"
+msgstr ""
+
+#: assets/app.js:4
+msgid "They bring their own look. You change them in the studio before anything goes live."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Demos of other themes"
+msgstr ""
+
+#: assets/app.js:4
+msgid "They need another theme, which you can install with one click."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Every theme"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Other themes"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Whole websites to start from. Open one to see it live, then take it with one click."
 msgstr ""
 
 #: assets/app.js:4
@@ -6938,11 +6993,12 @@ msgid "Look for new ones"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Restaurant, shop, travel …"
+msgid "Which sites"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Search starter sites"
+#, js-format
+msgid "All (%d)"
 msgstr ""
 
 #: assets/app.js:4
@@ -6954,23 +7010,11 @@ msgid "All kinds"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Which sites"
+msgid "Restaurant, shop, travel …"
 msgstr ""
 
 #: assets/app.js:4
-msgid "All sites"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Made for my theme"
-msgstr ""
-
-#: assets/app.js:4
-msgid "For every theme"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Free ones"
+msgid "Search starter sites"
 msgstr ""
 
 #: assets/app.js:4
@@ -6994,19 +7038,77 @@ msgid "Try another word, or begin with any design: every text and photo can be c
 msgstr ""
 
 #: assets/app.js:4
+#: assets/app.js:60
+#: assets/app.js:63
+msgid "See it live"
+msgstr ""
+
+#: assets/app.js:4
 msgid "In use"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Preview in my theme"
+#, js-format
+msgid "With %s"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Start with this one"
+msgid "Needs no plugin"
+msgstr ""
+
+#: assets/app.js:4
+#: assets/app.js:60
+#: assets/app.js:63
+msgid "Computer"
+msgstr ""
+
+#: assets/app.js:4
+#: assets/app.js:63
+msgid "Tablet"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Back to the starter sites"
+msgstr ""
+
+#: assets/app.js:4
+msgid "For every theme"
+msgstr ""
+
+#: assets/app.js:4
+#: assets/app.js:60
+#: assets/app.js:63
+msgid "Screen"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Open in a new tab"
+msgstr ""
+
+#: assets/app.js:4
+#: assets/app.js:5
+msgid "Import"
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "Live demo: %s"
+msgstr ""
+
+#: assets/app.js:4
+msgid "The live demo takes long to answer. You can import it all the same."
+msgstr ""
+
+#: assets/app.js:4
+msgid "The page is loading"
 msgstr ""
 
 #: assets/app.js:4
 msgid "It opens in the studio with your name and your theme. Nothing on your live site changes yet."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Start with this one"
 msgstr ""
 
 #: assets/app.js:4
@@ -7042,16 +7144,53 @@ msgid "Leave this off to keep your own site title, tagline and logo."
 msgstr ""
 
 #: assets/app.js:4
-msgid "Get ready"
+msgid "Language of the demo"
 msgstr ""
 
 #: assets/app.js:4
-#: assets/app.js:5
-msgid "Import"
+msgid "Also sets the reading direction. Your dashboard keeps its language."
 msgstr ""
 
 #: assets/app.js:4
-msgid "Live demo"
+msgid "Remove the earlier demo?"
+msgstr ""
+
+#: assets/app.js:4
+msgid "No, keep it and import"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Yes, remove it and import"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Your site still has demo content from an earlier import."
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "\"%1$s\", imported %2$s"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Nothing is left to remove."
+msgstr ""
+
+#: assets/app.js:4
+msgid "What is yours stays"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Your own pages, posts and photos, and demo content you have changed."
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "Here: %s"
+msgstr ""
+
+#: assets/app.js:4
+msgid "If you remove it, you cannot bring it back. If you keep it, the old and the new demo stand next to each other."
 msgstr ""
 
 #: assets/app.js:4
@@ -7059,15 +7198,15 @@ msgid "Get the Pro version"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Import this site"
-msgstr ""
-
-#: assets/app.js:4
 msgid "Set up the plugins and import"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Start the import"
+msgid "Import this site"
+msgstr ""
+
+#: assets/app.js:4
+msgid "One click takes everything back later."
 msgstr ""
 
 #: assets/app.js:4
@@ -7076,12 +7215,24 @@ msgid "Install and activate %s"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Another import or launch has not ended yet."
+msgid "Then you come back here and import the demo."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Compare"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Demo"
 msgstr ""
 
 #: assets/app.js:4
 #, js-format
 msgid "The demo of the theme %s with its pages, images, menus and settings."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Another import or launch has not ended yet."
 msgstr ""
 
 #: assets/app.js:4
@@ -7098,20 +7249,7 @@ msgid "Reading what is in it"
 msgstr ""
 
 #: assets/app.js:4
-#, js-format
-msgid "Pages (%d)"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Plugins it uses"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Nothing of yours is lost"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Your pages, posts and images stay. Menus, widgets and design settings are saved first, and one click takes everything back."
+msgid "What happens"
 msgstr ""
 
 #: assets/app.js:4
@@ -7120,6 +7258,47 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "It gets the front page and the design of the demo."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Nothing of yours is lost"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Your pages, posts and images stay. Menus, widgets and settings are saved first."
+msgstr ""
+
+#: assets/app.js:4
+msgid "The name and logo of the demo come along"
+msgstr ""
+
+#: assets/app.js:4
+msgid "So the header is as in the demo until you put your own there. Turn it off below to keep yours."
+msgstr ""
+
+#: assets/app.js:4
+#, js-format
+msgid "Your website changes to %s"
+msgstr ""
+
+#: assets/app.js:4
+msgid "The demo is written in it. Your dashboard keeps its language, and undo brings yours back."
+msgstr ""
+
+#: assets/app.js:4
+msgid "The theme gets header and footer back"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Now the website you made in the studio puts its own around your posts and archives. That would hide the design of the demo. Its pages stay as they are."
+msgstr ""
+
+#: assets/app.js:4
+msgid "There is demo content from an earlier import"
+msgstr ""
+
+#: assets/app.js:4
+msgid "Before the import starts, you are asked whether it goes or stays."
 msgstr ""
 
 #: assets/app.js:4
@@ -7155,11 +7334,12 @@ msgid "Install it, too"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Everything is imported. Choose only some of it"
+msgid "What you take"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Only some of it is imported"
+#, js-format
+msgid "Pages (%d)"
 msgstr ""
 
 #: assets/app.js:4
@@ -7168,14 +7348,6 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them."
-msgstr ""
-
-#: assets/app.js:4
-msgid "Remove demo content of earlier imports"
-msgstr ""
-
-#: assets/app.js:4
-msgid "Your own pages and posts are never removed, and neither is demo content you have changed."
 msgstr ""
 
 #: assets/app.js:4
@@ -7284,10 +7456,6 @@ msgid "Show all designs"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Compare"
-msgstr ""
-
-#: assets/app.js:4
 msgid "In the studio"
 msgstr ""
 
@@ -7319,7 +7487,7 @@ msgstr ""
 
 #: assets/app.js:4
 #, js-format
-msgid "Your site uses the font %s, which does not come with Blocklify AI. You can upload it in the studio under Design."
+msgid "Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design."
 msgstr ""
 
 #: assets/app.js:4
@@ -7682,7 +7850,7 @@ msgid "The AI needs a provider first"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Blocklify AI works with your own account at an AI service, so that you decide what it costs. Everything else works without it."
+msgid "Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it."
 msgstr ""
 
 #: assets/app.js:4
@@ -7878,7 +8046,7 @@ msgid "Where messages go, your newsletter, and protection against spam."
 msgstr ""
 
 #: assets/app.js:5
-msgid "You bring your own AI service and pay it directly. Blocklify AI adds no cost and sends nothing until you press an AI button."
+msgid "You bring your own AI service and pay it directly. Blocklify adds no cost and sends nothing until you press an AI button."
 msgstr ""
 
 #: assets/app.js:5
@@ -7887,7 +8055,7 @@ msgstr ""
 
 #: assets/app.js:5
 #, js-format
-msgid "Your theme %s is known to Blocklify AI. Its demos are under Starter sites."
+msgid "Your theme %s is known to Blocklify. Its demos are under Starter sites."
 msgstr ""
 
 #: assets/app.js:5
@@ -8002,19 +8170,11 @@ msgid "Sections and AI help for the block you have selected."
 msgstr ""
 
 #: assets/app.js:5
-msgid "Remove earlier demo content"
-msgstr ""
-
-#: assets/app.js:5
-msgid "The start value for each import. You can change it there."
-msgstr ""
-
-#: assets/app.js:5
 msgid "Take the name and logo of the demo"
 msgstr ""
 
 #: assets/app.js:5
-msgid "Off keeps your site title, tagline and logo."
+msgid "Off keeps them when your site has a logo of its own. Without one, the header would stay empty, so the demo brings its own. You choose again at every import."
 msgstr ""
 
 #: assets/app.js:5
@@ -8087,7 +8247,7 @@ msgstr ""
 
 #: assets/app.js:5
 #, js-format
-msgid "Blocklify AI %1$s, WordPress %2$s"
+msgid "Blocklify %1$s, WordPress %2$s"
 msgstr ""
 
 #: assets/app.js:5
@@ -8864,16 +9024,6 @@ msgid "A category"
 msgstr ""
 
 #: assets/app.js:60
-#: assets/app.js:63
-msgid "Screen"
-msgstr ""
-
-#: assets/app.js:60
-#: assets/app.js:63
-msgid "Computer"
-msgstr ""
-
-#: assets/app.js:60
 msgid "Your last changes are not saved yet, so the picture may be old. Check your connection."
 msgstr ""
 
@@ -9052,11 +9202,6 @@ msgstr ""
 
 #: assets/app.js:60
 msgid "Visitors see it after the launch."
-msgstr ""
-
-#: assets/app.js:60
-#: assets/app.js:63
-msgid "See it live"
 msgstr ""
 
 #: assets/app.js:60
@@ -9358,7 +9503,7 @@ msgstr ""
 
 #: assets/app.js:63
 #, js-format
-msgid "The entries are ordinary content of your WordPress and stay when Blocklify AI goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts."
+msgid "The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts."
 msgstr ""
 
 #: assets/app.js:63
@@ -9844,10 +9989,6 @@ msgstr ""
 
 #: assets/app.js:63
 msgid "Something should be different on a small screen? Look at it there, and change it there."
-msgstr ""
-
-#: assets/app.js:63
-msgid "Tablet"
 msgstr ""
 
 #: assets/app.js:63
