@@ -14,6 +14,10 @@ Build your whole website in one studio. Start from a ready template or your own 
 
 **Mantrio takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, writes normal WordPress blocks, and has no paid version that keeps the good parts back.
 
+See it in 73 seconds:
+
+https://www.youtube.com/watch?v=hD9RzIz-gEM
+
 It was called MantraBrain Starter Sites before version 2.0. The demo import is still here, and better.
 
 = In short =
@@ -378,6 +382,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * Fixed: the studio works when WordPress and the website have different addresses, such as with and without www.
 * Fixed: "Before and after" without photos showed visitors a lone handle.
 * Fixed: some themes drew a line right under the texts of "Entries of any kind".
+* New: a short film on the plugin page shows what Mantrio does.
 
 = 2.0.1 =
 * Improved: WordPress.org now lists all nine blocks of the plugin, each with its icon and what it does. It showed only one.
