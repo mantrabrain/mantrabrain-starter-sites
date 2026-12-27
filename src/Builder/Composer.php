@@ -25,6 +25,7 @@ defined( 'ABSPATH' ) || exit;
 final class Composer {
 
 	const BEFORE = 'blocklify_ai_before_';
+	const MAKING = '_blocklify_ai_making';
 	const FIELDS = array( 'post_title', 'post_name', 'post_content', 'post_status' );
 
 	/**
@@ -158,6 +159,7 @@ final class Composer {
 			'pages'       => $pages,
 			'lists'       => Lists::plan( $site ),
 			'can_front'   => current_user_can( 'manage_options' ),
+			'mail'        => \Blocklify\Forms\Messages::may_read() ? \Blocklify\Forms\Form::receivers( array() )[0] : '',
 			'can_menu'    => current_user_can( 'edit_theme_options' ),
 			'can_publish' => current_user_can( 'publish_pages' ),
 			'front_same'  => self::is_front( $site, $front ),
@@ -256,7 +258,10 @@ final class Composer {
 			}
 
 			if ( ! self::is_there( $page ) ) {
-				$id = wp_insert_post(
+				// The server may die right after a page is made. The next step finds it by this mark, and does not make a second one.
+				$mark = $record . ':' . $page['id'];
+				$half = get_posts( array( 'post_type' => 'page', 'post_status' => 'draft', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true, 'suppress_filters' => true, 'meta_key' => self::MAKING, 'meta_value' => $mark ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+				$id   = $half ? $half[0] : wp_insert_post(
 					wp_slash(
 						array(
 							'post_type'   => 'page',
@@ -264,6 +269,7 @@ final class Composer {
 							'post_name'   => $page['slug'],
 							'post_status' => 'draft',
 							'post_author' => $job['user'],
+							'meta_input'  => array( self::MAKING => $mark ),
 						)
 					),
 					true
@@ -279,6 +285,7 @@ final class Composer {
 				$site['pages'][ $state['made'] ]['hash']    = '';
 				$job['counts']['page']                      = isset( $job['counts']['page'] ) ? $job['counts']['page'] + 1 : 1;
 				self::note( $site['id'], $page['id'], array( 'post_id' => $id, 'hash' => '' ) );
+				delete_post_meta( $id, self::MAKING );
 			}
 
 			$job['done']  = $state['made'] + 1;

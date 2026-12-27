@@ -1,7 +1,7 @@
 /* Lists in the studio: homes, jobs, places. Make one, write its entries, choose its fields, and show it on a page. */
 import { useState, useEffect, useRef } from '@wordpress/element';
 import { __, _n, sprintf, boot, api, update, store, useStore, sectionBySlug, clone } from './core.js';
-import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Field, Dialog, Confirm, PhotoPicker, usePhoto, photoCache, toast, cx, Menu, Badge } from './ui.jsx';
+import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Field, Dialog, Confirm, PhotoPicker, usePhoto, pickMany, photoCache, toast, cx, Menu, Badge } from './ui.jsx';
 
 const put = ( list ) => update( { lists: { ...store.lists, lists: store.lists.lists.some( ( l ) => l.id === list.id ) ? store.lists.lists.map( ( l ) => ( l.id === list.id ? list : l ) ) : [ ...store.lists.lists, list ] } } );
 const isList = ( slug ) => sectionBySlug[ slug ]?.category === 'lists';
@@ -138,24 +138,9 @@ const PhotoButton = ( { value, onChange, label, large } ) => {
 	</>;
 };
 
-const chooseMany = ( now, done ) => {
-	const frame = window.wp.media( { title: __( 'Choose photos', 'blocklify-ai' ), library: { type: 'image' }, multiple: 'add', button: { text: __( 'Use these photos', 'blocklify-ai' ) } } );
-	frame.on( 'open', () => frame.state().get( 'selection' ).add( now.map( ( id ) => {
-		const one = window.wp.media.attachment( id );
-		one.fetch();
-		return one;
-	} ) ) );
-	frame.on( 'select', () => done( frame.state().get( 'selection' ).map( ( one ) => {
-		const file = one.toJSON();
-		photoCache[ file.id ] = ( file.sizes?.medium || file.sizes?.full || file ).url;
-		return file.id;
-	} ) ) );
-	frame.open();
-};
-
 const Gallery = ( { label, value, onChange } ) => <fieldset className="bk-listgallery"><legend>{ label }</legend>
 	<div>{ value.map( ( id, i ) => <span key={ id }><img src={ photoCache[ id ] } alt="" /><button type="button" aria-label={ sprintf( /* translators: %d: number of a photo */ __( 'Remove photo %d', 'blocklify-ai' ), i + 1 ) } onClick={ () => onChange( value.filter( ( x ) => x !== id ) ) }><Icon name="x" size={ 13 } /></button></span> ) }
-		{ boot.can.upload && <button type="button" className="is-add" onClick={ () => chooseMany( value, onChange ) }><Icon name="plus" size={ 18 } />{ __( 'Photos', 'blocklify-ai' ) }</button> }</div>
+		{ boot.can.upload && <button type="button" className="is-add" onClick={ () => pickMany( value, onChange ) }><Icon name="plus" size={ 18 } />{ __( 'Photos', 'blocklify-ai' ) }</button> }</div>
 </fieldset>;
 
 const inputs = { date: { type: 'date' }, link: { type: 'url', placeholder: 'https://' }, email: { type: 'email' }, phone: { type: 'tel' }, number: { inputMode: 'decimal' }, price: { inputMode: 'decimal' } };

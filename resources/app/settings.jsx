@@ -180,7 +180,7 @@ const HookSettings = ( { value, onChange, error } ) => {
 		}
 	};
 	return <>
-		<Text type="url" label={ __( 'Send messages to another service', 'blocklify-ai' ) } help={ __( 'The address of a webhook, for example of Zapier, Make or n8n. Each new message goes there with its answers, but without files. Spam does not.', 'blocklify-ai' ) } placeholder="https://" error={ error } value={ value } onChange={ ( v ) => {
+		<Text type="url" label={ __( 'Send messages to another service', 'blocklify-ai' ) } help={ __( 'The address of a webhook, for example of Zapier, Make or n8n. Each new message goes there with its answers, but without files. Spam does not.', 'blocklify-ai' ) } placeholder="https://" error={ error } value={ value } onBlur={ () => /^[^\s:/]+\.[^\s:/]+(\/|$)/.test( value.trim() ) && onChange( 'https://' + value.trim() ) } onChange={ ( v ) => {
 			onChange( v );
 			setState( {} );
 		} } />
@@ -221,6 +221,7 @@ const FormSettings = ( { draft, set, toggle, errors } ) => {
 		} } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...forms.news.map( ( s ) => [ s.id, s.name ] ) ] } />
 		{ service && service.local && ! service.here && <Notice kind="warning">{ __( 'The plugin MailPoet is not active on this site.', 'blocklify-ai' ) }</Notice> }
 		{ service && ! service.local && <>
+			{ ! service.key && ! service.fixed && <Notice kind="warning">{ sprintf( /* translators: %s: name of a service */ __( 'Nothing goes to %s before its key is saved here.', 'blocklify-ai' ), service.name ) }</Notice> }
 			<KeyField key={ service.id } service={ service.id } name={ service.name } hint={ service.key } fixed={ service.fixed } label={ sprintf( /* translators: %s: name of a service */ __( 'Key of %s', 'blocklify-ai' ), service.name ) } help={ __( 'It is stored encrypted on your server and never shown again.', 'blocklify-ai' ) } button={ __( 'Save the key and load the lists', 'blocklify-ai' ) } />
 			{ ! service.key && <p><a href={ service.key_url } target="_blank" rel="noreferrer">{ __( 'Where do I get a key?', 'blocklify-ai' ) }</a></p> }
 		</> }
@@ -234,6 +235,7 @@ const FormSettings = ( { draft, set, toggle, errors } ) => {
 		<p className="bk-muted">{ __( 'Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:', 'blocklify-ai' ) }</p>
 		{ toggle( 'form_akismet', __( 'Ask Akismet about each message', 'blocklify-ai' ), forms.guard.akismet ? __( 'The message, the name, the email and the network address of the sender go to Akismet. Say so in your privacy policy.', 'blocklify-ai' ) : __( 'Works once the plugin Akismet is active and has its key.', 'blocklify-ai' ) ) }
 		<Text label={ __( 'Cloudflare Turnstile: site key', 'blocklify-ai' ) } help={ __( 'A small box that tells people from programs, without puzzles. Free at Cloudflare. It works when both keys are here.', 'blocklify-ai' ) } value={ draft.turnstile_key } onChange={ set( 'turnstile_key' ) } />
+		{ !! draft.turnstile_key !== !! ( forms.guard.turnstile || forms.guard.fixed ) && <Notice kind="warning">{ __( 'The box does not show in your forms yet: one of the two keys is missing.', 'blocklify-ai' ) }</Notice> }
 		{ ( draft.turnstile_key || forms.guard.turnstile ) && <KeyField service="turnstile" name="Turnstile" hint={ forms.guard.turnstile } fixed={ forms.guard.fixed } label={ __( 'Cloudflare Turnstile: secret key', 'blocklify-ai' ) } help={ __( 'It is stored encrypted on your server and never shown again.', 'blocklify-ai' ) } button={ __( 'Save the secret key', 'blocklify-ai' ) } /> }
 	</>;
 };

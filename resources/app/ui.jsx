@@ -304,12 +304,17 @@ export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
 		setOpen( false );
 		ref.current.querySelector( 'button' ).focus();
 	} ) );
+	// The entry that was pressed is gone. Without this, the next key would start at the top of the page.
+	const back = () => setTimeout( () => document.activeElement === document.body && ref.current?.querySelector( 'button' )?.focus(), 60 );
 	return (
 		<div className="bk-menu" ref={ ref } onKeyDown={ keys }>
 			<Button kind="ghost" icon={ icon } label={ label } aria-haspopup="menu" aria-expanded={ open } onClick={ () => setOpen( ! open ) } />
 			{ open && (
 				<div role="menu">
-					{ items.filter( Boolean ).map( ( { keys: hidden, ...item } ) => <MenuItem key={ item.label } item={ item } close={ () => setOpen( false ) } /> ) }
+					{ items.filter( Boolean ).map( ( { keys: hidden, ...item } ) => <MenuItem key={ item.label } item={ item } close={ () => {
+						setOpen( false );
+						back();
+					} } /> ) }
 				</div>
 			) }
 		</div>
@@ -360,6 +365,22 @@ export const usePhoto = ( value ) => {
 		}
 	}, [ value ] );
 	return own ? photoCache[ value ] : photoByName[ value ]?.url;
+};
+
+/* Several photos of the media library in one go. */
+export const pickMany = ( now, done ) => {
+	const frame = window.wp.media( { title: __( 'Choose photos', 'blocklify-ai' ), library: { type: 'image' }, multiple: 'add', button: { text: __( 'Use these photos', 'blocklify-ai' ) } } );
+	frame.on( 'open', () => frame.state().get( 'selection' ).add( now.map( ( id ) => {
+		const one = window.wp.media.attachment( id );
+		one.fetch();
+		return one;
+	} ) ) );
+	frame.on( 'select', () => done( frame.state().get( 'selection' ).map( ( one ) => {
+		const file = one.toJSON();
+		photoCache[ file.id ] = ( file.sizes?.medium || file.sizes?.full || file ).url;
+		return file.id;
+	} ) ) );
+	frame.open();
 };
 
 export const pickFromLibrary = ( onPick ) => {
