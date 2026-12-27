@@ -92,6 +92,7 @@ Most of them are arrangements of normal WordPress blocks. No shortcodes are writ
 * They work without scripts. Every message arrives by mail and in WordPress, where you can search and export it, and answer by mail.
 * The sender can get a copy with a thank-you by mail.
 * Add who signs up to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite. If the form asks for an agreement, only with it. An address is never lost: when the service does not answer, it waits under Messages and is tried again.
+* Send each message on to Zapier, Make, n8n or any other service with a webhook.
 * Spam stays out without puzzles and without a service. If you need more, switch on Akismet or Cloudflare Turnstile.
 * You decide after how many days messages are deleted by themselves.
 
@@ -316,6 +317,10 @@ Only when you choose a service in the settings, enter its key and switch on "Add
 * Brevo (api.brevo.com): [terms](https://www.brevo.com/legal/termsofuse/), [privacy](https://www.brevo.com/legal/privacypolicy/)
 * MailerLite (connect.mailerlite.com): [terms](https://www.mailerlite.com/legal/terms-of-service), [privacy](https://www.mailerlite.com/legal/privacy-policy)
 
+= Another service for messages =
+
+Only when you enter the address of a webhook in the settings. Then each new message goes to that address, with its answers, the name, the email address, the phone number, the page and the time, but without files and network address. Which service that is, you decide; its terms apply.
+
 = Protection of forms against spam =
 
 Both are off at first. With "Ask Akismet" the message, the name, the email address, the network address (IP), the browser and the page of a sender go to Akismet, through the plugin Akismet and with its key: [terms](https://wordpress.com/tos/), [privacy](https://automattic.com/privacy/).
@@ -405,7 +410,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: menus with lists and wide areas below an entry, made for phones, too.
 * New: versions of header and footer for single pages and for parts of the site, such as the checkout.
 * New: forms with your own questions, files included, and a screen for the messages, with a limit in days and the privacy tools of WordPress.
-* New: who signs up with a form can be added to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite; Akismet and Cloudflare Turnstile against spam, both optional.
+* New: who signs up with a form can be added to your newsletter in MailPoet, Mailchimp, Brevo or MailerLite; each message can go on to a webhook; Akismet and Cloudflare Turnstile against spam. All optional.
 * New: photos of galleries and projects open large on a click.
 * New: sections for news and blogs, article pages and pages of categories.
 * New: lists of homes, jobs, places, events and more, with search, filters, a page for each entry, and import and export as CSV.

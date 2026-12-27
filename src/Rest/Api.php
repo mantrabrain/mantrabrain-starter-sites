@@ -93,6 +93,7 @@ final class Api {
 			array( 'GET', '/ai/models', 'ai_models', 'manage' ),
 			array( 'POST', '/forms/key', 'form_key', 'manage' ),
 			array( 'GET', '/forms/lists', 'form_lists', 'manage' ),
+			array( 'POST', '/forms/test', 'form_test', 'manage' ),
 			array( 'POST', '/read', 'read', 'build' ),
 			array( 'GET', '/move', 'move_pages', 'build' ),
 			array( 'POST', '/move', 'move', 'build' ),
@@ -751,6 +752,16 @@ final class Api {
 		$lists = \Blocklify\Forms\Newsletter::lists( sanitize_key( $request['service'] ) );
 
 		return is_wp_error( $lists ) ? $lists : self::answer( array( 'lists' => $lists ) );
+	}
+
+	/**
+	 * Sends a made up message to the address for other services.
+	 */
+	public static function form_test( $request ) {
+		$url  = esc_url_raw( is_string( $request['url'] ) ? $request['url'] : '', array( 'https', 'http' ) );
+		$done = $url ? \Blocklify\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ), array( 'status' => 400 ) );
+
+		return is_wp_error( $done ) ? $done : self::answer( array( 'sent' => true ) );
 	}
 
 	/**

@@ -87,7 +87,7 @@ export const Settings = ( { args } ) => {
 					{ tab === 'forms' && <>
 						<Text type="email" label={ __( 'Send messages from forms to', 'blocklify-ai' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'blocklify-ai' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
 						{ number( 'form_days', __( 'Days to keep messages', 'blocklify-ai' ), __( '0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it.', 'blocklify-ai' ) ) }
-						<FormSettings draft={ draft } set={ set } toggle={ toggle } />
+						<FormSettings draft={ draft } set={ set } toggle={ toggle } errors={ errors } />
 					</> }
 					{ tab === 'business' && <>
 						<Text label={ __( 'Phone', 'blocklify-ai' ) } value={ draft.fact_phone } onChange={ set( 'fact_phone' ) } />
@@ -168,7 +168,29 @@ const KeyField = ( { service, name, label, help, hint, fixed, onSaved, button } 
 	</>;
 };
 
-const FormSettings = ( { draft, set, toggle } ) => {
+const HookSettings = ( { value, onChange, error } ) => {
+	const [ state, setState ] = useState( {} );
+	const test = async () => {
+		setState( { busy: true } );
+		try {
+			await api( 'POST', '/forms/test', { url: value } );
+			setState( { good: true } );
+		} catch ( e ) {
+			setState( { error: e.message } );
+		}
+	};
+	return <>
+		<Text type="url" label={ __( 'Send messages to another service', 'blocklify-ai' ) } help={ __( 'The address of a webhook, for example of Zapier, Make or n8n. Each new message goes there with its answers, but without files. Spam does not.', 'blocklify-ai' ) } placeholder="https://" error={ error } value={ value } onChange={ ( v ) => {
+			onChange( v );
+			setState( {} );
+		} } />
+		{ value && <p><Button icon="refresh-cw" busy={ state.busy } onClick={ test }>{ __( 'Send a test message', 'blocklify-ai' ) }</Button></p> }
+		{ state.good && <Notice kind="success">{ __( 'It has arrived.', 'blocklify-ai' ) }</Notice> }
+		{ state.error && <Notice kind="error">{ state.error }</Notice> }
+	</>;
+};
+
+const FormSettings = ( { draft, set, toggle, errors } ) => {
 	const { forms } = useStore();
 	const [ lists, setLists ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -208,6 +230,7 @@ const FormSettings = ( { draft, set, toggle } ) => {
 			? <Select label={ service.id === 'mailerlite' ? __( 'Group', 'blocklify-ai' ) : __( 'List', 'blocklify-ai' ) } value={ draft.news_list } onChange={ set( 'news_list' ) } options={ [ [ '', service.id === 'mailerlite' ? __( 'No group', 'blocklify-ai' ) : __( 'Choose a list', 'blocklify-ai' ) ], ...lists.map( ( l ) => [ l.id, l.name ] ) ] } />
 			: <Notice kind="warning">{ sprintf( /* translators: %s: name of a service */ __( 'There is no list yet. Make one in %s first.', 'blocklify-ai' ), service.name ) }</Notice> ) }
 		{ service && service.id === 'brevo' && <p className="bk-muted">{ __( 'Brevo adds the address at once. If your law asks for a mail to confirm, set that up in Brevo as an automation for this list.', 'blocklify-ai' ) }</p> }
+		<HookSettings value={ draft.form_hook } onChange={ set( 'form_hook' ) } error={ errors.form_hook } />
 		<p className="bk-muted">{ __( 'Forms already keep most spam out with a hidden field, limits and your list of blocked words, without any service. When that is not enough:', 'blocklify-ai' ) }</p>
 		{ toggle( 'form_akismet', __( 'Ask Akismet about each message', 'blocklify-ai' ), forms.guard.akismet ? __( 'The message, the name, the email and the network address of the sender go to Akismet. Say so in your privacy policy.', 'blocklify-ai' ) : __( 'Works once the plugin Akismet is active and has its key.', 'blocklify-ai' ) ) }
 		<Text label={ __( 'Cloudflare Turnstile: site key', 'blocklify-ai' ) } help={ __( 'A small box that tells people from programs, without puzzles. Free at Cloudflare. It works when both keys are here.', 'blocklify-ai' ) } value={ draft.turnstile_key } onChange={ set( 'turnstile_key' ) } />

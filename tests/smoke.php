@@ -84,6 +84,7 @@ $smoke = new class() {
 		'GET /ai/models'          => 'manage',
 		'POST /forms/key'         => 'manage',
 		'GET /forms/lists'        => 'manage',
+		'POST /forms/test'        => 'manage',
 		'GET /news'               => 'build',
 		'GET /patterns'           => 'build',
 		'GET /sites/*/share'      => 'build',

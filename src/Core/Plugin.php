@@ -52,6 +52,7 @@ final class Plugin {
 			'forms'    => \Blocklify\Forms\Form::class,
 			'messages' => \Blocklify\Forms\Messages::class,
 			'news'     => \Blocklify\Forms\Newsletter::class,
+			'hook'     => \Blocklify\Forms\Hook::class,
 			'canvas'   => \Blocklify\Builder\Canvas::class,
 			'frame'    => \Blocklify\Builder\Frame::class,
 			'menu'     => \Blocklify\Builder\Menu::class,
@@ -144,6 +145,7 @@ final class Plugin {
 		wp_clear_scheduled_hook( \Blocklify\Forms\Messages::CRON );
 		wp_unschedule_hook( \Blocklify\Design\When::EVENT );
 		wp_unschedule_hook( \Blocklify\Forms\Newsletter::RETRY );
+		wp_unschedule_hook( \Blocklify\Forms\Hook::RETRY );
 		wp_clear_scheduled_hook( \Blocklify\Lists\Index::CRON );
 	}
 }

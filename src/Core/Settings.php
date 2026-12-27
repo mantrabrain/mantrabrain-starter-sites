@@ -29,6 +29,7 @@ final class Settings {
 			'admin_theme'       => array( 'choice', 'light', array( 'light', 'dark', 'auto' ) ),
 			'form_email'        => array( 'email', '' ),
 			'form_days'         => array( 'int', 0, array( 0, 3650 ) ),
+			'form_hook'         => array( 'address', '' ),
 			'form_akismet'      => array( 'bool', false ),
 			'turnstile_key'     => array( 'text', '' ),
 			'news_service'      => array( 'choice', '', array( '', 'mailpoet', 'mailchimp', 'brevo', 'mailerlite' ) ),
@@ -308,6 +309,12 @@ final class Settings {
 				}
 				$url = esc_url_raw( $value, array( 'http', 'https' ) );
 				return $url && wp_parse_url( $url, PHP_URL_HOST ) ? untrailingslashit( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ) );
+
+			case 'address':
+				// Taken as it is: a slash at the end can belong to it.
+				$value = trim( (string) $value );
+				$url   = esc_url_raw( $value, array( 'https', 'http' ) );
+				return '' === $value || $url && wp_parse_url( $url, PHP_URL_HOST ) ? $url : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ) );
 
 			case 'email':
 				$value = trim( (string) $value );

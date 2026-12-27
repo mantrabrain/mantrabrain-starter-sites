@@ -170,6 +170,7 @@ final class Messages {
 		do_action( 'blocklify_ai_form_received', $id, $old );
 
 		Newsletter::take( $id, $form, (bool) wp_list_filter( $answers, array( 'kind' => 'consent' ) ), self::has_agreed( $answers ) );
+		Hook::send( $id );
 
 		/**
 		 * Fires when somebody has sent a form, after it was kept and mailed. The place to hand an address to a newsletter
@@ -451,6 +452,7 @@ final class Messages {
 			'unread'  => (bool) get_post_meta( $post->ID, '_blocklify_unread', true ),
 			'mailed'  => 'no' !== get_post_meta( $post->ID, '_mailed', true ),
 			'news'    => (string) get_post_meta( $post->ID, '_news', true ),
+			'hook'    => (string) get_post_meta( $post->ID, '_hook', true ),
 			'state'   => self::SPAM === $post->post_status ? 'spam' : ( 'trash' === $post->post_status ? 'trash' : '' ),
 			'page'    => $page && 'publish' === get_post_status( $page ) ? array( 'title' => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $page ) ) : null,
 		);
@@ -738,6 +740,11 @@ final class Messages {
 		if ( $id && 'mailpoet' !== $id && isset( $news[ $id ] ) ) {
 			/* translators: %s: name of a service */
 			$text .= sprintf( __( 'When you sign up for our newsletter with a form, your email address and your name go to %s, which sends it for us.', 'blocklify-ai' ), $news[ $id ]['name'] ) . ' ';
+		}
+		if ( Settings::get( 'form_hook' ) ) {
+			$host = (string) wp_parse_url( (string) Settings::get( 'form_hook' ), PHP_URL_HOST );
+			/* translators: %s: name of a server */
+			$text .= sprintf( __( 'What you send also goes to %s, a service we work with.', 'blocklify-ai' ), $host ) . ' ';
 		}
 		if ( Settings::get( 'form_akismet' ) ) {
 			$text .= __( 'To keep spam out, your message, your name, your email address, your address on the network (IP) and the name of your browser are checked by Akismet.', 'blocklify-ai' ) . ' ';

@@ -38,7 +38,7 @@ Kadence and Extendify have them, too.
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
 | Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 132 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
-| Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, all free. No webhooks and no other services; plugins can use the action `blocklify_ai_form_sent` |
+| Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `blocklify_ai_form_sent` |
 | Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate. Header, footer and announcement of the studio have one language |
 | Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |

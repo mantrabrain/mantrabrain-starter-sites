@@ -70,6 +70,7 @@ const One = ( { id, act, onGone } ) => {
 		{ ! m.mailed && <Notice kind="warning">{ __( 'The email about this message could not be sent. The site cannot send mail at the moment; your host or a mail plugin can help.', 'blocklify-ai' ) }</Notice> }
 		{ m.news === 'yes' && <p><Badge kind="good">{ __( 'Sent to your newsletter', 'blocklify-ai' ) }</Badge></p> }
 		{ m.news && m.news !== 'yes' && <Notice kind="warning">{ sprintf( /* translators: %s: what went wrong */ __( 'The address is not in your newsletter yet: %s', 'blocklify-ai' ), m.news ) }</Notice> }
+		{ m.hook && m.hook !== 'yes' && <Notice kind="warning">{ sprintf( /* translators: %s: what went wrong */ __( 'This message has not reached your other service yet: %s', 'blocklify-ai' ), m.hook ) }</Notice> }
 		<dl>{ m.answers.map( ( a, i ) => <Answer key={ i } answer={ a } /> ) }</dl>
 	</>;
 };
