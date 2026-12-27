@@ -1,6 +1,6 @@
 === Blocklify AI: Website Builder and Starter Sites ===
 Contributors: MantraBrain, gangadharkashyap
-Tags: website builder, starter sites, demo import, ai, blocks
+Tags: website builder, page builder, starter sites, demo import, ai
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,11 +8,13 @@ Stable tag: 2.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Build a whole website from ready sections, with or without AI, or import a starter site. The pages are normal WordPress blocks.
+Build a whole website from ready sections, or import a theme demo that you can undo. Any theme, normal WordPress blocks, AI if you like.
 
 == Description ==
 
-Blocklify AI helps you get from an empty WordPress to a finished website. It was called MantraBrain Starter Sites before version 2.0. Everything in it is free.
+Blocklify AI takes you from an empty WordPress to a finished website. Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, and everything in it is free.
+
+It was called MantraBrain Starter Sites before version 2.0.
 
 = Why Blocklify =
 
@@ -20,7 +22,8 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
 * **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
-* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch. Before an undo you read what goes, what comes back and what stays because you changed it.
+* **It is ready to be found, and usable for everybody.** Search engines get titles, descriptions and structured data. Menus, forms and windows work with the keyboard and with screen readers in mind. A check-up tells you what is still missing.
+* **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch or import. Before an undo you read what goes, what comes back and what stays because you changed it.
 * **You can move in.** Bring pages made with other builders. They keep their addresses, and the old pages stay until you launch.
 * **It works with what you sell.** Products, trips and courses of other plugins stand in your design. See below.
 
@@ -29,7 +32,18 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * **Choose a website.** 21 complete websites: for a business, a restaurant, a practice, trades, a school, a club, a shop, a tour operator, online courses, a newspaper, homes, jobs, places and more. They work with any theme. Each has a form with the questions its visitors answer, such as day, time and number of people for a table. Sample texts are marked, so that you know what to replace.
 * **Bring your own pages.** Pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor come into the studio as sections: titles, texts, photos, buttons, columns and colours. What could not come along is named.
 * **Describe your business.** The AI plans the pages and writes the texts. You need a key of an AI provider for this.
-* **Import a starter site.** For the MantraBrain themes, and for other themes that bring starter sites: pages, posts, products, menus, widgets and settings, as in the demo.
+* **Import a theme demo.** Pages, posts, products, menus, widgets and settings, as in the demo of your theme. See the next part.
+
+= Demo import =
+
+1. **Look.** Choose a starter site, see its pages and open the live demo.
+2. **Start.** One button installs the free plugins the demo needs from WordPress.org and imports everything. You can also choose only some parts.
+3. **Make it yours.** At the end you are led to the name, the logo, the colours, the words and the other pages.
+
+* **Safe for a site you already have.** Your pages, posts and products stay. The setup is saved first, and one click takes the whole import back, except what you changed since.
+* **Goes on where it stopped.** The import runs in small steps, so a slow server or a closed window does not break it. All files are checked before anything changes.
+* **No doubles.** What is already there is found and used.
+* **For the MantraBrain themes** Agency Ecommerce, MagazineNP, Pragyan, Resa, Mantranews and November Zero, and for every other theme that brings starter sites. Some starter sites need the Pro version of their theme; they say so.
 
 = The studio =
 
@@ -41,7 +55,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
 * Click with the right button on anything to move, copy, change or remove it.
 * Find a word on all pages and replace it everywhere in one step.
-* Undo every step. A button saves, and it says whether everything is saved.
+* Save when you are ready. The button says whether everything is saved. Undo every step.
 * Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
 * Header and footer from the studio, or those of your theme.
 * Menus in up to three levels: a list that opens, or a wide area with columns, a photo and a few words. Categories of the shop, trips and courses can fill in by themselves. On phones the menu becomes a list with a way back.
@@ -50,7 +64,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * Use one section on several pages. Write it once and it changes everywhere; a page can keep a title or a photo of its own.
 * Show a section only from one day to another, on some days of the week, or only to people who are logged in.
 * Let values fill themselves in: your phone number, the year, today's date.
-* Save when you are ready. What is not saved waits for you, even when the window closes. Go back to earlier versions, and keep sections you like for other pages and websites.
+* What is not saved waits for you, even when the window closes. Go back to earlier versions, and keep sections you like for other pages and websites.
 
 = Show it before it is live =
 
@@ -58,7 +72,7 @@ Send your client or colleague a link to the draft. They need no account: they lo
 
 = A second look before you launch =
 
-The studio lists what is still missing: sample texts, facts, descriptions for photos and search engines, links that lead nowhere, pages nobody can reach and colours that are hard to read. Many are put right with one click. It needs no AI.
+The studio lists what is still missing: sample texts, facts, descriptions for photos and search engines, links that lead nowhere, pages nobody can reach and colours that are hard to read. If your shop and your courses want the same address for the checkout, it says that, too. Many things are put right with one click. It needs no AI.
 
 = Blocks for the block editor =
 
@@ -106,7 +120,7 @@ The sections, forms, lists and articles load no script of this plugin. Only an a
 
 * Menus, tabs, questions, sliders and windows work with the keyboard, with a visible frame around the place. A link skips the menu.
 * Forms say what is missing, next to the question and aloud.
-* The studio warns of colours that are hard to read, photos without a description, and links with one name that lead to different places.
+* The studio warns of colours that are hard to read, photos without a description, and links with the same name that lead to different places.
 * Movement stops for people who have switched it off, and the high contrast of Windows keeps icons and buttons visible.
 * There is no "accessibility widget" that lies over the page: the pages themselves are made well.
 
@@ -150,7 +164,19 @@ This is the same plugin with a new name. Your website stays as it is. The starte
 
 = Do I need a certain theme? =
 
-No. Websites from the studio work with every theme. Starter sites that are made for one theme say so.
+No. Websites from the studio work with any theme, with their own header and footer or with those of the theme. We looked at them in Agency Ecommerce, Astra, Blocksy, GeneratePress, Hello Elementor, Kadence, Neve, OceanWP, Storefront and Twenty Twenty-Five. Starter sites that are made for one theme say so.
+
+= Can I import a demo on a website that is already live? =
+
+Yes, but make a backup first, as before every large change. Your pages, posts and products stay. The front page, the menus, the widgets and the settings of the theme become those of the demo, and visitors see that at once. Undo brings the old ones back. If you only want to try it, use an empty WordPress or a copy of your site.
+
+= Does it work together with my SEO plugin? =
+
+Yes. With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, Blocklify leaves titles, descriptions and structured data to that plugin. A page you keep out of search results in the studio is kept out with them, too.
+
+= My shop and my courses use the same address for the checkout. What now? =
+
+Ambikly or WooCommerce and Sikshya all like to use /cart/ and /checkout/, and only one of them can open there. The studio tells you when this happens. Give the pages of Sikshya another address in its settings, and both work.
 
 = Can I build any website with it? =
 
@@ -243,6 +269,19 @@ In the database of your site, encrypted. They are never shown again, only the la
 
 Yes. Each site has its own websites, settings and keys.
 
+== Screenshots ==
+
+1. The studio: click a text on the page and type.
+2. Start with a whole website. 21 complete designs work with any theme.
+3. Import a theme demo with its pages, products, menus and photos.
+4. Change colours and fonts of the whole website at once.
+5. Ready sections for everything, from the opening to the form.
+6. Or put together your own layout from boxes.
+7. Computer and phone side by side while you type.
+8. The check-up: what is missing, what search engines need, and what makes the site usable for everybody.
+9. See how a page looks when somebody shares it.
+10. Products of Ambikly or WooCommerce in the design of your website.
+
 == External services ==
 
 The plugin talks to other servers only in these cases.
@@ -275,9 +314,15 @@ If you enter the address of your present website, your server reads up to five o
 
 When you choose to install a plugin or a theme that a starter site needs, WordPress fetches it from WordPress.org: [privacy](https://wordpress.org/about/privacy/).
 
-= Videos =
+= Videos and sound =
 
-When you add the address of a video to a page, WordPress shows it with the player of that service, and the browser of your visitors connects to it.
+When you add the address of a video or a sound from another service to a page, such as YouTube, Vimeo, Dailymotion, Spotify or SoundCloud, WordPress shows it with the player of that service, and the browser of your visitors connects to it. Your server asks the service for the player once. Films and sounds from your own media library need no other service.
+
+* YouTube: [terms](https://www.youtube.com/t/terms), [privacy](https://policies.google.com/privacy)
+* Vimeo: [terms](https://vimeo.com/terms), [privacy](https://vimeo.com/privacy)
+* Dailymotion: [terms](https://legal.dailymotion.com/en/terms-of-use/), [privacy](https://legal.dailymotion.com/en/privacy-policy/)
+* Spotify: [terms](https://www.spotify.com/legal/end-user-agreement/), [privacy](https://www.spotify.com/legal/privacy-policy/)
+* SoundCloud: [terms](https://soundcloud.com/terms-of-use), [privacy](https://soundcloud.com/pages/privacy)
 
 = Maps =
 
@@ -285,7 +330,7 @@ A map shows the address you entered. It is loaded from Google Maps (maps.google.
 
 = Links =
 
-An article can have links for sharing (Facebook, X, WhatsApp, LinkedIn, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
+A page or an article can have links for sharing (Facebook, X, LinkedIn, WhatsApp, Telegram, Pinterest, Reddit, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
 
 == Credits ==
 
@@ -350,6 +395,11 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: computer and phone side by side, a menu for the right mouse button, and find and replace on all pages.
 * New: sections for logos, sliders, a history with years, a comparison of prices and opening hours.
 * New: sections for products of Ambikly and WooCommerce, trips of Yatra and courses of Sikshya, and two websites made for trips and courses.
+* New: a demo import in two steps. One button installs the plugins it needs and imports everything, and at the end you are led to what to change first.
+* New: titles, descriptions, structured data, and a picture and preview for sharing; pages can be kept out of search results, also with five known SEO plugins.
+* New: a check-up in two parts, found by search engines and usable for everybody.
+* New: a window that a button opens, with words or a form, and breadcrumbs, both without a script.
+* New: a button to save in the studio. What is not saved waits for you.
 * New: history. Every import and launch can be undone, in any order, and you see beforehand what happens.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.
 * New: themes and plugins can add starter sites, sections and AI providers.
@@ -416,4 +466,4 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 == Upgrade Notice ==
 
 = 2.0.0 =
-A new plugin under the same roof: website builder, AI and a safer importer. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.
+Now called Blocklify AI: a website builder and a safer demo import that can be undone. Needs WordPress 6.5 and PHP 7.4. Your website stays as it is.
