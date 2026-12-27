@@ -1,0 +1,26 @@
+name: Update the WordPress.org page
+
+# Sends readme.txt and the pictures in .wordpress-org, without a new version.
+# It stops by itself when anything else differs from the released version.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    name: Readme and pictures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check the length of the readme
+        run: php tests/readme.php
+
+      - name: Update readme and pictures
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

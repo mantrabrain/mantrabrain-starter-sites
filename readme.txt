@@ -252,6 +252,42 @@ In the database of your site, encrypted. They are never shown again, only the la
 
 Yes. Each site has its own websites, settings and keys.
 
+= Who took the photos? =
+
+Photos, all CC0 from the WordPress Photo Directory:
+
+* desk.webp: Laptop on a wooden desk in evening light, next to a tall plant by abhilashph, [source](https://wordpress.org/photos/photo/17467bbfa4/)
+* lounge.webp: Bright office corner with a table and yellow chairs by Rashed Hossain, [source](https://wordpress.org/photos/photo/8806a27c64/)
+* studio.webp: Open workspace with white tables, plants and yellow chairs by blorjo, [source](https://wordpress.org/photos/photo/9296aa8112/)
+* tower.webp: Office tower against a blue sky, seen from below by Bigul Malayi, [source](https://wordpress.org/photos/photo/39568af891/)
+* skyline.webp: City skyline from above by Joel Peralta, [source](https://wordpress.org/photos/photo/1866a70aeb/)
+* tools.webp: Hand planes, chisels and other tools in a wooden cabinet by Lukasz Jasinski, [source](https://wordpress.org/photos/photo/4136662eec/)
+* tiles.webp: Rows of curved roof tiles in red and sand by Bigul Malayi, [source](https://wordpress.org/photos/photo/41968f767a/)
+* flatlay.webp: Notebook, pen, e-reader and headphones on a yellow background by soycelycruz, [source](https://wordpress.org/photos/photo/20364711f1/)
+* succulent.webp: Succulent in a white pot on an office desk by Rashed Hossain, [source](https://wordpress.org/photos/photo/9336abf90f/)
+* corner.webp: Sunny room corner with house plants by Alina Kakshapati, [source](https://wordpress.org/photos/photo/2346a53b34/)
+* pots.webp: House plants on a metal stand by venu01, [source](https://wordpress.org/photos/photo/1086b06bc8/)
+* bowls.webp: Stacked ceramic plates and a bowl on a woven mat by Bigul Malayi, [source](https://wordpress.org/photos/photo/6316b18466/)
+* vases.webp: Rows of white ribbed ceramic vases by Bigul Malayi, [source](https://wordpress.org/photos/photo/3396b0d7a7/)
+* plate.webp: Main course served on a white plate by genesisoba, [source](https://wordpress.org/photos/photo/8246b0d49b/)
+* spicy.webp: Glazed bites with herbs and shredded vegetables in a black dish by KafleG, [source](https://wordpress.org/photos/photo/4216559d96/)
+* fruit.webp: Fruit tart with berries and edible flowers by KafleG, [source](https://wordpress.org/photos/photo/27366162cb/)
+* buns.webp: Fresh seeded buns on a baking tray by Vishnu Chandra, [source](https://wordpress.org/photos/photo/5126a2a565/)
+* curry.webp: Bowl of creamy curry by KafleG, [source](https://wordpress.org/photos/photo/4036585371/)
+* table.webp: Glass on a restaurant table in warm light by Sam Alderson, [source](https://wordpress.org/photos/photo/1436710de3/)
+* peak.webp: Snow-covered mountain under a deep blue sky by ashimkarki, [source](https://wordpress.org/photos/photo/8546aa3daf/)
+* ridge.webp: Mountain ridges in morning haze by Marco Hernández Amador, [source](https://wordpress.org/photos/photo/5596af3d76/)
+* waterfall.webp: Waterfall and a turquoise pool in the forest by monicasolorzanosa, [source](https://wordpress.org/photos/photo/8966ad2700/)
+* beach.webp: Waves on a sandy beach under a bright sky by CHiSA, [source](https://wordpress.org/photos/photo/3296b22aad/)
+* hills.webp: Green hills in evening light by Keily Nuñez Chaves, [source](https://wordpress.org/photos/photo/8956afd4b7/)
+* house.webp: Bright house interior with stairs and a dining table by jubybivin, [source](https://wordpress.org/photos/photo/3646b01489/)
+* library.webp: Library shelves in a bright room by Sumi Subedi, [source](https://wordpress.org/photos/photo/7956b25083/)
+* classroom.webp: Classroom with wooden chairs by gabrielloayza, [source](https://wordpress.org/photos/photo/8676a6e6e5/)
+
+Fonts, all under the SIL Open Font License 1.1: Inter, DM Sans, Plus Jakarta Sans, Space Grotesk, Fraunces, Lora.
+
+Icons: [Lucide](https://lucide.dev), ISC License.
+
 == Screenshots ==
 
 1. The studio: click a text on the page and type.
@@ -336,42 +372,6 @@ A map shows the address you entered. It is loaded from Google Maps (maps.google.
 = Links =
 
 A page or an article can have links for sharing (Facebook, X, LinkedIn, WhatsApp, Telegram, Pinterest, Reddit, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
-
-== Credits ==
-
-Photos, all CC0 from the WordPress Photo Directory:
-
-* desk.webp: Laptop on a wooden desk in evening light, next to a tall plant by abhilashph, [source](https://wordpress.org/photos/photo/17467bbfa4/)
-* lounge.webp: Bright office corner with a table and yellow chairs by Rashed Hossain, [source](https://wordpress.org/photos/photo/8806a27c64/)
-* studio.webp: Open workspace with white tables, plants and yellow chairs by blorjo, [source](https://wordpress.org/photos/photo/9296aa8112/)
-* tower.webp: Office tower against a blue sky, seen from below by Bigul Malayi, [source](https://wordpress.org/photos/photo/39568af891/)
-* skyline.webp: City skyline from above by Joel Peralta, [source](https://wordpress.org/photos/photo/1866a70aeb/)
-* tools.webp: Hand planes, chisels and other tools in a wooden cabinet by Lukasz Jasinski, [source](https://wordpress.org/photos/photo/4136662eec/)
-* tiles.webp: Rows of curved roof tiles in red and sand by Bigul Malayi, [source](https://wordpress.org/photos/photo/41968f767a/)
-* flatlay.webp: Notebook, pen, e-reader and headphones on a yellow background by soycelycruz, [source](https://wordpress.org/photos/photo/20364711f1/)
-* succulent.webp: Succulent in a white pot on an office desk by Rashed Hossain, [source](https://wordpress.org/photos/photo/9336abf90f/)
-* corner.webp: Sunny room corner with house plants by Alina Kakshapati, [source](https://wordpress.org/photos/photo/2346a53b34/)
-* pots.webp: House plants on a metal stand by venu01, [source](https://wordpress.org/photos/photo/1086b06bc8/)
-* bowls.webp: Stacked ceramic plates and a bowl on a woven mat by Bigul Malayi, [source](https://wordpress.org/photos/photo/6316b18466/)
-* vases.webp: Rows of white ribbed ceramic vases by Bigul Malayi, [source](https://wordpress.org/photos/photo/3396b0d7a7/)
-* plate.webp: Main course served on a white plate by genesisoba, [source](https://wordpress.org/photos/photo/8246b0d49b/)
-* spicy.webp: Glazed bites with herbs and shredded vegetables in a black dish by KafleG, [source](https://wordpress.org/photos/photo/4216559d96/)
-* fruit.webp: Fruit tart with berries and edible flowers by KafleG, [source](https://wordpress.org/photos/photo/27366162cb/)
-* buns.webp: Fresh seeded buns on a baking tray by Vishnu Chandra, [source](https://wordpress.org/photos/photo/5126a2a565/)
-* curry.webp: Bowl of creamy curry by KafleG, [source](https://wordpress.org/photos/photo/4036585371/)
-* table.webp: Glass on a restaurant table in warm light by Sam Alderson, [source](https://wordpress.org/photos/photo/1436710de3/)
-* peak.webp: Snow-covered mountain under a deep blue sky by ashimkarki, [source](https://wordpress.org/photos/photo/8546aa3daf/)
-* ridge.webp: Mountain ridges in morning haze by Marco Hernández Amador, [source](https://wordpress.org/photos/photo/5596af3d76/)
-* waterfall.webp: Waterfall and a turquoise pool in the forest by monicasolorzanosa, [source](https://wordpress.org/photos/photo/8966ad2700/)
-* beach.webp: Waves on a sandy beach under a bright sky by CHiSA, [source](https://wordpress.org/photos/photo/3296b22aad/)
-* hills.webp: Green hills in evening light by Keily Nuñez Chaves, [source](https://wordpress.org/photos/photo/8956afd4b7/)
-* house.webp: Bright house interior with stairs and a dining table by jubybivin, [source](https://wordpress.org/photos/photo/3646b01489/)
-* library.webp: Library shelves in a bright room by Sumi Subedi, [source](https://wordpress.org/photos/photo/7956b25083/)
-* classroom.webp: Classroom with wooden chairs by gabrielloayza, [source](https://wordpress.org/photos/photo/8676a6e6e5/)
-
-Fonts, all under the SIL Open Font License 1.1: Inter, DM Sans, Plus Jakarta Sans, Space Grotesk, Fraunces, Lora.
-
-Icons: [Lucide](https://lucide.dev), ISC License.
 
 == Changelog ==
 
