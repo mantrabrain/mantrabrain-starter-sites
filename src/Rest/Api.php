@@ -515,6 +515,7 @@ final class Api {
 					'site'  => self::with_state( $draft['site'] ),
 					'time'  => $draft['time'],
 					'older' => $draft['rev'] !== (int) $site['rev'],
+					'win'   => $draft['win'],
 				) : null,
 			)
 		);
@@ -525,13 +526,23 @@ final class Api {
 	 */
 	public static function draft_save( $request ) {
 		$input = (array) $request->get_json_params();
-		$done  = Sites::draft( $request['id'], isset( $input['site'] ) ? (array) $input['site'] : array(), isset( $input['rev'] ) ? (int) $input['rev'] : -1 );
+		$done  = Sites::draft( $request['id'], isset( $input['site'] ) ? (array) $input['site'] : array(), isset( $input['rev'] ) ? (int) $input['rev'] : -1, self::window( $request ) );
 
 		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array( 'kept' => true ) );
 	}
 
+	/**
+	 * The window of the studio that asks.
+	 *
+	 * @param \WP_REST_Request $request
+	 * @return string
+	 */
+	private static function window( $request ) {
+		return is_string( $request['win'] ) ? substr( sanitize_key( $request['win'] ), 0, 20 ) : '';
+	}
+
 	public static function draft_drop( $request ) {
-		Drafts::drop( $request['id'] );
+		Drafts::drop( $request['id'], self::window( $request ) );
 
 		return self::answer( array( 'kept' => false ) );
 	}
@@ -541,7 +552,7 @@ final class Api {
 		$site  = Sites::save( $request['id'], isset( $input['site'] ) ? (array) $input['site'] : array(), isset( $input['rev'] ) ? (int) $input['rev'] : -1 );
 
 		if ( ! is_wp_error( $site ) ) {
-			Drafts::drop( $site['id'] );
+			Drafts::drop( $site['id'], self::window( $request ) );
 		}
 
 		return is_wp_error( $site ) ? self::fail( $site ) : self::answer( array( 'rev' => $site['rev'], 'updated' => $site['updated'] ) );
@@ -587,7 +598,15 @@ final class Api {
 	public static function site_plan( $request ) {
 		$site = self::site( $request );
 
-		return is_wp_error( $site ) ? $site : self::answer( Composer::plan( $site ) );
+		if ( is_wp_error( $site ) ) {
+			return $site;
+		}
+
+		// To look at the plan is no reason to save.
+		$window = self::window( $request );
+		$draft  = $window ? Drafts::get( $site['id'], $window ) : null;
+
+		return self::answer( Composer::plan( $draft ? $draft['site'] : $site ) );
 	}
 
 	public static function site_launch( $request ) {

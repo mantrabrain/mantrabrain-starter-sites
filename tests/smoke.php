@@ -16,6 +16,7 @@ use Mantrio\Blocks\Group;
 use Mantrio\Builder\Sites;
 use Mantrio\Core\History;
 use Mantrio\Design\Classes;
+use Mantrio\Import\Content;
 use Mantrio\Import\Job;
 use Mantrio\News\Types;
 use Mantrio\Patterns\Library;
@@ -529,6 +530,14 @@ $smoke = new class() {
 		$this->check( 'Smoke by hand' === get_option( 'blogname' ), 'The undo of a launch takes away settings it never changed.' );
 		update_option( 'blogname', $name );
 
+		// What a visitor writes below a new page makes it one that stays.
+		$new = wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Smoke', 'post_status' => 'publish', 'meta_input' => array( Content::META => 'smoke-record' ) ) );
+		Content::seal( 'smoke-record' );
+		$this->check( ! Content::is_changed( $new ), 'A new page counts as changed.' );
+		wp_insert_comment( array( 'comment_post_ID' => $new, 'comment_content' => 'Smoke', 'comment_approved' => 0 ) );
+		$this->check( Content::is_changed( $new ), 'An undo deletes a page with a comment.' );
+		wp_delete_post( $new, true );
+
 		$undo( $one );
 		$this->check( (bool) get_post( $page ), 'The undo of the first launch deletes a page somebody has changed.' );
 		wp_delete_post( $page, true );
@@ -857,7 +866,10 @@ $smoke = new class() {
 		$ask( 'PUT', $path, array( 'site' => $new, 'rev' => $site['rev'] ) );
 		$now = $ask( 'GET', $path );
 		$this->check( 'Smoke draft' === $now['site']['title'] && null === $now['draft'], 'A draft stays after saving.' );
-		$ask( 'PUT', $path . '/draft', array( 'site' => $new, 'rev' => $site['rev'] ) );
+		$ask( 'PUT', $path . '/draft', array( 'site' => $new, 'rev' => $site['rev'], 'win' => 'one' ) );
+		$ask( 'PUT', $path, array( 'site' => $new, 'rev' => $now['site']['rev'], 'win' => 'two' ) );
+		$now = $ask( 'GET', $path );
+		$this->check( 'one' === $now['draft']['win'] && $now['draft']['older'], 'Saving in one window loses what is not saved in another.' );
 		$ask( 'DELETE', $path );
 		$this->check( false === get_option( 'mantrio_draft_' . $site['id'] ), 'A draft stays after its website.' );
 

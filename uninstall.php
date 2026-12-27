@@ -119,7 +119,8 @@ if ( ! function_exists( 'mantrio_uninstall_site' ) ) {
 			$table = 'post' === $type ? $wpdb->postmeta : $wpdb->termmeta;
 			$keys  = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT meta_key FROM $table WHERE meta_key LIKE %s", $wpdb->esc_like( '_mantrio_' ) . '%' ) ); // phpcs:ignore WordPress.DB
 
-			foreach ( $keys as $key ) {
+			// The stars of an entry belong to the entry, and that stays.
+			foreach ( array_diff( $keys, array( '_mantrio_star' ) ) as $key ) {
 				delete_metadata( $type, 0, $key, '', true );
 			}
 		}

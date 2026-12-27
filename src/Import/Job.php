@@ -184,6 +184,11 @@ final class Job {
 
 		$kit   = 'kit' === $site['kind'];
 		$clean = ! empty( $args['clean'] );
+
+		if ( ! $kit && ! array_filter( array_intersect_key( (array) $parts, array_flip( self::parts() ) ) ) ) {
+			return new \WP_Error( 'nothing', __( 'Choose at least one part to import.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
+		}
+
 		$steps = $kit
 			? array( 'backup', 'clean', 'photos', 'pages', 'finish' )
 			: array( 'download', 'backup', 'clean', 'shop', 'content', 'connect', 'design', 'widgets', 'finish' );
@@ -1052,8 +1057,9 @@ final class Job {
 		}
 
 		if ( ! Ambikly::is_on() ) {
-			/* translators: 1: number of items, 2: type of content, for example product */
-			$job['notes'][] = sprintf( __( '%1$d items of the type "%2$s" were left out, because the plugin they belong to is not active.', 'mantrabrain-starter-sites' ), count( $data['items'] ), 'Ambikly' );
+			$number = count( $data['items'] );
+			/* translators: 1: number of items, 2: name of a plugin */
+			$job['notes'][] = sprintf( _n( '%1$d item for %2$s was left out, because that plugin is not active.', '%1$d items for %2$s were left out, because that plugin is not active.', $number, 'mantrabrain-starter-sites' ), $number, 'Ambikly' );
 
 			return true;
 		}
@@ -1159,9 +1165,9 @@ final class Job {
 		foreach ( $job['state']['skipped'] as $type => $number ) {
 			$job['notes'][] = 'nav_menu_item' === $type
 				/* translators: %d: number of menu entries */
-				? sprintf( __( '%d menu entries were left out, because their pages were not imported.', 'mantrabrain-starter-sites' ), $number )
+				? sprintf( _n( '%d menu entry was left out, because its page was not imported.', '%d menu entries were left out, because their pages were not imported.', $number, 'mantrabrain-starter-sites' ), $number )
 				/* translators: 1: number of items, 2: type of content, for example product */
-				: sprintf( __( '%1$d items of the type "%2$s" were left out, because no active plugin knows this type.', 'mantrabrain-starter-sites' ), $number, $type );
+				: sprintf( _n( '%1$d item of the type "%2$s" was left out, because no active plugin knows this type.', '%1$d items of the type "%2$s" were left out, because no active plugin knows this type.', $number, 'mantrabrain-starter-sites' ), $number, $type );
 		}
 
 		do_action( 'mantrabrain_ajax_dummy_xml_imported', $job['site']['config'], $job['site']['slug'] );
@@ -1383,6 +1389,8 @@ final class Job {
 				Backup::look( $job['record'] );
 			}
 
+			$pages               = Composer::outlook( $job['record'] );
+			$later               = count( $pages['later'] );
 			$entries             = "LEFT( p.post_type, 8 ) = 'mantrio_'";
 			$before              = count( Content::ids( $entries, 0, $job['record'] ) );
 			list( $kept, $back ) = Composer::undo( $job['record'] );
@@ -1392,6 +1400,15 @@ final class Job {
 
 			if ( $back ) {
 				$job['state']['back'] = $back;
+			}
+
+			if ( $later || $kept ) {
+				$job['state']['stay'] = $later + $kept;
+			}
+
+			if ( $later ) {
+				/* translators: %d: number of pages */
+				$job['notes'][] = sprintf( _n( '%d page stays, because a later launch has changed it.', '%d pages stay, because a later launch has changed them.', $later, 'mantrabrain-starter-sites' ), $later );
 			}
 
 			if ( $kept ) {
@@ -1405,7 +1422,7 @@ final class Job {
 
 		$job['state']  = $notes;
 		$job['counts'] = $notes;
-		$job['done']   = array_sum( $notes );
+		$job['done']   = array_sum( array_diff_key( $notes, array( 'stay' => 1 ) ) );
 
 		if ( $done && $notes['kept'] ) {
 			/* translators: %d: number of posts and images */

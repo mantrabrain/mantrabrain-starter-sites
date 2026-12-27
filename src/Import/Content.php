@@ -78,13 +78,15 @@ final class Content {
 	}
 
 	/**
-	 * What the post looks like.
+	 * What the post looks like, and what visitors have written below it.
 	 *
 	 * @param object $post
 	 * @return string
 	 */
 	private static function look( $post ) {
-		return md5( $post->post_title . '|' . $post->post_content . '|' . $post->post_modified );
+		$comments = get_comments( array( 'post_id' => $post->ID, 'count' => true, 'status' => 'all', 'type__not_in' => array( 'order_note' ) ) );
+
+		return md5( $post->post_title . '|' . $post->post_content . '|' . $post->post_modified . ( $comments ? '|' . $comments : '' ) );
 	}
 
 	/**

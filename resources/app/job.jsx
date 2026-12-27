@@ -54,7 +54,8 @@ export const undoRecord = async ( record, theme = false ) => {
 const headline = ( job ) => {
 	const isUndo = job.type === 'undo';
 	if ( job.status === 'done' ) {
-		return isUndo ? __( 'Everything is undone', 'mantrabrain-starter-sites' ) : __( 'Your site is ready', 'mantrabrain-starter-sites' );
+		const c = job.counts || {};
+		return isUndo ? c.stay || c.kept || c.off ? __( 'Undone, but not everything', 'mantrabrain-starter-sites' ) : __( 'Everything is undone', 'mantrabrain-starter-sites' ) : __( 'Your site is ready', 'mantrabrain-starter-sites' );
 	}
 	if ( job.status === 'failed' ) {
 		return __( 'It stopped on the way', 'mantrabrain-starter-sites' );

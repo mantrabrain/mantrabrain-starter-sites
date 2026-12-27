@@ -259,7 +259,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const where = selected ? sectionBySlug[ [ ...page.sections, ...framesHere( now.current.doc ) ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
-		<div className={ cx( 'mantrio-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'mantrabrain-starter-sites' ) } onKeyDown={ ( e ) => {
+		<div className={ cx( 'mantrio-assist', open && 'is-open', ! open && ! busy && 'is-small', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'mantrabrain-starter-sites' ) } onKeyDown={ ( e ) => {
 			if ( open && e.key === 'Escape' ) {
 				e.stopPropagation();
 				document.activeElement.blur();
@@ -302,7 +302,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				! busy && wish.trim() && begin( wish.trim() );
 			} }>
 				<Icon name="sparkles" />
-				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } readOnly={ ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'mantrabrain-starter-sites' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'mantrabrain-starter-sites' ), where ) : __( 'Say what should change', 'mantrabrain-starter-sites' ) } />
+				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } readOnly={ ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'mantrabrain-starter-sites' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'mantrabrain-starter-sites' ), where ) : open ? __( 'Say what should change', 'mantrabrain-starter-sites' ) : __( 'Change with AI', 'mantrabrain-starter-sites' ) } />
 				{ busy ? <Button small onClick={ () => stop.current.abort() }>{ __( 'Stop', 'mantrabrain-starter-sites' ) }</Button> : <Button small kind="primary" type="submit" icon="arrow-up" label={ __( 'Go', 'mantrabrain-starter-sites' ) } disabled={ ! wish.trim() || ! ai.ready } /> }
 			</form>
 		</div>

@@ -18,32 +18,66 @@ defined( 'ABSPATH' ) || exit;
 final class Drafts {
 
 	const OPTION = 'mantrio_draft_';
+	const MOST   = 4;
 
 	/**
-	 * Each person has a draft of their own.
+	 * Each window of a person has a draft of its own, so that saving in one does not lose what stands in the other.
 	 *
 	 * @param string $id Website.
-	 * @return array|null The document, when it was changed, and the revision it began with.
+	 * @param string $win Window. Without it the newest one counts.
+	 * @return array|null The document, when it was changed, the revision it began with, and the window.
 	 */
-	public static function get( $id ) {
-		$all  = get_option( self::OPTION . $id );
-		$user = get_current_user_id();
+	public static function get( $id, $win = '' ) {
+		$mine = self::mine( get_option( self::OPTION . $id ) );
 
-		return is_array( $all ) && ! empty( $all[ $user ]['site']['pages'] ) ? $all[ $user ] : null;
+		if ( '' !== $win ) {
+			return isset( $mine[ $win ] ) ? $mine[ $win ] : null;
+		}
+
+		return $mine ? reset( $mine ) : null;
+	}
+
+	/**
+	 * Drafts of the person who asks.
+	 *
+	 * @param mixed $all
+	 * @return array[] window => draft, newest first.
+	 */
+	private static function mine( $all ) {
+		$user = get_current_user_id();
+		$mine = is_array( $all ) && isset( $all[ $user ] ) && is_array( $all[ $user ] ) ? $all[ $user ] : array();
+		$mine = array_filter(
+			$mine,
+			static function ( $draft ) {
+				return is_array( $draft ) && ! empty( $draft['site']['pages'] );
+			}
+		);
+
+		uasort(
+			$mine,
+			static function ( $a, $b ) {
+				return $b['time'] - $a['time'];
+			}
+		);
+
+		return $mine;
 	}
 
 	/**
 	 * @param array $site Checked document.
-	 * @param int   $rev
+	 * @param int    $rev
+	 * @param string $win Window.
 	 * @return bool
 	 */
-	public static function put( $site, $rev ) {
+	public static function put( $site, $rev, $win = '' ) {
 		return self::change(
 			$site['id'],
+			$win,
 			array(
 				'site' => $site,
 				'rev'  => (int) $rev,
 				'time' => time(),
+				'win'  => $win,
 			)
 		);
 	}
@@ -52,10 +86,11 @@ final class Drafts {
 	 * After saving, or when it is thrown away.
 	 *
 	 * @param string $id
+	 * @param string $win Window.
 	 */
-	public static function drop( $id ) {
-		if ( self::get( $id ) ) {
-			self::change( $id, null );
+	public static function drop( $id, $win = '' ) {
+		if ( self::get( $id, $win ) ) {
+			self::change( $id, $win, null );
 		}
 	}
 
@@ -70,20 +105,27 @@ final class Drafts {
 
 	/**
 	 * @param string     $id
+	 * @param string     $win
 	 * @param array|null $draft
 	 * @return bool
 	 */
-	private static function change( $id, $draft ) {
+	private static function change( $id, $win, $draft ) {
 		return Settings::alone(
 			array( self::OPTION . $id ),
-			static function () use ( $id, $draft ) {
+			static function () use ( $id, $win, $draft ) {
 				$all  = get_option( self::OPTION . $id );
 				$all  = is_array( $all ) ? $all : array();
 				$user = get_current_user_id();
-				unset( $all[ $user ] );
+				$mine = self::mine( $all );
+				$win  = '' === $win && ! $draft ? (string) key( $mine ) : $win;
+				unset( $mine[ $win ], $all[ $user ] );
 
 				if ( $draft ) {
-					$all[ $user ] = $draft;
+					// The newest first. Who leaves many windows open keeps the last ones.
+					$mine = array_slice( array( $win => $draft ) + $mine, 0, self::MOST, true );
+				}
+				if ( $mine ) {
+					$all[ $user ] = $mine;
 				}
 				if ( ! $all ) {
 					return delete_option( self::OPTION . $id );

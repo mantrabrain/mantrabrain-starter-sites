@@ -197,7 +197,8 @@ final class Preview {
 			}
 		} else {
 			$site    = Sites::get( $id );
-			$draft   = $site && ! empty( $_GET['mantrio_draft'] ) ? Drafts::get( $id ) : null;
+			$window  = isset( $_GET['mantrio_draft'] ) ? sanitize_key( $_GET['mantrio_draft'] ) : '';
+			$draft   = $site && $window ? Drafts::get( $id, $window ) : null;
 			$site    = $draft ? $draft['site'] : $site;
 			$version = isset( $_GET['mantrio_version'] ) ? sanitize_key( $_GET['mantrio_version'] ) : '';
 

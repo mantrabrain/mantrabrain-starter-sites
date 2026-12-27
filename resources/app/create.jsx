@@ -397,8 +397,10 @@ const FromAi = () => {
 		list.splice( i + by, 0, ...list.splice( i, 1 ) );
 		setPlan( { ...plan, pages: list } );
 	};
+	const missing = ! facts.name.trim() ? __( 'Your business needs a name first.', 'mantrabrain-starter-sites' )
+		: brief.about.trim().length < 15 && brief.old.length < 200 ? __( 'Write one or two sentences about what you do. Without them the AI could only guess.', 'mantrabrain-starter-sites' ) : '';
 	const next = [
-		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ ( brief.about.trim().length < 15 && brief.old.length < 200 ) || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'mantrabrain-starter-sites' ) }</Button>,
+		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } onClick={ () => ( missing ? setState( { error: missing } ) : makePlan() ) }>{ __( 'Make a plan', 'mantrabrain-starter-sites' ) }</Button>,
 		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'mantrabrain-starter-sites' ) }</Button>,
 		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'mantrabrain-starter-sites' ), plan.pages.length ) : '' }</Button>,
 		( state.error || state.paused ) && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ state.paused ? __( 'Go on writing', 'mantrabrain-starter-sites' ) : __( 'Try again', 'mantrabrain-starter-sites' ) }</Button>,

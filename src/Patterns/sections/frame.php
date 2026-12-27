@@ -304,7 +304,12 @@ $part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool,
 		case 'links':
 			$html = '';
 			foreach ( $p['links'] as $row ) {
-				$html .= '' !== $row['label'] && $row['url'] ? '<li>' . $link( $row['url'], $row['label'] ) . '</li>' : '';
+				if ( '' !== $row['label'] && $row['url'] ) {
+					$html .= '<li>' . $link( $row['url'], $row['label'] ) . '</li>';
+				} elseif ( '' !== $row['label'] && Library::is_marked() ) {
+					// Visitors see it as soon as it leads somewhere.
+					$html .= '<li><span data-mantrio-nowhere title="' . esc_attr__( 'Visitors do not see this yet. Choose where it leads.', 'mantrabrain-starter-sites' ) . '">' . $row['label'] . '</span></li>';
+				}
 			}
 
 			return $html ? '<ul class="mantrio-links">' . $html . '</ul>' : '';

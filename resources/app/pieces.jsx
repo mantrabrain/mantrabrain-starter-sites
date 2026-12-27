@@ -43,6 +43,7 @@ const starts = {
 	radio: { label: 'Which one?', options: 'First answer<br>Second answer' },
 	checks: { label: 'What do you need?', options: 'First answer<br>Second answer' },
 	date: { label: 'Which day?' },
+	coming: { label: 'Which day suits you?' },
 	clock: { label: 'What time?' },
 	amount: { label: 'How many?' },
 	consent: { label: 'I agree that you use my details to answer me.', need: true },

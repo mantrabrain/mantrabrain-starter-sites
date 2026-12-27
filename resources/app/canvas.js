@@ -12,10 +12,10 @@ const pageCss = `
 .mantrio-slot[data-mantrio-off]{opacity:.35}
 .mantrio-window.is-shown:not([data-mantrio-open])>.mantrio-window__in{display:none}
 .mantrio-slot.is-busy{opacity:.55;transition:opacity .2s}
-[data-mantrio-field]{cursor:text;border-radius:3px;outline:0 solid transparent;transition:box-shadow .12s}
-[data-mantrio-field]:hover{box-shadow:0 0 0 2px rgba(15,122,85,.45)}
-[data-mantrio-field]:focus{outline:2px solid #1fa377;outline-offset:3px;box-shadow:none}
-[data-mantrio-missing]{opacity:.72;border-bottom:1.5px dashed currentColor}
+[data-mantrio-field]{cursor:text;border-radius:3px}
+[data-mantrio-field]:hover{outline:2px solid rgba(31,163,119,.55);outline-offset:3px}
+[data-mantrio-field]:focus{outline:2px solid #1fa377;outline-offset:3px}
+[data-mantrio-missing],[data-mantrio-nowhere]{opacity:.72;border-bottom:1.5px dashed currentColor}
 .mantrio-slot a{cursor:default}
 .mantrio-slot .mantrio-whole .wp-block-button__link::after{content:none!important}
 .mantrio-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
@@ -110,7 +110,7 @@ export class Mirror {
 			return;
 		}
 		const style = this.doc.createElement( 'style' );
-		style.textContent = '.mantrio-slot[data-mantrio-off],.mantrio-window.is-shown>.mantrio-window__in{display:none}.mantrio-slot{cursor:pointer}[data-mantrio-missing]{opacity:.72}html{scrollbar-width:none}';
+		style.textContent = '.mantrio-slot[data-mantrio-off],.mantrio-window.is-shown>.mantrio-window__in{display:none}.mantrio-slot{cursor:pointer}[data-mantrio-missing],[data-mantrio-nowhere]{opacity:.72}html{scrollbar-width:none}';
 		this.live = this.doc.createElement( 'style' );
 		this.doc.head.append( style, this.live );
 		this.doc.addEventListener( 'click', ( e ) => {

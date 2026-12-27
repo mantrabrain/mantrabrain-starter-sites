@@ -416,7 +416,7 @@ final class Sites {
 	 * @param int    $rev
 	 * @return true|\WP_Error
 	 */
-	public static function draft( $id, $input, $rev ) {
+	public static function draft( $id, $input, $rev, $win = '' ) {
 		$old  = self::get( $id );
 		$many = self::too_many( $input );
 
@@ -424,7 +424,7 @@ final class Sites {
 			return $many ? $many : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
-		return Drafts::put( self::keep_css( self::clean( $input, $old ), $old ), $rev ) ? true : Settings::not_stored();
+		return Drafts::put( self::keep_css( self::clean( $input, $old ), $old ), $rev, $win ) ? true : Settings::not_stored();
 	}
 
 	/**

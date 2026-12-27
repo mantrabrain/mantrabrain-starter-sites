@@ -93,13 +93,13 @@ export const Studio = ( { args } ) => {
 	if ( draft ) {
 		return <div className="mantrio-create is-choice"><Dialog title={ __( 'You have changes that are not saved', 'mantrabrain-starter-sites' ) } locked onClose={ () => {} } footer={ <>
 			<Button onClick={ () => {
-				api( 'DELETE', `/sites/${ args[ 0 ] }/draft` ).catch( () => {} );
+				api( 'DELETE', `/sites/${ args[ 0 ] }/draft?win=${ draft.draft.win }` ).catch( () => {} );
 				setDraft( null );
 				setLoaded( { ...draft.site, open: args[ 1 ] } );
 			} }>{ __( 'Throw them away', 'mantrabrain-starter-sites' ) }</Button>
 			<Button kind="primary" onClick={ () => {
 				setDraft( null );
-				setLoaded( { ...draft.draft.site, rev: draft.site.rev, status: draft.site.status, launched: draft.site.launched, open: args[ 1 ], unsaved: true } );
+				setLoaded( { ...draft.draft.site, rev: draft.site.rev, status: draft.site.status, launched: draft.site.launched, open: args[ 1 ], unsaved: true, win: draft.draft.win } );
 			} }>{ __( 'Restore them', 'mantrabrain-starter-sites' ) }</Button>
 		</> }><p>{ sprintf( /* translators: %s: for example "2 hours ago" */ __( 'You left the studio %s without saving.', 'mantrabrain-starter-sites' ), ago( draft.draft.time ) ) }</p>{ draft.draft.older && <p>{ __( 'The website was saved in another window since. When you save your changes, they take the place of what was saved there.', 'mantrabrain-starter-sites' ) }</p> }</Dialog></div>;
 	}
@@ -107,7 +107,7 @@ export const Studio = ( { args } ) => {
 };
 
 /* With what is not saved yet. */
-const draftUrl = ( id, page ) => previewUrl( id, page ) + '&mantrio_draft=1';
+const draftUrl = ( id, page, win ) => previewUrl( id, page ) + '&mantrio_draft=' + win;
 
 const Workshop = ( { first } ) => {
 	const [ doc, setDoc ] = useState( () => {
@@ -135,7 +135,9 @@ const Workshop = ( { first } ) => {
 	};
 	const [ tab, setTab ] = useState( 'content' );
 	const [ ready, setReady ] = useState( false );
-	const [ frameUrl, setFrameUrl ] = useState( () => draftUrl( first.id, pageId ) );
+	// Each window keeps what is not saved for itself.
+	const [ win ] = useState( () => first.win || Math.random().toString( 36 ).slice( 2, 12 ) );
+	const [ frameUrl, setFrameUrl ] = useState( () => draftUrl( first.id, pageId, win ) );
 	const [ stage, setStage ] = useState( { width: 1000, height: 700 } );
 	const [ history, setHistory ] = useState( { past: 0, future: 0 } );
 
@@ -190,7 +192,7 @@ const Workshop = ( { first } ) => {
 			return true;
 		}
 		loose.current = false;
-		const run = api( 'PUT', `/sites/${ first.id }/draft`, { site: now.current.doc, rev: rev.current } ).then( () => true, () => {
+		const run = api( 'PUT', `/sites/${ first.id }/draft`, { site: now.current.doc, rev: rev.current, win } ).then( () => true, () => {
 			loose.current = true;
 			timer.current = setTimeout( stash, 8000 );
 			return false;
@@ -217,7 +219,7 @@ const Workshop = ( { first } ) => {
 		const run = ( async () => {
 			try {
 				// Quick servers answer before anybody has seen that something happens.
-				const [ data ] = await Promise.all( [ api( 'PUT', '/sites/' + first.id, { site: now.current.doc, rev: rev.current } ), new Promise( ( r ) => setTimeout( r, 450 ) ) ] );
+				const [ data ] = await Promise.all( [ api( 'PUT', '/sites/' + first.id, { site: now.current.doc, rev: rev.current, win } ), new Promise( ( r ) => setTimeout( r, 450 ) ) ] );
 				rev.current = data.rev;
 				if ( ! dirty.current ) {
 					setSaved( 'saved' );
@@ -365,13 +367,17 @@ const Workshop = ( { first } ) => {
 		}
 	}, [] );
 
-	const travel = ( from, to ) => {
+	const travel = ( from, to, said ) => {
 		if ( ! from.current.length ) {
 			return;
 		}
 		const old = now.current.doc;
-		const next = from.current.pop();
+		const then = from.current.pop();
 		// What the launch wrote is a fact, not an opinion; undo leaves it alone.
+		const next = { ...then, status: old.status, launched: old.launched, pages: then.pages.map( ( p ) => {
+			const is = old.pages.find( ( x ) => x.id === p.id );
+			return is ? { ...p, live: is.live, post_id: is.post_id } : p;
+		} ) };
 		to.current.push( old );
 		mark.current = { key: '', time: 0 };
 		dropToasts( 'step' );
@@ -382,6 +388,16 @@ const Workshop = ( { first } ) => {
 			openPage( next.pages[ 0 ].id );
 		}
 		later();
+		const differs = ( a, b ) => JSON.stringify( a ) !== JSON.stringify( b );
+		if ( said && ! Object.keys( next ).some( ( k ) => k !== 'pages' && differs( old[ k ], next[ k ] ) ) && ! differs( shown( old ), shown( next ) ) ) {
+			// It happened on another page: nobody would see it from here.
+			const other = next.pages.find( ( p ) => old.pages.some( ( x ) => x.id === p.id && differs( x.sections, p.sections ) ) );
+			if ( other && other.id !== now.current.pageId ) {
+				toast( sprintf( said, other.title ), { about: 'step' } );
+				openPage( other.id );
+				return;
+			}
+		}
 		const before = Object.fromEntries( shown( old ).map( ( s ) => [ s.id, JSON.stringify( s ) ] ) );
 		const restyled = JSON.stringify( old.styles ) !== JSON.stringify( next.styles );
 		restyled && loadCss( next.styles );
@@ -391,7 +407,7 @@ const Workshop = ( { first } ) => {
 		] );
 		old.frame !== next.frame && reloadFrame();
 	};
-	const undo = () => travel( past, future );
+	const undo = () => travel( past, future, /* translators: %s: title of a page */ __( 'Undone on "%s"', 'mantrabrain-starter-sites' ) );
 	/* Back to an earlier state as a new step, so that this can be undone, too. */
 	const travelTo = ( doc ) => {
 		past.current = [ ...past.current.slice( -79 ), doc ];
@@ -401,7 +417,7 @@ const Workshop = ( { first } ) => {
 		future.current = [];
 		setHistory( { past: past.current.length, future: 0 } );
 	};
-	const redo = () => travel( future, past );
+	const redo = () => travel( future, past, /* translators: %s: title of a page */ __( 'Done again on "%s"', 'mantrabrain-starter-sites' ) );
 
 	/* ---- Styles ---- */
 
@@ -467,13 +483,13 @@ const Workshop = ( { first } ) => {
 		here.show = {};
 		setPageId( id );
 		await stash();
-		setFrameUrl( draftUrl( first.id, id ) + '&t=' + Date.now() );
+		setFrameUrl( draftUrl( first.id, id, win ) + '&t=' + Date.now() );
 	};
 
 	const reloadFrame = async () => {
 		setReady( false );
 		await stash();
-		setFrameUrl( draftUrl( first.id, now.current.pageId ) + '&t=' + Date.now() );
+		setFrameUrl( draftUrl( first.id, now.current.pageId, win ) + '&t=' + Date.now() );
 	};
 
 	/* Whoever opens a section with the keyboard goes on in its panel. */
@@ -772,7 +788,7 @@ const Workshop = ( { first } ) => {
 		await stash();
 		if ( w ) {
 			// Like the finished page: links lead to the other pages.
-			w.location = draftUrl( doc.id, now.current.pageId ) + '&mantrio_plain=1';
+			w.location = draftUrl( doc.id, now.current.pageId, win ) + '&mantrio_plain=1';
 		}
 	};
 
@@ -968,7 +984,7 @@ const Workshop = ( { first } ) => {
 					<input className="mantrio-studio__title" type="text" value={ doc.title } aria-label={ __( 'Name of this website in the studio', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => change( ( d ) => {
 						d.title = e.target.value;
 					}, { key: 'title' } ) } />
-					<span className={ 'mantrio-saved is-' + saved } role="status">{ saved === 'failed' ? <Icon name="triangle-alert" size={ 12 } /> : <i /> }<span>{ saved === 'saved' ? <><span className="mantrio-hidden">{ saveText }. </span>{ standing }</> : saveText }</span></span>
+					<span className={ cx( 'mantrio-saved', 'is-' + saved, saved === 'saved' && ! ( isLaunched && online ) && ( doc.status === 'live' && ! isLaunched ? 'is-ahead' : 'is-private' ) ) } role="status">{ saved === 'failed' ? <Icon name="triangle-alert" size={ 12 } /> : <i /> }<span>{ saved === 'saved' ? <><span className="mantrio-hidden">{ saveText }. </span>{ standing }</> : saveText }</span></span>
 				</div>
 				<div className="mantrio-studio__mid">
 					<Choice label={ __( 'Screen', 'mantrabrain-starter-sites' ) } hideLabel value={ screen === 'both' && ! roomy ? 'desktop' : screen } onChange={ setDevice } options={ roomy ? [ ...devices, both ] : devices } />
@@ -1130,7 +1146,7 @@ const Workshop = ( { first } ) => {
 				toast( __( 'The AI has changed the section.', 'mantrabrain-starter-sites' ), { about: 'step', action: { label: __( 'Undo', 'mantrabrain-starter-sites' ), run: undo } } );
 			} } /> }
 			{ dialog?.type === 'photo' && findItem( doc, dialog.id ).item && <PhotoPicker value={ getAt( findItem( doc, dialog.id ).item.data, dialog.path ) } onClose={ () => setDialog( null ) } onPick={ ( v ) => editSection( dialog.id, ( s ) => setAt( s.data, dialog.path, v ), { sample: findItem( now.current.doc, dialog.id ).item.sample, draw: [ dialog.id ] } ) } /> }
-			{ dialog?.type === 'launch' && <Launch doc={ doc } save={ save } onClose={ () => setDialog( null ) } show={ ( p, id ) => {
+			{ dialog?.type === 'launch' && <Launch doc={ doc } save={ save } stash={ stash } win={ win } onClose={ () => setDialog( null ) } show={ ( p, id ) => {
 				setDialog( null );
 				show( p, id );
 			} } facts={ () => {
@@ -1150,7 +1166,7 @@ const Workshop = ( { first } ) => {
 					clearTimeout( timer.current );
 					await saving.current;
 					dirty.current = loose.current = false;
-					await api( 'DELETE', `/sites/${ first.id }/draft` ).catch( () => {} );
+					await api( 'DELETE', `/sites/${ first.id }/draft?win=${ win }` ).catch( () => {} );
 					go( '' );
 				} }>{ __( 'Leave without saving', 'mantrabrain-starter-sites' ) }</Button>
 				<Button kind="primary" icon="save" busy={ saved === 'saving' } onClick={ async () => {
@@ -1160,7 +1176,7 @@ const Workshop = ( { first } ) => {
 			{ conflict && <Dialog title={ __( 'Changed in another window', 'mantrabrain-starter-sites' ) } locked onClose={ () => {} } footer={ <>
 				<Button onClick={ async () => {
 					dirty.current = loose.current = false;
-					await api( 'DELETE', `/sites/${ first.id }/draft` ).catch( () => {} );
+					await api( 'DELETE', `/sites/${ first.id }/draft?win=${ win }` ).catch( () => {} );
 					window.location.reload();
 				} }>{ __( 'Take the other version', 'mantrabrain-starter-sites' ) }</Button>
 				<Button kind="primary" onClick={ () => {
@@ -1589,6 +1605,9 @@ const FactField = ( { label, name, value, here, onOwn } ) => {
 	</div>;
 };
 
+/* What a mark such as {name} in a sentence will show. */
+const told = ( value, facts ) => [ ...new Set( String( value || '' ).match( /\{[a-z]+\}/g ) || [] ) ].filter( ( m ) => m.slice( 1, -1 ) in boot.fact_labels ).map( ( m ) => sprintf( /* translators: 1: a mark such as {name}, 2: what it stands for */ __( '%1$s shows "%2$s" and changes with it.', 'mantrabrain-starter-sites' ), m, facts[ m.slice( 1, -1 ) ] || boot.fact_labels[ m.slice( 1, -1 ) ] ) ).join( ' ' );
+
 const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object.entries( fields ).map( ( [ name, field ], n, all ) => {
 	const here = path + name;
 	const label = field.name || boot.labels[ name ] || name;
@@ -1613,7 +1632,15 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 	if ( name === 'columns' && data.boxes ) {
 		// Boxes with a width of their own go back to the same width when another number is chosen.
 		const own = data.boxes.some( ( b ) => b.look?.span || b.look?.under );
-		return <Choice key={ name } label={ label } value={ own ? '' : value } options={ field.choices.map( ( c ) => [ c, boot.labels[ c ] || c ] ) } onChange={ ( v ) => set( { columns: v, boxes: data.boxes.map( ( { look: { span, under, ...look } = {}, ...b } ) => ( { ...b, look } ) ) } ) } help={ own ? __( 'The boxes have widths of their own now. Choose a number to make them the same again.', 'mantrabrain-starter-sites' ) : __( 'Pull the line between two boxes on the page to give them other widths.', 'mantrabrain-starter-sites' ) } />;
+		return <Choice key={ name } label={ label } value={ own ? '' : value } options={ field.choices.map( ( c ) => [ c, boot.labels[ c ] || c ] ) } onChange={ ( v ) => {
+			const boxes = data.boxes.map( ( { look: { span, under, ...look } = {}, ...b } ) => ( { ...b, look } ) );
+			// Four next to each other need four: what is missing is added empty.
+			const most = Number( /^col(\d)$/.exec( v )?.[ 1 ] || 0 );
+			while ( boxes.length < most ) {
+				boxes.push( { pieces: [], look: {} } );
+			}
+			set( { columns: v, boxes } );
+		} } help={ own ? __( 'The boxes have widths of their own now. Choose a number to make them the same again.', 'mantrabrain-starter-sites' ) : __( 'Pull the line between two boxes on the page to give them other widths.', 'mantrabrain-starter-sites' ) } />;
 	}
 	if ( field.type === 'category' || field.type === 'product' ) {
 		return <ShopField key={ name } label={ label } what={ field.type } value={ value } onChange={ ( v ) => set( here, v ) } />;
@@ -1663,12 +1690,13 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		const known = ! value || forms.some( ( f ) => f.value === value );
 		return forms.length || value ? <Select key={ name } label={ label } value={ value || '' } onChange={ ( v ) => set( here, v ) } options={ [ [ '', __( 'None', 'mantrabrain-starter-sites' ) ], ...( known ? [] : [ [ value, value ] ] ), ...forms.map( ( f ) => [ f.value, f.label ] ) ] } /> : null;
 	}
+	const facts = { ...doc.facts, name: doc.facts.name || doc.title };
 	const fact = /^\{([a-z]+)\}$/.exec( value || '' );
 	if ( fact && boot.fact_labels[ fact[ 1 ] ] ) {
-		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ doc.facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
+		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
 	}
 	return <div key={ name } data-field={ here } className="mantrio-fieldbox">
-		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, toHtml( v ), 'text' ) } help={ field.help || '' } />
+		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, toHtml( v ), 'text' ) } help={ field.help || told( value, facts ) } />
 		{ ! field.about && ! field.group && <Fill onPick={ ( v ) => set( here, v ) } /> }
 		{ ! field.about && ! field.group && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
 	</div>;
@@ -2077,7 +2105,7 @@ const Some = ( { rows } ) => <>
 	{ rows.length > 4 && <details className="mantrio-more"><summary>{ sprintf( /* translators: %d: number */ __( '%d more', 'mantrabrain-starter-sites' ), rows.length - 4 ) }</summary><ul>{ rows.slice( 4 ) }</ul></details> }
 </>;
 
-const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
+const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) => {
 	const { job, news } = useStore();
 	const own = doc.scope === 'site' && doc.frame === 'own';
 	const [ plan, setPlan ] = useState( null );
@@ -2088,12 +2116,12 @@ const Launch = ( { doc, save, onClose, show, facts, onLaunched } ) => {
 	const todo = useMemo( () => check( doc ), [ doc ] );
 	const load = async () => {
 		setError( '' );
-		if ( ! await save() ) {
+		if ( ! await stash() ) {
 			setError( __( 'Your last changes are not saved yet. Check your connection and try again.', 'mantrabrain-starter-sites' ) );
 			return;
 		}
 		try {
-			setPlan( await api( 'GET', `/sites/${ doc.id }/plan` ) );
+			setPlan( await api( 'GET', `/sites/${ doc.id }/plan?win=${ win }` ) );
 		} catch ( e ) {
 			setError( e.message );
 		}

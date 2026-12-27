@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T08:51:03+00:00\n"
+"POT-Creation-Date: 2026-12-27T09:18:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mantrabrain-starter-sites\n"
@@ -1020,7 +1020,7 @@ msgid "Your latest posts"
 msgstr ""
 
 #: src/Builder/Composer.php:212
-#: src/Builder/Preview.php:211
+#: src/Builder/Preview.php:212
 #: src/Builder/Sites.php:424
 #: src/Builder/Sites.php:460
 #: src/Rest/Api.php:440
@@ -1337,7 +1337,7 @@ msgstr ""
 msgid "This preview has expired. Reload the studio."
 msgstr ""
 
-#: src/Builder/Preview.php:316
+#: src/Builder/Preview.php:317
 #: assets/app.js:4
 msgid "Monday to Friday, 9 to 17"
 msgstr ""
@@ -1530,7 +1530,7 @@ msgstr ""
 
 #: src/Core/Settings.php:317
 #: src/Core/Settings.php:323
-#: src/Rest/Api.php:774
+#: src/Rest/Api.php:793
 msgid "Enter a full address that starts with https://"
 msgstr ""
 
@@ -1698,7 +1698,7 @@ msgid "Text"
 msgstr ""
 
 #: src/Design/Styles.php:715
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 #: assets/app.js:64
 msgid "Background"
 msgstr ""
@@ -1957,7 +1957,7 @@ msgstr ""
 
 #: src/Forms/Newsletter.php:84
 #: src/Forms/Newsletter.php:173
-#: src/Rest/Api.php:752
+#: src/Rest/Api.php:771
 msgid "This service is not known."
 msgstr ""
 
@@ -2211,7 +2211,7 @@ msgstr ""
 #. translators: 1: name of an image, 2: error
 #: src/Import/Ambikly.php:182
 #: src/Import/Importer.php:682
-#: src/Import/Job.php:1180
+#: src/Import/Job.php:1186
 #, php-format
 msgid "Could not fetch the image \"%1$s\": %2$s"
 msgstr ""
@@ -2370,129 +2370,147 @@ msgstr ""
 msgid "Activate the theme %s first."
 msgstr ""
 
-#: src/Import/Job.php:363
+#: src/Import/Job.php:189
+msgid "Choose at least one part to import."
+msgstr ""
+
+#: src/Import/Job.php:368
 #: src/Rest/Api.php:405
 msgid "This import cannot be undone."
 msgstr ""
 
-#: src/Import/Job.php:453
+#: src/Import/Job.php:458
 msgid "Another import or launch has not ended yet. Continue it or stop it first."
 msgstr ""
 
-#: src/Import/Job.php:477
+#: src/Import/Job.php:482
 msgid "There is nothing to continue."
 msgstr ""
 
-#: src/Import/Job.php:500
+#: src/Import/Job.php:505
 msgid "There is nothing to stop."
 msgstr ""
 
 #. translators: %s: name of a step
-#: src/Import/Job.php:691
+#: src/Import/Job.php:696
 #, php-format
 msgid "The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP."
 msgstr ""
 
-#: src/Import/Job.php:797
+#: src/Import/Job.php:802
 msgid "A file of this site is missing."
 msgstr ""
 
 #. translators: %s: error
-#: src/Import/Job.php:810
+#: src/Import/Job.php:815
 #, php-format
 msgid "The demo server could not be reached: %s"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: src/Import/Job.php:817
+#: src/Import/Job.php:822
 #: src/Import/Remote.php:54
 #, php-format
 msgid "The demo server answered with error %d."
 msgstr ""
 
-#: src/Import/Job.php:822
+#: src/Import/Job.php:827
 msgid "A file of this site is too large to import."
 msgstr ""
 
-#: src/Import/Job.php:921
-#: src/Import/Job.php:984
+#: src/Import/Job.php:926
+#: src/Import/Job.php:989
 msgid "The uploads folder cannot be written to."
 msgstr ""
 
-#: src/Import/Job.php:943
+#: src/Import/Job.php:948
 msgid "This site has no file with design settings, so the design of your theme stays."
 msgstr ""
 
-#: src/Import/Job.php:961
+#: src/Import/Job.php:966
 msgid "This site has no readable widgets file, so no widgets were placed."
 msgstr ""
 
-#: src/Import/Job.php:972
+#: src/Import/Job.php:977
 msgid "This site has no file with products, so none were added."
 msgstr ""
 
-#: src/Import/Job.php:995
+#: src/Import/Job.php:1000
 msgid "Your current setup could not be saved, so nothing was changed."
 msgstr ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:1037
+#: src/Import/Job.php:1042
 #, php-format
 msgid "%d items of the earlier demo stay, because you changed them or still use them."
 msgstr ""
 
-#. translators: 1: number of items, 2: type of content, for example product
-#: src/Import/Job.php:1056
+#. translators: 1: number of items, 2: name of a plugin
+#: src/Import/Job.php:1062
 #, php-format
-msgid "%1$d items of the type \"%2$s\" were left out, because the plugin they belong to is not active."
-msgstr ""
+msgid "%1$d item for %2$s was left out, because that plugin is not active."
+msgid_plural "%1$d items for %2$s were left out, because that plugin is not active."
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/Import/Job.php:1107
+#: src/Import/Job.php:1113
 msgid "The downloaded files are gone. Undo this import and start again."
 msgstr ""
 
 #. translators: %s: title of a post
-#: src/Import/Job.php:1155
+#: src/Import/Job.php:1161
 #, php-format
 msgid "The sample post \"%s\" of WordPress is a draft now, so that it does not stand between the posts of the demo."
 msgstr ""
 
 #. translators: %d: number of menu entries
-#: src/Import/Job.php:1162
+#: src/Import/Job.php:1168
 #, php-format
-msgid "%d menu entries were left out, because their pages were not imported."
-msgstr ""
+msgid "%d menu entry was left out, because its page was not imported."
+msgid_plural "%d menu entries were left out, because their pages were not imported."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: 1: number of items, 2: type of content, for example product
-#: src/Import/Job.php:1164
+#: src/Import/Job.php:1170
 #, php-format
-msgid "%1$d items of the type \"%2$s\" were left out, because no active plugin knows this type."
-msgstr ""
+msgid "%1$d item of the type \"%2$s\" was left out, because no active plugin knows this type."
+msgid_plural "%1$d items of the type \"%2$s\" were left out, because no active plugin knows this type."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %d: number of images
-#: src/Import/Job.php:1195
+#: src/Import/Job.php:1201
 #, php-format
 msgid "%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there."
 msgstr ""
 
-#: src/Import/Job.php:1218
+#: src/Import/Job.php:1224
 msgid "Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back."
 msgstr ""
 
 #. translators: 1: name of a photo, 2: error
-#: src/Import/Job.php:1266
+#: src/Import/Job.php:1272
 #, php-format
 msgid "Could not add the photo \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: %s: name of a theme
-#: src/Import/Job.php:1302
+#: src/Import/Job.php:1308
 #, php-format
 msgid "Your site uses the theme %s again. The theme of the demo is still installed."
 msgstr ""
 
 #. translators: %d: number of pages
-#: src/Import/Job.php:1399
+#: src/Import/Job.php:1411
+#, php-format
+msgid "%d page stays, because a later launch has changed it."
+msgid_plural "%d pages stay, because a later launch has changed them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of pages
+#: src/Import/Job.php:1416
 #, php-format
 msgid "%d page stays as it is, because somebody changed it after the launch."
 msgid_plural "%d pages stay as they are, because somebody changed them after the launch."
@@ -2500,7 +2518,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of posts and images
-#: src/Import/Job.php:1412
+#: src/Import/Job.php:1429
 #, php-format
 msgid "%d item stays, because you changed it or still use it."
 msgid_plural "%d items stay, because you changed them or still use them."
@@ -2508,13 +2526,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products
-#: src/Import/Job.php:1416
+#: src/Import/Job.php:1433
 #, php-format
 msgid "%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there."
 msgstr ""
 
 #. translators: %s: list, for example "2 widgets, the tagline"
-#: src/Import/Job.php:1434
+#: src/Import/Job.php:1451
 #, php-format
 msgid "You have changed these since then, so they stay as they are: %s."
 msgstr ""
@@ -2629,7 +2647,7 @@ msgid "Name, place or word"
 msgstr ""
 
 #: src/Lists/Block.php:697
-#: src/Patterns/sections/frame.php:532
+#: src/Patterns/sections/frame.php:537
 #: assets/app.js:4
 #: assets/app.js:66
 msgid "Show"
@@ -3657,7 +3675,7 @@ msgstr ""
 
 #: src/Move/Mover.php:82
 #: src/News/Article.php:278
-#: src/Rest/Api.php:695
+#: src/Rest/Api.php:714
 #: assets/app.js:4
 msgid "(no title)"
 msgstr ""
@@ -4189,7 +4207,7 @@ msgid "Lies over the first section"
 msgstr ""
 
 #: src/Patterns/Fields.php:212
-#: src/Patterns/sections/frame.php:620
+#: src/Patterns/sections/frame.php:625
 msgid "Stays in view while people scroll"
 msgstr ""
 
@@ -4281,13 +4299,13 @@ msgid "Text stands"
 msgstr ""
 
 #: src/Patterns/Fields.php:248
-#: src/Patterns/sections/frame.php:544
+#: src/Patterns/sections/frame.php:549
 #: assets/app.js:64
 msgid "Left"
 msgstr ""
 
 #: src/Patterns/Fields.php:249
-#: src/Patterns/sections/frame.php:667
+#: src/Patterns/sections/frame.php:672
 #: assets/app.js:64
 msgid "In the middle"
 msgstr ""
@@ -4369,7 +4387,7 @@ msgid "Photo stands"
 msgstr ""
 
 #: src/Patterns/Fields.php:270
-#: src/Patterns/sections/frame.php:546
+#: src/Patterns/sections/frame.php:551
 #: assets/app.js:64
 msgid "Right"
 msgstr ""
@@ -5054,7 +5072,7 @@ msgid "Without a ground of its own, above the photo of the first section. Under 
 msgstr ""
 
 #: src/Patterns/sections/frame.php:247
-#: src/Patterns/sections/frame.php:512
+#: src/Patterns/sections/frame.php:517
 msgid "Menu at the bottom"
 msgstr ""
 
@@ -5071,201 +5089,205 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:408
+#: src/Patterns/sections/frame.php:311
+msgid "Visitors do not see this yet. Choose where it leads."
+msgstr ""
+
+#: src/Patterns/sections/frame.php:413
 msgid "This row is still empty."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:524
+#: src/Patterns/sections/frame.php:529
 msgid "This column is still empty."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:532
+#: src/Patterns/sections/frame.php:537
 msgid "On phones"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:532
+#: src/Patterns/sections/frame.php:537
 msgid "In the menu"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:532
+#: src/Patterns/sections/frame.php:537
 #: assets/app.js:63
 msgid "Leave out"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:539
+#: src/Patterns/sections/frame.php:544
 msgid "Beside each other"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:545
+#: src/Patterns/sections/frame.php:550
 #: assets/app.js:64
 msgid "Middle"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 msgid "Like the header"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 #: assets/app.js:5
 #: assets/app.js:64
 msgid "Light"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 #: assets/app.js:64
 msgid "Soft"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 #: assets/app.js:5
 #: assets/app.js:64
 msgid "Dark"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:549
+#: src/Patterns/sections/frame.php:554
 #: assets/app.js:64
 msgid "Accent"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:550
+#: src/Patterns/sections/frame.php:555
 msgid "A thin row with small words"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:551
+#: src/Patterns/sections/frame.php:556
 msgid "Also on phones"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "A sixth"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "A quarter"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "A third"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "Half"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "Two thirds"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:553
+#: src/Patterns/sections/frame.php:558
 msgid "Whole width"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:557
+#: src/Patterns/sections/frame.php:562
 msgid "Everything in one line"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:560
+#: src/Patterns/sections/frame.php:565
 msgid "Name on the left, menu and button on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:566
+#: src/Patterns/sections/frame.php:571
 msgid "Name in the middle"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:569
+#: src/Patterns/sections/frame.php:574
 msgid "Menu on the left, button on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:575
+#: src/Patterns/sections/frame.php:580
 msgid "Menu below the name"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:578
+#: src/Patterns/sections/frame.php:583
 msgid "Two quiet lines, for a name that should stand out."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:584
+#: src/Patterns/sections/frame.php:589
 msgid "With phone and hours"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:587
+#: src/Patterns/sections/frame.php:592
 msgid "A thin line above says how to reach you."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:593
+#: src/Patterns/sections/frame.php:598
 msgid "Floating bar"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:596
+#: src/Patterns/sections/frame.php:601
 msgid "A rounded bar that stands above the page."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:602
+#: src/Patterns/sections/frame.php:607
 msgid "Front page of a newspaper"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:605
+#: src/Patterns/sections/frame.php:610
 msgid "The date, a large name in the middle, and your categories below it."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:611
-#: src/Patterns/sections/frame.php:703
+#: src/Patterns/sections/frame.php:616
+#: src/Patterns/sections/frame.php:708
 msgid "Arrange it yourself"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:614
+#: src/Patterns/sections/frame.php:619
 msgid "Up to four rows, with whatever you like on the left, in the middle and on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:616
-#: src/Patterns/sections/frame.php:713
+#: src/Patterns/sections/frame.php:621
+#: src/Patterns/sections/frame.php:718
 msgid "What stands where"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:620
+#: src/Patterns/sections/frame.php:625
 msgid "All of it"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:620
+#: src/Patterns/sections/frame.php:625
 msgid "The row with the menu"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:620
+#: src/Patterns/sections/frame.php:625
 msgid "Nothing"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:627
+#: src/Patterns/sections/frame.php:632
 msgid "Columns with contact"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:632
+#: src/Patterns/sections/frame.php:637
 msgid "What you do, the pages, and how to reach you."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:653
+#: src/Patterns/sections/frame.php:658
 msgid "One line"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:657
+#: src/Patterns/sections/frame.php:662
 msgid "Name on the left, pages on the right."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:671
+#: src/Patterns/sections/frame.php:676
 msgid "Name, pages and networks below each other."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:682
+#: src/Patterns/sections/frame.php:687
 msgid "Large last word"
 msgstr ""
 
-#: src/Patterns/sections/frame.php:687
+#: src/Patterns/sections/frame.php:692
 msgid "A large sentence and a button before the page ends."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:707
+#: src/Patterns/sections/frame.php:712
 msgid "Columns of any width, with menus, links, contact, a form for news, photos and more."
 msgstr ""
 
-#: src/Patterns/sections/frame.php:715
+#: src/Patterns/sections/frame.php:720
 #: assets/app.js:64
 msgid "Width"
 msgstr ""
@@ -6099,22 +6121,22 @@ msgstr ""
 msgid "Open this website in the studio."
 msgstr ""
 
-#: src/Rest/Api.php:682
-#: src/Rest/Api.php:708
-#: src/Rest/Api.php:866
+#: src/Rest/Api.php:701
+#: src/Rest/Api.php:727
+#: src/Rest/Api.php:885
 msgid "This section does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:730
-#: src/Rest/Api.php:786
+#: src/Rest/Api.php:749
+#: src/Rest/Api.php:805
 msgid "This AI provider does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:839
+#: src/Rest/Api.php:858
 msgid "This page is not in the plan."
 msgstr ""
 
-#: src/Rest/Api.php:923
+#: src/Rest/Api.php:942
 msgid "This page is not here any more."
 msgstr ""
 
@@ -6396,6 +6418,10 @@ msgstr ""
 
 #: assets/app.js:4
 msgid "No photo with this word. Your own photo is always better."
+msgstr ""
+
+#: assets/app.js:4
+msgid "Undone, but not everything"
 msgstr ""
 
 #: assets/app.js:4
@@ -8072,6 +8098,14 @@ msgid "Start with a design instead"
 msgstr ""
 
 #: assets/app.js:5
+msgid "Write one or two sentences about what you do. Without them the AI could only guess."
+msgstr ""
+
+#: assets/app.js:5
+msgid "Your business needs a name first."
+msgstr ""
+
+#: assets/app.js:5
 msgid "Make a plan"
 msgstr ""
 
@@ -8943,6 +8977,14 @@ msgstr ""
 
 #: assets/app.js:60
 msgid "Add something below it"
+msgstr ""
+
+#: assets/app.js:60
+msgid "Remove with everything below it"
+msgstr ""
+
+#: assets/app.js:60
+msgid "Remove only this entry"
 msgstr ""
 
 #: assets/app.js:60
@@ -11635,6 +11677,16 @@ msgid "Sign in"
 msgstr ""
 
 #: assets/app.js:64
+#, js-format
+msgid "Undone on \"%s\""
+msgstr ""
+
+#: assets/app.js:64
+#, js-format
+msgid "Done again on \"%s\""
+msgstr ""
+
+#: assets/app.js:64
 msgid "Announcement removed."
 msgstr ""
 
@@ -12125,6 +12177,11 @@ msgstr ""
 
 #: assets/app.js:65
 msgid "Write something else only here"
+msgstr ""
+
+#: assets/app.js:65
+#, js-format
+msgid "%1$s shows \"%2$s\" and changes with it."
 msgstr ""
 
 #: assets/app.js:65

@@ -165,7 +165,14 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 							move( i, branch( rows, up ), row.level - 1 );
 						} },
 						row.level < 2 && row.kind !== 'fill' && { icon: 'plus', label: __( 'Add something below it', 'mantrabrain-starter-sites' ), run: () => setAdding( { at: end, level: row.level + 1 } ) },
-						{ icon: 'trash-2', label: row.kind === 'page' ? __( 'Take out of the menu', 'mantrabrain-starter-sites' ) : __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: () => {
+						has && { icon: 'trash-2', label: __( 'Remove with everything below it', 'mantrabrain-starter-sites' ), danger: true, run: () => {
+							const gone = rows.slice( i, end ).map( ( r ) => r.page ).filter( Boolean );
+							put( rows.filter( ( r, n ) => n < i || n >= end ), '', ( d ) => d.pages.forEach( ( p ) => {
+								p.menu = p.menu && ! gone.includes( p.id );
+							} ) );
+							show( '' );
+						} },
+						{ icon: has ? 'arrow-up' : 'trash-2', label: has ? __( 'Remove only this entry', 'mantrabrain-starter-sites' ) : row.kind === 'page' ? __( 'Take out of the menu', 'mantrabrain-starter-sites' ) : __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: () => {
 							// What stood below it moves up.
 							put( rows.filter( ( r, n ) => n !== i ).map( ( r, n ) => ( n >= i && n < end - 1 ? { ...r, level: r.level - 1 } : r ) ), '', row.kind === 'page' ? ( d ) => {
 								d.pages.find( ( p ) => p.id === row.page ).menu = false;

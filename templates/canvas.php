@@ -16,7 +16,14 @@ if ( wp_is_block_theme() ) {
 	ob_start();
 	block_footer_area();
 	$mantrio_footer = ob_get_clean();
-	$mantrio_main   = Mantrio\Builder\Preview::is_on() ? Mantrio\Builder\Preview::content() : apply_filters( 'the_content', get_post()->post_content );
+
+	if ( Mantrio\Builder\Preview::is_on() ) {
+		$mantrio_main = Mantrio\Builder\Preview::content();
+	} elseif ( post_password_required() ) {
+		$mantrio_main = '<div class="mantrio-wrap mantrio-read">' . get_the_password_form() . '</div>';
+	} else {
+		$mantrio_main = apply_filters( 'the_content', get_post()->post_content );
+	}
 	?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>

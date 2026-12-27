@@ -408,7 +408,7 @@ body.mantrio-full #wpcontent{margin-inline-start:0}
 .mantrio-app input.mantrio-studio__title:hover{background:var(--hover)}
 .mantrio-saved{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);line-height:16px;color:var(--soft-ink);white-space:nowrap}
 .mantrio-saved i{width:7px;height:7px;border-radius:50%;background:var(--accent)}.mantrio-saved:is(.is-saving,.is-waiting) i{background:var(--line-strong)}
-.mantrio-saved.is-waiting i{background:#d58a00}
+.mantrio-saved:is(.is-waiting,.is-ahead) i{background:#d58a00}.mantrio-saved.is-private i{background:var(--soft-ink);opacity:.6}
 .mantrio-saved.is-failed{color:var(--bad)}
 .mantrio-studio__acts .mantrio-save{margin-inline-start:6px;min-width:98px}
 .mantrio-app .mantrio-save:is(.is-waiting,.is-failed){border-color:var(--accent);color:var(--accent-ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--accent)}.mantrio-app .mantrio-save:is(.is-waiting,.is-failed):hover{background:var(--tint)}
@@ -792,7 +792,10 @@ body.mantrio-full #wpcontent{margin-inline-start:0}
 /* The panel is narrow: what to do stands below what is said. */
 .mantrio-studio>aside .mantrio-notice{flex-wrap:wrap}.mantrio-studio>aside .mantrio-notice__text{flex-basis:calc(100% - 30px)}.mantrio-studio>aside .mantrio-notice>.mantrio-btn{margin-inline-start:28px}
 .mantrio-app .mantrio-tip{display:flex;gap:9px;padding:10px 12px;border-radius:var(--r-2);background:var(--tint);color:var(--ink);font-size:var(--t-sm)}.mantrio-tip .mantrio-icon{margin-top:2px;color:var(--accent-ink)}
-/* The assistant as one button, where it cannot work yet or would cover the page. */
+/* Closed, the assistant is a button at the edge, so that it covers little of the page. */
+.mantrio-assist.is-small{width:166px;justify-self:end;margin-inline-end:32px;border-radius:999px;transition:border-color .12s,box-shadow .12s}.mantrio-assist.is-small:hover{border-color:var(--accent)}
+.mantrio-assist.is-small form{padding:4px 16px;cursor:pointer}.mantrio-assist.is-small form>.mantrio-btn{display:none}.mantrio-app .mantrio-assist.is-small form input{cursor:pointer;font-weight:500}.mantrio-assist.is-small form input::placeholder{color:var(--ink);opacity:1}
+/* One round button, where it cannot work yet or the screen is small. */
 .mantrio-assist.is-quiet:not(.is-open){width:50px;justify-self:end;margin-inline-end:32px;border-radius:50%}
 .mantrio-assist.is-quiet:not(.is-open) form{position:relative;justify-content:center;height:48px;padding:0}.mantrio-assist.is-quiet:not(.is-open) form>.mantrio-btn{display:none}
 .mantrio-app .mantrio-assist.is-quiet:not(.is-open) form input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
