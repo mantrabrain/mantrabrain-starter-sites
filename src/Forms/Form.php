@@ -599,6 +599,9 @@ final class Form {
 			} elseif ( ! Messages::take( $form, $values, $files, $post, time() - $time < 2 ) ) {
 				$error = __( 'Your message could not be kept. Please try again.', 'mantrabrain-starter-sites' );
 			}
+		} elseif ( $is_robot && array_filter( $values ) && self::may_send( false ) ) {
+			// Some browsers fill in hidden fields on their own. So the message goes to the spam, and is not lost without a word.
+			Messages::take( $form, $values, array(), $post, true );
 		}
 
 		// A robot that fills the hidden field gets the same thanks as everybody.

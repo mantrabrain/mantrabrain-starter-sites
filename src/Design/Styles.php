@@ -43,6 +43,39 @@ final class Styles {
 		add_filter( 'render_block', array( __CLASS__, 'collect' ), 10, 2 );
 		add_action( 'wp_footer', array( __CLASS__, 'late' ), 5 );
 		add_action( 'enqueue_block_assets', array( __CLASS__, 'enqueue' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'only_used' ), 9 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'only_used' ), 11 );
+	}
+
+	/**
+	 * Before WordPress 6.9, a theme that is not made of blocks gets the styles of all blocks on every page (at 10). Ours stay away
+	 * where nothing needs them. A block that is drawn later, in a widget or a footer, still brings its own.
+	 */
+	public static function only_used() {
+		static $before = array();
+
+		if ( is_admin() || wp_should_load_separate_core_block_assets() || \Mantrio\Builder\Preview::is_on() ) {
+			return;
+		}
+
+		$ours = array(
+			'mantrio-form'                 => '/wp:mantrio\/form\b/',
+			\Mantrio\Blocks\Extra::STYLE => '/wp:mantrio\/(?!form\b|list\b)/',
+		);
+
+		if ( doing_action( 'wp_enqueue_scripts' ) && ! did_action( 'enqueue_block_assets' ) ) {
+			$before = array_filter( array_keys( $ours ), 'wp_style_is' );
+
+			return;
+		}
+
+		$content = self::content();
+
+		foreach ( $ours as $handle => $blocks ) {
+			if ( ! in_array( $handle, $before, true ) && ! preg_match( $blocks, $content ) ) {
+				wp_dequeue_style( $handle );
+			}
+		}
 	}
 
 	/**

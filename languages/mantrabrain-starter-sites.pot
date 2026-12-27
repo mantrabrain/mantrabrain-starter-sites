@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T08:41:00+00:00\n"
+"POT-Creation-Date: 2026-12-27T08:51:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mantrabrain-starter-sites\n"
@@ -1604,89 +1604,89 @@ msgstr ""
 msgid "Go to the home page"
 msgstr ""
 
-#: src/Design/Styles.php:96
+#: src/Design/Styles.php:129
 msgid "As in the theme"
 msgstr ""
 
-#: src/Design/Styles.php:103
+#: src/Design/Styles.php:136
 msgid "Font of the device"
 msgstr ""
 
-#: src/Design/Styles.php:130
+#: src/Design/Styles.php:163
 #: assets/app.js:4
 msgid "Clear"
 msgstr ""
 
-#: src/Design/Styles.php:131
+#: src/Design/Styles.php:164
 #: src/Lists/Kinds.php:70
 msgid "Garden"
 msgstr ""
 
-#: src/Design/Styles.php:132
+#: src/Design/Styles.php:165
 msgid "Kitchen"
 msgstr ""
 
-#: src/Design/Styles.php:133
+#: src/Design/Styles.php:166
 #: assets/app.js:64
 msgid "Studio"
 msgstr ""
 
-#: src/Design/Styles.php:134
+#: src/Design/Styles.php:167
 msgid "Coast"
 msgstr ""
 
-#: src/Design/Styles.php:135
+#: src/Design/Styles.php:168
 msgid "Sunny"
 msgstr ""
 
-#: src/Design/Styles.php:136
+#: src/Design/Styles.php:169
 msgid "Plum"
 msgstr ""
 
-#: src/Design/Styles.php:137
+#: src/Design/Styles.php:170
 msgid "Press"
 msgstr ""
 
-#: src/Design/Styles.php:138
+#: src/Design/Styles.php:171
 msgid "Night"
 msgstr ""
 
-#: src/Design/Styles.php:139
+#: src/Design/Styles.php:172
 msgid "Paper"
 msgstr ""
 
-#: src/Design/Styles.php:140
+#: src/Design/Styles.php:173
 msgid "Poster"
 msgstr ""
 
-#: src/Design/Styles.php:141
+#: src/Design/Styles.php:174
 msgid "Cloud"
 msgstr ""
 
-#: src/Design/Styles.php:494
+#: src/Design/Styles.php:527
 msgctxt "slider"
 msgid "Back"
 msgstr ""
 
-#: src/Design/Styles.php:495
+#: src/Design/Styles.php:528
 msgctxt "slider"
 msgid "Further"
 msgstr ""
 
-#: src/Design/Styles.php:522
+#: src/Design/Styles.php:555
 msgid "Slider: move with the arrow keys"
 msgstr ""
 
-#: src/Design/Styles.php:679
+#: src/Design/Styles.php:712
 msgid "Main colour"
 msgstr ""
 
-#: src/Design/Styles.php:680
+#: src/Design/Styles.php:713
 #: assets/app.js:64
 msgid "Titles"
 msgstr ""
 
-#: src/Design/Styles.php:681
+#: src/Design/Styles.php:714
 #: src/Patterns/Fields.php:98
 #: src/Patterns/Fields.php:151
 #: assets/app.js:60
@@ -1697,18 +1697,18 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: src/Design/Styles.php:682
+#: src/Design/Styles.php:715
 #: src/Patterns/sections/frame.php:549
 #: assets/app.js:64
 msgid "Background"
 msgstr ""
 
-#: src/Design/Styles.php:683
+#: src/Design/Styles.php:716
 #: assets/app.js:64
 msgid "Soft background"
 msgstr ""
 
-#: src/Design/Styles.php:684
+#: src/Design/Styles.php:717
 #: assets/app.js:64
 msgid "Dark background"
 msgstr ""
