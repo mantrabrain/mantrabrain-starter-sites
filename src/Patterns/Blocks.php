@@ -37,6 +37,14 @@ final class Blocks {
 	 * @return string
 	 */
 	public static function block( $name, $attrs = array(), $html = null ) {
+		if ( isset( $attrs['style']['typography']['fontSize'] ) ) {
+			$size = $attrs['style']['typography']['fontSize'];
+			$attrs['style']['typography']['fontSize'] = self::steady( $size );
+
+			// Some blocks bring HTML that was written by hand.
+			$html = null === $html ? null : (string) preg_replace( '/^([^>]*[";]font-size:)' . preg_quote( $size, '/' ) . '(?=[;"])/', '${1}' . self::steady( $size ), $html );
+		}
+
 		$attrs = $attrs ? serialize_block_attributes( $attrs ) . ' ' : '';
 
 		if ( null === $html ) {
@@ -44,6 +52,17 @@ final class Blocks {
 		}
 
 		return "<!-- wp:$name $attrs-->\n$html\n<!-- /wp:$name -->\n\n";
+	}
+
+	/**
+	 * In some themes WordPress makes each size in pixels smaller on phones, so that a text of 17 pixels has only 14 there. Ours
+	 * are chosen for phones already, and WordPress leaves a size alone that stands in brackets.
+	 *
+	 * @param string $size
+	 * @return string
+	 */
+	private static function steady( $size ) {
+		return preg_match( '/^[\d.]+px$/', (string) $size ) ? "max($size)" : $size;
 	}
 
 	/**
@@ -111,7 +130,7 @@ final class Blocks {
 		);
 		foreach ( $type as $name => $prop ) {
 			if ( isset( $style['typography'][ $name ] ) ) {
-				$css[] = "$prop:" . $style['typography'][ $name ];
+				$css[] = "$prop:" . ( 'fontSize' === $name ? self::steady( $style['typography'][ $name ] ) : $style['typography'][ $name ] );
 			}
 		}
 
@@ -270,6 +289,11 @@ final class Blocks {
 
 		if ( $vertical ) {
 			$attrs['verticalAlignment'] = $vertical;
+		}
+
+		// Without a space of their own, columns stand as far from each other as the theme likes, in some of them not at all.
+		if ( ! isset( $attrs['style']['spacing']['blockGap'] ) ) {
+			$attrs['style']['spacing']['blockGap'] = array( 'top' => '32px', 'left' => '32px' );
 		}
 
 		$inner = '';

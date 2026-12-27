@@ -381,6 +381,8 @@ final class Styles {
 		// Themes name fonts for single elements, some with very strong rules. In the sections the chosen fonts win.
 		if ( $body ) {
 			$css .= ".bk-section :is(p,li,a,summary,label,input,textarea){font-family:$body!important}";
+			// Thin letters and spaces between them were made for the font of the theme.
+			$css .= '.bk-section{font-weight:400;letter-spacing:normal}';
 			$css .= $styles['whole_site'] ? "body,body p,body li,body input,body textarea,body button{font-family:$body}" : '';
 		}
 		if ( $head ) {

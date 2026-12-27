@@ -66,7 +66,7 @@ final class Frame {
 		add_filter( 'render_block_core/query-pagination-previous', array( __CLASS__, 'arrow' ) );
 		add_filter( 'render_block_core/query-pagination-next', array( __CLASS__, 'arrow' ) );
 
-		foreach ( array( 'save_post_page', 'deleted_post', 'permalink_structure_changed', 'edit_attachment', 'update_option_woocommerce_cart_page_id', 'update_option_ambikly_settings_pages' ) as $hook ) {
+		foreach ( array( 'save_post_page', 'deleted_post', 'permalink_structure_changed', 'edit_attachment', 'update_option_woocommerce_cart_page_id', 'update_option_ambikly_settings_pages', 'pll_save_post', 'wpml_translation_update' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'forget' ), 10, 0 );
 		}
 	}
@@ -194,6 +194,18 @@ final class Frame {
 	}
 
 	/**
+	 * The page in the language of this visit, when Polylang or WPML knows one that is public.
+	 *
+	 * @param int $id
+	 * @return int
+	 */
+	private static function translated( $id ) {
+		$other = function_exists( 'pll_get_post' ) ? pll_get_post( $id ) : apply_filters( 'wpml_object_id', $id, 'page', true );
+
+		return $other && (int) $other !== (int) $id && 'publish' === get_post_status( $other ) ? (int) $other : (int) $id;
+	}
+
+	/**
 	 * Header and footer of a launched website.
 	 *
 	 * @param array $frame Entry of the option.
@@ -208,19 +220,20 @@ final class Frame {
 				continue;
 			}
 
-			$url                    = get_permalink( $page['post_id'] );
+			$post_id                = self::translated( $page['post_id'] );
+			$url                    = get_permalink( $post_id );
 			$links[ $page['id'] ]   = $url;
 			$links[ $page['slug'] ] = $url;
 
 			if ( $page['menu'] ) {
 				// Titles changed in the block editor count, too.
-				$menu[ $page['id'] ] = array( 'id' => $page['post_id'], 'title' => html_entity_decode( get_the_title( $page['post_id'] ), ENT_QUOTES, 'UTF-8' ), 'url' => $url, 'here' => false );
+				$menu[ $page['id'] ] = array( 'id' => $post_id, 'title' => html_entity_decode( get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' ), 'url' => $url, 'here' => false );
 			}
 		}
 
 		$context = array( 'facts' => $frame['facts'], 'links' => $links, 'styles' => $frame['styles'] );
 		$menu    = Menu::tree( isset( $frame['menu'] ) ? $frame['menu'] : array(), $menu, $context );
-		$context['frame'] = self::context( $menu, $frame['facts']['name'] );
+		$context['frame'] = self::context( $menu, $frame['facts']['name'], function_exists( 'pll_home_url' ) ? (string) pll_home_url() : '' );
 		$html    = array();
 
 		foreach ( array( 'header', 'footer' ) as $which ) {
@@ -473,7 +486,13 @@ final class Frame {
 		}
 
 		$here = is_page() ? get_queried_object_id() : 0;
-		$page = $here ? current( wp_list_filter( $all['sites'][ $id ]['pages'], array( 'post_id' => $here ) ) ) : false;
+		$page = false;
+		foreach ( $here ? $all['sites'][ $id ]['pages'] : array() as $one ) {
+			if ( $here === (int) $one['post_id'] || $here === self::translated( $one['post_id'] ) ) {
+				$page = $one;
+				break;
+			}
+		}
 		// The pages of the website are no "other pages": without a choice of their own they take the standard.
 		$key  = Parts::key( $all['sites'][ $id ], $which, $page ? $page['id'] : '', $page ? '' : Parts::area() );
 
