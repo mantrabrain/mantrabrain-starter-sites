@@ -710,6 +710,13 @@ $smoke = new class() {
 			}
 		}
 
+		foreach ( array( 'Which table? <inside>' => 'Which table? ‹inside›', 'Me <me@example.org>' => 'Me ‹me@example.org›', '5 < 6 <3' => '5 < 6 <3', '<b>bold</b> <br/>x' => 'bold x', '<img src=x onerror=y>z<odd onclick=y>' => 'z', '<script>x</script>y<STYLE>z</STYLE>' => 'y', '<o:p>Word</o:p>' => 'Word' ) as $typed => $kept ) {
+			$this->check( \Mantrio\Core\Text::line( $typed ) === $kept, "A typed text is not kept as it should be: $typed" );
+		}
+		foreach ( array( '<<x>script>alert(1)<</x>/script>', '<scr<b>ipt>', '<x<y>>', '<a<b' ) as $typed ) {
+			$this->check( ! preg_match( '~<[a-z/!?]~i', \Mantrio\Core\Text::line( $typed ) ), "A typed text can open a tag: $typed" );
+		}
+
 		return 'wrong types and long texts';
 	}
 
@@ -1076,6 +1083,12 @@ $smoke = new class() {
 	 * @return string
 	 */
 	private function blocks() {
+		$photo = '<!-- wp:image --><figure class="wp-block-image"><img src="https://example.org/a.jpg" alt=""/></figure><!-- /wp:image -->';
+		foreach ( array( '', 'one', 'both' ) as $n => $which ) {
+			$html = do_blocks( '<!-- wp:group {"className":"mantrio-ba"} --><div class="wp-block-group mantrio-ba">' . str_repeat( $photo, $n ) . '</div><!-- /wp:group -->' );
+			$this->check( substr_count( $html, '<img' ) === $n && ( 2 === $n ) === ( false !== strpos( $html, 'mantrio-ba' ) ) && ( $n || '' === trim( $html ) ), "Before and after is wrong with $n photos." );
+		}
+
 		// WordPress.org lists what these files say. A file without a script of the editor is left out there.
 		foreach ( glob( MANTRIO_DIR . 'blocks/*/block.json' ) as $file ) {
 			$about = wp_json_file_decode( $file, array( 'associative' => true ) );

@@ -679,7 +679,7 @@ final class Form {
 	 * @return string[]
 	 */
 	public static function receivers( $form ) {
-		$list = array_slice( array_values( array_filter( preg_split( '/[\s,;<>]+/', isset( $form['mailto'] ) ? $form['mailto'] : '' ), 'is_email' ) ), 0, 10 );
+		$list = array_slice( array_values( array_filter( preg_split( '/[\s,;<>‹›]+/u', isset( $form['mailto'] ) ? $form['mailto'] : '' ), 'is_email' ) ), 0, 10 );
 		$own  = Settings::get( 'form_email' );
 
 		return $list ? $list : array( is_email( $own ) ? $own : get_option( 'admin_email' ) );

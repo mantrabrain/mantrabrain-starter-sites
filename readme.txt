@@ -4,7 +4,7 @@ Tags: website builder, page builder, templates, header footer builder, starter s
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -371,6 +371,12 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 
 == Changelog ==
 
+= 2.0.2 =
+* Fixed: words in angle brackets, such as "Which table? <inside>", were lost in questions of forms, titles of entries and names. They stay now.
+* Fixed: a form whose receiver is written as "Name <me@example.org>" now sends to that address.
+* Fixed: "Before and after" without photos showed visitors a lone handle.
+* Fixed: some themes drew a line right under the texts of "Entries of any kind".
+
 = 2.0.1 =
 * Improved: WordPress.org now lists all nine blocks of the plugin, each with its icon and what it does. It showed only one.
 * Improved: clearer names in the block editor: Popup window, Breadcrumbs, Table of contents, Share buttons and List of entries. Blocks on your pages stay as they are.
@@ -483,6 +489,9 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * Initial Release
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Small repairs for forms, entries and two blocks. Your pages stay as they are.
 
 = 2.0.1 =
 Clearer names and descriptions for the blocks. Your pages stay as they are.

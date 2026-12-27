@@ -52,7 +52,7 @@ final class Classes {
 			);
 		}
 
-		if ( false === strpos( $html, 'mantrio-' ) || ! preg_match_all( '/\bmantrio-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'mantrio-' ) || ! preg_match_all( '/\bmantrio-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|story|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -96,6 +96,9 @@ final class Classes {
 			} elseif ( 'mantrio-order' === $class ) {
 				// The numbers are as wide as each other, so that the titles stand in one line.
 				$css .= '.mantrio-order :is(.mantrio-order-step,.mantrio-order-step>.wp-block-group__inner-container){gap:20px}.mantrio-order .mantrio-order-step>:first-child:not(.wp-block-group__inner-container),.mantrio-order .mantrio-order-step>.wp-block-group__inner-container>:first-child{flex:0 0 1.6em;min-width:34px}.mantrio-order .mantrio-order-step :is(h2,h3,h4):first-child{margin-top:0}';
+			} elseif ( 'mantrio-story' === $class ) {
+				// Many themes draw a line under every article, also under a small card in a list, by its id.
+				$css .= '.wp-block-post-template>.wp-block-post:has(>.mantrio-story){margin-bottom:0!important;padding-bottom:0!important;border-bottom:0!important}';
 			} elseif ( 'mantrio-box' === $class ) {
 				$css .= '.wp-block-column>.mantrio-box:only-child{height:100%;box-sizing:border-box}.mantrio-box>.wp-block-cover__inner-container{width:100%}';
 			} elseif ( 'mantrio-cells' === $class ) {

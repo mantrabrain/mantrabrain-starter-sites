@@ -103,6 +103,14 @@ final class Extra {
 	 */
 	public static function compare( $html ) {
 		if ( preg_match( '/^\s*<div[^>]*\sclass="[^"]*(?<![\w-])mantrio-ba(?![\w-])/', $html ) ) {
+			$photos = preg_match_all( '/<img\b[^>]*\ssrc=["\'][^"\']/', $html );
+			$here   = Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+
+			// Without two photos there is nothing to compare: visitors see no line to pull, only the photo there is.
+			if ( $photos < 2 && ! $here ) {
+				return $photos ? preg_replace( '/(?<![\w-])mantrio-ba(?![\w-])/', '', $html, 1 ) : '';
+			}
+
 			wp_enqueue_script( self::COMPARE, plugins_url( 'assets/compare.js', MANTRIO_FILE ), array(), MANTRIO_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
