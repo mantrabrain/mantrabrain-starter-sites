@@ -26,21 +26,21 @@ const spots = ( doc ) => {
 	const list = [];
 	eachField( doc, ( { field, value, data, name, item, page } ) => words.includes( field.type ) && typeof value === 'string' && value && list.push( {
 		key: item.id + name, page, item, value, html: true,
-		where: page ? page.title : { header: __( 'Header', 'blocklify-ai' ), footer: __( 'Footer', 'blocklify-ai' ) }[ item.id ] || __( 'Announcement', 'blocklify-ai' ),
+		where: page ? page.title : { header: __( 'Header', 'mantrabrain-starter-sites' ), footer: __( 'Footer', 'mantrabrain-starter-sites' ) }[ item.id ] || __( 'Announcement', 'mantrabrain-starter-sites' ),
 		label: sectionBySlug[ item.section ]?.title,
 		set: ( v ) => {
 			data[ name ] = v;
 			item.sample = false;
 		},
 	} ) );
-	Object.entries( doc.facts ).forEach( ( [ name, value ] ) => typeof value === 'string' && value && boot.fact_labels[ name ] && list.push( { key: 'f' + name, value, where: __( 'Facts', 'blocklify-ai' ), label: boot.fact_labels[ name ], set: ( v ) => {
+	Object.entries( doc.facts ).forEach( ( [ name, value ] ) => typeof value === 'string' && value && boot.fact_labels[ name ] && list.push( { key: 'f' + name, value, where: __( 'Facts', 'mantrabrain-starter-sites' ), label: boot.fact_labels[ name ], set: ( v ) => {
 		doc.facts[ name ] = v;
 	} } ) );
 	doc.pages.forEach( ( page ) => {
-		list.push( { key: 't' + page.id, page, value: page.title, where: page.title, label: __( 'Name in the menu', 'blocklify-ai' ), set: ( v ) => {
+		list.push( { key: 't' + page.id, page, value: page.title, where: page.title, label: __( 'Name in the menu', 'mantrabrain-starter-sites' ), set: ( v ) => {
 			page.title = v;
 		} } );
-		[ [ 'title', __( 'Title in search results', 'blocklify-ai' ) ], [ 'description', __( 'Description in search results', 'blocklify-ai' ) ] ].forEach( ( [ k, label ] ) => page.seo[ k ] && list.push( { key: k + page.id, page, value: page.seo[ k ], where: page.title, label, set: ( v ) => {
+		[ [ 'title', __( 'Title in search results', 'mantrabrain-starter-sites' ) ], [ 'description', __( 'Description in search results', 'mantrabrain-starter-sites' ) ] ].forEach( ( [ k, label ] ) => page.seo[ k ] && list.push( { key: k + page.id, page, value: page.seo[ k ], where: page.title, label, set: ( v ) => {
 			page.seo[ k ] = v;
 		} } ) );
 	} );
@@ -73,18 +73,18 @@ export const FindDialog = ( { doc, onClose, change, show } ) => {
 		} ), hits );
 		setDone( total );
 	};
-	return <Dialog title={ __( 'Find and replace', 'blocklify-ai' ) } onClose={ onClose } className="is-find" footer={ <Button kind="primary" icon="replace" disabled={ ! total || find === put } onClick={ run }>{ total ? sprintf( /* translators: %d: number */ _n( 'Replace %d place', 'Replace all %d places', total, 'blocklify-ai' ), total ) : __( 'Replace', 'blocklify-ai' ) }</Button> }>
+	return <Dialog title={ __( 'Find and replace', 'mantrabrain-starter-sites' ) } onClose={ onClose } className="is-find" footer={ <Button kind="primary" icon="replace" disabled={ ! total || find === put } onClick={ run }>{ total ? sprintf( /* translators: %d: number */ _n( 'Replace %d place', 'Replace all %d places', total, 'mantrabrain-starter-sites' ), total ) : __( 'Replace', 'mantrabrain-starter-sites' ) }</Button> }>
 		<div className="bk-two">
-			<Text label={ __( 'Find on all pages', 'blocklify-ai' ) } value={ find } autoFocus onChange={ ( v ) => {
+			<Text label={ __( 'Find on all pages', 'mantrabrain-starter-sites' ) } value={ find } autoFocus onChange={ ( v ) => {
 				setFind( v );
 				setDone( 0 );
 			} } />
-			<Text label={ __( 'Put in its place', 'blocklify-ai' ) } value={ put } onChange={ setPut } />
+			<Text label={ __( 'Put in its place', 'mantrabrain-starter-sites' ) } value={ put } onChange={ setPut } />
 		</div>
-		<Toggle label={ __( 'Only whole words', 'blocklify-ai' ) } checked={ whole } onChange={ setWhole } />
-		<Toggle label={ __( 'Only with the same capital letters', 'blocklify-ai' ) } checked={ exact } onChange={ setExact } />
-		{ done > 0 && <Notice kind="success">{ sprintf( /* translators: %d: number */ _n( '%d place is changed. Undo in the studio brings it back.', '%d places are changed. Undo in the studio brings them back.', done, 'blocklify-ai' ), done ) }</Notice> }
-		{ find.trim() && ! hits.length && ! done && <p className="bk-muted">{ __( 'These words stand nowhere on this website.', 'blocklify-ai' ) }</p> }
-		{ hits.length > 0 && <ul className="bk-hits" aria-label={ __( 'Where it stands', 'blocklify-ai' ) }>{ hits.slice( 0, 100 ).map( ( hit, i ) => <li key={ hit.key + i }><button type="button" onClick={ () => show( hit ) }><small>{ hit.where } › { hit.label }</small><span><Around text={ ( hit.html ? toPlain( hit.value ) : hit.value ).replace( /\s+/g, ' ' ) } find={ find } how={ how } /></span></button></li> ) }</ul> }
+		<Toggle label={ __( 'Only whole words', 'mantrabrain-starter-sites' ) } checked={ whole } onChange={ setWhole } />
+		<Toggle label={ __( 'Only with the same capital letters', 'mantrabrain-starter-sites' ) } checked={ exact } onChange={ setExact } />
+		{ done > 0 && <Notice kind="success">{ sprintf( /* translators: %d: number */ _n( '%d place is changed. Undo in the studio brings it back.', '%d places are changed. Undo in the studio brings them back.', done, 'mantrabrain-starter-sites' ), done ) }</Notice> }
+		{ find.trim() && ! hits.length && ! done && <p className="bk-muted">{ __( 'These words stand nowhere on this website.', 'mantrabrain-starter-sites' ) }</p> }
+		{ hits.length > 0 && <ul className="bk-hits" aria-label={ __( 'Where it stands', 'mantrabrain-starter-sites' ) }>{ hits.slice( 0, 100 ).map( ( hit, i ) => <li key={ hit.key + i }><button type="button" onClick={ () => show( hit ) }><small>{ hit.where } › { hit.label }</small><span><Around text={ ( hit.html ? toPlain( hit.value ) : hit.value ).replace( /\s+/g, ' ' ) } find={ find } how={ how } /></span></button></li> ) }</ul> }
 	</Dialog>;
 };

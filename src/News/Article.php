@@ -93,8 +93,8 @@ final class Article {
 	 */
 	public static function search() {
 		echo '<form class="bk-find" role="search" method="get" action="' . esc_url( home_url( '/' ) ) . '">'
-			. '<input type="search" name="s" value="' . esc_attr( get_search_query( false ) ) . '" aria-label="' . esc_attr__( 'Search', 'blocklify-ai' ) . '">'
-			. '<button type="submit">' . esc_html__( 'Search', 'blocklify-ai' ) . '</button></form>';
+			. '<input type="search" name="s" value="' . esc_attr( get_search_query( false ) ) . '" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '">'
+			. '<button type="submit">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>';
 	}
 
 	/**
@@ -153,12 +153,12 @@ final class Article {
 			// A corrected comma a minute later is no news.
 			if ( get_post_modified_time( 'U', true ) - get_post_time( 'U', true ) > DAY_IN_SECONDS ) {
 				/* translators: %s: date */
-				echo '<span>' . esc_html( sprintf( __( 'Updated %s', 'blocklify-ai' ), get_the_modified_date() ) ) . '</span>';
+				echo '<span>' . esc_html( sprintf( __( 'Updated %s', 'mantrabrain-starter-sites' ), get_the_modified_date() ) ) . '</span>';
 			}
 
 			$minutes = self::minutes( get_the_content() );
 			/* translators: %d: number of minutes */
-			echo '<span>' . esc_html( sprintf( _n( '%d minute to read', '%d minutes to read', $minutes, 'blocklify-ai' ), $minutes ) ) . '</span>';
+			echo '<span>' . esc_html( sprintf( _n( '%d minute to read', '%d minutes to read', $minutes, 'mantrabrain-starter-sites' ), $minutes ) ) . '</span>';
 		}
 
 		echo '</div></div>';
@@ -202,15 +202,15 @@ final class Article {
 			'https://www.linkedin.com/sharing/share-offsite/?url=' . $url,
 		);
 
-		echo '<ul class="bk-share" aria-label="' . esc_attr__( 'Share this article', 'blocklify-ai' ) . '"><li class="bk-share__label" aria-hidden="true">' . esc_html__( 'Share', 'blocklify-ai' ) . '</li>';
+		echo '<ul class="bk-share" aria-label="' . esc_attr__( 'Share this article', 'mantrabrain-starter-sites' ) . '"><li class="bk-share__label" aria-hidden="true">' . esc_html__( 'Share', 'mantrabrain-starter-sites' ) . '</li>';
 
 		foreach ( (array) apply_filters( 'blocklify_ai_share_links', $ways, get_the_ID() ) as $way ) {
 			list( $name, $svg ) = Frame::social( $way );
 			/* translators: %s: name of a network */
-			echo '<li><a href="' . esc_url( $way ) . '" rel="nofollow noopener" target="_blank" aria-label="' . esc_attr( sprintf( __( 'Share on %s, in a new tab', 'blocklify-ai' ), $name ) ) . '">' . $svg . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Icon of WordPress.
+			echo '<li><a href="' . esc_url( $way ) . '" rel="nofollow noopener" target="_blank" aria-label="' . esc_attr( sprintf( __( 'Share on %s, in a new tab', 'mantrabrain-starter-sites' ), $name ) ) . '">' . $svg . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Icon of WordPress.
 		}
 
-		echo '<li><a href="' . esc_url( 'mailto:?subject=' . $title . '&body=' . $url ) . '" aria-label="' . esc_attr__( 'Send by email', 'blocklify-ai' ) . '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></a></li></ul>';
+		echo '<li><a href="' . esc_url( 'mailto:?subject=' . $title . '&body=' . $url ) . '" aria-label="' . esc_attr__( 'Send by email', 'mantrabrain-starter-sites' ) . '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></a></li></ul>';
 	}
 
 	/**
@@ -275,7 +275,7 @@ final class Article {
 		}
 
 		$title = get_the_title();
-		echo '<' . $tag . '><a href="' . esc_url( get_permalink() ) . '">' . ( '' !== $title ? $title : esc_html__( '(no title)', 'blocklify-ai' ) ) . '</a></' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Title as WordPress prints it.
+		echo '<' . $tag . '><a href="' . esc_url( get_permalink() ) . '">' . ( '' !== $title ? $title : esc_html__( '(no title)', 'mantrabrain-starter-sites' ) ) . '</a></' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- Title as WordPress prints it.
 		$text = self::summary( 'lead' === $kind ? 40 : 22 );
 		echo '' !== $text ? '<p class="bk-post__text">' . esc_html( $text ) . '</p>' : '';
 
@@ -457,21 +457,21 @@ final class Article {
 		};
 		$rows      = array(
 			array(
-				__( 'Sample: how to write a news story', 'blocklify-ai' ),
-				__( 'This is the summary. It stands below the title and in lists. Write it under "Excerpt".', 'blocklify-ai' ),
-				$paragraph( __( 'The first paragraph says who did what, where and when. Someone who stops reading here should know the most important thing.', 'blocklify-ai' ) ) . $heading( __( 'Then the details', 'blocklify-ai' ) ) . $paragraph( __( 'Go on with how and why. Say where you know it from. Short paragraphs are easier to read on a phone.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				__( 'Sample: how to write a news story', 'mantrabrain-starter-sites' ),
+				__( 'This is the summary. It stands below the title and in lists. Write it under "Excerpt".', 'mantrabrain-starter-sites' ),
+				$paragraph( __( 'The first paragraph says who did what, where and when. Someone who stops reading here should know the most important thing.', 'mantrabrain-starter-sites' ) ) . $heading( __( 'Then the details', 'mantrabrain-starter-sites' ) ) . $paragraph( __( 'Go on with how and why. Say where you know it from. Short paragraphs are easier to read on a phone.', 'mantrabrain-starter-sites' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'mantrabrain-starter-sites' ) ),
 				'library',
 			),
 			array(
-				__( 'Sample: a story with photos', 'blocklify-ai' ),
-				__( 'The featured image stands above the article and in every list. Its caption comes from the media library.', 'blocklify-ai' ),
-				$paragraph( __( 'Choose a photo that shows what happened, at least 1200 pixels wide. Write below it who and what it shows, and who took it.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				__( 'Sample: a story with photos', 'mantrabrain-starter-sites' ),
+				__( 'The featured image stands above the article and in every list. Its caption comes from the media library.', 'mantrabrain-starter-sites' ),
+				$paragraph( __( 'Choose a photo that shows what happened, at least 1200 pixels wide. Write below it who and what it shows, and who took it.', 'mantrabrain-starter-sites' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'mantrabrain-starter-sites' ) ),
 				'hills',
 			),
 			array(
-				__( 'Sample: a short note without a photo', 'blocklify-ai' ),
+				__( 'Sample: a short note without a photo', 'mantrabrain-starter-sites' ),
 				'',
-				$paragraph( __( 'Not every story needs a photo. The lists show it with a larger title instead.', 'blocklify-ai' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'blocklify-ai' ) ),
+				$paragraph( __( 'Not every story needs a photo. The lists show it with a larger title instead.', 'mantrabrain-starter-sites' ) ) . $paragraph( __( 'Replace this text with your story, choose a category, and publish it.', 'mantrabrain-starter-sites' ) ),
 				'',
 			),
 		);

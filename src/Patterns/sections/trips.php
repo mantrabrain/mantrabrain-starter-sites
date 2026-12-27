@@ -47,9 +47,9 @@ $groups = static function ( $block, $title, $description, $intro, $tone = '' ) u
 
 return array(
 	'trips-opening'      => array(
-		'title'       => __( 'Search for trips on a photo', 'blocklify-ai' ),
+		'title'       => __( 'Search for trips on a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'trips',
-		'description' => __( 'A large photo with the title and the search of Yatra: where, what, when.', 'blocklify-ai' ),
+		'description' => __( 'A large photo with the title and the search of Yatra: where, what, when.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'trips' ),
 		'tone'        => 'dark',
@@ -79,9 +79,9 @@ return array(
 		},
 	),
 	'trips-new'          => array(
-		'title'       => __( 'Trips', 'blocklify-ai' ),
+		'title'       => __( 'Trips', 'mantrabrain-starter-sites' ),
 		'category'    => 'trips',
-		'description' => __( 'The newest trips, or those of one destination, activity or category.', 'blocklify-ai' ),
+		'description' => __( 'The newest trips, or those of one destination, activity or category.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'trips', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Trips', 'Our next departures', '' ), array( 'destination' => $pick( 'destination' ), 'activity' => $pick( 'activity' ), 'tripgroup' => $pick( 'group' ), 'featured' => array( 'type' => 'toggle', 'default' => false ), 'count' => $count( '6' ) ), F::buttons( 'See all trips', '{trips}' ) ),
@@ -99,9 +99,9 @@ return array(
 		},
 	),
 	'trips-deals'        => array(
-		'title'       => __( 'Trips for a better price', 'blocklify-ai' ),
+		'title'       => __( 'Trips for a better price', 'mantrabrain-starter-sites' ),
 		'category'    => 'trips',
-		'description' => __( 'Trips with a discount.', 'blocklify-ai' ),
+		'description' => __( 'Trips with a discount.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'trips', 'filled' ),
 		'tone'        => 'soft',
@@ -110,13 +110,13 @@ return array(
 			return $t->section( $t->intro( $d ) . $grid( 'yatra/deals', $d ) );
 		},
 	),
-	'trips-destinations' => $groups( 'yatra/destination', __( 'Destinations', 'blocklify-ai' ), __( 'Places with their photo and the number of trips.', 'blocklify-ai' ), F::intro( 'Destinations', 'Where do you want to go?', '' ) ),
-	'trips-activities'   => $groups( 'yatra/activity', __( 'Activities', 'blocklify-ai' ), __( 'Walking, diving, cooking: what people do on a trip.', 'blocklify-ai' ), F::intro( 'Activities', 'What do you feel like doing?', '' ), 'soft' ),
-	'trips-groups'       => $groups( 'yatra/trip-category', __( 'Kinds of trips', 'blocklify-ai' ), __( 'The categories of your trips.', 'blocklify-ai' ), F::intro( 'Ways to travel', 'Find the trip that suits you', '' ) ),
+	'trips-destinations' => $groups( 'yatra/destination', __( 'Destinations', 'mantrabrain-starter-sites' ), __( 'Places with their photo and the number of trips.', 'mantrabrain-starter-sites' ), F::intro( 'Destinations', 'Where do you want to go?', '' ) ),
+	'trips-activities'   => $groups( 'yatra/activity', __( 'Activities', 'mantrabrain-starter-sites' ), __( 'Walking, diving, cooking: what people do on a trip.', 'mantrabrain-starter-sites' ), F::intro( 'Activities', 'What do you feel like doing?', '' ), 'soft' ),
+	'trips-groups'       => $groups( 'yatra/trip-category', __( 'Kinds of trips', 'mantrabrain-starter-sites' ), __( 'The categories of your trips.', 'mantrabrain-starter-sites' ), F::intro( 'Ways to travel', 'Find the trip that suits you', '' ) ),
 	'trips-search'       => array(
-		'title'       => __( 'Search for trips', 'blocklify-ai' ),
+		'title'       => __( 'Search for trips', 'mantrabrain-starter-sites' ),
 		'category'    => 'trips',
-		'description' => __( 'The search of Yatra in a quiet section.', 'blocklify-ai' ),
+		'description' => __( 'The search of Yatra in a quiet section.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'trips' ),
 		'tone'        => 'soft',
@@ -126,9 +126,9 @@ return array(
 		},
 	),
 	'trips-one'          => array(
-		'title'       => __( 'One trip with its booking', 'blocklify-ai' ),
+		'title'       => __( 'One trip with its booking', 'mantrabrain-starter-sites' ),
 		'category'    => 'trips',
-		'description' => __( 'Photos, facts and days of one trip, and the card to book it. For a page about a single offer.', 'blocklify-ai' ),
+		'description' => __( 'Photos, facts and days of one trip, and the card to book it. For a page about a single offer.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'trips' ),
 		'fields'      => array_merge( F::intro( '', '', '' ), array( 'trip' => $pick( 'items' ), 'gallery' => array( 'type' => 'toggle', 'default' => true ), 'questions' => array( 'type' => 'toggle', 'default' => true ), 'reviews' => array( 'type' => 'toggle', 'default' => true ) ) ),

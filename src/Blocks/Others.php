@@ -54,8 +54,8 @@ final class Others {
 			self::NAME,
 			array(
 				'api_version'           => 3,
-				'title'                 => __( 'From another plugin', 'blocklify-ai' ),
-				'description'           => __( 'A form or a list that another plugin has made. Choose it by its name.', 'blocklify-ai' ),
+				'title'                 => __( 'From another plugin', 'mantrabrain-starter-sites' ),
+				'description'           => __( 'A form or a list that another plugin has made. Choose it by its name.', 'mantrabrain-starter-sites' ),
 				'icon'                  => 'admin-plugins',
 				'category'              => Group::SLUG,
 				'keywords'              => array( 'form', 'contact form 7', 'wpforms' ),
@@ -94,9 +94,9 @@ final class Others {
 		}
 
 		$names = array(
-			'ambikly:recent'      => __( 'Ambikly Pro: products seen before', 'blocklify-ai' ),
-			'sikshya:levels'      => __( 'Sikshya Pro: memberships', 'blocklify-ai' ),
-			'sikshya:leaderboard' => __( 'Sikshya Pro: leaderboard', 'blocklify-ai' ),
+			'ambikly:recent'      => __( 'Ambikly Pro: products seen before', 'mantrabrain-starter-sites' ),
+			'sikshya:levels'      => __( 'Sikshya Pro: memberships', 'mantrabrain-starter-sites' ),
+			'sikshya:leaderboard' => __( 'Sikshya Pro: leaderboard', 'mantrabrain-starter-sites' ),
 		);
 
 		foreach ( $forms ? array() : self::PARTS as $id => $part ) {

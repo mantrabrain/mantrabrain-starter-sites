@@ -29,9 +29,9 @@ $lessons = array( $s( 'services-photos', array( 'eyebrow' => '', 'title' => 'Wha
 
 return array(
 	'tours'   => $kit(
-		__( 'Tour operator with booking', 'blocklify-ai' ),
+		__( 'Tour operator with booking', 'mantrabrain-starter-sites' ),
 		'travel',
-		__( 'Search, destinations, trips with dates and prices, and booking on your own website.', 'blocklify-ai' ),
+		__( 'Search, destinations, trips with dates and prices, and booking on your own website.', 'mantrabrain-starter-sites' ),
 		'coast',
 		'tours',
 		array(
@@ -57,15 +57,15 @@ return array(
 			),
 			$page( 'about', 'About us', array( $s( 'about-split', array( 'eyebrow' => '', 'title' => 'We started because we could not sit still', 'photo' => 'hills', 'button' => '' ), '', true ), $s( 'team-cards', array( 'eyebrow' => '', 'title' => 'Your guides' ), 'soft', true ) ) ),
 			$page( 'good-to-know', 'Good to know', array( $s( 'hero-plain', array( 'title' => 'Good to know', 'text' => 'What people ask us before they pack.' ) ), $s( 'faq-list', array( 'eyebrow' => '', 'title' => '', 'items' => $items( $reason, array( array( 'What do I have to bring?', 'Write here what belongs in the bag, and what you lend.' ), array( 'What happens in bad weather?', 'Write here who decides, and what the other plan is.' ), array( 'Can I cancel?', 'Write here until when it is free, and what it costs later.' ), array( 'Do I need insurance?', 'Write here which one you ask for.' ) ) ) ), '', true ) ) ),
-			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Plan a trip with us', 'text' => 'By phone, by email, or with the form below.' ) ), $form( 'Trip', array( 'title' => 'Tell us what you have in mind' ), array( array( 'date', 'Day you leave', false, true ), array( 'amount', 'How many people?', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What would you like to see and do?' ) ), 'soft' ) ) ),
+			$page( 'contact', 'Contact', array( $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Plan a trip with us', 'text' => 'By phone, by email, or with the form below.' ) ), $form( 'Trip', array( 'title' => 'Tell us what you have in mind' ), array( array( 'coming', 'Day you leave', false, true ), array( 'amount', 'How many people?', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What would you like to see and do?' ) ), 'soft' ) ) ),
 		),
 		array( 'plugins' => array( 'yatra' => array( 'name' => 'Yatra', 'slug' => 'yatra/yatra.php', 'required' => false, 'partner' => 'trips' ) ) )
 			+ $around( 'top-bar', $trips ? 'Find a trip' : 'Plan a trip', $trips ? '{trips}' : 'page:contact', $trips ? array( array( 'label' => 'All trips', 'url' => '{trips}' ) ) : array(), 'dark' )
 	),
 	'academy' => $kit(
-		__( 'Online academy', 'blocklify-ai' ),
+		__( 'Online academy', 'mantrabrain-starter-sites' ),
 		'education',
-		__( 'Courses with lessons, quizzes and certificates that people take on your own website.', 'blocklify-ai' ),
+		__( 'Courses with lessons, quizzes and certificates that people take on your own website.', 'mantrabrain-starter-sites' ),
 		'plum',
 		'academy',
 		array(

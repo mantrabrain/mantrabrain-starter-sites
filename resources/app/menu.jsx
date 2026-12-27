@@ -61,7 +61,7 @@ const topOf = ( rows, i ) => {
 	return rows[ i ];
 };
 
-const nameOf = ( doc, row ) => row.label || ( row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : row.kind === 'fill' ? boot.menu_fills.find( ( f ) => f.id === row.from )?.name || __( 'A list that fills itself', 'blocklify-ai' ) : __( 'Without a name', 'blocklify-ai' ) );
+const nameOf = ( doc, row ) => row.label || ( row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : row.kind === 'fill' ? boot.menu_fills.find( ( f ) => f.id === row.from )?.name || __( 'A list that fills itself', 'mantrabrain-starter-sites' ) : __( 'Without a name', 'mantrabrain-starter-sites' ) );
 
 export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 	const [ open, setOpen ] = useState( '' );
@@ -125,7 +125,7 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 	};
 	const free = doc.pages.filter( ( p ) => ! p.menu );
 	return <fieldset className="bk-items bk-menurows" ref={ box }>
-		<legend>{ __( 'Menu', 'blocklify-ai' ) }</legend>
+		<legend>{ __( 'Menu', 'mantrabrain-starter-sites' ) }</legend>
 		{ rows.map( ( row, i ) => {
 			const name = nameOf( doc, row );
 			const end = branch( rows, i );
@@ -151,12 +151,12 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 					setDrag( '' );
 					setOver( null );
 				} }>
-					<button type="button" aria-expanded={ open === row.id } onClick={ () => ( open === row.id ? show( '' ) : show( row.id, i ) ) }><Icon name={ icons[ row.kind ] } size={ 15 } /><span>{ name }</span>{ has && row.level === 0 && <small>{ row.wide ? __( 'wide', 'blocklify-ai' ) : __( 'list', 'blocklify-ai' ) }</small> }</button>
-					<Menu label={ sprintf( __( 'More for %s', 'blocklify-ai' ), name ) } items={ [
-						twin >= 0 && { icon: 'arrow-up', label: __( 'Move up', 'blocklify-ai' ), run: () => move( i, twin, row.level ) },
-						next >= 0 && { icon: 'arrow-down', label: __( 'Move down', 'blocklify-ai' ), run: () => move( i, branch( rows, next ), row.level ) },
-						twin >= 0 && row.level + depth( rows, i ) < 2 && { icon: 'arrow-right', label: sprintf( /* translators: %s: name of an entry of the menu */ __( 'Put it below "%s"', 'blocklify-ai' ), nameOf( doc, rows[ twin ] ) ), run: () => move( i, i, row.level + 1 ) },
-						row.level > 0 && { icon: 'arrow-left', label: __( 'One level up', 'blocklify-ai' ), run: () => {
+					<button type="button" aria-expanded={ open === row.id } onClick={ () => ( open === row.id ? show( '' ) : show( row.id, i ) ) }><Icon name={ icons[ row.kind ] } size={ 15 } /><span>{ name }</span>{ has && row.level === 0 && <small>{ row.wide ? __( 'wide', 'mantrabrain-starter-sites' ) : __( 'list', 'mantrabrain-starter-sites' ) }</small> }</button>
+					<Menu label={ sprintf( __( 'More for %s', 'mantrabrain-starter-sites' ), name ) } items={ [
+						twin >= 0 && { icon: 'arrow-up', label: __( 'Move up', 'mantrabrain-starter-sites' ), run: () => move( i, twin, row.level ) },
+						next >= 0 && { icon: 'arrow-down', label: __( 'Move down', 'mantrabrain-starter-sites' ), run: () => move( i, branch( rows, next ), row.level ) },
+						twin >= 0 && row.level + depth( rows, i ) < 2 && { icon: 'arrow-right', label: sprintf( /* translators: %s: name of an entry of the menu */ __( 'Put it below "%s"', 'mantrabrain-starter-sites' ), nameOf( doc, rows[ twin ] ) ), run: () => move( i, i, row.level + 1 ) },
+						row.level > 0 && { icon: 'arrow-left', label: __( 'One level up', 'mantrabrain-starter-sites' ), run: () => {
 							// It stands behind the entry it was below.
 							let up = i - 1;
 							while ( rows[ up ].level >= row.level ) {
@@ -164,8 +164,8 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 							}
 							move( i, branch( rows, up ), row.level - 1 );
 						} },
-						row.level < 2 && row.kind !== 'fill' && { icon: 'plus', label: __( 'Add something below it', 'blocklify-ai' ), run: () => setAdding( { at: end, level: row.level + 1 } ) },
-						{ icon: 'trash-2', label: row.kind === 'page' ? __( 'Take out of the menu', 'blocklify-ai' ) : __( 'Remove', 'blocklify-ai' ), danger: true, run: () => {
+						row.level < 2 && row.kind !== 'fill' && { icon: 'plus', label: __( 'Add something below it', 'mantrabrain-starter-sites' ), run: () => setAdding( { at: end, level: row.level + 1 } ) },
+						{ icon: 'trash-2', label: row.kind === 'page' ? __( 'Take out of the menu', 'mantrabrain-starter-sites' ) : __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: () => {
 							// What stood below it moves up.
 							put( rows.filter( ( r, n ) => n !== i ).map( ( r, n ) => ( n >= i && n < end - 1 ? { ...r, level: r.level - 1 } : r ) ), '', row.kind === 'page' ? ( d ) => {
 								d.pages.find( ( p ) => p.id === row.page ).menu = false;
@@ -175,32 +175,32 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 					] } />
 				</div>
 				{ open === row.id && <div className="bk-items__body">
-					{ row.kind !== 'fill' && <Text label={ row.kind === 'page' ? __( 'Name in the menu, when it should differ from the page', 'blocklify-ai' ) : __( 'Name', 'blocklify-ai' ) } value={ row.label } placeholder={ row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : '' } onChange={ ( v ) => set( i, { label: v }, row.id + 'l' ) } /> }
-					{ row.kind === 'link' && <LinkField label={ __( 'Leads to', 'blocklify-ai' ) } value={ row.url || '' } doc={ doc } onChange={ ( v ) => set( i, { url: v }, row.id + 'u' ) } /> }
-					{ row.kind === 'fill' && <Select label={ __( 'What stands here', 'blocklify-ai' ) } value={ row.from } onChange={ ( v ) => set( i, { from: v } ) } options={ boot.menu_fills.map( ( f ) => [ f.id, f.name ] ) } /> }
-					{ row.kind === 'fill' && <p className="bk-muted">{ __( 'New categories appear here by themselves.', 'blocklify-ai' ) }</p> }
-					{ row.kind === 'title' && ! has && <p className="bk-muted">{ __( 'A heading leads nowhere itself. Put something below it.', 'blocklify-ai' ) }</p> }
-					{ row.level > 0 && row.kind !== 'fill' && <Text label={ __( 'A few words below it', 'blocklify-ai' ) } value={ row.note || '' } onChange={ ( v ) => set( i, { note: v }, row.id + 'n' ) } /> }
+					{ row.kind !== 'fill' && <Text label={ row.kind === 'page' ? __( 'Name in the menu, when it should differ from the page', 'mantrabrain-starter-sites' ) : __( 'Name', 'mantrabrain-starter-sites' ) } value={ row.label } placeholder={ row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : '' } onChange={ ( v ) => set( i, { label: v }, row.id + 'l' ) } /> }
+					{ row.kind === 'link' && <LinkField label={ __( 'Leads to', 'mantrabrain-starter-sites' ) } value={ row.url || '' } doc={ doc } onChange={ ( v ) => set( i, { url: v }, row.id + 'u' ) } /> }
+					{ row.kind === 'fill' && <Select label={ __( 'What stands here', 'mantrabrain-starter-sites' ) } value={ row.from } onChange={ ( v ) => set( i, { from: v } ) } options={ boot.menu_fills.map( ( f ) => [ f.id, f.name ] ) } /> }
+					{ row.kind === 'fill' && <p className="bk-muted">{ __( 'New categories appear here by themselves.', 'mantrabrain-starter-sites' ) }</p> }
+					{ row.kind === 'title' && ! has && <p className="bk-muted">{ __( 'A heading leads nowhere itself. Put something below it.', 'mantrabrain-starter-sites' ) }</p> }
+					{ row.level > 0 && row.kind !== 'fill' && <Text label={ __( 'A few words below it', 'mantrabrain-starter-sites' ) } value={ row.note || '' } onChange={ ( v ) => set( i, { note: v }, row.id + 'n' ) } /> }
 					{ row.level === 0 && has && <>
-						<Choice label={ __( 'It opens as', 'blocklify-ai' ) } value={ row.wide ? 'wide' : 'list' } onChange={ ( v ) => set( i, { wide: v === 'wide' } ) } options={ [ [ 'list', __( 'List', 'blocklify-ai' ) ], [ 'wide', __( 'Wide area', 'blocklify-ai' ) ] ] } help={ row.wide ? __( 'What stands two levels below makes columns: a heading with its links.', 'blocklify-ai' ) : '' } />
-						{ row.wide && <PhotoField label={ __( 'Photo at the side', 'blocklify-ai' ) } value={ row.photo || '' } onChange={ ( v ) => set( i, { photo: v } ) } /> }
-						{ row.wide && row.photo ? <Text label={ __( 'Words below the photo', 'blocklify-ai' ) } value={ row.promo || '' } onChange={ ( v ) => set( i, { promo: v }, row.id + 'p' ) } /> : null }
-						{ row.wide && row.photo ? <Button small icon="trash-2" onClick={ () => set( i, { photo: '', promo: '' } ) }>{ __( 'Remove the photo', 'blocklify-ai' ) }</Button> : null }
+						<Choice label={ __( 'It opens as', 'mantrabrain-starter-sites' ) } value={ row.wide ? 'wide' : 'list' } onChange={ ( v ) => set( i, { wide: v === 'wide' } ) } options={ [ [ 'list', __( 'List', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide area', 'mantrabrain-starter-sites' ) ] ] } help={ row.wide ? __( 'What stands two levels below makes columns: a heading with its links.', 'mantrabrain-starter-sites' ) : '' } />
+						{ row.wide && <PhotoField label={ __( 'Photo at the side', 'mantrabrain-starter-sites' ) } value={ row.photo || '' } onChange={ ( v ) => set( i, { photo: v } ) } /> }
+						{ row.wide && row.photo ? <Text label={ __( 'Words below the photo', 'mantrabrain-starter-sites' ) } value={ row.promo || '' } onChange={ ( v ) => set( i, { promo: v }, row.id + 'p' ) } /> : null }
+						{ row.wide && row.photo ? <Button small icon="trash-2" onClick={ () => set( i, { photo: '', promo: '' } ) }>{ __( 'Remove the photo', 'mantrabrain-starter-sites' ) }</Button> : null }
 					</> }
-					{ row.level < 2 && row.kind !== 'fill' && <Button small icon="plus" onClick={ () => setAdding( { at: end, level: row.level + 1 } ) }>{ __( 'Add something below it', 'blocklify-ai' ) }</Button> }
+					{ row.level < 2 && row.kind !== 'fill' && <Button small icon="plus" onClick={ () => setAdding( { at: end, level: row.level + 1 } ) }>{ __( 'Add something below it', 'mantrabrain-starter-sites' ) }</Button> }
 				</div> }
 			</div>;
 		} ) }
-		<Button small icon="plus" onClick={ () => setAdding( {} ) }>{ __( 'Add to the menu', 'blocklify-ai' ) }</Button>
-		<p className="bk-muted">{ __( 'Drag an entry onto another one, and it opens below it. On phones the menu becomes a list by itself.', 'blocklify-ai' ) }</p>
-		{ adding && <Dialog title={ __( 'What should stand in the menu?', 'blocklify-ai' ) } onClose={ () => setAdding( null ) }>
+		<Button small icon="plus" onClick={ () => setAdding( {} ) }>{ __( 'Add to the menu', 'mantrabrain-starter-sites' ) }</Button>
+		<p className="bk-muted">{ __( 'Drag an entry onto another one, and it opens below it. On phones the menu becomes a list by itself.', 'mantrabrain-starter-sites' ) }</p>
+		{ adding && <Dialog title={ __( 'What should stand in the menu?', 'mantrabrain-starter-sites' ) } onClose={ () => setAdding( null ) }>
 			<div className="bk-parts">
-				<button type="button" onClick={ () => add( [ { kind: 'link', level: 0, label: __( 'New link', 'blocklify-ai' ), url: '' } ] ) }><Icon name="link" size={ 22 } />{ __( 'Link', 'blocklify-ai' ) }</button>
-				<button type="button" onClick={ () => add( [ { kind: 'title', level: 0, label: __( 'New heading', 'blocklify-ai' ) } ] ) }><Icon name="heading" size={ 22 } />{ __( 'Heading', 'blocklify-ai' ) }</button>
+				<button type="button" onClick={ () => add( [ { kind: 'link', level: 0, label: __( 'New link', 'mantrabrain-starter-sites' ), url: '' } ] ) }><Icon name="link" size={ 22 } />{ __( 'Link', 'mantrabrain-starter-sites' ) }</button>
+				<button type="button" onClick={ () => add( [ { kind: 'title', level: 0, label: __( 'New heading', 'mantrabrain-starter-sites' ) } ] ) }><Icon name="heading" size={ 22 } />{ __( 'Heading', 'mantrabrain-starter-sites' ) }</button>
 				{ ! adding.level && <button type="button" onClick={ () => add( [
-					{ kind: 'title', level: 0, label: __( 'Discover', 'blocklify-ai' ), wide: true, photo: 'lounge', promo: __( 'What you want people to see first', 'blocklify-ai' ) },
-					...[ __( 'First column', 'blocklify-ai' ), __( 'Second column', 'blocklify-ai' ) ].flatMap( ( label ) => [ { kind: 'title', level: 1, label }, ...[ 1, 2, 3 ].map( ( n ) => ( { kind: 'link', level: 2, label: sprintf( /* translators: %d: number */ __( 'Link %d', 'blocklify-ai' ), n ), url: '' } ) ) ] ),
-				] ) }><Icon name="layout-grid" size={ 22 } />{ __( 'Wide menu with columns', 'blocklify-ai' ) }</button> }
+					{ kind: 'title', level: 0, label: __( 'Discover', 'mantrabrain-starter-sites' ), wide: true, photo: 'lounge', promo: __( 'What you want people to see first', 'mantrabrain-starter-sites' ) },
+					...[ __( 'First column', 'mantrabrain-starter-sites' ), __( 'Second column', 'mantrabrain-starter-sites' ) ].flatMap( ( label ) => [ { kind: 'title', level: 1, label }, ...[ 1, 2, 3 ].map( ( n ) => ( { kind: 'link', level: 2, label: sprintf( /* translators: %d: number */ __( 'Link %d', 'mantrabrain-starter-sites' ), n ), url: '' } ) ) ] ),
+				] ) }><Icon name="layout-grid" size={ 22 } />{ __( 'Wide menu with columns', 'mantrabrain-starter-sites' ) }</button> }
 				{ boot.menu_fills.map( ( f ) => <button key={ f.id } type="button" onClick={ () => add( [ { kind: 'fill', level: 0, from: f.id } ] ) }><Icon name="refresh-cw" size={ 22 } />{ f.name }</button> ) }
 				{ free.map( ( p ) => <button key={ p.id } type="button" onClick={ () => add( [ { kind: 'page', level: 0, page: p.id } ], ( d ) => {
 					d.pages.find( ( x ) => x.id === p.id ).menu = true;

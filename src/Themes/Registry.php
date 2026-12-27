@@ -83,12 +83,26 @@ final class Registry {
 		$themes = array_merge( $own, self::$themes );
 
 		// The filters of 1.x: folder => name, and folder => folder on the demo server.
-		$names   = (array) apply_filters( 'mantrabrain_starter_sites_supported_themes', array_map( static function ( $theme ) {
-			return isset( $theme['name'] ) ? $theme['name'] : '';
-		}, $themes ) );
-		$folders = (array) apply_filters( 'mantrabrain_starter_sites_demo_directory_mapping', array_filter( array_map( static function ( $theme ) {
-			return isset( $theme['folder'] ) ? $theme['folder'] : '';
-		}, $themes ) ) );
+		$names   = (array) apply_filters(
+			'mantrabrain_starter_sites_supported_themes',
+			array_map(
+				static function ( $theme ) {
+					return isset( $theme['name'] ) ? $theme['name'] : '';
+				},
+				$themes
+			)
+		);
+		$folders = (array) apply_filters(
+			'mantrabrain_starter_sites_demo_directory_mapping',
+			array_filter(
+				array_map(
+					static function ( $theme ) {
+						return isset( $theme['folder'] ) ? $theme['folder'] : '';
+					},
+					$themes
+				)
+			)
+		);
 
 		$themes = array_intersect_key( $themes, $names );
 
@@ -286,7 +300,7 @@ final class Registry {
 	private static function language_name( $locale ) {
 		$name = class_exists( 'Locale' ) ? (string) \Locale::getDisplayLanguage( $locale, get_user_locale() ) : '';
 
-		return $name && $name !== $locale ? $name : ( 'ar' === $locale ? __( 'Arabic', 'blocklify-ai' ) : $locale );
+		return $name && $name !== $locale ? $name : ( 'ar' === $locale ? __( 'Arabic', 'mantrabrain-starter-sites' ) : $locale );
 	}
 
 	/**

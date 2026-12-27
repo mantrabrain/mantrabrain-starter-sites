@@ -16,7 +16,7 @@ const lean = ( value ) => Object.fromEntries( Object.entries( value ).filter( ( 
 
 /* ---- Fields that know their standard ---- */
 
-const Back = ( { label, onClick } ) => <button type="button" className="bk-back" title={ __( 'Back to the standard', 'blocklify-ai' ) } aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Back to the standard: %s', 'blocklify-ai' ), label ) } onClick={ onClick }><Icon name="rotate-ccw" size={ 13 } /></button>;
+const Back = ( { label, onClick } ) => <button type="button" className="bk-back" title={ __( 'Back to the standard', 'mantrabrain-starter-sites' ) } aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Back to the standard: %s', 'mantrabrain-starter-sites' ), label ) } onClick={ onClick }><Icon name="rotate-ccw" size={ 13 } /></button>;
 
 /* One setting with its name, the dot, and the way back. */
 const Setting = ( { label, own, onBack, id, help, children, group } ) => (
@@ -66,12 +66,12 @@ export const Fold = ( { title, count = 0, name, start = false, children } ) => {
 		opened[ name || title ] = e.currentTarget.open;
 		setOpen( e.currentTarget.open );
 	} }>
-		<summary><Icon name="chevron-right" size={ 15 } /><span>{ title }</span>{ count > 0 && <em><i className="bk-dot" />{ sprintf( /* translators: %d: number of settings */ _n( '%d changed', '%d changed', count, 'blocklify-ai' ), count ) }</em> }</summary>
+		<summary><Icon name="chevron-right" size={ 15 } /><span>{ title }</span>{ count > 0 && <em><i className="bk-dot" />{ sprintf( /* translators: %d: number of settings */ _n( '%d changed', '%d changed', count, 'mantrabrain-starter-sites' ), count ) }</em> }</summary>
 		{ open && <div>{ children }</div> }
 	</details>;
 };
 
-export const roles = [ [ 'primary', __( 'Buttons', 'blocklify-ai' ) ], [ 'on-primary', __( 'Text on buttons', 'blocklify-ai' ) ], [ 'ink', __( 'Titles', 'blocklify-ai' ) ], [ 'text', __( 'Text', 'blocklify-ai' ) ], [ 'base', __( 'Background', 'blocklify-ai' ) ], [ 'soft', __( 'Soft background', 'blocklify-ai' ) ], [ 'line', __( 'Lines', 'blocklify-ai' ) ], [ 'dark', __( 'Dark background', 'blocklify-ai' ) ] ];
+export const roles = [ [ 'primary', __( 'Buttons', 'mantrabrain-starter-sites' ) ], [ 'on-primary', __( 'Text on buttons', 'mantrabrain-starter-sites' ) ], [ 'ink', __( 'Titles', 'mantrabrain-starter-sites' ) ], [ 'text', __( 'Text', 'mantrabrain-starter-sites' ) ], [ 'base', __( 'Background', 'mantrabrain-starter-sites' ) ], [ 'soft', __( 'Soft background', 'mantrabrain-starter-sites' ) ], [ 'line', __( 'Lines', 'mantrabrain-starter-sites' ) ], [ 'dark', __( 'Dark background', 'mantrabrain-starter-sites' ) ] ];
 
 /* The colours of the website first: they change with the look. Any other colour stays as it is. */
 const ColorPick = ( { label, value, onChange, onBack, first } ) => {
@@ -83,7 +83,7 @@ const ColorPick = ( { label, value, onChange, onBack, first } ) => {
 	return <Setting group label={ label } own={ !! onBack && !! value } onBack={ onBack }>
 		<div className="bk-swatches">
 			{ list.map( ( [ id, name, color ] ) => <button key={ id } type="button" title={ name } aria-label={ name } aria-pressed={ value === id } style={ { background: color } } onClick={ () => onChange( id ) } /> ) }
-			<label className={ any ? 'is-on' : '' } title={ __( 'Another colour', 'blocklify-ai' ) } style={ any ? { background: value } : undefined }>{ ! any && <Icon name="plus" size={ 15 } /> }<input type="color" aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Another colour: %s', 'blocklify-ai' ), label ) } value={ hexOf( value, styles ) || '#888888' } onChange={ ( e ) => onChange( e.target.value, true ) } /></label>
+			<label className={ any ? 'is-on' : '' } title={ __( 'Another colour', 'mantrabrain-starter-sites' ) } style={ any ? { background: value } : undefined }>{ ! any && <Icon name="plus" size={ 15 } /> }<input type="color" aria-label={ sprintf( /* translators: %s: name of a setting */ __( 'Another colour: %s', 'mantrabrain-starter-sites' ), label ) } value={ hexOf( value, styles ) || '#888888' } onChange={ ( e ) => onChange( e.target.value, true ) } /></label>
 		</div>
 	</Setting>;
 };
@@ -97,8 +97,8 @@ const FocusPoint = ( { photo, x, y, onChange } ) => {
 		const cut = ( v ) => Math.round( Math.max( 0, Math.min( 1, v ) ) * 100 );
 		onChange( cut( ( e.clientX - r.left ) / r.width ), cut( ( e.clientY - r.top ) / r.height ) );
 	};
-	return url ? <Setting group label={ __( 'What should stay in view', 'blocklify-ai' ) } own={ x !== 50 || y !== 50 } onBack={ () => onChange( 50, 50 ) }>
-		<button type="button" className="bk-focus" ref={ box } aria-label={ sprintf( /* translators: 1, 2: numbers from 0 to 100 */ __( 'Point in the photo: %1$d%% from the left, %2$d%% from the top. Move it with the arrow keys.', 'blocklify-ai' ), x, y ) } onPointerDown={ ( e ) => {
+	return url ? <Setting group label={ __( 'What should stay in view', 'mantrabrain-starter-sites' ) } own={ x !== 50 || y !== 50 } onBack={ () => onChange( 50, 50 ) }>
+		<button type="button" className="bk-focus" ref={ box } aria-label={ sprintf( /* translators: 1, 2: numbers from 0 to 100 */ __( 'Point in the photo: %1$d%% from the left, %2$d%% from the top. Move it with the arrow keys.', 'mantrabrain-starter-sites' ), x, y ) } onPointerDown={ ( e ) => {
 			e.currentTarget.setPointerCapture( e.pointerId );
 			at( e );
 		} } onPointerMove={ ( e ) => e.buttons === 1 && at( e ) } onKeyDown={ ( e ) => {
@@ -117,7 +117,7 @@ const Tones = ( { value, onChange, label } ) => {
 	const { styles } = useContext( Screen );
 	const c = styles.colors;
 	return <fieldset className="bk-tones"><legend>{ label }</legend>
-		<div>{ [ [ 'light', __( 'Light', 'blocklify-ai' ), c.base, c.ink ], [ 'soft', __( 'Soft', 'blocklify-ai' ), c.soft, c.ink ], [ 'dark', __( 'Dark', 'blocklify-ai' ), c.dark, '#fff' ], [ 'brand', __( 'Accent', 'blocklify-ai' ), c.primary, c[ 'on-primary' ] ] ].map( ( [ id, name, ground, ink ] ) => (
+		<div>{ [ [ 'light', __( 'Light', 'mantrabrain-starter-sites' ), c.base, c.ink ], [ 'soft', __( 'Soft', 'mantrabrain-starter-sites' ), c.soft, c.ink ], [ 'dark', __( 'Dark', 'mantrabrain-starter-sites' ), c.dark, '#fff' ], [ 'brand', __( 'Accent', 'mantrabrain-starter-sites' ), c.primary, c[ 'on-primary' ] ] ].map( ( [ id, name, ground, ink ] ) => (
 			<label key={ id }><input type="radio" name="bk-tone" checked={ value === id } onChange={ () => onChange( id ) } /><b style={ { background: ground, color: ink } }>Aa</b><span>{ name }</span></label>
 		) ) }</div>
 	</fieldset>;
@@ -136,23 +136,23 @@ const Background = ( { design: d, set, traits, content } ) => {
 	const low = bg && readable( groundsOf( here, styles ), styles ) < 4.5;
 	const enough = low && kind === 'photo' && [ 10, 20, 30, 40, 50, 60, 70, 80, 90 ].find( ( v ) => readable( groundsOf( here, styles, v ), styles ) >= 4.5 );
 	return <>
-		{ ! traits.photo && <Choice label={ __( 'Background', 'blocklify-ai' ) } value={ kind } onChange={ ( v ) => {
+		{ ! traits.photo && <Choice label={ __( 'Background', 'mantrabrain-starter-sites' ) } value={ kind } onChange={ ( v ) => {
 			set( { bg: starts[ v ] } );
 			v === 'photo' && setPhoto( true );
-		} } options={ [ [ 'plain', __( 'Plain', 'blocklify-ai' ) ], [ 'color', __( 'Colour', 'blocklify-ai' ) ], [ 'gradient', __( 'Gradient', 'blocklify-ai' ) ], [ 'photo', __( 'Photo', 'blocklify-ai' ) ] ] } /> }
-		{ [ 'plain', 'photo' ].includes( kind ) && <Tones label={ kind === 'photo' ? __( 'Colour over the photo', 'blocklify-ai' ) : __( 'Tone', 'blocklify-ai' ) } value={ d.tone } onChange={ ( v ) => set( { tone: v } ) } /> }
-		{ kind === 'color' && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ bg.color } onChange={ ( v, live ) => put( { color: v }, live && 'bg' ) } /> }
+		} } options={ [ [ 'plain', __( 'Plain', 'mantrabrain-starter-sites' ) ], [ 'color', __( 'Colour', 'mantrabrain-starter-sites' ) ], [ 'gradient', __( 'Gradient', 'mantrabrain-starter-sites' ) ], [ 'photo', __( 'Photo', 'mantrabrain-starter-sites' ) ] ] } /> }
+		{ [ 'plain', 'photo' ].includes( kind ) && <Tones label={ kind === 'photo' ? __( 'Colour over the photo', 'mantrabrain-starter-sites' ) : __( 'Tone', 'mantrabrain-starter-sites' ) } value={ d.tone } onChange={ ( v ) => set( { tone: v } ) } /> }
+		{ kind === 'color' && <ColorPick label={ __( 'Colour', 'mantrabrain-starter-sites' ) } value={ bg.color } onChange={ ( v, live ) => put( { color: v }, live && 'bg' ) } /> }
 		{ kind === 'gradient' && <>
-			<ColorPick label={ __( 'From', 'blocklify-ai' ) } value={ bg.from } onChange={ ( v, live ) => put( { from: v }, live && 'from' ) } />
-			<ColorPick label={ __( 'To', 'blocklify-ai' ) } value={ bg.to } onChange={ ( v, live ) => put( { to: v }, live && 'to' ) } />
-			<Choice label={ __( 'Direction', 'blocklify-ai' ) } value={ bg.angle } onChange={ ( v ) => put( { angle: v } ) } options={ [ [ 90, __( 'To the right', 'blocklify-ai' ), 'arrow-right' ], [ 135, __( 'Down to the right', 'blocklify-ai' ), 'arrow-down-right' ], [ 180, __( 'Down', 'blocklify-ai' ), 'arrow-down' ], [ 45, __( 'Up to the right', 'blocklify-ai' ), 'arrow-up-right' ] ] } />
+			<ColorPick label={ __( 'From', 'mantrabrain-starter-sites' ) } value={ bg.from } onChange={ ( v, live ) => put( { from: v }, live && 'from' ) } />
+			<ColorPick label={ __( 'To', 'mantrabrain-starter-sites' ) } value={ bg.to } onChange={ ( v, live ) => put( { to: v }, live && 'to' ) } />
+			<Choice label={ __( 'Direction', 'mantrabrain-starter-sites' ) } value={ bg.angle } onChange={ ( v ) => put( { angle: v } ) } options={ [ [ 90, __( 'To the right', 'mantrabrain-starter-sites' ), 'arrow-right' ], [ 135, __( 'Down to the right', 'mantrabrain-starter-sites' ), 'arrow-down-right' ], [ 180, __( 'Down', 'mantrabrain-starter-sites' ), 'arrow-down' ], [ 45, __( 'Up to the right', 'mantrabrain-starter-sites' ), 'arrow-up-right' ] ] } />
 		</> }
 		{ kind === 'photo' && <>
-			{ ! traits.photo && <div className="bk-field"><span className="bk-field__label">{ __( 'Photo', 'blocklify-ai' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ bg.photo ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button></div> }
-			<Amount label={ __( 'Strength of the colour', 'blocklify-ai' ) } value={ bg.veil } standard={ veilOf( { ...d, bg: null } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => put( { veil: v === undefined ? undefined : Math.round( v / 10 ) * 10 }, 'veil' ) } />
+			{ ! traits.photo && <div className="bk-field"><span className="bk-field__label">{ __( 'Photo', 'mantrabrain-starter-sites' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ bg.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button></div> }
+			<Amount label={ __( 'Strength of the colour', 'mantrabrain-starter-sites' ) } value={ bg.veil } standard={ veilOf( { ...d, bg: null } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => put( { veil: v === undefined ? undefined : Math.round( v / 10 ) * 10 }, 'veil' ) } />
 			<FocusPoint photo={ traits.photo ? content : bg.photo } x={ bg.x } y={ bg.y } onChange={ ( x, y ) => put( { x, y }, 'focus' ) } />
 		</> }
-		{ low && <Notice kind="warning" action={ enough ? <Button small onClick={ () => put( { veil: enough } ) }>{ __( 'Fix it', 'blocklify-ai' ) }</Button> : null }>{ kind === 'photo' ? __( 'Where the photo is light or dark, texts may be hard to read. Make the colour over it stronger.', 'blocklify-ai' ) : __( 'No text colour can be read well on all of this. Choose two colours that are closer to each other.', 'blocklify-ai' ) }</Notice> }
+		{ low && <Notice kind="warning" action={ enough ? <Button small onClick={ () => put( { veil: enough } ) }>{ __( 'Fix it', 'mantrabrain-starter-sites' ) }</Button> : null }>{ kind === 'photo' ? __( 'Where the photo is light or dark, texts may be hard to read. Make the colour over it stronger.', 'mantrabrain-starter-sites' ) : __( 'No text colour can be read well on all of this. Choose two colours that are closer to each other.', 'mantrabrain-starter-sites' ) }</Notice> }
 		{ photo && <PhotoPicker value={ bg?.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { bg: { kind: 'photo', x: 50, y: 50, ...( bg?.kind === 'photo' ? bg : {} ), photo: v } } ) } /> }
 	</>;
 };
@@ -166,15 +166,15 @@ const ScreenSign = ( { children } ) => {
 	const { device, setDevice } = useContext( Screen );
 	return device === 'desktop' ? null : <div className="bk-screen" role="status">
 		<Icon name={ device === 'tablet' ? 'tablet' : 'smartphone' } size={ 18 } />
-		<div><strong>{ device === 'tablet' ? __( 'Only on tablets', 'blocklify-ai' ) : __( 'Only on phones', 'blocklify-ai' ) }</strong><p>{ children }</p></div>
-		<Button small onClick={ () => setDevice( 'desktop' ) }>{ __( 'All screens', 'blocklify-ai' ) }</Button>
+		<div><strong>{ device === 'tablet' ? __( 'Only on tablets', 'mantrabrain-starter-sites' ) : __( 'Only on phones', 'mantrabrain-starter-sites' ) }</strong><p>{ children }</p></div>
+		<Button small onClick={ () => setDevice( 'desktop' ) }>{ __( 'All screens', 'mantrabrain-starter-sites' ) }</Button>
 	</div>;
 };
 const OtherScreens = ( { t, m } ) => {
 	const { setDevice } = useContext( Screen );
-	return <div className="bk-others"><p>{ __( 'Something should be different on a small screen? Look at it there, and change it there.', 'blocklify-ai' ) }</p><div className="bk-row">
-		<Button small icon="tablet" onClick={ () => setDevice( 'tablet' ) }>{ __( 'Tablet', 'blocklify-ai' ) }{ t && <i className="bk-dot" /> }</Button>
-		<Button small icon="smartphone" onClick={ () => setDevice( 'mobile' ) }>{ __( 'Phone', 'blocklify-ai' ) }{ m && <i className="bk-dot" /> }</Button>
+	return <div className="bk-others"><p>{ __( 'Something should be different on a small screen? Look at it there, and change it there.', 'mantrabrain-starter-sites' ) }</p><div className="bk-row">
+		<Button small icon="tablet" onClick={ () => setDevice( 'tablet' ) }>{ __( 'Tablet', 'mantrabrain-starter-sites' ) }{ t && <i className="bk-dot" /> }</Button>
+		<Button small icon="smartphone" onClick={ () => setDevice( 'mobile' ) }>{ __( 'Phone', 'mantrabrain-starter-sites' ) }{ m && <i className="bk-dot" /> }</Button>
 	</div></div>;
 };
 
@@ -185,12 +185,12 @@ const AnchorField = ( { value, taken, onChange } ) => {
 	useEffect( () => setText( value || '' ), [ value ] );
 	const clean = text.replace( /-$/, '' );
 	const twice = clean && taken.includes( clean );
-	return <Text label={ __( 'Name for links', 'blocklify-ai' ) } value={ text } placeholder="prices" onChange={ ( v ) => setText( slug( v ) ) } onBlur={ () => ! twice && clean !== ( value || '' ) && onChange( clean ) } onKeyDown={ ( e ) => e.key === 'Enter' && e.target.blur() } error={ twice ? __( 'Another section of this page has this name.', 'blocklify-ai' ) : '' } help={ clean ? sprintf( /* translators: %s: name such as #prices */ __( 'Buttons can lead straight here: choose %s where you set a link.', 'blocklify-ai' ), '#' + clean ) : __( 'Then buttons can lead straight to this section.', 'blocklify-ai' ) } />;
+	return <Text label={ __( 'Name for links', 'mantrabrain-starter-sites' ) } value={ text } placeholder="prices" onChange={ ( v ) => setText( slug( v ) ) } onBlur={ () => ! twice && clean !== ( value || '' ) && onChange( clean ) } onKeyDown={ ( e ) => e.key === 'Enter' && e.target.blur() } error={ twice ? __( 'Another section of this page has this name.', 'mantrabrain-starter-sites' ) : '' } help={ clean ? sprintf( /* translators: %s: name such as #prices */ __( 'Buttons can lead straight here: choose %s where you set a link.', 'mantrabrain-starter-sites' ), '#' + clean ) : __( 'Then buttons can lead straight to this section.', 'mantrabrain-starter-sites' ) } />;
 };
 
-const edges = [ [ '', __( 'Straight', 'blocklify-ai' ) ], [ 'wave', __( 'Wave', 'blocklify-ai' ) ], [ 'curve', __( 'Rounded out', 'blocklify-ai' ) ], [ 'hollow', __( 'Rounded in', 'blocklify-ai' ) ], [ 'slant', __( 'Rising', 'blocklify-ai' ) ], [ 'slope', __( 'Falling', 'blocklify-ai' ) ], [ 'peak', __( 'Peak', 'blocklify-ai' ) ] ];
+const edges = [ [ '', __( 'Straight', 'mantrabrain-starter-sites' ) ], [ 'wave', __( 'Wave', 'mantrabrain-starter-sites' ) ], [ 'curve', __( 'Rounded out', 'mantrabrain-starter-sites' ) ], [ 'hollow', __( 'Rounded in', 'mantrabrain-starter-sites' ) ], [ 'slant', __( 'Rising', 'mantrabrain-starter-sites' ) ], [ 'slope', __( 'Falling', 'mantrabrain-starter-sites' ) ], [ 'peak', __( 'Peak', 'mantrabrain-starter-sites' ) ] ];
 /* The lower edge is the mirror of the upper one, so what rises above falls below. */
-const lower = edges.map( ( [ id, name ] ) => [ id, id === 'slant' ? __( 'Falling', 'blocklify-ai' ) : id === 'slope' ? __( 'Rising', 'blocklify-ai' ) : name ] );
+const lower = edges.map( ( [ id, name ] ) => [ id, id === 'slant' ? __( 'Falling', 'mantrabrain-starter-sites' ) : id === 'slope' ? __( 'Rising', 'mantrabrain-starter-sites' ) : name ] );
 const count = ( d, names ) => names.filter( ( n ) => d[ n ] !== undefined ).length;
 
 /* The Design tab of a section. */
@@ -218,72 +218,72 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 	const base = d.space === 'normal' ? site[ styles.space ] : spaces[ d.space ];
 	const cols = d.cols || traits.grid || 0;
 	const onScreen = ( value, on ) => Math.round( Math.max( value <= 24 ? value : value * 0.55, value / 1280 * on ) );
-	const devices = [ [ 'desktop', __( 'Computer', 'blocklify-ai' ) ], [ 'tablet', __( 'Tablet', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ];
-	const show = ( only ) => <fieldset className="bk-roles"><legend>{ __( 'Show on', 'blocklify-ai' ) }</legend>
-		{ boot.visibility ? devices.filter( ( [ id ] ) => ! only || id === only ).map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! d.hide.includes( id ) } onChange={ ( e ) => set( { hide: e.target.checked ? d.hide.filter( ( x ) => x !== id ) : [ ...d.hide, id ] } ) } />{ name }</label> ) : <p className="bk-muted">{ __( 'Showing a section only on some screens needs WordPress 7.0 or newer.', 'blocklify-ai' ) }</p> }
+	const devices = [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ];
+	const show = ( only ) => <fieldset className="bk-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
+		{ boot.visibility ? devices.filter( ( [ id ] ) => ! only || id === only ).map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! d.hide.includes( id ) } onChange={ ( e ) => set( { hide: e.target.checked ? d.hide.filter( ( x ) => x !== id ) : [ ...d.hide, id ] } ) } />{ name }</label> ) : <p className="bk-muted">{ __( 'Showing a section only on some screens needs WordPress 7.0 or newer.', 'mantrabrain-starter-sites' ) }</p> }
 	</fieldset>;
-	const width = <Choice label={ __( 'Width', 'blocklify-ai' ) } value={ d.max ? '' : d.width } onChange={ ( v ) => set( { width: v, max: undefined } ) } options={ [ [ 'narrow', __( 'Narrow', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } />;
+	const width = <Choice label={ __( 'Width', 'mantrabrain-starter-sites' ) } value={ d.max ? '' : d.width } onChange={ ( v ) => set( { width: v, max: undefined } ) } options={ [ [ 'narrow', __( 'Narrow', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide', 'mantrabrain-starter-sites' ) ] ] } />;
 
 	if ( section.frame ) {
-		return <><Tones label={ __( 'Background', 'blocklify-ai' ) } value={ d.tone } onChange={ ( v ) => set( { tone: v } ) } />{ section.frame !== 'announce' && width }</>;
+		return <><Tones label={ __( 'Background', 'mantrabrain-starter-sites' ) } value={ d.tone } onChange={ ( v ) => set( { tone: v } ) } />{ section.frame !== 'announce' && width }</>;
 	}
 	if ( own ) {
 		const wide = device === 'tablet' ? 820 : 390;
 		return <>
-			<ScreenSign>{ __( 'What you change here does not touch the other screens.', 'blocklify-ai' ) }</ScreenSign>
+			<ScreenSign>{ __( 'What you change here does not touch the other screens.', 'mantrabrain-starter-sites' ) }</ScreenSign>
 			{ show( device ) }
-			{ [ [ 'top', __( 'Space above', 'blocklify-ai' ) ], [ 'bottom', __( 'Space below', 'blocklify-ai' ) ] ].map( ( [ name, label ] ) => <Amount key={ name } label={ label } value={ small[ name ] } standard={ onScreen( d[ name ] ?? base, wide ) } min={ 0 } max={ 240 } onChange={ ( v ) => setSmall( { [ name ]: v }, name ) } /> ) }
-			{ traits.grid > 0 && <Pick label={ __( 'Boxes next to each other', 'blocklify-ai' ) } value={ small.cols && String( small.cols ) } onChange={ ( v ) => setSmall( { cols: v && Number( v ) } ) } options={ [ [ '', __( 'As many as fit', 'blocklify-ai' ) ], ...[ 1, 2, 3, 4 ].slice( 0, device === 'mobile' ? 2 : 4 ).map( ( n ) => [ String( n ), n ] ) ] } /> }
-			{ device === 'mobile' && traits.split > 0 && <Toggle label={ __( 'Second side first', 'blocklify-ai' ) } help={ __( 'On a phone the two sides stand below each other. This turns their order round.', 'blocklify-ai' ) } checked={ !! small.flip } onChange={ ( v ) => setSmall( { flip: v || undefined } ) } /> }
-			<p className="bk-muted">{ __( 'Background, width and all the rest are the same on every screen.', 'blocklify-ai' ) }</p>
+			{ [ [ 'top', __( 'Space above', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Space below', 'mantrabrain-starter-sites' ) ] ].map( ( [ name, label ] ) => <Amount key={ name } label={ label } value={ small[ name ] } standard={ onScreen( d[ name ] ?? base, wide ) } min={ 0 } max={ 240 } onChange={ ( v ) => setSmall( { [ name ]: v }, name ) } /> ) }
+			{ traits.grid > 0 && <Pick label={ __( 'Boxes next to each other', 'mantrabrain-starter-sites' ) } value={ small.cols && String( small.cols ) } onChange={ ( v ) => setSmall( { cols: v && Number( v ) } ) } options={ [ [ '', __( 'As many as fit', 'mantrabrain-starter-sites' ) ], ...[ 1, 2, 3, 4 ].slice( 0, device === 'mobile' ? 2 : 4 ).map( ( n ) => [ String( n ), n ] ) ] } /> }
+			{ device === 'mobile' && traits.split > 0 && <Toggle label={ __( 'Second side first', 'mantrabrain-starter-sites' ) } help={ __( 'On a phone the two sides stand below each other. This turns their order round.', 'mantrabrain-starter-sites' ) } checked={ !! small.flip } onChange={ ( v ) => setSmall( { flip: v || undefined } ) } /> }
+			<p className="bk-muted">{ __( 'Background, width and all the rest are the same on every screen.', 'mantrabrain-starter-sites' ) }</p>
 		</>;
 	}
 
 	const height = d.height && ( { '50vh': '50vh', '75vh': '75vh', '100vh': '100vh' }[ d.height ] || 'own' );
 	return <>
 		<Background design={ d } set={ set } traits={ traits } content={ item.data.photo } />
-		<Choice label={ __( 'Space above and below', 'blocklify-ai' ) } value={ d.top !== undefined || d.bottom !== undefined ? '' : d.space } onChange={ ( v ) => set( { space: v, top: undefined, bottom: undefined } ) } options={ [ [ 'small', __( 'Little', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'large', __( 'Much', 'blocklify-ai' ) ] ] } />
+		<Choice label={ __( 'Space above and below', 'mantrabrain-starter-sites' ) } value={ d.top !== undefined || d.bottom !== undefined ? '' : d.space } onChange={ ( v ) => set( { space: v, top: undefined, bottom: undefined } ) } options={ [ [ 'small', __( 'Little', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'large', __( 'Much', 'mantrabrain-starter-sites' ) ] ] } />
 		{ width }
 		{ show() }
-		<h3>{ __( 'Fine tuning', 'blocklify-ai' ) }</h3>
+		<h3>{ __( 'Fine tuning', 'mantrabrain-starter-sites' ) }</h3>
 		<div className="bk-folds">
-			<Fold title={ __( 'Space and size', 'blocklify-ai' ) } count={ count( d, [ 'top', 'bottom', 'max', 'height', 'inset', 'corners' ] ) }>
-				<Amount label={ __( 'Space above', 'blocklify-ai' ) } value={ d.top } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { top: v }, 'top' ) } />
-				<Amount label={ __( 'Space below', 'blocklify-ai' ) } value={ d.bottom } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { bottom: v }, 'bottom' ) } />
-				<Amount label={ __( 'Width of the content', 'blocklify-ai' ) } value={ d.max } standard={ pageWidths[ d.width ] || styles.width } min={ 480 } max={ 2400 } step={ 10 } onChange={ ( v ) => set( { max: v }, 'max' ) } />
-				<Pick label={ __( 'Height', 'blocklify-ai' ) } value={ height } onChange={ ( v ) => set( v ? { height: v === 'own' ? '600px' : v } : { height: undefined, at: undefined } ) } options={ [ [ '', __( 'As high as its content', 'blocklify-ai' ) ], [ '50vh', __( 'At least half the screen', 'blocklify-ai' ) ], [ '75vh', __( 'At least three quarters', 'blocklify-ai' ) ], [ '100vh', __( 'At least the whole screen', 'blocklify-ai' ) ], [ 'own', __( 'Another height', 'blocklify-ai' ) ] ] } />
-				{ height === 'own' && <Amount label={ __( 'At least', 'blocklify-ai' ) } value={ parseInt( d.height, 10 ) } own={ false } min={ 100 } max={ 1600 } step={ 10 } onChange={ ( v ) => set( { height: ( v || 600 ) + 'px' }, 'height' ) } /> }
-				{ d.height && <Choice label={ __( 'Where the content stands', 'blocklify-ai' ) } value={ d.at || 'middle' } onChange={ ( v ) => set( { at: v === 'middle' ? undefined : v } ) } options={ [ [ 'top', __( 'Top', 'blocklify-ai' ) ], [ 'middle', __( 'Middle', 'blocklify-ai' ) ], [ 'bottom', __( 'Bottom', 'blocklify-ai' ) ] ] } /> }
-				<Toggle label={ __( 'Not up to the edge of the page', 'blocklify-ai' ) } checked={ !! d.inset } onChange={ ( v ) => set( v ? { inset: true, corners: d.corners ?? 24, edge_top: undefined, edge_bottom: undefined, edge: undefined } : { inset: undefined, corners: undefined } ) } />
-				{ d.inset && <Amount label={ __( 'Round corners', 'blocklify-ai' ) } value={ d.corners ?? 0 } own={ false } min={ 0 } max={ 120 } onChange={ ( v ) => set( { corners: v || undefined }, 'corners' ) } /> }
+			<Fold title={ __( 'Space and size', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'top', 'bottom', 'max', 'height', 'inset', 'corners' ] ) }>
+				<Amount label={ __( 'Space above', 'mantrabrain-starter-sites' ) } value={ d.top } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { top: v }, 'top' ) } />
+				<Amount label={ __( 'Space below', 'mantrabrain-starter-sites' ) } value={ d.bottom } standard={ base } min={ 0 } max={ 400 } onChange={ ( v ) => set( { bottom: v }, 'bottom' ) } />
+				<Amount label={ __( 'Width of the content', 'mantrabrain-starter-sites' ) } value={ d.max } standard={ pageWidths[ d.width ] || styles.width } min={ 480 } max={ 2400 } step={ 10 } onChange={ ( v ) => set( { max: v }, 'max' ) } />
+				<Pick label={ __( 'Height', 'mantrabrain-starter-sites' ) } value={ height } onChange={ ( v ) => set( v ? { height: v === 'own' ? '600px' : v } : { height: undefined, at: undefined } ) } options={ [ [ '', __( 'As high as its content', 'mantrabrain-starter-sites' ) ], [ '50vh', __( 'At least half the screen', 'mantrabrain-starter-sites' ) ], [ '75vh', __( 'At least three quarters', 'mantrabrain-starter-sites' ) ], [ '100vh', __( 'At least the whole screen', 'mantrabrain-starter-sites' ) ], [ 'own', __( 'Another height', 'mantrabrain-starter-sites' ) ] ] } />
+				{ height === 'own' && <Amount label={ __( 'At least', 'mantrabrain-starter-sites' ) } value={ parseInt( d.height, 10 ) } own={ false } min={ 100 } max={ 1600 } step={ 10 } onChange={ ( v ) => set( { height: ( v || 600 ) + 'px' }, 'height' ) } /> }
+				{ d.height && <Choice label={ __( 'Where the content stands', 'mantrabrain-starter-sites' ) } value={ d.at || 'middle' } onChange={ ( v ) => set( { at: v === 'middle' ? undefined : v } ) } options={ [ [ 'top', __( 'Top', 'mantrabrain-starter-sites' ) ], [ 'middle', __( 'Middle', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Bottom', 'mantrabrain-starter-sites' ) ] ] } /> }
+				<Toggle label={ __( 'Not up to the edge of the page', 'mantrabrain-starter-sites' ) } checked={ !! d.inset } onChange={ ( v ) => set( v ? { inset: true, corners: d.corners ?? 24, edge_top: undefined, edge_bottom: undefined, edge: undefined } : { inset: undefined, corners: undefined } ) } />
+				{ d.inset && <Amount label={ __( 'Round corners', 'mantrabrain-starter-sites' ) } value={ d.corners ?? 0 } own={ false } min={ 0 } max={ 120 } onChange={ ( v ) => set( { corners: v || undefined }, 'corners' ) } /> }
 			</Fold>
-			<Fold title={ __( 'Text and arrangement', 'blocklify-ai' ) } count={ count( d, [ 'align', 'titles', 'cols', 'split', 'swap' ] ) }>
-				<Pick label={ __( 'Texts stand', 'blocklify-ai' ) } value={ d.align } onChange={ ( v ) => set( { align: v } ) } options={ [ [ '', __( 'As this layout has it', 'blocklify-ai' ) ], [ 'left', __( 'Left', 'blocklify-ai' ) ], [ 'center', __( 'In the middle', 'blocklify-ai' ) ] ] } />
-				<Amount label={ __( 'Size of titles', 'blocklify-ai' ) } value={ d.titles } standard={ 100 } min={ 60 } max={ 170 } step={ 5 } unit="%" onChange={ ( v ) => set( { titles: v }, 'titles' ) } />
-				{ traits.grid > 0 && <Amount label={ __( 'Boxes next to each other', 'blocklify-ai' ) } value={ d.cols } standard={ cols } min={ 1 } max={ 6 } unit="" onChange={ ( v ) => set( { cols: v }, 'cols' ) } /> }
+			<Fold title={ __( 'Text and arrangement', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'align', 'titles', 'cols', 'split', 'swap' ] ) }>
+				<Pick label={ __( 'Texts stand', 'mantrabrain-starter-sites' ) } value={ d.align } onChange={ ( v ) => set( { align: v } ) } options={ [ [ '', __( 'As this layout has it', 'mantrabrain-starter-sites' ) ], [ 'left', __( 'Left', 'mantrabrain-starter-sites' ) ], [ 'center', __( 'In the middle', 'mantrabrain-starter-sites' ) ] ] } />
+				<Amount label={ __( 'Size of titles', 'mantrabrain-starter-sites' ) } value={ d.titles } standard={ 100 } min={ 60 } max={ 170 } step={ 5 } unit="%" onChange={ ( v ) => set( { titles: v }, 'titles' ) } />
+				{ traits.grid > 0 && <Amount label={ __( 'Boxes next to each other', 'mantrabrain-starter-sites' ) } value={ d.cols } standard={ cols } min={ 1 } max={ 6 } unit="" onChange={ ( v ) => set( { cols: v }, 'cols' ) } /> }
 				{ traits.split > 0 && <>
-					<Amount label={ __( 'Share of the left side', 'blocklify-ai' ) } value={ d.split } standard={ traits.split } min={ 25 } max={ 75 } unit="%" onChange={ ( v ) => set( { split: v }, 'split' ) } />
-					<Toggle label={ __( 'Swap the two sides', 'blocklify-ai' ) } checked={ !! d.swap } onChange={ ( v ) => set( { swap: v || undefined } ) } />
+					<Amount label={ __( 'Share of the left side', 'mantrabrain-starter-sites' ) } value={ d.split } standard={ traits.split } min={ 25 } max={ 75 } unit="%" onChange={ ( v ) => set( { split: v }, 'split' ) } />
+					<Toggle label={ __( 'Swap the two sides', 'mantrabrain-starter-sites' ) } checked={ !! d.swap } onChange={ ( v ) => set( { swap: v || undefined } ) } />
 				</> }
 			</Fold>
-			{ ! d.inset && <Fold title={ __( 'Shape of the edges', 'blocklify-ai' ) } count={ count( d, [ 'edge_top', 'edge_bottom', 'edge' ] ) }>
-				<Pick label={ __( 'Upper edge', 'blocklify-ai' ) } value={ d.edge_top } onChange={ ( v ) => set( { edge_top: v } ) } options={ edges } />
-				<Pick label={ __( 'Lower edge', 'blocklify-ai' ) } value={ d.edge_bottom } onChange={ ( v ) => set( { edge_bottom: v } ) } options={ lower } />
-				{ ( d.edge_top || d.edge_bottom ) && <Amount label={ __( 'Height of the shape', 'blocklify-ai' ) } value={ d.edge } standard={ 64 } min={ 16 } max={ 200 } onChange={ ( v ) => set( { edge: v }, 'edge' ) } /> }
-				<p className="bk-muted">{ __( 'The shape reaches into the section next to it. It is best seen between two different backgrounds.', 'blocklify-ai' ) }</p>
+			{ ! d.inset && <Fold title={ __( 'Shape of the edges', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'edge_top', 'edge_bottom', 'edge' ] ) }>
+				<Pick label={ __( 'Upper edge', 'mantrabrain-starter-sites' ) } value={ d.edge_top } onChange={ ( v ) => set( { edge_top: v } ) } options={ edges } />
+				<Pick label={ __( 'Lower edge', 'mantrabrain-starter-sites' ) } value={ d.edge_bottom } onChange={ ( v ) => set( { edge_bottom: v } ) } options={ lower } />
+				{ ( d.edge_top || d.edge_bottom ) && <Amount label={ __( 'Height of the shape', 'mantrabrain-starter-sites' ) } value={ d.edge } standard={ 64 } min={ 16 } max={ 200 } onChange={ ( v ) => set( { edge: v }, 'edge' ) } /> }
+				<p className="bk-muted">{ __( 'The shape reaches into the section next to it. It is best seen between two different backgrounds.', 'mantrabrain-starter-sites' ) }</p>
 			</Fold> }
-			<Fold title={ __( 'Movement', 'blocklify-ai' ) } count={ count( d, [ 'move', 'hover' ] ) }>
-				<Pick label={ __( 'Cards and photos under the pointer', 'blocklify-ai' ) } value={ d.hover } onChange={ ( v ) => set( { hover: v } ) } options={ [ [ '', __( 'Stand still', 'blocklify-ai' ) ], [ 'lift', __( 'Cards rise', 'blocklify-ai' ) ], [ 'glow', __( 'Cards glow', 'blocklify-ai' ) ], [ 'zoom', __( 'Photos grow', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'As people scroll to it', 'blocklify-ai' ) } value={ d.move } onChange={ ( v ) => set( { move: v } ) } options={ [ [ '', styles.motion ? __( 'As in the look: rise a little', 'blocklify-ai' ) : __( 'As in the look: stand still', 'blocklify-ai' ) ], [ 'none', __( 'Stand still', 'blocklify-ai' ) ], [ 'rise', __( 'Rise', 'blocklify-ai' ) ], [ 'fade', __( 'Fade in', 'blocklify-ai' ) ], [ 'left', __( 'Come from the left', 'blocklify-ai' ) ], [ 'right', __( 'Come from the right', 'blocklify-ai' ) ], [ 'zoom', __( 'Grow', 'blocklify-ai' ) ] ] } help={ __( 'It needs no script. People who have switched off movement on their device see none.', 'blocklify-ai' ) } />
+			<Fold title={ __( 'Movement', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'move', 'hover' ] ) }>
+				<Pick label={ __( 'Cards and photos under the pointer', 'mantrabrain-starter-sites' ) } value={ d.hover } onChange={ ( v ) => set( { hover: v } ) } options={ [ [ '', __( 'Stand still', 'mantrabrain-starter-sites' ) ], [ 'lift', __( 'Cards rise', 'mantrabrain-starter-sites' ) ], [ 'glow', __( 'Cards glow', 'mantrabrain-starter-sites' ) ], [ 'zoom', __( 'Photos grow', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'As people scroll to it', 'mantrabrain-starter-sites' ) } value={ d.move } onChange={ ( v ) => set( { move: v } ) } options={ [ [ '', styles.motion ? __( 'As in the look: rise a little', 'mantrabrain-starter-sites' ) : __( 'As in the look: stand still', 'mantrabrain-starter-sites' ) ], [ 'none', __( 'Stand still', 'mantrabrain-starter-sites' ) ], [ 'rise', __( 'Rise', 'mantrabrain-starter-sites' ) ], [ 'fade', __( 'Fade in', 'mantrabrain-starter-sites' ) ], [ 'left', __( 'Come from the left', 'mantrabrain-starter-sites' ) ], [ 'right', __( 'Come from the right', 'mantrabrain-starter-sites' ) ], [ 'zoom', __( 'Grow', 'mantrabrain-starter-sites' ) ] ] } help={ __( 'It needs no script. People who have switched off movement on their device see none.', 'mantrabrain-starter-sites' ) } />
 			</Fold>
-			<Fold title={ __( 'When it is shown', 'blocklify-ai' ) } count={ count( d.when || {}, [ 'from', 'until', 'days', 'who' ] ) }>
+			<Fold title={ __( 'When it is shown', 'mantrabrain-starter-sites' ) } count={ count( d.when || {}, [ 'from', 'until', 'days', 'who' ] ) }>
 				<WhenFields value={ d.when } onChange={ ( v ) => edit( item.id, ( s ) => {
 					s.design = lean( { ...s.design, when: v } );
 				}, { sample: item.sample } ) } />
 			</Fold>
-			<Fold title={ __( 'Links and class', 'blocklify-ai' ) } count={ count( d, [ 'anchor', 'cls' ] ) }>
+			<Fold title={ __( 'Links and class', 'mantrabrain-starter-sites' ) } count={ count( d, [ 'anchor', 'cls' ] ) }>
 				<AnchorField value={ d.anchor } taken={ page ? page.sections.filter( ( s ) => s.id !== item.id ).map( ( s ) => s.design.anchor ).filter( Boolean ) : [] } onChange={ ( v ) => rename( item.id, v ) } />
-				<Text label={ __( 'CSS class', 'blocklify-ai' ) } value={ d.cls || '' } spellCheck="false" onChange={ ( v ) => set( { cls: v || undefined }, 'cls' ) } help={ __( 'For your own CSS. Several with a space between them.', 'blocklify-ai' ) } />
+				<Text label={ __( 'CSS class', 'mantrabrain-starter-sites' ) } value={ d.cls || '' } spellCheck="false" onChange={ ( v ) => set( { cls: v || undefined }, 'cls' ) } help={ __( 'For your own CSS. Several with a space between them.', 'mantrabrain-starter-sites' ) } />
 			</Fold>
 		</div>
 		<OtherScreens t={ !! d.t } m={ !! d.m } />
@@ -303,29 +303,29 @@ const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
 	const span = data?.boxes ? spansOf( data )[ at ] : 0;
 	const is = data?.boxed || look.ground || look.photo || look.line || look.shade;
 	if ( own ) {
-		return own === 'm' ? <Toggle label={ __( 'Two next to each other on a phone', 'blocklify-ai' ) } help={ __( 'This box takes half of the width there. Switch it on for its neighbour, too.', 'blocklify-ai' ) } checked={ !! look.half } onChange={ ( v ) => set( { half: v || undefined }, false, true ) } /> : <p className="bk-muted">{ __( 'On a tablet a box looks as on a computer.', 'blocklify-ai' ) }</p>;
+		return own === 'm' ? <Toggle label={ __( 'Two next to each other on a phone', 'mantrabrain-starter-sites' ) } help={ __( 'This box takes half of the width there. Switch it on for its neighbour, too.', 'mantrabrain-starter-sites' ) } checked={ !! look.half } onChange={ ( v ) => set( { half: v || undefined }, false, true ) } /> : <p className="bk-muted">{ __( 'On a tablet a box looks as on a computer.', 'mantrabrain-starter-sites' ) }</p>;
 	}
 	return <>
-		{ span > 0 && <Amount label={ __( 'Width, in twelfths of the row', 'blocklify-ai' ) } value={ look.span } standard={ span } min={ 2 } max={ 12 } unit="" onChange={ ( v ) => ( v === undefined ? set( { span: undefined } ) : onBoxes( withSpans( data, { [ at ]: v } ) ) ) } /> }
-		{ at > 0 && <Toggle label={ __( 'Below the box before it', 'blocklify-ai' ) } help={ __( 'The two share one place in the row, for example beside a tall photo.', 'blocklify-ai' ) } checked={ !! look.under } onChange={ ( v ) => {
+		{ span > 0 && <Amount label={ __( 'Width, in twelfths of the row', 'mantrabrain-starter-sites' ) } value={ look.span } standard={ span } min={ 2 } max={ 12 } unit="" onChange={ ( v ) => ( v === undefined ? set( { span: undefined } ) : onBoxes( withSpans( data, { [ at ]: v } ) ) ) } /> }
+		{ at > 0 && <Toggle label={ __( 'Below the box before it', 'mantrabrain-starter-sites' ) } help={ __( 'The two share one place in the row, for example beside a tall photo.', 'mantrabrain-starter-sites' ) } checked={ !! look.under } onChange={ ( v ) => {
 			const boxes = withSpans( data );
 			boxes[ at ] = { ...boxes[ at ], look: lean( { ...boxes[ at ].look, under: v || undefined, span: v ? undefined : span || 4 } ) };
 			onBoxes( boxes );
 		} } /> }
-		<div className="bk-field"><span className="bk-field__label">{ __( 'Photo behind it', 'blocklify-ai' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ look.photo ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button>
-			{ look.photo && <button type="button" className="bk-linkish" onClick={ () => set( { photo: undefined, veil: undefined, x: undefined, y: undefined } ) }>{ __( 'Without a photo', 'blocklify-ai' ) }</button> }</div>
+		<div className="bk-field"><span className="bk-field__label">{ __( 'Photo behind it', 'mantrabrain-starter-sites' ) }</span><button type="button" className="bk-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ look.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
+			{ look.photo && <button type="button" className="bk-linkish" onClick={ () => set( { photo: undefined, veil: undefined, x: undefined, y: undefined } ) }>{ __( 'Without a photo', 'mantrabrain-starter-sites' ) }</button> }</div>
 		{ look.photo && <>
-			<Amount label={ __( 'Strength of the colour', 'blocklify-ai' ) } value={ look.veil } standard={ veilOf( { tone: [ 'light', 'soft' ].includes( look.ground ) ? look.ground : 'dark' } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => set( { veil: v }, true ) } />
+			<Amount label={ __( 'Strength of the colour', 'mantrabrain-starter-sites' ) } value={ look.veil } standard={ veilOf( { tone: [ 'light', 'soft' ].includes( look.ground ) ? look.ground : 'dark' } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => set( { veil: v }, true ) } />
 			<FocusPoint photo={ look.photo } x={ look.x ?? 50 } y={ look.y ?? 50 } onChange={ ( x, y ) => set( { x, y }, true ) } />
 		</> }
-		{ ! look.photo && <Pick label={ __( 'Line around it', 'blocklify-ai' ) } value={ look.line } onChange={ ( v ) => set( { line: v } ) } options={ [ [ '', __( 'As in the look', 'blocklify-ai' ) ], [ 'none', __( 'None', 'blocklify-ai' ) ], [ 'thin', __( 'Thin', 'blocklify-ai' ) ], [ 'thick', __( 'Thick, in the accent colour', 'blocklify-ai' ) ] ] } /> }
-		<Pick label={ __( 'Shadow', 'blocklify-ai' ) } value={ look.shade } onChange={ ( v ) => set( { shade: v } ) } options={ [ [ '', __( 'As in the look', 'blocklify-ai' ) ], [ 'none', __( 'None', 'blocklify-ai' ) ], [ 'soft', __( 'Soft', 'blocklify-ai' ) ], [ 'strong', __( 'Strong', 'blocklify-ai' ) ] ] } />
+		{ ! look.photo && <Pick label={ __( 'Line around it', 'mantrabrain-starter-sites' ) } value={ look.line } onChange={ ( v ) => set( { line: v } ) } options={ [ [ '', __( 'As in the look', 'mantrabrain-starter-sites' ) ], [ 'none', __( 'None', 'mantrabrain-starter-sites' ) ], [ 'thin', __( 'Thin', 'mantrabrain-starter-sites' ) ], [ 'thick', __( 'Thick, in the accent colour', 'mantrabrain-starter-sites' ) ] ] } /> }
+		<Pick label={ __( 'Shadow', 'mantrabrain-starter-sites' ) } value={ look.shade } onChange={ ( v ) => set( { shade: v } ) } options={ [ [ '', __( 'As in the look', 'mantrabrain-starter-sites' ) ], [ 'none', __( 'None', 'mantrabrain-starter-sites' ) ], [ 'soft', __( 'Soft', 'mantrabrain-starter-sites' ) ], [ 'strong', __( 'Strong', 'mantrabrain-starter-sites' ) ] ] } />
 		{ is && <>
-			<Amount label={ __( 'Space inside', 'blocklify-ai' ) } value={ look.pad } standard={ 34 } min={ 0 } max={ 120 } onChange={ ( v ) => set( { pad: v }, true ) } />
-			<Amount label={ __( 'Round corners', 'blocklify-ai' ) } value={ look.round } standard={ radius } min={ 0 } max={ 120 } onChange={ ( v ) => set( { round: v }, true ) } />
-			<Amount label={ __( 'At least so high', 'blocklify-ai' ) } value={ look.high } standard={ look.photo ? 280 : 0 } min={ 60 } max={ 1000 } step={ 10 } onChange={ ( v ) => set( { high: v }, true ) } />
-			<Choice label={ __( 'Where the content stands', 'blocklify-ai' ) } value={ look.at || ( look.photo ? 'middle' : 'top' ) } onChange={ ( v ) => set( { at: v } ) } options={ [ [ 'top', __( 'Top', 'blocklify-ai' ) ], [ 'middle', __( 'Middle', 'blocklify-ai' ) ], [ 'bottom', __( 'Bottom', 'blocklify-ai' ) ] ] } />
-			<Toggle label={ __( 'The whole box is a link', 'blocklify-ai' ) } help={ __( 'It leads where its first button leads.', 'blocklify-ai' ) } checked={ !! look.whole } onChange={ ( v ) => set( { whole: v || undefined } ) } />
+			<Amount label={ __( 'Space inside', 'mantrabrain-starter-sites' ) } value={ look.pad } standard={ 34 } min={ 0 } max={ 120 } onChange={ ( v ) => set( { pad: v }, true ) } />
+			<Amount label={ __( 'Round corners', 'mantrabrain-starter-sites' ) } value={ look.round } standard={ radius } min={ 0 } max={ 120 } onChange={ ( v ) => set( { round: v }, true ) } />
+			<Amount label={ __( 'At least so high', 'mantrabrain-starter-sites' ) } value={ look.high } standard={ look.photo ? 280 : 0 } min={ 60 } max={ 1000 } step={ 10 } onChange={ ( v ) => set( { high: v }, true ) } />
+			<Choice label={ __( 'Where the content stands', 'mantrabrain-starter-sites' ) } value={ look.at || ( look.photo ? 'middle' : 'top' ) } onChange={ ( v ) => set( { at: v } ) } options={ [ [ 'top', __( 'Top', 'mantrabrain-starter-sites' ) ], [ 'middle', __( 'Middle', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Bottom', 'mantrabrain-starter-sites' ) ] ] } />
+			<Toggle label={ __( 'The whole box is a link', 'mantrabrain-starter-sites' ) } help={ __( 'It leads where its first button leads.', 'mantrabrain-starter-sites' ) } checked={ !! look.whole } onChange={ ( v ) => set( { whole: v || undefined } ) } />
 		</> }
 		{ photo && <PhotoPicker value={ look.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { photo: v, ground: look.ground || 'dark' } ) } /> }
 	</>;
@@ -343,15 +343,15 @@ const NamedLook = ( { styles, named, look, setBoxes, onChange } ) => {
 			n++;
 		}
 		const id = 'b' + n;
-		setBoxes( [ ...list, { id, name: sprintf( /* translators: %d: number */ __( 'Box look %d', 'blocklify-ai' ), n ), look: Object.fromEntries( Object.entries( look ).filter( ( [ k ] ) => namedKeys.includes( k ) ) ) } ] );
+		setBoxes( [ ...list, { id, name: sprintf( /* translators: %d: number */ __( 'Box look %d', 'mantrabrain-starter-sites' ), n ), look: Object.fromEntries( Object.entries( look ).filter( ( [ k ] ) => namedKeys.includes( k ) ) ) } ] );
 		onChange( { ...free, as: id } );
 	};
 	return <div className="bk-setting">
-		<Pick label={ __( 'Look of the box', 'blocklify-ai' ) } value={ named?.id } onChange={ ( v ) => onChange( v ? { ...free, as: v } : { ...free, ...( named ? named.look : {} ) } ) } options={ [ [ '', __( 'Its own', 'blocklify-ai' ) ], ...list.map( ( b ) => [ b.id, b.name ] ) ] } />
+		<Pick label={ __( 'Look of the box', 'mantrabrain-starter-sites' ) } value={ named?.id } onChange={ ( v ) => onChange( v ? { ...free, as: v } : { ...free, ...( named ? named.look : {} ) } ) } options={ [ [ '', __( 'Its own', 'mantrabrain-starter-sites' ) ], ...list.map( ( b ) => [ b.id, b.name ] ) ] } />
 		{ named ? <>
-			<Text label={ __( 'Name of this look', 'blocklify-ai' ) } value={ named.name } maxLength={ 40 } onChange={ ( v ) => setBoxes( list.map( ( b ) => ( b === named ? { ...b, name: v } : b ) ), 'boxn' + named.id ) } />
-			<p className="bk-muted">{ __( 'Background, line, shadow, space inside and corners change in every box with this look.', 'blocklify-ai' ) }</p>
-		</> : list.length < 20 && <Button small icon="bookmark" onClick={ name }>{ __( 'Give this look a name', 'blocklify-ai' ) }</Button> }
+			<Text label={ __( 'Name of this look', 'mantrabrain-starter-sites' ) } value={ named.name } maxLength={ 40 } onChange={ ( v ) => setBoxes( list.map( ( b ) => ( b === named ? { ...b, name: v } : b ) ), 'boxn' + named.id ) } />
+			<p className="bk-muted">{ __( 'Background, line, shadow, space inside and corners change in every box with this look.', 'mantrabrain-starter-sites' ) }</p>
+		</> : list.length < 20 && <Button small icon="bookmark" onClick={ name }>{ __( 'Give this look a name', 'mantrabrain-starter-sites' ) }</Button> }
 	</div>;
 };
 
@@ -387,26 +387,26 @@ export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 	const grounds = ! mine || ! design.tone ? null : mine.look?.photo ? groundsOf( { tone: [ 'light', 'soft', 'brand' ].includes( mine.look.ground ) ? mine.look.ground : 'dark', bg: { kind: 'photo', veil: mine.look.veil } }, styles ) : mine.look?.ground ? [ hexOf( mine.look.ground, styles ) || '#ffffff' ] : groundsOf( design, styles );
 	const weak = ( p ) => p.look?.color && p.kind !== 'icon' && sizes[ p.kind ] && readableAs( p.look.color, grounds, styles ) < ( ( p.look.size || sizes[ p.kind ] ) >= 24 ? 3 : 4.5 );
 	const hard = grounds && ( box ? mine.pieces.some( weak ) : weak( { kind, look } ) );
-	const sides = [ [ '', box ? __( 'As in the section', 'blocklify-ai' ) : __( 'As in the box', 'blocklify-ai' ) ], [ 'left', __( 'Left', 'blocklify-ai' ) ], [ 'center', __( 'In the middle', 'blocklify-ai' ) ], [ 'right', __( 'Right', 'blocklify-ai' ) ] ];
-	return <Fold title={ box ? __( 'Design of the box', 'blocklify-ai' ) : __( 'Design', 'blocklify-ai' ) } name={ box ? 'box' : 'part' } count={ Object.keys( look ).length }>
-		{ own && ! box && <ScreenSign>{ __( 'What you change here does not touch the other screens.', 'blocklify-ai' ) }</ScreenSign> }
+	const sides = [ [ '', box ? __( 'As in the section', 'mantrabrain-starter-sites' ) : __( 'As in the box', 'mantrabrain-starter-sites' ) ], [ 'left', __( 'Left', 'mantrabrain-starter-sites' ) ], [ 'center', __( 'In the middle', 'mantrabrain-starter-sites' ) ], [ 'right', __( 'Right', 'mantrabrain-starter-sites' ) ] ];
+	return <Fold title={ box ? __( 'Design of the box', 'mantrabrain-starter-sites' ) : __( 'Design', 'mantrabrain-starter-sites' ) } name={ box ? 'box' : 'part' } count={ Object.keys( look ).length }>
+		{ own && ! box && <ScreenSign>{ __( 'What you change here does not touch the other screens.', 'mantrabrain-starter-sites' ) }</ScreenSign> }
 		{ box && ! own && <NamedLook styles={ styles } named={ named } look={ mineLook } setBoxes={ setBoxes } onChange={ ( v ) => onChange( lean( v ) ) } /> }
-		{ box && <ColorPick label={ __( 'Background', 'blocklify-ai' ) } value={ look.ground } onBack={ () => set( { ground: undefined } ) } onChange={ ( v, live ) => set( { ground: v }, live ) } /> }
+		{ box && <ColorPick label={ __( 'Background', 'mantrabrain-starter-sites' ) } value={ look.ground } onBack={ () => set( { ground: undefined } ) } onChange={ ( v, live ) => set( { ground: v }, live ) } /> }
 		{ box && <BoxDesign look={ look } set={ ( part, live, always ) => ( always ? onChange( lean( { ...mineLook, ...part } ) ) : set( part, live ) ) } own={ own } at={ at } data={ data } onBoxes={ onBoxes } /> }
-		{ can && <Toggle label={ __( 'Beside the part before it', 'blocklify-ai' ) } checked={ !! look.beside } onChange={ ( v ) => set( { beside: v || undefined } ) } /> }
-		{ ( words && kind !== 'answer' || icon ) && <Amount label={ __( 'Exact size', 'blocklify-ai' ) } value={ small.size } standard={ ( own && look.size ) || sizes[ kind ] } min={ 11 } max={ 200 } onChange={ ( v ) => set( { size: v }, true ) } /> }
-		{ wide && <Amount label={ __( 'Width', 'blocklify-ai' ) } value={ small.width } standard={ ( own && look.width ) || 100 } min={ 10 } max={ 100 } unit="%" onChange={ ( v ) => set( { width: v }, true ) } /> }
-		{ ! plain && ! icon && kind !== 'answer' && kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'blocklify-ai' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
-		{ ( words && kind !== 'answer' || icon ) && ! own && <ColorPick label={ __( 'Colour', 'blocklify-ai' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
-		{ box && at > 0 && own !== 't' && ! data?.columns?.startsWith( 'swipe' ) && <Toggle label={ __( 'First of its row on phones', 'blocklify-ai' ) } help={ __( 'For example a photo that should stand above its text there.', 'blocklify-ai' ) } checked={ !! look.first } onChange={ ( v ) => put( { first: v || undefined } ) } /> }
-		{ ! plain && <fieldset className="bk-roles"><legend>{ __( 'Show on', 'blocklify-ai' ) }</legend>
-			{ [ [ 'desktop', __( 'Computer', 'blocklify-ai' ) ], [ 'tablet', __( 'Tablet', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ].map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! look.hide?.includes( id ) } onChange={ ( e ) => {
+		{ can && <Toggle label={ __( 'Beside the part before it', 'mantrabrain-starter-sites' ) } checked={ !! look.beside } onChange={ ( v ) => set( { beside: v || undefined } ) } /> }
+		{ ( words && kind !== 'answer' || icon ) && <Amount label={ __( 'Exact size', 'mantrabrain-starter-sites' ) } value={ small.size } standard={ ( own && look.size ) || sizes[ kind ] } min={ 11 } max={ 200 } onChange={ ( v ) => set( { size: v }, true ) } /> }
+		{ wide && <Amount label={ __( 'Width', 'mantrabrain-starter-sites' ) } value={ small.width } standard={ ( own && look.width ) || 100 } min={ 10 } max={ 100 } unit="%" onChange={ ( v ) => set( { width: v }, true ) } /> }
+		{ ! plain && ! icon && kind !== 'answer' && kind !== 'list' && ( ! wide || look.width || small.width ) && ( ! box || ! own ) && <Pick label={ __( 'Stands', 'mantrabrain-starter-sites' ) } value={ small.align } onChange={ ( v ) => set( { align: v } ) } options={ sides } /> }
+		{ ( words && kind !== 'answer' || icon ) && ! own && <ColorPick label={ __( 'Colour', 'mantrabrain-starter-sites' ) } value={ look.color } onBack={ () => set( { color: undefined } ) } onChange={ ( v, live ) => set( { color: v }, live ) } /> }
+		{ box && at > 0 && own !== 't' && ! data?.columns?.startsWith( 'swipe' ) && <Toggle label={ __( 'First of its row on phones', 'mantrabrain-starter-sites' ) } help={ __( 'For example a photo that should stand above its text there.', 'mantrabrain-starter-sites' ) } checked={ !! look.first } onChange={ ( v ) => put( { first: v || undefined } ) } /> }
+		{ ! plain && <fieldset className="bk-roles"><legend>{ __( 'Show on', 'mantrabrain-starter-sites' ) }</legend>
+			{ [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ].map( ( [ id, name ] ) => <label key={ id }><input type="checkbox" checked={ ! look.hide?.includes( id ) } onChange={ ( e ) => {
 				const hide = ( look.hide || [] ).filter( ( x ) => x !== id ).concat( e.target.checked ? [] : [ id ] );
 				put( { hide: hide.length ? hide : undefined } );
 			} } />{ name }</label> ) }
 		</fieldset> }
-		{ hard && <Notice kind="warning">{ box ? __( 'A text in this box has a colour of its own that is hard to read here.', 'blocklify-ai' ) : __( 'This colour is hard to read on this background.', 'blocklify-ai' ) }</Notice> }
-		{ ! box && ! own && ! plain && kind !== 'button' && kind !== 'answer' && <Amount label={ __( 'Space below', 'blocklify-ai' ) } value={ look.below } standard={ wide ? 20 : 18 } min={ 0 } max={ 160 } onChange={ ( v ) => set( { below: v }, true ) } /> }
+		{ hard && <Notice kind="warning">{ box ? __( 'A text in this box has a colour of its own that is hard to read here.', 'mantrabrain-starter-sites' ) : __( 'This colour is hard to read on this background.', 'mantrabrain-starter-sites' ) }</Notice> }
+		{ ! box && ! own && ! plain && kind !== 'button' && kind !== 'answer' && <Amount label={ __( 'Space below', 'mantrabrain-starter-sites' ) } value={ look.below } standard={ wide ? 20 : 18 } min={ 0 } max={ 160 } onChange={ ( v ) => set( { below: v }, true ) } /> }
 		{ ! own && ! box && <OtherScreens t={ !! look.t } m={ !! look.m } /> }
 	</Fold>;
 };
@@ -420,24 +420,24 @@ const plain = ( s, name ) => ( ( s[ name ] ?? standard[ name ] ) === standard[ n
 export const OwnColors = ( { styles: s, setStyles } ) => {
 	const list = s.palette || [];
 	const put = ( next, key ) => setStyles( { palette: next }, { key } );
-	return <Fold title={ __( 'More colours of your own', 'blocklify-ai' ) } count={ 0 } name="palette">
-		{ ! list.length && <p className="bk-muted">{ __( 'A colour with a name, to use for backgrounds and texts. Change it here, and it changes everywhere.', 'blocklify-ai' ) }</p> }
+	return <Fold title={ __( 'More colours of your own', 'mantrabrain-starter-sites' ) } count={ 0 } name="palette">
+		{ ! list.length && <p className="bk-muted">{ __( 'A colour with a name, to use for backgrounds and texts. Change it here, and it changes everywhere.', 'mantrabrain-starter-sites' ) }</p> }
 		{ list.map( ( c, i ) => <div key={ c.id } className="bk-owncolor">
-			<input type="color" value={ c.color } aria-label={ c.name || sprintf( /* translators: %d: number */ __( 'Colour %d', 'blocklify-ai' ), i + 1 ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, color: e.target.value } : x ) ), 'pal' + c.id ) } />
-			<input type="text" value={ c.name } maxLength={ 40 } aria-label={ __( 'Name of the colour', 'blocklify-ai' ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, name: e.target.value } : x ) ), 'paln' + c.id ) } />
-			<Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'blocklify-ai' ), c.name ) } onClick={ () => put( list.filter( ( x ) => x !== c ) ) } />
+			<input type="color" value={ c.color } aria-label={ c.name || sprintf( /* translators: %d: number */ __( 'Colour %d', 'mantrabrain-starter-sites' ), i + 1 ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, color: e.target.value } : x ) ), 'pal' + c.id ) } />
+			<input type="text" value={ c.name } maxLength={ 40 } aria-label={ __( 'Name of the colour', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => put( list.map( ( x ) => ( x === c ? { ...x, name: e.target.value } : x ) ), 'paln' + c.id ) } />
+			<Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), c.name ) } onClick={ () => put( list.filter( ( x ) => x !== c ) ) } />
 		</div> ) }
 		{ list.length < 12 && <Button small icon="plus" onClick={ () => {
 			let n = 1;
 			while ( list.some( ( c ) => c.id === 'c' + n ) ) {
 				n++;
 			}
-			put( [ ...list, { id: 'c' + n, name: sprintf( /* translators: %d: number */ __( 'Colour %d', 'blocklify-ai' ), n ), color: '#e8b04a' } ] );
-		} }>{ __( 'Add a colour', 'blocklify-ai' ) }</Button> }
+			put( [ ...list, { id: 'c' + n, name: sprintf( /* translators: %d: number */ __( 'Colour %d', 'mantrabrain-starter-sites' ), n ), color: '#e8b04a' } ] );
+		} }>{ __( 'Add a colour', 'mantrabrain-starter-sites' ) }</Button> }
 	</Fold>;
 };
 
-const weights = [ [ 'all', __( 'All weights', 'blocklify-ai' ) ], [ '400', __( 'Normal (400)', 'blocklify-ai' ) ], [ '500', '500' ], [ '600', '600' ], [ '700', __( 'Bold (700)', 'blocklify-ai' ) ], [ '800', '800' ], [ '300', __( 'Light (300)', 'blocklify-ai' ) ] ];
+const weights = [ [ 'all', __( 'All weights', 'mantrabrain-starter-sites' ) ], [ '400', __( 'Normal (400)', 'mantrabrain-starter-sites' ) ], [ '500', '500' ], [ '600', '600' ], [ '700', __( 'Bold (700)', 'mantrabrain-starter-sites' ) ], [ '800', '800' ], [ '300', __( 'Light (300)', 'mantrabrain-starter-sites' ) ] ];
 
 const FontDialog = ( { onClose, onDone } ) => {
 	const [ name, setName ] = useState( '' );
@@ -464,7 +464,7 @@ const FontDialog = ( { onClose, onDone } ) => {
 				try {
 					await new window.FontFace( 'bk-test', await row.file.arrayBuffer() ).load();
 				} catch ( e ) {
-					throw new Error( sprintf( /* translators: %s: name of a file */ __( 'The browser cannot read "%s" as a font.', 'blocklify-ai' ), row.file.name ) );
+					throw new Error( sprintf( /* translators: %s: name of a file */ __( 'The browser cannot read "%s" as a font.', 'mantrabrain-starter-sites' ), row.file.name ) );
 				}
 				const body = new window.FormData();
 				body.append( 'file', row.file );
@@ -479,32 +479,32 @@ const FontDialog = ( { onClose, onDone } ) => {
 			setState( { error: e.message } );
 		}
 	};
-	return <Dialog title={ __( 'Your own font', 'blocklify-ai' ) } onClose={ onClose } locked={ state.busy } footer={ <Button kind="primary" icon="upload" busy={ state.busy } disabled={ ! files.length || ! name.trim() } onClick={ send }>{ __( 'Add the font', 'blocklify-ai' ) }</Button> }>
-		<p>{ __( 'Choose the WOFF2 files of the font. They are kept on your own site, so no visitor is sent to another company for them. Use only fonts whose licence allows it.', 'blocklify-ai' ) }</p>
+	return <Dialog title={ __( 'Your own font', 'mantrabrain-starter-sites' ) } onClose={ onClose } locked={ state.busy } footer={ <Button kind="primary" icon="upload" busy={ state.busy } disabled={ ! files.length || ! name.trim() } onClick={ send }>{ __( 'Add the font', 'mantrabrain-starter-sites' ) }</Button> }>
+		<p>{ __( 'Choose the WOFF2 files of the font. They are kept on your own site, so no visitor is sent to another company for them. Use only fonts whose licence allows it.', 'mantrabrain-starter-sites' ) }</p>
 		<input ref={ input } type="file" accept=".woff2,font/woff2" multiple hidden onChange={ ( e ) => take( e.target.files ) } />
-		<Button icon="upload" onClick={ () => input.current.click() }>{ files.length ? __( 'Choose other files', 'blocklify-ai' ) : __( 'Choose files', 'blocklify-ai' ) }</Button>
+		<Button icon="upload" onClick={ () => input.current.click() }>{ files.length ? __( 'Choose other files', 'mantrabrain-starter-sites' ) : __( 'Choose files', 'mantrabrain-starter-sites' ) }</Button>
 		{ files.length > 0 && <>
-			<Text label={ __( 'Name of the font', 'blocklify-ai' ) } value={ name } maxLength={ 60 } onChange={ setName } />
-			<ul className="bk-fontfiles">{ files.map( ( row, i ) => <li key={ row.file.name }><span>{ row.file.name }</span><select aria-label={ sprintf( /* translators: %s: name of a file */ __( 'Weight of %s', 'blocklify-ai' ), row.file.name ) } value={ row.weight } onChange={ ( e ) => setFiles( files.map( ( x, n ) => ( n === i ? { ...x, weight: e.target.value } : x ) ) ) }>{ weights.map( ( [ v, text ] ) => <option key={ v } value={ v }>{ text }</option> ) }</select></li> ) }</ul>
+			<Text label={ __( 'Name of the font', 'mantrabrain-starter-sites' ) } value={ name } maxLength={ 60 } onChange={ setName } />
+			<ul className="bk-fontfiles">{ files.map( ( row, i ) => <li key={ row.file.name }><span>{ row.file.name }</span><select aria-label={ sprintf( /* translators: %s: name of a file */ __( 'Weight of %s', 'mantrabrain-starter-sites' ), row.file.name ) } value={ row.weight } onChange={ ( e ) => setFiles( files.map( ( x, n ) => ( n === i ? { ...x, weight: e.target.value } : x ) ) ) }>{ weights.map( ( [ v, text ] ) => <option key={ v } value={ v }>{ text }</option> ) }</select></li> ) }</ul>
 		</> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
-		{ own.length > 0 && <><h3>{ __( 'Already here', 'blocklify-ai' ) }</h3><ul className="bk-fontfiles">{ own.map( ( f ) => <li key={ f.id }><span style={ { fontFamily: f.stack } }>{ f.title }</span><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'blocklify-ai' ), f.title ) } onClick={ () => setRemove( f ) } /></li> ) }</ul></> }
-		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'blocklify-ai' ), remove.title ) } yes={ __( 'Remove', 'blocklify-ai' ) } onClose={ () => setRemove( null ) } onYes={ async () => {
+		{ own.length > 0 && <><h3>{ __( 'Already here', 'mantrabrain-starter-sites' ) }</h3><ul className="bk-fontfiles">{ own.map( ( f ) => <li key={ f.id }><span style={ { fontFamily: f.stack } }>{ f.title }</span><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), f.title ) } onClick={ () => setRemove( f ) } /></li> ) }</ul></> }
+		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'mantrabrain-starter-sites' ), remove.title ) } yes={ __( 'Remove', 'mantrabrain-starter-sites' ) } onClose={ () => setRemove( null ) } onYes={ async () => {
 			boot.fonts = ( await api( 'DELETE', '/fonts/' + remove.id ) ).fonts;
 			onDone( '', remove.id );
-		} }><p>{ __( 'Websites that use it, also launched ones, then show the font of the theme. Undo does not bring the file back.', 'blocklify-ai' ) }</p></Confirm> }
+		} }><p>{ __( 'Websites that use it, also launched ones, then show the font of the theme. Undo does not bring the file back.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
 	</Dialog>;
 };
 
 export const OwnFonts = ( { styles, setStyles } ) => {
 	const [ open, setOpen ] = useState( false );
 	return boot.can.fonts ? <>
-		<Button small icon="upload" onClick={ () => setOpen( true ) }>{ __( 'Your own font', 'blocklify-ai' ) }</Button>
+		<Button small icon="upload" onClick={ () => setOpen( true ) }>{ __( 'Your own font', 'mantrabrain-starter-sites' ) }</Button>
 		{ open && <FontDialog onClose={ () => setOpen( false ) } onDone={ ( id, gone ) => {
 			if ( id ) {
 				setOpen( false );
 				setStyles( { font_heading: id } );
-				toast( __( 'The font is here, and the titles use it now.', 'blocklify-ai' ) );
+				toast( __( 'The font is here, and the titles use it now.', 'mantrabrain-starter-sites' ) );
 			} else if ( [ styles.font_heading, styles.font_body ].includes( gone ) ) {
 				setStyles( { font_heading: styles.font_heading === gone ? 'theme' : styles.font_heading, font_body: styles.font_body === gone ? 'theme' : styles.font_body } );
 			}
@@ -516,22 +516,22 @@ export const LookMore = ( { styles: s, setStyles } ) => {
 	const num = ( name ) => ( { value: plain( s, name ), standard: standard[ name ], onChange: ( v ) => setStyles( { [ name ]: v ?? standard[ name ] }, { key: name } ) } );
 	const pick = ( name ) => ( { value: plain( s, name ), onChange: ( v ) => setStyles( { [ name ]: v ?? standard[ name ] } ) } );
 	return <>
-			<Fold title={ __( 'Titles and texts', 'blocklify-ai' ) } count={ changed( s, [ 'title_scale', 'title_line', 'title_case', 'title_space', 'text_scale', 'text_line' ] ) }>
-				<Amount label={ __( 'Size of titles', 'blocklify-ai' ) } { ...num( 'title_scale' ) } min={ 70 } max={ 160 } step={ 2 } unit="%" />
-				<Amount label={ __( 'Line height of titles', 'blocklify-ai' ) } { ...num( 'title_line' ) } min={ 75 } max={ 140 } unit="%" />
-				<Pick label={ __( 'Letters of titles', 'blocklify-ai' ) } { ...pick( 'title_case' ) } options={ [ [ '', __( 'As written', 'blocklify-ai' ) ], [ 'upper', __( 'All capitals', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'Space between the letters', 'blocklify-ai' ) } { ...pick( 'title_space' ) } options={ [ [ '', __( 'Normal', 'blocklify-ai' ) ], [ 'tight', __( 'Tight', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } />
-				<Amount label={ __( 'Size of texts', 'blocklify-ai' ) } { ...num( 'text_scale' ) } min={ 85 } max={ 135 } unit="%" />
-				<Amount label={ __( 'Line height of texts', 'blocklify-ai' ) } { ...num( 'text_line' ) } min={ 1.2 } max={ 2.2 } step={ 0.05 } unit="" />
+			<Fold title={ __( 'Titles and texts', 'mantrabrain-starter-sites' ) } count={ changed( s, [ 'title_scale', 'title_line', 'title_case', 'title_space', 'text_scale', 'text_line' ] ) }>
+				<Amount label={ __( 'Size of titles', 'mantrabrain-starter-sites' ) } { ...num( 'title_scale' ) } min={ 70 } max={ 160 } step={ 2 } unit="%" />
+				<Amount label={ __( 'Line height of titles', 'mantrabrain-starter-sites' ) } { ...num( 'title_line' ) } min={ 75 } max={ 140 } unit="%" />
+				<Pick label={ __( 'Letters of titles', 'mantrabrain-starter-sites' ) } { ...pick( 'title_case' ) } options={ [ [ '', __( 'As written', 'mantrabrain-starter-sites' ) ], [ 'upper', __( 'All capitals', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'Space between the letters', 'mantrabrain-starter-sites' ) } { ...pick( 'title_space' ) } options={ [ [ '', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'tight', __( 'Tight', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide', 'mantrabrain-starter-sites' ) ] ] } />
+				<Amount label={ __( 'Size of texts', 'mantrabrain-starter-sites' ) } { ...num( 'text_scale' ) } min={ 85 } max={ 135 } unit="%" />
+				<Amount label={ __( 'Line height of texts', 'mantrabrain-starter-sites' ) } { ...num( 'text_line' ) } min={ 1.2 } max={ 2.2 } step={ 0.05 } unit="" />
 			</Fold>
-			<Fold title={ __( 'Buttons, boxes, links', 'blocklify-ai' ) } count={ changed( s, [ 'button_style', 'button_size', 'card_style', 'gap', 'link_style' ] ) }>
-				<Pick label={ __( 'Buttons', 'blocklify-ai' ) } { ...pick( 'button_style' ) } options={ [ [ '', __( 'Filled', 'blocklify-ai' ) ], [ 'outline', __( 'Only a border', 'blocklify-ai' ) ], [ 'underline', __( 'Only underlined', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'Size of buttons', 'blocklify-ai' ) } { ...pick( 'button_size' ) } options={ [ [ '', __( 'Normal', 'blocklify-ai' ) ], [ 'small', __( 'Small', 'blocklify-ai' ) ], [ 'large', __( 'Large', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'Boxes', 'blocklify-ai' ) } { ...pick( 'card_style' ) } options={ [ [ '', __( 'With a thin line', 'blocklify-ai' ) ], [ 'shadow', __( 'With a soft shadow', 'blocklify-ai' ) ], [ 'flat', __( 'Only a colour', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'Space between boxes', 'blocklify-ai' ) } { ...pick( 'gap' ) } options={ [ [ '', __( 'Normal', 'blocklify-ai' ) ], [ 'small', __( 'Little', 'blocklify-ai' ) ], [ 'large', __( 'Much', 'blocklify-ai' ) ] ] } />
-				<Pick label={ __( 'Links in texts', 'blocklify-ai' ) } { ...pick( 'link_style' ) } options={ [ [ '', __( 'Underlined', 'blocklify-ai' ) ], [ 'plain', __( 'Underlined only under the pointer', 'blocklify-ai' ) ], [ 'marker', __( 'Marked like with a pen', 'blocklify-ai' ) ] ] } help={ s.link_style === 'plain' ? __( 'People who do not see colours well may miss these links.', 'blocklify-ai' ) : '' } />
+			<Fold title={ __( 'Buttons, boxes, links', 'mantrabrain-starter-sites' ) } count={ changed( s, [ 'button_style', 'button_size', 'card_style', 'gap', 'link_style' ] ) }>
+				<Pick label={ __( 'Buttons', 'mantrabrain-starter-sites' ) } { ...pick( 'button_style' ) } options={ [ [ '', __( 'Filled', 'mantrabrain-starter-sites' ) ], [ 'outline', __( 'Only a border', 'mantrabrain-starter-sites' ) ], [ 'underline', __( 'Only underlined', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'Size of buttons', 'mantrabrain-starter-sites' ) } { ...pick( 'button_size' ) } options={ [ [ '', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'small', __( 'Small', 'mantrabrain-starter-sites' ) ], [ 'large', __( 'Large', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'Boxes', 'mantrabrain-starter-sites' ) } { ...pick( 'card_style' ) } options={ [ [ '', __( 'With a thin line', 'mantrabrain-starter-sites' ) ], [ 'shadow', __( 'With a soft shadow', 'mantrabrain-starter-sites' ) ], [ 'flat', __( 'Only a colour', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'Space between boxes', 'mantrabrain-starter-sites' ) } { ...pick( 'gap' ) } options={ [ [ '', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'small', __( 'Little', 'mantrabrain-starter-sites' ) ], [ 'large', __( 'Much', 'mantrabrain-starter-sites' ) ] ] } />
+				<Pick label={ __( 'Links in texts', 'mantrabrain-starter-sites' ) } { ...pick( 'link_style' ) } options={ [ [ '', __( 'Underlined', 'mantrabrain-starter-sites' ) ], [ 'plain', __( 'Underlined only under the pointer', 'mantrabrain-starter-sites' ) ], [ 'marker', __( 'Marked like with a pen', 'mantrabrain-starter-sites' ) ] ] } help={ s.link_style === 'plain' ? __( 'People who do not see colours well may miss these links.', 'mantrabrain-starter-sites' ) : '' } />
 			</Fold>
-			{ boot.can.css && <Fold title={ __( 'For professionals', 'blocklify-ai' ) } count={ s.css ? 1 : 0 }>
+			{ boot.can.css && <Fold title={ __( 'For professionals', 'mantrabrain-starter-sites' ) } count={ s.css ? 1 : 0 }>
 				<CssField value={ s.css || '' } onChange={ ( v ) => setStyles( { css: v }, { key: 'css' } ) } />
 			</Fold> }
 	</>;
@@ -541,7 +541,7 @@ export const LookMore = ( { styles: s, setStyles } ) => {
 const cssSlip = ( css ) => {
 	const code = css.replace( /\/\*[\s\S]*?\*\//g, '' ).replace( /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '' );
 	const by = ( code.match( /\{/g ) || [] ).length - ( code.match( /\}/g ) || [] ).length;
-	return by > 0 ? __( 'A closing brace } is missing.', 'blocklify-ai' ) : by < 0 ? __( 'There is one closing brace } too many.', 'blocklify-ai' ) : '';
+	return by > 0 ? __( 'A closing brace } is missing.', 'mantrabrain-starter-sites' ) : by < 0 ? __( 'There is one closing brace } too many.', 'mantrabrain-starter-sites' ) : '';
 };
 const CssField = ( { value, onChange } ) => {
 	const [ text, setText ] = useState( value );
@@ -550,12 +550,12 @@ const CssField = ( { value, onChange } ) => {
 		document.activeElement?.dataset?.css || setText( value );
 	}, [ value ] );
 	return <div className="bk-css">
-		<Text long rows={ 9 } label={ __( 'Your own CSS for this website', 'blocklify-ai' ) } value={ text } data-css="1" spellCheck="false" wrap="off" placeholder={ '.bk-section h2 { color: var(--bk-primary); }' } error={ cssSlip( text ) } onChange={ ( v ) => {
+		<Text long rows={ 9 } label={ __( 'Your own CSS for this website', 'mantrabrain-starter-sites' ) } value={ text } data-css="1" spellCheck="false" wrap="off" placeholder={ '.bk-section h2 { color: var(--bk-primary); }' } error={ cssSlip( text ) } onChange={ ( v ) => {
 			setText( v );
 			clearTimeout( timer.current );
 			timer.current = setTimeout( () => ! cssSlip( v ) && onChange( v ), 500 );
 		} } />
-		<p className="bk-muted">{ __( 'Every section has the class .bk-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:', 'blocklify-ai' ) } <code>--bk-primary</code> <code>--bk-ink</code> <code>--bk-text</code> <code>--bk-base</code> <code>--bk-soft</code> <code>--bk-dark</code></p>
+		<p className="bk-muted">{ __( 'Every section has the class .bk-section, and you can give each one a class of its own. What is set in the studio stands on the element itself, so a rule against it needs !important. The colours are variables:', 'mantrabrain-starter-sites' ) } <code>--bk-primary</code> <code>--bk-ink</code> <code>--bk-text</code> <code>--bk-base</code> <code>--bk-soft</code> <code>--bk-dark</code></p>
 	</div>;
 };
 

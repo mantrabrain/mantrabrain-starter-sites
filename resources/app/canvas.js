@@ -208,7 +208,7 @@ export class Canvas {
 		this.doc.body.append( host );
 		this.tools = host.attachShadow( { mode: 'open' } );
 		this.tools.innerHTML = `<style>${ toolCss }</style><div class="frame hover" hidden></div><div class="frame on" hidden></div><div class="frame entry" hidden></div><div class="adds"></div><div class="pluses"></div><div class="pulls"></div><div class="drop" hidden></div>
-			<div class="bar" role="toolbar" aria-label="${ __( 'Section', 'blocklify-ai' ) }" hidden></div><div class="entrybar" role="toolbar" aria-label="${ __( 'Entry', 'blocklify-ai' ) }" hidden></div><button class="photo" type="button" hidden>${ svg( 'image' ) }${ __( 'Change photo', 'blocklify-ai' ) }</button>`;
+			<div class="bar" role="toolbar" aria-label="${ __( 'Section', 'mantrabrain-starter-sites' ) }" hidden></div><div class="entrybar" role="toolbar" aria-label="${ __( 'Entry', 'mantrabrain-starter-sites' ) }" hidden></div><button class="photo" type="button" hidden>${ svg( 'image' ) }${ __( 'Change photo', 'mantrabrain-starter-sites' ) }</button>`;
 		this.el = Object.fromEntries( [ '.hover', '.on', '.entry', '.adds', '.pluses', '.pulls', '.drop', '.bar', '.entrybar', '.photo' ].map( ( s ) => [ s.slice( 1 ), this.tools.querySelector( s ) ] ) );
 		this.host = host;
 
@@ -297,7 +297,7 @@ export class Canvas {
 			el.setAttribute( 'contenteditable', 'true' );
 			el.setAttribute( 'role', 'textbox' );
 			// Screen readers say what this is before they read it.
-			el.setAttribute( 'aria-label', el.closest( 'h1,h2,h3,h4' ) ? __( 'Title', 'blocklify-ai' ) : el.closest( '.wp-block-button,button' ) ? __( 'Button', 'blocklify-ai' ) : __( 'Text', 'blocklify-ai' ) );
+			el.setAttribute( 'aria-label', el.closest( 'h1,h2,h3,h4' ) ? __( 'Title', 'mantrabrain-starter-sites' ) : el.closest( '.wp-block-button,button' ) ? __( 'Button', 'mantrabrain-starter-sites' ) : __( 'Text', 'mantrabrain-starter-sites' ) );
 			el.spellcheck = true;
 		} );
 	}
@@ -329,7 +329,7 @@ export class Canvas {
 		if ( ! sections.length ) {
 			const blank = this.doc.createElement( 'div' );
 			blank.className = 'bk-blank';
-			blank.textContent = __( 'This page is still empty. Add the first section.', 'blocklify-ai' );
+			blank.textContent = __( 'This page is still empty. Add the first section.', 'mantrabrain-starter-sites' );
 			this.root.append( blank );
 		}
 		this.items = sections;
@@ -451,18 +451,18 @@ export class Canvas {
 		const { bar } = this.el;
 		bar.hidden = ! slot;
 		if ( slot ) {
-			const settings = ! this.open && [ 'settings', 'settings', __( 'Content and design', 'blocklify-ai' ) ];
-			const tools = part ? [ settings, boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ], part.id === 'announce' && [ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ] ].filter( Boolean ) : [
+			const settings = ! this.open && [ 'settings', 'settings', __( 'Content and design', 'mantrabrain-starter-sites' ) ];
+			const tools = part ? [ settings, boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'mantrabrain-starter-sites' ) ], part.id === 'announce' && [ 'remove', 'trash-2', __( 'Remove', 'mantrabrain-starter-sites' ) ] ].filter( Boolean ) : [
 				settings,
-				[ 'up', 'arrow-up', __( 'Move up', 'blocklify-ai' ), at === 0 ],
-				[ 'down', 'arrow-down', __( 'Move down', 'blocklify-ai' ), at === this.items.length - 1 ],
-				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'blocklify-ai' ) ],
-				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
-				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
-				[ 'more', 'ellipsis', __( 'More for this section', 'blocklify-ai' ) ],
+				[ 'up', 'arrow-up', __( 'Move up', 'mantrabrain-starter-sites' ), at === 0 ],
+				[ 'down', 'arrow-down', __( 'Move down', 'mantrabrain-starter-sites' ), at === this.items.length - 1 ],
+				boot.can.ai && [ 'ai', 'sparkles', __( 'Change with AI', 'mantrabrain-starter-sites' ) ],
+				[ 'copy', 'copy', __( 'Duplicate', 'mantrabrain-starter-sites' ) ],
+				[ 'remove', 'trash-2', __( 'Remove', 'mantrabrain-starter-sites' ) ],
+				[ 'more', 'ellipsis', __( 'More for this section', 'mantrabrain-starter-sites' ) ],
 			].filter( Boolean );
 			const kin = this.layouts( ( part || this.items[ at ] ).section );
-			const flip = kin.count > 1 ? `<button type="button" data-tool="before" title="${ __( 'Layout before', 'blocklify-ai' ) }" aria-label="${ __( 'Layout before', 'blocklify-ai' ) }">${ svg( 'chevron-left' ) }</button><button type="button" class="name" data-tool="layout" title="${ __( 'All layouts', 'blocklify-ai' ) }">${ __( 'Layout', 'blocklify-ai' ) } ${ kin.at + 1 }/${ kin.count }</button><button type="button" data-tool="next" title="${ __( 'Next layout', 'blocklify-ai' ) }" aria-label="${ __( 'Next layout', 'blocklify-ai' ) }">${ svg( 'chevron-right' ) }</button><i></i>` : '';
+			const flip = kin.count > 1 ? `<button type="button" data-tool="before" title="${ __( 'Layout before', 'mantrabrain-starter-sites' ) }" aria-label="${ __( 'Layout before', 'mantrabrain-starter-sites' ) }">${ svg( 'chevron-left' ) }</button><button type="button" class="name" data-tool="layout" title="${ __( 'All layouts', 'mantrabrain-starter-sites' ) }">${ __( 'Layout', 'mantrabrain-starter-sites' ) } ${ kin.at + 1 }/${ kin.count }</button><button type="button" data-tool="next" title="${ __( 'Next layout', 'mantrabrain-starter-sites' ) }" aria-label="${ __( 'Next layout', 'mantrabrain-starter-sites' ) }">${ svg( 'chevron-right' ) }</button><i></i>` : '';
 			bar.innerHTML = flip + tools.map( ( [ id, icon, name, off ] ) => `<button type="button" data-tool="${ id }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon ) }</button>` ).join( '' );
 			bar.onclick = ( e ) => {
 				const b = e.target.closest( 'button' );
@@ -506,7 +506,7 @@ export class Canvas {
 			const b = this.doc.createElement( 'button' );
 			b.className = 'add';
 			b.type = 'button';
-			b.innerHTML = svg( 'plus' ) + __( 'Add section', 'blocklify-ai' );
+			b.innerHTML = svg( 'plus' ) + __( 'Add section', 'mantrabrain-starter-sites' );
 			b.style.top = top + 'px';
 			b.style.left = r.left + r.width / 2 + 'px';
 			b.onclick = () => this.on.add( i );
@@ -596,13 +596,13 @@ export class Canvas {
 			const inBox = parent.includes( '.' );
 			this.beside = beside;
 			entrybar.innerHTML = [
-				[ '', 'grip-vertical', __( 'Drag to move', 'blocklify-ai' ), count < 2 && ! inBox, 'grip' ],
-				[ 'back', beside ? 'arrow-left' : 'arrow-up', beside ? __( 'Move left', 'blocklify-ai' ) : __( 'Move up', 'blocklify-ai' ), at === 0 ],
-				[ 'on', beside ? 'arrow-right' : 'arrow-down', beside ? __( 'Move right', 'blocklify-ai' ) : __( 'Move down', 'blocklify-ai' ), at === count - 1 ],
-				[ 'copy', 'copy', __( 'Duplicate', 'blocklify-ai' ) ],
-				[ 'add', 'plus', __( 'Add after this', 'blocklify-ai' ) ],
-				inBox && [ 'out', 'layers', __( 'Choose the whole box', 'blocklify-ai' ) ],
-				[ 'remove', 'trash-2', __( 'Remove', 'blocklify-ai' ) ],
+				[ '', 'grip-vertical', __( 'Drag to move', 'mantrabrain-starter-sites' ), count < 2 && ! inBox, 'grip' ],
+				[ 'back', beside ? 'arrow-left' : 'arrow-up', beside ? __( 'Move left', 'mantrabrain-starter-sites' ) : __( 'Move up', 'mantrabrain-starter-sites' ), at === 0 ],
+				[ 'on', beside ? 'arrow-right' : 'arrow-down', beside ? __( 'Move right', 'mantrabrain-starter-sites' ) : __( 'Move down', 'mantrabrain-starter-sites' ), at === count - 1 ],
+				[ 'copy', 'copy', __( 'Duplicate', 'mantrabrain-starter-sites' ) ],
+				[ 'add', 'plus', __( 'Add after this', 'mantrabrain-starter-sites' ) ],
+				inBox && [ 'out', 'layers', __( 'Choose the whole box', 'mantrabrain-starter-sites' ) ],
+				[ 'remove', 'trash-2', __( 'Remove', 'mantrabrain-starter-sites' ) ],
 			].filter( Boolean ).map( ( [ id, icon, name, off, cls ] ) => `<button type="button" data-do="${ id }" class="${ cls || '' }" title="${ name }" aria-label="${ name }" ${ off ? 'disabled' : '' }>${ svg( icon, 15 ) }</button>` ).join( '' );
 			entrybar.style.top = Math.max( r.top - 6, 40 ) + 'px';
 			entrybar.style.left = Math.max( r.left, 4 ) + 'px';
@@ -622,7 +622,7 @@ export class Canvas {
 			plus.type = 'button';
 			plus.className = 'plus';
 			plus.innerHTML = svg( 'plus' );
-			plus.title = __( 'Add something to this box', 'blocklify-ai' );
+			plus.title = __( 'Add something to this box', 'mantrabrain-starter-sites' );
 			plus.setAttribute( 'aria-label', plus.title );
 			plus.style.left = q.left + q.width / 2 + 'px';
 			plus.style.top = ( end ? end.top + end.height + 24 : q.top + q.height / 2 ) + 'px';
@@ -661,8 +661,8 @@ export class Canvas {
 			pull.type = 'button';
 			pull.className = 'pull';
 			pull.dataset.pull = i;
-			pull.title = __( 'Pull to change the widths', 'blocklify-ai' );
-			pull.setAttribute( 'aria-label', sprintf( /* translators: 1, 2: numbers of twelfths */ __( 'Widths %1$d to %2$d. Change them with the arrow keys.', 'blocklify-ai' ), spans[ i ], spans[ next ] ) );
+			pull.title = __( 'Pull to change the widths', 'mantrabrain-starter-sites' );
+			pull.setAttribute( 'aria-label', sprintf( /* translators: 1, 2: numbers of twelfths */ __( 'Widths %1$d to %2$d. Change them with the arrow keys.', 'mantrabrain-starter-sites' ), spans[ i ], spans[ next ] ) );
 			Object.assign( pull.style, { left: ( back ? b.left + b.width + a.left : a.left + a.width + b.left ) / 2 + 'px', top: a.top + 'px', height: Math.max( a.height, b.height ) + 'px' } );
 			const done = ( v ) => v !== spans[ i ] && this.on.entry( this.selected, 'boxes.' + i, 'share', { [ i ]: v, [ next ]: both - v } );
 			const keep = ( v ) => Math.max( 2, Math.min( both - 2, v ) );

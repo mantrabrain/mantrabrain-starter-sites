@@ -32,19 +32,20 @@ final class Questions {
 	 */
 	public static function kinds() {
 		$kinds = array(
-			'person'   => __( 'Name', 'blocklify-ai' ),
-			'mail'     => __( 'Email', 'blocklify-ai' ),
-			'tel'      => __( 'Phone', 'blocklify-ai' ),
-			'short'    => __( 'Short answer', 'blocklify-ai' ),
-			'longtext' => __( 'Long answer', 'blocklify-ai' ),
-			'select'   => __( 'Choose from a list', 'blocklify-ai' ),
-			'radio'    => __( 'Choose one', 'blocklify-ai' ),
-			'checks'   => __( 'Choose several', 'blocklify-ai' ),
-			'date'     => __( 'Date', 'blocklify-ai' ),
-			'clock'    => __( 'Time', 'blocklify-ai' ),
-			'amount'   => __( 'Number', 'blocklify-ai' ),
-			'consent'  => __( 'Yes, I agree', 'blocklify-ai' ),
-			'file'     => __( 'File', 'blocklify-ai' ),
+			'person'   => __( 'Name', 'mantrabrain-starter-sites' ),
+			'mail'     => __( 'Email', 'mantrabrain-starter-sites' ),
+			'tel'      => __( 'Phone', 'mantrabrain-starter-sites' ),
+			'short'    => __( 'Short answer', 'mantrabrain-starter-sites' ),
+			'longtext' => __( 'Long answer', 'mantrabrain-starter-sites' ),
+			'select'   => __( 'Choose from a list', 'mantrabrain-starter-sites' ),
+			'radio'    => __( 'Choose one', 'mantrabrain-starter-sites' ),
+			'checks'   => __( 'Choose several', 'mantrabrain-starter-sites' ),
+			'date'     => __( 'Date', 'mantrabrain-starter-sites' ),
+			'coming'   => __( 'Date, from today on', 'mantrabrain-starter-sites' ),
+			'clock'    => __( 'Time', 'mantrabrain-starter-sites' ),
+			'amount'   => __( 'Number', 'mantrabrain-starter-sites' ),
+			'consent'  => __( 'Yes, I agree', 'mantrabrain-starter-sites' ),
+			'file'     => __( 'File', 'mantrabrain-starter-sites' ),
 		);
 
 		if ( ! Files::works() ) {
@@ -72,8 +73,8 @@ final class Questions {
 				'type'    => 'items',
 				'fields'  => array(
 					// "file" stays allowed where the server cannot keep files, so that no question is lost; it is just not shown.
-					'kind'    => array( 'type' => 'kind', 'choices' => array_values( array_unique( array_merge( $all, array( 'file' ) ) ) ), 'default' => 'short', 'change' => true, 'about' => 'person is the name of the sender, mail the email address, tel the phone number, short one line, longtext several lines, select one of many options, radio one of two to five options, checks any of the options, clock a time of day, amount a number, consent a sentence people agree to with a tick' ),
-					'label'   => F::text() + array( 'name' => __( 'Question', 'blocklify-ai' ), 'about' => 'One to six words. For consent: the whole sentence, beginning with I agree' ),
+					'kind'    => array( 'type' => 'kind', 'choices' => array_values( array_unique( array_merge( $all, array( 'file' ) ) ) ), 'default' => 'short', 'change' => true, 'about' => 'person is the name of the sender, mail the email address, tel the phone number, short one line, longtext several lines, select one of many options, radio one of two to five options, checks any of the options, date any day such as a birthday, coming a day from today on such as a booking, clock a time of day, amount a number, consent a sentence people agree to with a tick' ),
+					'label'   => F::text() + array( 'name' => __( 'Question', 'mantrabrain-starter-sites' ), 'about' => 'One to six words. For consent: the whole sentence, beginning with I agree' ),
 					'options' => F::long() + array( 'for' => self::PICK, 'about' => 'Only for select, radio and checks: the answers to choose from, one in each line. Otherwise empty' ),
 					'hint'    => F::text() + array( 'for' => array_values( array_diff( $all, array( 'consent' ) ) ), 'about' => 'Usually empty. A short hint when the question needs one' ),
 					'need'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'about' => 'Whether the answer is needed. Only for what the business cannot do without' ),
@@ -85,12 +86,12 @@ final class Questions {
 			),
 			'button'   => F::text( $start['button'] ),
 			'thanks'   => F::long( $start['thanks'] ),
-			'formname' => F::text( $start['title'] ) + $sending + array( 'help' => __( 'Only you see it. Messages are sorted by it.', 'blocklify-ai' ) ),
-			'mailto'   => F::text() + $sending + array( 'help' => __( 'Empty: the address in the settings. Several are possible, with commas between them.', 'blocklify-ai' ) ),
-			'subject'  => F::text() + $sending + array( 'help' => __( 'Empty: the name of the form and of the sender.', 'blocklify-ai' ) ),
+			'formname' => F::text( $start['title'] ) + $sending + array( 'help' => __( 'Only you see it. Messages are sorted by it.', 'mantrabrain-starter-sites' ) ),
+			'mailto'   => F::text() + $sending + array( 'help' => __( 'Empty: the address in the settings. Several are possible, with commas between them.', 'mantrabrain-starter-sites' ) ),
+			'subject'  => F::text() + $sending + array( 'help' => __( 'Empty: the name of the form and of the sender.', 'mantrabrain-starter-sites' ) ),
 			'goto'     => array( 'type' => 'url', 'default' => '', 'only' => 'pages' ) + $sending,
-			'copy'     => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'People get their answers by email. It needs a question for the email address.', 'blocklify-ai' ) ) + $sending,
-			'news'     => array( 'type' => 'toggle', 'default' => ! empty( $start['news'] ), 'help' => __( 'Choose the service under Settings, Forms. If the form asks "I agree", only who ticks it is added.', 'blocklify-ai' ) ) + $sending,
+			'copy'     => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'People get their answers by email. It needs a question for the email address.', 'mantrabrain-starter-sites' ) ) + $sending,
+			'news'     => array( 'type' => 'toggle', 'default' => ! empty( $start['news'] ), 'help' => __( 'Choose the service under Settings, Forms. If the form asks "I agree", only who ticks it is added.', 'mantrabrain-starter-sites' ) ) + $sending,
 		);
 
 		// Only the contact form was there before people could choose the questions.
@@ -132,51 +133,51 @@ final class Questions {
 	public static function starts() {
 		$starts = array(
 			'contact'     => array(
-				'title'  => __( 'Contact', 'blocklify-ai' ),
-				'text'   => __( 'Name, email and a message.', 'blocklify-ai' ),
+				'title'  => __( 'Contact', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'Name, email and a message.', 'mantrabrain-starter-sites' ),
 				'fields' => array( self::q( 'person', 'Your name' ), self::q( 'mail', 'Your email' ), self::q( 'longtext', 'Your message' ) ),
 				'button' => 'Send message',
 				'thanks' => 'Thank you. Your message has arrived, and we will answer soon.',
 			),
 			'appointment' => array(
-				'title'  => __( 'Appointment or booking', 'blocklify-ai' ),
-				'text'   => __( 'People say what they need and when. You confirm it yourself.', 'blocklify-ai' ),
-				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'tel', 'Phone', true, true ), self::q( 'mail', 'Email' ), self::q( 'select', 'What is it about?', true, false, 'First visit<br>Follow-up<br>Something else' ), self::q( 'date', 'Which day suits you?', true, true ), self::q( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ), self::q( 'longtext', 'Anything we should know?', false ) ),
+				'title'  => __( 'Appointment or booking', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'People say what they need and when. You confirm it yourself.', 'mantrabrain-starter-sites' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'tel', 'Phone', true, true ), self::q( 'mail', 'Email' ), self::q( 'select', 'What is it about?', true, false, 'First visit<br>Follow-up<br>Something else' ), self::q( 'coming', 'Which day suits you?', true, true ), self::q( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ), self::q( 'longtext', 'Anything we should know?', false ) ),
 				'button' => 'Ask for an appointment',
 				'thanks' => 'Thank you. We will write to you to confirm the day and the time.',
 			),
 			'quote'       => array(
-				'title'  => __( 'Quote', 'blocklify-ai' ),
-				'text'   => __( 'Everything you need to name a price.', 'blocklify-ai' ),
+				'title'  => __( 'Quote', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'Everything you need to name a price.', 'mantrabrain-starter-sites' ),
 				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'checks', 'What do you need?', true, false, 'New work<br>Repair<br>Advice' ), self::q( 'longtext', 'Describe it in a few sentences' ), self::q( 'select', 'When should it start?', false, false, 'As soon as possible<br>In the next three months<br>Later' ), self::q( 'file', 'A photo or plan, if you have one', false ) ),
 				'button' => 'Ask for a quote',
 				'thanks' => 'Thank you. We will look at it and send you a price.',
 			),
 			'event'       => array(
-				'title'  => __( 'Event sign-up', 'blocklify-ai' ),
-				'text'   => __( 'Who comes, and how many.', 'blocklify-ai' ),
+				'title'  => __( 'Event sign-up', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'Who comes, and how many.', 'mantrabrain-starter-sites' ),
 				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'amount', 'How many people?', true, true ), self::q( 'tel', 'Phone', false, true ), self::q( 'longtext', 'Is there something you do not eat, or something you need?', false ) ),
 				'button' => 'I am coming',
 				'thanks' => 'Thank you. You are on the list, and we are looking forward to seeing you.',
 			),
 			'newsletter'  => array(
-				'title'  => __( 'Newsletter', 'blocklify-ai' ),
-				'text'   => __( 'Collects email addresses for your news. You can download them as a list.', 'blocklify-ai' ),
+				'title'  => __( 'Newsletter', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'Collects email addresses for your news. You can download them as a list.', 'mantrabrain-starter-sites' ),
 				'fields' => array( self::q( 'mail', 'Your email' ), self::q( 'consent', 'I agree to get news by email. I can stop it at any time.' ) ),
 				'button' => 'Sign up',
 				'thanks' => 'Thank you. You are on the list.',
 			),
 			'feedback'    => array(
-				'title'  => __( 'Feedback', 'blocklify-ai' ),
-				'text'   => __( 'How was it? One click and a few words.', 'blocklify-ai' ),
+				'title'  => __( 'Feedback', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'How was it? One click and a few words.', 'mantrabrain-starter-sites' ),
 				'fields' => array( self::q( 'radio', 'How was it?', true, false, 'Very good<br>Good<br>Not so good' ), self::q( 'longtext', 'What should we keep, what should we change?', false ), self::q( 'person', 'Your name', false, true ), self::q( 'mail', 'Email, if you want an answer', false, true ) ),
 				'button' => 'Send feedback',
 				'thanks' => 'Thank you for taking the time. We read every answer.',
 			),
 			'job'         => array(
-				'title'  => __( 'Job application', 'blocklify-ai' ),
-				'text'   => __( 'With a CV as a file, kept private.', 'blocklify-ai' ),
-				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'tel', 'Phone', false, true ), self::q( 'date', 'When could you start?', false, true ), self::q( 'longtext', 'Why would you like to work with us?' ), self::q( 'file', 'Your CV', false ), self::q( 'consent', 'I agree that you keep my application until the job is filled.' ) ),
+				'title'  => __( 'Job application', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'With a CV as a file, kept private.', 'mantrabrain-starter-sites' ),
+				'fields' => array( self::q( 'person', 'Your name', true, true ), self::q( 'mail', 'Email', true, true ), self::q( 'tel', 'Phone', false, true ), self::q( 'coming', 'When could you start?', false, true ), self::q( 'longtext', 'Why would you like to work with us?' ), self::q( 'file', 'Your CV', false ), self::q( 'consent', 'I agree that you keep my application until the job is filled.' ) ),
 				'button' => 'Send application',
 				'thanks' => 'Thank you. We read every application and will write to you.',
 			),
@@ -198,13 +199,13 @@ final class Questions {
 	 * @return array[]
 	 */
 	public static function old( $data ) {
-		$list = array( self::q( 'person', __( 'Your name', 'blocklify-ai' ) ), self::q( 'mail', __( 'Your email', 'blocklify-ai' ) ) );
+		$list = array( self::q( 'person', __( 'Your name', 'mantrabrain-starter-sites' ) ), self::q( 'mail', __( 'Your email', 'mantrabrain-starter-sites' ) ) );
 
 		if ( ! empty( $data['askphone'] ) ) {
-			$list[] = self::q( 'tel', __( 'Your phone number', 'blocklify-ai' ), false );
+			$list[] = self::q( 'tel', __( 'Your phone number', 'mantrabrain-starter-sites' ), false );
 		}
 
-		$list[] = self::q( 'longtext', __( 'Your message', 'blocklify-ai' ) );
+		$list[] = self::q( 'longtext', __( 'Your message', 'mantrabrain-starter-sites' ) );
 
 		return $list;
 	}
@@ -295,7 +296,7 @@ final class Questions {
 		if ( 'checks' === $kind ) {
 			$value = array_values( array_intersect( $q['options'], array_map( array( Text::class, 'line' ), array_filter( (array) $value, 'is_string' ) ) ) );
 
-			return array( $value, $q['need'] && $q['options'] && ! $value ? __( 'Choose at least one.', 'blocklify-ai' ) : '' );
+			return array( $value, $q['need'] && $q['options'] && ! $value ? __( 'Choose at least one.', 'mantrabrain-starter-sites' ) : '' );
 		}
 
 		$value = is_string( $value ) ? $value : '';
@@ -304,12 +305,12 @@ final class Questions {
 		if ( 'consent' === $kind ) {
 			$value = $value ? 'yes' : '';
 
-			return array( $value, $q['need'] && ! $value ? __( 'Please tick this box, or we cannot take your message.', 'blocklify-ai' ) : '' );
+			return array( $value, $q['need'] && ! $value ? __( 'Please tick this box, or we cannot take your message.', 'mantrabrain-starter-sites' ) : '' );
 		}
 
 		if ( '' === $value ) {
 			if ( $q['need'] && ( ! in_array( $kind, self::PICK, true ) || $q['options'] ) ) {
-				$error = in_array( $kind, self::PICK, true ) ? __( 'Choose one of the answers.', 'blocklify-ai' ) : __( 'Please fill this in.', 'blocklify-ai' );
+				$error = in_array( $kind, self::PICK, true ) ? __( 'Choose one of the answers.', 'mantrabrain-starter-sites' ) : __( 'Please fill this in.', 'mantrabrain-starter-sites' );
 			}
 
 			return array( '', $error );
@@ -317,29 +318,35 @@ final class Questions {
 
 		switch ( $kind ) {
 			case 'mail':
-				$error = is_email( $value ) ? '' : __( 'This email address does not look right. Please check it.', 'blocklify-ai' );
+				$error = is_email( $value ) ? '' : __( 'This email address does not look right. Please check it.', 'mantrabrain-starter-sites' );
 				break;
 
 			case 'tel':
-				$error = preg_match( '~^[\d\s()+./x#*-]{4,40}$~i', $value ) && preg_match_all( '/\d/', $value ) >= 4 ? '' : __( 'Write the number with digits, for example +1 555 0100.', 'blocklify-ai' );
+				$error = preg_match( '~^[\d\s()+./x#*-]{4,40}$~i', $value ) && preg_match_all( '/\d/', $value ) >= 4 ? '' : __( 'Write the number with digits, for example +1 555 0100.', 'mantrabrain-starter-sites' );
 				break;
 
 			case 'amount':
-				$error = is_numeric( str_replace( ',', '.', $value ) ) ? '' : __( 'Write a number.', 'blocklify-ai' );
+				$error = is_numeric( str_replace( ',', '.', $value ) ) ? '' : __( 'Write a number.', 'mantrabrain-starter-sites' );
 				break;
 
 			case 'date':
-				$error = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? '' : __( 'Write the date like this: 2027-03-31.', 'blocklify-ai' );
+			case 'coming':
+				$error = preg_match( '/^(\d{4})-(\d\d)-(\d\d)$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? '' : __( 'Write the date like this: 2027-03-31.', 'mantrabrain-starter-sites' );
+
+				// Where the visitor is, it may still be the day before.
+				if ( '' === $error && 'coming' === $kind && $value < wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) ) {
+					$error = __( 'This day is over. Choose today or a later day.', 'mantrabrain-starter-sites' );
+				}
 				break;
 
 			case 'clock':
-				$error = preg_match( '/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ? '' : __( 'Write the time like this: 14:30.', 'blocklify-ai' );
+				$error = preg_match( '/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ? '' : __( 'Write the time like this: 14:30.', 'mantrabrain-starter-sites' );
 				break;
 
 			case 'select':
 			case 'radio':
 				$value = in_array( $value, $q['options'], true ) ? $value : '';
-				$error = '' === $value ? __( 'Choose one of the answers.', 'blocklify-ai' ) : '';
+				$error = '' === $value ? __( 'Choose one of the answers.', 'mantrabrain-starter-sites' ) : '';
 				break;
 		}
 
@@ -359,10 +366,10 @@ final class Questions {
 		}
 
 		if ( 'consent' === $kind ) {
-			return $value ? __( 'Yes', 'blocklify-ai' ) : __( 'No', 'blocklify-ai' );
+			return $value ? __( 'Yes', 'mantrabrain-starter-sites' ) : __( 'No', 'mantrabrain-starter-sites' );
 		}
 
-		if ( 'date' === $kind && preg_match( '/^\d{4}-\d\d-\d\d$/', $value ) ) {
+		if ( in_array( $kind, array( 'date', 'coming' ), true ) && preg_match( '/^\d{4}-\d\d-\d\d$/', $value ) ) {
 			return (string) mysql2date( get_option( 'date_format' ), $value . ' 12:00:00' );
 		}
 

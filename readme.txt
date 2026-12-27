@@ -37,34 +37,35 @@ It was called MantraBrain Starter Sites before version 2.0.
 
 = What people build with it =
 
-A business, a restaurant, a practice, trades, a school, a club, a portfolio, a landing page, a shop, a tour operator, an online academy, a newspaper, a blog, homes, jobs, a directory, an event, a guest house. For each of them a complete website is ready. Sample texts are in English and marked, so that you know what to replace.
+Websites for businesses, restaurants, practices, trades, schools, clubs, portfolios, shops, tour operators, academies, newspapers, blogs, homes, jobs, directories, events and guest houses are ready. Sample texts are in English and marked, so that you know what to replace.
 
 = Four ways to start =
 
 * **Choose a website** and put your name on it.
-* **Import a theme demo.** Open it, look at it live on a computer, a tablet and a phone, and import it with one button. The plugin installs the free plugins the demo needs and brings pages, posts, products, menus, widgets, colours and settings. Your own content stays. If there is an older demo on the site, it asks whether that one goes or stays. At the end you switch between the demo and your site and compare. For the MantraBrain themes Agency Ecommerce, MagazineNP, Magazineplus, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some need the Pro version of their theme; they say so.
+* **Import a theme demo.** Open it, look at it live on a computer, a tablet and a phone, and import it with one button. Your own content stays, and it asks before an older demo goes. At the end you compare the demo with your site. For the MantraBrain themes Agency Ecommerce, MagazineNP, Magazineplus, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some need the Pro version of their theme; they say so.
 * **Bring your own pages** from Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. What could not come along is named.
 * **Describe your business.** The AI plans the pages and writes the texts, in your language. You need a key of an AI provider for this.
 
 = The studio =
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
+* A new page begins with the sections it needs: services, prices, questions, contact and more.
 * Draw your own layout: boxes beside and below each other, with titles, photos, galleries, icons, buttons, tables, videos, a map, windows and more, in any order.
 * See the page as on a computer, a tablet and a phone, or on two of them side by side.
-* Header and footer of your own, also another one for a single page, the shop or the checkout. Menus in up to three levels, or a wide area with columns and a photo.
+* Header and footer of your own: choose one of ten, or arrange rows and columns yourself, and say what phones show. Another one for a single page, the shop or the checkout. Menus in up to three levels, or a wide area with columns and a photo.
 * Colours, spaces, photos behind the text and movement for one section, also for phones only.
 * Use one section on several pages, or show it only on some days, to people with a certain role, or to who comes by the link in your newsletter.
 * Find a word on all pages and replace it. Go back to earlier versions.
 * Send your client a link to the draft. They need no account and leave notes, which you tick off in the studio.
-* Before you launch, a check-up lists what is missing: sample texts, descriptions, links that lead nowhere, colours that are hard to read. Many things are put right with one click.
+* Before you launch, a check-up lists what is missing: sample texts, contact details, descriptions, links that lead nowhere, colours that are hard to read. Many things are put right with one click.
 
 = Blocks for the block editor =
 
-You like to work in the block editor? There is a group "Blocklify" at the top of the list of blocks: section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
+The block editor has a group "Blocklify": section, cards, tabs, questions, slider, steps, icon, price, review, form, list, countdown, map, window and more. Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
 
 = Forms and messages =
 
-* Bookings, quotes, applications, sign-ups, with your own questions, choices, dates and files. They work without scripts.
+* Bookings, quotes, applications, sign-ups, with your own questions, choices, dates and files. A booking takes no day that is over. They work without scripts.
 * Every message arrives by mail and in WordPress, where you can search, export and answer it.
 * Add who signs up to MailPoet, Mailchimp, Brevo or MailerLite, or send each message on with a webhook.
 * Spam stays out without puzzles. If you need more, switch on Akismet or Cloudflare Turnstile.
@@ -89,11 +90,11 @@ The other plugin keeps the prices, bookings and orders. The studio shows them in
 * **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, destinations, activities and a search in the opening.
 * **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, subjects, search and a sign-up form.
 
-The Pro versions of these plugins bring more sections. Blocklify works without any of them, and installs one only when you ask it to.
+Their Pro versions bring more sections. Blocklify works without any of them.
 
 = The AI is optional =
 
-Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything, and you can take back every step. You choose the provider and pay them directly, with a limit for each month if you like.
+Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything. You choose the provider and pay them directly, with a monthly limit if you like.
 
 = For developers =
 
@@ -155,7 +156,7 @@ Your pages, posts and products stay. Settings of the theme, widgets and menus ar
 
 = Can I undo it? =
 
-Yes. Open the history in the plugin and choose Undo. It works for the number of entries you set, 50 at first. If a website of the studio stood around your whole site before, it is back, too.
+Yes. Open the history in the plugin and choose Undo. It works for the number of entries you set, 50 at first. If a website of the studio stood around your whole site before, it is back, too. If you changed the theme for a demo, the undo offers to go back to the theme from before. Photos that something else on your site shows by now stay, and the undo says how many.
 
 = I built my site with another builder. Can I change over? =
 
@@ -364,6 +365,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: one section on several pages, sections for some days or for people who are logged in, and named looks for boxes.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
+* New: headers and footers you arrange yourself, with rows, columns, contact, networks, languages, a form and what phones show.
 * New: plugins that delay or join scripts leave the draft in the studio alone.
 * New: a change that visitors see on many pages clears the cache of eleven known cache plugins.
 * New: menus with lists and wide areas below an entry, made for phones, too.
@@ -393,7 +395,10 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a button to save in the studio. What is not saved waits for you.
 * New: history. Every import and launch can be undone, in any order, and you see beforehand what happens.
 * New: the import runs in small steps, goes on after an interruption and checks all files before it changes anything.
+* New: page templates for about us, services, prices, work, questions, contact and a single offer.
+* New: an undo of a demo can go back to the theme from before, too.
 * New: themes and plugins can add starter sites, sections and AI providers.
+* Security: the settings file of a demo cannot bring in objects of PHP classes.
 * Changed: needs WordPress 6.5 and PHP 7.4.
 * Changed: an import keeps your menus and widgets, so that the undo can bring them back. Before, they were deleted.
 

@@ -59,7 +59,7 @@ final class Share {
 	 * @return \WP_Error
 	 */
 	private static function gone() {
-		return new \WP_Error( 'share_gone', __( 'This link does not work any more. Ask for a new one.', 'blocklify-ai' ), array( 'status' => 403 ) );
+		return new \WP_Error( 'share_gone', __( 'This link does not work any more. Ask for a new one.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -178,28 +178,36 @@ final class Share {
 					'name'  => Sites::facts( $site )['name'],
 					'pages' => $pages,
 					'here'  => Preview::page_id(),
-					'notes' => array_values( array_map( array( __CLASS__, 'public_note' ), array_filter( self::data( $site['id'] )['notes'], static function ( $note ) {
-						return ! $note['done'];
-					} ) ) ),
+					'notes' => array_values(
+						array_map(
+							array( __CLASS__, 'public_note' ),
+							array_filter(
+								self::data( $site['id'] )['notes'],
+								static function ( $note ) {
+									return ! $note['done'];
+								}
+							)
+						)
+					),
 					'words' => array(
-						'bar'     => __( 'Draft', 'blocklify-ai' ),
-						'pages'   => __( 'Page', 'blocklify-ai' ),
-						'write'   => __( 'Leave a note', 'blocklify-ai' ),
-						'title'   => __( 'Your note', 'blocklify-ai' ),
-						'hint'    => __( 'Click the part of the page you mean, or write about the whole page.', 'blocklify-ai' ),
-						'whole'   => __( 'About the whole page', 'blocklify-ai' ),
+						'bar'     => __( 'Draft', 'mantrabrain-starter-sites' ),
+						'pages'   => __( 'Page', 'mantrabrain-starter-sites' ),
+						'write'   => __( 'Leave a note', 'mantrabrain-starter-sites' ),
+						'title'   => __( 'Your note', 'mantrabrain-starter-sites' ),
+						'hint'    => __( 'Click the part of the page you mean, or write about the whole page.', 'mantrabrain-starter-sites' ),
+						'whole'   => __( 'About the whole page', 'mantrabrain-starter-sites' ),
 						/* translators: %s: title of a section */
-						'part'    => __( 'About: %s', 'blocklify-ai' ),
-						'part0'   => __( 'this part of the page', 'blocklify-ai' ),
-						'name'    => __( 'Your name', 'blocklify-ai' ),
-						'text'    => __( 'What should be different?', 'blocklify-ai' ),
-						'send'    => __( 'Send', 'blocklify-ai' ),
-						'close'   => __( 'Close', 'blocklify-ai' ),
-						'thanks'  => __( 'Thank you. The note has arrived.', 'blocklify-ai' ),
-						'failed'  => __( 'The note could not be sent. Try again in a moment.', 'blocklify-ai' ),
-						'notes'   => __( 'Notes on this page', 'blocklify-ai' ),
-						'seen'    => __( 'Everybody with this link can read the notes.', 'blocklify-ai' ),
-						'form'    => __( 'This is a draft. Forms work once the website is live.', 'blocklify-ai' ),
+						'part'    => __( 'About: %s', 'mantrabrain-starter-sites' ),
+						'part0'   => __( 'this part of the page', 'mantrabrain-starter-sites' ),
+						'name'    => __( 'Your name', 'mantrabrain-starter-sites' ),
+						'text'    => __( 'What should be different?', 'mantrabrain-starter-sites' ),
+						'send'    => __( 'Send', 'mantrabrain-starter-sites' ),
+						'close'   => __( 'Close', 'mantrabrain-starter-sites' ),
+						'thanks'  => __( 'Thank you. The note has arrived.', 'mantrabrain-starter-sites' ),
+						'failed'  => __( 'The note could not be sent. Try again in a moment.', 'mantrabrain-starter-sites' ),
+						'notes'   => __( 'Notes on this page', 'mantrabrain-starter-sites' ),
+						'seen'    => __( 'Everybody with this link can read the notes.', 'mantrabrain-starter-sites' ),
+						'form'    => __( 'This is a draft. Forms work once the website is live.', 'mantrabrain-starter-sites' ),
 					),
 				),
 				JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES
@@ -231,14 +239,14 @@ final class Share {
 			return self::gone();
 		}
 		if ( '' === $text ) {
-			return new \WP_Error( 'share_empty', __( 'Write a few words first.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'share_empty', __( 'Write a few words first.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$who   = 'blocklify_ai_note_' . substr( wp_hash( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ), 0, 20 );
 		$times = (int) get_transient( $who );
 
 		if ( $times >= 20 ) {
-			return new \WP_Error( 'share_many', __( 'These are many notes in a short time. Go on in a few minutes.', 'blocklify-ai' ), array( 'status' => 429 ) );
+			return new \WP_Error( 'share_many', __( 'These are many notes in a short time. Go on in a few minutes.', 'mantrabrain-starter-sites' ), array( 'status' => 429 ) );
 		}
 		set_transient( $who, $times + 1, 10 * MINUTE_IN_SECONDS );
 
@@ -254,7 +262,7 @@ final class Share {
 					$done = wp_list_filter( $data['notes'], array( 'done' => true ) );
 
 					if ( ! $done ) {
-						return new \WP_Error( 'share_full', __( 'There is no room for more notes at the moment.', 'blocklify-ai' ), array( 'status' => 409 ) );
+						return new \WP_Error( 'share_full', __( 'There is no room for more notes at the moment.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 					}
 					unset( $data['notes'][ key( $done ) ] );
 				}
@@ -292,8 +300,8 @@ final class Share {
 		wp_mail(
 			$user->user_email,
 			/* translators: %s: name of a website */
-			sprintf( __( 'A note about "%s"', 'blocklify-ai' ), $site['title'] ),
-			( $note['name'] ? $note['name'] . ":\n\n" : '' ) . $note['text'] . "\n\n--\n" . __( 'All notes are in the studio. For more notes within the next hour no mail is sent.', 'blocklify-ai' ) . "\n" . blocklify_ai_url( 'studio/' . $site['id'] )
+			sprintf( __( 'A note about "%s"', 'mantrabrain-starter-sites' ), $site['title'] ),
+			( $note['name'] ? $note['name'] . ":\n\n" : '' ) . $note['text'] . "\n\n--\n" . __( 'All notes are in the studio. For more notes within the next hour no mail is sent.', 'mantrabrain-starter-sites' ) . "\n" . blocklify_ai_url( 'studio/' . $site['id'] )
 		);
 	}
 
@@ -316,7 +324,7 @@ final class Share {
 			'notes' => array_map(
 				static function ( $note ) {
 					/* translators: %s: time such as "5 minutes" */
-					return array( 'ago' => sprintf( __( '%s ago', 'blocklify-ai' ), human_time_diff( $note['time'] ) ) ) + $note;
+					return array( 'ago' => sprintf( __( '%s ago', 'mantrabrain-starter-sites' ), human_time_diff( $note['time'] ) ) ) + $note;
 				},
 				array_reverse( $data['notes'] )
 			),

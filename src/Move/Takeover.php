@@ -54,7 +54,7 @@ final class Takeover {
 		$found = array();
 
 		foreach ( self::MARKS as $key ) {
-			$found[ $key ] = get_post_meta( $id, $key );
+			$found[ $key ] = get_post_meta( $id, $key, false );
 		}
 
 		return $found;
@@ -69,7 +69,7 @@ final class Takeover {
 				continue;
 			}
 			if ( '_bricks_editor_mode' === $key && metadata_exists( 'post', $id, '_bricks_page_content_2' ) ) {
-				update_post_meta( $id, $key, 'wordpress' );
+				update_post_meta( $id, $key, 'WordPress' );
 			} else {
 				delete_post_meta( $id, $key );
 			}

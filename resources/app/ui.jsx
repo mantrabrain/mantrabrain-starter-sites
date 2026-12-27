@@ -42,7 +42,7 @@ export const Notice = ( { kind = 'info', children, action, onClose } ) => (
 		<Icon name={ kind === 'error' || kind === 'warning' ? 'triangle-alert' : kind === 'success' ? 'check' : 'info' } />
 		<div className="bk-notice__text">{ children }</div>
 		{ action }
-		{ onClose && <Button small icon="x" kind="ghost" label={ __( 'Close', 'blocklify-ai' ) } onClick={ onClose } /> }
+		{ onClose && <Button small icon="x" kind="ghost" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ onClose } /> }
 	</div>
 );
 
@@ -170,7 +170,7 @@ export const Dialog = ( { title, onClose, children, footer, wide, className, loc
 			<div className="bk-dialog__box">
 				<header>
 					<h2 id={ id } tabIndex="-1">{ title }</h2>
-					{ ! locked && <Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ onClose } /> }
+					{ ! locked && <Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ onClose } /> }
 				</header>
 				<div className="bk-dialog__body">{ children }</div>
 				{ footer && <footer>{ footer }</footer> }
@@ -189,7 +189,7 @@ export const Confirm = ( { title, children, yes, danger, disabled, onYes, onClos
 			onClose={ onClose }
 			className="is-confirm"
 			footer={ <>
-				<Button onClick={ onClose }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
+				<Button onClick={ onClose }>{ __( 'Cancel', 'mantrabrain-starter-sites' ) }</Button>
 				<Button
 					kind={ danger ? 'danger' : 'primary' }
 					busy={ busy }
@@ -215,6 +215,9 @@ export const Confirm = ( { title, children, yes, danger, disabled, onYes, onClos
 
 /* Short messages in the corner, with one action such as Undo. */
 let push = () => {};
+let drop = () => {};
+/* An "Undo" that is offered belongs to the last step. After the next one it would take back something else. */
+export const dropToasts = ( about ) => drop( about );
 export const toast = ( text, options = {} ) => push( { text, id: Math.random(), ...options } );
 export const Toasts = () => {
 	const [ list, set ] = useState( [] );
@@ -223,6 +226,7 @@ export const Toasts = () => {
 		set( ( l ) => [ ...l.filter( ( x ) => ! item.about || x.about !== item.about ).slice( -2 ), item ] );
 		setTimeout( () => set( ( l ) => l.filter( ( x ) => x.id !== item.id ) ), item.action ? 9000 : 5000 );
 	};
+	drop = ( about ) => set( ( l ) => ( l.some( ( x ) => x.about === about ) ? l.filter( ( x ) => x.about !== about ) : l ) );
 	return createPortal(
 		<div className="bk-app bk-toasts" aria-live="polite" data-theme={ document.getElementById( 'blocklify-ai' )?.dataset.theme }>
 			{ list.map( ( item ) => (
@@ -302,8 +306,25 @@ export const Menu = ( { label, items, icon = 'ellipsis' } ) => {
 			return;
 		}
 		const off = ( e ) => ! ref.current.contains( e.target ) && setOpen( false );
+		// It opens to where there is room: in the window, and in the panel it scrolls with.
+		const list = ref.current.querySelector( '[role=menu]' );
+		const at = ref.current.getBoundingClientRect();
+		let [ from, to ] = [ 0, window.innerHeight ];
+		for ( let box = ref.current.parentElement; box; box = box.parentElement ) {
+			if ( /auto|scroll|hidden/.test( getComputedStyle( box ).overflowY ) ) {
+				const edge = box.getBoundingClientRect();
+				from = Math.max( from, edge.top );
+				to = Math.min( to, edge.bottom );
+			}
+		}
+		const [ above, below ] = [ at.top - from - 10, to - at.bottom - 10 ];
+		if ( list.offsetHeight > below ) {
+			const up = above > below;
+			up && Object.assign( list.style, { insetBlockStart: 'auto', insetBlockEnd: 'calc(100% + 4px)' } );
+			Object.assign( list.style, { maxHeight: Math.max( 120, up ? above : below ) + 'px', overflowY: 'auto' } );
+		}
 		document.addEventListener( 'pointerdown', off );
-		ref.current.querySelector( '[role=menuitem]' )?.focus();
+		list.querySelector( '[role=menuitem]' )?.focus( { preventScroll: true } );
 		return () => document.removeEventListener( 'pointerdown', off );
 	}, [ open ] );
 	const keys = ( e ) => menuKeys( e, ref.current, open && ( () => {
@@ -375,7 +396,7 @@ export const usePhoto = ( value ) => {
 
 /* Several photos of the media library in one go. */
 export const pickMany = ( now, done ) => {
-	const frame = window.wp.media( { title: __( 'Choose photos', 'blocklify-ai' ), library: { type: 'image' }, multiple: 'add', button: { text: __( 'Use these photos', 'blocklify-ai' ) } } );
+	const frame = window.wp.media( { title: __( 'Choose photos', 'mantrabrain-starter-sites' ), library: { type: 'image' }, multiple: 'add', button: { text: __( 'Use these photos', 'mantrabrain-starter-sites' ) } } );
 	frame.on( 'open', () => frame.state().get( 'selection' ).add( now.map( ( id ) => {
 		const one = window.wp.media.attachment( id );
 		one.fetch();
@@ -390,7 +411,7 @@ export const pickMany = ( now, done ) => {
 };
 
 export const pickFromLibrary = ( onPick ) => {
-	const frame = window.wp.media( { title: __( 'Choose a photo', 'blocklify-ai' ), library: { type: 'image' }, multiple: false, button: { text: __( 'Use this photo', 'blocklify-ai' ) } } );
+	const frame = window.wp.media( { title: __( 'Choose a photo', 'mantrabrain-starter-sites' ), library: { type: 'image' }, multiple: false, button: { text: __( 'Use this photo', 'mantrabrain-starter-sites' ) } } );
 	frame.on( 'select', () => {
 		const item = frame.state().get( 'selection' ).first().toJSON();
 		photoCache[ item.id ] = ( item.sizes?.medium || item.sizes?.full || item ).url;
@@ -403,17 +424,17 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 	const [ find, setFind ] = useState( '' );
 	const list = boot.photos.filter( ( p ) => ! find || ( p.name + ' ' + p.alt ).toLowerCase().includes( find.toLowerCase() ) );
 	return (
-		<Dialog title={ __( 'Change the photo', 'blocklify-ai' ) } onClose={ onClose } wide>
+		<Dialog title={ __( 'Change the photo', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide>
 			<div className="bk-pick__top">
 				{ boot.can.upload && <Button kind="primary" icon="upload" onClick={ () => {
 					onClose();
 					pickFromLibrary( onPick );
-				} }>{ __( 'Your own photo', 'blocklify-ai' ) }</Button> }
-				<input type="search" value={ find } placeholder={ __( 'Search these photos', 'blocklify-ai' ) } aria-label={ __( 'Search these photos', 'blocklify-ai' ) } onChange={ ( e ) => setFind( e.target.value ) } />
+				} }>{ __( 'Your own photo', 'mantrabrain-starter-sites' ) }</Button> }
+				<input type="search" value={ find } placeholder={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => setFind( e.target.value ) } />
 				<Button icon="x" onClick={ () => {
 					onPick( '' );
 					onClose();
-				} }>{ __( 'No photo', 'blocklify-ai' ) }</Button>
+				} }>{ __( 'No photo', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
 			<div className="bk-pick">
 				{ list.map( ( p ) => (
@@ -425,7 +446,7 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 					</button>
 				) ) }
 			</div>
-			{ ! list.length && <p>{ __( 'No photo with this word. Your own photo is always better.', 'blocklify-ai' ) }</p> }
+			{ ! list.length && <p>{ __( 'No photo with this word. Your own photo is always better.', 'mantrabrain-starter-sites' ) }</p> }
 		</Dialog>
 	);
 };

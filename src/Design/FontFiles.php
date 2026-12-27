@@ -79,39 +79,39 @@ final class FontFiles {
 		$id = 'own-' . ( preg_match( '/^[a-z0-9_-]+$/', $slug ) ? str_replace( '_', '-', $slug ) : ( '' === $slug ? '' : substr( md5( $slug ), 0, 10 ) ) );
 
 		if ( '' === $name || 'own-' === $id || strlen( $name ) > 60 ) {
-			return new \WP_Error( 'no_name', __( 'Give the font a name.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_name', __( 'Give the font a name.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( ! is_array( $file ) || ! empty( $file['error'] ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
-			return new \WP_Error( 'no_file', __( 'The file did not arrive. Maybe it is larger than your server allows.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_file', __( 'The file did not arrive. Maybe it is larger than your server allows.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$data = filesize( $file['tmp_name'] ) <= self::LARGE ? (string) file_get_contents( $file['tmp_name'] ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions -- A file of this request.
 
 		if ( null === $data ) {
-			return new \WP_Error( 'large', __( 'This file is larger than 1.5 MB. Visitors would wait for it on every page. Look for a smaller version of the font.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'large', __( 'This file is larger than 1.5 MB. Visitors would wait for it on every page. Look for a smaller version of the font.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::is_woff2( $data ) ) {
-			return new \WP_Error( 'no_font', __( 'This is not a font in the WOFF2 format. Most font shops offer it as "Webfont".', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_font', __( 'This is not a font in the WOFF2 format. Most font shops offer it as "Webfont".', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$all    = self::all();
 		$weight = in_array( (string) $weight, array( '100', '200', '300', '400', '500', '600', '700', '800', '900' ), true ) ? (string) $weight : 'all';
 
 		if ( ! isset( $all[ $id ] ) && count( $all ) >= 20 ) {
-			return new \WP_Error( 'many', __( 'There is room for 20 fonts. Remove one first.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'many', __( 'There is room for 20 fonts. Remove one first.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$folder = self::folder();
 
 		if ( ! $folder || ! wp_mkdir_p( $folder ) ) {
-			return new \WP_Error( 'no_folder', __( 'The folder for uploads cannot be written.', 'blocklify-ai' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'no_folder', __( 'The folder for uploads cannot be written.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 		}
 
 		// The name of the file is ours, never that of the upload.
 		$target = $id . '-' . $weight . '-' . substr( md5( $data ), 0, 8 ) . '.woff2';
 
 		if ( false === file_put_contents( $folder . $target, $data ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions -- As above, into the uploads.
-			return new \WP_Error( 'no_folder', __( 'The folder for uploads cannot be written.', 'blocklify-ai' ), array( 'status' => 500 ) );
+			return new \WP_Error( 'no_folder', __( 'The folder for uploads cannot be written.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 		}
 		chmod( $folder . $target, 0644 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 

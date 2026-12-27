@@ -107,7 +107,7 @@ final class Shop {
 			return $response->as_error();
 		}
 		if ( ! is_array( $answer ) || empty( $answer['success'] ) ) {
-			return new \WP_Error( 'shop_failed', is_array( $answer ) && ! empty( $answer['message'] ) ? Text::line( $answer['message'] ) : __( 'The shop did not accept this.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'shop_failed', is_array( $answer ) && ! empty( $answer['message'] ) ? Text::line( $answer['message'] ) : __( 'The shop did not accept this.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		return $answer;
@@ -217,10 +217,10 @@ final class Shop {
 	 */
 	private static function pages() {
 		$names = array(
-			'shop'     => __( 'Shop', 'blocklify-ai' ),
-			'cart'     => __( 'Cart', 'blocklify-ai' ),
-			'checkout' => __( 'Checkout', 'blocklify-ai' ),
-			'account'  => __( 'Account', 'blocklify-ai' ),
+			'shop'     => __( 'Shop', 'mantrabrain-starter-sites' ),
+			'cart'     => __( 'Cart', 'mantrabrain-starter-sites' ),
+			'checkout' => __( 'Checkout', 'mantrabrain-starter-sites' ),
+			'account'  => __( 'Account', 'mantrabrain-starter-sites' ),
 		);
 		$pages = array();
 
@@ -292,13 +292,13 @@ final class Shop {
 		$photo = isset( $input['photo'] ) ? $input['photo'] : '';
 
 		if ( ! self::can_add() ) {
-			return new \WP_Error( 'no_access', __( 'You are not allowed to add products.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'no_access', __( 'You are not allowed to add products.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 		if ( '' === $name ) {
-			return new \WP_Error( 'no_name', __( 'Give the product a name.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_name', __( 'Give the product a name.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( ! preg_match( '/^\d{1,9}(\.\d{1,3})?$/', $price ) ) {
-			return new \WP_Error( 'no_price', __( 'Write the price as a number, for example 24.50.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_price', __( 'Write the price as a number, for example 24.50.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$image = is_numeric( $photo ) && wp_attachment_is_image( (int) $photo ) ? (int) $photo : 0;
@@ -322,7 +322,7 @@ final class Shop {
 				$product->set_category_ids( array( $group ) );
 			}
 
-			return $product->save() ? true : new \WP_Error( 'shop_failed', __( 'The shop did not accept this.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return $product->save() ? true : new \WP_Error( 'shop_failed', __( 'The shop did not accept this.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$done = self::ambikly(

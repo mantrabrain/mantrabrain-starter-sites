@@ -10,7 +10,7 @@ const icons = `app-window-mac chevrons-right arrow-left arrow-right arrow-up arr
 	quote circle-play minus move-vertical code package newspaper briefcase-business utensils flower-2 hammer graduation-cap plane
 	calendar-days heart-pulse users bed-double megaphone user calendar inbox square-check circle-dot list-checks chevrons-up-down
 	mail-open rotate-ccw ban text-cursor-input arrow-down-right arrow-up-right scissors clipboard-copy clipboard-paste bookmark keyboard
-	sliders-horizontal paintbrush command briefcase car cooking-pot list-plus
+	sliders-horizontal paintbrush languages command briefcase car cooking-pot list-plus
 	images save file-down square-split-horizontal table chart-bar monitor-smartphone share-2 message-square replace text-search files hourglass variable file-input`.split( /\s+/ );
 
 /* Icons people can put on their pages. They are drawn by CSS, see src/Design/Classes.php. */

@@ -350,19 +350,19 @@ final class Page {
 			$n   = $i + 1;
 			$alt = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
 			/* translators: 1: number of a photo, 2: number of all photos */
-			$name = sprintf( __( 'Photo %1$d of %2$d', 'blocklify-ai' ), $n, $count );
+			$name = sprintf( __( 'Photo %1$d of %2$d', 'mantrabrain-starter-sites' ), $n, $count );
 
 			if ( $i < $shown ) {
 				$small .= '<a href="#photo-' . $n . '" aria-label="' . esc_attr( $name . ( $alt ? ': ' . $alt : '' ) ) . '">'
 					. wp_get_attachment_image( $id, $i ? 'medium_large' : 'large', false, array( 'alt' => '', 'sizes' => $i ? '(max-width:700px) 34vw, 300px' : '(max-width:700px) 100vw, 780px' ) + ( $i ? array() : array( 'loading' => false, 'fetchpriority' => 'high' ) ) )
-					. ( $shown === $n && $count > $shown ? '<span class="bk-photos__more">' . esc_html( sprintf( /* translators: %d: number of photos */ __( 'All %d photos', 'blocklify-ai' ), $count ) ) . '</span>' : '' ) . '</a>';
+					. ( $shown === $n && $count > $shown ? '<span class="bk-photos__more">' . esc_html( sprintf( /* translators: %d: number of photos */ __( 'All %d photos', 'mantrabrain-starter-sites' ), $count ) ) . '</span>' : '' ) . '</a>';
 			}
 
 			$large .= '<figure class="bk-photo" id="photo-' . $n . '">' . wp_get_attachment_image( $id, 'full', false, array( 'alt' => $alt ? $alt : $title, 'loading' => 'lazy', 'sizes' => '100vw' ) )
 				. '<figcaption>' . esc_html( $name ) . '</figcaption>'
-				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '">' . \Blocklify\Design\Classes::svg( 'arrow-left', 24 ) . '<span class="bk-hide">' . esc_html__( 'Photo before', 'blocklify-ai' ) . '</span></a>' : '' )
-				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '">' . \Blocklify\Design\Classes::svg( 'arrow-right', 24 ) . '<span class="bk-hide">' . esc_html__( 'Next photo', 'blocklify-ai' ) . '</span></a>' : '' )
-				. '<a class="is-close" href="#photos">' . \Blocklify\Design\Classes::svg( 'x', 24 ) . '<span class="bk-hide">' . esc_html__( 'Close', 'blocklify-ai' ) . '</span></a></figure>';
+				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '">' . \Blocklify\Design\Classes::svg( 'arrow-left', 24 ) . '<span class="bk-hide">' . esc_html__( 'Photo before', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
+				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '">' . \Blocklify\Design\Classes::svg( 'arrow-right', 24 ) . '<span class="bk-hide">' . esc_html__( 'Next photo', 'mantrabrain-starter-sites' ) . '</span></a>' : '' )
+				. '<a class="is-close" href="#photos">' . \Blocklify\Design\Classes::svg( 'x', 24 ) . '<span class="bk-hide">' . esc_html__( 'Close', 'mantrabrain-starter-sites' ) . '</span></a></figure>';
 		}
 
 		return '<div class="bk-photos is-' . $shown . '" id="photos">' . $small . '</div>' . $large;
@@ -377,11 +377,17 @@ final class Page {
 	 * @return string
 	 */
 	public static function facts( $item, $list, $not = array() ) {
-		$html = $item['group'] ? '<div><dt>' . esc_html( $list['group'] ) . '</dt><dd>' . implode( ', ', array_map( static function ( $term ) {
-			$url = get_term_link( $term );
+		$html = $item['group'] ? '<div><dt>' . esc_html( $list['group'] ) . '</dt><dd>' . implode(
+			', ',
+			array_map(
+				static function ( $term ) {
+					$url = get_term_link( $term );
 
-			return is_wp_error( $url ) ? esc_html( $term->name ) : '<a href="' . esc_url( $url ) . '">' . esc_html( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) ) . '</a>';
-		}, $item['groups'] ) ) . '</dd></div>' : '';
+					return is_wp_error( $url ) ? esc_html( $term->name ) : '<a href="' . esc_url( $url ) . '">' . esc_html( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) ) . '</a>';
+				},
+				$item['groups']
+			)
+		) . '</dd></div>' : '';
 
 		foreach ( $list['fields'] as $key => $field ) {
 			if ( in_array( $field['type'], array( 'photo', 'gallery', 'long', 'link' ), true ) || in_array( $key, $not, true ) ) {
@@ -391,7 +397,7 @@ final class Page {
 			$value = Values::html( $item['values'][ $key ], Values::beside_label( $field ), $list );
 
 			if ( '' !== $value ) {
-				$html .= '<div><dt>' . esc_html( $field['label'] ) . '</dt><dd>' . $value . ( 'place' === $field['type'] ? ' <a class="bk-map" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $item['values'][ $key ] ) ) . '" rel="noopener nofollow">' . esc_html__( 'Map', 'blocklify-ai' ) . '</a>' : '' ) . '</dd></div>';
+				$html .= '<div><dt>' . esc_html( $field['label'] ) . '</dt><dd>' . $value . ( 'place' === $field['type'] ? ' <a class="bk-map" href="' . esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $item['values'][ $key ] ) ) . '" rel="noopener nofollow">' . esc_html__( 'Map', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</dd></div>';
 			}
 		}
 
@@ -469,7 +475,7 @@ final class Page {
 				'phone'   => true,
 				'email'   => '',
 				/* translators: %s: name of an entry, for example of a house */
-				'message' => sprintf( __( 'Hello, I have a question about "%s".', 'blocklify-ai' ), $item['title'] ) . "\n\n",
+				'message' => sprintf( __( 'Hello, I have a question about "%s".', 'mantrabrain-starter-sites' ), $item['title'] ) . "\n\n",
 			)
 		) . '</section>';
 	}
@@ -495,7 +501,7 @@ final class Page {
 		$fields = array_keys( array_filter( wp_list_pluck( $list['fields'], 'card' ) ) );
 		$url    = Lists::url( $list );
 
-		return '<section class="bk-one__similar"><div class="bk-one__row"><h2>' . esc_html( __( 'See also', 'blocklify-ai' ) ) . '</h2>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'See all', 'blocklify-ai' ) . '</a>' : '' ) . '</div><div class="bk-list">'
+		return '<section class="bk-one__similar"><div class="bk-one__row"><h2>' . esc_html( __( 'See also', 'mantrabrain-starter-sites' ) ) . '</h2>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html__( 'See all', 'mantrabrain-starter-sites' ) . '</a>' : '' ) . '</div><div class="bk-list">'
 			. Block::entries( Entries::items( $ids, $list ), $list, $list['photo'] ? 'cards' : 'rows', $fields, 3 ) . '</div></section>';
 	}
 

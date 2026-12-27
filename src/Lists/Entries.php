@@ -112,17 +112,29 @@ final class Entries {
 
 		_prime_post_caches( $ids, true, true );
 
-		$photos = array_filter( array_map( static function ( $id ) {
-			return (int) get_post_meta( $id, '_thumbnail_id', true );
-		}, $ids ) );
+		$photos = array_filter(
+			array_map(
+				static function ( $id ) {
+					return (int) get_post_meta( $id, '_thumbnail_id', true );
+				},
+				$ids
+			)
+		);
 
 		if ( $photos ) {
 			_prime_post_caches( $photos, false, true );
 		}
 
-		return array_values( array_filter( array_map( static function ( $id ) use ( $list ) {
-			return self::item( $id, $list );
-		}, $ids ) ) );
+		return array_values(
+			array_filter(
+				array_map(
+					static function ( $id ) use ( $list ) {
+						return self::item( $id, $list );
+					},
+					$ids
+				)
+			)
+		);
 	}
 
 	/**
@@ -144,7 +156,7 @@ final class Entries {
 
 		return array(
 			'id'     => $id,
-			'title'  => '' !== $post->post_title ? $post->post_title : __( '(no name)', 'blocklify-ai' ),
+			'title'  => '' !== $post->post_title ? $post->post_title : __( '(no name)', 'mantrabrain-starter-sites' ),
 			'url'    => (string) get_permalink( $post ),
 			'photo'  => $photo,
 			'src'    => '',
@@ -167,9 +179,12 @@ final class Entries {
 
 		foreach ( Kinds::samples( $list['kind'] ) as $sample ) {
 			$photo = $sample['photo'] ? Photos::get( $sample['photo'] ) : null;
-			$empty = array_map( static function ( $field ) {
-				return in_array( $field['type'], array( 'choices', 'gallery' ), true ) ? array() : '';
-			}, $list['fields'] );
+			$empty = array_map(
+				static function ( $field ) {
+					return in_array( $field['type'], array( 'choices', 'gallery' ), true ) ? array() : '';
+				},
+				$list['fields']
+			);
 
 			unset( $sample['values']['photos'] );
 
@@ -400,10 +415,10 @@ final class Entries {
 		$post = $id ? get_post( $id ) : null;
 
 		if ( $id && ( ! $post || $type !== $post->post_type ) ) {
-			return new \WP_Error( 'no_entry', __( 'This entry is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_entry', __( 'This entry is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 		if ( $id ? ! current_user_can( 'edit_post', $id ) : ! Lists::can_edit() ) {
-			return new \WP_Error( 'no_access', __( 'You are not allowed to change this entry.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'no_access', __( 'You are not allowed to change this entry.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 
 		$facts = static function () use ( $id, $list ) {
@@ -421,7 +436,7 @@ final class Entries {
 			$data['post_title'] = mb_substr( Text::line( $input['title'] ), 0, 200 );
 		}
 		if ( ( ! $id || isset( $input['title'] ) ) && ( ! isset( $data['post_title'] ) || '' === $data['post_title'] ) ) {
-			return new \WP_Error( 'no_name', __( 'Give it a name.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_name', __( 'Give it a name.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( isset( $input['text'] ) && is_string( $input['text'] ) ) {
 			$data['post_content'] = self::to_blocks( mb_substr( Text::lines( $input['text'] ), 0, 20000 ) );
@@ -532,9 +547,15 @@ final class Entries {
 
 		$samples = Kinds::samples( $list['kind'] );
 		$there   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM $wpdb->postmeta m JOIN $wpdb->posts p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = %s", self::SAMPLE, Lists::type( $list['id'] ) ) ) ); // phpcs:ignore WordPress.DB
-		$left    = array_diff( array_keys( $samples ), array_map( static function ( $n ) {
-			return $n - 1;
-		}, $there ) );
+		$left    = array_diff(
+			array_keys( $samples ),
+			array_map(
+				static function ( $n ) {
+					return $n - 1;
+				},
+				$there
+			)
+		);
 		$time    = time();
 
 		self::$is_busy = true;
@@ -639,7 +660,7 @@ final class Entries {
 			}
 			if ( empty( $input['id'] ) && ( ! isset( $input['title'] ) || '' === trim( $input['title'] ) ) ) {
 				/* translators: %d: number of a line in a file */
-				$result['notes'][] = sprintf( __( 'Line %d has no name and was left out.', 'blocklify-ai' ), $line );
+				$result['notes'][] = sprintf( __( 'Line %d has no name and was left out.', 'mantrabrain-starter-sites' ), $line );
 				continue;
 			}
 
@@ -654,10 +675,10 @@ final class Entries {
 
 				if ( '' !== trim( $value ) && ( '' === $clean || array() === $clean ) && 'yes' !== $list['fields'][ $key ]['type'] ) {
 					/* translators: 1: number of a line in a file, 2: name of a field, 3: what stands there */
-					$result['notes'][] = sprintf( __( 'Line %1$d: "%3$s" does not fit the field "%2$s" and was left out.', 'blocklify-ai' ), $line, $list['fields'][ $key ]['label'], mb_substr( $value, 0, 40 ) );
+					$result['notes'][] = sprintf( __( 'Line %1$d: "%3$s" does not fit the field "%2$s" and was left out.', 'mantrabrain-starter-sites' ), $line, $list['fields'][ $key ]['label'], mb_substr( $value, 0, 40 ) );
 				} elseif ( 'date' === $list['fields'][ $key ]['type'] && Values::is_unclear( $value ) && empty( $result['date'] ) ) {
 					/* translators: 1: a date in a file, 2: the same date in words */
-					$result['date'] = sprintf( __( 'Dates such as %1$s were read as %2$s. If that is wrong, take the import back and write them as 2027-12-31 in the file.', 'blocklify-ai' ), $value, wp_date( 'j F Y', strtotime( $clean . ' 12:00:00 UTC' ), new \DateTimeZone( 'UTC' ) ) );
+					$result['date'] = sprintf( __( 'Dates such as %1$s were read as %2$s. If that is wrong, take the import back and write them as 2027-12-31 in the file.', 'mantrabrain-starter-sites' ), $value, wp_date( 'j F Y', strtotime( $clean . ' 12:00:00 UTC' ), new \DateTimeZone( 'UTC' ) ) );
 				}
 			}
 
@@ -666,11 +687,11 @@ final class Entries {
 			}
 
 			if ( $photos && ! empty( $row['photo'] ) && is_string( $row['photo'] ) ) {
-				$photo = microtime( true ) < $until ? self::fetch( trim( $row['photo'] ) ) : new \WP_Error( 'late', __( 'the server had no time left', 'blocklify-ai' ) );
+				$photo = microtime( true ) < $until ? self::fetch( trim( $row['photo'] ) ) : new \WP_Error( 'late', __( 'the server had no time left', 'mantrabrain-starter-sites' ) );
 
 				if ( is_wp_error( $photo ) ) {
 					/* translators: 1: number of a line in a file, 2: reason */
-					$result['notes'][] = sprintf( __( 'Line %1$d: the photo could not be fetched (%2$s).', 'blocklify-ai' ), $line, $photo->get_error_message() );
+					$result['notes'][] = sprintf( __( 'Line %1$d: the photo could not be fetched (%2$s).', 'mantrabrain-starter-sites' ), $line, $photo->get_error_message() );
 				} else {
 					$input['photo'] = $photo;
 				}
@@ -680,7 +701,7 @@ final class Entries {
 
 			if ( is_wp_error( $id ) ) {
 				/* translators: 1: number of a line in a file, 2: reason */
-				$result['notes'][] = sprintf( __( 'Line %1$d: %2$s', 'blocklify-ai' ), $line, $id->get_error_message() );
+				$result['notes'][] = sprintf( __( 'Line %1$d: %2$s', 'mantrabrain-starter-sites' ), $line, $id->get_error_message() );
 			} elseif ( empty( $input['id'] ) ) {
 				update_post_meta( $id, self::BATCH, $batch );
 				$result['added']++;
@@ -715,7 +736,7 @@ final class Entries {
 		$left = count( get_posts( $query + array( 'numberposts' => 1 ) ) );
 
 		// The screen asks again until nothing is left.
-		return $left && ! $gone ? new \WP_Error( 'no_access', __( 'You are not allowed to remove these entries.', 'blocklify-ai' ), array( 'status' => 403 ) ) : $left;
+		return $left && ! $gone ? new \WP_Error( 'no_access', __( 'You are not allowed to remove these entries.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) ) : $left;
 	}
 
 	/**
@@ -726,7 +747,7 @@ final class Entries {
 	 */
 	private static function fetch( $url ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
-			return new \WP_Error( 'no_access', __( 'your account may not upload files', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_access', __( 'your account may not upload files', 'mantrabrain-starter-sites' ) );
 		}
 
 		// A photo of the own media library, as an exported file has it, is there already.
@@ -737,7 +758,7 @@ final class Entries {
 		}
 		// Only public addresses: nothing inside the network of the server.
 		if ( ! wp_http_validate_url( $url ) ) {
-			return new \WP_Error( 'no_address', __( 'this is no public web address', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_address', __( 'this is no public web address', 'mantrabrain-starter-sites' ) );
 		}
 
 		$known = Importer::find_image( $url );
@@ -756,7 +777,7 @@ final class Entries {
 		if ( is_wp_error( $reply ) || 200 !== (int) wp_remote_retrieve_response_code( $reply ) ) {
 			wp_delete_file( $temp );
 
-			return is_wp_error( $reply ) ? $reply : new \WP_Error( 'no_photo', __( 'there is no photo at this address', 'blocklify-ai' ) );
+			return is_wp_error( $reply ) ? $reply : new \WP_Error( 'no_photo', __( 'there is no photo at this address', 'mantrabrain-starter-sites' ) );
 		}
 
 		// What it is decides the file itself, not its name.
@@ -766,7 +787,7 @@ final class Entries {
 		if ( ! isset( $types[ $mime ] ) ) {
 			wp_delete_file( $temp );
 
-			return new \WP_Error( 'no_photo', __( 'this file is no photo', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_photo', __( 'this file is no photo', 'mantrabrain-starter-sites' ) );
 		}
 
 		$name = sanitize_file_name( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_FILENAME ) );
@@ -818,7 +839,7 @@ final class Entries {
 		$list = Lists::get( $id );
 
 		if ( ! $list || ! Lists::can_edit() || ! check_admin_referer( self::EXPORT . $id ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'blocklify-ai' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'mantrabrain-starter-sites' ), '', array( 'response' => 403 ) );
 		}
 
 		nocache_headers();
@@ -826,7 +847,7 @@ final class Entries {
 		header( 'Content-Disposition: attachment; filename="' . $list['slug'] . '-' . wp_date( 'Y-m-d' ) . '.csv"' );
 
 		$out  = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		$head = array( 'ID', __( 'Name', 'blocklify-ai' ), $list['group'], __( 'Description', 'blocklify-ai' ), __( 'Photo', 'blocklify-ai' ) );
+		$head = array( 'ID', __( 'Name', 'mantrabrain-starter-sites' ), $list['group'], __( 'Description', 'mantrabrain-starter-sites' ), __( 'Photo', 'mantrabrain-starter-sites' ) );
 		$last = 0;
 
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- So that Excel reads accents.
@@ -853,7 +874,7 @@ final class Entries {
 					if ( in_array( $field['type'], array( 'photo', 'gallery' ), true ) ) {
 						$value = implode( ' ', array_filter( array_map( 'wp_get_attachment_url', array_map( 'intval', array_filter( (array) $value ) ) ) ) );
 					} elseif ( 'yes' === $field['type'] ) {
-						$value = $value ? __( 'Yes', 'blocklify-ai' ) : '';
+						$value = $value ? __( 'Yes', 'mantrabrain-starter-sites' ) : '';
 					}
 
 					$row[] = is_array( $value ) ? implode( ' | ', $value ) : $value;

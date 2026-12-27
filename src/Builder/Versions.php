@@ -44,7 +44,7 @@ final class Versions {
 	 * @return array
 	 */
 	private static function body( $site ) {
-		return array_diff_key( $site, array_flip( array( 'rev', 'updated', 'status', 'record', 'created', 'user' ) ) );
+		return array_diff_key( $site, array_flip( array( 'rev', 'updated', 'status', 'record', 'launched', 'created', 'user' ) ) );
 	}
 
 	/**

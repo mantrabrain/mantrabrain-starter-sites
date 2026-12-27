@@ -37,9 +37,9 @@ $search = Blocks::block( 'sikshya/course-search', array( 'className' => 'bk-part
 
 return array(
 	'courses-opening'     => array(
-		'title'       => __( 'Search for courses on a photo', 'blocklify-ai' ),
+		'title'       => __( 'Search for courses on a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'A large photo with the title and a search field for your courses.', 'blocklify-ai' ),
+		'description' => __( 'A large photo with the title and a search field for your courses.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses' ),
 		'tone'        => 'dark',
@@ -69,9 +69,9 @@ return array(
 		},
 	),
 	'courses-new'         => array(
-		'title'       => __( 'Courses', 'blocklify-ai' ),
+		'title'       => __( 'Courses', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'The newest courses, or those of one category.', 'blocklify-ai' ),
+		'description' => __( 'The newest courses, or those of one category.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Courses', 'Start this week', '' ), array( 'coursegroup' => $group, 'count' => $count ), F::buttons( 'See all courses', '{courses}' ) ),
@@ -80,9 +80,9 @@ return array(
 		},
 	),
 	'courses-free'        => array(
-		'title'       => __( 'Free courses', 'blocklify-ai' ),
+		'title'       => __( 'Free courses', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'Courses that cost nothing, to get to know you.', 'blocklify-ai' ),
+		'description' => __( 'Courses that cost nothing, to get to know you.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses', 'filled' ),
 		'tone'        => 'soft',
@@ -92,9 +92,9 @@ return array(
 		},
 	),
 	'courses-one'         => array(
-		'title'       => __( 'One course beside your words', 'blocklify-ai' ),
+		'title'       => __( 'One course beside your words', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'Say why this course, and show its card next to it.', 'blocklify-ai' ),
+		'description' => __( 'Say why this course, and show its card next to it.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses' ),
 		'tone'        => 'soft',
@@ -114,9 +114,9 @@ return array(
 		},
 	),
 	'courses-groups'      => array(
-		'title'       => __( 'Subjects', 'blocklify-ai' ),
+		'title'       => __( 'Subjects', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'The categories of your courses.', 'blocklify-ai' ),
+		'description' => __( 'The categories of your courses.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses' ),
 		'fields'      => F::intro( 'Subjects', 'What do you want to learn?', '' ),
@@ -125,9 +125,9 @@ return array(
 		},
 	),
 	'courses-search'      => array(
-		'title'       => __( 'Search for courses', 'blocklify-ai' ),
+		'title'       => __( 'Search for courses', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'A search field in a quiet section.', 'blocklify-ai' ),
+		'description' => __( 'A search field in a quiet section.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'courses' ),
 		'tone'        => 'soft',
@@ -137,9 +137,9 @@ return array(
 		},
 	),
 	'courses-join'        => array(
-		'title'       => __( 'Join as a student or teacher', 'blocklify-ai' ),
+		'title'       => __( 'Join as a student or teacher', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'Your words on one side, the form to open an account on the other.', 'blocklify-ai' ),
+		'description' => __( 'Your words on one side, the form to open an account on the other.', 'mantrabrain-starter-sites' ),
 		'when'        => $has,
 		'needs'       => array( 'join' ),
 		'fields'      => array_merge( F::intro( 'Join', 'Your place is free', 'Open an account, choose a course and begin today.' ), array( 'who' => array( 'type' => 'choice', 'choices' => array( 'student', 'instructor' ), 'default' => 'student' ) ) ),
@@ -148,7 +148,7 @@ return array(
 
 			// The owner is signed in and would see no form.
 			if ( Library::is_marked() ) {
-				$note = $t->text( __( 'Visitors who are not signed in see the form here.', 'blocklify-ai' ) );
+				$note = $t->text( __( 'Visitors who are not signed in see the form here.', 'mantrabrain-starter-sites' ) );
 			}
 
 			return $t->section(
@@ -162,26 +162,26 @@ return array(
 		},
 	),
 	'courses-levels'      => array(
-		'title'       => __( 'Memberships', 'blocklify-ai' ),
+		'title'       => __( 'Memberships', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'The levels of Sikshya Pro with their prices and courses.', 'blocklify-ai' ),
+		'description' => __( 'The levels of Sikshya Pro with their prices and courses.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_code( 'sikshya_membership_levels' ),
 		'fields'      => F::intro( 'Membership', 'All courses, one price', '' ),
 		'render'      => static function ( $d, $t ) {
-			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:levels' ) ) ) ? $t->text( __( 'Your membership levels stand here once you have made them in Sikshya Pro. Until then visitors do not see this section.', 'blocklify-ai' ), 'm', true ) : '';
+			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:levels' ) ) ) ? $t->text( __( 'Your membership levels stand here once you have made them in Sikshya Pro. Until then visitors do not see this section.', 'mantrabrain-starter-sites' ), 'm', true ) : '';
 
 			return $t->section( $t->intro( $d, true ) . $note . Blocks::maybe( 'sikshya:levels' ) );
 		},
 	),
 	'courses-leaderboard' => array(
-		'title'       => __( 'Leaderboard', 'blocklify-ai' ),
+		'title'       => __( 'Leaderboard', 'mantrabrain-starter-sites' ),
 		'category'    => 'courses',
-		'description' => __( 'The most eager students, from Sikshya Pro.', 'blocklify-ai' ),
+		'description' => __( 'The most eager students, from Sikshya Pro.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_code( 'sikshya_leaderboard' ),
 		'tone'        => 'soft',
 		'fields'      => F::intro( 'Students', 'Who is ahead this week', '' ),
 		'render'      => static function ( $d, $t ) {
-			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:leaderboard' ) ) ) ? $t->text( __( 'The list stands here once students have points. Until then visitors do not see this section.', 'blocklify-ai' ) ) : '';
+			$note = Library::is_marked() && '' === trim( Others::draw( array( 'part' => 'sikshya:leaderboard' ) ) ) ? $t->text( __( 'The list stands here once students have points. Until then visitors do not see this section.', 'mantrabrain-starter-sites' ) ) : '';
 
 			return $t->section( $t->intro( $d ) . $note . Blocks::maybe( 'sikshya:leaderboard' ) );
 		},

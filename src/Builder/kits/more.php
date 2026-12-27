@@ -21,9 +21,9 @@ $shop = \Blocklify\Shop\Shop::active();
 
 return array(
 	'event'      => $kit(
-		__( 'Event or conference', 'blocklify-ai' ),
+		__( 'Event or conference', 'mantrabrain-starter-sites' ),
 		'event',
-		__( 'Date, programme, speakers, tickets and how to get there.', 'blocklify-ai' ),
+		__( 'Date, programme, speakers, tickets and how to get there.', 'mantrabrain-starter-sites' ),
 		'poster',
 		'event',
 		array(
@@ -47,9 +47,9 @@ return array(
 		$around( 'top-bar', 'Get a ticket', 'page:tickets', 'bottom-columns', array( '', 'dark' ) )
 	),
 	'practice'   => $kit(
-		__( 'Practice and health', 'blocklify-ai' ),
+		__( 'Practice and health', 'mantrabrain-starter-sites' ),
 		'health',
-		__( 'For doctors, dentists, therapists and vets: opening hours, services and how to get an appointment.', 'blocklify-ai' ),
+		__( 'For doctors, dentists, therapists and vets: opening hours, services and how to get an appointment.', 'mantrabrain-starter-sites' ),
 		'coast',
 		'practice',
 		array(
@@ -67,14 +67,14 @@ return array(
 			),
 			$page( 'services', 'Services', array( $s( 'hero-plain', array( 'title' => 'Services', 'text' => 'If you are not sure whether we are the right place, call us.' ) ), $s( 'services-list', array( 'eyebrow' => '', 'title' => '' ), '', true ), $s( 'faq-list', array( 'eyebrow' => '', 'title' => 'Questions before a visit', 'items' => $items( $reason, array( array( 'What should I bring?', 'Your insurance card, earlier letters and a list of the medicine you take.' ), array( 'What if I cannot come?', 'Tell us a day before, so that somebody else can have the time.' ), array( 'Can I come without an appointment?', 'Write here how you handle this.' ) ) ) ), 'soft', true ) ) ),
 			$page( 'team', 'Team', array( $s( 'hero-plain', array( 'title' => 'Our team', 'text' => 'Faces and names, so that you know who you will meet.' ) ), $s( 'team-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '' ), '', true ), $s( 'about-split', array( 'eyebrow' => 'The practice', 'title' => 'Quiet, bright and easy to reach', 'text' => 'Say here whether there is a lift, where to park, and how long people usually wait.', 'text2' => '', 'photo' => 'succulent', 'button' => '' ), 'soft', true ) ) ),
-			$page( 'contact', 'Appointment', array( $form( 'Appointment', array( 'title' => 'Ask for an appointment', 'text' => 'We write or call to confirm the time. Please leave medical details for the call or the visit.', 'button' => 'Ask for an appointment', 'thanks' => 'Thank you. We will call or write to you to confirm the day and the time.' ), array( array( 'person', 'Your name', true, true ), array( 'tel', 'Phone', true, true ), array( 'mail', 'Email', false ), array( 'radio', 'Have you been here before?', true, false, 'Yes<br>No' ), array( 'date', 'Which day suits you?', true, true ), array( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ) ) ), $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Other ways to reach us', 'text' => '' ), 'soft' ) ) ),
+			$page( 'contact', 'Appointment', array( $form( 'Appointment', array( 'title' => 'Ask for an appointment', 'text' => 'We write or call to confirm the time. Please leave medical details for the call or the visit.', 'button' => 'Ask for an appointment', 'thanks' => 'Thank you. We will call or write to you to confirm the day and the time.' ), array( array( 'person', 'Your name', true, true ), array( 'tel', 'Phone', true, true ), array( 'mail', 'Email', false ), array( 'radio', 'Have you been here before?', true, false, 'Yes<br>No' ), array( 'coming', 'Which day suits you?', true, true ), array( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ) ) ), $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'Other ways to reach us', 'text' => '' ), 'soft' ) ) ),
 		),
 		$around( 'top-contact', 'Appointment', 'page:contact', 'bottom-columns', array( '', 'soft' ) )
 	),
 	'club'       => $kit(
-		__( 'Club, community or charity', 'blocklify-ai' ),
+		__( 'Club, community or charity', 'mantrabrain-starter-sites' ),
 		'community',
-		__( 'What you stand for, dates, and an easy way to join or help.', 'blocklify-ai' ),
+		__( 'What you stand for, dates, and an easy way to join or help.', 'mantrabrain-starter-sites' ),
 		'garden',
 		'club',
 		array(
@@ -97,9 +97,9 @@ return array(
 		$around( 'top-bar', 'Join us', 'page:join', 'bottom-center', array( '', 'soft' ) )
 	),
 	'guesthouse' => $kit(
-		__( 'Guest house and rooms', 'blocklify-ai' ),
+		__( 'Guest house and rooms', 'mantrabrain-starter-sites' ),
 		'travel',
-		__( 'Rooms with prices, what is around, and a way to ask for free dates.', 'blocklify-ai' ),
+		__( 'Rooms with prices, what is around, and a way to ask for free dates.', 'mantrabrain-starter-sites' ),
 		'kitchen',
 		'guesthouse',
 		array(
@@ -116,14 +116,14 @@ return array(
 				'A small guest house: rooms, breakfast and what is around.'
 			),
 			$page( 'rooms', 'Rooms', array( $s( 'hero-plain', array( 'title' => 'Rooms and prices', 'text' => 'Breakfast, towels and internet are included.' ) ), $s( 'pricing-list', array( 'eyebrow' => '', 'title' => '', 'items' => $items( $price, array( array( 'The bright room', 'For two, with a table by the window', '$80' ), array( 'The garden room', 'For two, with a door of its own', '$95' ), array( 'The large room', 'For up to four', '$130' ) ) ) ), '', true ), $s( 'portfolio-wall', array( 'title' => 'A look inside' ), 'soft', true ) ) ),
-			$page( 'contact', 'Free dates', array( $form( 'Stay', array( 'title' => 'Ask for free dates', 'text' => 'We look whether the room is free and write to you.', 'button' => 'Ask for these dates', 'thanks' => 'Thank you. We look whether the room is free and write to you.' ), array( array( 'date', 'Day you arrive', true, true ), array( 'date', 'Day you leave', true, true ), array( 'amount', 'How many people?', true, true ), array( 'tel', 'Phone', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'Anything we should know?', false ) ) ), $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'How to find us', 'text' => '' ), 'soft' ) ) ),
+			$page( 'contact', 'Free dates', array( $form( 'Stay', array( 'title' => 'Ask for free dates', 'text' => 'We look whether the room is free and write to you.', 'button' => 'Ask for these dates', 'thanks' => 'Thank you. We look whether the room is free and write to you.' ), array( array( 'coming', 'Day you arrive', true, true ), array( 'coming', 'Day you leave', true, true ), array( 'amount', 'How many people?', true, true ), array( 'tel', 'Phone', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'Anything we should know?', false ) ) ), $s( 'contact-details', array( 'eyebrow' => '', 'title' => 'How to find us', 'text' => '' ), 'soft' ) ) ),
 		),
 		$around( 'top-center', 'Free dates', 'page:contact', 'bottom-columns', array( '', 'dark' ) )
 	),
 	'store'      => $kit(
-		__( 'Shop with many products', 'blocklify-ai' ),
+		__( 'Shop with many products', 'mantrabrain-starter-sites' ),
 		'store',
-		__( 'Categories, new, popular and reduced products on the front page. For a shop people come back to.', 'blocklify-ai' ),
+		__( 'Categories, new, popular and reduced products on the front page. For a shop people come back to.', 'mantrabrain-starter-sites' ),
 		'clear',
 		'store',
 		array(

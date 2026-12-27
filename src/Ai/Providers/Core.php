@@ -17,13 +17,13 @@ defined( 'ABSPATH' ) || exit;
 final class Core extends Provider {
 
 	public function label() {
-		return __( 'WordPress connectors', 'blocklify-ai' );
+		return __( 'WordPress connectors', 'mantrabrain-starter-sites' );
 	}
 
 	public function help() {
 		return $this->works()
-			? __( 'Uses the AI service that is connected to this WordPress under Settings > Connectors. No key is needed here.', 'blocklify-ai' )
-			: __( 'No AI service that can write text is connected to this WordPress yet. Connect one under Settings > Connectors.', 'blocklify-ai' );
+			? __( 'Uses the AI service that is connected to this WordPress under Settings > Connectors. No key is needed here.', 'mantrabrain-starter-sites' )
+			: __( 'No AI service that can write text is connected to this WordPress yet. Connect one under Settings > Connectors.', 'mantrabrain-starter-sites' );
 	}
 
 	public function key_url() {

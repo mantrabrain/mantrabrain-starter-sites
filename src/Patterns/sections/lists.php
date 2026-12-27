@@ -67,9 +67,9 @@ $list = static function ( $d, $t, $attrs, $center = false ) {
 
 return array(
 	'list-search'   => array(
-		'title'       => __( 'Whole list with search and filters', 'blocklify-ai' ),
+		'title'       => __( 'Whole list with search and filters', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'Everything in one place. People search, filter and sort, and can send each other the result.', 'blocklify-ai' ),
+		'description' => __( 'Everything in one place. People search, filter and sort, and can send each other the result.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( '', 'Find what fits you', '' ), $which, array( 'layout' => array( 'type' => 'choice', 'choices' => array( 'cards', 'rows', 'table' ), 'default' => 'cards' ) ), $count( '12' ), $order, $fields ),
 		'render'      => static function ( $d, $t ) use ( $list ) {
@@ -77,9 +77,9 @@ return array(
 		},
 	),
 	'list-filter'   => array(
-		'title'       => __( 'Whole list, filters above it', 'blocklify-ai' ),
+		'title'       => __( 'Whole list, filters above it', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'The same, with the search in one line above the entries.', 'blocklify-ai' ),
+		'description' => __( 'The same, with the search in one line above the entries.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( '', 'Have a look around', '' ), $which, array( 'layout' => array( 'type' => 'choice', 'choices' => array( 'cards', 'rows', 'table' ), 'default' => 'rows' ) ), $count( '12' ), $order, $fields ),
 		'render'      => static function ( $d, $t ) use ( $list ) {
@@ -87,9 +87,9 @@ return array(
 		},
 	),
 	'list-cards'    => array(
-		'title'       => __( 'Entries as cards', 'blocklify-ai' ),
+		'title'       => __( 'Entries as cards', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'The newest entries of a list, or of one category, with photo.', 'blocklify-ai' ),
+		'description' => __( 'The newest entries of a list, or of one category, with photo.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( 'New', 'Fresh in our list', '' ), $which, $group, $count( '6' ), $order, $fields, $button( 'See all' ) ),
 		'render'      => static function ( $d, $t ) use ( $list ) {
@@ -97,9 +97,9 @@ return array(
 		},
 	),
 	'list-featured' => array(
-		'title'       => __( 'Entries you recommend', 'blocklify-ai' ),
+		'title'       => __( 'Entries you recommend', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'One large and the others beside it. Only entries with a star, or the newest ones.', 'blocklify-ai' ),
+		'description' => __( 'One large and the others beside it. Only entries with a star, or the newest ones.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( 'Recommended', 'Worth a closer look', '' ), $which, array( 'star' => array( 'type' => 'toggle', 'default' => false ) ), $group, $count( '4' ), $fields, $button( 'See all' ) ),
@@ -108,9 +108,9 @@ return array(
 		},
 	),
 	'list-rows'     => array(
-		'title'       => __( 'Entries as rows', 'blocklify-ai' ),
+		'title'       => __( 'Entries as rows', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'One below the other: good for jobs, dates and everything with more text than photo.', 'blocklify-ai' ),
+		'description' => __( 'One below the other: good for jobs, dates and everything with more text than photo.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( '', 'What is there right now', '' ), array( 'list' => array( 'type' => 'list', 'default' => 'job' ) ), $group, $count( '6' ), $order, $fields, $button( 'See all' ) ),
 		'render'      => static function ( $d, $t ) use ( $list ) {
@@ -118,9 +118,9 @@ return array(
 		},
 	),
 	'list-table'    => array(
-		'title'       => __( 'Entries as a table', 'blocklify-ai' ),
+		'title'       => __( 'Entries as a table', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'All facts side by side, easy to compare. On a phone every entry becomes a small card.', 'blocklify-ai' ),
+		'description' => __( 'All facts side by side, easy to compare. On a phone every entry becomes a small card.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( '', 'Side by side', '' ), $which, $group, $count( '8' ), $order, $fields, $button( 'See all' ) ),
 		'render'      => static function ( $d, $t ) use ( $list ) {
@@ -128,9 +128,9 @@ return array(
 		},
 	),
 	'list-find'     => array(
-		'title'       => __( 'Large search field', 'blocklify-ai' ),
+		'title'       => __( 'Large search field', 'mantrabrain-starter-sites' ),
 		'category'    => 'lists',
-		'description' => __( 'For the top of a page. It leads to the whole list, with the categories below it.', 'blocklify-ai' ),
+		'description' => __( 'For the top of a page. It leads to the whole list, with the categories below it.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'needs'       => $needs,
 		'fields'      => array_merge( F::intro( '', 'What are you looking for?', '' ), $which ),

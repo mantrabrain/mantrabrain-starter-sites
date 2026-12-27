@@ -21,7 +21,7 @@ Kadence and Extendify have them, too.
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
 | Demo import | Live preview on three screens beside the import, a question before older demo content goes, the demo and your site to compare, undo |
 | Moving in | Pages of Elementor, Beaver Builder, Bricks, Divi, WPBakery and the block editor become sections, with the same addresses. Tested with real pages of Elementor 4.4.4 and Beaver Builder Lite; for Divi, Bricks and WPBakery only with stored examples of their format |
-| Undo | Says beforehand what goes, comes back and stays. Works in any order, and keeps what the owner changed |
+| Undo | Says beforehand what goes, comes back and stays, back to the theme from before a demo. Works in any order, and keeps what the owner changed |
 | Empty places | Sections without products, trips or entries hide from visitors until there is something to show |
 | With clients | A link to the draft without an account, with notes on each section |
 | Price | All of it is free. AI is paid to the provider |
@@ -38,7 +38,7 @@ Kadence and Extendify have them, too.
 | Loops over any content | Divi 5, Bricks, and the paid versions of Elementor, Breakdance, Kadence and Spectra | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by role, by a word in the link, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
-| Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 133 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Templates and add-ons | Elementor, Divi | 21 websites, 8 page templates and 109 kinds of sections with 133 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `blocklify_ai_form_sent` |
 | Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate, and the menus of header and footer follow the language of the page (tested with Polylang; the way for WPML is built, but not tested). Free words in the header, such as a button, and announcements have one language |
 | Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
@@ -51,6 +51,8 @@ Kadence and Extendify have them, too.
 - Icons, opening questions and effects under the mouse without a script (widgets elsewhere).
 - Menus with wide areas (Elementor Pro, Divi, Bricks), without a script: with the mouse, the keyboard and on phones.
 - Header and footer by page and by kind of page (theme builders of Elementor Pro, Divi, Bricks).
+- Header in rows with three places and footer in columns, arranged by pulling parts (header builders of Kadence and Blocksy). A ready layout
+  turns into its own arrangement, so nobody begins with an empty one. Less than a free canvas: no overlapping, no widths to the pixel.
 - Galleries, tables, notes, stars, bars and networks as parts of the free layout.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).

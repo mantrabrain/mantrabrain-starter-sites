@@ -21,8 +21,8 @@ class Guard extends Component {
 	render() {
 		return this.state.error ? (
 			<div className="bk-page">
-				<Notice kind="error" action={ <Button onClick={ () => window.location.reload() }>{ __( 'Reload', 'blocklify-ai' ) }</Button> }>
-					{ __( 'This screen stopped working. Your saved work is safe; reload the page to go on.', 'blocklify-ai' ) } <code>{ String( this.state.error.message || this.state.error ) }</code>
+				<Notice kind="error" action={ <Button onClick={ () => window.location.reload() }>{ __( 'Reload', 'mantrabrain-starter-sites' ) }</Button> }>
+					{ __( 'This screen stopped working. Your saved work is safe; reload the page to go on.', 'mantrabrain-starter-sites' ) } <code>{ String( this.state.error.message || this.state.error ) }</code>
 				</Notice>
 			</div>
 		) : this.props.children;
@@ -30,13 +30,13 @@ class Guard extends Component {
 }
 
 const tabs = [
-	[ '', __( 'Home', 'blocklify-ai' ) ],
-	[ 'websites', __( 'My websites', 'blocklify-ai' ) ],
-	[ 'sites', __( 'Starter sites', 'blocklify-ai' ) ],
-	boot.messages && [ 'messages', __( 'Messages', 'blocklify-ai' ) ],
-	[ 'history', __( 'History', 'blocklify-ai' ), 'import' ],
-	[ 'settings', __( 'Settings', 'blocklify-ai' ), 'manage' ],
-	[ 'help', __( 'Help', 'blocklify-ai' ) ],
+	[ '', __( 'Home', 'mantrabrain-starter-sites' ) ],
+	[ 'websites', __( 'My websites', 'mantrabrain-starter-sites' ) ],
+	[ 'sites', __( 'Starter sites', 'mantrabrain-starter-sites' ) ],
+	boot.messages && [ 'messages', __( 'Messages', 'mantrabrain-starter-sites' ) ],
+	[ 'history', __( 'History', 'mantrabrain-starter-sites' ), 'import' ],
+	[ 'settings', __( 'Settings', 'mantrabrain-starter-sites' ), 'manage' ],
+	[ 'help', __( 'Help', 'mantrabrain-starter-sites' ) ],
 ].filter( Boolean );
 
 const App = () => {
@@ -94,16 +94,16 @@ const App = () => {
 			{ ! full && (
 				<div className="bk-top">
 					<a className="bk-top__name" href="#/"><Logo />Blocklify</a>
-					<nav aria-label={ __( 'Blocklify', 'blocklify-ai' ) }>
+					<nav aria-label={ __( 'Blocklify', 'mantrabrain-starter-sites' ) }>
 						{ tabs.filter( allowed ).map( ( [ id, name ] ) => (
-							<a key={ id } href={ '#/' + id } aria-current={ screen === id ? 'page' : undefined }>{ name }{ id === 'messages' && unread > 0 && <b className="bk-count"><span aria-hidden="true">{ unread > 99 ? '99+' : unread }</span><span className="screen-reader-text">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</span></b> }</a>
+							<a key={ id } href={ '#/' + id } aria-current={ screen === id ? 'page' : undefined }>{ name }{ id === 'messages' && unread > 0 && <b className="bk-count"><span aria-hidden="true">{ unread > 99 ? '99+' : unread }</span><span className="screen-reader-text">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'mantrabrain-starter-sites' ), unread ) }</span></b> }</a>
 						) ) }
 					</nav>
 				</div>
 			) }
 			{ ! full && screen !== 'job' && <JobBar /> }
 			<Guard key={ screen + ( full ? rest[ 0 ] : '' ) }>{ closed
-				? <div className="bk-page"><Empty icon="lock" title={ closed[ 1 ] } action={ <Button href="#/">{ __( 'Home', 'blocklify-ai' ) }</Button> }>{ __( 'Only an administrator of this site can open this. Ask one if something should be different.', 'blocklify-ai' ) }</Empty></div>
+				? <div className="bk-page"><Empty icon="lock" title={ closed[ 1 ] } action={ <Button href="#/">{ __( 'Home', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Only an administrator of this site can open this. Ask one if something should be different.', 'mantrabrain-starter-sites' ) }</Empty></div>
 				: <Screen args={ rest } /> }</Guard>
 			<Toasts />
 		</div>

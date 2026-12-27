@@ -70,7 +70,7 @@ final class Guard {
 		}
 
 		return '<div class="cf-turnstile" data-sitekey="' . esc_attr( $key ) . '" data-size="flexible" data-theme="' . ( $is_dark ? 'dark' : 'light' ) . '"></div>'
-			. '<noscript><p class="bk-form__note">' . esc_html__( 'Please switch on JavaScript to send this form.', 'blocklify-ai' ) . '</p></noscript>';
+			. '<noscript><p class="bk-form__note">' . esc_html__( 'Please switch on JavaScript to send this form.', 'mantrabrain-starter-sites' ) . '</p></noscript>';
 	}
 
 	/**

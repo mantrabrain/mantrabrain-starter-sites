@@ -7,7 +7,7 @@
 	var wide = { width: '100%' };
 
 	function choose( many, now, done ) {
-		var frame = wp.media( { title: many ? __( 'Choose photos', 'blocklify-ai' ) : __( 'Choose a photo', 'blocklify-ai' ), library: { type: 'image' }, multiple: many ? 'add' : false } );
+		var frame = wp.media( { title: many ? __( 'Choose photos', 'mantrabrain-starter-sites' ) : __( 'Choose a photo', 'mantrabrain-starter-sites' ), library: { type: 'image' }, multiple: many ? 'add' : false } );
 		frame.on( 'open', function () {
 			frame.state().get( 'selection' ).add( now.map( function ( id ) {
 				var one = wp.media.attachment( id );
@@ -37,7 +37,7 @@
 					el( 'img', { src: images[ id ] || '', alt: '', style: { width: 72, height: 72, objectFit: 'cover', borderRadius: 4, display: 'block' } } ),
 					el( 'button', {
 						type: 'button',
-						'aria-label': __( 'Remove this photo', 'blocklify-ai' ) + ' ' + ( i + 1 ),
+						'aria-label': __( 'Remove this photo', 'mantrabrain-starter-sites' ) + ' ' + ( i + 1 ),
 						style: { position: 'absolute', top: 3, right: 3, width: 24, height: 24, border: 0, borderRadius: 12, background: '#1e1e1e', color: '#fff', cursor: 'pointer', lineHeight: '22px', padding: 0, fontSize: 16 },
 						onClick: function () {
 							set( ids.filter( function ( one ) {
@@ -49,7 +49,7 @@
 			} ) ) : null,
 			el( 'div', null, el( C.Button, { id: 'bk-f-' + props.field.key, variant: 'secondary', onClick: function () {
 				choose( many, ids, set );
-			} }, many ? ( ids.length ? __( 'Add or change photos', 'blocklify-ai' ) : __( 'Choose photos', 'blocklify-ai' ) ) : ( ids.length ? __( 'Change the photo', 'blocklify-ai' ) : __( 'Choose a photo', 'blocklify-ai' ) ) ) )
+			} }, many ? ( ids.length ? __( 'Add or change photos', 'mantrabrain-starter-sites' ) : __( 'Choose photos', 'mantrabrain-starter-sites' ) ) : ( ids.length ? __( 'Change the photo', 'mantrabrain-starter-sites' ) : __( 'Choose a photo', 'mantrabrain-starter-sites' ) ) ) )
 		);
 	}
 
@@ -103,7 +103,7 @@
 					props.onChange( field.key, value );
 				} } ) );
 			} ),
-			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Recommended', 'blocklify-ai' ), help: __( 'Stands in sections that show recommended entries.', 'blocklify-ai' ), checked: !! props.star, onChange: props.onStar } )
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Recommended', 'mantrabrain-starter-sites' ), help: __( 'Stands in sections that show recommended entries.', 'mantrabrain-starter-sites' ), checked: !! props.star, onChange: props.onStar } )
 		);
 	}
 

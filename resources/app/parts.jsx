@@ -5,7 +5,7 @@ import { Button, Dialog, Icon, Notice, Select, Text } from './ui.jsx';
 
 const NONE = 'none';
 export const isFrame = ( id ) => id === 'header' || id === 'footer';
-const words = { header: __( 'Header', 'blocklify-ai' ), footer: __( 'Footer', 'blocklify-ai' ) };
+const words = { header: __( 'Header', 'mantrabrain-starter-sites' ), footer: __( 'Footer', 'mantrabrain-starter-sites' ) };
 
 /* What the studio shows now: the open page, and a version that is worked on without belonging to that page. */
 export const here = { page: '', show: {} };
@@ -78,7 +78,7 @@ export const PartSelect = ( { doc, spot, which, label, change, onNew } ) => {
 			put( d, spot, which, key );
 		}, draw );
 		onNew?.( key, which );
-	} } options={ [ [ '', __( 'Standard', 'blocklify-ai' ) ], ...mine.map( ( p ) => [ p.key, p.name ] ), [ '+', __( 'New version, from this one', 'blocklify-ai' ) ], [ NONE, __( 'None', 'blocklify-ai' ) ] ] } />;
+	} } options={ [ [ '', __( 'Standard', 'mantrabrain-starter-sites' ) ], ...mine.map( ( p ) => [ p.key, p.name ] ), [ '+', __( 'New version, from this one', 'mantrabrain-starter-sites' ) ], [ NONE, __( 'None', 'mantrabrain-starter-sites' ) ] ] } />;
 };
 
 /* At the top of the panel of a header or footer. */
@@ -90,15 +90,15 @@ export const PartBar = ( { doc, which, change, setDialog, showPart } ) => {
 	const others = doc.pages.filter( ( p ) => ! p[ which ] ).length;
 	return <div className="bk-part">
 		{ trial
-			? <Notice action={ <Button small onClick={ () => showPart( '', which ) }>{ __( 'Done', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: 1: name of a version of the header, 2: title of a page */ __( 'You are changing "%1$s". The page "%2$s" keeps its own.', 'blocklify-ai' ), item.name, page?.title ) }</Notice>
-			: page && <PartSelect doc={ doc } spot={ { page: page.id } } which={ which } label={ sprintf( /* translators: %s: title of a page */ which === 'header' ? __( 'Header on "%s"', 'blocklify-ai' ) : __( 'Footer on "%s"', 'blocklify-ai' ), page.title ) } change={ change } /> }
-		{ item?.key && <Text label={ __( 'Name of this version', 'blocklify-ai' ) } value={ item.name } maxLength={ 60 } onChange={ ( v ) => change( ( d ) => {
+			? <Notice action={ <Button small onClick={ () => showPart( '', which ) }>{ __( 'Done', 'mantrabrain-starter-sites' ) }</Button> }>{ sprintf( /* translators: 1: name of a version of the header, 2: title of a page */ __( 'You are changing "%1$s". The page "%2$s" keeps its own.', 'mantrabrain-starter-sites' ), item.name, page?.title ) }</Notice>
+			: page && <PartSelect doc={ doc } spot={ { page: page.id } } which={ which } label={ sprintf( /* translators: %s: title of a page */ which === 'header' ? __( 'Header on "%s"', 'mantrabrain-starter-sites' ) : __( 'Footer on "%s"', 'mantrabrain-starter-sites' ), page.title ) } change={ change } /> }
+		{ item?.key && <Text label={ __( 'Name of this version', 'mantrabrain-starter-sites' ) } value={ item.name } maxLength={ 60 } onChange={ ( v ) => change( ( d ) => {
 			version( d, which, item.key ).name = v;
 		}, { key: 'part' + item.key } ) } /> }
-		<p className="bk-muted">{ ! item ? __( 'Nothing stands here on this page.', 'blocklify-ai' ) : item.key
-			? uses.length ? sprintf( /* translators: %s: titles of pages */ __( 'Used on: %s', 'blocklify-ai' ), uses.join( ', ' ) ) : __( 'Not used anywhere yet.', 'blocklify-ai' )
-			: sprintf( /* translators: %d: number of pages */ _n( 'The standard. A change shows on %d page and wherever nothing else is chosen.', 'The standard. A change shows on %d pages and wherever nothing else is chosen.', others, 'blocklify-ai' ), others ) }</p>
-		<Button small icon="layout-grid" onClick={ () => setDialog( { type: 'parts' } ) }>{ __( 'All pages at a glance', 'blocklify-ai' ) }</Button>
+		<p className="bk-muted">{ ! item ? __( 'Nothing stands here on this page.', 'mantrabrain-starter-sites' ) : item.key
+			? uses.length ? sprintf( /* translators: %s: titles of pages */ __( 'Used on: %s', 'mantrabrain-starter-sites' ), uses.join( ', ' ) ) : __( 'Not used anywhere yet.', 'mantrabrain-starter-sites' )
+			: sprintf( /* translators: %d: number of pages */ _n( 'The standard. A change shows on %d page and wherever nothing else is chosen.', 'The standard. A change shows on %d pages and wherever nothing else is chosen.', others, 'mantrabrain-starter-sites' ), others ) }</p>
+		<Button small icon="layout-grid" onClick={ () => setDialog( { type: 'parts' } ) }>{ __( 'All pages at a glance', 'mantrabrain-starter-sites' ) }</Button>
 	</div>;
 };
 
@@ -109,30 +109,30 @@ export const PartsDialog = ( { doc, change, onClose, showPart } ) => {
 		<th scope="row"><Icon name={ icon } size={ 15 } /><span>{ title }</span></th>
 		{ [ 'header', 'footer' ].map( ( which ) => <td key={ which }><PartSelect doc={ doc } spot={ spot } which={ which } label={ `${ words[ which ] }: ${ title }` } change={ change } /></td> ) }
 	</tr>;
-	return <Dialog title={ __( 'Header and footer, page by page', 'blocklify-ai' ) } onClose={ onClose } wide className="is-parts">
-		<p className="bk-muted">{ __( 'The standard stands everywhere. Choose something else where a page needs it: a quiet header for the checkout, none at all for a landing page.', 'blocklify-ai' ) }</p>
+	return <Dialog title={ __( 'Header and footer, page by page', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide className="is-parts">
+		<p className="bk-muted">{ __( 'The standard stands everywhere. Choose something else where a page needs it: a quiet header for the checkout, none at all for a landing page.', 'mantrabrain-starter-sites' ) }</p>
 		<table className="bk-spots">
-			<thead><tr><th scope="col">{ __( 'Pages', 'blocklify-ai' ) }</th><th scope="col">{ words.header }</th><th scope="col">{ words.footer }</th></tr></thead>
+			<thead><tr><th scope="col">{ __( 'Pages', 'mantrabrain-starter-sites' ) }</th><th scope="col">{ words.header }</th><th scope="col">{ words.footer }</th></tr></thead>
 			<tbody>{ doc.pages.map( ( p ) => row( p.id, { page: p.id }, p.title, p.home ? 'house' : 'file-text' ) ) }</tbody>
-			{ doc.scope === 'site' && <><thead><tr><th scope="col" colSpan="3">{ __( 'The rest of the site', 'blocklify-ai' ) }<small>{ __( 'Counts when you launch with "Use this design on the whole site".', 'blocklify-ai' ) }</small></th></tr></thead>
+			{ doc.scope === 'site' && <><thead><tr><th scope="col" colSpan="3">{ __( 'The rest of the site', 'mantrabrain-starter-sites' ) }<small>{ __( 'Counts when you launch with "Use this design on the whole site".', 'mantrabrain-starter-sites' ) }</small></th></tr></thead>
 				<tbody>{ Object.entries( boot.areas ).map( ( [ area, title ] ) => row( area, { area }, title, 'layers' ) ) }</tbody></> }
 		</table>
-		<h3>{ __( 'Versions', 'blocklify-ai' ) }</h3>
-		{ ! doc.parts?.length && <p className="bk-muted">{ __( 'There are none yet. Choose "New version, from this one" above.', 'blocklify-ai' ) }</p> }
+		<h3>{ __( 'Versions', 'mantrabrain-starter-sites' ) }</h3>
+		{ ! doc.parts?.length && <p className="bk-muted">{ __( 'There are none yet. Choose "New version, from this one" above.', 'mantrabrain-starter-sites' ) }</p> }
 		<ul className="bk-named">{ ( doc.parts || [] ).map( ( p ) => {
 			const uses = usesOf( doc, p );
 			return <li key={ p.key }>
 				<Icon name={ p.id === 'header' ? 'panel-top' : 'panel-bottom' } size={ 16 } />
-				<div><strong>{ p.name }</strong><small>{ words[ p.id ] }. { uses.length ? sprintf( __( 'Used on: %s', 'blocklify-ai' ), uses.join( ', ' ) ) : __( 'Not used anywhere yet.', 'blocklify-ai' ) }</small></div>
+				<div><strong>{ p.name }</strong><small>{ words[ p.id ] }. { uses.length ? sprintf( __( 'Used on: %s', 'mantrabrain-starter-sites' ), uses.join( ', ' ) ) : __( 'Not used anywhere yet.', 'mantrabrain-starter-sites' ) }</small></div>
 				{ remove === p.key
-					? <><Button small onClick={ () => setRemove( '' ) }>{ __( 'Keep it', 'blocklify-ai' ) }</Button><Button small kind="danger" onClick={ () => {
+					? <><Button small onClick={ () => setRemove( '' ) }>{ __( 'Keep it', 'mantrabrain-starter-sites' ) }</Button><Button small kind="danger" onClick={ () => {
 						delete here.show[ p.id ];
 						change( ( d ) => removePart( d, p.key ), { draw: [ p.id ] } );
-					} }>{ __( 'Remove', 'blocklify-ai' ) }</Button></>
+					} }>{ __( 'Remove', 'mantrabrain-starter-sites' ) }</Button></>
 					: <><Button small icon="pencil" onClick={ () => {
 						onClose();
 						showPart( p.key, p.id );
-					} }>{ __( 'Change', 'blocklify-ai' ) }</Button><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'blocklify-ai' ), p.name ) } onClick={ () => setRemove( p.key ) } /></> }
+					} }>{ __( 'Change', 'mantrabrain-starter-sites' ) }</Button><Button small kind="ghost" icon="trash-2" label={ sprintf( /* translators: %s: name */ __( 'Remove %s', 'mantrabrain-starter-sites' ), p.name ) } onClick={ () => setRemove( p.key ) } /></> }
 			</li>;
 		} ) }</ul>
 	</Dialog>;

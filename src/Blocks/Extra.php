@@ -47,20 +47,20 @@ final class Extra {
 
 		// What the list of blocks shows of them.
 		$examples = array(
-			'countdown' => array( 'day' => gmdate( 'Y-m-d', time() + 12 * DAY_IN_SECONDS ), 'label' => __( 'The sale ends in', 'blocklify-ai' ) ),
-			'map'       => array( 'address' => __( '12 Main Street, your town', 'blocklify-ai' ), 'height' => 260 ),
-			'share'     => array( 'label' => __( 'Share this page', 'blocklify-ai' ) ),
-			'contents'  => array( 'label' => __( 'On this page', 'blocklify-ai' ) ),
+			'countdown' => array( 'day' => gmdate( 'Y-m-d', time() + 12 * DAY_IN_SECONDS ), 'label' => __( 'The sale ends in', 'mantrabrain-starter-sites' ) ),
+			'map'       => array( 'address' => __( '12 Main Street, your town', 'mantrabrain-starter-sites' ), 'height' => 260 ),
+			'share'     => array( 'label' => __( 'Share this page', 'mantrabrain-starter-sites' ) ),
+			'contents'  => array( 'label' => __( 'On this page', 'mantrabrain-starter-sites' ) ),
 			'way'       => array(),
 		);
 
 		foreach (
 			array(
-				'countdown' => array( __( 'Countdown', 'blocklify-ai' ), __( 'Days, hours and minutes until something begins or ends.', 'blocklify-ai' ), 'clock', array( 'day' => $text, 'time' => $text, 'label' => $text, 'done' => $text, 'note' => $text, 'look' => $text, 'seconds' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'timer', 'sale', 'offer', 'event' ) ),
-				'map'       => array( __( 'Map', 'blocklify-ai' ), __( 'Shows where you are. The map is loaded when a visitor opens it, not before.', 'blocklify-ai' ), 'location-alt', array( 'address' => $text, 'zoom' => array( 'type' => 'number', 'default' => 15 ), 'height' => array( 'type' => 'number', 'default' => 380 ), 'link' => $text ), array( 'google', 'address', 'location' ) ),
-				'share'     => array( __( 'Share this page', 'blocklify-ai' ), __( 'Plain links to share the page. Nobody is followed.', 'blocklify-ai' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'icons' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
-				'contents'  => array( __( 'Contents of the page', 'blocklify-ai' ), __( 'Links to the headings of a long page or article.', 'blocklify-ai' ), 'editor-ol', array( 'label' => $text, 'deep' => array( 'type' => 'boolean', 'default' => false ) ), array( 'toc', 'table of contents', 'jump' ) ),
-				'way'       => array( __( 'Way to this page', 'blocklify-ai' ), __( 'Links to the front page and to what stands above this page, also known as breadcrumbs.', 'blocklify-ai' ), 'arrow-right-alt', array( 'textAlign' => $text ), array( 'breadcrumbs', 'path', 'navigation' ) ),
+				'countdown' => array( __( 'Countdown', 'mantrabrain-starter-sites' ), __( 'Days, hours and minutes until something begins or ends.', 'mantrabrain-starter-sites' ), 'clock', array( 'day' => $text, 'time' => $text, 'label' => $text, 'done' => $text, 'note' => $text, 'look' => $text, 'seconds' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'timer', 'sale', 'offer', 'event' ) ),
+				'map'       => array( __( 'Map', 'mantrabrain-starter-sites' ), __( 'Shows where you are. The map is loaded when a visitor opens it, not before.', 'mantrabrain-starter-sites' ), 'location-alt', array( 'address' => $text, 'zoom' => array( 'type' => 'number', 'default' => 15 ), 'height' => array( 'type' => 'number', 'default' => 380 ), 'link' => $text ), array( 'google', 'address', 'location' ) ),
+				'share'     => array( __( 'Share this page', 'mantrabrain-starter-sites' ), __( 'Plain links to share the page. Nobody is followed.', 'mantrabrain-starter-sites' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'icons' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
+				'contents'  => array( __( 'Contents of the page', 'mantrabrain-starter-sites' ), __( 'Links to the headings of a long page or article.', 'mantrabrain-starter-sites' ), 'editor-ol', array( 'label' => $text, 'deep' => array( 'type' => 'boolean', 'default' => false ) ), array( 'toc', 'table of contents', 'jump' ) ),
+				'way'       => array( __( 'Way to this page', 'mantrabrain-starter-sites' ), __( 'Links to the front page and to what stands above this page, also known as breadcrumbs.', 'mantrabrain-starter-sites' ), 'arrow-right-alt', array( 'textAlign' => $text ), array( 'breadcrumbs', 'path', 'navigation' ) ),
 			) as $name => $block
 		) {
 			register_block_type(
@@ -86,8 +86,8 @@ final class Extra {
 			'blocklify-ai/window',
 			array(
 				'api_version'           => 3,
-				'title'                 => __( 'Button that opens a window', 'blocklify-ai' ),
-				'description'           => __( 'A window with whatever you put into it, opened by a button: a form, a table of sizes, a video.', 'blocklify-ai' ),
+				'title'                 => __( 'Button that opens a window', 'mantrabrain-starter-sites' ),
+				'description'           => __( 'A window with whatever you put into it, opened by a button: a form, a table of sizes, a video.', 'mantrabrain-starter-sites' ),
 				'icon'                  => 'external',
 				'category'              => Group::SLUG,
 				'keywords'              => array( 'popup', 'modal', 'dialog', 'lightbox' ),
@@ -136,7 +136,7 @@ final class Extra {
 		};
 
 		/* translators: 1: number of stars, 2: most there can be */
-		$label = sprintf( __( '%1$d of %2$d stars', 'blocklify-ai' ), $full, $full + $empty );
+		$label = sprintf( __( '%1$d of %2$d stars', 'mantrabrain-starter-sites' ), $full, $full + $empty );
 
 		return $m[1] . '<span role="img" aria-label="' . esc_attr( $label ) . '">' . str_repeat( $star( 'currentColor' ), $full ) . str_repeat( $star( 'none' ), $empty ) . '</span>' . $m[4];
 	}
@@ -151,9 +151,16 @@ final class Extra {
 	 */
 	private static function wrap( $html, $more, $tag = 'div' ) {
 		// The studio draws these without a block around them.
-		$attrs = \WP_Block_Supports::$block_to_render ? get_block_wrapper_attributes( $more ) : implode( ' ', array_map( static function ( $name, $value ) {
-			return $name . '="' . esc_attr( $value ) . '"';
-		}, array_keys( $more ), $more ) );
+		$attrs = \WP_Block_Supports::$block_to_render ? get_block_wrapper_attributes( $more ) : implode(
+			' ',
+			array_map(
+				static function ( $name, $value ) {
+					return $name . '="' . esc_attr( $value ) . '"';
+				},
+				array_keys( $more ),
+				$more
+			)
+		);
 
 		return "<$tag $attrs>$html</$tag>";
 	}
@@ -193,14 +200,14 @@ final class Extra {
 		$here = Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
 
 		if ( ! $end ) {
-			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the settings of the countdown.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-count' ) ) : '';
+			return $here ? self::wrap( '<p>' . esc_html__( 'Choose a day in the settings of the countdown.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-count' ) ) : '';
 		}
 
 		$left = $end->getTimestamp() - time();
 		$done = '' !== $a['done'] ? '<p class="bk-count__done"' . ( $left > 0 ? ' hidden' : '' ) . '>' . wp_kses( $a['done'], 'data' ) . '</p>' : '';
 
 		if ( $left <= 0 ) {
-			return $done || ! $here ? ( $done ? self::wrap( $done, array( 'class' => 'bk-count' . self::side( $a ) ) ) : '' ) : self::wrap( '<p>' . esc_html__( 'This day is over, so visitors see nothing here.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-count' ) );
+			return $done || ! $here ? ( $done ? self::wrap( $done, array( 'class' => 'bk-count' . self::side( $a ) ) ) : '' ) : self::wrap( '<p>' . esc_html__( 'This day is over, so visitors see nothing here.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-count' ) );
 		}
 
 		wp_enqueue_script( self::SCRIPT );
@@ -233,13 +240,13 @@ final class Extra {
 	private static function unit( $i, $n ) {
 		switch ( $i ) {
 			case 0:
-				return _n( 'day', 'days', $n, 'blocklify-ai' );
+				return _n( 'day', 'days', $n, 'mantrabrain-starter-sites' );
 			case 1:
-				return _n( 'hour', 'hours', $n, 'blocklify-ai' );
+				return _n( 'hour', 'hours', $n, 'mantrabrain-starter-sites' );
 			case 2:
-				return _n( 'minute', 'minutes', $n, 'blocklify-ai' );
+				return _n( 'minute', 'minutes', $n, 'mantrabrain-starter-sites' );
 			default:
-				return _n( 'second', 'seconds', $n, 'blocklify-ai' );
+				return _n( 'second', 'seconds', $n, 'mantrabrain-starter-sites' );
 		}
 	}
 
@@ -264,18 +271,18 @@ final class Extra {
 		$address = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( array( '<br>', "\n" ), ' ', $a['address'] ) ) ) );
 
 		if ( '' === $address ) {
-			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the settings of the map.', 'blocklify-ai' ) . '</p>', array( 'class' => 'bk-map' ) ) : '';
+			return Library::is_marked() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? self::wrap( '<p>' . esc_html__( 'Write the address in the settings of the map.', 'mantrabrain-starter-sites' ) . '</p>', array( 'class' => 'bk-map' ) ) : '';
 		}
 
 		$src    = 'https://maps.google.com/maps?q=' . rawurlencode( $address ) . '&z=' . max( 3, min( 20, (int) $a['zoom'] ) ) . '&output=embed';
 		$height = max( 180, min( 900, (int) $a['height'] ) );
 		/* translators: %s: address */
-		$title = sprintf( __( 'Map: %s', 'blocklify-ai' ), $address );
+		$title = sprintf( __( 'Map: %s', 'mantrabrain-starter-sites' ), $address );
 
 		// A closed box loads no lazy frame. So no address of a visitor goes to Google before the click.
 		return self::wrap(
-			'<details style="--bk-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'blocklify-ai' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'blocklify-ai' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'blocklify-ai' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
-			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'blocklify-ai' ) . '</a></p>',
+			'<details style="--bk-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'mantrabrain-starter-sites' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'mantrabrain-starter-sites' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'mantrabrain-starter-sites' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
+			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'mantrabrain-starter-sites' ) . '</a></p>',
 			array( 'class' => 'bk-map' )
 		);
 	}
@@ -296,7 +303,7 @@ final class Extra {
 			'telegram'  => array( 'Telegram', 'https://t.me/share/url?url={url}&text={title}' ),
 			'pinterest' => array( 'Pinterest', 'https://www.pinterest.com/pin/create/button/?url={url}&description={title}' ),
 			'reddit'    => array( 'Reddit', 'https://www.reddit.com/submit?url={url}&title={title}' ),
-			'email'     => array( __( 'Email', 'blocklify-ai' ), 'mailto:?subject={title}&body={url}' ),
+			'email'     => array( __( 'Email', 'mantrabrain-starter-sites' ), 'mailto:?subject={title}&body={url}' ),
 		);
 	}
 
@@ -345,7 +352,7 @@ final class Extra {
 	 */
 	public static function contents( $a ) {
 		$a     = (array) $a + array( 'label' => '', 'deep' => false );
-		$label = '' !== $a['label'] ? wp_kses( $a['label'], 'data' ) : esc_html__( 'On this page', 'blocklify-ai' );
+		$label = '' !== $a['label'] ? wp_kses( $a['label'], 'data' ) : esc_html__( 'On this page', 'mantrabrain-starter-sites' );
 		$deep  = $a['deep'] ? 3 : 2;
 		$box   = static function ( $inner ) use ( $label ) {
 			return self::wrap( '<p>' . $label . '</p>' . $inner, array( 'class' => 'bk-contents', 'aria-label' => wp_strip_all_tags( $label ) ), 'nav' );
@@ -353,7 +360,7 @@ final class Extra {
 
 		// The block editor draws the real list itself; this is its picture in the list of blocks.
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return $box( '<ol><li>' . esc_html__( 'First heading', 'blocklify-ai' ) . '</li><li>' . esc_html__( 'Second heading', 'blocklify-ai' ) . '</li><li>' . esc_html__( 'Third heading', 'blocklify-ai' ) . '</li></ol>' );
+			return $box( '<ol><li>' . esc_html__( 'First heading', 'mantrabrain-starter-sites' ) . '</li><li>' . esc_html__( 'Second heading', 'mantrabrain-starter-sites' ) . '</li><li>' . esc_html__( 'Third heading', 'mantrabrain-starter-sites' ) . '</li></ol>' );
 		}
 		if ( doing_filter( 'the_content' ) ) {
 			return $box( "<!--bk:contents-$deep-->" );
@@ -487,7 +494,7 @@ final class Extra {
 			return array();
 		}
 
-		$steps = array( array( __( 'Home', 'blocklify-ai' ), home_url( '/' ) ) );
+		$steps = array( array( __( 'Home', 'mantrabrain-starter-sites' ), home_url( '/' ) ) );
 		$blog  = (int) get_option( 'page_for_posts' );
 		$news  = 'page' === get_option( 'show_on_front' ) && $blog && 'publish' === get_post_status( $blog ) ? array( array( get_the_title( $blog ), get_permalink( $blog ) ) ) : array();
 		$terms = static function ( $term ) {
@@ -532,11 +539,11 @@ final class Extra {
 			$steps   = array_merge( $steps, is_tax() ? array() : $news, $terms( $term ) );
 			$steps[] = array( $term->name, '' );
 		} elseif ( is_search() ) {
-			$steps[] = array( __( 'Search', 'blocklify-ai' ), '' );
+			$steps[] = array( __( 'Search', 'mantrabrain-starter-sites' ), '' );
 		} elseif ( is_home() ) {
-			$steps[] = array( $blog ? get_the_title( $blog ) : __( 'News', 'blocklify-ai' ), '' );
+			$steps[] = array( $blog ? get_the_title( $blog ) : __( 'News', 'mantrabrain-starter-sites' ), '' );
 		} elseif ( is_404() ) {
-			$steps[] = array( __( 'Not found', 'blocklify-ai' ), '' );
+			$steps[] = array( __( 'Not found', 'mantrabrain-starter-sites' ), '' );
 		} else {
 			$steps[] = array( wp_strip_all_tags( is_post_type_archive() ? post_type_archive_title( '', false ) : get_the_archive_title() ), '' );
 		}
@@ -550,7 +557,7 @@ final class Extra {
 	 */
 	public static function way( $a ) {
 		$here  = \Blocklify\Builder\Preview::is_on() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
-		$steps = (array) apply_filters( 'blocklify_ai_way', $here ? array( array( __( 'Home', 'blocklify-ai' ), '#' ), array( __( 'This page', 'blocklify-ai' ), '' ) ) : self::steps() );
+		$steps = (array) apply_filters( 'blocklify_ai_way', $here ? array( array( __( 'Home', 'mantrabrain-starter-sites' ), '#' ), array( __( 'This page', 'mantrabrain-starter-sites' ), '' ) ) : self::steps() );
 		$html  = '';
 
 		foreach ( $steps as $step ) {
@@ -558,7 +565,7 @@ final class Extra {
 			$html .= '<li>' . ( $step[1] ? '<a href="' . esc_url( $step[1] ) . '">' . $name . '</a>' : '<span aria-current="page">' . $name . '</span>' ) . '</li>';
 		}
 
-		return $html ? self::wrap( '<ol>' . $html . '</ol>', array( 'class' => 'bk-way' . self::side( (array) $a ), 'aria-label' => __( 'Way to this page', 'blocklify-ai' ) ), 'nav' ) : '';
+		return $html ? self::wrap( '<ol>' . $html . '</ol>', array( 'class' => 'bk-way' . self::side( (array) $a ), 'aria-label' => __( 'Way to this page', 'mantrabrain-starter-sites' ) ), 'nav' ) : '';
 	}
 
 	/*
@@ -611,7 +618,7 @@ final class Extra {
 		$is_back = preg_match( '/bk-form__(?:done|error)"/', $inside );
 		$id      = wp_unique_id( 'bk-window-' );
 		$button  = str_replace( $m[0], '<button type="button" popovertarget="' . $id . '" aria-haspopup="dialog"' . $link . '>' . $m[1] . '</button>', $button );
-		$close   = '<button type="button" class="bk-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . \Blocklify\Design\Classes::svg( 'x', 22 ) . '</button>';
+		$close   = '<button type="button" class="bk-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '">' . \Blocklify\Design\Classes::svg( 'x', 22 ) . '</button>';
 
 		return self::wrap(
 			$button . '<div class="bk-window__in" id="' . $id . '" role="dialog" aria-label="' . esc_attr( $name ) . '"' . ( $is_back ? '' : ' popover' ) . '>' . ( $is_back ? '' : $close ) . $inside . '</div>',

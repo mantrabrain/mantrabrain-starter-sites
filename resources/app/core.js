@@ -49,12 +49,12 @@ export const api = async ( method, path, data, options = {} ) => {
 		// Without a session WordPress knows nobody (401), or only the old key (403).
 		const out = code === 'rest_cookie_invalid_nonce' || error?.data?.status === 401;
 		const text = lost
-			? __( 'The site did not answer. Check your connection and try again.', 'blocklify-ai' )
+			? __( 'The site did not answer. Check your connection and try again.', 'mantrabrain-starter-sites' )
 			: code === 'invalid_json'
-				? __( 'The server stopped in the middle of the answer. Try again; if it happens again, the error log of the server says why.', 'blocklify-ai' )
+				? __( 'The server stopped in the middle of the answer. Try again; if it happens again, the error log of the server says why.', 'mantrabrain-starter-sites' )
 				: out
-					? __( 'You were signed out. Sign in again in another tab; this page can stay open.', 'blocklify-ai' )
-					: error.message || __( 'Something went wrong. Try again.', 'blocklify-ai' );
+					? __( 'You were signed out. Sign in again in another tab; this page can stay open.', 'mantrabrain-starter-sites' )
+					: error.message || __( 'Something went wrong. Try again.', 'mantrabrain-starter-sites' );
 		const nice = new Error( text );
 		nice.code = code;
 		nice.lost = lost || code === 'invalid_json';
@@ -165,13 +165,13 @@ export const toPlain = ( html ) => {
 
 /* Facts in the middle of a sentence: "Fill in: phone number, address". */
 export const factNames = {
-	name: __( 'name', 'blocklify-ai' ),
-	tagline: __( 'what you do', 'blocklify-ai' ),
-	phone: __( 'phone number', 'blocklify-ai' ),
-	email: __( 'email', 'blocklify-ai' ),
-	address: __( 'address', 'blocklify-ai' ),
-	hours: __( 'opening hours', 'blocklify-ai' ),
-	shop: __( 'address of the shop page', 'blocklify-ai' ),
+	name: __( 'name', 'mantrabrain-starter-sites' ),
+	tagline: __( 'what you do', 'mantrabrain-starter-sites' ),
+	phone: __( 'phone number', 'mantrabrain-starter-sites' ),
+	email: __( 'email', 'mantrabrain-starter-sites' ),
+	address: __( 'address', 'mantrabrain-starter-sites' ),
+	hours: __( 'opening hours', 'mantrabrain-starter-sites' ),
+	shop: __( 'address of the shop page', 'mantrabrain-starter-sites' ),
 };
 export const factList = ( facts ) => facts.map( ( f ) => factNames[ f ] || f ).join( ', ' );
 
@@ -193,7 +193,7 @@ export const toHtml = ( text ) => String( text || '' ).replace( /&/g, '&amp;' ).
 export const ago = ( time ) => {
 	const s = Math.max( 0, Date.now() / 1000 - time );
 	if ( s < 60 ) {
-		return __( 'just now', 'blocklify-ai' );
+		return __( 'just now', 'mantrabrain-starter-sites' );
 	}
 	const format = new Intl.RelativeTimeFormat( document.documentElement.lang || 'en', { numeric: 'auto' } );
 	const [ value, unit ] = s < 3600 ? [ s / 60, 'minute' ] : s < 86400 ? [ s / 3600, 'hour' ] : s < 2592000 ? [ s / 86400, 'day' ] : s < 31536000 ? [ s / 2592000, 'month' ] : [ s / 31536000, 'year' ];
@@ -201,21 +201,21 @@ export const ago = ( time ) => {
 };
 
 export const typeNames = {
-	business: __( 'Business', 'blocklify-ai' ),
-	store: __( 'Shop', 'blocklify-ai' ),
-	restaurant: __( 'Food', 'blocklify-ai' ),
-	wellness: __( 'Wellness', 'blocklify-ai' ),
-	portfolio: __( 'Portfolio', 'blocklify-ai' ),
-	trades: __( 'Trades', 'blocklify-ai' ),
-	education: __( 'Education', 'blocklify-ai' ),
-	travel: __( 'Travel', 'blocklify-ai' ),
-	health: __( 'Health', 'blocklify-ai' ),
-	event: __( 'Events', 'blocklify-ai' ),
-	community: __( 'Community', 'blocklify-ai' ),
-	magazine: __( 'News and magazine', 'blocklify-ai' ),
-	listing: __( 'Listings', 'blocklify-ai' ),
-	landing: __( 'Landing page', 'blocklify-ai' ),
-	blog: __( 'Blog', 'blocklify-ai' ),
+	business: __( 'Business', 'mantrabrain-starter-sites' ),
+	store: __( 'Shop', 'mantrabrain-starter-sites' ),
+	restaurant: __( 'Food', 'mantrabrain-starter-sites' ),
+	wellness: __( 'Wellness', 'mantrabrain-starter-sites' ),
+	portfolio: __( 'Portfolio', 'mantrabrain-starter-sites' ),
+	trades: __( 'Trades', 'mantrabrain-starter-sites' ),
+	education: __( 'Education', 'mantrabrain-starter-sites' ),
+	travel: __( 'Travel', 'mantrabrain-starter-sites' ),
+	health: __( 'Health', 'mantrabrain-starter-sites' ),
+	event: __( 'Events', 'mantrabrain-starter-sites' ),
+	community: __( 'Community', 'mantrabrain-starter-sites' ),
+	magazine: __( 'News and magazine', 'mantrabrain-starter-sites' ),
+	listing: __( 'Listings', 'mantrabrain-starter-sites' ),
+	landing: __( 'Landing page', 'mantrabrain-starter-sites' ),
+	blog: __( 'Blog', 'mantrabrain-starter-sites' ),
 };
 
 export { __, _n, sprintf };

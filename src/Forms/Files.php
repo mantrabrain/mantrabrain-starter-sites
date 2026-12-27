@@ -79,18 +79,18 @@ final class Files {
 		$code = is_array( $file ) && isset( $file['error'] ) && is_int( $file['error'] ) ? $file['error'] : UPLOAD_ERR_NO_FILE;
 
 		if ( UPLOAD_ERR_NO_FILE === $code ) {
-			return array( null, $need ? __( 'Choose a file.', 'blocklify-ai' ) : '' );
+			return array( null, $need ? __( 'Choose a file.', 'mantrabrain-starter-sites' ) : '' );
 		}
 
 		/* translators: %s: size, for example 5 MB */
-		$large = sprintf( __( 'This file is too large. The most is %s.', 'blocklify-ai' ), size_format( self::most() ) );
+		$large = sprintf( __( 'This file is too large. The most is %s.', 'mantrabrain-starter-sites' ), size_format( self::most() ) );
 
 		if ( in_array( $code, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
 			return array( null, $large );
 		}
 
 		if ( UPLOAD_ERR_OK !== $code || ! is_string( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
-			return array( null, __( 'The file did not arrive. Please try again.', 'blocklify-ai' ) );
+			return array( null, __( 'The file did not arrive. Please try again.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$size = (int) filesize( $file['tmp_name'] );
@@ -103,7 +103,7 @@ final class Files {
 		$type = wp_check_filetype( $name, self::types() );
 
 		if ( ! $size || ! $type['ext'] || ! self::is_really( $file['tmp_name'], $type['ext'] ) ) {
-			return array( null, __( 'This kind of file is not possible here. Send a PDF, a photo (JPG, PNG, WebP), a Word or OpenDocument file, or a text.', 'blocklify-ai' ) );
+			return array( null, __( 'This kind of file is not possible here. Send a PDF, a photo (JPG, PNG, WebP), a Word or OpenDocument file, or a text.', 'mantrabrain-starter-sites' ) );
 		}
 
 		return array( array( 'name' => mb_substr( $name, -120 ), 'temp' => $file['tmp_name'], 'size' => $size ), '' );
@@ -262,7 +262,7 @@ final class Files {
 		$plain = strlen( (string) $raw ) > 28 ? openssl_decrypt( substr( $raw, 28 ), self::CIPHER, self::secret(), OPENSSL_RAW_DATA, substr( $raw, 0, 12 ), substr( $raw, 12, 16 ) ) : false;
 
 		if ( false === $plain ) {
-			wp_die( esc_html__( 'This file is not here any more.', 'blocklify-ai' ), '', array( 'response' => 404, 'back_link' => true ) );
+			wp_die( esc_html__( 'This file is not here any more.', 'mantrabrain-starter-sites' ), '', array( 'response' => 404, 'back_link' => true ) );
 		}
 
 		while ( ob_get_level() ) {

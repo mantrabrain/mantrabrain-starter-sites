@@ -61,7 +61,7 @@ final class Tools {
 					'permission_callback' => static function () use ( $route ) {
 						return call_user_func( $route[3] )
 							? true
-							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => rest_authorization_required_code() ) );
+							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), array( 'status' => rest_authorization_required_code() ) );
 					},
 				)
 			);
@@ -91,7 +91,7 @@ final class Tools {
 		if ( ! $done['added'] ) {
 			return new \WP_Error(
 				'none',
-				$done['unknown'] ? __( 'No section in this file fits this site. Maybe they need a plugin that is not active here.', 'blocklify-ai' ) : ( count( Saved::all() ) >= Saved::MOST ? __( 'There is no more room. Remove a kept section first.', 'blocklify-ai' ) : __( 'There is no section in this file.', 'blocklify-ai' ) ),
+				$done['unknown'] ? __( 'No section in this file fits this site. Maybe they need a plugin that is not active here.', 'mantrabrain-starter-sites' ) : ( count( Saved::all() ) >= Saved::MOST ? __( 'There is no more room. Remove a kept section first.', 'mantrabrain-starter-sites' ) : __( 'There is no section in this file.', 'mantrabrain-starter-sites' ) ),
 				array( 'status' => 400 )
 			);
 		}
@@ -123,7 +123,7 @@ final class Tools {
 		$doc = Versions::get( $request['id'], $request['item'] );
 
 		if ( ! $doc ) {
-			return new \WP_Error( 'no_version', __( 'This version is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_version', __( 'This version is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$doc['facts'] = (object) $doc['facts'];
@@ -138,7 +138,7 @@ final class Tools {
 		$site = Sites::get( $request['id'] );
 
 		if ( ! $site ) {
-			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$name = sanitize_text_field( self::word( $request['name'] ) );

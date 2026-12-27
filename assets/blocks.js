@@ -100,7 +100,7 @@
 			} );
 		} );
 		/* So that the settings say "Icon", and not "Spacer". */
-		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'blocklify-ai' ), description: __( 'Choose another icon, how large it is, and its colour.', 'blocklify-ai' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
+		wp.blocks.registerBlockVariation( 'core/spacer', { name: 'blocklify-pic', title: __( 'Icon', 'mantrabrain-starter-sites' ), description: __( 'Choose another icon, how large it is, and its colour.', 'mantrabrain-starter-sites' ), icon: drawn( 'icon' ), scope: [], attributes: { className: 'bk-pic bk-pic-star' }, isActive: function ( a ) {
 			return !! iconOf( a.className );
 		} } );
 		wp.blocks.updateCategory && wp.blocks.updateCategory( 'blocklify', { icon: el( 'svg', { viewBox: '0 0 28 28', width: 20, height: 20, 'aria-hidden': true, focusable: false }, el( 'rect', { width: 28, height: 28, rx: 7, fill: '#0f7a55' } ), el( 'path', { d: 'M8.8 5h8.2a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4h-10.4a0.6 0.6 0 0 1-0.6-0.6v-4.6a2.8 2.8 0 0 1 2.8-2.8zM12.6 14h5.9a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1-4.5 4.5h-5.9a0.6 0.6 0 0 1-0.6-0.6v-7.8a0.6 0.6 0 0 1 0.6-0.6z', fill: '#fff' } ), el( 'path', { d: 'M6.6 14h3.8a0.6 0.6 0 0 1 0.6 0.6v7.8a0.6 0.6 0 0 1-0.6 0.6h-1.6a2.8 2.8 0 0 1-2.8-2.8v-5.6a0.6 0.6 0 0 1 0.6-0.6z', fill: '#ffc34d' } ) ) } );
@@ -108,8 +108,8 @@
 			return;
 		}
 		[
-			[ 'core/paragraph', 'text', __( 'Dynamic text', 'blocklify-ai' ), __( 'Phone, opening hours, date, author, a field of an entry: WordPress fills it in when the page is read.', 'blocklify-ai' ), { content: 'fact:phone' } ],
-			[ 'core/image', 'photo', __( 'Photo of the entry', 'blocklify-ai' ), __( 'Shows the photo of the article or product it stands on.', 'blocklify-ai' ), { url: 'entry:photo' } ],
+			[ 'core/paragraph', 'text', __( 'Dynamic text', 'mantrabrain-starter-sites' ), __( 'Phone, opening hours, date, author, a field of an entry: WordPress fills it in when the page is read.', 'mantrabrain-starter-sites' ), { content: 'fact:phone' } ],
+			[ 'core/image', 'photo', __( 'Photo of the entry', 'mantrabrain-starter-sites' ), __( 'Shows the photo of the article or product it stands on.', 'mantrabrain-starter-sites' ), { url: 'entry:photo' } ],
 		].forEach( function ( row ) {
 			var bindings = {};
 			Object.keys( row[ 4 ] ).forEach( function ( key ) {
@@ -191,7 +191,7 @@
 			}
 		} );
 		if ( about.fields.length ) {
-			groups[ __( 'Fields of the entry', 'blocklify-ai' ) ] = about.fields.map( function ( key ) {
+			groups[ __( 'Fields of the entry', 'mantrabrain-starter-sites' ) ] = about.fields.map( function ( key ) {
 				return [ 'field:' + key, key ];
 			} );
 		}
@@ -199,18 +199,18 @@
 	};
 	/* Attributes that can be filled, by block. */
 	var FILLED = {
-		'core/paragraph': [ [ 'content', __( 'Text', 'blocklify-ai' ), 'text' ] ],
-		'core/heading': [ [ 'content', __( 'Text', 'blocklify-ai' ), 'text' ] ],
-		'core/button': [ [ 'text', __( 'Text', 'blocklify-ai' ), 'text' ], [ 'url', __( 'Link', 'blocklify-ai' ), 'url' ] ],
-		'core/image': [ [ 'url', __( 'Picture', 'blocklify-ai' ), 'image' ] ],
+		'core/paragraph': [ [ 'content', __( 'Text', 'mantrabrain-starter-sites' ), 'text' ] ],
+		'core/heading': [ [ 'content', __( 'Text', 'mantrabrain-starter-sites' ), 'text' ] ],
+		'core/button': [ [ 'text', __( 'Text', 'mantrabrain-starter-sites' ), 'text' ], [ 'url', __( 'Link', 'mantrabrain-starter-sites' ), 'url' ] ],
+		'core/image': [ [ 'url', __( 'Picture', 'mantrabrain-starter-sites' ), 'image' ] ],
 	};
 
 	/* A fact nobody has written yet: visitors would see nothing. */
 	var Missing = function ( props ) {
 		var fact = { 'fact:call': 'fact:phone', 'fact:write': 'fact:email' }[ props.of ] || props.of;
 		return /^fact:/.test( fact || '' ) && ! about.now[ fact ] ? el( C.Notice, { status: 'warning', isDismissible: false },
-			wp.i18n.sprintf( /* translators: %s: for example Phone */ __( '%s: nothing is written yet, so visitors see nothing here.', 'blocklify-ai' ), labelOf( fact ) ), ' ',
-			about.facts ? el( 'a', { href: about.facts, target: '_blank', rel: 'noreferrer' }, __( 'Write it in the settings', 'blocklify-ai' ) ) : __( 'An administrator writes it in the settings of Blocklify.', 'blocklify-ai' )
+			wp.i18n.sprintf( /* translators: %s: for example Phone */ __( '%s: nothing is written yet, so visitors see nothing here.', 'mantrabrain-starter-sites' ), labelOf( fact ) ), ' ',
+			about.facts ? el( 'a', { href: about.facts, target: '_blank', rel: 'noreferrer' }, __( 'Write it in the settings', 'mantrabrain-starter-sites' ) ) : __( 'An administrator writes it in the settings of Blocklify.', 'mantrabrain-starter-sites' )
 		) : null;
 	};
 
@@ -253,7 +253,7 @@
 				el( C.SelectControl, mix( next, { label: row[ 1 ], value: args.key || '', onChange: function ( v ) {
 					set( row[ 0 ], v ? mix( args, { key: v } ) : null );
 				} } ),
-					el( 'option', { value: '' }, __( 'What I write here', 'blocklify-ai' ) ),
+					el( 'option', { value: '' }, __( 'What I write here', 'mantrabrain-starter-sites' ) ),
 					Object.keys( groups ).map( function ( name ) {
 						return el( 'optgroup', { key: name, label: name }, groups[ name ].map( function ( one ) {
 							return el( 'option', { key: one[ 0 ], value: one[ 0 ] }, one[ 1 ] );
@@ -261,21 +261,21 @@
 					} )
 				),
 				args.key && row[ 2 ] === 'text' ? el( Fragment, null,
-					word( 'before', __( 'Before it, such as "Price:"', 'blocklify-ai' ) ),
-					word( 'after', __( 'After it, such as "per person"', 'blocklify-ai' ) ),
-					word( 'other', __( 'When there is none', 'blocklify-ai' ) )
+					word( 'before', __( 'Before it, such as "Price:"', 'mantrabrain-starter-sites' ) ),
+					word( 'after', __( 'After it, such as "per person"', 'mantrabrain-starter-sites' ) ),
+					word( 'other', __( 'When there is none', 'mantrabrain-starter-sites' ) )
 				) : null,
 				el( Missing, { of: args.key } )
 			);
 		} );
-		return el( C.PanelBody, { title: __( 'Dynamic data', 'blocklify-ai' ), initialOpen: isOn }, rows, el( 'p', { style: { margin: 0, color: '#757575', fontSize: 12 } }, props.name === 'core/paragraph' || props.name === 'core/heading' ? __( 'WordPress fills it in when the page is read. For one word in a sentence, use "Dynamic word" in the toolbar.', 'blocklify-ai' ) : __( 'WordPress fills it in when the page is read.', 'blocklify-ai' ) ) );
+		return el( C.PanelBody, { title: __( 'Dynamic data', 'mantrabrain-starter-sites' ), initialOpen: isOn }, rows, el( 'p', { style: { margin: 0, color: '#757575', fontSize: 12 } }, props.name === 'core/paragraph' || props.name === 'core/heading' ? __( 'WordPress fills it in when the page is read. For one word in a sentence, use "Dynamic word" in the toolbar.', 'mantrabrain-starter-sites' ) : __( 'WordPress fills it in when the page is read.', 'mantrabrain-starter-sites' ) ) );
 	};
 
 	/* One word in a sentence. */
 	var R = wp.richText;
 	var WORD = 'blocklify-ai/word';
 	R.registerFormatType( WORD, {
-		title: __( 'Dynamic word', 'blocklify-ai' ),
+		title: __( 'Dynamic word', 'mantrabrain-starter-sites' ),
 		tagName: 'span',
 		className: 'bk-data',
 		attributes: { key: 'data-bk-data', other: 'data-bk-other' },
@@ -313,7 +313,7 @@
 			/* Without the plugin this stays in the text, so the name of somebody who writes does not belong there. */
 			var put = function ( key, other ) {
 				var where = range();
-				var words = key === 'visitor:name' ? other || __( 'friend', 'blocklify-ai' ) : sample( key, wp.data.select, context ) || other || labelOf( key );
+				var words = key === 'visitor:name' ? other || __( 'friend', 'mantrabrain-starter-sites' ) : sample( key, wp.data.select, context ) || other || labelOf( key );
 				var attributes = { key: key };
 				if ( other ) {
 					attributes.other = other;
@@ -332,40 +332,40 @@
 				props.onChange( R.applyFormat( props.value, { type: WORD, attributes: attributes }, where[ 0 ], where[ 1 ] ) );
 			};
 			return el( Fragment, null,
-				el( E.RichTextToolbarButton, { icon: svg( about.drawn.data, 20 ), title: __( 'Dynamic word', 'blocklify-ai' ), isActive: props.isActive, onClick: function () {
+				el( E.RichTextToolbarButton, { icon: svg( about.drawn.data, 20 ), title: __( 'Dynamic word', 'mantrabrain-starter-sites' ), isActive: props.isActive, onClick: function () {
 					draft[ 1 ]( { key: '', other: '' } );
 					state[ 1 ]( ! state[ 0 ] );
 				} } ),
 				state[ 0 ] && el( C.Popover, { anchor: anchor, placement: 'bottom-start', offset: 8, onClose: function () {
 					state[ 1 ]( false );
 				} }, el( 'div', { style: { width: 280, padding: 16, display: 'grid', gap: 16 } },
-					el( C.SelectControl, mix( next, { label: __( 'What stands here', 'blocklify-ai' ), value: props.isActive ? now.key || '' : draft[ 0 ].key, onChange: function ( v ) {
+					el( C.SelectControl, mix( next, { label: __( 'What stands here', 'mantrabrain-starter-sites' ), value: props.isActive ? now.key || '' : draft[ 0 ].key, onChange: function ( v ) {
 						if ( props.isActive ) {
 							v && put( v, now.other );
 						} else {
 							draft[ 1 ]( mix( draft[ 0 ], { key: v } ) );
 						}
 					} } ),
-						el( 'option', { value: '' }, __( 'Choose one', 'blocklify-ai' ) ),
+						el( 'option', { value: '' }, __( 'Choose one', 'mantrabrain-starter-sites' ) ),
 						Object.keys( groups ).map( function ( name ) {
 							return el( 'optgroup', { key: name, label: name }, groups[ name ].map( function ( one ) {
 								return el( 'option', { key: one[ 0 ], value: one[ 0 ] }, one[ 1 ] );
 							} ) );
 						} )
 					),
-					text( __( 'When there is none', 'blocklify-ai' ), props.isActive ? now.other || '' : draft[ 0 ].other, props.isActive ? change : function ( v ) {
+					text( __( 'When there is none', 'mantrabrain-starter-sites' ), props.isActive ? now.other || '' : draft[ 0 ].other, props.isActive ? change : function ( v ) {
 						draft[ 1 ]( mix( draft[ 0 ], { other: v } ) );
-					}, { help: __( 'For example "friend" in place of a name.', 'blocklify-ai' ) } ),
+					}, { help: __( 'For example "friend" in place of a name.', 'mantrabrain-starter-sites' ) } ),
 					el( Missing, { of: props.isActive ? now.key : draft[ 0 ].key } ),
 					! props.isActive && el( C.Button, { variant: 'primary', disabled: ! draft[ 0 ].key, accessibleWhenDisabled: true, onClick: function () {
 						put( draft[ 0 ].key, draft[ 0 ].other );
-					} }, __( 'Insert', 'blocklify-ai' ) ),
+					} }, __( 'Insert', 'mantrabrain-starter-sites' ) ),
 					props.isActive && el( C.Button, { variant: 'secondary', isDestructive: true, onClick: function () {
 						var where = range();
 						props.onChange( R.remove( props.value, where[ 0 ], where[ 1 ] ) );
 						state[ 1 ]( false );
 						props.onFocus();
-					} }, __( 'Remove', 'blocklify-ai' ) )
+					} }, __( 'Remove', 'mantrabrain-starter-sites' ) )
 				) )
 			);
 		},
@@ -374,7 +374,7 @@
 	/* ---- Small blocks ---- */
 
 	var Nothing = function () {
-		return el( C.Placeholder, { icon: svg( about.drawn.note ), label: __( 'Visitors see nothing here', 'blocklify-ai' ), instructions: __( 'What this block shows is empty or not here any more. Choose something else in its settings.', 'blocklify-ai' ) } );
+		return el( C.Placeholder, { icon: svg( about.drawn.note ), label: __( 'Visitors see nothing here', 'mantrabrain-starter-sites' ), instructions: __( 'What this block shows is empty or not here any more. Choose something else in its settings.', 'mantrabrain-starter-sites' ) } );
 	};
 	/* An empty block asks for the one thing it needs. */
 	var Ask = function ( props ) {
@@ -385,7 +385,7 @@
 		};
 		return el( C.Placeholder, { icon: svg( about.drawn[ props.icon ] ), label: props.title, instructions: props.about }, el( 'form', { onSubmit: give, style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end', width: '100%' } },
 			el( 'div', { style: { flex: '1 1 220px', maxWidth: 420 } }, text( props.label, state[ 0 ], state[ 1 ], props.more ) ),
-			el( C.Button, { type: 'submit', variant: 'primary', __next40pxDefaultSize: true, disabled: ! state[ 0 ].trim(), accessibleWhenDisabled: true }, __( 'Show it', 'blocklify-ai' ) )
+			el( C.Button, { type: 'submit', variant: 'primary', __next40pxDefaultSize: true, disabled: ! state[ 0 ].trim(), accessibleWhenDisabled: true }, __( 'Show it', 'mantrabrain-starter-sites' ) )
 		) );
 	};
 	var small = function ( name, saved, fields, empty ) {
@@ -420,17 +420,17 @@
 		return a.note ? el( 'p', null, a.note ) : null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Day', 'blocklify-ai' ), a.day, set( 'day', countNote ), { type: 'date' } ),
-			text( __( 'Time', 'blocklify-ai' ), a.time, set( 'time' ), { type: 'time', help: __( 'Empty is midnight. It follows the clock of your site.', 'blocklify-ai' ) } ),
-			text( __( 'Text above', 'blocklify-ai' ), a.label, set( 'label', countNote ) ),
-			text( __( 'Text when it is over', 'blocklify-ai' ), a.done, set( 'done' ), { help: __( 'Empty: the countdown goes away.', 'blocklify-ai' ) } ),
-			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Numbers in boxes', 'blocklify-ai' ), checked: a.look === 'boxes', onChange: function ( on ) {
+			text( __( 'Day', 'mantrabrain-starter-sites' ), a.day, set( 'day', countNote ), { type: 'date' } ),
+			text( __( 'Time', 'mantrabrain-starter-sites' ), a.time, set( 'time' ), { type: 'time', help: __( 'Empty is midnight. It follows the clock of your site.', 'mantrabrain-starter-sites' ) } ),
+			text( __( 'Text above', 'mantrabrain-starter-sites' ), a.label, set( 'label', countNote ) ),
+			text( __( 'Text when it is over', 'mantrabrain-starter-sites' ), a.done, set( 'done' ), { help: __( 'Empty: the countdown goes away.', 'mantrabrain-starter-sites' ) } ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Numbers in boxes', 'mantrabrain-starter-sites' ), checked: a.look === 'boxes', onChange: function ( on ) {
 				set( 'look' )( on ? 'boxes' : '' );
 			} } ),
-			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Seconds, too', 'blocklify-ai' ), checked: a.seconds, onChange: set( 'seconds' ) } )
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Seconds, too', 'mantrabrain-starter-sites' ), checked: a.seconds, onChange: set( 'seconds' ) } )
 		);
 	}, function ( a, set ) {
-		return a.day ? null : el( Ask, { icon: 'countdown', title: __( 'Countdown', 'blocklify-ai' ), about: __( 'Until which day does it count?', 'blocklify-ai' ), label: __( 'Day', 'blocklify-ai' ), more: { type: 'date' }, onGive: set( 'day', countNote ) } );
+		return a.day ? null : el( Ask, { icon: 'countdown', title: __( 'Countdown', 'mantrabrain-starter-sites' ), about: __( 'Until which day does it count?', 'mantrabrain-starter-sites' ), label: __( 'Day', 'mantrabrain-starter-sites' ), more: { type: 'date' }, onGive: set( 'day', countNote ) } );
 	} );
 	var mapLink = function ( b ) {
 		return { link: b.address.trim() ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent( b.address.trim() ) : '' };
@@ -439,20 +439,20 @@
 		return a.link ? el( 'p', null, el( 'a', { href: a.link }, a.address ) ) : null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Address', 'blocklify-ai' ), a.address, set( 'address', mapLink ) ),
-			el( C.RangeControl, mix( next, { label: __( 'Zoom', 'blocklify-ai' ), min: 3, max: 20, value: a.zoom, onChange: set( 'zoom' ) } ) ),
-			el( C.RangeControl, mix( next, { label: __( 'Height', 'blocklify-ai' ), min: 180, max: 900, step: 10, value: a.height, onChange: set( 'height' ) } ) )
+			text( __( 'Address', 'mantrabrain-starter-sites' ), a.address, set( 'address', mapLink ) ),
+			el( C.RangeControl, mix( next, { label: __( 'Zoom', 'mantrabrain-starter-sites' ), min: 3, max: 20, value: a.zoom, onChange: set( 'zoom' ) } ) ),
+			el( C.RangeControl, mix( next, { label: __( 'Height', 'mantrabrain-starter-sites' ), min: 180, max: 900, step: 10, value: a.height, onChange: set( 'height' ) } ) )
 		);
 	}, function ( a, set ) {
-		return a.address.trim() ? null : el( Ask, { icon: 'map', title: __( 'Map', 'blocklify-ai' ), about: __( 'Write the address as you would write it on a letter.', 'blocklify-ai' ), label: __( 'Address', 'blocklify-ai' ), onGive: set( 'address', mapLink ) } );
+		return a.address.trim() ? null : el( Ask, { icon: 'map', title: __( 'Map', 'mantrabrain-starter-sites' ), about: __( 'Write the address as you would write it on a letter.', 'mantrabrain-starter-sites' ), label: __( 'Address', 'mantrabrain-starter-sites' ), onGive: set( 'address', mapLink ) } );
 	} );
 	small( 'share', function () {
 		return null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Text before the links', 'blocklify-ai' ), a.label, set( 'label' ) ),
-			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Signs in place of names', 'blocklify-ai' ), checked: a.icons, onChange: set( 'icons' ) } ),
-			el( 'fieldset', null, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'Share on', 'blocklify-ai' ) ), about.networks.map( function ( n ) {
+			text( __( 'Text before the links', 'mantrabrain-starter-sites' ), a.label, set( 'label' ) ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Signs in place of names', 'mantrabrain-starter-sites' ), checked: a.icons, onChange: set( 'icons' ) } ),
+			el( 'fieldset', null, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'Share on', 'mantrabrain-starter-sites' ) ), about.networks.map( function ( n ) {
 				return el( C.CheckboxControl, { __nextHasNoMarginBottom: true, key: n.value, label: n.label, checked: a.to.indexOf( n.value ) > -1, onChange: function ( on ) {
 					set( 'to' )( on ? a.to.concat( n.value ) : a.to.filter( function ( x ) {
 						return x !== n.value;
@@ -461,7 +461,7 @@
 			} ) )
 		);
 	}, function ( a ) {
-		return a.to.length ? null : el( C.Placeholder, { icon: svg( about.drawn.share ), label: __( 'Share this page', 'blocklify-ai' ), instructions: __( 'Tick at least one network in the settings. Until then visitors see nothing here.', 'blocklify-ai' ) } );
+		return a.to.length ? null : el( C.Placeholder, { icon: svg( about.drawn.share ), label: __( 'Share this page', 'mantrabrain-starter-sites' ), instructions: __( 'Tick at least one network in the settings. Until then visitors see nothing here.', 'mantrabrain-starter-sites' ) } );
 	} );
 	/* The headings of the page as they are now. */
 	var Headings = function ( props ) {
@@ -488,18 +488,18 @@
 				rows.push( [ one.slice( 1 ), [] ] );
 			}
 		} );
-		return el( 'div', { className: 'bk-contents' }, el( 'p', null, props.a.label || __( 'On this page', 'blocklify-ai' ) ), rows.length ? el( 'ol', null, rows.map( function ( row, i ) {
+		return el( 'div', { className: 'bk-contents' }, el( 'p', null, props.a.label || __( 'On this page', 'mantrabrain-starter-sites' ) ), rows.length ? el( 'ol', null, rows.map( function ( row, i ) {
 			return el( 'li', { key: i }, el( 'a', null, row[ 0 ] ), row[ 1 ].length > 0 && el( 'ul', null, row[ 1 ].map( function ( one, n ) {
 				return el( 'li', { key: n }, el( 'a', null, one ) );
 			} ) ) );
-		} ) ) : el( 'p', { style: { fontWeight: 400 } }, __( 'The headings of the page stand here. As long as there are none, visitors do not see this box.', 'blocklify-ai' ) ) );
+		} ) ) : el( 'p', { style: { fontWeight: 400 } }, __( 'The headings of the page stand here. As long as there are none, visitors do not see this box.', 'mantrabrain-starter-sites' ) ) );
 	};
 	small( 'contents', function () {
 		return null;
 	}, function ( a, set ) {
 		return el( Fragment, null,
-			text( __( 'Title', 'blocklify-ai' ), a.label, set( 'label' ), { placeholder: __( 'On this page', 'blocklify-ai' ) } ),
-			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Smaller headings, too', 'blocklify-ai' ), checked: a.deep, onChange: set( 'deep' ) } )
+			text( __( 'Title', 'mantrabrain-starter-sites' ), a.label, set( 'label' ), { placeholder: __( 'On this page', 'mantrabrain-starter-sites' ) } ),
+			el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Smaller headings, too', 'mantrabrain-starter-sites' ), checked: a.deep, onChange: set( 'deep' ) } )
 		);
 	}, function ( a ) {
 		return el( Headings, { a: a } );
@@ -508,7 +508,7 @@
 	small( 'way', function () {
 		return null;
 	}, function () {
-		return el( 'p', null, __( 'It fills itself in on every page. The front page does not show it.', 'blocklify-ai' ) );
+		return el( 'p', null, __( 'It fills itself in on every page. The front page does not show it.', 'mantrabrain-starter-sites' ) );
 	} );
 
 	/* The first block is the button, the rest stands in the window. */
@@ -517,14 +517,14 @@
 			var box = E.useBlockProps( { className: 'bk-window is-edited' } );
 			return el( Fragment, null,
 				el( E.InspectorControls, null, el( C.PanelBody, null,
-					text( __( 'Name of the window', 'blocklify-ai' ), props.attributes.name, function ( v ) {
+					text( __( 'Name of the window', 'mantrabrain-starter-sites' ), props.attributes.name, function ( v ) {
 						props.setAttributes( { name: v } );
-					}, { help: __( 'Read aloud when it opens. Empty: the words on the button.', 'blocklify-ai' ) } )
+					}, { help: __( 'Read aloud when it opens. Empty: the words on the button.', 'mantrabrain-starter-sites' ) } )
 				) ),
 				el( 'div', E.useInnerBlocksProps( box, { template: [
-					[ 'core/buttons', { lock: { remove: true, move: true } }, [ [ 'core/button', { text: __( 'More about it', 'blocklify-ai' ) } ] ] ],
-					[ 'core/heading', { level: 3, placeholder: __( 'Title of the window', 'blocklify-ai' ) } ],
-					[ 'core/paragraph', { placeholder: __( 'What stands in the window. Put any block here, for example a form.', 'blocklify-ai' ) } ],
+					[ 'core/buttons', { lock: { remove: true, move: true } }, [ [ 'core/button', { text: __( 'More about it', 'mantrabrain-starter-sites' ) } ] ] ],
+					[ 'core/heading', { level: 3, placeholder: __( 'Title of the window', 'mantrabrain-starter-sites' ) } ],
+					[ 'core/paragraph', { placeholder: __( 'What stands in the window. Put any block here, for example a form.', 'mantrabrain-starter-sites' ) } ],
 				] } ) )
 			);
 		},
@@ -539,9 +539,9 @@
 		var known = about.parts.some( function ( one ) {
 			return one.value === a.part;
 		} );
-		return el( C.SelectControl, mix( next, { label: __( 'What it shows', 'blocklify-ai' ), value: a.part, options: [ { value: '', label: __( 'Choose one', 'blocklify-ai' ) } ].concat( a.part && ! known ? [ { value: a.part, label: a.part } ] : [], about.parts ), onChange: set( 'part' ), help: about.parts.length ? '' : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'blocklify-ai' ) } ) );
+		return el( C.SelectControl, mix( next, { label: __( 'What it shows', 'mantrabrain-starter-sites' ), value: a.part, options: [ { value: '', label: __( 'Choose one', 'mantrabrain-starter-sites' ) } ].concat( a.part && ! known ? [ { value: a.part, label: a.part } ] : [], about.parts ), onChange: set( 'part' ), help: about.parts.length ? '' : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'mantrabrain-starter-sites' ) } ) );
 	}, function ( a ) {
-		return a.part ? null : el( C.Placeholder, { icon: svg( about.drawn.plugin ), label: __( 'From another plugin', 'blocklify-ai' ), instructions: about.parts.length ? __( 'Choose the form or the list in the settings of the block.', 'blocklify-ai' ) : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'blocklify-ai' ) } );
+		return a.part ? null : el( C.Placeholder, { icon: svg( about.drawn.plugin ), label: __( 'From another plugin', 'mantrabrain-starter-sites' ), instructions: about.parts.length ? __( 'Choose the form or the list in the settings of the block.', 'mantrabrain-starter-sites' ) : __( 'No plugin with forms is active here. The block "Form" of Blocklify needs none.', 'mantrabrain-starter-sites' ) } );
 	} );
 
 	/* ---- More settings for blocks of WordPress ---- */
@@ -574,12 +574,12 @@
 			return new Date( v.replace( /^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3' ) + 'T12:00:00Z' ).toLocaleDateString( document.documentElement.lang || undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' } );
 		};
 		var words = [];
-		when.from && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'from %s', 'blocklify-ai' ), date( when.from ) ) );
-		when.until && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'until %s', 'blocklify-ai' ), date( when.until ) ) );
+		when.from && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'from %s', 'mantrabrain-starter-sites' ), date( when.from ) ) );
+		when.until && words.push( wp.i18n.sprintf( /* translators: %s: day */ __( 'until %s', 'mantrabrain-starter-sites' ), date( when.until ) ) );
 		when.days && words.push( when.days.split( '' ).map( function ( n ) {
 			return new Intl.DateTimeFormat( document.documentElement.lang || undefined, { weekday: 'short', timeZone: 'UTC' } ).format( new Date( Date.UTC( 2024, 0, n ) ) );
 		} ).join( ', ' ) );
-		when.who && words.push( when.who === 'in' ? __( 'logged in', 'blocklify-ai' ) : __( 'not logged in', 'blocklify-ai' ) );
+		when.who && words.push( when.who === 'in' ? __( 'logged in', 'mantrabrain-starter-sites' ) : __( 'not logged in', 'mantrabrain-starter-sites' ) );
 		return words.join( ' · ' );
 	};
 	var isNever = function ( when ) {
@@ -599,24 +599,24 @@
 			}, { type: 'date' } );
 		};
 		var days = when.days || '1234567';
-		return el( C.PanelBody, { title: __( 'When it is shown', 'blocklify-ai' ), initialOpen: Object.keys( when ).length > 0 },
-			isNever( when ) && el( C.Notice, { status: 'warning', isDismissible: false }, __( 'Like this nobody ever sees it: the last day is before the first one.', 'blocklify-ai' ) ),
-			date( 'from', __( 'From', 'blocklify-ai' ) ),
-			date( 'until', __( 'Until, that day included', 'blocklify-ai' ) ),
-			el( 'fieldset', { style: { marginBottom: 16 } }, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'On these days', 'blocklify-ai' ) ), [ 1, 2, 3, 4, 5, 6, 7 ].map( function ( n ) {
+		return el( C.PanelBody, { title: __( 'When it is shown', 'mantrabrain-starter-sites' ), initialOpen: Object.keys( when ).length > 0 },
+			isNever( when ) && el( C.Notice, { status: 'warning', isDismissible: false }, __( 'Like this nobody ever sees it: the last day is before the first one.', 'mantrabrain-starter-sites' ) ),
+			date( 'from', __( 'From', 'mantrabrain-starter-sites' ) ),
+			date( 'until', __( 'Until, that day included', 'mantrabrain-starter-sites' ) ),
+			el( 'fieldset', { style: { marginBottom: 16 } }, el( 'legend', { style: { marginBottom: 8, fontWeight: 500 } }, __( 'On these days', 'mantrabrain-starter-sites' ) ), [ 1, 2, 3, 4, 5, 6, 7 ].map( function ( n ) {
 				var on = days.indexOf( n ) > -1;
 				return el( C.CheckboxControl, { __nextHasNoMarginBottom: true, key: n, label: dayName( n ), checked: on, disabled: on && days.length === 1, onChange: function () {
 					var list = on ? days.replace( String( n ), '' ) : ( days + n ).split( '' ).sort().join( '' );
 					set( 'days', list.length === 7 ? '' : list );
 				} } );
 			} ) ),
-			el( C.SelectControl, mix( next, { label: __( 'Who sees it', 'blocklify-ai' ), value: when.who || '', options: [ { value: '', label: __( 'Everybody', 'blocklify-ai' ) }, { value: 'in', label: __( 'Logged in', 'blocklify-ai' ) }, { value: 'out', label: __( 'Guests', 'blocklify-ai' ) } ], onChange: function ( v ) {
+			el( C.SelectControl, mix( next, { label: __( 'Who sees it', 'mantrabrain-starter-sites' ), value: when.who || '', options: [ { value: '', label: __( 'Everybody', 'mantrabrain-starter-sites' ) }, { value: 'in', label: __( 'Logged in', 'mantrabrain-starter-sites' ) }, { value: 'out', label: __( 'Guests', 'mantrabrain-starter-sites' ) } ], onChange: function ( v ) {
 				set( 'who', v );
-			}, help: __( 'The editor always shows the block. It follows the clock of your site.', 'blocklify-ai' ) } ) )
+			}, help: __( 'The editor always shows the block. It follows the clock of your site.', 'mantrabrain-starter-sites' ) } ) )
 		);
 	};
 
-	var topics = [ [ 'popular', __( 'Popular', 'blocklify-ai' ) ], [ 'shop', __( 'Shop and money', 'blocklify-ai' ) ], [ 'work', __( 'Work and contact', 'blocklify-ai' ) ], [ 'food', __( 'Food', 'blocklify-ai' ) ], [ 'travel', __( 'Travel', 'blocklify-ai' ) ], [ 'home', __( 'House and tools', 'blocklify-ai' ) ], [ 'health', __( 'Health and sport', 'blocklify-ai' ) ], [ 'people', __( 'People', 'blocklify-ai' ) ], [ 'nature', __( 'Nature', 'blocklify-ai' ) ], [ 'learn', __( 'Learning and art', 'blocklify-ai' ) ], [ 'tech', __( 'Technology', 'blocklify-ai' ) ], [ 'signs', __( 'Arrows and signs', 'blocklify-ai' ) ], [ 'all', __( 'All', 'blocklify-ai' ) ] ];
+	var topics = [ [ 'popular', __( 'Popular', 'mantrabrain-starter-sites' ) ], [ 'shop', __( 'Shop and money', 'mantrabrain-starter-sites' ) ], [ 'work', __( 'Work and contact', 'mantrabrain-starter-sites' ) ], [ 'food', __( 'Food', 'mantrabrain-starter-sites' ) ], [ 'travel', __( 'Travel', 'mantrabrain-starter-sites' ) ], [ 'home', __( 'House and tools', 'mantrabrain-starter-sites' ) ], [ 'health', __( 'Health and sport', 'mantrabrain-starter-sites' ) ], [ 'people', __( 'People', 'mantrabrain-starter-sites' ) ], [ 'nature', __( 'Nature', 'mantrabrain-starter-sites' ) ], [ 'learn', __( 'Learning and art', 'mantrabrain-starter-sites' ) ], [ 'tech', __( 'Technology', 'mantrabrain-starter-sites' ) ], [ 'signs', __( 'Arrows and signs', 'mantrabrain-starter-sites' ) ], [ 'all', __( 'All', 'mantrabrain-starter-sites' ) ] ];
 	var Picker = function ( props ) {
 		var set = useIcons();
 		var find = wp.element.useState( '' );
@@ -644,20 +644,20 @@
 				return topic[ 0 ] === 'all' || set.icons[ n ][ 1 ] === topic[ 0 ];
 			} );
 		}
-		return el( C.Modal, { title: __( 'Choose an icon', 'blocklify-ai' ), onRequestClose: props.onClose, size: 'large' },
+		return el( C.Modal, { title: __( 'Choose an icon', 'mantrabrain-starter-sites' ), onRequestClose: props.onClose, size: 'large' },
 			el( 'div', { style: { display: 'grid', gap: 16, minHeight: 420, alignContent: 'start' } },
-				el( C.SearchControl, { ref: field, __nextHasNoMarginBottom: true, label: __( 'Search', 'blocklify-ai' ), placeholder: __( 'For example: coffee, delivery, heart', 'blocklify-ai' ), value: find[ 0 ], onChange: function ( v ) {
+				el( C.SearchControl, { ref: field, __nextHasNoMarginBottom: true, label: __( 'Search', 'mantrabrain-starter-sites' ), placeholder: __( 'For example: coffee, delivery, heart', 'mantrabrain-starter-sites' ), value: find[ 0 ], onChange: function ( v ) {
 					find[ 1 ]( v );
 					most[ 1 ]( 160 );
 				} } ),
-				! find[ 0 ] && el( 'div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 }, role: 'group', 'aria-label': __( 'Topic', 'blocklify-ai' ) }, topics.map( function ( one ) {
+				! find[ 0 ] && el( 'div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 }, role: 'group', 'aria-label': __( 'Topic', 'mantrabrain-starter-sites' ) }, topics.map( function ( one ) {
 					return el( C.Button, { key: one[ 0 ], size: 'compact', variant: topic[ 0 ] === one[ 0 ] ? 'primary' : 'secondary', 'aria-pressed': topic[ 0 ] === one[ 0 ], onClick: function () {
 						topic[ 1 ]( one[ 0 ] );
 						most[ 1 ]( 160 );
 					} }, one[ 1 ] );
 				} ) ),
 				! set && el( C.Spinner ),
-				set && find[ 0 ] && ! names.length && el( 'p', null, __( 'No icon has this word. The names are English: try another one, such as "truck" for delivery.', 'blocklify-ai' ) ),
+				set && find[ 0 ] && ! names.length && el( 'p', null, __( 'No icon has this word. The names are English: try another one, such as "truck" for delivery.', 'mantrabrain-starter-sites' ) ),
 				el( 'div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(48px,1fr))', gap: 4 } }, names.slice( 0, most[ 0 ] ).map( function ( n ) {
 					return el( C.Button, { key: n, label: n.replace( /-/g, ' ' ), showTooltip: true, isPressed: n === props.value, style: { width: '100%', height: 48, justifyContent: 'center' }, onClick: function () {
 						props.onPick( n );
@@ -666,7 +666,7 @@
 				} ) ),
 				names.length > most[ 0 ] && el( C.Button, { variant: 'secondary', style: { justifySelf: 'center' }, onClick: function () {
 					most[ 1 ]( most[ 0 ] + 320 );
-				} }, __( 'Show more', 'blocklify-ai' ) )
+				} }, __( 'Show more', 'mantrabrain-starter-sites' ) )
 			)
 		);
 	};
@@ -688,7 +688,7 @@
 		}, [ row ] ) || {};
 		var update = wp.data.useDispatch( 'core/block-editor' ).updateBlockAttributes;
 		var colors = E.useSettings ? E.useSettings( 'color.palette' )[ 0 ] : [];
-		return row ? el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'bk-icon-colour' }, el( C.BaseControl.VisualLabel, null, __( 'Colour', 'blocklify-ai' ) ), el( C.ColorPalette, { 'aria-label': __( 'Colour', 'blocklify-ai' ), colors: colors || [], value: style.color && /^#/.test( style.color.text || '' ) ? style.color.text : undefined, onChange: function ( v ) {
+		return row ? el( C.BaseControl, { __nextHasNoMarginBottom: true, id: 'bk-icon-colour' }, el( C.BaseControl.VisualLabel, null, __( 'Colour', 'mantrabrain-starter-sites' ) ), el( C.ColorPalette, { 'aria-label': __( 'Colour', 'mantrabrain-starter-sites' ), colors: colors || [], value: style.color && /^#/.test( style.color.text || '' ) ? style.color.text : undefined, onChange: function ( v ) {
 			update( row, { textColor: undefined, style: mix( style, { color: mix( style.color || {}, { text: v || undefined } ) } ) } );
 		} } ) ) : null;
 	};
@@ -708,14 +708,14 @@
 			open[ 1 ]( true );
 		};
 		return el( Fragment, null,
-			el( E.BlockControls, { group: 'other' }, el( C.ToolbarButton, { onClick: choose }, __( 'Change icon', 'blocklify-ai' ) ) ),
-			el( E.InspectorControls, null, el( C.PanelBody, { title: __( 'Icon', 'blocklify-ai' ) }, el( 'div', { style: { display: 'grid', gap: 16 } },
-				el( C.Button, { variant: 'secondary', onClick: choose, style: { height: 56, gap: 12, justifyContent: 'flex-start' } }, set && set.icons[ now ] ? svg( set.icons[ now ][ 0 ], 28 ) : null, el( 'span', null, __( 'Change icon', 'blocklify-ai' ) ) ),
-				el( C.RangeControl, mix( next, { label: __( 'Size', 'blocklify-ai' ), min: 16, max: 240, value: parseInt( props.attributes.height, 10 ) || 40, onChange: function ( v ) {
+			el( E.BlockControls, { group: 'other' }, el( C.ToolbarButton, { onClick: choose }, __( 'Change icon', 'mantrabrain-starter-sites' ) ) ),
+			el( E.InspectorControls, null, el( C.PanelBody, { title: __( 'Icon', 'mantrabrain-starter-sites' ) }, el( 'div', { style: { display: 'grid', gap: 16 } },
+				el( C.Button, { variant: 'secondary', onClick: choose, style: { height: 56, gap: 12, justifyContent: 'flex-start' } }, set && set.icons[ now ] ? svg( set.icons[ now ][ 0 ], 28 ) : null, el( 'span', null, __( 'Change icon', 'mantrabrain-starter-sites' ) ) ),
+				el( C.RangeControl, mix( next, { label: __( 'Size', 'mantrabrain-starter-sites' ), min: 16, max: 240, value: parseInt( props.attributes.height, 10 ) || 40, onChange: function ( v ) {
 					props.setAttributes( { height: v + 'px' } );
 				} } ) ),
 				el( Colour, { id: props.clientId } ),
-				el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Coloured background', 'blocklify-ai' ), checked: disc, onChange: function ( v ) {
+				el( C.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Coloured background', 'mantrabrain-starter-sites' ), checked: disc, onChange: function ( v ) {
 					put( now, v );
 				} } )
 			) ) ),
@@ -759,7 +759,7 @@
 			} )[ 0 ];
 			var row = inner[ 0 ].innerBlocks || [];
 			var says = row[ row.length - 1 ];
-			return bar ? panel( __( 'Progress bar', 'blocklify-ai' ), el( C.RangeControl, mix( next, { label: __( 'Percent', 'blocklify-ai' ), min: 0, max: 100, value: parseInt( bar.attributes.layout.contentSize, 10 ) || 0, onChange: function ( v ) {
+			return bar ? panel( __( 'Progress bar', 'mantrabrain-starter-sites' ), el( C.RangeControl, mix( next, { label: __( 'Percent', 'mantrabrain-starter-sites' ), min: 0, max: 100, value: parseInt( bar.attributes.layout.contentSize, 10 ) || 0, onChange: function ( v ) {
 				v = v || 0;
 				act.updateBlockAttributes( bar.clientId, { layout: mix( bar.attributes.layout, { contentSize: v + '%' } ) } );
 				if ( says && says.name === 'core/paragraph' && row.length > 1 ) {
@@ -771,7 +771,7 @@
 		if ( kind === 'rating' ) {
 			var stars = inner[ 0 ];
 			var text = String( stars.attributes.content || '' );
-			return /^[★☆]+$/.test( text ) ? panel( __( 'Stars', 'blocklify-ai' ), el( C.RangeControl, mix( next, { label: __( 'Stars', 'blocklify-ai' ), min: 0, max: 5, value: ( text.match( /★/g ) || [] ).length, onChange: function ( v ) {
+			return /^[★☆]+$/.test( text ) ? panel( __( 'Stars', 'mantrabrain-starter-sites' ), el( C.RangeControl, mix( next, { label: __( 'Stars', 'mantrabrain-starter-sites' ), min: 0, max: 5, value: ( text.match( /★/g ) || [] ).length, onChange: function ( v ) {
 				v = v || 0;
 				act.updateBlockAttributes( stars.clientId, { content: '★'.repeat( v ) + '☆'.repeat( 5 - v ) } );
 			} } ) ) ) : null;
@@ -781,16 +781,16 @@
 				return b.name === 'core/details';
 			} ).pop();
 			if ( last ) {
-				var copy = wp.blocks.cloneBlock( last, { summary: __( 'New tab', 'blocklify-ai' ), showContent: false } );
+				var copy = wp.blocks.cloneBlock( last, { summary: __( 'New tab', 'mantrabrain-starter-sites' ), showContent: false } );
 				act.insertBlock( copy, inner.length, props.clientId );
 			}
 		};
 		var full = inner.length > 11;
 		return el( Fragment, null,
-			el( E.BlockControls, { group: 'other' }, el( C.ToolbarButton, { onClick: add, disabled: full }, __( 'Add a tab', 'blocklify-ai' ) ) ),
-			panel( __( 'Tabs', 'blocklify-ai' ), el( Fragment, null,
-				el( C.Button, { variant: 'secondary', onClick: add, disabled: full, accessibleWhenDisabled: true }, __( 'Add a tab', 'blocklify-ai' ) ),
-				el( 'p', { style: { margin: '12px 0 0', color: '#757575', fontSize: 12 } }, __( 'Click a title to change it. To remove a tab, select it and press the delete key.', 'blocklify-ai' ) )
+			el( E.BlockControls, { group: 'other' }, el( C.ToolbarButton, { onClick: add, disabled: full }, __( 'Add a tab', 'mantrabrain-starter-sites' ) ) ),
+			panel( __( 'Tabs', 'mantrabrain-starter-sites' ), el( Fragment, null,
+				el( C.Button, { variant: 'secondary', onClick: add, disabled: full, accessibleWhenDisabled: true }, __( 'Add a tab', 'mantrabrain-starter-sites' ) ),
+				el( 'p', { style: { margin: '12px 0 0', color: '#757575', fontSize: 12 } }, __( 'Click a title to change it. To remove a tab, select it and press the delete key.', 'mantrabrain-starter-sites' ) )
 			) )
 		);
 	};

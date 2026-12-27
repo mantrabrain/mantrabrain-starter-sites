@@ -10,6 +10,8 @@
 
 namespace Blocklify\Lists;
 
+use Blocklify\Design\When;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -303,7 +305,8 @@ final class Index {
 				$words[]  = $term->name;
 			}
 
-			$words[]   = mb_substr( wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( $post->post_content ) ) ), 0, 4000 );
+			// Only what everybody may see: a search must not find words that are for people who are logged in.
+			$words[]   = mb_substr( wp_strip_all_tags( strip_shortcodes( excerpt_remove_blocks( When::for_all( $post->post_content ) ) ) ), 0, 4000 );
 			$entries[] = $wpdb->prepare(
 				'(%d,%s,%s,%s,%d,%d,%s)',
 				$id,
@@ -453,9 +456,18 @@ final class Index {
 
 		foreach ( isset( $args['where'] ) ? $args['where'] : array() as $key => $test ) {
 			if ( isset( $test['in'] ) ) {
-				$where[] = $some( $key, 'v.val IN (' . implode( ',', array_map( static function ( $one ) use ( $wpdb ) {
-					return $wpdb->prepare( '%s', $one );
-				}, $test['in'] ) ) . ')' );
+				$where[] = $some(
+					$key,
+					'v.val IN (' . implode(
+						',',
+						array_map(
+							static function ( $one ) use ( $wpdb ) {
+								return $wpdb->prepare( '%s', $one );
+							},
+							$test['in']
+						)
+					) . ')'
+				);
 			} elseif ( isset( $test['all'] ) ) {
 				foreach ( $test['all'] as $one ) {
 					$where[] = $some( $key, $wpdb->prepare( 'v.val = %s', $one ) );

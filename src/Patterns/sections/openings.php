@@ -21,9 +21,9 @@ $opening = static function ( $photo ) {
 
 return array(
 	'hero-split'  => array(
-		'title'       => __( 'Words and photo side by side', 'blocklify-ai' ),
+		'title'       => __( 'Words and photo side by side', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'Title, text and two buttons next to a tall photo.', 'blocklify-ai' ),
+		'description' => __( 'Title, text and two buttons next to a tall photo.', 'mantrabrain-starter-sites' ),
 		'fields'      => $opening( 'lounge' ),
 		'render'      => static function ( $d, $t ) {
 			return $t->section(
@@ -38,9 +38,9 @@ return array(
 		},
 	),
 	'hero-photos' => array(
-		'title'       => __( 'Words and three photos', 'blocklify-ai' ),
+		'title'       => __( 'Words and three photos', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'One tall photo and two square ones next to the title. For a place, a kitchen or a shop with much to see.', 'blocklify-ai' ),
+		'description' => __( 'One tall photo and two square ones next to the title. For a place, a kitchen or a shop with much to see.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $opening( 'corner' ), array( 'photo2' => F::photo( 'pots' ), 'photo3' => F::photo( 'vases' ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$gap    = 'clamp(12px,1.6vw,22px)';
@@ -66,9 +66,9 @@ return array(
 		},
 	),
 	'hero-cover'  => array(
-		'title'       => __( 'Words on a large photo', 'blocklify-ai' ),
+		'title'       => __( 'Words on a large photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'A photo across the whole width, with the title on it.', 'blocklify-ai' ),
+		'description' => __( 'A photo across the whole width, with the title on it.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
 		'cover'       => true,
 		'fields'      => $opening( 'studio' ),
@@ -98,9 +98,9 @@ return array(
 		},
 	),
 	'hero-center' => array(
-		'title'       => __( 'Large title, photo below', 'blocklify-ai' ),
+		'title'       => __( 'Large title, photo below', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'Everything in the middle, with a wide photo under it.', 'blocklify-ai' ),
+		'description' => __( 'Everything in the middle, with a wide photo under it.', 'mantrabrain-starter-sites' ),
 		'fields'      => $opening( 'studio' ),
 		'render'      => static function ( $d, $t ) {
 			$words = Blocks::group(
@@ -115,9 +115,9 @@ return array(
 		},
 	),
 	'hero-plain'  => array(
-		'title'       => __( 'Only words', 'blocklify-ai' ),
+		'title'       => __( 'Only words', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'A short opening for inner pages.', 'blocklify-ai' ),
+		'description' => __( 'A short opening for inner pages.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( '', 'About us', 'One friendly sentence about what people find on this page.' ), F::buttons( '', '' ) ),
 		'render'      => static function ( $d, $t ) {
@@ -130,9 +130,9 @@ return array(
 		},
 	),
 	'hero-facts'  => array(
-		'title'       => __( 'Title with key numbers', 'blocklify-ai' ),
+		'title'       => __( 'Title with key numbers', 'mantrabrain-starter-sites' ),
 		'category'    => 'hero',
-		'description' => __( 'Opening words and three numbers that build trust.', 'blocklify-ai' ),
+		'description' => __( 'Opening words and three numbers that build trust.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
 		'fields'      => array_merge(
 			$opening( '' ),

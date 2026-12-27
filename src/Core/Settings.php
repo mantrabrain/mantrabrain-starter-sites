@@ -116,9 +116,16 @@ final class Settings {
 		// "Not changed" is false, too, but no error.
 		if ( ! $done && $wpdb->last_error && 'utf8mb4' !== $wpdb->get_col_charset( $wpdb->options, 'option_value' ) ) {
 			$wpdb->last_error = '';
-			$done             = update_option( $name, map_deep( $value, static function ( $one ) {
-				return is_string( $one ) ? wp_encode_emoji( $one ) : $one;
-			} ), $autoload );
+			$done             = update_option(
+				$name,
+				map_deep(
+					$value,
+					static function ( $one ) {
+						return is_string( $one ) ? wp_encode_emoji( $one ) : $one;
+					}
+				),
+				$autoload
+			);
 		}
 		$wpdb->suppress_errors( $quiet );
 
@@ -156,7 +163,7 @@ final class Settings {
 	 * @return \WP_Error
 	 */
 	public static function not_stored() {
-		return new \WP_Error( 'not_stored', __( 'The database of your site did not take it. It may be full; ask your host. Keep this window open, so that nothing is lost.', 'blocklify-ai' ), array( 'status' => 500 ) );
+		return new \WP_Error( 'not_stored', __( 'The database of your site did not take it. It may be full; ask your host. Keep this window open, so that nothing is lost.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -254,7 +261,7 @@ final class Settings {
 
 			// In a network the address decides which servers this one talks to, so the owner of the network sets it.
 			if ( 'ai_base_url' === $name && is_multisite() && ! is_super_admin() && untrailingslashit( (string) $input[ $name ] ) !== $all[ $name ] ) {
-				$errors[ $name ] = __( 'Only an administrator of the network can set this address.', 'blocklify-ai' );
+				$errors[ $name ] = __( 'Only an administrator of the network can set this address.', 'mantrabrain-starter-sites' );
 				continue;
 			}
 
@@ -268,7 +275,7 @@ final class Settings {
 		}
 
 		if ( $errors ) {
-			return new \WP_Error( 'blocklify_ai_invalid', __( 'Some settings need another look.', 'blocklify-ai' ), array( 'status' => 400, 'fields' => $errors ) );
+			return new \WP_Error( 'blocklify_ai_invalid', __( 'Some settings need another look.', 'mantrabrain-starter-sites' ), array( 'status' => 400, 'fields' => $errors ) );
 		}
 
 		update_option( self::OPTION, $all, false );
@@ -291,12 +298,12 @@ final class Settings {
 			case 'int':
 				if ( ! is_numeric( $value ) || $value < $field[2][0] || $value > $field[2][1] ) {
 					/* translators: 1: smallest number, 2: largest number */
-					return new \WP_Error( 'range', sprintf( __( 'Enter a number from %1$d to %2$d.', 'blocklify-ai' ), $field[2][0], $field[2][1] ) );
+					return new \WP_Error( 'range', sprintf( __( 'Enter a number from %1$d to %2$d.', 'mantrabrain-starter-sites' ), $field[2][0], $field[2][1] ) );
 				}
 				return (int) $value;
 
 			case 'choice':
-				return in_array( $value, $field[2], true ) ? $value : new \WP_Error( 'choice', __( 'Choose one of the options.', 'blocklify-ai' ) );
+				return in_array( $value, $field[2], true ) ? $value : new \WP_Error( 'choice', __( 'Choose one of the options.', 'mantrabrain-starter-sites' ) );
 
 			case 'key':
 				return sanitize_key( $value );
@@ -307,17 +314,17 @@ final class Settings {
 					return '';
 				}
 				$url = esc_url_raw( $value, array( 'http', 'https' ) );
-				return $url && wp_parse_url( $url, PHP_URL_HOST ) ? untrailingslashit( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ) );
+				return $url && wp_parse_url( $url, PHP_URL_HOST ) ? untrailingslashit( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ) );
 
 			case 'address':
 				// Taken as it is: a slash at the end can belong to it.
 				$value = trim( (string) $value );
 				$url   = esc_url_raw( $value, array( 'https', 'http' ) );
-				return '' === $value || $url && wp_parse_url( $url, PHP_URL_HOST ) ? $url : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ) );
+				return '' === $value || $url && wp_parse_url( $url, PHP_URL_HOST ) ? $url : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ) );
 
 			case 'email':
 				$value = trim( (string) $value );
-				return '' === $value || is_email( $value ) ? sanitize_email( $value ) : new \WP_Error( 'email', __( 'This is not an email address.', 'blocklify-ai' ) );
+				return '' === $value || is_email( $value ) ? sanitize_email( $value ) : new \WP_Error( 'email', __( 'This is not an email address.', 'mantrabrain-starter-sites' ) );
 
 			case 'map':
 				$map = array();

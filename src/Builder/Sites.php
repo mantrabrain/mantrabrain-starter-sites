@@ -174,13 +174,13 @@ final class Sites {
 
 		if ( count( $pages ) > self::MOST_PAGES ) {
 			/* translators: %d: number */
-			return new \WP_Error( 'too_many', sprintf( __( 'A website in the studio can have up to %d pages.', 'blocklify-ai' ), self::MOST_PAGES ), array( 'status' => 400 ) );
+			return new \WP_Error( 'too_many', sprintf( __( 'A website in the studio can have up to %d pages.', 'mantrabrain-starter-sites' ), self::MOST_PAGES ), array( 'status' => 400 ) );
 		}
 
 		foreach ( $pages as $page ) {
 			if ( isset( $page['sections'] ) && is_array( $page['sections'] ) && count( $page['sections'] ) > self::MOST_SECTIONS ) {
 				/* translators: %d: number */
-				return new \WP_Error( 'too_many', sprintf( __( 'A page can have up to %d sections.', 'blocklify-ai' ), self::MOST_SECTIONS ), array( 'status' => 400 ) );
+				return new \WP_Error( 'too_many', sprintf( __( 'A page can have up to %d sections.', 'mantrabrain-starter-sites' ), self::MOST_SECTIONS ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -214,6 +214,8 @@ final class Sites {
 			'pages'   => array(),
 			'status'  => isset( $old['status'] ) ? $old['status'] : 'draft',
 			'record'  => isset( $old['record'] ) ? $old['record'] : '',
+			// Revision that visitors see. 0 when the studio is ahead of it.
+			'launched' => isset( $old['launched'] ) ? (int) $old['launched'] : 0,
 			'source'  => isset( $old['source'] ) ? $old['source'] : ( isset( $input['source'] ) ? sanitize_text_field( $input['source'] ) : '' ),
 			'brief'   => Text::lines( isset( $input['brief'] ) ? $input['brief'] : '' ),
 			'created' => isset( $old['created'] ) ? $old['created'] : time(),
@@ -222,7 +224,7 @@ final class Sites {
 		);
 
 		if ( '' === $site['title'] ) {
-			$site['title'] = $site['facts']['name'] ? $site['facts']['name'] : __( 'My website', 'blocklify-ai' );
+			$site['title'] = $site['facts']['name'] ? $site['facts']['name'] : __( 'My website', 'mantrabrain-starter-sites' );
 		}
 
 		$site['areas'] = Parts::rules( isset( $input['areas'] ) ? $input['areas'] : array(), $site['parts'] );
@@ -243,7 +245,7 @@ final class Sites {
 
 			$id    = self::clean_id( isset( $row['id'] ) ? $row['id'] : '', $ids );
 			$title = Text::line( isset( $row['title'] ) ? $row['title'] : '' );
-			$title = '' === $title ? __( 'New page', 'blocklify-ai' ) : $title;
+			$title = '' === $title ? __( 'New page', 'mantrabrain-starter-sites' ) : $title;
 			$slug  = sanitize_title( ! empty( $row['slug'] ) && is_string( $row['slug'] ) ? $row['slug'] : $title );
 			$slug  = $slug ? $slug : $id;
 			for ( $i = 2, $base = $slug; isset( $slugs[ $slug ] ); $i++ ) {
@@ -322,7 +324,7 @@ final class Sites {
 		}
 
 		if ( ! $site['pages'] ) {
-			$site['pages'][] = array( 'id' => 'home', 'title' => __( 'Home', 'blocklify-ai' ), 'slug' => 'home', 'home' => true, 'menu' => true, 'seo' => array( 'title' => '', 'description' => '' ), 'sections' => array(), 'post_id' => 0, 'hash' => '' );
+			$site['pages'][] = array( 'id' => 'home', 'title' => __( 'Home', 'mantrabrain-starter-sites' ), 'slug' => 'home', 'home' => true, 'menu' => true, 'seo' => array( 'title' => '', 'description' => '' ), 'sections' => array(), 'post_id' => 0, 'hash' => '' );
 		} elseif ( ! $home && 'site' === $site['scope'] ) {
 			$site['pages'][0]['home'] = true;
 		}
@@ -419,7 +421,7 @@ final class Sites {
 		$many = self::too_many( $input );
 
 		if ( ! $old || $many ) {
-			return $many ? $many : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return $many ? $many : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		return Drafts::put( self::keep_css( self::clean( $input, $old ), $old ), $rev ) ? true : Settings::not_stored();
@@ -455,11 +457,11 @@ final class Sites {
 		$old = self::get( $id );
 
 		if ( ! $old ) {
-			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		if ( (int) $rev !== (int) $old['rev'] ) {
-			return new \WP_Error( 'conflict', __( 'This website was changed in another window.', 'blocklify-ai' ), array( 'status' => 409, 'rev' => $old['rev'] ) );
+			return new \WP_Error( 'conflict', __( 'This website was changed in another window.', 'mantrabrain-starter-sites' ), array( 'status' => 409, 'rev' => $old['rev'] ) );
 		}
 
 		$many = self::too_many( $input );
@@ -581,7 +583,7 @@ final class Sites {
 	 */
 	public static function duplicate( $site ) {
 		/* translators: %s: name of a website */
-		$site['title'] = sprintf( __( '%s (copy)', 'blocklify-ai' ), $site['title'] );
+		$site['title'] = sprintf( __( '%s (copy)', 'mantrabrain-starter-sites' ), $site['title'] );
 
 		return self::create( $site );
 	}

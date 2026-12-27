@@ -47,7 +47,7 @@ final class Data {
 	public static function register() {
 		register_block_bindings_source(
 			self::SOURCE,
-			array( 'label' => __( 'Dynamic data', 'blocklify-ai' ), 'get_value_callback' => array( __CLASS__, 'bound' ), 'uses_context' => array( 'postId', 'postType' ) )
+			array( 'label' => __( 'Dynamic data', 'mantrabrain-starter-sites' ), 'get_value_callback' => array( __CLASS__, 'bound' ), 'uses_context' => array( 'postId', 'postType' ) )
 		);
 	}
 
@@ -57,9 +57,9 @@ final class Data {
 	 * @return array[]
 	 */
 	public static function choices() {
-		$entry    = __( 'This page or entry', 'blocklify-ai' );
-		$business = __( 'Your business', 'blocklify-ai' );
-		$site     = __( 'Date and visitor', 'blocklify-ai' );
+		$entry    = __( 'This page or entry', 'mantrabrain-starter-sites' );
+		$business = __( 'Your business', 'mantrabrain-starter-sites' );
+		$site     = __( 'Date and visitor', 'mantrabrain-starter-sites' );
 		$names    = Library::fact_labels();
 		$list     = array();
 
@@ -70,23 +70,23 @@ final class Data {
 		return array_merge(
 			$list,
 			array(
-				array( 'fact:call', __( 'Link that calls you', 'blocklify-ai' ), $business, 'url' ),
-				array( 'fact:write', __( 'Link that writes you an email', 'blocklify-ai' ), $business, 'url' ),
-				array( 'entry:title', __( 'Title', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:excerpt', __( 'Short text', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:date', __( 'Date', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:changed', __( 'Last changed', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:author', __( 'Author', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:groups', __( 'Categories', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:link', __( 'Link to the entry', 'blocklify-ai' ), $entry, 'url' ),
-				array( 'entry:photo', __( 'Photo of the entry', 'blocklify-ai' ), $entry, 'image' ),
-				array( 'entry:price', __( 'Price of the product', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:stock', __( 'Whether the product is in stock', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'entry:sku', __( 'Number of the product (SKU)', 'blocklify-ai' ), $entry, 'text' ),
-				array( 'site:year', __( 'This year', 'blocklify-ai' ), $site, 'text' ),
-				array( 'site:today', __( 'Today', 'blocklify-ai' ), $site, 'text' ),
-				array( 'visitor:name', __( 'Name of who is logged in', 'blocklify-ai' ), $site, 'text' ),
+				array( 'fact:call', __( 'Link that calls you', 'mantrabrain-starter-sites' ), $business, 'url' ),
+				array( 'fact:write', __( 'Link that writes you an email', 'mantrabrain-starter-sites' ), $business, 'url' ),
+				array( 'entry:title', __( 'Title', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:excerpt', __( 'Short text', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:date', __( 'Date', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:changed', __( 'Last changed', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:author', __( 'Author', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:groups', __( 'Categories', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:reading', __( 'Minutes to read', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:link', __( 'Link to the entry', 'mantrabrain-starter-sites' ), $entry, 'url' ),
+				array( 'entry:photo', __( 'Photo of the entry', 'mantrabrain-starter-sites' ), $entry, 'image' ),
+				array( 'entry:price', __( 'Price of the product', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:stock', __( 'Whether the product is in stock', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'entry:sku', __( 'Number of the product (SKU)', 'mantrabrain-starter-sites' ), $entry, 'text' ),
+				array( 'site:year', __( 'This year', 'mantrabrain-starter-sites' ), $site, 'text' ),
+				array( 'site:today', __( 'Today', 'mantrabrain-starter-sites' ), $site, 'text' ),
+				array( 'visitor:name', __( 'Name of who is logged in', 'mantrabrain-starter-sites' ), $site, 'text' ),
 			)
 		);
 	}
@@ -174,8 +174,7 @@ final class Data {
 			case 'title':
 				return self::plain( get_the_title( $post ) );
 			case 'excerpt':
-				// Not made from the content: that would draw this block again.
-				return self::plain( $post->post_excerpt ? $post->post_excerpt : wp_trim_words( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ), 30, ' …' ) );
+				return self::plain( $post->post_excerpt ? $post->post_excerpt : self::opening( $post ) );
 			case 'date':
 				return (string) get_the_date( '', $post );
 			case 'changed':
@@ -208,6 +207,27 @@ final class Data {
 	}
 
 	/**
+	 * The first words of an entry. WordPress draws its paragraphs for this, and one of them may be the very one that asks for
+	 * the first words; that one stays empty.
+	 *
+	 * @param \WP_Post $post
+	 * @return string
+	 */
+	private static function opening( $post ) {
+		static $busy = array();
+
+		if ( isset( $busy[ $post->ID ] ) ) {
+			return '';
+		}
+
+		$busy[ $post->ID ] = true;
+		$text              = wp_trim_words( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ), 30, ' …' );
+		unset( $busy[ $post->ID ] );
+
+		return $text;
+	}
+
+	/**
 	 * What WooCommerce knows about a product, written the way the shop writes it.
 	 *
 	 * @param string   $name
@@ -230,7 +250,7 @@ final class Data {
 
 		$text = wc_get_stock_html( $product );
 
-		return $text ? self::plain( $text ) : ( $product->is_in_stock() ? __( 'In stock', 'blocklify-ai' ) : __( 'Out of stock', 'blocklify-ai' ) );
+		return $text ? self::plain( $text ) : ( $product->is_in_stock() ? __( 'In stock', 'mantrabrain-starter-sites' ) : __( 'Out of stock', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -427,9 +447,15 @@ final class Data {
 					}
 				}
 				if ( preg_match_all( '/\s' . self::WORD . '"([^"]+)"/', $block['innerHTML'], $m ) ) {
-					$found = array_merge( $found, array_map( static function ( $key ) {
-						return html_entity_decode( $key, ENT_QUOTES, 'UTF-8' );
-					}, $m[1] ) );
+					$found = array_merge(
+						$found,
+						array_map(
+							static function ( $key ) {
+								return html_entity_decode( $key, ENT_QUOTES, 'UTF-8' );
+							},
+							$m[1]
+						)
+					);
 				}
 				$walk( $block['innerBlocks'] );
 			}

@@ -116,7 +116,7 @@ final class Api {
 					'permission_callback' => static function () use ( $route ) {
 						return call_user_func( array( Access::class, $route[3] ) )
 							? true
-							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => rest_authorization_required_code() ) );
+							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), array( 'status' => rest_authorization_required_code() ) );
 					},
 				)
 			);
@@ -187,7 +187,7 @@ final class Api {
 	private static function starter_site( $request ) {
 		$site = Registry::site( sanitize_text_field( $request['site'] ) );
 
-		return $site ? $site : new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		return $site ? $site : new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 	}
 
 	/*
@@ -244,7 +244,7 @@ final class Api {
 			return $site;
 		}
 		if ( ! isset( $site['plugins'][ $slug ] ) ) {
-			return new \WP_Error( 'no_plugin', __( 'This plugin does not belong to the starter site.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_plugin', __( 'This plugin does not belong to the starter site.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -266,17 +266,17 @@ final class Api {
 		}
 
 		if ( ! isset( $themes[ $slug ] ) ) {
-			return new \WP_Error( 'no_theme', __( 'This theme is not in the list.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_theme', __( 'This theme is not in the list.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		// In a network its administrator says which themes a site may use.
 		if ( wp_get_theme( $slug )->exists() && ! wp_get_theme( $slug )->is_allowed() ) {
-			return new \WP_Error( 'no_access', __( 'This theme is not allowed on this site. Ask the administrator of the network.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'no_access', __( 'This theme is not allowed on this site. Ask the administrator of the network.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! wp_get_theme( $slug )->exists() ) {
 			if ( ! current_user_can( 'install_themes' ) ) {
-				return new \WP_Error( 'no_access', __( 'You are not allowed to install themes on this site.', 'blocklify-ai' ), array( 'status' => 403 ) );
+				return new \WP_Error( 'no_access', __( 'You are not allowed to install themes on this site.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 			}
 
 			require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -285,7 +285,7 @@ final class Api {
 			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 
 			if ( 'direct' !== get_filesystem_method() ) {
-				return new \WP_Error( 'no_filesystem', __( 'Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back.', 'blocklify-ai' ), array( 'status' => 500 ) );
+				return new \WP_Error( 'no_filesystem', __( 'Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 			}
 
 			$api = themes_api( 'theme_information', array( 'slug' => $slug, 'fields' => array( 'sections' => false ) ) );
@@ -302,7 +302,7 @@ final class Api {
 				return self::fail( is_wp_error( $done ) ? $done : $skin->result );
 			}
 			if ( ! $done || ! wp_get_theme( $slug )->exists() ) {
-				return new \WP_Error( 'install_failed', __( 'The theme could not be installed.', 'blocklify-ai' ), array( 'status' => 500 ) );
+				return new \WP_Error( 'install_failed', __( 'The theme could not be installed.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 			}
 		}
 
@@ -310,6 +310,18 @@ final class Api {
 
 		if ( is_wp_error( $check ) ) {
 			return self::fail( $check );
+		}
+
+		// An undo of the demo can lead back to the theme of before. Changing the theme for an undo is no new beginning.
+		if ( get_stylesheet() !== $slug && ! $request['undo'] ) {
+			update_option(
+				Job::THEME,
+				array(
+					'from' => get_stylesheet(),
+					'to'   => $slug,
+				),
+				false
+			);
 		}
 
 		switch_theme( $slug );
@@ -324,7 +336,7 @@ final class Api {
 			return $site;
 		}
 		if ( 'kit' === $site['kind'] ) {
-			return new \WP_Error( 'is_kit', __( 'Open this website in the studio.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'is_kit', __( 'Open this website in the studio.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$done = Job::start( $site, (array) $request['parts'], array( 'clean' => (bool) $request['clean'] ) );
@@ -374,7 +386,7 @@ final class Api {
 	 * @return \WP_Error
 	 */
 	private static function not_allowed() {
-		return new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => 403 ) );
+		return new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -390,7 +402,7 @@ final class Api {
 		}
 
 		if ( ! $item ) {
-			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		return self::answer( Job::outlook( $item['id'] ) );
@@ -403,7 +415,7 @@ final class Api {
 			return self::not_allowed();
 		}
 
-		$done = Job::undo( sanitize_key( $request['record'] ) );
+		$done = Job::undo( sanitize_key( $request['record'] ), (bool) $request['theme'] );
 
 		return is_wp_error( $done ) ? self::fail( $done ) : self::job();
 	}
@@ -425,7 +437,7 @@ final class Api {
 	private static function site( $request ) {
 		$site = Sites::get( $request['id'] );
 
-		return $site ? $site : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		return $site ? $site : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -439,7 +451,7 @@ final class Api {
 			$kit = Registry::site( sanitize_text_field( $input['kit'] ) );
 
 			if ( ! $kit || 'kit' !== $kit['kind'] || $kit['locked'] ) {
-				return new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'blocklify-ai' ), array( 'status' => 404 ) );
+				return new \WP_Error( 'no_site', __( 'This starter site does not exist any more. Reload the list.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 			}
 
 			$site = Sites::from_kit( $kit, isset( $input['facts'] ) ? $input['facts'] : array(), isset( $input['styles'] ) ? $input['styles'] : array() );
@@ -667,7 +679,7 @@ final class Api {
 		$to   = Library::get( sanitize_key( $request['to'] ) );
 
 		if ( ! $from || ! $to ) {
-			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		return self::answer( array( 'data' => Library::convert( Library::clean_data( (array) $request['data'], $from['fields'] ), $from, $to ) ) );
@@ -680,7 +692,7 @@ final class Api {
 		$list = array();
 
 		foreach ( get_posts( array( 'post_type' => 'wp_block', 'numberposts' => 200, 'orderby' => 'title', 'order' => 'ASC' ) ) as $post ) {
-			$list[] = array( 'id' => $post->ID, 'title' => $post->post_title ? $post->post_title : __( '(no title)', 'blocklify-ai' ), 'edit' => (string) get_edit_post_link( $post->ID, 'raw' ) );
+			$list[] = array( 'id' => $post->ID, 'title' => $post->post_title ? $post->post_title : __( '(no title)', 'mantrabrain-starter-sites' ), 'edit' => (string) get_edit_post_link( $post->ID, 'raw' ) );
 		}
 
 		return self::answer( array( 'patterns' => $list, 'add' => current_user_can( 'publish_posts' ) ? admin_url( 'post-new.php?post_type=wp_block' ) : '' ) );
@@ -693,7 +705,7 @@ final class Api {
 		$section = Library::get( sanitize_key( $request['section'] ) );
 
 		if ( ! $section ) {
-			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$data = is_array( $request['data'] ) ? Library::clean_data( $request['data'], $section['fields'] ) : Library::example( $section );
@@ -715,7 +727,7 @@ final class Api {
 		$provider = Providers::get( sanitize_key( $request['provider'] ) );
 
 		if ( ! $provider ) {
-			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$done = Keys::set( sanitize_key( $request['provider'] ), sanitize_text_field( $request['key'] ) );
@@ -737,7 +749,7 @@ final class Api {
 		}
 
 		if ( ! isset( $names[ $service ] ) ) {
-			return new \WP_Error( 'no_service', __( 'This service is not known.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_service', __( 'This service is not known.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$done = Keys::set( $names[ $service ], sanitize_text_field( $request['key'] ) );
@@ -759,7 +771,7 @@ final class Api {
 	 */
 	public static function form_test( $request ) {
 		$url  = esc_url_raw( is_string( $request['url'] ) ? $request['url'] : '', array( 'https', 'http' ) );
-		$done = $url ? \Blocklify\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'blocklify-ai' ), array( 'status' => 400 ) );
+		$done = $url ? \Blocklify\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 
 		return is_wp_error( $done ) ? $done : self::answer( array( 'sent' => true ) );
 	}
@@ -771,7 +783,7 @@ final class Api {
 		$provider = Providers::get( sanitize_key( $request['provider'] ) );
 
 		if ( ! $provider ) {
-			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_provider', __( 'This AI provider does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$models = $provider->models();
@@ -824,7 +836,7 @@ final class Api {
 		$id = sanitize_title( sanitize_text_field( $request['page'] ) );
 
 		if ( ! isset( $pages[ $id ] ) ) {
-			return new \WP_Error( 'no_page', __( 'This page is not in the plan.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_page', __( 'This page is not in the plan.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		return self::ai_answer( 'page', Writer::page( (array) $request['brief'], $pages[ $id ], array_values( $pages ) ) );
@@ -851,7 +863,7 @@ final class Api {
 		}
 
 		if ( ! empty( $input['section'] ) && ! $found ) {
-			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_section', __( 'This section does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		return self::ai_answer( 'section', Writer::section( $site, isset( $input['wish'] ) ? (string) $input['wish'] : '', $found, isset( $input['kind'] ) ? sanitize_key( $input['kind'] ) : '' ) );
@@ -908,7 +920,7 @@ final class Api {
 			}
 		}
 
-		return new \WP_Error( 'no_page', __( 'This page is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'no_page', __( 'This page is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 	}
 
 	public static function ai_styles( $request ) {

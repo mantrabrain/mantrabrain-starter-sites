@@ -45,9 +45,9 @@ $banner = array_merge( F::intro( '', 'Ready when you are', 'Tell us about your p
 
 return array(
 	'contact-details' => array(
-		'title'       => __( 'Ways to reach you', 'blocklify-ai' ),
+		'title'       => __( 'Ways to reach you', 'mantrabrain-starter-sites' ),
 		'category'    => 'contact',
-		'description' => __( 'Phone, email, address and hours. They come from the facts of your site.', 'blocklify-ai' ),
+		'description' => __( 'Phone, email, address and hours. They come from the facts of your site.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Contact', 'Say hello', 'Call, write or simply come by.' ), $contact, array( 'form' => array( 'type' => 'shortcode', 'default' => '' ) ) ),
 		'render'      => static function ( $d, $t ) use ( $ways ) {
 			$list = $ways( $d, $t );
@@ -72,9 +72,9 @@ return array(
 		},
 	),
 	'contact-photo'   => array(
-		'title'       => __( 'Contact next to a photo', 'blocklify-ai' ),
+		'title'       => __( 'Contact next to a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'contact',
-		'description' => __( 'Your place on the photo, and how to find it.', 'blocklify-ai' ),
+		'description' => __( 'Your place on the photo, and how to find it.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Visit us', 'Find us here', '' ), $contact, F::buttons( 'Write to us', 'mailto:{email}' ), array( 'photo' => F::photo( 'studio' ) ) ),
 		'render'      => static function ( $d, $t ) use ( $ways ) {
@@ -95,9 +95,9 @@ return array(
 		},
 	),
 	'cta-banner'      => array(
-		'title'       => __( 'Coloured band', 'blocklify-ai' ),
+		'title'       => __( 'Coloured band', 'mantrabrain-starter-sites' ),
 		'category'    => 'cta',
-		'description' => __( 'One sentence and one button, across the whole width.', 'blocklify-ai' ),
+		'description' => __( 'One sentence and one button, across the whole width.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'brand',
 		'fields'      => $banner,
 		'render'      => static function ( $d, $t ) {
@@ -105,9 +105,9 @@ return array(
 		},
 	),
 	'cta-split'       => array(
-		'title'       => __( 'Sentence left, button right', 'blocklify-ai' ),
+		'title'       => __( 'Sentence left, button right', 'mantrabrain-starter-sites' ),
 		'category'    => 'cta',
-		'description' => __( 'A low band between two sections.', 'blocklify-ai' ),
+		'description' => __( 'A low band between two sections.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
 		'fields'      => $banner,
 		'render'      => static function ( $d, $t ) {
@@ -123,9 +123,9 @@ return array(
 		},
 	),
 	'cta-photo'       => array(
-		'title'       => __( 'Button on a photo', 'blocklify-ai' ),
+		'title'       => __( 'Button on a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'cta',
-		'description' => __( 'A photo in a rounded frame with your invitation on it.', 'blocklify-ai' ),
+		'description' => __( 'A photo in a rounded frame with your invitation on it.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $banner, array( 'photo' => F::photo( 'table' ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$dark  = new \Blocklify\Patterns\Tone( array_merge( $t->design, array( 'tone' => 'dark' ) ) );
@@ -152,9 +152,9 @@ return array(
 		},
 	),
 	'blog-latest'     => array(
-		'title'       => __( 'Latest posts', 'blocklify-ai' ),
+		'title'       => __( 'Latest posts', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'Your three newest posts. They change by themselves.', 'blocklify-ai' ),
+		'description' => __( 'Your three newest posts. They change by themselves.', 'mantrabrain-starter-sites' ),
 		'fields'      => F::intro( 'News', 'From our blog', '' ),
 		'render'      => static function ( $d, $t ) {
 			$query = array(

@@ -65,9 +65,23 @@ final class When {
 		}
 
 		$words = static function ( $list ) {
-			return array_slice( array_values( array_unique( array_filter( array_map( static function ( $word ) {
-				return is_scalar( $word ) ? substr( preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $word ) ), 0, 40 ) : '';
-			}, (array) $list ), 'strlen' ) ) ), 0, 20 );
+			return array_slice(
+				array_values(
+					array_unique(
+						array_filter(
+							array_map(
+								static function ( $word ) {
+									return is_scalar( $word ) ? substr( preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $word ) ), 0, 40 ) : '';
+								},
+								(array) $list
+							),
+							'strlen'
+						)
+					)
+				),
+				0,
+				20
+			);
 		};
 
 		// A role is only asked for of somebody who is logged in.
@@ -139,6 +153,11 @@ final class When {
 			} else {
 				$when[ $m[1] ] = preg_replace( '/^(\d{4})(\d\d)(\d\d)$/', '$1-$2-$3', $m[2] );
 			}
+		}
+
+		// A role without "logged in", written by hand: it means to hide something, so it does.
+		if ( isset( $when['roles'] ) && ! isset( $when['who'] ) ) {
+			$when['who'] = 'in';
 		}
 
 		return self::clean( $when );
@@ -225,7 +244,7 @@ final class When {
 	public static function excerpt( $text, $post = null ) {
 		$post = get_post( $post );
 
-		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|link|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
+		if ( '' !== $text || ! $post || ! preg_match( '/bk-(?:from|until|days|who|role|link|needs)-/', $post->post_content ) || post_password_required( $post ) ) {
 			return $text;
 		}
 
@@ -244,7 +263,7 @@ final class When {
 	 * @return string
 	 */
 	public static function for_all( $content ) {
-		if ( ! preg_match( '/bk-(?:from|until|days|who|link|needs)-/', $content ) ) {
+		if ( ! preg_match( '/bk-(?:from|until|days|who|role|link|needs)-/', $content ) ) {
 			return $content;
 		}
 

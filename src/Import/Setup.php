@@ -20,7 +20,7 @@ final class Setup {
 	 * Names of settings that hold the number of a category, and of a page.
 	 */
 	const TERM_KEY = '/(^|_)(category|categories|cat|term)(_id)?(_\d+)?$/';
-	const PAGE_KEY = '/(^|_)(page|page_id|attachment_id|image_id)(_\d+)?$/';
+	const PAGE_KEY = '/(^|_)(page|page_id|attachment_id|image_id)(_?\d+)?$/';
 
 	/**
 	 * Check the customizer file of a starter site.
@@ -32,7 +32,7 @@ final class Setup {
 		$data = Importer::unserialize( trim( $file ) );
 
 		if ( ! is_array( $data ) || ! isset( $data['mods'] ) || ! is_array( $data['mods'] ) ) {
-			return new \WP_Error( 'bad_customizer', __( 'The design settings of this site could not be read.', 'blocklify-ai' ) );
+			return new \WP_Error( 'bad_customizer', __( 'The design settings of this site could not be read.', 'mantrabrain-starter-sites' ) );
 		}
 
 		return $data;
@@ -147,7 +147,9 @@ final class Setup {
 		$new = array();
 
 		foreach ( $values as $key => $value ) {
-			if ( is_array( $value ) && 'nav_menu_locations' !== $key ) {
+			if ( is_object( $value ) ) {
+				$value = (object) self::new_ids( (array) $value, $state );
+			} elseif ( is_array( $value ) && 'nav_menu_locations' !== $key ) {
 				$value = preg_match( self::TERM_KEY, (string) $key ) && wp_is_numeric_array( $value ) ? self::ids( $value, $state['terms'] ) : self::new_ids( $value, $state );
 			} elseif ( is_numeric( $value ) && $value > 0 && preg_match( self::TERM_KEY, (string) $key ) ) {
 				$value = self::ids( $value, $state['terms'] );
@@ -285,7 +287,7 @@ final class Setup {
 		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
 
 		if ( ! in_array( $locale, get_available_languages(), true ) && ( ! wp_can_install_language_pack() || ! wp_download_language_pack( $locale ) ) ) {
-			return __( 'This demo is written in another language, and its language files could not be installed. Choose the language in Settings > General to get the same layout.', 'blocklify-ai' );
+			return __( 'This demo is written in another language, and its language files could not be installed. Choose the language in Settings > General to get the same layout.', 'mantrabrain-starter-sites' );
 		}
 
 		$now = get_locale();
@@ -300,7 +302,7 @@ final class Setup {
 		Backup::add_option( 'WPLANG' );
 		update_option( 'WPLANG', $locale );
 
-		return __( 'Your website now has the language and the reading direction of the demo. Your dashboard keeps its language. You can change both in Settings > General and in your profile.', 'blocklify-ai' );
+		return __( 'Your website now has the language and the reading direction of the demo. Your dashboard keeps its language. You can change both in Settings > General and in your profile.', 'mantrabrain-starter-sites' );
 	}
 
 	/**

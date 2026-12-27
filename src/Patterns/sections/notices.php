@@ -26,14 +26,14 @@ $where = array(
 	'from'  => array( 'type' => 'day', 'default' => '' ) + $group,
 	'until' => array( 'type' => 'day', 'default' => '' ) + $group,
 );
-$again = array( 'type' => 'amount', 'default' => 7, 'min' => 1, 'max' => 365, 'unit' => __( 'days', 'blocklify-ai' ) );
+$again = array( 'type' => 'amount', 'default' => 7, 'min' => 1, 'max' => 365, 'unit' => __( 'days', 'mantrabrain-starter-sites' ) );
 $opens = array(
 	'when'    => array( 'type' => 'choice', 'choices' => array( 'wait', 'read', 'leave', 'click' ), 'default' => 'wait', 'list' => true ) + $group,
 	'seconds' => array( 'type' => 'amount', 'default' => 8, 'min' => 3, 'max' => 120, 'if' => array( 'when', 'wait' ) ) + $group,
 );
 
 // Questions and settings of a form, only when there is one.
-$form = array( 'withform' => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'For example to sign up for news. It takes the place of the button.', 'blocklify-ai' ) ) );
+$form = array( 'withform' => array( 'type' => 'toggle', 'default' => false, 'help' => __( 'For example to sign up for news. It takes the place of the button.', 'mantrabrain-starter-sites' ) ) );
 foreach ( Questions::fields( 'newsletter' ) as $name => $field ) {
 	$form[ 'button' === $name ? 'send' : $name ] = $field + array( 'if' => 'withform' );
 }
@@ -75,16 +75,16 @@ $inside = static function ( $d, $t ) use ( $link, $plain ) {
 };
 
 $name = static function ( $d ) {
-	return '' !== $d['title'] ? ' aria-labelledby="bk-announce-title"' : ' aria-label="' . esc_attr__( 'Announcement', 'blocklify-ai' ) . '"';
+	return '' !== $d['title'] ? ' aria-labelledby="bk-announce-title"' : ' aria-label="' . esc_attr__( 'Announcement', 'mantrabrain-starter-sites' ) . '"';
 };
 
 return array(
 	'notice-bar'    => array(
-		'title'       => __( 'Bar at the top', 'blocklify-ai' ),
+		'title'       => __( 'Bar at the top', 'mantrabrain-starter-sites' ),
 		'category'    => 'notice',
 		'frame'       => 'announce',
 		'tone'        => 'brand',
-		'description' => __( 'One line above everything. Quiet, and always there.', 'blocklify-ai' ),
+		'description' => __( 'One line above everything. Quiet, and always there.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			$words,
 			$where,
@@ -96,31 +96,31 @@ return array(
 		'render'      => static function ( $d, $t ) use ( $data, $cross, $link ) {
 			$title = '' !== $d['title'] ? '<strong>' . $d['title'] . '</strong> ' : '';
 
-			return '<aside id="bk-announce" class="bk-announce is-bar is-tone-' . $t->name . '" aria-label="' . esc_attr__( 'Announcement', 'blocklify-ai' ) . '"' . $data( $d, array( 'bar' => 1 ) ) . '><div class="bk-announce__line"><p>' . $title . $d['text'] . '</p>' . $link( $d ) . '</div>'
-				. ( $d['close'] ? '<button type="button" class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '"' . ( Library::is_marked() ? '' : ' hidden' ) . '>' . $cross . '</button>' : '' ) . '</aside>';
+			return '<aside id="bk-announce" class="bk-announce is-bar is-tone-' . $t->name . '" aria-label="' . esc_attr__( 'Announcement', 'mantrabrain-starter-sites' ) . '"' . $data( $d, array( 'bar' => 1 ) ) . '><div class="bk-announce__line"><p>' . $title . $d['text'] . '</p>' . $link( $d ) . '</div>'
+				. ( $d['close'] ? '<button type="button" class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '"' . ( Library::is_marked() ? '' : ' hidden' ) . '>' . $cross . '</button>' : '' ) . '</aside>';
 		},
 	),
 	'notice-card'   => array(
-		'title'       => __( 'Card in the corner', 'blocklify-ai' ),
+		'title'       => __( 'Card in the corner', 'mantrabrain-starter-sites' ),
 		'category'    => 'notice',
 		'frame'       => 'announce',
-		'description' => __( 'Comes up at the side. People can go on reading.', 'blocklify-ai' ),
+		'description' => __( 'Comes up at the side. People can go on reading.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $words, array( 'photo' => F::photo() ), $form, $opens, $where, array( 'days' => $again + $group ) ),
 		'render'      => static function ( $d, $t ) use ( $data, $cross, $inside, $name ) {
 			// It does not take the cursor away from what people are doing.
 			return '<section popover="manual" id="bk-announce" class="bk-announce is-card is-tone-' . $t->name . '"' . $name( $d ) . $data( $d, array( 'when' => $d['when'], 'wait' => $d['seconds'] ) ) . '>' . str_replace( ' tabindex="-1" autofocus', '', $inside( $d, $t ) )
-				. '<button type="button" class="bk-announce__x" popovertarget="bk-announce" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . $cross . '</button></section>';
+				. '<button type="button" class="bk-announce__x" popovertarget="bk-announce" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '">' . $cross . '</button></section>';
 		},
 	),
 	'notice-window' => array(
-		'title'       => __( 'Window', 'blocklify-ai' ),
+		'title'       => __( 'Window', 'mantrabrain-starter-sites' ),
 		'category'    => 'notice',
 		'frame'       => 'announce',
-		'description' => __( 'Stands in front of the page until people close it. For what really matters.', 'blocklify-ai' ),
+		'description' => __( 'Stands in front of the page until people close it. For what really matters.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $words, array( 'photo' => F::photo( 'corner' ) ), $form, $opens, $where, array( 'days' => $again + $group ) ),
 		'render'      => static function ( $d, $t ) use ( $data, $cross, $inside, $name ) {
 			return '<dialog id="bk-announce" class="bk-announce is-window is-tone-' . $t->name . ( $d['photo'] ? ' has-photo' : '' ) . '"' . $name( $d ) . $data( $d, array( 'when' => $d['when'], 'wait' => $d['seconds'] ) ) . '><div class="bk-announce__box">' . $inside( $d, $t )
-				. '<form method="dialog" class="bk-announce__close"><button class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . $cross . '</button></form></div></dialog>';
+				. '<form method="dialog" class="bk-announce__close"><button class="bk-announce__x" aria-label="' . esc_attr__( 'Close', 'mantrabrain-starter-sites' ) . '">' . $cross . '</button></form></div></dialog>';
 		},
 	),
 );

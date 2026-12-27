@@ -219,7 +219,7 @@ final class Lists {
 			return isset( $input[ $name ] ) && is_scalar( $input[ $name ] ) ? mb_substr( Text::line( (string) $input[ $name ] ), 0, $most ) : '';
 		};
 
-		$many   = $text( 'many' ) ? $text( 'many' ) : __( 'Entries', 'blocklify-ai' );
+		$many   = $text( 'many' ) ? $text( 'many' ) : __( 'Entries', 'mantrabrain-starter-sites' );
 		$fields = array();
 
 		foreach ( array_slice( isset( $input['fields'] ) ? (array) $input['fields'] : array(), 0, 40, true ) as $key => $field ) {
@@ -289,10 +289,10 @@ final class Lists {
 		return array(
 			'id'       => isset( $old['id'] ) ? $old['id'] : '',
 			'kind'     => isset( $old['kind'] ) ? $old['kind'] : ( Kinds::get( $text( 'kind' ) ) ? $text( 'kind' ) : 'entry' ),
-			'one'      => $text( 'one' ) ? $text( 'one' ) : __( 'Entry', 'blocklify-ai' ),
+			'one'      => $text( 'one' ) ? $text( 'one' ) : __( 'Entry', 'mantrabrain-starter-sites' ),
 			'many'     => $many,
 			'slug'     => $slug ? mb_substr( $slug, 0, 60 ) : 'list',
-			'group'    => $text( 'group' ) ? $text( 'group' ) : __( 'Category', 'blocklify-ai' ),
+			'group'    => $text( 'group' ) ? $text( 'group' ) : __( 'Category', 'mantrabrain-starter-sites' ),
 			'ask'      => $text( 'ask', 80 ),
 			'photo'    => ! isset( $input['photo'] ) || $input['photo'],
 			'over'     => $over,
@@ -364,10 +364,10 @@ final class Lists {
 		$from = Kinds::get( $kind );
 
 		if ( ! $from ) {
-			return new \WP_Error( 'no_kind', __( 'This kind of list does not exist.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_kind', __( 'This kind of list does not exist.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 		if ( count( self::all() ) >= 20 ) {
-			return new \WP_Error( 'too_many', __( 'Twenty lists are the most one site can have.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'too_many', __( 'Twenty lists are the most one site can have.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$names = array_filter( array_intersect_key( $names, array_flip( array( 'one', 'many' ) ) ) );
@@ -459,7 +459,7 @@ final class Lists {
 		$old = self::get( $id );
 
 		if ( ! $old ) {
-			return new \WP_Error( 'no_list', __( 'This list is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_list', __( 'This list is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		$list         = self::clean( $input, $old );
@@ -474,9 +474,14 @@ final class Lists {
 		self::write( $list );
 
 		$facts = static function ( $one ) {
-			return array( $one['over'], array_map( static function ( $field ) {
-				return $field['type'];
-			}, $one['fields'] ) );
+			return array(
+				$one['over'], array_map(
+					static function ( $field ) {
+						return $field['type'];
+					},
+					$one['fields']
+				),
+			);
 		};
 
 		if ( $renamed || $facts( $old ) != $facts( $list ) ) { // phpcs:ignore Universal.Operators.StrictComparisons -- The order does not matter.
@@ -513,9 +518,12 @@ final class Lists {
 
 				foreach ( array_chunk( array_map( 'intval', $ids ), 500 ) as $some ) {
 					$wpdb->query( $wpdb->prepare( "UPDATE $wpdb->postmeta SET meta_value = %s WHERE meta_key = %s AND meta_value = %s AND post_id IN (" . implode( ',', $some ) . ')', $now, Values::PREFIX . $key, $name ) ); // phpcs:ignore WordPress.DB
-					array_map( static function ( $id ) {
-						wp_cache_delete( $id, 'post_meta' );
-					}, $some );
+					array_map(
+						static function ( $id ) {
+							wp_cache_delete( $id, 'post_meta' );
+						},
+						$some
+					);
 				}
 
 				$is_changed = true;
@@ -678,7 +686,7 @@ final class Lists {
 				'show_ui'            => true,
 				'show_admin_column'  => true,
 				'show_in_rest'       => $is_known,
-				'rewrite'            => array( 'slug' => $list['slug'] . '/' . sanitize_title( _x( 'category', 'part of an address', 'blocklify-ai' ) ), 'with_front' => false ),
+				'rewrite'            => array( 'slug' => $list['slug'] . '/' . sanitize_title( _x( 'category', 'part of an address', 'mantrabrain-starter-sites' ) ), 'with_front' => false ),
 				'capabilities'       => array( 'manage_terms' => 'edit_others_pages', 'edit_terms' => 'edit_others_pages', 'delete_terms' => 'edit_others_pages', 'assign_terms' => 'edit_pages' ),
 			)
 		);
@@ -689,21 +697,21 @@ final class Lists {
 				'labels'              => array(
 					'name'                     => $many,
 					'singular_name'            => $one,
-					'add_new'                  => __( 'Add new', 'blocklify-ai' ),
+					'add_new'                  => __( 'Add new', 'mantrabrain-starter-sites' ),
 					/* translators: %s: what one entry of a list is called, for example Property */
-					'add_new_item'             => sprintf( __( 'New: %s', 'blocklify-ai' ), $one ),
+					'add_new_item'             => sprintf( __( 'New: %s', 'mantrabrain-starter-sites' ), $one ),
 					/* translators: %s: what one entry of a list is called, for example Property */
-					'edit_item'                => sprintf( __( 'Edit: %s', 'blocklify-ai' ), $one ),
+					'edit_item'                => sprintf( __( 'Edit: %s', 'mantrabrain-starter-sites' ), $one ),
 					/* translators: %s: what one entry of a list is called, for example Property */
-					'view_item'                => sprintf( __( 'View: %s', 'blocklify-ai' ), $one ),
+					'view_item'                => sprintf( __( 'View: %s', 'mantrabrain-starter-sites' ), $one ),
 					'all_items'                => $many,
-					'search_items'             => __( 'Search', 'blocklify-ai' ),
-					'not_found'                => __( 'Nothing here yet.', 'blocklify-ai' ),
-					'not_found_in_trash'       => __( 'Nothing in the trash.', 'blocklify-ai' ),
-					'featured_image'           => __( 'Main photo', 'blocklify-ai' ),
-					'set_featured_image'       => __( 'Choose the main photo', 'blocklify-ai' ),
-					'remove_featured_image'    => __( 'Remove the photo', 'blocklify-ai' ),
-					'use_featured_image'       => __( 'Use as main photo', 'blocklify-ai' ),
+					'search_items'             => __( 'Search', 'mantrabrain-starter-sites' ),
+					'not_found'                => __( 'Nothing here yet.', 'mantrabrain-starter-sites' ),
+					'not_found_in_trash'       => __( 'Nothing in the trash.', 'mantrabrain-starter-sites' ),
+					'featured_image'           => __( 'Main photo', 'mantrabrain-starter-sites' ),
+					'set_featured_image'       => __( 'Choose the main photo', 'mantrabrain-starter-sites' ),
+					'remove_featured_image'    => __( 'Remove the photo', 'mantrabrain-starter-sites' ),
+					'use_featured_image'       => __( 'Use as main photo', 'mantrabrain-starter-sites' ),
 				),
 				'public'              => $list['live'],
 				'publicly_queryable'  => $list['live'],
@@ -722,7 +730,7 @@ final class Lists {
 				'capability_type'     => 'page',
 				'map_meta_cap'        => true,
 				'delete_with_user'    => false,
-				'template'            => array( array( 'core/paragraph', array( 'placeholder' => __( 'Describe it: what is special, what should people know?', 'blocklify-ai' ) ) ) ),
+				'template'            => array( array( 'core/paragraph', array( 'placeholder' => __( 'Describe it: what is special, what should people know?', 'mantrabrain-starter-sites' ) ) ) ),
 			)
 		);
 
@@ -733,11 +741,17 @@ final class Lists {
 		// WordPress leaves the text of an entry with a password out, but not its facts.
 		add_filter( 'rest_prepare_' . $type, array( __CLASS__, 'hide_facts' ), 10, 3 );
 
-		register_post_meta( $type, Entries::STAR, array( 'type' => 'string', 'single' => true, 'show_in_rest' => true, 'sanitize_callback' => static function ( $value ) {
-			return $value ? '1' : '';
-		}, 'auth_callback' => static function ( $ok, $key, $id ) {
-			return current_user_can( 'edit_post', $id );
-		} ) );
+		register_post_meta(
+			$type,
+			Entries::STAR,
+			array(
+				'type' => 'string', 'single' => true, 'show_in_rest' => true, 'sanitize_callback' => static function ( $value ) {
+					return $value ? '1' : '';
+				}, 'auth_callback' => static function ( $ok, $key, $id ) {
+					return current_user_can( 'edit_post', $id );
+				},
+			)
+		);
 	}
 
 	/**
@@ -789,9 +803,20 @@ final class Lists {
 			return is_numeric( $value ) ? absint( $value ) : 0;
 		}
 		if ( 'listfields' === $type ) {
-			return array_slice( array_values( array_unique( array_filter( (array) $value, static function ( $key ) {
-				return is_string( $key ) && preg_match( '/^[a-z][a-z0-9_]{0,23}$/', $key );
-			} ) ) ), 0, 20 );
+			return array_slice(
+				array_values(
+					array_unique(
+						array_filter(
+							(array) $value,
+							static function ( $key ) {
+								return is_string( $key ) && preg_match( '/^[a-z][a-z0-9_]{0,23}$/', $key );
+							}
+						)
+					)
+				),
+				0,
+				20
+			);
 		}
 
 		$value = is_string( $value ) ? $value : '';
@@ -949,7 +974,7 @@ final class Lists {
 			if ( ! $list ) {
 				if ( ! user_can( $job['user'], 'edit_theme_options' ) && ! user_can( $job['user'], 'manage_options' ) ) {
 					/* translators: %s: name of a list, for example Properties */
-					$job['notes'][] = sprintf( __( 'The list "%s" was not made, because your account may not make lists.', 'blocklify-ai' ), Kinds::get( $id )['many'] );
+					$job['notes'][] = sprintf( __( 'The list "%s" was not made, because your account may not make lists.', 'mantrabrain-starter-sites' ), Kinds::get( $id )['many'] );
 					continue;
 				}
 
@@ -987,9 +1012,12 @@ final class Lists {
 		foreach ( self::used_by( $site ) as $id => $page ) {
 			$list = self::get( $id );
 			$post = $page && ! empty( $pages[ $page ] ) && 'publish' === get_post_status( $pages[ $page ] ) ? (int) $pages[ $page ] : 0;
-			$any  = array_filter( $pages, static function ( $one ) {
-				return 'publish' === get_post_status( $one );
-			} );
+			$any  = array_filter(
+				$pages,
+				static function ( $one ) {
+					return 'publish' === get_post_status( $one );
+				}
+			);
 
 			if ( ! $list || ! $any ) {
 				continue;

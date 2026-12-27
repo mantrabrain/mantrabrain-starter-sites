@@ -41,14 +41,14 @@ final class Writer {
 	 */
 	public static function text_actions() {
 		return array(
-			'rewrite'      => __( 'Say it in other words', 'blocklify-ai' ),
-			'shorter'      => __( 'Shorter', 'blocklify-ai' ),
-			'longer'       => __( 'A little longer', 'blocklify-ai' ),
-			'professional' => __( 'More professional', 'blocklify-ai' ),
-			'friendly'     => __( 'Friendlier', 'blocklify-ai' ),
-			'headline'     => __( 'Stronger headline', 'blocklify-ai' ),
-			'simple'       => __( 'Simpler words', 'blocklify-ai' ),
-			'fix'          => __( 'Correct mistakes', 'blocklify-ai' ),
+			'rewrite'      => __( 'Say it in other words', 'mantrabrain-starter-sites' ),
+			'shorter'      => __( 'Shorter', 'mantrabrain-starter-sites' ),
+			'longer'       => __( 'A little longer', 'mantrabrain-starter-sites' ),
+			'professional' => __( 'More professional', 'mantrabrain-starter-sites' ),
+			'friendly'     => __( 'Friendlier', 'mantrabrain-starter-sites' ),
+			'headline'     => __( 'Stronger headline', 'mantrabrain-starter-sites' ),
+			'simple'       => __( 'Simpler words', 'mantrabrain-starter-sites' ),
+			'fix'          => __( 'Correct mistakes', 'mantrabrain-starter-sites' ),
 		);
 	}
 
@@ -80,7 +80,7 @@ final class Writer {
 		$provider = Providers::active();
 
 		if ( ! $provider ) {
-			return new \WP_Error( 'ai_not_ready', __( 'No AI provider is set up yet. An administrator can choose one in the settings.', 'blocklify-ai' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'ai_not_ready', __( 'No AI provider is set up yet. An administrator can choose one in the settings.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 		}
 
 		$ok = Usage::begin();
@@ -125,7 +125,7 @@ final class Writer {
 	 * @return \WP_Error
 	 */
 	private static function unreadable() {
-		return new \WP_Error( 'ai_unreadable', __( 'The AI answered in a form that cannot be used. Nothing was changed. Try again, or choose a stronger model in the settings.', 'blocklify-ai' ), array( 'status' => 502 ) );
+		return new \WP_Error( 'ai_unreadable', __( 'The AI answered in a form that cannot be used. Nothing was changed. Try again, or choose a stronger model in the settings.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 	}
 
 	/**
@@ -525,7 +525,7 @@ final class Writer {
 		}
 
 		if ( ! $pages ) {
-			return new \WP_Error( 'ai_unreadable', __( 'The AI gave no usable plan. Try again.', 'blocklify-ai' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_unreadable', __( 'The AI gave no usable plan. Try again.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 		}
 
 		return array(
@@ -560,7 +560,7 @@ final class Writer {
 		}
 
 		if ( ! $chosen ) {
-			return new \WP_Error( 'no_sections', __( 'This page has no sections yet.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_sections', __( 'This page has no sections yet.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$fields['seo_title']       = self::string( 'Title for search engines, at most 60 characters' );
@@ -662,14 +662,14 @@ final class Writer {
 		$order  = isset( $orders[ $action ] ) ? $orders[ $action ] : 'Follow this wish of the author: ' . mb_substr( Text::lines( $wish ), 0, 500 );
 
 		if ( ! isset( $orders[ $action ] ) && '' === trim( $wish ) ) {
-			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$text = Library::plain( $text );
 
 		// The answer takes the place of the whole text, so a part of it must not be left out.
 		if ( mb_strlen( $text ) > 6000 ) {
-			return new \WP_Error( 'too_long', __( 'This text is too long to change at once. Take one paragraph at a time.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'too_long', __( 'This text is too long to change at once. Take one paragraph at a time.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$data = self::ask(
@@ -689,7 +689,7 @@ final class Writer {
 			return self::unreadable();
 		}
 
-		return '' !== $new ? $new : new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Try again.', 'blocklify-ai' ), array( 'status' => 502 ) );
+		return '' !== $new ? $new : new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Try again.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 	}
 
 	/**
@@ -707,7 +707,7 @@ final class Writer {
 		$wish  = mb_substr( Text::lines( $wish ), 0, 1000 );
 
 		if ( '' === $wish ) {
-			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$all = $item ? Library::all() : self::sections();
@@ -727,7 +727,7 @@ final class Writer {
 		}
 
 		if ( ! isset( $all[ $slug ] ) || ! empty( $all[ $slug ]['by_hand'] ) ) {
-			return new \WP_Error( 'ai_unreadable', __( 'The AI chose no known section. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_unreadable', __( 'The AI chose no known section. Try to say it in other words.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 		}
 
 		$fields = self::fields( $all[ $slug ]['fields'], $links );
@@ -960,7 +960,7 @@ final class Writer {
 		$wish = mb_substr( Text::lines( $wish ), 0, 500 );
 
 		if ( '' === $wish ) {
-			return new \WP_Error( 'no_wish', __( 'Describe the mood you want.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_wish', __( 'Describe the mood you want.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$fields = array();

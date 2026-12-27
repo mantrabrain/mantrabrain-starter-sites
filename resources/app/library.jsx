@@ -110,13 +110,13 @@ export const KeepDialog = ( { doc, item, onClose } ) => {
 		try {
 			kept = ( await api( 'POST', '/saved', { sections: [ { ...pack( doc, item ), name } ] } ) ).saved;
 			onClose();
-			toast( __( 'Kept. You find it when you add a section.', 'blocklify-ai' ) );
+			toast( __( 'Kept. You find it when you add a section.', 'mantrabrain-starter-sites' ) );
 		} catch ( x ) {
 			setState( { error: x.message } );
 		}
 	};
-	return <Dialog title={ __( 'Keep this section for later', 'blocklify-ai' ) } onClose={ onClose } footer={ <Button kind="primary" icon="bookmark" busy={ state.busy } onClick={ save }>{ __( 'Keep it', 'blocklify-ai' ) }</Button> }>
-		<form ref={ box } onSubmit={ save }><Text label={ __( 'Name', 'blocklify-ai' ) } value={ name } maxLength={ 80 } onChange={ setName } help={ __( 'You can add it to every page and every website of this studio. The copy on this page stays as it is.', 'blocklify-ai' ) } /></form>
+	return <Dialog title={ __( 'Keep this section for later', 'mantrabrain-starter-sites' ) } onClose={ onClose } footer={ <Button kind="primary" icon="bookmark" busy={ state.busy } onClick={ save }>{ __( 'Keep it', 'mantrabrain-starter-sites' ) }</Button> }>
+		<form ref={ box } onSubmit={ save }><Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ name } maxLength={ 80 } onChange={ setName } help={ __( 'You can add it to every page and every website of this studio. The copy on this page stays as it is.', 'mantrabrain-starter-sites' ) } /></form>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 	</Dialog>;
 };
@@ -146,13 +146,13 @@ export const KeptList = ( { onAdd, Thumb } ) => {
 		setError( '' );
 		const rows = file.size < 5000000 && readText( await file.text() );
 		if ( ! rows || ! rows.length ) {
-			setError( __( 'This is not a file with kept sections.', 'blocklify-ai' ) );
+			setError( __( 'This is not a file with kept sections.', 'mantrabrain-starter-sites' ) );
 			return;
 		}
 		try {
 			const data = await api( 'POST', '/saved', { sections: rows } );
 			put( data );
-			toast( sprintf( /* translators: %d: number of sections */ _n( '%d section is here now.', '%d sections are here now.', data.added, 'blocklify-ai' ), data.added ) + ( data.unknown ? ' ' + sprintf( /* translators: %d: number of sections */ _n( '%d needs a plugin that is not active here.', '%d need a plugin that is not active here.', data.unknown, 'blocklify-ai' ), data.unknown ) : '' ) + ( rows.some( ( r ) => r.lost ) ? ' ' + __( 'Photos of the other site did not come along.', 'blocklify-ai' ) : '' ) );
+			toast( sprintf( /* translators: %d: number of sections */ _n( '%d section is here now.', '%d sections are here now.', data.added, 'mantrabrain-starter-sites' ), data.added ) + ( data.unknown ? ' ' + sprintf( /* translators: %d: number of sections */ _n( '%d needs a plugin that is not active here.', '%d need a plugin that is not active here.', data.unknown, 'mantrabrain-starter-sites' ), data.unknown ) : '' ) + ( rows.some( ( r ) => r.lost ) ? ' ' + __( 'Photos of the other site did not come along.', 'mantrabrain-starter-sites' ) : '' ) );
 		} catch ( e ) {
 			setError( e.message );
 		}
@@ -166,21 +166,21 @@ export const KeptList = ( { onAdd, Thumb } ) => {
 				e.target.files[ 0 ] && load( e.target.files[ 0 ] );
 				e.target.value = '';
 			} } />
-			<Button small icon="upload" onClick={ () => input.current.click() }>{ __( 'Bring in a file', 'blocklify-ai' ) }</Button>
-			{ list.length > 0 && <Button small icon="download" onClick={ () => save( list, 'kept-sections.json' ) }>{ __( 'Save all as a file', 'blocklify-ai' ) }</Button> }
+			<Button small icon="upload" onClick={ () => input.current.click() }>{ __( 'Bring in a file', 'mantrabrain-starter-sites' ) }</Button>
+			{ list.length > 0 && <Button small icon="download" onClick={ () => save( list, 'kept-sections.json' ) }>{ __( 'Save all as a file', 'mantrabrain-starter-sites' ) }</Button> }
 		</div>
 		{ error && <Notice kind="error">{ error }</Notice> }
-		{ ! list.length && <div className="bk-empty"><Icon name="bookmark" size={ 26 } /><h2>{ __( 'Nothing kept yet', 'blocklify-ai' ) }</h2><p>{ __( 'Choose "Keep for later" in the menu of a section. Then it is here, ready for every page and every website.', 'blocklify-ai' ) }</p></div> }
+		{ ! list.length && <div className="bk-empty"><Icon name="bookmark" size={ 26 } /><h2>{ __( 'Nothing kept yet', 'mantrabrain-starter-sites' ) }</h2><p>{ __( 'Choose "Keep for later" in the menu of a section. Then it is here, ready for every page and every website.', 'mantrabrain-starter-sites' ) }</p></div> }
 		<div className="bk-add__list">{ list.map( ( s ) => <div key={ s.id } className="bk-kept__one">
-			<button type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }>{ sectionBySlug[ s.section ] && <Thumb section={ sectionBySlug[ s.section ] } /> }<strong>{ s.name }</strong><span>{ sectionBySlug[ s.section ] ? `${ sectionBySlug[ s.section ].title }, ${ ago( s.time ) }` : __( 'Needs a plugin that is not active here', 'blocklify-ai' ) }</span></button>
-			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'blocklify-ai' ), s.name ) } items={ [
-				{ icon: 'pencil', label: __( 'Rename', 'blocklify-ai' ), run: () => setRename( { id: s.id, name: s.name } ) },
-				{ icon: 'download', label: __( 'Save as a file', 'blocklify-ai' ), run: () => save( [ s ], 'section.json' ) },
-				{ icon: 'trash-2', label: __( 'Remove', 'blocklify-ai' ), danger: true, run: () => setRemove( s ) },
+			<button type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }>{ sectionBySlug[ s.section ] && <Thumb section={ sectionBySlug[ s.section ] } /> }<strong>{ s.name }</strong><span>{ sectionBySlug[ s.section ] ? `${ sectionBySlug[ s.section ].title }, ${ ago( s.time ) }` : __( 'Needs a plugin that is not active here', 'mantrabrain-starter-sites' ) }</span></button>
+			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), s.name ) } items={ [
+				{ icon: 'pencil', label: __( 'Rename', 'mantrabrain-starter-sites' ), run: () => setRename( { id: s.id, name: s.name } ) },
+				{ icon: 'download', label: __( 'Save as a file', 'mantrabrain-starter-sites' ), run: () => save( [ s ], 'section.json' ) },
+				{ icon: 'trash-2', label: __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: () => setRemove( s ) },
 			] } />
 		</div> ) }</div>
-		{ rename && <Confirm title={ __( 'Rename', 'blocklify-ai' ) } yes={ __( 'Save', 'blocklify-ai' ) } onClose={ () => setRename( null ) } onYes={ async () => put( await api( 'PUT', '/saved/' + rename.id, { name: rename.name } ) ) }><Text label={ __( 'Name', 'blocklify-ai' ) } value={ rename.name } maxLength={ 80 } onChange={ ( name ) => setRename( { ...rename, name } ) } /></Confirm> }
-		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'blocklify-ai' ), remove.name ) } yes={ __( 'Remove', 'blocklify-ai' ) } onClose={ () => setRemove( null ) } onYes={ async () => put( await api( 'DELETE', '/saved/' + remove.id ) ) }><p>{ __( 'Pages that already have it keep it.', 'blocklify-ai' ) }</p></Confirm> }
+		{ rename && <Confirm title={ __( 'Rename', 'mantrabrain-starter-sites' ) } yes={ __( 'Save', 'mantrabrain-starter-sites' ) } onClose={ () => setRename( null ) } onYes={ async () => put( await api( 'PUT', '/saved/' + rename.id, { name: rename.name } ) ) }><Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ rename.name } maxLength={ 80 } onChange={ ( name ) => setRename( { ...rename, name } ) } /></Confirm> }
+		{ remove && <Confirm danger title={ sprintf( /* translators: %s: name */ __( 'Remove "%s"?', 'mantrabrain-starter-sites' ), remove.name ) } yes={ __( 'Remove', 'mantrabrain-starter-sites' ) } onClose={ () => setRemove( null ) } onYes={ async () => put( await api( 'DELETE', '/saved/' + remove.id ) ) }><p>{ __( 'Pages that already have it keep it.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
 	</div>;
 };
 

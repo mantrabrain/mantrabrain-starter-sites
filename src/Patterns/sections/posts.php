@@ -26,8 +26,8 @@ $fields = static function ( $title, $count, $columns ) {
 			'showexcerpt' => array( 'type' => 'toggle', 'default' => true ),
 			'showdate'    => array( 'type' => 'toggle', 'default' => false ),
 			'values'      => F::items( array( 'key' => array( 'type' => 'entrykey', 'default' => '' ), 'before' => F::text(), 'after' => F::text() ), array(), 5 ),
-			'read'        => array( 'name' => __( 'Link below each entry', 'blocklify-ai' ) ) + F::text(),
-			'pages'       => array( 'name' => __( 'Further entries', 'blocklify-ai' ), 'type' => 'choice', 'choices' => array( 'nopages', 'numbers', 'older' ), 'default' => 'nopages' ),
+			'read'        => array( 'name' => __( 'Link below each entry', 'mantrabrain-starter-sites' ) ) + F::text(),
+			'pages'       => array( 'name' => __( 'Further entries', 'mantrabrain-starter-sites' ), 'type' => 'choice', 'choices' => array( 'nopages', 'numbers', 'older' ), 'default' => 'nopages' ),
 			'button'      => F::text(),
 			'button_url'  => F::url(),
 		)
@@ -83,13 +83,13 @@ $list = static function ( $d, $t, $columns, $entry, $class ) {
 
 	if ( $pages ) {
 		$ink  = $t->color( 'heading' );
-		$more = Blocks::block( 'query-pagination-previous', array( 'label' => __( 'Back', 'blocklify-ai' ) ) )
+		$more = Blocks::block( 'query-pagination-previous', array( 'label' => __( 'Back', 'mantrabrain-starter-sites' ) ) )
 			. ( 'numbers' === $pages ? Blocks::block( 'query-pagination-numbers' ) : '' )
-			. Blocks::block( 'query-pagination-next', array( 'label' => __( 'More', 'blocklify-ai' ) ) );
+			. Blocks::block( 'query-pagination-next', array( 'label' => __( 'More', 'mantrabrain-starter-sites' ) ) );
 		$more = Blocks::block( 'query-pagination', array( 'style' => array( 'color' => array( 'text' => $ink ), 'elements' => array( 'link' => array( 'color' => array( 'text' => $ink ) ) ), 'spacing' => array( 'margin' => array( 'top' => 'clamp(32px,4vw,52px)' ) ), 'typography' => array( 'fontSize' => '16px' ) ), 'layout' => array( 'type' => 'flex', 'justifyContent' => 'center' ) ), trim( $more ) );
 	}
 
-	$none  = Blocks::block( 'query-no-results', array(), trim( Blocks::paragraph( esc_html__( 'There is nothing here yet.', 'blocklify-ai' ) ) ) );
+	$none  = Blocks::block( 'query-no-results', array(), trim( Blocks::paragraph( esc_html__( 'There is nothing here yet.', 'mantrabrain-starter-sites' ) ) ) );
 	$class = 'bk-stories bk-loop ' . $class . ( $columns > 1 ? ' bk-in-' . $columns : '' );
 
 	return Blocks::block( 'query', array( 'queryId' => $id, 'query' => $query, 'className' => $class ), '<div class="wp-block-query ' . $class . '" id="stories-' . $id . '">' . trim( Blocks::block( 'post-template', $template, trim( $entry ) ) . $more . $none ) . '</div>' );
@@ -116,9 +116,9 @@ $photo = static function ( $t, $ratio, $class = '' ) {
 
 return array(
 	'posts-cards' => array(
-		'title'       => __( 'Anything as cards', 'blocklify-ai' ),
+		'title'       => __( 'Anything as cards', 'mantrabrain-starter-sites' ),
 		'category'    => 'posts',
-		'description' => __( 'Articles, products, events or whatever your plugins add, with a photo and the fields you choose.', 'blocklify-ai' ),
+		'description' => __( 'Articles, products, events or whatever your plugins add, with a photo and the fields you choose.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => $fields( 'The latest from us', 6, 'col3' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {
@@ -128,9 +128,9 @@ return array(
 		},
 	),
 	'posts-rows'  => array(
-		'title'       => __( 'Anything as a list', 'blocklify-ai' ),
+		'title'       => __( 'Anything as a list', 'mantrabrain-starter-sites' ),
 		'category'    => 'posts',
-		'description' => __( 'The same in little room: small photos, titles and fields below each other.', 'blocklify-ai' ),
+		'description' => __( 'The compact version: small photos, titles and fields below each other.', 'mantrabrain-starter-sites' ),
 		'needs'       => $needs,
 		'fields'      => $fields( 'At a glance', 8, 'col1' ),
 		'render'      => static function ( $d, $t ) use ( $list, $words, $photo ) {

@@ -158,9 +158,12 @@ final class Schema {
 			'@type'              => 'Recipe',
 			'name'               => $item['title'],
 			'recipeIngredient'   => Page::lines( $get( 'ingredients' ) ),
-			'recipeInstructions' => array_map( static function ( $step ) {
-				return array( '@type' => 'HowToStep', 'text' => $step );
-			}, Page::lines( $get( 'steps' ) ) ),
+			'recipeInstructions' => array_map(
+				static function ( $step ) {
+					return array( '@type' => 'HowToStep', 'text' => $step );
+				},
+				Page::lines( $get( 'steps' ) )
+			),
 		) + array_filter( array( 'totalTime' => $get( 'minutes' ) ? 'PT' . (int) $get( 'minutes' ) . 'M' : '', 'recipeYield' => $get( 'serves' ), 'recipeCategory' => $item['group'] ) );
 	}
 }

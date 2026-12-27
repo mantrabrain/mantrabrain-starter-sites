@@ -113,6 +113,8 @@ final class Importer {
 		$rank = array(
 			'attachment'        => 0,
 			'wp_block'          => 1,
+			// A page names its form by the number, so the form has to be there first.
+			'wpcf7_contact_form' => 1,
 			'product_variation' => 3,
 			'wp_navigation'     => 4,
 			'nav_menu_item'     => 5,
@@ -178,7 +180,7 @@ final class Importer {
 			// The server stopped twice at this item: leave it out.
 			if ( $this->state['tries'] > 1 ) {
 				/* translators: %s: name of a post or an image */
-				$this->note( sprintf( __( 'Left out "%s": the server stopped while importing it.', 'blocklify-ai' ), isset( $item['title'] ) ? $item['title'] : $item['name'] ) );
+				$this->note( sprintf( __( 'Left out "%s": the server stopped while importing it.', 'mantrabrain-starter-sites' ), isset( $item['title'] ) ? $item['title'] : $item['name'] ) );
 			} else {
 				$this->state['tries']++;
 
@@ -195,7 +197,7 @@ final class Importer {
 				} catch ( \Throwable $error ) {
 					// A fault of another plugin at one post is no reason to give up the rest.
 					/* translators: 1: title of a post, 2: error */
-					$this->note( sprintf( __( 'Could not import "%1$s": %2$s', 'blocklify-ai' ), isset( $item['title'] ) ? $item['title'] : $item['name'], $error->getMessage() ) );
+					$this->note( sprintf( __( 'Could not import "%1$s": %2$s', 'mantrabrain-starter-sites' ), isset( $item['title'] ) ? $item['title'] : $item['name'], $error->getMessage() ) );
 				}
 			}
 
@@ -398,9 +400,16 @@ final class Importer {
 			$same = get_term_by( 'slug', $term['slug'], 'nav_menu' );
 		}
 
-		if ( $same ) {
+		if ( $same && in_array( (int) $same->term_id, array_map( 'intval', $this->state['terms'] ), true ) ) {
+			// The demo itself has two menus of this name. Nothing of the owner's is renamed.
+			for ( $i = 2; get_term_by( 'name', $same->name . ' ' . $i, 'nav_menu' ); ) {
+				++$i;
+			}
+
+			wp_update_term( $same->term_id, 'nav_menu', array( 'name' => wp_slash( $same->name . ' ' . $i ), 'slug' => sanitize_title( $same->name . ' ' . $i ) ) );
+		} elseif ( $same ) {
 			/* translators: 1: name of a menu, 2: its new name */
-			$this->note( sprintf( __( 'Your menu "%1$s" is now called "%2$s".', 'blocklify-ai' ), $same->name, Backup::set_menu_aside( $same ) ) );
+			$this->note( sprintf( __( 'Your menu "%1$s" is now called "%2$s".', 'mantrabrain-starter-sites' ), $same->name, Backup::set_menu_aside( $same ) ) );
 		}
 
 		$id = wp_create_nav_menu( wp_slash( $term['name'] ) );
@@ -496,7 +505,7 @@ final class Importer {
 
 		if ( is_wp_error( $id ) ) {
 			/* translators: 1: title of a post, 2: error */
-			$this->note( sprintf( __( 'Could not import "%1$s": %2$s', 'blocklify-ai' ), $post['title'], $id->get_error_message() ) );
+			$this->note( sprintf( __( 'Could not import "%1$s": %2$s', 'mantrabrain-starter-sites' ), $post['title'], $id->get_error_message() ) );
 			return;
 		}
 
@@ -670,7 +679,7 @@ final class Importer {
 
 			if ( is_wp_error( $done ) ) {
 				/* translators: 1: name of an image, 2: error */
-				$this->note( sprintf( __( 'Could not fetch the image "%1$s": %2$s', 'blocklify-ai' ), wp_basename( $url ), $done->get_error_message() ) );
+				$this->note( sprintf( __( 'Could not fetch the image "%1$s": %2$s', 'mantrabrain-starter-sites' ), wp_basename( $url ), $done->get_error_message() ) );
 				$this->count( 'failed' );
 				return;
 			}
@@ -762,7 +771,7 @@ final class Importer {
 		$type = wp_check_filetype( $name );
 
 		if ( ! $type['type'] ) {
-			return new \WP_Error( 'type', __( 'This type of file is not allowed on your site.', 'blocklify-ai' ) );
+			return new \WP_Error( 'type', __( 'This type of file is not allowed on your site.', 'mantrabrain-starter-sites' ) );
 		}
 
 		Job::still_here();
@@ -770,7 +779,7 @@ final class Importer {
 
 		if ( is_wp_error( $file ) ) {
 			// "cURL error 28: Operation timed out after 10001 milliseconds" helps nobody.
-			return 'http_request_failed' === $file->get_error_code() ? new \WP_Error( 'no_answer', __( 'The server did not answer.', 'blocklify-ai' ), $file->get_error_message() ) : $file;
+			return 'http_request_failed' === $file->get_error_code() ? new \WP_Error( 'no_answer', __( 'The server did not answer.', 'mantrabrain-starter-sites' ), $file->get_error_message() ) : $file;
 		}
 
 		$id = media_handle_sideload(
@@ -926,9 +935,16 @@ final class Importer {
 		$map = $this->state[ $kind ];
 
 		if ( is_array( $value ) ) {
-			return array_values( array_filter( array_map( static function ( $id ) use ( $map ) {
-				return is_scalar( $id ) && isset( $map[ (int) $id ] ) ? $map[ (int) $id ] : 0;
-			}, $value ) ) );
+			return array_values(
+				array_filter(
+					array_map(
+						static function ( $id ) use ( $map ) {
+							return is_scalar( $id ) && isset( $map[ (int) $id ] ) ? $map[ (int) $id ] : 0;
+						},
+						$value
+					)
+				)
+			);
 		}
 
 		if ( ! preg_match( '/^[\d,\s]+$/', (string) $value ) ) {
@@ -999,6 +1015,8 @@ final class Importer {
 				$text
 			);
 		}
+
+		$text = preg_replace_callback( '/(\[contact-form-7\b[^\]]*?\bid=["\']?)(\d+)(?![\w])/', $new, $text );
 
 		return preg_replace_callback(
 			'/(\[gallery[^\]]*\bids=["\'])([\d,\s]+)/',
@@ -1149,23 +1167,57 @@ final class Importer {
 			return $value;
 		}
 
-		$data = @unserialize( trim( $value ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions, WordPress.PHP.NoSilencedErrors
+		// A plain list with names, as WordPress keeps the header image, can do nothing by itself. Every other object can.
+		$plain = array( 'allowed_classes' => array( 'stdClass' ) );
+		$data  = @unserialize( trim( $value ), $plain ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions, WordPress.PHP.NoSilencedErrors
 
 		if ( false === $data && 'b:0;' !== trim( $value ) ) {
-			return '';
+			$data = @unserialize( self::mend( trim( $value ) ), $plain ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions, WordPress.PHP.NoSilencedErrors
+
+			if ( false === $data ) {
+				return '';
+			}
 		}
 
-		$has_object = is_object( $data );
+		return is_object( $data ) || self::has_object( $data ) ? '' : $data;
+	}
 
-		if ( is_array( $data ) ) {
-			array_walk_recursive(
-				$data,
-				static function ( $item ) use ( &$has_object ) {
-					$has_object = $has_object || is_object( $item );
-				}
-			);
+	/**
+	 * Whether there is an object of a class somewhere in it, however deep.
+	 *
+	 * @param mixed $data
+	 * @return bool
+	 */
+	private static function has_object( $data ) {
+		if ( is_object( $data ) && 'stdClass' !== get_class( $data ) ) {
+			return true;
 		}
 
-		return $has_object ? '' : $data;
+		foreach ( is_array( $data ) || is_object( $data ) ? (array) $data : array() as $item ) {
+			if ( ( is_array( $item ) || is_object( $item ) ) && self::has_object( $item ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Right lengths of the texts in serialized data. A file whose line ends were changed on the way, for example by Git, has
+	 * texts that are shorter than they say, and PHP refuses all of it.
+	 *
+	 * @param string $value
+	 * @return string
+	 */
+	private static function mend( $value ) {
+		$mended = preg_replace_callback(
+			'/\bs:\d+:"(.*?)";(?=[}]|[abdis]:|[NO][;:]|$)/s',
+			static function ( $m ) {
+				return 's:' . strlen( $m[1] ) . ':"' . $m[1] . '";';
+			},
+			$value
+		);
+
+		return is_string( $mended ) ? $mended : $value;
 	}
 }

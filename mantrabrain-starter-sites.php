@@ -2,13 +2,13 @@
 /**
  * Plugin Name: Blocklify
  * Plugin URI: https://wordpress.org/plugins/mantrabrain-starter-sites/
- * Description: AI Website Builder & Starter Sites Importer. Build, import, customize and launch WordPress sites with native blocks.
+ * Description: Build a whole website visually, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free.
  * Version: 2.0.0
  * Author: MantraBrain
  * Author URI: https://mantrabrain.com
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain: blocklify-ai
+ * Text Domain: mantrabrain-starter-sites
  * Domain Path: /languages/
  * Requires at least: 6.5
  * Requires PHP: 7.4
@@ -66,6 +66,6 @@ Blocklify\Core\Plugin::instance()->boot();
 function blocklify_ai_requirements_notice() {
 	if ( current_user_can( 'activate_plugins' ) ) {
 		/* translators: 1: PHP version, 2: WordPress version */
-		echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Blocklify needs PHP %1$s and WordPress %2$s or newer. It is switched off until then.', 'blocklify-ai' ), BLOCKLIFY_AI_MIN_PHP, BLOCKLIFY_AI_MIN_WP ) ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'Blocklify needs PHP %1$s and WordPress %2$s or newer. It is switched off until then.', 'mantrabrain-starter-sites' ), BLOCKLIFY_AI_MIN_PHP, BLOCKLIFY_AI_MIN_WP ) ) . '</p></div>';
 	}
 }

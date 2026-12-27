@@ -18,7 +18,7 @@ const NewProduct = ( { shop, onDone, onClose } ) => {
 		try {
 			const data = await api( 'POST', '/shop/products', p );
 			update( { shop: data.shop } );
-			toast( sprintf( /* translators: %s: name of a product */ __( '%s is in your shop.', 'blocklify-ai' ), p.name ) );
+			toast( sprintf( /* translators: %s: name of a product */ __( '%s is in your shop.', 'mantrabrain-starter-sites' ), p.name ) );
 			setP( { ...empty, category: p.category } );
 			setState( {} );
 			onDone();
@@ -27,15 +27,15 @@ const NewProduct = ( { shop, onDone, onClose } ) => {
 		}
 	};
 	return <form className="bk-newproduct" onSubmit={ add }>
-		<button type="button" className="bk-photo" onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ p.photo ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button>
-		<Text label={ __( 'Name', 'blocklify-ai' ) } value={ p.name } onChange={ set( 'name' ) } maxLength={ 200 } />
-		<Text label={ shop.currency ? sprintf( /* translators: %s: currency, for example USD */ __( 'Price in %s', 'blocklify-ai' ), shop.currency ) : __( 'Price', 'blocklify-ai' ) } value={ p.price } onChange={ set( 'price' ) } inputMode="decimal" placeholder="24.50" />
-		<Text long rows={ 2 } label={ __( 'In one or two sentences', 'blocklify-ai' ) } value={ p.text } onChange={ set( 'text' ) } maxLength={ 1000 } />
-		{ shop.categories.length > 0 && <Select label={ __( 'Category', 'blocklify-ai' ) } value={ p.category } onChange={ set( 'category' ) } options={ [ [ '', __( 'None', 'blocklify-ai' ) ], ...shop.categories.map( ( c ) => [ c.id, c.name ] ) ] } /> }
+		<button type="button" className="bk-photo" onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ p.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
+		<Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ p.name } onChange={ set( 'name' ) } maxLength={ 200 } />
+		<Text label={ shop.currency ? sprintf( /* translators: %s: currency, for example USD */ __( 'Price in %s', 'mantrabrain-starter-sites' ), shop.currency ) : __( 'Price', 'mantrabrain-starter-sites' ) } value={ p.price } onChange={ set( 'price' ) } inputMode="decimal" placeholder="24.50" />
+		<Text long rows={ 2 } label={ __( 'In one or two sentences', 'mantrabrain-starter-sites' ) } value={ p.text } onChange={ set( 'text' ) } maxLength={ 1000 } />
+		{ shop.categories.length > 0 && <Select label={ __( 'Category', 'mantrabrain-starter-sites' ) } value={ p.category } onChange={ set( 'category' ) } options={ [ [ '', __( 'None', 'mantrabrain-starter-sites' ) ], ...shop.categories.map( ( c ) => [ c.id, c.name ] ) ] } /> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		<div className="bk-row">
-			<Button kind="primary" type="submit" busy={ state.busy } disabled={ ! p.name.trim() || ! p.price.trim() }>{ __( 'Put it in the shop', 'blocklify-ai' ) }</Button>
-			<Button kind="ghost" onClick={ onClose }>{ __( 'Close', 'blocklify-ai' ) }</Button>
+			<Button kind="primary" type="submit" busy={ state.busy } disabled={ ! p.name.trim() || ! p.price.trim() }>{ __( 'Put it in the shop', 'mantrabrain-starter-sites' ) }</Button>
+			<Button kind="ghost" onClick={ onClose }>{ __( 'Close', 'mantrabrain-starter-sites' ) }</Button>
 		</div>
 		{ pick && <PhotoPicker value={ p.photo } onClose={ () => setPick( false ) } onPick={ set( 'photo' ) } /> }
 	</form>;
@@ -48,8 +48,8 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 
 	if ( ! shop.plugin ) {
 		return <>
-			<p>{ __( 'Sell on this website: products, a cart, a checkout and orders.', 'blocklify-ai' ) }</p>
-			<p className="bk-muted">{ __( 'The shop itself is Ambikly, a free plugin from WordPress.org. It takes over the colours and corners of your website. If you prefer WooCommerce, install that instead; the studio works with both.', 'blocklify-ai' ) }</p>
+			<p>{ __( 'Sell on this website: products, a cart, a checkout and orders.', 'mantrabrain-starter-sites' ) }</p>
+			<p className="bk-muted">{ __( 'The shop itself is Ambikly, a free plugin from WordPress.org. It takes over the colours and corners of your website. If you prefer WooCommerce, install that instead; the studio works with both.', 'mantrabrain-starter-sites' ) }</p>
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			{ shop.can_install ? <Button kind="primary" icon="shopping-bag" busy={ state.busy } onClick={ async () => {
 				setState( { busy: true } );
@@ -61,7 +61,7 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 				} catch ( e ) {
 					setState( { error: e.message } );
 				}
-			} }>{ __( 'Open a shop with Ambikly', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask the administrator of this site to install a shop plugin.', 'blocklify-ai' ) }</Notice> }
+			} }>{ __( 'Open a shop with Ambikly', 'mantrabrain-starter-sites' ) }</Button> : <Notice>{ __( 'Ask the administrator of this site to install a shop plugin.', 'mantrabrain-starter-sites' ) }</Notice> }
 			<MoreToSell save={ save } />
 		</>;
 	}
@@ -72,24 +72,24 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 	const missing = shop.pages.filter( ( p ) => ! p.url );
 	const ways = [ 'shop-new', 'shop-popular', 'shop-sale', 'shop-row', 'shop-product', 'shop-categories' ].filter( ( s ) => sectionBySlug[ s ] );
 	return <>
-		{ saleNotes( doc ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ n.text }</Notice> ) }
-		{ missing.length > 0 && <Notice kind="warning" action={ <Button small href={ shop.links.settings } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ sprintf( /* translators: %s: names of pages */ __( 'Your shop still needs these pages: %s.', 'blocklify-ai' ), missing.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
+		{ saleNotes( doc ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'mantrabrain-starter-sites' ) }</Button> }>{ n.text }</Notice> ) }
+		{ missing.length > 0 && <Notice kind="warning" action={ <Button small href={ shop.links.settings } target="_blank">{ __( 'Settings', 'mantrabrain-starter-sites' ) }</Button> }>{ sprintf( /* translators: %s: names of pages */ __( 'Your shop still needs these pages: %s.', 'mantrabrain-starter-sites' ), missing.map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
 		{ shop.can_add && ( open ? <NewProduct shop={ shop } onDone={ redraw } onClose={ () => setOpen( false ) } /> : shop.total
-			? <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'blocklify-ai' ) }</Button>
-			: <div className="bk-soon"><Icon name="package" /><div><strong>{ __( 'Your shop is empty', 'blocklify-ai' ) }</strong><p>{ __( 'A name and a price are enough to begin. The page shows it at once.', 'blocklify-ai' ) }</p><Button small kind="primary" icon="plus" onClick={ () => setOpen( true ) }>{ __( 'Add the first product', 'blocklify-ai' ) }</Button></div></div> ) }
-		{ shop.total > 0 && <h3>{ sprintf( /* translators: %d: number of products */ __( 'Products (%d)', 'blocklify-ai' ), shop.total ) }</h3> }
-		{ shop.total > 0 && <ul className="bk-products">{ shop.products.slice( 0, 12 ).map( ( p ) => <li key={ p.id }>{ p.image ? <img src={ p.image } alt="" loading="lazy" /> : <i><Icon name="package" size={ 18 } /></i> }<span>{ p.name }<small>{ p.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a product */ __( 'Edit %s', 'blocklify-ai' ), p.name ) } href={ p.edit } target="_blank" /></li> ) }</ul> }
+			? <Button icon="plus" onClick={ () => setOpen( true ) }>{ __( 'New product', 'mantrabrain-starter-sites' ) }</Button>
+			: <div className="bk-soon"><Icon name="package" /><div><strong>{ __( 'Your shop is empty', 'mantrabrain-starter-sites' ) }</strong><p>{ __( 'A name and a price are enough to begin. The page shows it at once.', 'mantrabrain-starter-sites' ) }</p><Button small kind="primary" icon="plus" onClick={ () => setOpen( true ) }>{ __( 'Add the first product', 'mantrabrain-starter-sites' ) }</Button></div></div> ) }
+		{ shop.total > 0 && <h3>{ sprintf( /* translators: %d: number of products */ __( 'Products (%d)', 'mantrabrain-starter-sites' ), shop.total ) }</h3> }
+		{ shop.total > 0 && <ul className="bk-products">{ shop.products.slice( 0, 12 ).map( ( p ) => <li key={ p.id }>{ p.image ? <img src={ p.image } alt="" loading="lazy" /> : <i><Icon name="package" size={ 18 } /></i> }<span>{ p.name }<small>{ p.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a product */ __( 'Edit %s', 'mantrabrain-starter-sites' ), p.name ) } href={ p.edit } target="_blank" /></li> ) }</ul> }
 		<div className="bk-row">
-			<Button small icon="external-link" href={ shop.links.products } target="_blank">{ __( 'All products', 'blocklify-ai' ) }</Button>
-			<Button small icon="external-link" href={ shop.links.orders } target="_blank">{ __( 'Orders', 'blocklify-ai' ) }</Button>
-			<Button small icon="external-link" href={ shop.links.settings } target="_blank">{ __( 'Payment', 'blocklify-ai' ) }</Button>
+			<Button small icon="external-link" href={ shop.links.products } target="_blank">{ __( 'All products', 'mantrabrain-starter-sites' ) }</Button>
+			<Button small icon="external-link" href={ shop.links.orders } target="_blank">{ __( 'Orders', 'mantrabrain-starter-sites' ) }</Button>
+			<Button small icon="external-link" href={ shop.links.settings } target="_blank">{ __( 'Payment', 'mantrabrain-starter-sites' ) }</Button>
 		</div>
-		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
+		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
 		<div className="bk-show">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
-		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'blocklify-ai' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
+		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'mantrabrain-starter-sites' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
 			// An entry of the menu stands in every header, and can be moved like the others.
 			if ( on ) {
-				d.menu = [ ...rows, { id: uid(), kind: 'link', level: 0, label: __( 'Shop', 'blocklify-ai' ), url: '{shop}' } ];
+				d.menu = [ ...rows, { id: uid(), kind: 'link', level: 0, label: __( 'Shop', 'mantrabrain-starter-sites' ), url: '{shop}' } ];
 				return;
 			}
 			d.header.data.links = d.header.data.links.filter( ( l ) => l.url !== '{shop}' );

@@ -18,9 +18,9 @@ $around = static function ( $top, $button, $url, $bottom, $tone, $top_tone = '' 
 
 return array(
 	'homes'  => $kit(
-		__( 'Real estate', 'blocklify-ai' ),
+		__( 'Real estate', 'mantrabrain-starter-sites' ),
 		'listing',
-		__( 'Houses, flats and offices with photos, prices and filters, and a page with a contact form for each.', 'blocklify-ai' ),
+		__( 'Houses, flats and offices with photos, prices and filters, and a page with a contact form for each.', 'mantrabrain-starter-sites' ),
 		'clear',
 		'homes',
 		array(
@@ -65,9 +65,9 @@ return array(
 		$around( 'top-contact', 'Contact', 'page:contact', 'bottom-columns', 'dark' )
 	),
 	'places' => $kit(
-		__( 'Town and business directory', 'blocklify-ai' ),
+		__( 'Town and business directory', 'mantrabrain-starter-sites' ),
 		'listing',
-		__( 'Restaurants, shops, practices: a guide people can search, with a page for each place.', 'blocklify-ai' ),
+		__( 'Restaurants, shops, practices: a guide people can search, with a page for each place.', 'mantrabrain-starter-sites' ),
 		'garden',
 		'places',
 		array(
@@ -103,9 +103,9 @@ return array(
 		$around( 'top-bar', 'Add your business', 'page:join', 'bottom-columns', 'soft' )
 	),
 	'jobs'   => $kit(
-		__( 'Job board', 'blocklify-ai' ),
+		__( 'Job board', 'mantrabrain-starter-sites' ),
 		'listing',
-		__( 'Open positions of a region, a field or one company. Old ones leave the list by themselves.', 'blocklify-ai' ),
+		__( 'Open positions of a region, a field or one company. Old ones leave the list by themselves.', 'mantrabrain-starter-sites' ),
 		'coast',
 		'jobs',
 		array(

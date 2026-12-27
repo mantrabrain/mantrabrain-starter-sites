@@ -47,7 +47,7 @@ final class Form {
 		wp_register_style( 'blocklify-ai-form', false, array(), BLOCKLIFY_AI_VERSION );
 		wp_add_inline_style( 'blocklify-ai-form', self::css() );
 		wp_register_script( 'blocklify-ai-form-block', plugins_url( 'assets/form-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION . '.' . filemtime( BLOCKLIFY_AI_DIR . 'assets/form-block.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-form-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_set_script_translations( 'blocklify-ai-form-block', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
 
 		$text = array( 'type' => 'string', 'default' => '' );
 		$bool = array( 'type' => 'boolean', 'default' => false );
@@ -56,10 +56,10 @@ final class Form {
 			self::BLOCK,
 			array(
 				'api_version'           => 3,
-				'title'                 => __( 'Form', 'blocklify-ai' ),
+				'title'                 => __( 'Form', 'mantrabrain-starter-sites' ),
 				'category'              => \Blocklify\Blocks\Group::SLUG,
 				'icon'                  => 'email',
-				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'blocklify-ai' ),
+				'description'           => __( 'Contact, booking, sign-up and more. Works without scripts.', 'mantrabrain-starter-sites' ),
 				'keywords'              => array( 'contact', 'form', 'newsletter', 'booking' ),
 				'attributes'            => array(
 					'button'   => $text,
@@ -233,7 +233,7 @@ final class Form {
 		return array(
 			'name'    => Text::line( $text( 'formname', 100 ) ),
 			'fields'  => $fields,
-			'button'  => isset( $attrs['button'] ) && is_string( $attrs['button'] ) && '' !== $attrs['button'] ? $attrs['button'] : __( 'Send', 'blocklify-ai' ),
+			'button'  => isset( $attrs['button'] ) && is_string( $attrs['button'] ) && '' !== $attrs['button'] ? $attrs['button'] : __( 'Send', 'mantrabrain-starter-sites' ),
 			'thanks'  => $text( 'thanks', 1000 ),
 			'mailto'  => Text::line( $text( 'mailto', 300 ) ),
 			'subject' => Text::line( $text( 'subject', 200 ) ),
@@ -323,7 +323,7 @@ final class Form {
 		$open   = '<%s class="bk-form' . $tone . ( $inline ? ' is-inline' : '' ) . '" id="' . esc_attr( $id ) . '"';
 
 		if ( ! empty( $state['done'] ) ) {
-			$thanks = $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'blocklify-ai' );
+			$thanks = $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' );
 
 			return sprintf( $open, 'div' ) . '><p class="bk-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>';
 		}
@@ -369,7 +369,7 @@ final class Form {
 		return sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
 			. '<input type="hidden" name="bk_form" value="' . esc_attr( $ticket ) . '">'
-			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'blocklify-ai' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
+			. '<p class="bk-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'mantrabrain-starter-sites' ) . '<input type="text" name="bk_website" tabindex="-1" autocomplete="off"></label></p>'
 			. '<div class="bk-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $guard . $note : $guard . $note . $send ) . '</div></form>';
 	}
 
@@ -397,9 +397,9 @@ final class Form {
 			}
 		}
 
-		$files = isset( $state['files'] ) && $state['files'] ? ' ' . __( 'You also have to choose your file again.', 'blocklify-ai' ) : '';
+		$files = isset( $state['files'] ) && $state['files'] ? ' ' . __( 'You also have to choose your file again.', 'mantrabrain-starter-sites' ) : '';
 
-		return '<div class="bk-form__error" role="alert">' . esc_html( __( 'It was not sent yet. Please look at this again:', 'blocklify-ai' ) . $files ) . '<ul>' . $list . '</ul></div>';
+		return '<div class="bk-form__error" role="alert">' . esc_html( __( 'It was not sent yet. Please look at this again:', 'mantrabrain-starter-sites' ) . $files ) . '<ul>' . $list . '</ul></div>';
 	}
 
 	/**
@@ -422,12 +422,12 @@ final class Form {
 
 		if ( 'file' === $kind ) {
 			/* translators: %s: size, for example 5 MB */
-			$hint .= ( $hint ? ' ' : '' ) . sprintf( __( 'PDF, photo, Word, OpenDocument or text, up to %s.', 'blocklify-ai' ), size_format( Files::most() ) );
+			$hint .= ( $hint ? ' ' : '' ) . sprintf( __( 'PDF, photo, Word, OpenDocument or text, up to %s.', 'mantrabrain-starter-sites' ), size_format( Files::most() ) );
 		}
 
 		$tips   = trim( ( $hint ? $at . '-h ' : '' ) . ( $error ? $at . '-e' : '' ) );
 		$state  = ( $q['need'] && 'checks' !== $kind ? ' required' : '' ) . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . ( $error ? ' aria-invalid="true"' : '' );
-		$extra  = $q['need'] ? '' : ' <span class="bk-form__note">' . esc_html__( '(optional)', 'blocklify-ai' ) . '</span>';
+		$extra  = $q['need'] ? '' : ' <span class="bk-form__note">' . esc_html__( '(optional)', 'mantrabrain-starter-sites' ) . '</span>';
 		$hint   = $hint ? '<p class="bk-form__note" id="' . esc_attr( $at ) . '-h">' . esc_html( $hint ) . '</p>' : '';
 		$bad    = $error ? '<p class="bk-form__bad" id="' . esc_attr( $at ) . '-e">' . esc_html( $error ) . '</p>' : '';
 		$open   = '<div class="bk-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
@@ -459,6 +459,7 @@ final class Form {
 			'tel'    => array( 'tel', ' autocomplete="tel"' ),
 			'amount' => array( 'number', ' min="0" step="any" inputmode="decimal"' ),
 			'date'   => array( 'date', '' ),
+			'coming' => array( 'date', ' min="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"' ),
 			'clock'  => array( 'time', '' ),
 			'file'   => array( 'file', ' accept=".' . implode( ',.', array_keys( Files::types() ) ) . '"' ),
 		);
@@ -466,7 +467,7 @@ final class Form {
 		if ( 'longtext' === $kind ) {
 			$field = '<textarea' . $common . ' rows="5" maxlength="5000"' . $state . '>' . esc_textarea( $text ) . '</textarea>';
 		} elseif ( 'select' === $kind ) {
-			$field = '<select' . $common . $state . '><option value="">' . esc_html__( 'Please choose', 'blocklify-ai' ) . '</option>';
+			$field = '<select' . $common . $state . '><option value="">' . esc_html__( 'Please choose', 'mantrabrain-starter-sites' ) . '</option>';
 			foreach ( $q['options'] as $option ) {
 				$plain  = self::bare( $option );
 				$field .= '<option' . selected( $text, $plain, false ) . '>' . esc_html( $plain ) . '</option>';
@@ -528,7 +529,7 @@ final class Form {
 		// phpcs:disable WordPress.Security.NonceVerification -- See above; the signature is checked here.
 		if ( ! $_POST && ! empty( $_SERVER['CONTENT_LENGTH'] ) ) {
 			/* translators: %s: size, for example 5 MB */
-			wp_die( esc_html( sprintf( __( 'Your files are too large together. Go back and choose smaller ones, up to %s each.', 'blocklify-ai' ), size_format( Files::most() ) ) ), '', array( 'response' => 413, 'back_link' => true ) );
+			wp_die( esc_html( sprintf( __( 'Your files are too large together. Go back and choose smaller ones, up to %s each.', 'mantrabrain-starter-sites' ), size_format( Files::most() ) ) ), '', array( 'response' => 413, 'back_link' => true ) );
 		}
 
 		$parts  = explode( '.', isset( $_POST['bk_form'] ) && is_string( $_POST['bk_form'] ) ? sanitize_text_field( wp_unslash( $_POST['bk_form'] ) ) : '' );
@@ -546,11 +547,11 @@ final class Form {
 		}
 
 		if ( ! $form ) {
-			wp_die( esc_html__( 'This form is not valid any more. Go back, reload the page and try again.', 'blocklify-ai' ), '', array( 'response' => 400, 'back_link' => true ) );
+			wp_die( esc_html__( 'This form is not valid any more. Go back, reload the page and try again.', 'mantrabrain-starter-sites' ), '', array( 'response' => 400, 'back_link' => true ) );
 		}
 
 		if ( ! self::may_try() ) {
-			wp_die( esc_html__( 'There were too many tries from your address just now. Wait a few minutes and try again.', 'blocklify-ai' ), '', array( 'response' => 429, 'back_link' => true ) );
+			wp_die( esc_html__( 'There were too many tries from your address just now. Wait a few minutes and try again.', 'mantrabrain-starter-sites' ), '', array( 'response' => 429, 'back_link' => true ) );
 		}
 
 		// A page nobody has published yet sends no mail to addresses its writer chose.
@@ -588,15 +589,15 @@ final class Form {
 
 		if ( ! $errors && ! $is_robot ) {
 			if ( ! array_filter( $values ) && ! array_filter( $files ) ) {
-				$error = __( 'The form is still empty.', 'blocklify-ai' );
+				$error = __( 'The form is still empty.', 'mantrabrain-starter-sites' );
 			} elseif ( ! Guard::is_person() ) {
-				$error = __( 'We could not see whether you are a person. Wait until the box above the button is ticked, then send it again.', 'blocklify-ai' );
+				$error = __( 'We could not see whether you are a person. Wait until the box above the button is ticked, then send it again.', 'mantrabrain-starter-sites' );
 			} elseif ( array_filter( $files ) && Files::is_full() ) {
-				$error = __( 'This website cannot take files at the moment. Please send your message without them.', 'blocklify-ai' );
+				$error = __( 'This website cannot take files at the moment. Please send your message without them.', 'mantrabrain-starter-sites' );
 			} elseif ( ! self::may_send( (bool) array_filter( $files ) ) ) {
-				$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'blocklify-ai' );
+				$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'mantrabrain-starter-sites' );
 			} elseif ( ! Messages::take( $form, $values, $files, $post, time() - $time < 2 ) ) {
-				$error = __( 'Your message could not be kept. Please try again.', 'blocklify-ai' );
+				$error = __( 'Your message could not be kept. Please try again.', 'mantrabrain-starter-sites' );
 			}
 		}
 

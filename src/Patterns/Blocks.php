@@ -440,11 +440,17 @@ final class Blocks {
 		$least = array( '' => '300px', 'wide' => '420px', 'one' => '600px' );
 
 		return self::group(
-			implode( '', array_map( static function ( $item ) {
-				list( $html, $class ) = array_pad( (array) $item, 2, '' );
+			implode(
+				'',
+				array_map(
+					static function ( $item ) {
+						list( $html, $class ) = array_pad( (array) $item, 2, '' );
 
-				return self::group( $html, $class ? array( 'className' => $class ) : array() );
-			}, $items ) ),
+						return self::group( $html, $class ? array( 'className' => $class ) : array() );
+					},
+					$items
+				)
+			),
 			array(
 				'className' => 'bk-slide' . ( $size ? ' is-' . $size : '' ),
 				'style'     => array( 'spacing' => array( 'blockGap' => '24px' ) ),
@@ -489,10 +495,16 @@ final class Blocks {
 
 				if ( count( $box['html'] ) > 1 ) {
 					$class .= ' bk-stack';
-					$inner  = implode( '', array_map( static function ( $part ) {
-						// Which screens show it is up to each of them.
-						return self::group( $part['html'], empty( $part['class'] ) ? array() : array( 'className' => $part['class'] ) );
-					}, $box['html'] ) );
+					$inner  = implode(
+						'',
+						array_map(
+							static function ( $part ) {
+								// Which screens show it is up to each of them.
+								return self::group( $part['html'], empty( $part['class'] ) ? array() : array( 'className' => $part['class'] ) );
+							},
+							$box['html']
+						)
+					);
 				}
 				if ( ! empty( $box['class'] ) ) {
 					$class .= count( $box['html'] ) > 1 ? ( false === strpos( $box['class'], 'bk-m-first' ) ? '' : ' bk-m-first' ) : ' ' . $box['class'];

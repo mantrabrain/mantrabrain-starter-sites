@@ -126,7 +126,7 @@ final class Preview {
 			return '#bk-page:' . $page;
 		}
 
-		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) + ( empty( $_GET['bk_draft'] ) ? array() : array( 'bk_draft' => 1 ) ) ) /* phpcs:ignore WordPress.Security.NonceVerification -- Checked in start(). */;
+		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) + ( empty( $_GET['bk_draft'] ) ? array() : array( 'bk_draft' => 1 ) ) ); /* phpcs:ignore WordPress.Security.NonceVerification -- Checked in start(). */
 	}
 
 	/**
@@ -183,7 +183,7 @@ final class Preview {
 		$nonce = isset( $_GET['bk_nonce'] ) ? sanitize_key( $_GET['bk_nonce'] ) : '';
 
 		if ( ! Access::build() || ! wp_verify_nonce( $nonce, 'blocklify_preview' ) ) {
-			wp_die( esc_html__( 'This preview has expired. Reload the studio.', 'blocklify-ai' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'This preview has expired. Reload the studio.', 'mantrabrain-starter-sites' ), '', array( 'response' => 403 ) );
 		}
 
 		$id = isset( $_GET['blocklify_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['blocklify_preview'] ) ) : '';
@@ -208,7 +208,7 @@ final class Preview {
 		}
 
 		if ( ! $site ) {
-			wp_die( esc_html__( 'This website is not here any more.', 'blocklify-ai' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( 'This website is not here any more.', 'mantrabrain-starter-sites' ), '', array( 'response' => 404 ) );
 		}
 
 		self::$plain = ! empty( $_GET['bk_plain'] ) && 0 !== strpos( $id, 'starter:' );
@@ -313,7 +313,7 @@ final class Preview {
 			'phone'   => '+1 555 0100',
 			'email'   => 'hello@example.com',
 			'address' => "12 Main Street\nExample Town",
-			'hours'   => __( 'Monday to Friday, 9 to 17', 'blocklify-ai' ),
+			'hours'   => __( 'Monday to Friday, 9 to 17', 'mantrabrain-starter-sites' ),
 		);
 	}
 

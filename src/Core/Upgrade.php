@@ -59,7 +59,7 @@ final class Upgrade {
 						'status' => 'done',
 						'undo'   => false,
 						'old'    => true,
-						'log'    => array( array( 'info', __( 'The earlier version kept no copy of your setup, so this import cannot be undone.', 'blocklify-ai' ) ) ),
+						'log'    => array( array( 'info', __( 'The earlier version kept no copy of your setup, so this import cannot be undone.', 'mantrabrain-starter-sites' ) ) ),
 					)
 				);
 			}

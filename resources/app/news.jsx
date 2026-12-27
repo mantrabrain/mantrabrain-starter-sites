@@ -33,8 +33,8 @@ export const TermField = ( { label, value, onChange } ) => {
 	const auto = /^top:(\d)$/.exec( value || '' );
 	const name = auto && news.topics.find( ( t ) => t.id === news.top[ auto[ 1 ] - 1 ] )?.name;
 	const options = [
-		[ 0, __( 'All categories', 'blocklify-ai' ) ],
-		...( auto ? [ [ value, name ? sprintf( /* translators: %s: name of a category */ __( 'Chosen for you: %s', 'blocklify-ai' ), name ) : __( 'Chosen for you', 'blocklify-ai' ) ] ] : [] ),
+		[ 0, __( 'All categories', 'mantrabrain-starter-sites' ) ],
+		...( auto ? [ [ value, name ? sprintf( /* translators: %s: name of a category */ __( 'Chosen for you: %s', 'mantrabrain-starter-sites' ), name ) : __( 'Chosen for you', 'mantrabrain-starter-sites' ) ] ] : [] ),
 		...news.topics.map( ( t ) => [ t.id, t.name ] ),
 	];
 	return <Select label={ label } value={ value || 0 } onChange={ ( v ) => onChange( /^top:/.test( v ) ? v : Number( v ) ) } options={ options } />;
@@ -48,15 +48,15 @@ export const EntryField = ( { type, label, value, data, onChange } ) => {
 	const above = useContext( Entry );
 	const now = typeOf( news, data.type || above );
 	if ( type === 'entrytype' ) {
-		return <Select label={ label } value={ value } onChange={ onChange } options={ [ ...( now ? [] : [ [ value, sprintf( /* translators: %s: name of a kind of entries that a plugin had added */ __( '%s (not active here)', 'blocklify-ai' ), value ) ] ] ), ...news.types.map( ( t ) => [ t.id, `${ t.name } (${ t.count })` ] ) ] } />;
+		return <Select label={ label } value={ value } onChange={ onChange } options={ [ ...( now ? [] : [ [ value, sprintf( /* translators: %s: name of a kind of entries that a plugin had added */ __( '%s (not active here)', 'mantrabrain-starter-sites' ), value ) ] ] ), ...news.types.map( ( t ) => [ t.id, `${ t.name } (${ t.count })` ] ) ] } />;
 	}
 	if ( type === 'entrygroup' ) {
-		return now?.groups.length ? <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'All', 'blocklify-ai' ) ], ...now.groups.map( ( g ) => [ g.id, `${ g.of }: ${ g.name }` ] ) ] } /> : null;
+		return now?.groups.length ? <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'All', 'mantrabrain-starter-sites' ) ], ...now.groups.map( ( g ) => [ g.id, `${ g.of }: ${ g.name }` ] ) ] } /> : null;
 	}
 	const known = now?.fields || [];
-	const own = [ ...( now?.id === 'product' && store.shop.plugin === 'woocommerce' ? [ [ 'entry:price', __( 'Price', 'blocklify-ai' ) ], [ 'entry:stock', __( 'In stock or not', 'blocklify-ai' ) ], [ 'entry:sku', __( 'Product number (SKU)', 'blocklify-ai' ) ] ] : [] ), [ 'entry:date', __( 'Date', 'blocklify-ai' ) ], [ 'entry:changed', __( 'Last changed', 'blocklify-ai' ) ], [ 'entry:author', __( 'Author', 'blocklify-ai' ) ], [ 'entry:groups', __( 'Categories', 'blocklify-ai' ) ], [ 'entry:reading', __( 'Minutes to read', 'blocklify-ai' ) ] ];
+	const own = [ ...( now?.id === 'product' && store.shop.plugin === 'woocommerce' ? [ [ 'entry:price', __( 'Price', 'mantrabrain-starter-sites' ) ], [ 'entry:stock', __( 'In stock or not', 'mantrabrain-starter-sites' ) ], [ 'entry:sku', __( 'Product number (SKU)', 'mantrabrain-starter-sites' ) ] ] : [] ), [ 'entry:date', __( 'Date', 'mantrabrain-starter-sites' ) ], [ 'entry:changed', __( 'Last changed', 'mantrabrain-starter-sites' ) ], [ 'entry:author', __( 'Author', 'mantrabrain-starter-sites' ) ], [ 'entry:groups', __( 'Categories', 'mantrabrain-starter-sites' ) ], [ 'entry:reading', __( 'Minutes to read', 'mantrabrain-starter-sites' ) ] ];
 	return <>
-		<Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'Choose one', 'blocklify-ai' ) ], ...own, ...( value && ! own.some( ( [ v ] ) => v === value ) && ! known.some( ( f ) => f.key === value ) ? [ [ value, value ] ] : [] ), ...known.map( ( f ) => [ f.key, f.sample ? `${ f.key }: ${ f.sample }` : f.key ] ) ] } />
+		<Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'Choose one', 'mantrabrain-starter-sites' ) ], ...own, ...( value && ! own.some( ( [ v ] ) => v === value ) && ! known.some( ( f ) => f.key === value ) ? [ [ value, value ] ] : [] ), ...known.map( ( f ) => [ f.key, f.sample ? `${ f.key }: ${ f.sample }` : f.key ] ) ] } />
 	</>;
 };
 export const EntryContext = Entry.Provider;
@@ -64,8 +64,8 @@ export const EntryBar = ( { type } ) => {
 	const { news } = useStore();
 	const now = typeOf( news, type );
 	return <div className="bk-newsbar">
-		<p className="bk-muted">{ now ? sprintf( /* translators: 1: number, 2: for example Products */ __( 'New entries appear by themselves. There are %1$d now: %2$s.', 'blocklify-ai' ), now.count, now.name ) : __( 'The plugin or theme these entries belong to is not active.', 'blocklify-ai' ) }</p>
-		{ now?.add && <Button small icon="plus" href={ now.add } target="_blank">{ __( 'Add an entry', 'blocklify-ai' ) }</Button> }
+		<p className="bk-muted">{ now ? sprintf( /* translators: 1: number, 2: for example Products */ __( 'New entries appear by themselves. There are %1$d now: %2$s.', 'mantrabrain-starter-sites' ), now.count, now.name ) : __( 'The plugin or theme these entries belong to is not active.', 'mantrabrain-starter-sites' ) }</p>
+		{ now?.add && <Button small icon="plus" href={ now.add } target="_blank">{ __( 'Add an entry', 'mantrabrain-starter-sites' ) }</Button> }
 	</div>;
 };
 
@@ -73,11 +73,11 @@ export const NewsBar = () => {
 	const { news } = useStore();
 	return <div className="bk-newsbar">
 		<p className="bk-muted">{ news.total
-			? sprintf( /* translators: %d: number of articles */ __( 'It shows your articles by itself. You have published %d.', 'blocklify-ai' ), news.total )
-			: __( 'It shows your articles by itself. You have not published one yet.', 'blocklify-ai' ) }</p>
+			? sprintf( /* translators: %d: number of articles */ __( 'It shows your articles by itself. You have published %d.', 'mantrabrain-starter-sites' ), news.total )
+			: __( 'It shows your articles by itself. You have not published one yet.', 'mantrabrain-starter-sites' ) }</p>
 		{ news.add && <div className="bk-row">
-			<Button small kind={ news.total ? undefined : 'primary' } icon="pencil" href={ news.add } target="_blank">{ news.total ? __( 'Write an article', 'blocklify-ai' ) : __( 'Write the first article', 'blocklify-ai' ) }</Button>
-			{ news.total > 0 && <Button small icon="external-link" href={ news.all } target="_blank">{ __( 'All articles', 'blocklify-ai' ) }</Button> }
+			<Button small kind={ news.total ? undefined : 'primary' } icon="pencil" href={ news.add } target="_blank">{ news.total ? __( 'Write an article', 'mantrabrain-starter-sites' ) : __( 'Write the first article', 'mantrabrain-starter-sites' ) }</Button>
+			{ news.total > 0 && <Button small icon="external-link" href={ news.all } target="_blank">{ __( 'All articles', 'mantrabrain-starter-sites' ) }</Button> }
 		</div> }
 	</div>;
 };
@@ -130,24 +130,24 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 	const width = device === 'desktop' ? 1280 : 390;
 	const scale = Math.min( 1, box.width / width );
 	return (
-		<Dialog title={ __( 'Articles', 'blocklify-ai' ) } wide className="is-articles" onClose={ onClose } footer={ <Button kind="primary" onClick={ onClose }>{ __( 'Done', 'blocklify-ai' ) }</Button> }>
+		<Dialog title={ __( 'Articles', 'mantrabrain-starter-sites' ) } wide className="is-articles" onClose={ onClose } footer={ <Button kind="primary" onClick={ onClose }>{ __( 'Done', 'mantrabrain-starter-sites' ) }</Button> }>
 			<div className="bk-articles">
 				<div className="bk-articles__set">
-					<p className="bk-muted">{ __( 'This is how every article looks once the design is on the whole site. Colours and fonts are those of your website.', 'blocklify-ai' ) }</p>
-					<Choice label={ __( 'Width of the text', 'blocklify-ai' ) } value={ now.width } onChange={ ( v ) => set( { width: v } ) } options={ [ [ 'narrow', __( 'Narrow', 'blocklify-ai' ) ], [ 'normal', __( 'Normal', 'blocklify-ai' ) ], [ 'wide', __( 'Wide', 'blocklify-ai' ) ] ] } />
-					<Toggle label={ __( 'Author', 'blocklify-ai' ) } help={ __( 'Name and picture, and a few words when the profile of the author has them.', 'blocklify-ai' ) } checked={ now.author } onChange={ ( v ) => set( { author: v } ) } />
-					<Toggle label={ __( 'Links to share', 'blocklify-ai' ) } help={ __( 'Plain links without tracking.', 'blocklify-ai' ) } checked={ now.share } onChange={ ( v ) => set( { share: v } ) } />
-					<Toggle label={ __( 'More to read', 'blocklify-ai' ) } help={ __( 'Three articles of the same category.', 'blocklify-ai' ) } checked={ now.related } onChange={ ( v ) => set( { related: v } ) } />
-					<Toggle label={ __( 'Comments', 'blocklify-ai' ) } help={ __( 'Where comments are open for an article.', 'blocklify-ai' ) } checked={ now.comments } onChange={ ( v ) => set( { comments: v } ) } />
+					<p className="bk-muted">{ __( 'This is how every article looks once the design is on the whole site. Colours and fonts are those of your website.', 'mantrabrain-starter-sites' ) }</p>
+					<Choice label={ __( 'Width of the text', 'mantrabrain-starter-sites' ) } value={ now.width } onChange={ ( v ) => set( { width: v } ) } options={ [ [ 'narrow', __( 'Narrow', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide', 'mantrabrain-starter-sites' ) ] ] } />
+					<Toggle label={ __( 'Author', 'mantrabrain-starter-sites' ) } help={ __( 'Name and picture, and a few words when the profile of the author has them.', 'mantrabrain-starter-sites' ) } checked={ now.author } onChange={ ( v ) => set( { author: v } ) } />
+					<Toggle label={ __( 'Links to share', 'mantrabrain-starter-sites' ) } help={ __( 'Plain links without tracking.', 'mantrabrain-starter-sites' ) } checked={ now.share } onChange={ ( v ) => set( { share: v } ) } />
+					<Toggle label={ __( 'More to read', 'mantrabrain-starter-sites' ) } help={ __( 'Three articles of the same category.', 'mantrabrain-starter-sites' ) } checked={ now.related } onChange={ ( v ) => set( { related: v } ) } />
+					<Toggle label={ __( 'Comments', 'mantrabrain-starter-sites' ) } help={ __( 'Where comments are open for an article.', 'mantrabrain-starter-sites' ) } checked={ now.comments } onChange={ ( v ) => set( { comments: v } ) } />
 				</div>
 				{ news.total ? <div className="bk-articles__view">
 					<div className="bk-row">
-						<Choice label={ __( 'What to look at', 'blocklify-ai' ) } hideLabel value={ view } onChange={ setView } options={ [ [ 'post', __( 'An article', 'blocklify-ai' ) ], [ 'archive', __( 'A category', 'blocklify-ai' ) ] ] } />
-						<Choice label={ __( 'Screen', 'blocklify-ai' ) } hideLabel value={ device } onChange={ setDevice } options={ [ [ 'desktop', __( 'Computer', 'blocklify-ai' ) ], [ 'mobile', __( 'Phone', 'blocklify-ai' ) ] ] } />
+						<Choice label={ __( 'What to look at', 'mantrabrain-starter-sites' ) } hideLabel value={ view } onChange={ setView } options={ [ [ 'post', __( 'An article', 'mantrabrain-starter-sites' ) ], [ 'archive', __( 'A category', 'mantrabrain-starter-sites' ) ] ] } />
+						<Choice label={ __( 'Screen', 'mantrabrain-starter-sites' ) } hideLabel value={ device } onChange={ setDevice } options={ [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ] } />
 					</div>
-					{ failed && <Notice kind="error">{ __( 'Your last changes are not saved yet, so the picture may be old. Check your connection.', 'blocklify-ai' ) }</Notice> }
+					{ failed && <Notice kind="error">{ __( 'Your last changes are not saved yet, so the picture may be old. Check your connection.', 'mantrabrain-starter-sites' ) }</Notice> }
 					<div className="bk-articles__stage" ref={ stage } aria-busy={ busy }>
-						{ url && <iframe ref={ frame } src={ url } title={ view === 'post' ? __( 'An article', 'blocklify-ai' ) : __( 'A category', 'blocklify-ai' ) } style={ { width, height: box.height / scale || 600, transform: `scale(${ scale })`, marginInlineStart: Math.max( 0, ( box.width - width * scale ) / 2 ) } } onLoad={ () => {
+						{ url && <iframe ref={ frame } src={ url } title={ view === 'post' ? __( 'An article', 'mantrabrain-starter-sites' ) : __( 'A category', 'mantrabrain-starter-sites' ) } style={ { width, height: box.height / scale || 600, transform: `scale(${ scale })`, marginInlineStart: Math.max( 0, ( box.width - width * scale ) / 2 ) } } onLoad={ () => {
 							const w = frame.current?.contentWindow;
 							w?.document.addEventListener( 'click', ( e ) => e.target.closest( 'a, button, input' ) && e.preventDefault(), true );
 							w?.document.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
@@ -156,7 +156,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 						} } /> }
 						{ busy && <span><Spinner size={ 26 } /></span> }
 					</div>
-				</div> : <div className="bk-articles__none"><Icon name="newspaper" size={ 28 } /><p>{ __( 'You have not published an article yet. As soon as there is one, you see it here in your design.', 'blocklify-ai' ) }</p>{ news.add && <Button kind="primary" icon="pencil" href={ news.add } target="_blank">{ __( 'Write the first article', 'blocklify-ai' ) }</Button> }</div> }
+				</div> : <div className="bk-articles__none"><Icon name="newspaper" size={ 28 } /><p>{ __( 'You have not published an article yet. As soon as there is one, you see it here in your design.', 'mantrabrain-starter-sites' ) }</p>{ news.add && <Button kind="primary" icon="pencil" href={ news.add } target="_blank">{ __( 'Write the first article', 'mantrabrain-starter-sites' ) }</Button> }</div> }
 			</div>
 		</Dialog>
 	);
@@ -166,14 +166,14 @@ export const ArticlesRow = ( props ) => {
 	const [ open, setOpen ] = useState( false );
 	if ( boot.theme.block ) {
 		return <>
-			<h3>{ __( 'Articles', 'blocklify-ai' ) }</h3>
-			<p className="bk-muted">{ __( 'Your theme shows single articles and categories. They get your header, footer, colours and fonts; the rest you change in the site editor of WordPress.', 'blocklify-ai' ) }</p>
+			<h3>{ __( 'Articles', 'mantrabrain-starter-sites' ) }</h3>
+			<p className="bk-muted">{ __( 'Your theme shows single articles and categories. They get your header, footer, colours and fonts; the rest you change in the site editor of WordPress.', 'mantrabrain-starter-sites' ) }</p>
 		</>;
 	}
 	return <>
-		<h3>{ __( 'Articles', 'blocklify-ai' ) }</h3>
-		<p className="bk-muted">{ __( 'What stands around your articles: author, links to share, more to read, comments.', 'blocklify-ai' ) }</p>
-		<Button icon="newspaper" onClick={ () => setOpen( true ) }>{ __( 'See and set up', 'blocklify-ai' ) }</Button>
+		<h3>{ __( 'Articles', 'mantrabrain-starter-sites' ) }</h3>
+		<p className="bk-muted">{ __( 'What stands around your articles: author, links to share, more to read, comments.', 'mantrabrain-starter-sites' ) }</p>
+		<Button icon="newspaper" onClick={ () => setOpen( true ) }>{ __( 'See and set up', 'mantrabrain-starter-sites' ) }</Button>
 		{ open && <ArticlesDialog { ...props } onClose={ () => setOpen( false ) } /> }
 	</>;
 };

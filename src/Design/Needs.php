@@ -116,20 +116,20 @@ final class Needs {
 	 */
 	public static function note( $word ) {
 		$notes = array(
-			'trips'    => __( 'Visitors do not see this section yet. Add your first trip under Trips, and it appears by itself.', 'blocklify-ai' ),
-			'courses'  => __( 'Visitors do not see this section yet. Add your first course under Courses, and it appears by itself.', 'blocklify-ai' ),
-			'join'     => __( 'Nobody can open an account now, so visitors do not see this section. Switch on "Anyone can register" in the settings of WordPress.', 'blocklify-ai' ),
-			'products' => __( 'Visitors do not see this section yet. Add your first product under Shop, and it appears by itself.', 'blocklify-ai' ),
+			'trips'    => __( 'Visitors do not see this section yet. Add your first trip under Trips, and it appears by itself.', 'mantrabrain-starter-sites' ),
+			'courses'  => __( 'Visitors do not see this section yet. Add your first course under Courses, and it appears by itself.', 'mantrabrain-starter-sites' ),
+			'join'     => __( 'Nobody can open an account now, so visitors do not see this section. Switch on "Anyone can register" in the settings of WordPress.', 'mantrabrain-starter-sites' ),
+			'products' => __( 'Visitors do not see this section yet. Add your first product under Shop, and it appears by itself.', 'mantrabrain-starter-sites' ),
 		);
 
 		if ( isset( $notes[ $word ] ) ) {
 			return $notes[ $word ];
 		}
 		if ( 0 === strpos( $word, 'type-' ) ) {
-			return __( 'The plugin that brings these entries is switched off. Visitors do not see this section until it is back.', 'blocklify-ai' );
+			return __( 'The plugin that brings these entries is switched off. Visitors do not see this section until it is back.', 'mantrabrain-starter-sites' );
 		}
 
-		return 0 === strpos( $word, 'list-' ) ? __( 'This list was removed. Choose another one on the left, or remove the section.', 'blocklify-ai' ) : '';
+		return 0 === strpos( $word, 'list-' ) ? __( 'This list was removed. Choose another one on the left, or remove the section.', 'mantrabrain-starter-sites' ) : '';
 	}
 
 	/**
@@ -183,7 +183,7 @@ final class Needs {
 		$end = strrpos( $html, '</section>' );
 		$end = false === $end ? strrpos( $html, '</div>' ) : $end;
 
-		return substr( $html, 0, $end ) . '<p style="text-align:center">' . esc_html__( 'There is nothing to show here now, so visitors do not see this section. It appears by itself when there is.', 'blocklify-ai' ) . '</p>' . substr( $html, $end );
+		return substr( $html, 0, $end ) . '<p style="text-align:center">' . esc_html__( 'There is nothing to show here now, so visitors do not see this section. It appears by itself when there is.', 'mantrabrain-starter-sites' ) . '</p>' . substr( $html, $end );
 	}
 
 	/**
@@ -212,8 +212,8 @@ final class Needs {
 				array(
 					'eyebrow'     => '',
 					'title'       => $is_home ? get_bloginfo( 'name', 'raw' ) : wp_strip_all_tags( get_the_title( $post ) ),
-					'text'        => __( 'There is nothing here at the moment. Please look in again soon.', 'blocklify-ai' ),
-					'button'      => $is_home ? '' : __( 'Go to the home page', 'blocklify-ai' ),
+					'text'        => __( 'There is nothing here at the moment. Please look in again soon.', 'mantrabrain-starter-sites' ),
+					'button'      => $is_home ? '' : __( 'Go to the home page', 'mantrabrain-starter-sites' ),
 					'button_url'  => $is_home ? '' : home_url( '/' ),
 					'button2'     => '',
 					'button2_url' => '',

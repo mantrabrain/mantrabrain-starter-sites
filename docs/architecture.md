@@ -1,7 +1,8 @@
 # How it is built
 
 The folder and the main file keep the name `mantrabrain-starter-sites`, because the plugin on WordPress.org has this name
-and existing sites get their update by it. Everything else is called `blocklify_ai_`, `Blocklify\` and `blocklify-ai`.
+and existing sites get their update by it. So does the text domain, because translations on
+WordPress.org need the name of the folder. Everything else is called `blocklify_ai_`, `Blocklify\` and `blocklify-ai`.
 
 ## Parts
 

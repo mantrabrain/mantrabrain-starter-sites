@@ -19,7 +19,7 @@ export const usesLists = ( doc, lists ) => lists.lists.length > 0 || planned( do
 /* What a section can show: lists that are there, and ready-made kinds. */
 const choices = ( lists ) => [
 	...lists.lists.map( ( l ) => [ l.id, l.many ] ),
-	...( lists.can_change ? lists.kinds.filter( ( k ) => k.fields.length && ! isGone( lists, k.id ) && ! lists.lists.some( ( l ) => l.id === k.id ) ).map( ( k ) => [ k.id, sprintf( /* translators: %s: name of a list, for example Properties */ __( '%s (new)', 'blocklify-ai' ), k.many ) ] ) : [] ),
+	...( lists.can_change ? lists.kinds.filter( ( k ) => k.fields.length && ! isGone( lists, k.id ) && ! lists.lists.some( ( l ) => l.id === k.id ) ).map( ( k ) => [ k.id, sprintf( /* translators: %s: name of a list, for example Properties */ __( '%s (new)', 'mantrabrain-starter-sites' ), k.many ) ] ) : [] ),
 ];
 export const firstList = ( lists, doc ) => planned( doc, lists )[ 0 ]?.id || lists.lists[ 0 ]?.id || lists.kinds.find( ( k ) => ! isGone( lists, k.id ) )?.id || 'property';
 
@@ -27,8 +27,8 @@ export const ListPick = ( { value, onChange } ) => {
 	const { lists } = useStore();
 	const isNew = ! lists.lists.some( ( l ) => l.id === value );
 	return <div className="bk-listpick">
-		<Select label={ __( 'Which list?', 'blocklify-ai' ) } value={ value } onChange={ onChange } options={ choices( lists ) } />
-		{ isNew && <p className="bk-muted">{ __( 'You see samples until you write your own entries. The list itself is made when you start it under Lists, or with the launch.', 'blocklify-ai' ) }</p> }
+		<Select label={ __( 'Which list?', 'mantrabrain-starter-sites' ) } value={ value } onChange={ onChange } options={ choices( lists ) } />
+		{ isNew && <p className="bk-muted">{ __( 'You see samples until you write your own entries. The list itself is made when you start it under Lists, or with the launch.', 'mantrabrain-starter-sites' ) }</p> }
 	</div>;
 };
 
@@ -38,16 +38,16 @@ export const ListField = ( { type, label, data, value, onChange } ) => {
 	const list = lists.lists.find( ( l ) => l.id === data.list ) || lists.kinds.find( ( k ) => k.id === data.list ) || lists.lists[ 0 ] || lists.kinds[ 0 ];
 	const gone = isGone( lists, data.list );
 	if ( type === 'list' ) {
-		return <Select label={ label } error={ gone ? sprintf( /* translators: %s: name of a list */ __( 'The list "%s" was removed. Choose another one, or remove this section.', 'blocklify-ai' ), lists.gone[ data.list ] ) : '' } value={ value || list.id } onChange={ onChange } options={ [ ...( gone ? [ [ data.list, '–' ] ] : [] ), ...choices( lists ) ] } />;
+		return <Select label={ label } error={ gone ? sprintf( /* translators: %s: name of a list */ __( 'The list "%s" was removed. Choose another one, or remove this section.', 'mantrabrain-starter-sites' ), lists.gone[ data.list ] ) : '' } value={ value || list.id } onChange={ onChange } options={ [ ...( gone ? [ [ data.list, '–' ] ] : [] ), ...choices( lists ) ] } />;
 	}
 	if ( gone ) {
 		return null;
 	}
 	if ( type === 'listcat' ) {
-		return list.groups?.length ? <Select label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'Only from: %s', 'blocklify-ai' ), list.group ) } value={ value || 0 } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ [ 0, __( 'All', 'blocklify-ai' ) ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> : null;
+		return list.groups?.length ? <Select label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'Only from: %s', 'mantrabrain-starter-sites' ), list.group ) } value={ value || 0 } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ [ 0, __( 'All', 'mantrabrain-starter-sites' ) ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> : null;
 	}
 	if ( type === 'listorder' ) {
-		return <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'As set for the list', 'blocklify-ai' ) ], ...Object.entries( list.orders ) ] } />;
+		return <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', __( 'As set for the list', 'mantrabrain-starter-sites' ) ], ...Object.entries( list.orders ) ] } />;
 	}
 	const able = list.fields.filter( ( f ) => boot.lists.types.find( ( t ) => t.id === f.type )?.card );
 	const now = ( value || [] ).filter( ( k ) => able.some( ( f ) => f.key === k ) );
@@ -61,16 +61,16 @@ export const ListField = ( { type, label, data, value, onChange } ) => {
 	return able.length ? <fieldset className="bk-listfields"><legend>{ label }</legend>{ rows.map( ( f, i ) => <div key={ f.key }>
 		<label><input type="checkbox" checked={ on.includes( f.key ) } disabled={ on.length === 1 && on[ 0 ] === f.key } onChange={ ( e ) => onChange( e.target.checked ? [ ...on, f.key ] : on.filter( ( k ) => k !== f.key ) ) } />{ f.label }</label>
 		{ i < on.length && <span>
-			<Button kind="ghost" small icon="arrow-up" disabled={ ! i } label={ sprintf( /* translators: %s: name of a field */ __( 'Move up: %s', 'blocklify-ai' ), f.label ) } onClick={ () => move( i, -1 ) } />
-			<Button kind="ghost" small icon="arrow-down" disabled={ i === on.length - 1 } label={ sprintf( /* translators: %s: name of a field */ __( 'Move down: %s', 'blocklify-ai' ), f.label ) } onClick={ () => move( i, 1 ) } />
+			<Button kind="ghost" small icon="arrow-up" disabled={ ! i } label={ sprintf( /* translators: %s: name of a field */ __( 'Move up: %s', 'mantrabrain-starter-sites' ), f.label ) } onClick={ () => move( i, -1 ) } />
+			<Button kind="ghost" small icon="arrow-down" disabled={ i === on.length - 1 } label={ sprintf( /* translators: %s: name of a field */ __( 'Move down: %s', 'mantrabrain-starter-sites' ), f.label ) } onClick={ () => move( i, 1 ) } />
 		</span> }
 	</div> ) }</fieldset> : null;
 };
 
 /* What the launch does with lists. */
 export const LaunchLists = ( { rows } ) => rows?.length ? <>
-	<h4 className="bk-planned__title">{ __( 'Lists', 'blocklify-ai' ) }</h4>
-	<ul className="bk-planned">{ rows.map( ( r ) => <li key={ r.id }><span>{ r.title }{ r.samples > 0 && <small>{ sprintf( /* translators: %d: number */ __( 'with %d samples, marked as such', 'blocklify-ai' ), r.samples ) }</small> }</span>{ r.action === 'new' ? <Badge kind="good">{ __( 'New', 'blocklify-ai' ) }</Badge> : r.action === 'show' ? <Badge kind="good">{ __( 'Becomes public', 'blocklify-ai' ) }</Badge> : r.action === 'live' ? <Badge>{ __( 'Stays', 'blocklify-ai' ) }</Badge> : <Badge kind="warning">{ __( 'Needs an administrator', 'blocklify-ai' ) }</Badge> }</li> ) }</ul>
+	<h4 className="bk-planned__title">{ __( 'Lists', 'mantrabrain-starter-sites' ) }</h4>
+	<ul className="bk-planned">{ rows.map( ( r ) => <li key={ r.id }><span>{ r.title }{ r.samples > 0 && <small>{ sprintf( /* translators: %d: number */ __( 'with %d samples, marked as such', 'mantrabrain-starter-sites' ), r.samples ) }</small> }</span>{ r.action === 'new' ? <Badge kind="good">{ __( 'New', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'show' ? <Badge kind="good">{ __( 'Becomes public', 'mantrabrain-starter-sites' ) }</Badge> : r.action === 'live' ? <Badge>{ __( 'Stays', 'mantrabrain-starter-sites' ) }</Badge> : <Badge kind="warning">{ __( 'Needs an administrator', 'mantrabrain-starter-sites' ) }</Badge> }</li> ) }</ul>
 </> : null;
 
 /* ---- Making one ---- */
@@ -107,23 +107,23 @@ const Kinds = ( { onClose, onMade } ) => {
 		}
 	};
 	if ( own ) {
-		return <Dialog title={ __( 'Your own kind of list', 'blocklify-ai' ) } onClose={ onClose } footer={ <>
-			<Button onClick={ () => setOwn( null ) }>{ __( 'Back', 'blocklify-ai' ) }</Button>
-			<Button kind="primary" busy={ !! state.busy } disabled={ ! own.one.trim() || ! own.many.trim() } onClick={ () => start( 'entry', own ) }>{ __( 'Make this list', 'blocklify-ai' ) }</Button>
+		return <Dialog title={ __( 'Your own kind of list', 'mantrabrain-starter-sites' ) } onClose={ onClose } footer={ <>
+			<Button onClick={ () => setOwn( null ) }>{ __( 'Back', 'mantrabrain-starter-sites' ) }</Button>
+			<Button kind="primary" busy={ !! state.busy } disabled={ ! own.one.trim() || ! own.many.trim() } onClick={ () => start( 'entry', own ) }>{ __( 'Make this list', 'mantrabrain-starter-sites' ) }</Button>
 		</> }>
-			<p>{ __( 'What are its entries called? The fields come next.', 'blocklify-ai' ) }</p>
-			<Text label={ __( 'One of them', 'blocklify-ai' ) } value={ own.one } onChange={ ( v ) => setOwn( { ...own, one: v } ) } placeholder={ __( 'Boat', 'blocklify-ai' ) } maxLength={ 60 } />
-			<Text label={ __( 'All of them', 'blocklify-ai' ) } value={ own.many } onChange={ ( v ) => setOwn( { ...own, many: v } ) } placeholder={ __( 'Boats', 'blocklify-ai' ) } maxLength={ 60 } />
+			<p>{ __( 'What are its entries called? The fields come next.', 'mantrabrain-starter-sites' ) }</p>
+			<Text label={ __( 'One of them', 'mantrabrain-starter-sites' ) } value={ own.one } onChange={ ( v ) => setOwn( { ...own, one: v } ) } placeholder={ __( 'Boat', 'mantrabrain-starter-sites' ) } maxLength={ 60 } />
+			<Text label={ __( 'All of them', 'mantrabrain-starter-sites' ) } value={ own.many } onChange={ ( v ) => setOwn( { ...own, many: v } ) } placeholder={ __( 'Boats', 'mantrabrain-starter-sites' ) } maxLength={ 60 } />
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		</Dialog>;
 	}
-	return <Dialog title={ __( 'What do you want to list?', 'blocklify-ai' ) } onClose={ onClose } wide locked={ !! state.busy }>
-		<p>{ __( 'Each kind comes with the fields people expect. You can change all of them later. Visitors see nothing before you launch a page with it.', 'blocklify-ai' ) }</p>
+	return <Dialog title={ __( 'What do you want to list?', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide locked={ !! state.busy }>
+		<p>{ __( 'Each kind comes with the fields people expect. You can change all of them later. Visitors see nothing before you launch a page with it.', 'mantrabrain-starter-sites' ) }</p>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		<div className="bk-listkinds">{ lists.kinds.map( ( k ) => <button key={ k.id } type="button" disabled={ !! state.busy } onClick={ () => ( k.fields.length ? start( k.id ) : setOwn( { one: '', many: '' } ) ) }>
-			{ state.busy === k.id ? <Spinner size={ 22 } /> : <Icon name={ k.icon } size={ 22 } /> }<strong>{ k.title }{ k.fields.length > 0 && lists.lists.some( ( l ) => l.kind === k.id ) && <Badge>{ __( 'You have one', 'blocklify-ai' ) }</Badge> }</strong><span>{ state.busy === k.id ? __( 'One moment', 'blocklify-ai' ) : k.text }</span>
+			{ state.busy === k.id ? <Spinner size={ 22 } /> : <Icon name={ k.icon } size={ 22 } /> }<strong>{ k.title }{ k.fields.length > 0 && lists.lists.some( ( l ) => l.kind === k.id ) && <Badge>{ __( 'You have one', 'mantrabrain-starter-sites' ) }</Badge> }</strong><span>{ state.busy === k.id ? __( 'One moment', 'mantrabrain-starter-sites' ) : k.text }</span>
 		</button> ) }</div>
-		<Toggle label={ __( 'Begin with a few samples', 'blocklify-ai' ) } help={ __( 'They show how it looks, are marked as samples, and go away with one click.', 'blocklify-ai' ) } checked={ samples } onChange={ setSamples } disabled={ !! state.busy } />
+		<Toggle label={ __( 'Begin with a few samples', 'mantrabrain-starter-sites' ) } help={ __( 'They show how it looks, are marked as samples, and go away with one click.', 'mantrabrain-starter-sites' ) } checked={ samples } onChange={ setSamples } disabled={ !! state.busy } />
 	</Dialog>;
 };
 
@@ -133,14 +133,14 @@ const PhotoButton = ( { value, onChange, label, large } ) => {
 	const [ pick, setPick ] = useState( false );
 	const url = usePhoto( value );
 	return <>
-		<button type="button" className={ cx( 'bk-entryphoto', large && 'is-large' ) } onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ large ? 28 : 20 } /> }<span>{ label ? label + ': ' : '' }{ value ? __( 'Change photo', 'blocklify-ai' ) : __( 'Add a photo', 'blocklify-ai' ) }</span></button>
+		<button type="button" className={ cx( 'bk-entryphoto', large && 'is-large' ) } onClick={ () => setPick( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ large ? 28 : 20 } /> }<span>{ label ? label + ': ' : '' }{ value ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
 		{ pick && <PhotoPicker value={ value } onClose={ () => setPick( false ) } onPick={ onChange } /> }
 	</>;
 };
 
 const Gallery = ( { label, value, onChange } ) => <fieldset className="bk-listgallery"><legend>{ label }</legend>
-	<div>{ value.map( ( id, i ) => <span key={ id }><img src={ photoCache[ id ] } alt="" /><button type="button" aria-label={ sprintf( /* translators: %d: number of a photo */ __( 'Remove photo %d', 'blocklify-ai' ), i + 1 ) } onClick={ () => onChange( value.filter( ( x ) => x !== id ) ) }><Icon name="x" size={ 13 } /></button></span> ) }
-		{ boot.can.upload && <button type="button" className="is-add" onClick={ () => pickMany( value, onChange ) }><Icon name="plus" size={ 18 } />{ __( 'Photos', 'blocklify-ai' ) }</button> }</div>
+	<div>{ value.map( ( id, i ) => <span key={ id }><img src={ photoCache[ id ] } alt="" /><button type="button" aria-label={ sprintf( /* translators: %d: number of a photo */ __( 'Remove photo %d', 'mantrabrain-starter-sites' ), i + 1 ) } onClick={ () => onChange( value.filter( ( x ) => x !== id ) ) }><Icon name="x" size={ 13 } /></button></span> ) }
+		{ boot.can.upload && <button type="button" className="is-add" onClick={ () => pickMany( value, onChange ) }><Icon name="plus" size={ 18 } />{ __( 'Photos', 'mantrabrain-starter-sites' ) }</button> }</div>
 </fieldset>;
 
 const inputs = { date: { type: 'date' }, link: { type: 'url', placeholder: 'https://' }, email: { type: 'email' }, phone: { type: 'tel' }, number: { inputMode: 'decimal' }, price: { inputMode: 'decimal' } };
@@ -211,7 +211,7 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 				setFresh( null );
 				setState( {} );
 				setRound( round + 1 );
-				toast( sprintf( /* translators: %s: name of an entry */ __( '%s is in the list.', 'blocklify-ai' ), done.row.title ) );
+				toast( sprintf( /* translators: %s: name of an entry */ __( '%s is in the list.', 'mantrabrain-starter-sites' ), done.row.title ) );
 			} else {
 				onClose();
 			}
@@ -220,13 +220,13 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 			x.data?.fields && window.setTimeout( () => form.current?.querySelector( '[aria-invalid=true]' )?.focus(), 50 );
 		}
 	};
-	return <Dialog title={ id ? list.one : sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'blocklify-ai' ), list.one ) } onClose={ close } wide className="is-entry" footer={ e && <>
+	return <Dialog title={ id ? list.one : sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.one ) } onClose={ close } wide className="is-entry" footer={ e && <>
 		{ id > 0 && <Button kind="ghost" icon="trash-2" className="is-start" onClick={ () => {
 			onRemove( id );
 			onClose();
-		} }>{ __( 'Remove', 'blocklify-ai' ) }</Button> }
-		{ ! id && <Button busy={ state.busy === 'more' } disabled={ ! e.title.trim() || !! state.busy } onClick={ () => save( true ) }>{ __( 'Save and add another', 'blocklify-ai' ) }</Button> }
-		<Button kind="primary" busy={ state.busy === 'save' } disabled={ ! e.title.trim() || !! state.busy } onClick={ () => save( false ) }>{ __( 'Save', 'blocklify-ai' ) }</Button>
+		} }>{ __( 'Remove', 'mantrabrain-starter-sites' ) }</Button> }
+		{ ! id && <Button busy={ state.busy === 'more' } disabled={ ! e.title.trim() || !! state.busy } onClick={ () => save( true ) }>{ __( 'Save and add another', 'mantrabrain-starter-sites' ) }</Button> }
+		<Button kind="primary" busy={ state.busy === 'save' } disabled={ ! e.title.trim() || !! state.busy } onClick={ () => save( false ) }>{ __( 'Save', 'mantrabrain-starter-sites' ) }</Button>
 	</> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ ! e && ! state.error && <Spinner size={ 24 } /> }
@@ -236,23 +236,23 @@ const EntryDialog = ( { list, id, onClose, onSaved, onRemove } ) => {
 		} }>
 			{ list.photo && <PhotoButton large value={ e.photo } onChange={ set( 'photo' ) } /> }
 			<div className="bk-entryform__main">
-				<Text label={ __( 'Name', 'blocklify-ai' ) } value={ e.title } onChange={ set( 'title' ) } maxLength={ 200 } required />
+				<Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ e.title } onChange={ set( 'title' ) } maxLength={ 200 } required />
 				{ fresh === null
-					? <div className="bk-newgroup">{ list.groups.length > 0 && <Select label={ list.group } value={ e.group || 0 } onChange={ ( v ) => set( 'group' )( Number( v ) ) } options={ [ [ 0, '–' ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> }<Button small icon="plus" onClick={ () => setFresh( '' ) }>{ list.groups.length ? __( 'New', 'blocklify-ai' ) : list.group }</Button></div>
-					: <div className="bk-newgroup"><Text label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'New: %s', 'blocklify-ai' ), list.group ) } value={ fresh } onChange={ setFresh } maxLength={ 100 } /><Button small icon="x" label={ __( 'Cancel', 'blocklify-ai' ) } onClick={ () => setFresh( null ) } /></div> }
+					? <div className="bk-newgroup">{ list.groups.length > 0 && <Select label={ list.group } value={ e.group || 0 } onChange={ ( v ) => set( 'group' )( Number( v ) ) } options={ [ [ 0, '–' ], ...list.groups.map( ( g ) => [ g.id, g.name ] ) ] } /> }<Button small icon="plus" onClick={ () => setFresh( '' ) }>{ list.groups.length ? __( 'New', 'mantrabrain-starter-sites' ) : list.group }</Button></div>
+					: <div className="bk-newgroup"><Text label={ sprintf( /* translators: %s: name of the categories of a list, for example Type */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.group ) } value={ fresh } onChange={ setFresh } maxLength={ 100 } /><Button small icon="x" label={ __( 'Cancel', 'mantrabrain-starter-sites' ) } onClick={ () => setFresh( null ) } /></div> }
 			</div>
 			<div className="bk-entryform__fields">{ list.fields.map( ( f ) => <div key={ f.key } className={ [ 'long', 'gallery', 'choices', 'place' ].includes( f.type ) ? 'is-wide' : '' }><EntryValue field={ f } list={ list } error={ state.fields?.[ f.key ] } value={ e.values[ f.key ] } onChange={ ( v ) => setE( ( old ) => ( { ...old, values: { ...old.values, [ f.key ]: v } } ) ) } /></div> ) }</div>
 			{ e.is_rich
-				? <Notice action={ <Button small href={ e.edit } target="_blank">{ __( 'Open it', 'blocklify-ai' ) }</Button> }>{ __( 'The description was made in the block editor, with more than text. Change it there.', 'blocklify-ai' ) }</Notice>
-				: <Text long rows={ 6 } label={ __( 'Description', 'blocklify-ai' ) } value={ e.text } onChange={ set( 'text' ) } help={ __( 'An empty line begins a new paragraph.', 'blocklify-ai' ) } /> }
+				? <Notice action={ <Button small href={ e.edit } target="_blank">{ __( 'Open it', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The description was made in the block editor, with more than text. Change it there.', 'mantrabrain-starter-sites' ) }</Notice>
+				: <Text long rows={ 6 } label={ __( 'Description', 'mantrabrain-starter-sites' ) } value={ e.text } onChange={ set( 'text' ) } help={ __( 'An empty line begins a new paragraph.', 'mantrabrain-starter-sites' ) } /> }
 			<div className="bk-entryform__last">
-				<Toggle label={ __( 'Recommend it', 'blocklify-ai' ) } help={ __( 'It gets a star and stands in "Entries you recommend".', 'blocklify-ai' ) } checked={ e.star } onChange={ set( 'star' ) } />
-				<Toggle label={ __( 'Show it', 'blocklify-ai' ) } help={ list.live ? __( 'Off hides it from visitors.', 'blocklify-ai' ) : __( 'Visitors see it after the launch.', 'blocklify-ai' ) } checked={ e.visible } onChange={ set( 'visible' ) } />
+				<Toggle label={ __( 'Recommend it', 'mantrabrain-starter-sites' ) } help={ __( 'It gets a star and stands in "Entries you recommend".', 'mantrabrain-starter-sites' ) } checked={ e.star } onChange={ set( 'star' ) } />
+				<Toggle label={ __( 'Show it', 'mantrabrain-starter-sites' ) } help={ list.live ? __( 'Off hides it from visitors.', 'mantrabrain-starter-sites' ) : __( 'Visitors see it after the launch.', 'mantrabrain-starter-sites' ) } checked={ e.visible } onChange={ set( 'visible' ) } />
 			</div>
-			{ id > 0 && <p className="bk-row">{ e.url && <Button small icon="external-link" href={ e.url } target="_blank">{ __( 'See it live', 'blocklify-ai' ) }</Button> }<Button small icon="external-link" href={ e.edit } target="_blank">{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button></p> }
+			{ id > 0 && <p className="bk-row">{ e.url && <Button small icon="external-link" href={ e.url } target="_blank">{ __( 'See it live', 'mantrabrain-starter-sites' ) }</Button> }<Button small icon="external-link" href={ e.edit } target="_blank">{ __( 'Open in the block editor', 'mantrabrain-starter-sites' ) }</Button></p> }
 			<button type="submit" hidden />
 		</form> }
-		{ leave && <Confirm title={ __( 'Close without saving?', 'blocklify-ai' ) } yes={ __( 'Close', 'blocklify-ai' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'What you have written here is lost.', 'blocklify-ai' ) }</p></Confirm> }
+		{ leave && <Confirm title={ __( 'Close without saving?', 'mantrabrain-starter-sites' ) } yes={ __( 'Close', 'mantrabrain-starter-sites' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'What you have written here is lost.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
 	</Dialog>;
 };
 
@@ -262,23 +262,23 @@ const FieldRow = ( { field, i, count, put: change, move, remove } ) => {
 	const [ open, setOpen ] = useState( ! field.key && ! field.label );
 	const type = boot.lists.types.find( ( t ) => t.id === field.type );
 	const more = [ 'choice', 'choices' ].includes( field.type ) ? 'choices' : [ 'number', 'price' ].includes( field.type ) ? 'unit' : '';
-	const name = field.label || __( 'New field', 'blocklify-ai' );
+	const name = field.label || __( 'New field', 'mantrabrain-starter-sites' );
 	return <li className={ open ? 'is-open' : '' }>
 		<div className="bk-items__row">
-			<button type="button" aria-expanded={ open } onClick={ () => setOpen( ! open ) }><Icon name={ open ? 'chevron-down' : 'chevron-right' } size={ 15 } /><span>{ name }</span><small>{ type?.label }{ field.card ? ' · ' + __( 'on cards', 'blocklify-ai' ) : '' }{ field.filter ? ' · ' + __( 'filter', 'blocklify-ai' ) : '' }</small></button>
-			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'blocklify-ai' ), name ) } items={ [
-				i > 0 && { icon: 'arrow-up', label: __( 'Move up', 'blocklify-ai' ), run: () => move( -1 ) },
-				i < count - 1 && { icon: 'arrow-down', label: __( 'Move down', 'blocklify-ai' ), run: () => move( 1 ) },
-				{ icon: 'trash-2', label: __( 'Remove', 'blocklify-ai' ), danger: true, run: remove },
+			<button type="button" aria-expanded={ open } onClick={ () => setOpen( ! open ) }><Icon name={ open ? 'chevron-down' : 'chevron-right' } size={ 15 } /><span>{ name }</span><small>{ type?.label }{ field.card ? ' · ' + __( 'on cards', 'mantrabrain-starter-sites' ) : '' }{ field.filter ? ' · ' + __( 'filter', 'mantrabrain-starter-sites' ) : '' }</small></button>
+			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), name ) } items={ [
+				i > 0 && { icon: 'arrow-up', label: __( 'Move up', 'mantrabrain-starter-sites' ), run: () => move( -1 ) },
+				i < count - 1 && { icon: 'arrow-down', label: __( 'Move down', 'mantrabrain-starter-sites' ), run: () => move( 1 ) },
+				{ icon: 'trash-2', label: __( 'Remove', 'mantrabrain-starter-sites' ), danger: true, run: remove },
 			] } />
 		</div>
 		{ open && <div className="bk-items__body">
-			<Text label={ __( 'Name', 'blocklify-ai' ) } value={ field.label } onChange={ ( v ) => change( { label: v } ) } maxLength={ 60 } />
-			{ field.key ? <p className="bk-muted">{ sprintf( /* translators: %s: type of a field, for example Number */ __( 'Holds: %s. For another type, add a new field.', 'blocklify-ai' ), type?.label ) }</p> : <Select label={ __( 'What it holds', 'blocklify-ai' ) } value={ field.type } onChange={ ( v ) => change( { type: v } ) } options={ boot.lists.types.map( ( t ) => [ t.id, t.label ] ) } /> }
-			{ more === 'choices' && <Text long rows={ 4 } label={ __( 'Choices, one in each line', 'blocklify-ai' ) } value={ Array.isArray( field.choices ) ? field.choices.join( '\n' ) : field.choices || '' } onChange={ ( v ) => change( { choices: v } ) } /> }
-			{ more === 'unit' && <Text label={ __( 'After the number', 'blocklify-ai' ) } value={ field.unit || '' } onChange={ ( v ) => change( { unit: v } ) } placeholder={ field.type === 'price' ? __( 'a month', 'blocklify-ai' ) : 'km' } maxLength={ 20 } /> }
-			{ type?.card && <Toggle label={ __( 'Stands on cards and rows', 'blocklify-ai' ) } checked={ field.card } onChange={ ( v ) => change( { card: v } ) } /> }
-			{ type?.filter && <Toggle label={ __( 'People can filter by it', 'blocklify-ai' ) } checked={ field.filter } onChange={ ( v ) => change( { filter: v } ) } /> }
+			<Text label={ __( 'Name', 'mantrabrain-starter-sites' ) } value={ field.label } onChange={ ( v ) => change( { label: v } ) } maxLength={ 60 } />
+			{ field.key ? <p className="bk-muted">{ sprintf( /* translators: %s: type of a field, for example Number */ __( 'Holds: %s. For another type, add a new field.', 'mantrabrain-starter-sites' ), type?.label ) }</p> : <Select label={ __( 'What it holds', 'mantrabrain-starter-sites' ) } value={ field.type } onChange={ ( v ) => change( { type: v } ) } options={ boot.lists.types.map( ( t ) => [ t.id, t.label ] ) } /> }
+			{ more === 'choices' && <Text long rows={ 4 } label={ __( 'Choices, one in each line', 'mantrabrain-starter-sites' ) } value={ Array.isArray( field.choices ) ? field.choices.join( '\n' ) : field.choices || '' } onChange={ ( v ) => change( { choices: v } ) } /> }
+			{ more === 'unit' && <Text label={ __( 'After the number', 'mantrabrain-starter-sites' ) } value={ field.unit || '' } onChange={ ( v ) => change( { unit: v } ) } placeholder={ field.type === 'price' ? __( 'a month', 'mantrabrain-starter-sites' ) : 'km' } maxLength={ 20 } /> }
+			{ type?.card && <Toggle label={ __( 'Stands on cards and rows', 'mantrabrain-starter-sites' ) } checked={ field.card } onChange={ ( v ) => change( { card: v } ) } /> }
+			{ type?.filter && <Toggle label={ __( 'People can filter by it', 'mantrabrain-starter-sites' ) } checked={ field.filter } onChange={ ( v ) => change( { filter: v } ) } /> }
 		</div> }
 	</li>;
 };
@@ -307,40 +307,40 @@ const SettingsDialog = ( { list, onClose, onSaved } ) => {
 			setGone( false );
 		}
 	};
-	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s: names and fields', 'blocklify-ai' ), list.many ) } onClose={ close } wide footer={ <>
-		<Button onClick={ close }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
-		<Button kind="primary" busy={ state.busy } disabled={ ! l.one.trim() || ! l.many.trim() } onClick={ () => ( lost.length ? setGone( true ) : save() ) }>{ __( 'Save', 'blocklify-ai' ) }</Button>
+	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s: names and fields', 'mantrabrain-starter-sites' ), list.many ) } onClose={ close } wide footer={ <>
+		<Button onClick={ close }>{ __( 'Cancel', 'mantrabrain-starter-sites' ) }</Button>
+		<Button kind="primary" busy={ state.busy } disabled={ ! l.one.trim() || ! l.many.trim() } onClick={ () => ( lost.length ? setGone( true ) : save() ) }>{ __( 'Save', 'mantrabrain-starter-sites' ) }</Button>
 	</> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		<div className="bk-listset">
 			<section>
-				<h3>{ __( 'Fields', 'blocklify-ai' ) }</h3>
-				<p className="bk-muted">{ __( 'Every entry has a name, a category and a description. Add what else it needs.', 'blocklify-ai' ) }</p>
+				<h3>{ __( 'Fields', 'mantrabrain-starter-sites' ) }</h3>
+				<p className="bk-muted">{ __( 'Every entry has a name, a category and a description. Add what else it needs.', 'mantrabrain-starter-sites' ) }</p>
 				<ul className="bk-items">{ l.fields.map( ( f, i ) => <FieldRow key={ f.id } field={ f } i={ i } count={ l.fields.length } put={ ( part ) => fields( ( all ) => all.map( ( x ) => ( x.id === f.id ? { ...x, ...part } : x ) ) ) } move={ ( by ) => fields( ( all ) => {
 					all.splice( i + by, 0, ...all.splice( i, 1 ) );
 					return all;
 				} ) } remove={ () => fields( ( all ) => all.filter( ( x ) => x.id !== f.id ) ) } /> ) }</ul>
-				{ l.fields.length < 40 && <Button small icon="plus" onClick={ () => fields( ( all ) => [ ...all, { id: Math.random(), key: '', label: '', type: 'text', card: false, filter: false } ] ) }>{ __( 'Add a field', 'blocklify-ai' ) }</Button> }
+				{ l.fields.length < 40 && <Button small icon="plus" onClick={ () => fields( ( all ) => [ ...all, { id: Math.random(), key: '', label: '', type: 'text', card: false, filter: false } ] ) }>{ __( 'Add a field', 'mantrabrain-starter-sites' ) }</Button> }
 			</section>
 			<section>
-				<h3>{ __( 'Names', 'blocklify-ai' ) }</h3>
-				<Text label={ __( 'All of them', 'blocklify-ai' ) } value={ l.many } onChange={ set( 'many' ) } maxLength={ 60 } />
-				<Text label={ __( 'One of them', 'blocklify-ai' ) } value={ l.one } onChange={ set( 'one' ) } maxLength={ 60 } />
-				<Text label={ __( 'The categories are called', 'blocklify-ai' ) } value={ l.group } onChange={ set( 'group' ) } maxLength={ 60 } />
-				<Text label={ __( 'Address', 'blocklify-ai' ) } value={ l.slug } onChange={ set( 'slug' ) } help={ boot.urls.home.replace( /^https?:\/\//, '' ) + l.slug + '/…' + ( list.live && l.slug !== list.slug ? ' ' + __( 'Links to the old address stop working.', 'blocklify-ai' ) : '' ) } maxLength={ 60 } />
-				<h3>{ __( 'On the page of an entry', 'blocklify-ai' ) }</h3>
-				<Text label={ __( 'Title of the contact form', 'blocklify-ai' ) } value={ l.ask } onChange={ set( 'ask' ) } maxLength={ 80 } help={ __( 'Leave it empty for no form. The message already says which entry it is about.', 'blocklify-ai' ) } />
-				<h3>{ __( 'More', 'blocklify-ai' ) }</h3>
-				<Select label={ __( 'Order', 'blocklify-ai' ) } value={ l.order } onChange={ set( 'order' ) } options={ [ [ 'newest', __( 'Newest first', 'blocklify-ai' ) ], [ 'byname', __( 'By name', 'blocklify-ai' ) ], ...( dates.length ? [ [ 'soonest', sprintf( /* translators: %s: name of a date */ __( '%s: soonest first', 'blocklify-ai' ), dates[ 0 ].label ) ] ] : [] ) ] } />
-				{ dates.length > 0 && <Select label={ __( 'Entries leave the list after', 'blocklify-ai' ) } value={ l.over } onChange={ set( 'over' ) } options={ [ [ '', __( 'Never', 'blocklify-ai' ) ], ...dates.map( ( f ) => [ f.key, f.label ] ) ] } /> }
-				{ l.fields.some( ( f ) => f.type === 'price' ) && <Select label={ __( 'Currency', 'blocklify-ai' ) } value={ l.currency } onChange={ set( 'currency' ) } options={ [ ...( boot.lists.currencies.some( ( c ) => c.id === l.currency ) ? [] : [ [ l.currency, l.currency ] ] ), ...boot.lists.currencies.map( ( c ) => [ c.id, c.id === c.sign ? c.id : `${ c.id } (${ c.sign })` ] ) ] } /> }
-				{ list.kind === 'job' && <Text label={ __( 'Country, two letters', 'blocklify-ai' ) } value={ l.country } onChange={ ( v ) => set( 'country' )( v.toUpperCase().replace( /[^A-Z]/g, '' ) ) } maxLength={ 2 } placeholder="US" help={ __( 'Job search of Google only takes jobs that say the country.', 'blocklify-ai' ) } /> }
-				<Toggle label={ __( 'Entries have photos', 'blocklify-ai' ) } checked={ l.photo } onChange={ set( 'photo' ) } />
-				<Toggle label={ __( 'Visitors can see it', 'blocklify-ai' ) } help={ __( 'The launch of a page with this list switches it on.', 'blocklify-ai' ) } checked={ l.live } onChange={ set( 'live' ) } />
+				<h3>{ __( 'Names', 'mantrabrain-starter-sites' ) }</h3>
+				<Text label={ __( 'All of them', 'mantrabrain-starter-sites' ) } value={ l.many } onChange={ set( 'many' ) } maxLength={ 60 } />
+				<Text label={ __( 'One of them', 'mantrabrain-starter-sites' ) } value={ l.one } onChange={ set( 'one' ) } maxLength={ 60 } />
+				<Text label={ __( 'The categories are called', 'mantrabrain-starter-sites' ) } value={ l.group } onChange={ set( 'group' ) } maxLength={ 60 } />
+				<Text label={ __( 'Address', 'mantrabrain-starter-sites' ) } value={ l.slug } onChange={ set( 'slug' ) } help={ boot.urls.home.replace( /^https?:\/\//, '' ) + l.slug + '/…' + ( list.live && l.slug !== list.slug ? ' ' + __( 'Links to the old address stop working.', 'mantrabrain-starter-sites' ) : '' ) } maxLength={ 60 } />
+				<h3>{ __( 'On the page of an entry', 'mantrabrain-starter-sites' ) }</h3>
+				<Text label={ __( 'Title of the contact form', 'mantrabrain-starter-sites' ) } value={ l.ask } onChange={ set( 'ask' ) } maxLength={ 80 } help={ __( 'Leave it empty for no form. The message already says which entry it is about.', 'mantrabrain-starter-sites' ) } />
+				<h3>{ __( 'More', 'mantrabrain-starter-sites' ) }</h3>
+				<Select label={ __( 'Order', 'mantrabrain-starter-sites' ) } value={ l.order } onChange={ set( 'order' ) } options={ [ [ 'newest', __( 'Newest first', 'mantrabrain-starter-sites' ) ], [ 'byname', __( 'By name', 'mantrabrain-starter-sites' ) ], ...( dates.length ? [ [ 'soonest', sprintf( /* translators: %s: name of a date */ __( '%s: soonest first', 'mantrabrain-starter-sites' ), dates[ 0 ].label ) ] ] : [] ) ] } />
+				{ dates.length > 0 && <Select label={ __( 'Entries leave the list after', 'mantrabrain-starter-sites' ) } value={ l.over } onChange={ set( 'over' ) } options={ [ [ '', __( 'Never', 'mantrabrain-starter-sites' ) ], ...dates.map( ( f ) => [ f.key, f.label ] ) ] } /> }
+				{ l.fields.some( ( f ) => f.type === 'price' ) && <Select label={ __( 'Currency', 'mantrabrain-starter-sites' ) } value={ l.currency } onChange={ set( 'currency' ) } options={ [ ...( boot.lists.currencies.some( ( c ) => c.id === l.currency ) ? [] : [ [ l.currency, l.currency ] ] ), ...boot.lists.currencies.map( ( c ) => [ c.id, c.id === c.sign ? c.id : `${ c.id } (${ c.sign })` ] ) ] } /> }
+				{ list.kind === 'job' && <Text label={ __( 'Country, two letters', 'mantrabrain-starter-sites' ) } value={ l.country } onChange={ ( v ) => set( 'country' )( v.toUpperCase().replace( /[^A-Z]/g, '' ) ) } maxLength={ 2 } placeholder="US" help={ __( 'Job search of Google only takes jobs that say the country.', 'mantrabrain-starter-sites' ) } /> }
+				<Toggle label={ __( 'Entries have photos', 'mantrabrain-starter-sites' ) } checked={ l.photo } onChange={ set( 'photo' ) } />
+				<Toggle label={ __( 'Visitors can see it', 'mantrabrain-starter-sites' ) } help={ __( 'The launch of a page with this list switches it on.', 'mantrabrain-starter-sites' ) } checked={ l.live } onChange={ set( 'live' ) } />
 			</section>
 		</div>
-		{ gone && <Confirm title={ sprintf( /* translators: %s: names of fields */ __( 'Take away: %s?', 'blocklify-ai' ), lost.map( ( f ) => f.label ).join( ', ' ) ) } yes={ __( 'Take away', 'blocklify-ai' ) } danger onClose={ () => setGone( false ) } onYes={ save }><p>{ __( 'The entries do not show it any more. What was written there stays stored and comes back with a field of the same name.', 'blocklify-ai' ) }</p></Confirm> }
-		{ leave && <Confirm title={ __( 'Close without saving?', 'blocklify-ai' ) } yes={ __( 'Close', 'blocklify-ai' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'Your changes to the names and fields are lost.', 'blocklify-ai' ) }</p></Confirm> }
+		{ gone && <Confirm title={ sprintf( /* translators: %s: names of fields */ __( 'Take away: %s?', 'mantrabrain-starter-sites' ), lost.map( ( f ) => f.label ).join( ', ' ) ) } yes={ __( 'Take away', 'mantrabrain-starter-sites' ) } danger onClose={ () => setGone( false ) } onYes={ save }><p>{ __( 'The entries do not show it any more. What was written there stays stored and comes back with a field of the same name.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
+		{ leave && <Confirm title={ __( 'Close without saving?', 'mantrabrain-starter-sites' ) } yes={ __( 'Close', 'mantrabrain-starter-sites' ) } danger onClose={ () => setLeave( false ) } onYes={ async () => onClose() }><p>{ __( 'Your changes to the names and fields are lost.', 'mantrabrain-starter-sites' ) }</p></Confirm> }
 	</Dialog>;
 };
 
@@ -411,22 +411,22 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 	const [ done, setDone ] = useState( null );
 	const stop = useRef( false );
 	const batch = useRef( '' );
-	const targets = [ [ 'title', __( 'Name', 'blocklify-ai' ) ], [ 'group', list.group ], [ 'text', __( 'Description', 'blocklify-ai' ) ], ...( list.photo ? [ [ 'photo', __( 'Photo, as an address', 'blocklify-ai' ) ] ] : [] ), ...list.fields.filter( ( f ) => ! [ 'photo', 'gallery' ].includes( f.type ) ).map( ( f ) => [ 'f:' + f.key, f.label ] ) ];
+	const targets = [ [ 'title', __( 'Name', 'mantrabrain-starter-sites' ) ], [ 'group', list.group ], [ 'text', __( 'Description', 'mantrabrain-starter-sites' ) ], ...( list.photo ? [ [ 'photo', __( 'Photo, as an address', 'mantrabrain-starter-sites' ) ] ] : [] ), ...list.fields.filter( ( f ) => ! [ 'photo', 'gallery' ].includes( f.type ) ).map( ( f ) => [ 'f:' + f.key, f.label ] ) ];
 	const open = async ( file ) => {
 		if ( ! file ) {
 			return;
 		}
 		if ( file.size > 20 * 1024 * 1024 || /\.(xlsx?|ods|numbers)$/i.test( file.name ) ) {
-			setState( { error: /\.(xlsx?|ods|numbers)$/i.test( file.name ) ? __( 'This is a file of a spreadsheet program. Open it there and save it as CSV, then choose that file.', 'blocklify-ai' ) : __( 'This file is too large. Split it into parts of up to 20 MB.', 'blocklify-ai' ) } );
+			setState( { error: /\.(xlsx?|ods|numbers)$/i.test( file.name ) ? __( 'This is a file of a spreadsheet program. Open it there and save it as CSV, then choose that file.', 'mantrabrain-starter-sites' ) : __( 'This file is too large. Split it into parts of up to 20 MB.', 'mantrabrain-starter-sites' ) } );
 			return;
 		}
 		const all = parseCsv( await readFile( file ) );
 		if ( all.open ) {
-			setState( { error: sprintf( /* translators: %d: number of a line */ __( 'A quotation mark in line %d of the table is never closed, so the lines after it cannot be told apart. Close it in the file and choose it again.', 'blocklify-ai' ), all.length ) } );
+			setState( { error: sprintf( /* translators: %d: number of a line */ __( 'A quotation mark in line %d of the table is never closed, so the lines after it cannot be told apart. Close it in the file and choose it again.', 'mantrabrain-starter-sites' ), all.length ) } );
 			return;
 		}
 		if ( all.length < 2 ) {
-			setState( { error: __( 'There is nothing in this file. The first line has the names of the columns, and every line after it is one entry.', 'blocklify-ai' ) } );
+			setState( { error: __( 'There is nothing in this file. The first line has the names of the columns, and every line after it is one entry.', 'mantrabrain-starter-sites' ) } );
 			return;
 		}
 		const names = all[ 0 ].map( plain );
@@ -472,7 +472,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 				sum.notes.push( ...part.notes );
 				put( part.list );
 			} catch ( e ) {
-				sum.notes.push( sprintf( /* translators: 1, 2: numbers of lines, 3: reason */ __( 'It stopped at the lines %1$d to %2$d: %3$s', 'blocklify-ai' ), i + 2, Math.min( i + size, body.length ) + 1, e.message ) );
+				sum.notes.push( sprintf( /* translators: 1, 2: numbers of lines, 3: reason */ __( 'It stopped at the lines %1$d to %2$d: %3$s', 'mantrabrain-starter-sites' ), i + 2, Math.min( i + size, body.length ) + 1, e.message ) );
 				sum.stopped = true;
 				break;
 			}
@@ -490,7 +490,7 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 				put( r.list );
 				left = r.left;
 			}
-			toast( __( 'The imported entries are gone again.', 'blocklify-ai' ) );
+			toast( __( 'The imported entries are gone again.', 'mantrabrain-starter-sites' ) );
 			onDone();
 			onClose();
 		} catch ( e ) {
@@ -498,28 +498,28 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 		}
 	};
 	const running = state.of !== undefined;
-	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s from a file', 'blocklify-ai' ), list.many ) } onClose={ onClose } wide={ !! rows } locked={ running || state.undoing } footer={ done
-		? <>{ done.added > 0 && <Button busy={ state.undoing } onClick={ undo }>{ __( 'Take it back', 'blocklify-ai' ) }</Button> }<Button kind="primary" onClick={ onClose }>{ __( 'Done', 'blocklify-ai' ) }</Button></>
+	return <Dialog title={ sprintf( /* translators: %s: name of a list */ __( '%s from a file', 'mantrabrain-starter-sites' ), list.many ) } onClose={ onClose } wide={ !! rows } locked={ running || state.undoing } footer={ done
+		? <>{ done.added > 0 && <Button busy={ state.undoing } onClick={ undo }>{ __( 'Take it back', 'mantrabrain-starter-sites' ) }</Button> }<Button kind="primary" onClick={ onClose }>{ __( 'Done', 'mantrabrain-starter-sites' ) }</Button></>
 		: running ? <Button onClick={ () => {
 			stop.current = true;
-		} }>{ __( 'Stop', 'blocklify-ai' ) }</Button>
-			: rows && <><Button onClick={ () => setRows( null ) }>{ __( 'Another file', 'blocklify-ai' ) }</Button><Button kind="primary" disabled={ match.title === undefined && idAt < 0 } onClick={ start }>{ sprintf( /* translators: %d: number of entries */ _n( 'Bring in %d entry', 'Bring in %d entries', rows.length - 1, 'blocklify-ai' ), rows.length - 1 ) }</Button></> }>
+		} }>{ __( 'Stop', 'mantrabrain-starter-sites' ) }</Button>
+			: rows && <><Button onClick={ () => setRows( null ) }>{ __( 'Another file', 'mantrabrain-starter-sites' ) }</Button><Button kind="primary" disabled={ match.title === undefined && idAt < 0 } onClick={ start }>{ sprintf( /* translators: %d: number of entries */ _n( 'Bring in %d entry', 'Bring in %d entries', rows.length - 1, 'mantrabrain-starter-sites' ), rows.length - 1 ) }</Button></> }>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ ! rows && <>
-			<p>{ __( 'Save your table as CSV: every spreadsheet program can do it. The first line has the names of the columns.', 'blocklify-ai' ) }</p>
+			<p>{ __( 'Save your table as CSV: every spreadsheet program can do it. The first line has the names of the columns.', 'mantrabrain-starter-sites' ) }</p>
 			<label className="bk-dropfile" onDragOver={ ( e ) => e.preventDefault() } onDrop={ ( e ) => {
 				e.preventDefault();
 				open( e.dataTransfer.files[ 0 ] );
-			} }><Icon name="upload" size={ 24 } /><strong>{ __( 'Choose a CSV file', 'blocklify-ai' ) }</strong><span>{ __( 'or drop it here', 'blocklify-ai' ) }</span><input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={ ( e ) => open( e.target.files[ 0 ] ) } /></label>
-			<p className="bk-muted">{ __( 'To begin with the right columns, export this list and fill in the file. An exported file that you bring back changes the entries it came from.', 'blocklify-ai' ) }</p>
+			} }><Icon name="upload" size={ 24 } /><strong>{ __( 'Choose a CSV file', 'mantrabrain-starter-sites' ) }</strong><span>{ __( 'or drop it here', 'mantrabrain-starter-sites' ) }</span><input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={ ( e ) => open( e.target.files[ 0 ] ) } /></label>
+			<p className="bk-muted">{ __( 'To begin with the right columns, export this list and fill in the file. An exported file that you bring back changes the entries it came from.', 'mantrabrain-starter-sites' ) }</p>
 		</> }
 		{ rows && ! running && ! done && <>
-			<p>{ __( 'Which column goes where? What is left out here is not taken in.', 'blocklify-ai' ) }</p>
-			{ idAt >= 0 && <Notice>{ __( 'The file has the numbers of entries (ID). Lines with a number of this list change that entry; the others become new ones.', 'blocklify-ai' ) }</Notice> }
-			{ match.title === undefined && idAt < 0 && <Notice kind="warning">{ __( 'Say which column has the name of an entry.', 'blocklify-ai' ) }</Notice> }
+			<p>{ __( 'Which column goes where? What is left out here is not taken in.', 'mantrabrain-starter-sites' ) }</p>
+			{ idAt >= 0 && <Notice>{ __( 'The file has the numbers of entries (ID). Lines with a number of this list change that entry; the others become new ones.', 'mantrabrain-starter-sites' ) }</Notice> }
+			{ match.title === undefined && idAt < 0 && <Notice kind="warning">{ __( 'Say which column has the name of an entry.', 'mantrabrain-starter-sites' ) }</Notice> }
 			<div className="bk-match"><table>
-				<thead><tr><th scope="col">{ __( 'In your list', 'blocklify-ai' ) }</th><th scope="col">{ __( 'Column of the file', 'blocklify-ai' ) }</th><th scope="col">{ __( 'First lines', 'blocklify-ai' ) }</th></tr></thead>
-				<tbody>{ targets.map( ( [ key, label ] ) => <tr key={ key }><th scope="row">{ label }</th><td><select aria-label={ sprintf( /* translators: %s: name of a field */ __( 'Column for %s', 'blocklify-ai' ), label ) } value={ match[ key ] ?? '' } onChange={ ( e ) => {
+				<thead><tr><th scope="col">{ __( 'In your list', 'mantrabrain-starter-sites' ) }</th><th scope="col">{ __( 'Column of the file', 'mantrabrain-starter-sites' ) }</th><th scope="col">{ __( 'First lines', 'mantrabrain-starter-sites' ) }</th></tr></thead>
+				<tbody>{ targets.map( ( [ key, label ] ) => <tr key={ key }><th scope="row">{ label }</th><td><select aria-label={ sprintf( /* translators: %s: name of a field */ __( 'Column for %s', 'mantrabrain-starter-sites' ), label ) } value={ match[ key ] ?? '' } onChange={ ( e ) => {
 					const next = { ...match };
 					if ( e.target.value === '' ) {
 						delete next[ key ];
@@ -527,17 +527,17 @@ const ImportDialog = ( { list, onClose, onDone } ) => {
 						next[ key ] = Number( e.target.value );
 					}
 					setMatch( next );
-				} }><option value="">{ __( 'Leave out', 'blocklify-ai' ) }</option>{ rows[ 0 ].map( ( name, i ) => <option key={ i } value={ i }>{ name || sprintf( /* translators: %d: number */ __( 'Column %d', 'blocklify-ai' ), i + 1 ) }</option> ) }</select></td><td>{ rows.slice( 1, 4 ).map( ( r ) => cell( r, key ) ).filter( Boolean ).map( ( v, i ) => <span key={ i }>{ v.slice( 0, 60 ) }</span> ) }</td></tr> ) }</tbody>
+				} }><option value="">{ __( 'Leave out', 'mantrabrain-starter-sites' ) }</option>{ rows[ 0 ].map( ( name, i ) => <option key={ i } value={ i }>{ name || sprintf( /* translators: %d: number */ __( 'Column %d', 'mantrabrain-starter-sites' ), i + 1 ) }</option> ) }</select></td><td>{ rows.slice( 1, 4 ).map( ( r ) => cell( r, key ) ).filter( Boolean ).map( ( v, i ) => <span key={ i }>{ v.slice( 0, 60 ) }</span> ) }</td></tr> ) }</tbody>
 			</table></div>
-			{ unused.length > 0 && <p className="bk-muted">{ sprintf( /* translators: %s: names of columns */ __( 'Not taken in: %s', 'blocklify-ai' ), unused.join( ', ' ) ) }</p> }
-			{ match.photo !== undefined && <Toggle label={ __( 'Fetch the photos', 'blocklify-ai' ) } help={ __( 'They are copied from their addresses to your media library. Take only photos you may use.', 'blocklify-ai' ) } checked={ photos } onChange={ setPhotos } /> }
+			{ unused.length > 0 && <p className="bk-muted">{ sprintf( /* translators: %s: names of columns */ __( 'Not taken in: %s', 'mantrabrain-starter-sites' ), unused.join( ', ' ) ) }</p> }
+			{ match.photo !== undefined && <Toggle label={ __( 'Fetch the photos', 'mantrabrain-starter-sites' ) } help={ __( 'They are copied from their addresses to your media library. Take only photos you may use.', 'mantrabrain-starter-sites' ) } checked={ photos } onChange={ setPhotos } /> }
 		</> }
-		{ running && <div className="bk-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'blocklify-ai' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'blocklify-ai' ), state.at, state.of ) }</p></div> }
+		{ running && <div className="bk-importing"><progress value={ state.at } max={ state.of } aria-label={ __( 'Progress', 'mantrabrain-starter-sites' ) } /><p role="status">{ sprintf( /* translators: 1, 2: numbers */ __( '%1$d of %2$d', 'mantrabrain-starter-sites' ), state.at, state.of ) }</p></div> }
 		{ done && <>
-			<Notice kind={ done.stopped ? 'warning' : 'success' }>{ sprintf( /* translators: %d: number */ _n( '%d new entry', '%d new entries', done.added, 'blocklify-ai' ), done.added ) + ( done.changed ? ', ' + sprintf( /* translators: %d: number */ __( '%d changed', 'blocklify-ai' ), done.changed ) : '' ) + '.' }</Notice>
+			<Notice kind={ done.stopped ? 'warning' : 'success' }>{ sprintf( /* translators: %d: number */ _n( '%d new entry', '%d new entries', done.added, 'mantrabrain-starter-sites' ), done.added ) + ( done.changed ? ', ' + sprintf( /* translators: %d: number */ __( '%d changed', 'mantrabrain-starter-sites' ), done.changed ) : '' ) + '.' }</Notice>
 			{ done.date && <Notice>{ done.date }</Notice> }
-			{ done.notes.length > 0 && <><h3>{ __( 'What did not fit', 'blocklify-ai' ) }</h3><ul className="bk-importnotes">{ done.notes.slice( 0, 100 ).map( ( n, i ) => <li key={ i }>{ n }</li> ) }{ done.notes.length > 100 && <li>{ sprintf( /* translators: %d: number */ __( 'and %d more', 'blocklify-ai' ), done.notes.length - 100 ) }</li> }</ul></> }
-			{ done.changed > 0 && <p className="bk-muted">{ __( '"Take it back" removes the new entries. Changed ones have their earlier versions in the block editor.', 'blocklify-ai' ) }</p> }
+			{ done.notes.length > 0 && <><h3>{ __( 'What did not fit', 'mantrabrain-starter-sites' ) }</h3><ul className="bk-importnotes">{ done.notes.slice( 0, 100 ).map( ( n, i ) => <li key={ i }>{ n }</li> ) }{ done.notes.length > 100 && <li>{ sprintf( /* translators: %d: number */ __( 'and %d more', 'mantrabrain-starter-sites' ), done.notes.length - 100 ) }</li> }</ul></> }
+			{ done.changed > 0 && <p className="bk-muted">{ __( '"Take it back" removes the new entries. Changed ones have their earlier versions in the block editor.', 'mantrabrain-starter-sites' ) }</p> }
 		</> }
 	</Dialog>;
 };
@@ -548,7 +548,7 @@ const CodeDialog = ( { list, onClose } ) => {
 	useEffect( () => {
 		api( 'GET', `/lists/${ list.id }/code` ).then( ( d ) => setCode( d.code ) ).catch( ( e ) => setError( e.message ) );
 	}, [] );
-	return <Dialog title={ __( 'Your entries without this plugin', 'blocklify-ai' ) } onClose={ onClose } wide footer={ <Button kind="primary" icon="copy" disabled={ ! code } onClick={ async () => {
+	return <Dialog title={ __( 'Your entries without this plugin', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide footer={ <Button kind="primary" icon="copy" disabled={ ! code } onClick={ async () => {
 		try {
 			await window.navigator.clipboard.writeText( code );
 		} catch ( e ) {
@@ -556,11 +556,11 @@ const CodeDialog = ( { list, onClose } ) => {
 			document.getElementById( 'bk-listcode' ).select();
 			document.execCommand( 'copy' );
 		}
-		toast( __( 'Copied.', 'blocklify-ai' ) );
-	} }>{ __( 'Copy', 'blocklify-ai' ) }</Button> }>
-		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'blocklify-ai' ), list.slug + '.php' ) }</p>
+		toast( __( 'Copied.', 'mantrabrain-starter-sites' ) );
+	} }>{ __( 'Copy', 'mantrabrain-starter-sites' ) }</Button> }>
+		<p>{ sprintf( /* translators: %s: name of a file */ __( 'The entries are ordinary content of your WordPress and stay when Blocklify goes. Only their pages would be gone. Save this as a file named %s in the folder wp-content/mu-plugins, and they stay, too, with a table of their facts.', 'mantrabrain-starter-sites' ), list.slug + '.php' ) }</p>
 		{ error && <Notice kind="error">{ error }</Notice> }
-		<textarea id="bk-listcode" className="bk-code" readOnly rows={ 16 } value={ code } aria-label={ __( 'Code', 'blocklify-ai' ) } />
+		<textarea id="bk-listcode" className="bk-code" readOnly rows={ 16 } value={ code } aria-label={ __( 'Code', 'mantrabrain-starter-sites' ) } />
 	</Dialog>;
 };
 
@@ -609,7 +609,7 @@ const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 			const done = await api( 'DELETE', `/lists/${ list.id }/entries/${ id }` );
 			put( done.list );
 			fresh();
-			toast( sprintf( /* translators: %s: name of an entry */ __( '%s is removed.', 'blocklify-ai' ), row?.title || list.one ), done.can_restore ? { action: { label: __( 'Undo', 'blocklify-ai' ), run: async () => {
+			toast( sprintf( /* translators: %s: name of an entry */ __( '%s is removed.', 'mantrabrain-starter-sites' ), row?.title || list.one ), done.can_restore ? { action: { label: __( 'Undo', 'mantrabrain-starter-sites' ), run: async () => {
 				put( await api( 'POST', `/lists/${ list.id }/entries/${ id }/restore` ) );
 				fresh();
 			} } } : {} );
@@ -621,33 +621,33 @@ const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 	const ways = [ [ 'list-search', 'layout-grid' ], [ 'list-filter', 'list' ], [ 'list-cards', 'layout-grid' ], [ 'list-featured', 'star' ], [ 'list-rows', 'menu' ], [ 'list-table', 'list' ], [ 'list-find', 'search' ] ].filter( ( [ s ] ) => sectionBySlug[ s ] );
 	return <>
 		<div className="bk-listhead">
-			<Button kind="primary" icon="plus" onClick={ () => setDialog( { type: 'entry', id: 0 } ) }>{ sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'blocklify-ai' ), list.one ) }</Button>
-			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'blocklify-ai' ), list.many ) } items={ [
-				can && { icon: 'settings', label: __( 'Names and fields', 'blocklify-ai' ), run: () => setDialog( { type: 'settings' } ) },
-				{ icon: 'upload', label: __( 'Bring in a file (CSV)', 'blocklify-ai' ), run: () => setDialog( { type: 'import' } ) },
-				list.total > 0 && { icon: 'download', label: __( 'Save as a file (CSV)', 'blocklify-ai' ), href: list.export },
-				{ icon: 'external-link', label: __( 'All entries in WordPress', 'blocklify-ai' ), href: list.table, blank: true },
-				{ icon: 'external-link', label: __( 'Categories', 'blocklify-ai' ), href: list.terms, blank: true },
-				list.url && { icon: 'eye', label: __( 'See it live', 'blocklify-ai' ), href: list.url, blank: true },
-				can && { icon: 'code', label: __( 'Without this plugin', 'blocklify-ai' ), run: () => setDialog( { type: 'code' } ) },
-				can && { icon: 'trash-2', label: __( 'Remove this list', 'blocklify-ai' ), danger: true, run: () => setDialog( { type: 'remove' } ) },
+			<Button kind="primary" icon="plus" onClick={ () => setDialog( { type: 'entry', id: 0 } ) }>{ sprintf( /* translators: %s: what one entry of a list is called, for example Property */ __( 'New: %s', 'mantrabrain-starter-sites' ), list.one ) }</Button>
+			<Menu label={ sprintf( /* translators: %s: name */ __( 'More for %s', 'mantrabrain-starter-sites' ), list.many ) } items={ [
+				can && { icon: 'settings', label: __( 'Names and fields', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'settings' } ) },
+				{ icon: 'upload', label: __( 'Bring in a file (CSV)', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'import' } ) },
+				list.total > 0 && { icon: 'download', label: __( 'Save as a file (CSV)', 'mantrabrain-starter-sites' ), href: list.export },
+				{ icon: 'external-link', label: __( 'All entries in WordPress', 'mantrabrain-starter-sites' ), href: list.table, blank: true },
+				{ icon: 'external-link', label: __( 'Categories', 'mantrabrain-starter-sites' ), href: list.terms, blank: true },
+				list.url && { icon: 'eye', label: __( 'See it live', 'mantrabrain-starter-sites' ), href: list.url, blank: true },
+				can && { icon: 'code', label: __( 'Without this plugin', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'code' } ) },
+				can && { icon: 'trash-2', label: __( 'Remove this list', 'mantrabrain-starter-sites' ), danger: true, run: () => setDialog( { type: 'remove' } ) },
 			] } />
 		</div>
-		{ list.samples > 0 && <div className="bk-soon"><Icon name="info" size={ 18 } /><div><p>{ sprintf( /* translators: %d: number of samples */ __( '%d samples show how it looks. A sample you change becomes yours.', 'blocklify-ai' ), list.samples ) }</p><div className="bk-row"><Button small busy={ busy === 'samples' } onClick={ work( 'samples', async () => {
+		{ list.samples > 0 && <div className="bk-soon"><Icon name="info" size={ 18 } /><div><p>{ sprintf( /* translators: %d: number of samples */ __( '%d samples show how it looks. A sample you change becomes yours.', 'mantrabrain-starter-sites' ), list.samples ) }</p><div className="bk-row"><Button small busy={ busy === 'samples' } onClick={ work( 'samples', async () => {
 			put( await api( 'DELETE', `/lists/${ list.id }/samples` ) );
 			fresh();
-		} ) }>{ __( 'Remove samples', 'blocklify-ai' ) }</Button></div></div></div> }
-		{ error && <Notice kind="error" action={ <Button small onClick={ () => load() }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
-		{ ( list.total > 8 || find ) && <input className="bk-listsearch" type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ sprintf( /* translators: %d: number of entries */ __( 'Search in %d entries', 'blocklify-ai' ), list.total ) } aria-label={ __( 'Search entries', 'blocklify-ai' ) } /> }
+		} ) }>{ __( 'Remove samples', 'mantrabrain-starter-sites' ) }</Button></div></div></div> }
+		{ error && <Notice kind="error" action={ <Button small onClick={ () => load() }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ error }</Notice> }
+		{ ( list.total > 8 || find ) && <input className="bk-listsearch" type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ sprintf( /* translators: %d: number of entries */ __( 'Search in %d entries', 'mantrabrain-starter-sites' ), list.total ) } aria-label={ __( 'Search entries', 'mantrabrain-starter-sites' ) } /> }
 		{ ! data && ! error && <Spinner /> }
 		{ data && data.rows.length > 0 && <ul className="bk-entrylist">{ data.rows.map( ( r ) => <li key={ r.id }><button type="button" onClick={ () => setDialog( { type: 'entry', id: r.id } ) }>
 			{ list.photo && ( r.image ? <img src={ r.image } alt="" loading="lazy" /> : <i><Icon name="image" size={ 17 } /></i> ) }
-			<span><b>{ r.title }{ r.star && <Icon name="star" size={ 13 } /> }</b><small>{ [ r.sample && __( 'Sample', 'blocklify-ai' ), r.status !== 'publish' && __( 'Hidden', 'blocklify-ai' ), r.facts ].filter( Boolean ).join( ' · ' ) }</small></span>
+			<span><b>{ r.title }{ r.star && <Icon name="star" size={ 13 } /> }</b><small>{ [ r.sample && __( 'Sample', 'mantrabrain-starter-sites' ), r.status !== 'publish' && __( 'Hidden', 'mantrabrain-starter-sites' ), r.facts ].filter( Boolean ).join( ' · ' ) }</small></span>
 		</button></li> ) }</ul> }
-		{ data && ! data.rows.length && <p className="bk-muted">{ find ? __( 'No entry with these words.', 'blocklify-ai' ) : __( 'No entries yet. Write the first one, or bring in a file with many.', 'blocklify-ai' ) }</p> }
-		{ data && data.rows.length < data.total && <Button small busy={ busy === 'more' } onClick={ work( 'more', () => load( data.page + 1 ) ) }>{ __( 'Show more', 'blocklify-ai' ) }</Button> }
-		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
-		{ ! list.live && <p className="bk-muted">{ __( 'Visitors see this list after you launch a page with it.', 'blocklify-ai' ) }</p> }
+		{ data && ! data.rows.length && <p className="bk-muted">{ find ? __( 'No entry with these words.', 'mantrabrain-starter-sites' ) : __( 'No entries yet. Write the first one, or bring in a file with many.', 'mantrabrain-starter-sites' ) }</p> }
+		{ data && data.rows.length < data.total && <Button small busy={ busy === 'more' } onClick={ work( 'more', () => load( data.page + 1 ) ) }>{ __( 'Show more', 'mantrabrain-starter-sites' ) }</Button> }
+		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
+		{ ! list.live && <p className="bk-muted">{ __( 'Visitors see this list after you launch a page with it.', 'mantrabrain-starter-sites' ) }</p> }
 		<div className="bk-show">{ ways.map( ( [ s, icon ] ) => <button key={ s } type="button" onClick={ () => add( s, list.id ) }><Icon name={ icon } size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 
 		{ dialog?.type === 'entry' && <EntryDialog list={ list } id={ dialog.id } onClose={ () => setDialog( null ) } onSaved={ fresh } onRemove={ remove } /> }
@@ -661,7 +661,7 @@ const OneList = ( { list, doc, add, redraw, onGone, isNew } ) => {
 const RemoveDialog = ( { list, doc, onClose, onGone } ) => {
 	const used = doc.pages.filter( ( p ) => p.sections.some( ( s ) => isList( s.section ) && ( s.data.list === list.id || ( ! s.data.list && store.lists.lists[ 0 ].id === list.id ) ) ) ).map( ( p ) => p.title );
 	const [ entries, setEntries ] = useState( list.total === list.samples );
-	return <Confirm title={ sprintf( /* translators: %s: name of a list */ __( 'Remove the list "%s"?', 'blocklify-ai' ), list.many ) } yes={ __( 'Remove', 'blocklify-ai' ) } danger onClose={ onClose } onYes={ async () => {
+	return <Confirm title={ sprintf( /* translators: %s: name of a list */ __( 'Remove the list "%s"?', 'mantrabrain-starter-sites' ), list.many ) } yes={ __( 'Remove', 'mantrabrain-starter-sites' ) } danger onClose={ onClose } onYes={ async () => {
 		let answer;
 		do {
 			answer = await api( 'DELETE', `/lists/${ list.id }${ entries ? '?entries=1' : '' }` );
@@ -669,8 +669,8 @@ const RemoveDialog = ( { list, doc, onClose, onGone } ) => {
 		update( { lists: answer } );
 		onGone();
 	} }>
-		<p>{ __( 'The page of each entry goes, and visitors do not see the sections with this list any more.', 'blocklify-ai' ) }{ used.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'On this website it stands on: %s.', 'blocklify-ai' ), used.join( ', ' ) ) }</p>
-		{ list.total > 0 && <Toggle label={ sprintf( /* translators: %d: number of entries */ __( 'Also delete its %d entries for good', 'blocklify-ai' ), list.total ) } help={ __( 'Off keeps them stored. They come back when you make the same kind of list again.', 'blocklify-ai' ) } checked={ entries } onChange={ setEntries } /> }
+		<p>{ __( 'The page of each entry goes, and visitors do not see the sections with this list any more.', 'mantrabrain-starter-sites' ) }{ used.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'On this website it stands on: %s.', 'mantrabrain-starter-sites' ), used.join( ', ' ) ) }</p>
+		{ list.total > 0 && <Toggle label={ sprintf( /* translators: %d: number of entries */ __( 'Also delete its %d entries for good', 'mantrabrain-starter-sites' ), list.total ) } help={ __( 'Off keeps them stored. They come back when you make the same kind of list again.', 'mantrabrain-starter-sites' ) } checked={ entries } onChange={ setEntries } /> }
 	</Confirm>;
 };
 
@@ -696,15 +696,15 @@ export const ListsPanel = ( { doc, add, redraw } ) => {
 		setBusy( '' );
 	};
 	return <>
-		{ ! list && ! all.length && ! soon.length && <p className="bk-muted">{ __( 'Many entries of one kind: homes, jobs, places. People can search and filter them, and each one has its own page.', 'blocklify-ai' ) }</p> }
+		{ ! list && ! all.length && ! soon.length && <p className="bk-muted">{ __( 'Many entries of one kind: homes, jobs, places. People can search and filter them, and each one has its own page.', 'mantrabrain-starter-sites' ) }</p> }
 		{ many && <ul className="bk-listtabs">{ all.map( ( l ) => <li key={ l.id }><button type="button" aria-expanded={ list?.id === l.id } onClick={ () => setOpen( list?.id === l.id ? '' : l.id ) }><Icon name={ l.icon } size={ 17 } /><span>{ l.many }</span><small>{ l.total }</small></button></li> ) }</ul> }
-		{ ! list && soon.map( ( k ) => <div key={ k.id } className="bk-soon"><Icon name={ k.icon } size={ 20 } /><div><strong>{ k.many }</strong><p>{ __( 'Your pages show samples so far. Start the list to write your own entries, or leave it to the launch.', 'blocklify-ai' ) }</p>
-			<div className="bk-row"><Button small kind="primary" busy={ busy === k.id } disabled={ !! busy } onClick={ () => begin( k, true ) }>{ __( 'Start this list', 'blocklify-ai' ) }</Button><Button small kind="ghost" disabled={ !! busy } onClick={ () => begin( k, false ) }>{ __( 'Without samples', 'blocklify-ai' ) }</Button></div></div></div> ) }
+		{ ! list && soon.map( ( k ) => <div key={ k.id } className="bk-soon"><Icon name={ k.icon } size={ 20 } /><div><strong>{ k.many }</strong><p>{ __( 'Your pages show samples so far. Start the list to write your own entries, or leave it to the launch.', 'mantrabrain-starter-sites' ) }</p>
+			<div className="bk-row"><Button small kind="primary" busy={ busy === k.id } disabled={ !! busy } onClick={ () => begin( k, true ) }>{ __( 'Start this list', 'mantrabrain-starter-sites' ) }</Button><Button small kind="ghost" disabled={ !! busy } onClick={ () => begin( k, false ) }>{ __( 'Without samples', 'mantrabrain-starter-sites' ) }</Button></div></div></div> ) }
 		{ list && <OneList key={ list.id } list={ list } doc={ doc } add={ add } redraw={ redraw } isNew={ fresh === list.id } onGone={ () => {
 			setOpen( '' );
 			redraw();
 		} } /> }
-		{ lists.can_change && <div className={ list ? 'bk-listmore' : '' }><Button small={ !! list } kind={ all.length || soon.length ? 'plain' : 'primary' } icon="plus" onClick={ () => setChoose( true ) }>{ __( 'New list', 'blocklify-ai' ) }</Button></div> }
+		{ lists.can_change && <div className={ list ? 'bk-listmore' : '' }><Button small={ !! list } kind={ all.length || soon.length ? 'plain' : 'primary' } icon="plus" onClick={ () => setChoose( true ) }>{ __( 'New list', 'mantrabrain-starter-sites' ) }</Button></div> }
 		{ choose && lists.can_change && <Kinds onClose={ () => setChoose( false ) } onMade={ ( l ) => {
 			setChoose( false );
 			setFresh( l.kind === 'entry' ? l.id : '' );

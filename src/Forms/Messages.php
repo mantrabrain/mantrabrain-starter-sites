@@ -45,7 +45,7 @@ final class Messages {
 		register_post_type(
 			self::TYPE,
 			array(
-				'label'               => __( 'Messages', 'blocklify-ai' ),
+				'label'               => __( 'Messages', 'mantrabrain-starter-sites' ),
 				'public'              => false,
 				'show_ui'             => false,
 				'exclude_from_search' => true,
@@ -56,7 +56,7 @@ final class Messages {
 				'map_meta_cap'        => true,
 			)
 		);
-		register_post_status( self::SPAM, array( 'label' => __( 'Spam', 'blocklify-ai' ), 'internal' => true ) );
+		register_post_status( self::SPAM, array( 'label' => __( 'Spam', 'mantrabrain-starter-sites' ), 'internal' => true ) );
 
 		if ( ! wp_next_scheduled( self::CRON ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON );
@@ -108,7 +108,7 @@ final class Messages {
 			return true;
 		}
 
-		$name = $who['person'] ? $who['person'] : ( $who['mail'] ? $who['mail'] : ( $who['short'] ? $who['short'] : ( $who['tel'] ? $who['tel'] : __( 'Someone', 'blocklify-ai' ) ) ) );
+		$name = $who['person'] ? $who['person'] : ( $who['mail'] ? $who['mail'] : ( $who['short'] ? $who['short'] : ( $who['tel'] ? $who['tel'] : __( 'Someone', 'mantrabrain-starter-sites' ) ) ) );
 		$old  = array( 'name' => $who['person'], 'email' => $who['mail'], 'phone' => $who['tel'], 'message' => $who['longtext'] ? $who['longtext'] : $text );
 
 		/**
@@ -262,14 +262,14 @@ final class Messages {
 		$files = array_filter( array_column( $answers, 'file' ) );
 		$body  = $text . "\n\n--\n"
 			/* translators: %s: address of a page */
-			. sprintf( __( 'Sent from %s', 'blocklify-ai' ), $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' ) )
-			. "\n" . ( $files ? __( 'The files are kept safely with the message:', 'blocklify-ai' ) . "\n" : '' ) . blocklify_ai_url( 'messages/' . $id );
+			. sprintf( __( 'Sent from %s', 'mantrabrain-starter-sites' ), $post && 'publish' === get_post_status( $post ) ? get_permalink( $post ) : home_url( '/' ) )
+			. "\n" . ( $files ? __( 'The files are kept safely with the message:', 'mantrabrain-starter-sites' ) . "\n" : '' ) . blocklify_ai_url( 'messages/' . $id );
 		$title = ! empty( $form['subject'] ) ? $form['subject'] : (
 			$form['name']
 				/* translators: 1: name of the site, 2: name of the form, 3: name of the sender */
-				? sprintf( __( '[%1$s] %2$s: %3$s', 'blocklify-ai' ), $site, $form['name'], $name )
+				? sprintf( __( '[%1$s] %2$s: %3$s', 'mantrabrain-starter-sites' ), $site, $form['name'], $name )
 				/* translators: 1: name of the site, 2: name of the sender */
-				: sprintf( __( '[%1$s] Message from %2$s', 'blocklify-ai' ), $site, $name )
+				: sprintf( __( '[%1$s] Message from %2$s', 'mantrabrain-starter-sites' ), $site, $name )
 		);
 
 		$sent = wp_mail( Form::receivers( $form ), $title, $body, $email ? array( 'Reply-To: ' . $email ) : array() );
@@ -277,9 +277,9 @@ final class Messages {
 
 		if ( ! empty( $form['copy'] ) && $email ) {
 			// Nobody can use the form to send links to other people.
-			$own = preg_replace( '~(?:https?://|www\.)\S+~i', __( '(link)', 'blocklify-ai' ), $text );
+			$own = preg_replace( '~(?:https?://|www\.)\S+~i', __( '(link)', 'mantrabrain-starter-sites' ), $text );
 			/* translators: %s: name of the site */
-			wp_mail( $email, sprintf( __( 'Your message to %s', 'blocklify-ai' ), $site ), ( $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'blocklify-ai' ) ) . "\n\n" . __( 'This is what you sent us:', 'blocklify-ai' ) . "\n\n" . $own . "\n\n--\n" . $site . "\n" . home_url( '/' ) );
+			wp_mail( $email, sprintf( __( 'Your message to %s', 'mantrabrain-starter-sites' ), $site ), ( $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' ) ) . "\n\n" . __( 'This is what you sent us:', 'mantrabrain-starter-sites' ) . "\n\n" . $own . "\n\n--\n" . $site . "\n" . home_url( '/' ) );
 		}
 	}
 
@@ -317,7 +317,7 @@ final class Messages {
 		$n  = isset( $_GET['n'] ) ? absint( $_GET['n'] ) : 0;
 
 		if ( ! self::may_read() || ! check_admin_referer( 'blocklify_ai_messages' ) ) {
-			wp_die( esc_html__( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), '', array( 'response' => 403 ) );
 		}
 
 		$answers = self::TYPE === get_post_type( $id ) ? get_post_meta( $id, '_answers', true ) : array();
@@ -337,7 +337,7 @@ final class Messages {
 		}
 
 		$new = self::unread();
-		add_submenu_page( 'blocklify-ai', '', __( 'Messages', 'blocklify-ai' ) . ( $new ? ' <span class="awaiting-mod"><span aria-hidden="true">' . number_format_i18n( $new ) . '</span><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: number */ _n( '%s new message', '%s new messages', $new, 'blocklify-ai' ), number_format_i18n( $new ) ) ) . '</span></span>' : '' ), 'edit_others_pages', 'admin.php?page=blocklify-ai#/messages', '', 3 );
+		add_submenu_page( 'blocklify-ai', '', __( 'Messages', 'mantrabrain-starter-sites' ) . ( $new ? ' <span class="awaiting-mod"><span aria-hidden="true">' . number_format_i18n( $new ) . '</span><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: number */ _n( '%s new message', '%s new messages', $new, 'mantrabrain-starter-sites' ), number_format_i18n( $new ) ) ) . '</span></span>' : '' ), 'edit_others_pages', 'admin.php?page=blocklify-ai#/messages', '', 3 );
 	}
 
 	/**
@@ -488,10 +488,10 @@ final class Messages {
 		if ( ! is_array( $list ) ) {
 			// A message of version 2.0.0.
 			$list = array(
-				array( 'label' => __( 'Name', 'blocklify-ai' ), 'kind' => 'person', 'value' => self::name( $post ) ),
-				array( 'label' => __( 'Email', 'blocklify-ai' ), 'kind' => 'mail', 'value' => (string) get_post_meta( $post->ID, '_email', true ) ),
-				array( 'label' => __( 'Phone', 'blocklify-ai' ), 'kind' => 'tel', 'value' => (string) get_post_meta( $post->ID, '_phone', true ) ),
-				array( 'label' => __( 'Message', 'blocklify-ai' ), 'kind' => 'longtext', 'value' => $post->post_content ),
+				array( 'label' => __( 'Name', 'mantrabrain-starter-sites' ), 'kind' => 'person', 'value' => self::name( $post ) ),
+				array( 'label' => __( 'Email', 'mantrabrain-starter-sites' ), 'kind' => 'mail', 'value' => (string) get_post_meta( $post->ID, '_email', true ) ),
+				array( 'label' => __( 'Phone', 'mantrabrain-starter-sites' ), 'kind' => 'tel', 'value' => (string) get_post_meta( $post->ID, '_phone', true ) ),
+				array( 'label' => __( 'Message', 'mantrabrain-starter-sites' ), 'kind' => 'longtext', 'value' => $post->post_content ),
 			);
 		}
 
@@ -525,7 +525,7 @@ final class Messages {
 		$forms  = array();
 
 		foreach ( $rows as $row ) {
-			$forms[] = array( 'id' => '' === $row->form ? '-' : $row->form, 'name' => '' === $row->form ? __( 'Contact form', 'blocklify-ai' ) : $row->form, 'count' => (int) $row->many );
+			$forms[] = array( 'id' => '' === $row->form ? '-' : $row->form, 'name' => '' === $row->form ? __( 'Contact form', 'mantrabrain-starter-sites' ) : $row->form, 'count' => (int) $row->many );
 		}
 
 		return array(
@@ -545,7 +545,7 @@ final class Messages {
 		$post = get_post( (int) $request['id'] );
 
 		if ( ! $post || self::TYPE !== $post->post_type ) {
-			return new \WP_Error( 'no_message', __( 'This message is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'no_message', __( 'This message is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		delete_post_meta( $post->ID, '_blocklify_unread' );
@@ -627,7 +627,7 @@ final class Messages {
 	 */
 	public static function csv() {
 		if ( ! self::may_read() || ! check_admin_referer( 'blocklify_ai_messages' ) ) {
-			wp_die( esc_html__( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), '', array( 'response' => 403 ) );
 		}
 
 		$input = array();
@@ -636,7 +636,7 @@ final class Messages {
 		}
 
 		$ids     = get_posts( self::query( $input, array( 'posts_per_page' => -1, 'fields' => 'ids', 'suppress_filters' => false ) ) );
-		$head    = array( __( 'Date', 'blocklify-ai' ), __( 'Form', 'blocklify-ai' ), __( 'Page', 'blocklify-ai' ) );
+		$head    = array( __( 'Date', 'mantrabrain-starter-sites' ), __( 'Form', 'mantrabrain-starter-sites' ), __( 'Page', 'mantrabrain-starter-sites' ) );
 		$columns = array();
 		$rows    = array();
 
@@ -739,18 +739,18 @@ final class Messages {
 
 		if ( $id && 'mailpoet' !== $id && isset( $news[ $id ] ) ) {
 			/* translators: %s: name of a service */
-			$text .= sprintf( __( 'When you sign up for our newsletter with a form, your email address and your name go to %s, which sends it for us.', 'blocklify-ai' ), $news[ $id ]['name'] ) . ' ';
+			$text .= sprintf( __( 'When you sign up for our newsletter with a form, your email address and your name go to %s, which sends it for us.', 'mantrabrain-starter-sites' ), $news[ $id ]['name'] ) . ' ';
 		}
 		if ( Settings::get( 'form_hook' ) ) {
 			$host = (string) wp_parse_url( (string) Settings::get( 'form_hook' ), PHP_URL_HOST );
 			/* translators: %s: name of a server */
-			$text .= sprintf( __( 'What you send also goes to %s, a service we work with.', 'blocklify-ai' ), $host ) . ' ';
+			$text .= sprintf( __( 'What you send also goes to %s, a service we work with.', 'mantrabrain-starter-sites' ), $host ) . ' ';
 		}
 		if ( Settings::get( 'form_akismet' ) ) {
-			$text .= __( 'To keep spam out, your message, your name, your email address, your address on the network (IP) and the name of your browser are checked by Akismet.', 'blocklify-ai' ) . ' ';
+			$text .= __( 'To keep spam out, your message, your name, your email address, your address on the network (IP) and the name of your browser are checked by Akismet.', 'mantrabrain-starter-sites' ) . ' ';
 		}
 		if ( Settings::get( 'turnstile_key' ) ) {
-			$text .= __( 'To keep robots out, pages with a form load Cloudflare Turnstile, which gets your address on the network (IP) and facts about your browser.', 'blocklify-ai' ) . ' ';
+			$text .= __( 'To keep robots out, pages with a form load Cloudflare Turnstile, which gets your address on the network (IP) and facts about your browser.', 'mantrabrain-starter-sites' ) . ' ';
 		}
 
 		return $text;
@@ -764,22 +764,22 @@ final class Messages {
 			$days = (int) Settings::get( 'form_days' );
 			wp_add_privacy_policy_content(
 				'Blocklify',
-				'<p>' . esc_html__( 'When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP).', 'blocklify-ai' ) . ' '
+				'<p>' . esc_html__( 'When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP).', 'mantrabrain-starter-sites' ) . ' '
 				. esc_html( self::services() )
 				/* translators: %d: number of days */
-				. esc_html( $days ? sprintf( __( 'After %d days it is deleted here by itself.', 'blocklify-ai' ), $days ) : __( 'We delete it when it is no longer needed.', 'blocklify-ai' ) ) . '</p>'
+				. esc_html( $days ? sprintf( __( 'After %d days it is deleted here by itself.', 'mantrabrain-starter-sites' ), $days ) : __( 'We delete it when it is no longer needed.', 'mantrabrain-starter-sites' ) ) . '</p>'
 			);
 		}
 	}
 
 	public static function exporters( $list ) {
-		$list['blocklify-ai'] = array( 'exporter_friendly_name' => __( 'Messages from forms', 'blocklify-ai' ), 'callback' => array( __CLASS__, 'export' ) );
+		$list['blocklify-ai'] = array( 'exporter_friendly_name' => __( 'Messages from forms', 'mantrabrain-starter-sites' ), 'callback' => array( __CLASS__, 'export' ) );
 
 		return $list;
 	}
 
 	public static function erasers( $list ) {
-		$list['blocklify-ai'] = array( 'eraser_friendly_name' => __( 'Messages from forms', 'blocklify-ai' ), 'callback' => array( __CLASS__, 'erase' ) );
+		$list['blocklify-ai'] = array( 'eraser_friendly_name' => __( 'Messages from forms', 'mantrabrain-starter-sites' ), 'callback' => array( __CLASS__, 'erase' ) );
 
 		return $list;
 	}
@@ -798,11 +798,11 @@ final class Messages {
 		$list = self::of( $email, max( 1, (int) $page ) );
 
 		foreach ( $list as $post ) {
-			$rows = array( array( 'name' => __( 'Date', 'blocklify-ai' ), 'value' => get_the_date( '', $post ) . ' ' . get_the_time( '', $post ) ) );
+			$rows = array( array( 'name' => __( 'Date', 'mantrabrain-starter-sites' ), 'value' => get_the_date( '', $post ) . ' ' . get_the_time( '', $post ) ) );
 			foreach ( self::answers( $post ) as $answer ) {
 				$rows[] = array( 'name' => $answer['label'], 'value' => nl2br( esc_html( $answer['value'] ) ) );
 			}
-			$data[] = array( 'group_id' => 'blocklify-messages', 'group_label' => __( 'Messages from forms', 'blocklify-ai' ), 'item_id' => 'message-' . $post->ID, 'data' => $rows );
+			$data[] = array( 'group_id' => 'blocklify-messages', 'group_label' => __( 'Messages from forms', 'mantrabrain-starter-sites' ), 'item_id' => 'message-' . $post->ID, 'data' => $rows );
 		}
 
 		return array( 'data' => $data, 'done' => count( $list ) < 100 );

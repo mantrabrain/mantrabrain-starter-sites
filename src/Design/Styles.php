@@ -93,14 +93,14 @@ final class Styles {
 		$serif = 'Georgia,"Times New Roman",serif';
 
 		return FontFiles::fonts() + array(
-			'theme'             => array( __( 'As in the theme', 'blocklify-ai' ), '', '' ),
+			'theme'             => array( __( 'As in the theme', 'mantrabrain-starter-sites' ), '', '' ),
 			'inter'             => array( 'Inter', 'inter', '"BK Inter",' . $sans ),
 			'dm-sans'           => array( 'DM Sans', 'dm-sans', '"BK DM Sans",' . $sans ),
 			'plus-jakarta-sans' => array( 'Plus Jakarta Sans', 'plus-jakarta-sans', '"BK Plus Jakarta Sans",' . $sans ),
 			'space-grotesk'     => array( 'Space Grotesk', 'space-grotesk', '"BK Space Grotesk",' . $sans ),
 			'fraunces'          => array( 'Fraunces', 'fraunces', '"BK Fraunces",' . $serif ),
 			'lora'              => array( 'Lora', 'lora', '"BK Lora",' . $serif ),
-			'system'            => array( __( 'Font of the device', 'blocklify-ai' ), '', $sans ),
+			'system'            => array( __( 'Font of the device', 'mantrabrain-starter-sites' ), '', $sans ),
 		);
 	}
 
@@ -127,18 +127,18 @@ final class Styles {
 		return (array) apply_filters(
 			'blocklify_ai_looks',
 			array(
-				'clear'   => $look( __( 'Clear', 'blocklify-ai' ), array( '#1f5eff', '#ffffff', '#10131a', '#4a5160', '#ffffff', '#f4f6fa', '#dfe3ea', '#10131a' ), 'plus-jakarta-sans', 'inter', 700, 14, 10 ),
-				'garden'  => $look( __( 'Garden', 'blocklify-ai' ), array( '#1d6b4a', '#ffffff', '#14241c', '#4b5a52', '#ffffff', '#eff5f0', '#d5e1d8', '#123126' ), 'fraunces', 'dm-sans', 600, 18, 999 ),
-				'kitchen' => $look( __( 'Kitchen', 'blocklify-ai' ), array( '#b3381e', '#ffffff', '#2a1712', '#65514a', '#ffffff', '#faf1ea', '#ecdccf', '#2a1712' ), 'fraunces', 'inter', 600, 6, 6 ),
-				'studio'  => $look( __( 'Studio', 'blocklify-ai' ), array( '#111111', '#ffffff', '#111111', '#555555', '#ffffff', '#f3f3f1', '#deded9', '#111111' ), 'space-grotesk', 'inter', 600, 0, 0 ),
-				'coast'   => $look( __( 'Coast', 'blocklify-ai' ), array( '#0b6e88', '#ffffff', '#0c2530', '#48606a', '#ffffff', '#edf6f8', '#cfe2e7', '#0c2f3c' ), 'dm-sans', 'dm-sans', 700, 22, 999 ),
-				'sunny'   => $look( __( 'Sunny', 'blocklify-ai' ), array( '#ffc531', '#1c1a12', '#1c1a12', '#57533f', '#ffffff', '#fff8e3', '#efe4bf', '#1c1a12' ), 'space-grotesk', 'dm-sans', 700, 16, 12 ),
-				'plum'    => $look( __( 'Plum', 'blocklify-ai' ), array( '#7a2e5d', '#ffffff', '#27131f', '#614c58', '#ffffff', '#f9f0f5', '#ead7e1', '#2f1526' ), 'lora', 'inter', 600, 10, 8 ),
-				'press'   => $look( __( 'Press', 'blocklify-ai' ), array( '#a3271c', '#ffffff', '#16130f', '#4d4843', '#ffffff', '#f7f4ee', '#ddd8ce', '#16130f' ), 'lora', 'inter', 700, 2, 4 ),
-				'night'   => $look( __( 'Night', 'blocklify-ai' ), array( '#8ee06a', '#0d1410', '#f4f7f5', '#a9b5ae', '#0d1410', '#151f19', '#2a372f', '#060a08' ), 'space-grotesk', 'inter', 600, 12, 8 ),
-				'paper'   => $look( __( 'Paper', 'blocklify-ai' ), array( '#8a3b12', '#ffffff', '#1f1b16', '#574f45', '#fbf8f2', '#f3eee4', '#d9d0c0', '#26211b' ), 'lora', 'lora', 500, 0, 0, array( 'title_scale' => 112, 'text_scale' => 106, 'text_line' => 1.75, 'button_style' => 'underline', 'card_style' => 'flat' ) ),
-				'poster'  => $look( __( 'Poster', 'blocklify-ai' ), array( '#cf231b', '#ffffff', '#0a0a0a', '#3d3d3d', '#ffffff', '#f1f0ec', '#0a0a0a', '#0a0a0a' ), 'space-grotesk', 'space-grotesk', 700, 0, 0, array( 'title_scale' => 124, 'title_line' => 88, 'title_case' => 'upper', 'title_space' => 'tight', 'button_size' => 'large' ) ),
-				'cloud'   => $look( __( 'Cloud', 'blocklify-ai' ), array( '#5b45d6', '#ffffff', '#1d1838', '#565170', '#ffffff', '#f3f1fd', '#e2ddf7', '#1d1838' ), 'dm-sans', 'dm-sans', 600, 28, 999, array( 'card_style' => 'shadow', 'gap' => 'large', 'text_line' => 1.7 ) ),
+				'clear'   => $look( __( 'Clear', 'mantrabrain-starter-sites' ), array( '#1f5eff', '#ffffff', '#10131a', '#4a5160', '#ffffff', '#f4f6fa', '#dfe3ea', '#10131a' ), 'plus-jakarta-sans', 'inter', 700, 14, 10 ),
+				'garden'  => $look( __( 'Garden', 'mantrabrain-starter-sites' ), array( '#1d6b4a', '#ffffff', '#14241c', '#4b5a52', '#ffffff', '#eff5f0', '#d5e1d8', '#123126' ), 'fraunces', 'dm-sans', 600, 18, 999 ),
+				'kitchen' => $look( __( 'Kitchen', 'mantrabrain-starter-sites' ), array( '#b3381e', '#ffffff', '#2a1712', '#65514a', '#ffffff', '#faf1ea', '#ecdccf', '#2a1712' ), 'fraunces', 'inter', 600, 6, 6 ),
+				'studio'  => $look( __( 'Studio', 'mantrabrain-starter-sites' ), array( '#111111', '#ffffff', '#111111', '#555555', '#ffffff', '#f3f3f1', '#deded9', '#111111' ), 'space-grotesk', 'inter', 600, 0, 0 ),
+				'coast'   => $look( __( 'Coast', 'mantrabrain-starter-sites' ), array( '#0b6e88', '#ffffff', '#0c2530', '#48606a', '#ffffff', '#edf6f8', '#cfe2e7', '#0c2f3c' ), 'dm-sans', 'dm-sans', 700, 22, 999 ),
+				'sunny'   => $look( __( 'Sunny', 'mantrabrain-starter-sites' ), array( '#ffc531', '#1c1a12', '#1c1a12', '#57533f', '#ffffff', '#fff8e3', '#efe4bf', '#1c1a12' ), 'space-grotesk', 'dm-sans', 700, 16, 12 ),
+				'plum'    => $look( __( 'Plum', 'mantrabrain-starter-sites' ), array( '#7a2e5d', '#ffffff', '#27131f', '#614c58', '#ffffff', '#f9f0f5', '#ead7e1', '#2f1526' ), 'lora', 'inter', 600, 10, 8 ),
+				'press'   => $look( __( 'Press', 'mantrabrain-starter-sites' ), array( '#a3271c', '#ffffff', '#16130f', '#4d4843', '#ffffff', '#f7f4ee', '#ddd8ce', '#16130f' ), 'lora', 'inter', 700, 2, 4 ),
+				'night'   => $look( __( 'Night', 'mantrabrain-starter-sites' ), array( '#8ee06a', '#0d1410', '#f4f7f5', '#a9b5ae', '#0d1410', '#151f19', '#2a372f', '#060a08' ), 'space-grotesk', 'inter', 600, 12, 8 ),
+				'paper'   => $look( __( 'Paper', 'mantrabrain-starter-sites' ), array( '#8a3b12', '#ffffff', '#1f1b16', '#574f45', '#fbf8f2', '#f3eee4', '#d9d0c0', '#26211b' ), 'lora', 'lora', 500, 0, 0, array( 'title_scale' => 112, 'text_scale' => 106, 'text_line' => 1.75, 'button_style' => 'underline', 'card_style' => 'flat' ) ),
+				'poster'  => $look( __( 'Poster', 'mantrabrain-starter-sites' ), array( '#cf231b', '#ffffff', '#0a0a0a', '#3d3d3d', '#ffffff', '#f1f0ec', '#0a0a0a', '#0a0a0a' ), 'space-grotesk', 'space-grotesk', 700, 0, 0, array( 'title_scale' => 124, 'title_line' => 88, 'title_case' => 'upper', 'title_space' => 'tight', 'button_size' => 'large' ) ),
+				'cloud'   => $look( __( 'Cloud', 'mantrabrain-starter-sites' ), array( '#5b45d6', '#ffffff', '#1d1838', '#565170', '#ffffff', '#f3f1fd', '#e2ddf7', '#1d1838' ), 'dm-sans', 'dm-sans', 600, 28, 999, array( 'card_style' => 'shadow', 'gap' => 'large', 'text_line' => 1.7 ) ),
 			)
 		);
 	}
@@ -337,9 +337,11 @@ final class Styles {
 	 */
 	public static function css( $styles ) {
 		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points( static function () use ( $styles ) {
-				return self::css( $styles );
-			} );
+			return \Blocklify\Core\Settings::with_points(
+				static function () use ( $styles ) {
+					return self::css( $styles );
+				}
+			);
 		}
 
 		$fonts = self::fonts();
@@ -489,8 +491,8 @@ final class Styles {
 			. '@supports not selector(::scroll-button(right)){.bk-section .bk-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}.bk-section .bk-slide.is-one.wp-block-group{grid-auto-columns:94%}}'
 			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.bk-section .bk-slide{anchor-name:--bk-slide;anchor-scope:--bk-slide}'
 			. '.bk-section .bk-slide::scroll-button(*){position:absolute;position-anchor:--bk-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
-			. '.bk-section .bk-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'blocklify-ai' ) ) . '";left:calc(anchor(left) - 12px)}'
-			. '.bk-section .bk-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'blocklify-ai' ) ) . '";right:calc(anchor(right) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'mantrabrain-starter-sites' ) ) . '";left:calc(anchor(left) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'mantrabrain-starter-sites' ) ) . '";right:calc(anchor(right) - 12px)}'
 			. '.bk-section .bk-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
 			. '.bk-section .bk-slide::scroll-button(*):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}}'
 			. '.bk-section .bk-time{position:relative}.bk-section .bk-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--bk-primary,#1f5eff);border:3px solid var(--bk-base,#fff)}'
@@ -517,7 +519,7 @@ final class Styles {
 		if ( $tags->next_tag( array( 'class_name' => 'bk-slide' ) ) ) {
 			$tags->set_attribute( 'tabindex', '0' );
 			$tags->set_attribute( 'role', 'group' );
-			$tags->set_attribute( 'aria-label', __( 'Slider: move with the arrow keys', 'blocklify-ai' ) );
+			$tags->set_attribute( 'aria-label', __( 'Slider: move with the arrow keys', 'mantrabrain-starter-sites' ) );
 		}
 
 		return $tags->get_updated_html();
@@ -674,12 +676,12 @@ final class Styles {
 		$data  = json_decode( (string) get_post_field( 'post_content', $id ), true );
 		$data  = is_array( $data ) ? $data : array();
 		$names = array(
-			'primary' => __( 'Main colour', 'blocklify-ai' ),
-			'ink'     => __( 'Titles', 'blocklify-ai' ),
-			'text'    => __( 'Text', 'blocklify-ai' ),
-			'base'    => __( 'Background', 'blocklify-ai' ),
-			'soft'    => __( 'Soft background', 'blocklify-ai' ),
-			'dark'    => __( 'Dark background', 'blocklify-ai' ),
+			'primary' => __( 'Main colour', 'mantrabrain-starter-sites' ),
+			'ink'     => __( 'Titles', 'mantrabrain-starter-sites' ),
+			'text'    => __( 'Text', 'mantrabrain-starter-sites' ),
+			'base'    => __( 'Background', 'mantrabrain-starter-sites' ),
+			'soft'    => __( 'Soft background', 'mantrabrain-starter-sites' ),
+			'dark'    => __( 'Dark background', 'mantrabrain-starter-sites' ),
 		);
 		$list  = array();
 

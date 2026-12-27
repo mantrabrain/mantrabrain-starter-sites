@@ -253,11 +253,11 @@ final class Menu {
 	 */
 	public static function names() {
 		$all = array(
-			'products'     => __( 'Categories of the shop', 'blocklify-ai' ),
-			'topics'       => __( 'Categories of the articles', 'blocklify-ai' ),
-			'destinations' => __( 'Destinations of the trips', 'blocklify-ai' ),
-			'activities'   => __( 'Activities of the trips', 'blocklify-ai' ),
-			'courses'      => __( 'Categories of the courses', 'blocklify-ai' ),
+			'products'     => __( 'Categories of the shop', 'mantrabrain-starter-sites' ),
+			'topics'       => __( 'Categories of the articles', 'mantrabrain-starter-sites' ),
+			'destinations' => __( 'Destinations of the trips', 'mantrabrain-starter-sites' ),
+			'activities'   => __( 'Activities of the trips', 'mantrabrain-starter-sites' ),
+			'courses'      => __( 'Categories of the courses', 'mantrabrain-starter-sites' ),
 		);
 
 		return $all;

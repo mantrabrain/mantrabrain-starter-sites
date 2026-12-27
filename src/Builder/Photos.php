@@ -93,7 +93,7 @@ final class Photos {
 		$all = self::all();
 
 		if ( ! isset( $all[ $name ] ) ) {
-			return new \WP_Error( 'no_photo', __( 'There is no such photo.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_photo', __( 'There is no such photo.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$id = self::attached( $name );
@@ -109,7 +109,7 @@ final class Photos {
 		$temp = wp_tempnam( $name . '.webp' );
 
 		if ( ! $temp || ! copy( BLOCKLIFY_AI_DIR . 'assets/photos/' . $name . '.webp', $temp ) ) {
-			return new \WP_Error( 'no_copy', __( 'The photo could not be copied.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_copy', __( 'The photo could not be copied.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$id = media_handle_sideload(
@@ -122,7 +122,7 @@ final class Photos {
 			array(
 				'post_title'   => $all[ $name ][0],
 				/* translators: %s: name of a photographer */
-				'post_content' => sprintf( __( 'Photo by %s, CC0, from the WordPress Photo Directory.', 'blocklify-ai' ), $all[ $name ][3] ) . ' ' . $all[ $name ][4],
+				'post_content' => sprintf( __( 'Photo by %s, CC0, from the WordPress Photo Directory.', 'mantrabrain-starter-sites' ), $all[ $name ][3] ) . ' ' . $all[ $name ][4],
 			)
 		);
 

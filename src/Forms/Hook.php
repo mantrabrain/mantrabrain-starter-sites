@@ -117,6 +117,6 @@ final class Hook {
 		$code = (int) wp_remote_retrieve_response_code( $answer );
 
 		/* translators: %d: number of an error */
-		return $code >= 200 && $code < 300 ? true : new \WP_Error( 'refused', sprintf( __( 'The address answers with error %d.', 'blocklify-ai' ), $code ), array( 'status' => 502 ) );
+		return $code >= 200 && $code < 300 ? true : new \WP_Error( 'refused', sprintf( __( 'The address answers with error %d.', 'mantrabrain-starter-sites' ), $code ), array( 'status' => 502 ) );
 	}
 }

@@ -166,14 +166,14 @@ $list = static function ( $d, $inner, $o ) use ( $number ) {
 	$pages              = '';
 
 	if ( ! empty( $o['pages'] ) ) {
-		$pages = Blocks::block( 'query-pagination-previous', array( 'label' => __( 'Newer', 'blocklify-ai' ) ) )
+		$pages = Blocks::block( 'query-pagination-previous', array( 'label' => __( 'Newer', 'mantrabrain-starter-sites' ) ) )
 			. ( 'numbers' === $o['pages'] ? Blocks::block( 'query-pagination-numbers' ) : '' )
-			. Blocks::block( 'query-pagination-next', array( 'label' => __( 'Older stories', 'blocklify-ai' ) ) );
+			. Blocks::block( 'query-pagination-next', array( 'label' => __( 'Older stories', 'mantrabrain-starter-sites' ) ) );
 		$pages = Blocks::block( 'query-pagination', array( 'style' => array( 'color' => array( 'text' => $o['ink'] ), 'elements' => array( 'link' => array( 'color' => array( 'text' => $o['ink'] ) ) ), 'spacing' => array( 'margin' => array( 'top' => 'clamp(32px,4vw,52px)' ) ), 'typography' => array( 'fontSize' => '16px' ) ), 'layout' => array( 'type' => 'flex', 'justifyContent' => 'center' ) ), trim( $pages ) );
 	}
 
 	// Of two lists in a section only the first one may say that there is nothing.
-	$none = isset( $o['after'] ) || ! empty( $o['quiet'] ) ? '' : Blocks::block( 'query-no-results', array(), trim( Blocks::paragraph( esc_html__( 'There are no stories here yet.', 'blocklify-ai' ) ) ) );
+	$none = isset( $o['after'] ) || ! empty( $o['quiet'] ) ? '' : Blocks::block( 'query-no-results', array(), trim( Blocks::paragraph( esc_html__( 'There are no stories here yet.', 'mantrabrain-starter-sites' ) ) ) );
 
 	return Blocks::block( 'query', array( 'queryId' => $id, 'query' => $query, 'className' => $class ), '<div class="wp-block-query ' . $class . '" id="' . $name . '">' . trim( Blocks::block( 'post-template', $template, trim( $inner ) ) . $pages . $none ) . '</div>' );
 };
@@ -236,8 +236,8 @@ $waiting = static function ( $d, $t, $columns, $topics = array() ) {
 	$name = $topics[0] ? get_term_field( 'name', $topics[0], 'category', 'raw' ) : '';
 	$note = $name && Stories::count()
 		/* translators: %s: name of a category */
-		? sprintf( __( 'No story in "%s" yet. The newest ones will stand here by themselves.', 'blocklify-ai' ), $name )
-		: __( 'Your stories will stand here by themselves, the newest first. You have not published one yet.', 'blocklify-ai' );
+		? sprintf( __( 'No story in "%s" yet. The newest ones will stand here by themselves.', 'mantrabrain-starter-sites' ), $name )
+		: __( 'Your stories will stand here by themselves, the newest first. You have not published one yet.', 'mantrabrain-starter-sites' );
 	$bar  = static function ( $width, $height ) {
 		return '<i style="display:block;width:' . $width . ';height:' . $height . 'px;margin-top:12px;border-radius:4px;background:currentColor;opacity:.13"></i>';
 	};
@@ -250,14 +250,14 @@ $waiting = static function ( $d, $t, $columns, $topics = array() ) {
 		. str_repeat( '<div><i style="display:block;aspect-ratio:3/2;border-radius:' . esc_attr( $t->radius() ) . ';background:currentColor;opacity:.09"></i>' . $bar( '92%', 16 ) . $bar( '64%', 16 ) . $bar( '38%', 9 ) . '</div>', $columns ) . '</div></div>';
 };
 
-$pages  = array( 'name' => __( 'Older stories', 'blocklify-ai' ) ) + $many( array( 'nopages', 'numbers', 'older' ), 'numbers' );
+$pages  = array( 'name' => __( 'Older stories', 'mantrabrain-starter-sites' ) ) + $many( array( 'nopages', 'numbers', 'older' ), 'numbers' );
 $column = array( 'count' => $many( array( '3', '4', '5', '6' ), '4' ) );
 
 return array(
 	'news-lead'    => array(
-		'title'       => __( 'Large story with a list', 'blocklify-ai' ),
+		'title'       => __( 'Large story with a list', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'The newest story with a photo large, the next ones beside it. A post you pin in WordPress comes first.', 'blocklify-ai' ),
+		'description' => __( 'The newest story with a photo large, the next ones beside it. A post you pin in WordPress comes first.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '4', '5', '6', '7' ), '6' ), array( 'showtopic', 'showdate', 'showauthor', 'showexcerpt' ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $line, $story, $number ) {
@@ -276,9 +276,9 @@ return array(
 		},
 	),
 	'news-topic'   => array(
-		'title'       => __( 'One category', 'blocklify-ai' ),
+		'title'       => __( 'One category', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'One large story and four small ones, all from the same category.', 'blocklify-ai' ),
+		'description' => __( 'One large story and four small ones, all from the same category.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '3', '5' ), '5' ), array( 'showdate', 'showexcerpt' ), 'See all' ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story, $number ) {
@@ -298,9 +298,9 @@ return array(
 		},
 	),
 	'news-columns' => array(
-		'title'       => __( 'Categories side by side', 'blocklify-ai' ),
+		'title'       => __( 'Categories side by side', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'Two to four categories, each with its newest stories below each other.', 'blocklify-ai' ),
+		'description' => __( 'Two to four categories, each with its newest stories below each other.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => array(
 			'title'     => F::text( '' ),
@@ -339,7 +339,7 @@ return array(
 			$columns = array();
 
 			foreach ( $topics as $i => $topic ) {
-				$name = $topic ? get_term_field( 'name', $topic, 'category', 'raw' ) : __( 'Latest', 'blocklify-ai' );
+				$name = $topic ? get_term_field( 'name', $topic, 'category', 'raw' ) : __( 'Latest', 'mantrabrain-starter-sites' );
 				$url  = Stories::url( $topic );
 				$top  = $d['showtopic'] ? $t->title( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $name ) . '</a>' : esc_html( $name ), 's', $level, false, '0px' ) : '';
 				$post = $story( $photo( $t, '3/2', 'medium_large', array( 'bottom' => '14px' ) ), $words( $plain, $t, '17px', $top ? $level + 1 : $level, 0, '6px' ), array( 'style' => $under( $t, '16px' ) ) );
@@ -354,9 +354,9 @@ return array(
 		},
 	),
 	'news-list'    => array(
-		'title'       => __( 'Short list', 'blocklify-ai' ),
+		'title'       => __( 'Short list', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'Many stories in little room, with small photos.', 'blocklify-ai' ),
+		'description' => __( 'Many stories in little space, with small photos.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => $fields( 'More stories', $many( array( '4', '6', '8', '10', '12' ), '6' ), array( 'showtopic', 'showdate' ), 'See all', array( 'columns' => $many( array( 'col1', 'col2', 'col3' ), 'col2' ) ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $line ) {
@@ -368,9 +368,9 @@ return array(
 		},
 	),
 	'news-line'    => array(
-		'title'       => __( 'Line of headlines', 'blocklify-ai' ),
+		'title'       => __( 'Line of headlines', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'A thin band with the newest headlines, for the top of the front page.', 'blocklify-ai' ),
+		'description' => __( 'A thin band with the newest headlines, for the top of the front page.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'tone'        => 'soft',
 		'fields'      => array( 'title' => F::text( 'Just in' ), 'topic' => $topic, 'count' => $many( array( '3', '4' ), '4' ), 'showdate' => $switch( true ) ),
@@ -388,9 +388,9 @@ return array(
 		},
 	),
 	'news-grid'    => array(
-		'title'       => __( 'All stories in a grid', 'blocklify-ai' ),
+		'title'       => __( 'All stories in a grid', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'Cards with photos, and page numbers to go further back.', 'blocklify-ai' ),
+		'description' => __( 'Cards with photos, and page numbers to go further back.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => $fields( 'Latest stories', $many( array( '3', '4', '6', '8', '9', '12' ), '6' ), array( 'showtopic', 'showdate', 'showexcerpt' ), '', array( 'columns' => $many( array( 'col2', 'col3', 'col4' ), 'col3' ), 'pages' => $pages ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story ) {
@@ -403,9 +403,9 @@ return array(
 		},
 	),
 	'news-journal' => array(
-		'title'       => __( 'One story after the other', 'blocklify-ai' ),
+		'title'       => __( 'One story after the other', 'mantrabrain-starter-sites' ),
 		'category'    => 'blog',
-		'description' => __( 'Large photos and a few sentences, like a diary. Good for a personal blog.', 'blocklify-ai' ),
+		'description' => __( 'Large photos and a few sentences, like a diary. Good for a personal blog.', 'mantrabrain-starter-sites' ),
 		'needs'       => array( 'posts' ),
 		'fields'      => $fields( '', $many( array( '3', '5', '8' ), '5' ), array( 'showdate', 'showexcerpt' ), '', array( 'pages' => array( 'default' => 'older' ) + $pages ) ),
 		'render'      => static function ( $d, $t ) use ( $head, $waiting, $list, $photo, $words, $story ) {

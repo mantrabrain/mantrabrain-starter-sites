@@ -51,9 +51,9 @@ $answers = static function ( $d, $t ) {
 
 return array(
 	'testimonials-cards' => array(
-		'title'       => __( 'Several reviews', 'blocklify-ai' ),
+		'title'       => __( 'Several reviews', 'mantrabrain-starter-sites' ),
 		'category'    => 'testimonials',
-		'description' => __( 'Three customers next to each other.', 'blocklify-ai' ),
+		'description' => __( 'Three customers next to each other.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Reviews', 'What our customers say', '' ), array( 'items' => F::items( $quote_fields, $quotes, 9 ) ) ),
 		'render'      => static function ( $d, $t ) {
@@ -66,9 +66,9 @@ return array(
 		},
 	),
 	'testimonials-large' => array(
-		'title'       => __( 'One large review', 'blocklify-ai' ),
+		'title'       => __( 'One large review', 'mantrabrain-starter-sites' ),
 		'category'    => 'testimonials',
-		'description' => __( 'A single strong sentence of a customer.', 'blocklify-ai' ),
+		'description' => __( 'A single strong sentence of a customer.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
 		'fields'      => array( 'items' => F::items( $quote_fields, array_slice( $quotes, 0, 1 ), 3 ) ),
 		'render'      => static function ( $d, $t ) {
@@ -84,9 +84,9 @@ return array(
 		},
 	),
 	'numbers'            => array(
-		'title'       => __( 'Numbers', 'blocklify-ai' ),
+		'title'       => __( 'Numbers', 'mantrabrain-starter-sites' ),
 		'category'    => 'features',
-		'description' => __( 'A row of figures that show your experience.', 'blocklify-ai' ),
+		'description' => __( 'A row of figures that show your experience.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'brand',
 		'fields'      => array(
 			'title' => F::text( '' ),
@@ -102,9 +102,9 @@ return array(
 		},
 	),
 	'pricing-cards'      => array(
-		'title'       => __( 'Offers side by side', 'blocklify-ai' ),
+		'title'       => __( 'Offers side by side', 'mantrabrain-starter-sites' ),
 		'category'    => 'pricing',
-		'description' => __( 'Up to four offers with a price and what is included.', 'blocklify-ai' ),
+		'description' => __( 'Up to four offers with a price and what is included.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Prices', 'Simple, clear prices', 'No small print. Choose what fits today and change it later.' ),
 			array(
@@ -137,9 +137,9 @@ return array(
 		},
 	),
 	'pricing-list'       => array(
-		'title'       => __( 'Price list or menu', 'blocklify-ai' ),
+		'title'       => __( 'Price list or menu', 'mantrabrain-starter-sites' ),
 		'category'    => 'pricing',
-		'description' => __( 'Rows with a name and a price: for a menu, a salon or a workshop.', 'blocklify-ai' ),
+		'description' => __( 'Rows with a name and a price: for a menu, a salon or a workshop.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Menu', 'What we serve today', '' ),
 			array(
@@ -170,18 +170,18 @@ return array(
 		},
 	),
 	'faq-list'           => array(
-		'title'       => __( 'Questions in one column', 'blocklify-ai' ),
+		'title'       => __( 'Questions in one column', 'mantrabrain-starter-sites' ),
 		'category'    => 'faq',
-		'description' => __( 'Each question opens its answer.', 'blocklify-ai' ),
+		'description' => __( 'Each question opens its answer.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Questions', 'Good to know', '' ), array( 'items' => $questions ) ),
 		'render'      => static function ( $d, $t ) use ( $answers ) {
 			return $t->section( Blocks::group( $t->intro( $d, true ) . $answers( $d, $t ), array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '760px' ) ) ) );
 		},
 	),
 	'faq-split'          => array(
-		'title'       => __( 'Title left, questions right', 'blocklify-ai' ),
+		'title'       => __( 'Title left, questions right', 'mantrabrain-starter-sites' ),
 		'category'    => 'faq',
-		'description' => __( 'With room for a sentence and a button.', 'blocklify-ai' ),
+		'description' => __( 'With room for a sentence and a button.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Questions', 'Something still open?', 'Here is what people ask us most often. If your question is not in the list, write to us.' ), F::buttons( 'Ask us', 'page:contact' ), array( 'items' => $questions ) ),
 		'render'      => static function ( $d, $t ) use ( $answers ) {

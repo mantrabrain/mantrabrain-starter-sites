@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<ruleset name="Blocklify">
+	<description>The coding standard of WordPress, with the exceptions named below. Run: phpcs</description>
+
+	<file>src</file>
+	<file>templates</file>
+	<file>tests</file>
+	<file>mantrabrain-starter-sites.php</file>
+	<file>uninstall.php</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+	<rule ref="WordPress-Extra">
+		<!-- Classes are found by their name: Blocklify\Import\Job is in src/Import/Job.php. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Lists of sections and settings read better with one entry in one line. -->
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing.ArrayItemNoNewLine"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<!-- Parameters such as $class and $list. Nobody calls these functions with named arguments. -->
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+		<exclude name="Universal.Operators.DisallowStandalonePostIncrementDecrement"/>
+		<!-- a && b || c, where the order is meant. -->
+		<exclude name="Generic.CodeAnalysis.RequireExplicitBooleanOperatorPrecedence"/>
+		<!-- Reports comparisons of two function results, and constants that stand on the left already. -->
+		<exclude name="WordPress.PHP.YodaConditions"/>
+		<!-- Short lists, which some of the loops make longer while they run. -->
+		<exclude name="Squiz.PHP.DisallowSizeFunctionsInLoops"/>
+		<exclude name="Generic.CodeAnalysis.ForLoopWithTestFunctionCall"/>
+		<!-- Limits that are meant: 200 to 500, never all. -->
+		<exclude name="WordPress.WP.PostsPerPage"/>
+	</rule>
+
+	<!-- Names that PHP itself gives to the parts of a document. -->
+	<rule ref="WordPress.NamingConventions.ValidVariableName">
+		<properties>
+			<property name="allowed_custom_properties" type="array">
+				<element value="nodeName"/><element value="nodeType"/><element value="nodeValue"/><element value="childNodes"/>
+				<element value="firstChild"/><element value="lastChild"/><element value="parentNode"/><element value="nextSibling"/>
+				<element value="previousSibling"/><element value="textContent"/><element value="ownerDocument"/><element value="documentElement"/>
+				<element value="tagName"/><element value="numFiles"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Included inside a function, so $page and $link are not those of WordPress. -->
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>src/Patterns/sections/*</exclude-pattern>
+		<exclude-pattern>src/Builder/kits*</exclude-pattern>
+		<exclude-pattern>src/Themes/mantrabrain.php</exclude-pattern>
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DevelopmentFunctions"><exclude-pattern>tests/*</exclude-pattern></rule>
+	<rule ref="WordPress.WP.Capabilities">
+		<properties><property name="custom_capabilities" type="array"><element value="manage_woocommerce"/></property></properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="mantrabrain-starter-sites"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="blocklify"/>
+				<element value="mantrabrain"/>
+				<element value="mb_starter_sites"/>
+			</property>
+		</properties>
+		<!-- Files that are included inside a function: their variables are not global. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound"/>
+		<!-- Hooks of WordPress and other plugins that are called on purpose, and DONOTCACHEPAGE. -->
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound"/>
+		<exclude name="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound"/>
+	</rule>
+
+	<!-- Files of our own on the disk, and errors that are handled. -->
+	<rule ref="Generic.CodeAnalysis.UnusedFunctionParameter"><severity>0</severity></rule>
+</ruleset>

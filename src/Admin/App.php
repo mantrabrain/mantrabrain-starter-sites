@@ -55,15 +55,16 @@ final class App {
 		add_menu_page( 'Blocklify', 'Blocklify', 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), self::icon(), 58 );
 
 		// The screens have addresses of their own behind the #.
-		add_submenu_page( self::SLUG, 'Blocklify', __( 'Home', 'blocklify-ai' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
-		add_submenu_page( self::SLUG, '', __( 'My websites', 'blocklify-ai' ), 'edit_pages', self::link( 'websites' ), '', 1 );
-		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'blocklify-ai' ), 'edit_pages', self::link( 'sites' ), '', 2 );
+		add_submenu_page( self::SLUG, 'Blocklify', __( 'Home', 'mantrabrain-starter-sites' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
+		add_submenu_page( self::SLUG, '', __( 'My websites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'websites' ), '', 1 );
+		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'sites' ), '', 2 );
+		add_submenu_page( self::SLUG, '', __( 'History', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'history' ), '', 10 );
 		if ( Access::manage() ) {
-			add_submenu_page( self::SLUG, '', __( 'Settings', 'blocklify-ai' ), 'edit_pages', self::link( 'settings' ), '', 20 );
+			add_submenu_page( self::SLUG, '', __( 'Settings', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'settings' ), '', 20 );
 		}
 
 		if ( Access::import() && apply_filters( 'mantrabrain_show_demo_importer_page', true ) ) {
-			add_theme_page( __( 'Starter Sites', 'blocklify-ai' ), __( 'Starter Sites', 'blocklify-ai' ), 'switch_themes', self::OLD, array( __CLASS__, 'screen' ) );
+			add_theme_page( __( 'Starter Sites', 'mantrabrain-starter-sites' ), __( 'Starter Sites', 'mantrabrain-starter-sites' ), 'switch_themes', self::OLD, array( __CLASS__, 'screen' ) );
 		}
 	}
 
@@ -111,14 +112,14 @@ final class App {
 			return;
 		}
 
-		echo '<div class="notice notice-info"><p><strong>' . esc_html( self::news() ) . '</strong> <a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'See what is new', 'blocklify-ai' ) . '</a></p></div>';
+		echo '<div class="notice notice-info"><p><strong>' . esc_html( self::news() ) . '</strong> <a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'See what is new', 'mantrabrain-starter-sites' ) . '</a></p></div>';
 	}
 
 	/**
 	 * @return string
 	 */
 	private static function news() {
-		return __( 'MantraBrain Starter Sites is now called Blocklify. Your site has not changed.', 'blocklify-ai' );
+		return __( 'MantraBrain Starter Sites is now called Blocklify. Your site has not changed.', 'mantrabrain-starter-sites' );
 	}
 
 	/**
@@ -127,10 +128,10 @@ final class App {
 	 */
 	public static function links( $links ) {
 		if ( Access::build() ) {
-			array_unshift( $links, '<a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'Open', 'blocklify-ai' ) . '</a>' );
+			array_unshift( $links, '<a href="' . esc_url( blocklify_ai_url() ) . '">' . esc_html__( 'Open', 'mantrabrain-starter-sites' ) . '</a>' );
 		}
 		if ( Access::manage() ) {
-			$links[] = '<a href="' . esc_url( blocklify_ai_url( 'settings' ) ) . '">' . esc_html__( 'Settings', 'blocklify-ai' ) . '</a>';
+			$links[] = '<a href="' . esc_url( blocklify_ai_url( 'settings' ) ) . '">' . esc_html__( 'Settings', 'mantrabrain-starter-sites' ) . '</a>';
 		}
 
 		return $links;
@@ -140,7 +141,7 @@ final class App {
 	 * The place the app fills.
 	 */
 	public static function screen() {
-		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify needs JavaScript. Switch it on in your browser and reload this page.', 'blocklify-ai' ) . '</p></noscript></div>';
+		echo '<div id="blocklify-ai"><noscript><p>' . esc_html__( 'Blocklify needs JavaScript. Switch it on in your browser and reload this page.', 'mantrabrain-starter-sites' ) . '</p></noscript></div>';
 	}
 
 	/**
@@ -160,7 +161,7 @@ final class App {
 		wp_enqueue_media();
 		wp_enqueue_style( 'blocklify-ai', plugins_url( 'assets/app.css', BLOCKLIFY_AI_FILE ), array(), self::version( 'assets/app.css' ) );
 		wp_enqueue_script( 'blocklify-ai', plugins_url( 'assets/app.js', BLOCKLIFY_AI_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch' ), self::version( 'assets/app.js' ), true );
-		wp_set_script_translations( 'blocklify-ai', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_set_script_translations( 'blocklify-ai', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
 
 		$data          = self::data();
 		$data['route'] = $is_old ? 'sites' : '';
@@ -357,11 +358,11 @@ final class App {
 			'facts'       => Sites::default_facts(),
 			'fact_labels' => Library::fact_labels(),
 			'fact_names'  => array(
-				'name'    => __( 'Name', 'blocklify-ai' ),
-				'phone'   => __( 'Phone', 'blocklify-ai' ),
-				'email'   => __( 'Email', 'blocklify-ai' ),
-				'address' => __( 'Address', 'blocklify-ai' ),
-				'hours'   => __( 'Opening hours', 'blocklify-ai' ),
+				'name'    => __( 'Name', 'mantrabrain-starter-sites' ),
+				'phone'   => __( 'Phone', 'mantrabrain-starter-sites' ),
+				'email'   => __( 'Email', 'mantrabrain-starter-sites' ),
+				'address' => __( 'Address', 'mantrabrain-starter-sites' ),
+				'hours'   => __( 'Opening hours', 'mantrabrain-starter-sites' ),
 			),
 			'builders'    => \Blocklify\Move\Mover::builders(),
 			'plugin_forms' => \Blocklify\Blocks\Others::choices( true ),

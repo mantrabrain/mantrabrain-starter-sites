@@ -67,13 +67,13 @@ final class Keys {
 			unset( $keys[ $id ] );
 		} else {
 			if ( strlen( $key ) > 500 || preg_match( '/[\s\x00-\x1f]/', $key ) ) {
-				return new \WP_Error( 'bad_key', __( 'This does not look like a key. Copy it once more, without spaces.', 'blocklify-ai' ), array( 'status' => 400 ) );
+				return new \WP_Error( 'bad_key', __( 'This does not look like a key. Copy it once more, without spaces.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 			}
 
 			$safe = self::encrypt( $key );
 
 			if ( ! $safe ) {
-				return new \WP_Error( 'no_openssl', __( 'This server cannot encrypt the key, so it was not saved. Put it into wp-config.php instead.', 'blocklify-ai' ), array( 'status' => 500 ) );
+				return new \WP_Error( 'no_openssl', __( 'This server cannot encrypt the key, so it was not saved. Put it into wp-config.php instead.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
 			}
 
 			$keys[ $id ] = $safe;

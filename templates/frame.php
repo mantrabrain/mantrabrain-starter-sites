@@ -20,10 +20,10 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 } elseif ( is_404() ) {
 	?>
 	<div class="bk-wrap bk-read bk-lost">
-		<h1><?php esc_html_e( 'This page is not here', 'blocklify-ai' ); ?></h1>
-		<p><?php esc_html_e( 'It may have moved, or the address has a typing mistake.', 'blocklify-ai' ); ?></p>
+		<h1><?php esc_html_e( 'This page is not here', 'mantrabrain-starter-sites' ); ?></h1>
+		<p><?php esc_html_e( 'It may have moved, or the address has a typing mistake.', 'mantrabrain-starter-sites' ); ?></p>
 		<?php \Blocklify\News\Article::search(); ?>
-		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Go to the home page', 'blocklify-ai' ); ?></a></p>
+		<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Go to the home page', 'mantrabrain-starter-sites' ); ?></a></p>
 	</div>
 	<?php
 } elseif ( is_singular( 'post' ) ) {

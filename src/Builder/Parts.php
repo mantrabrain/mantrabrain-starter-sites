@@ -33,15 +33,15 @@ final class Parts {
 	public static function areas() {
 		return array_filter(
 			array(
-				'posts'    => __( 'Articles', 'blocklify-ai' ),
-				'archives' => __( 'Blog, categories and search', 'blocklify-ai' ),
-				'shop'     => Shop::active() ? __( 'Shop and products', 'blocklify-ai' ) : '',
-				'checkout' => Shop::active() ? __( 'Cart, checkout and account', 'blocklify-ai' ) : '',
-				'trips'    => Partners::active( 'trips' ) ? __( 'Trips and booking', 'blocklify-ai' ) : '',
-				'courses'  => Partners::active( 'courses' ) ? __( 'Courses and lessons', 'blocklify-ai' ) : '',
-				'entries'  => __( 'Entries of your lists', 'blocklify-ai' ),
-				'pages'    => __( 'Other pages of WordPress', 'blocklify-ai' ),
-				'lost'     => __( 'Page not found', 'blocklify-ai' ),
+				'posts'    => __( 'Articles', 'mantrabrain-starter-sites' ),
+				'archives' => __( 'Blog, categories and search', 'mantrabrain-starter-sites' ),
+				'shop'     => Shop::active() ? __( 'Shop and products', 'mantrabrain-starter-sites' ) : '',
+				'checkout' => Shop::active() ? __( 'Cart, checkout and account', 'mantrabrain-starter-sites' ) : '',
+				'trips'    => Partners::active( 'trips' ) ? __( 'Trips and booking', 'mantrabrain-starter-sites' ) : '',
+				'courses'  => Partners::active( 'courses' ) ? __( 'Courses and lessons', 'mantrabrain-starter-sites' ) : '',
+				'entries'  => __( 'Entries of your lists', 'mantrabrain-starter-sites' ),
+				'pages'    => __( 'Other pages of WordPress', 'mantrabrain-starter-sites' ),
+				'lost'     => __( 'Page not found', 'mantrabrain-starter-sites' ),
 			)
 		);
 	}
@@ -68,7 +68,7 @@ final class Parts {
 			$name          = isset( $row['name'] ) && is_scalar( $row['name'] ) ? mb_substr( Text::line( (string) $row['name'] ), 0, 60 ) : '';
 			$parts[ $key ] = array(
 				'key'  => $key,
-				'name' => '' === $name ? __( 'Version', 'blocklify-ai' ) : $name,
+				'name' => '' === $name ? __( 'Version', 'mantrabrain-starter-sites' ) : $name,
 			) + Frame::clean( $which, $row, isset( $before[ $key ] ) ? $before[ $key ] : null );
 		}
 

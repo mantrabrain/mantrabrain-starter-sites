@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node resources/build.mjs",
     "watch": "node resources/build.mjs --watch",
-    "pot": "WP_CLI_PHP_ARGS='-d memory_limit=1024M' wp i18n make-pot . languages/blocklify-ai.pot --slug=mantrabrain-starter-sites --domain=blocklify-ai --exclude=node_modules,resources,docs,tests"
+    "pot": "php -d memory_limit=1G \"$(command -v wp)\" i18n make-pot . languages/mantrabrain-starter-sites.pot --slug=mantrabrain-starter-sites --domain=mantrabrain-starter-sites --exclude=node_modules,resources,docs,tests"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

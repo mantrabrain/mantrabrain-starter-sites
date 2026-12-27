@@ -51,12 +51,12 @@ final class Remote {
 
 		if ( 200 !== $code ) {
 			/* translators: %d: HTTP status code */
-			return new \WP_Error( 404 === $code ? 'not_found' : 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'blocklify-ai' ), $code ) );
+			return new \WP_Error( 404 === $code ? 'not_found' : 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'mantrabrain-starter-sites' ), $code ) );
 		}
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		return is_array( $data ) ? $data : new \WP_Error( 'bad_json', __( 'The demo server sent something that could not be read.', 'blocklify-ai' ) );
+		return is_array( $data ) ? $data : new \WP_Error( 'bad_json', __( 'The demo server sent something that could not be read.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**

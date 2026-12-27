@@ -16,7 +16,7 @@ if ( post_password_required() ) {
 		<h2>
 			<?php
 			/* translators: %s: number of comments */
-			echo esc_html( sprintf( _n( '%s comment', '%s comments', (int) get_comments_number(), 'blocklify-ai' ), number_format_i18n( get_comments_number() ) ) );
+			echo esc_html( sprintf( _n( '%s comment', '%s comments', (int) get_comments_number(), 'mantrabrain-starter-sites' ), number_format_i18n( get_comments_number() ) ) );
 			?>
 		</h2>
 		<ol><?php wp_list_comments( array( 'style' => 'ol', 'short_ping' => true, 'avatar_size' => 40 ) ); ?></ol>

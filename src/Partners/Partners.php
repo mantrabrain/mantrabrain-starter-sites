@@ -38,7 +38,7 @@ final class Partners {
 			'yatra_enable_setup_wizard',
 			static function ( $on ) {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only which screen it is.
-				return $on && ( ! is_admin() || ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) && 0 === strpos( $_GET['page'], 'yatra' ) ) );
+				return $on && ( ! is_admin() || ( isset( $_GET['page'] ) && is_string( $_GET['page'] ) && 0 === strpos( sanitize_key( wp_unslash( $_GET['page'] ) ), 'yatra' ) ) );
 			}
 		);
 
@@ -168,7 +168,7 @@ final class Partners {
 	 */
 	public static function install( $kind ) {
 		if ( ! isset( self::ALL[ $kind ] ) ) {
-			return new \WP_Error( 'unknown', __( 'This plugin is not known.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'unknown', __( 'This plugin is not known.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 		}
 
 		if ( self::active( $kind ) ) {
@@ -233,7 +233,7 @@ final class Partners {
 		$names = array( 'trips' => 'Yatra', 'courses' => 'Sikshya', 'shop' => 'Ambikly' );
 		$kind  = strtok( $slug, '-' );
 		/* translators: %s: name of a plugin */
-		$text = isset( $names[ $kind ] ) ? sprintf( __( 'This section needs the plugin %s, which is switched off. Visitors do not see it until it is back.', 'blocklify-ai' ), 'shop' === $kind ? 'Ambikly / WooCommerce' : $names[ $kind ] ) : __( 'This section belongs to a plugin or theme that is switched off. Visitors do not see it until it is back.', 'blocklify-ai' );
+		$text = isset( $names[ $kind ] ) ? sprintf( __( 'This section needs the plugin %s, which is switched off. Visitors do not see it until it is back.', 'mantrabrain-starter-sites' ), 'shop' === $kind ? 'Ambikly / WooCommerce' : $names[ $kind ] ) : __( 'This section belongs to a plugin or theme that is switched off. Visitors do not see it until it is back.', 'mantrabrain-starter-sites' );
 
 		return '<div style="padding:48px 24px;text-align:center;background:repeating-linear-gradient(45deg,#f4f4f5 0 12px,#ececee 12px 24px);color:#3f3f46;font:16px/1.6 system-ui,sans-serif">' . esc_html( $text ) . '</div>';
 	}

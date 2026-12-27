@@ -26,9 +26,9 @@ $rows   = array(
 
 return array(
 	'programme-list'  => array(
-		'title'       => __( 'Programme in rows', 'blocklify-ai' ),
+		'title'       => __( 'Programme in rows', 'mantrabrain-starter-sites' ),
 		'category'    => 'programme',
-		'description' => __( 'Time on the left, what happens on the right. For an event, a timetable or tour dates.', 'blocklify-ai' ),
+		'description' => __( 'Time on the left, what happens on the right. For an event, a timetable or tour dates.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Programme', 'What happens when', '' ), array( 'items' => F::items( $fields, $rows, 24 ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$html = '';
@@ -53,9 +53,9 @@ return array(
 		},
 	),
 	'programme-cards' => array(
-		'title'       => __( 'Dates in boxes', 'blocklify-ai' ),
+		'title'       => __( 'Dates in boxes', 'mantrabrain-starter-sites' ),
 		'category'    => 'programme',
-		'description' => __( 'A box for each date, with room for a button to join.', 'blocklify-ai' ),
+		'description' => __( 'A box for each date, with room for a button to join.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Dates', 'Come along', '' ), array( 'items' => F::items( $fields, array( array( 'First Monday of the month', 'Open evening', 'For everybody who wants to have a look first.', 'Tell us you are coming', 'page:contact' ), array( 'Every Thursday', 'Regular meeting', 'New faces are always welcome.', '', '' ), array( 'In spring', 'Day out', 'A whole day together, with something to eat.', '', '' ) ), 12 ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$cards = array();
@@ -68,9 +68,9 @@ return array(
 		},
 	),
 	'portfolio-wall'  => array(
-		'title'       => __( 'Wall of photos', 'blocklify-ai' ),
+		'title'       => __( 'Wall of photos', 'mantrabrain-starter-sites' ),
 		'category'    => 'portfolio',
-		'description' => __( 'Many photos close together, without words. For a gallery.', 'blocklify-ai' ),
+		'description' => __( 'Many photos close together, without words. For a gallery.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( '', 'A look around', '' ),
 			array(

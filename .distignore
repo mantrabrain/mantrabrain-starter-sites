@@ -14,5 +14,6 @@
 .gitattributes
 .distignore
 /package-lock.json
+/phpcs.xml.dist
 .DS_Store
 Thumbs.db

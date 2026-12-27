@@ -10,6 +10,7 @@
 use Blocklify\Shop\Cart;
 use Blocklify\Builder\Frame;
 use Blocklify\Builder\Photos;
+use Blocklify\Forms\Form;
 use Blocklify\News\Stories;
 use Blocklify\Patterns\Fields as F;
 use Blocklify\Patterns\Library;
@@ -69,10 +70,10 @@ $entry = static function ( $row, $deep ) use ( &$entry, $icon ) {
 	$promo = $photo ? '<img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( '' !== $row['promo'] ? '' : $photo['alt'] ) . '" loading="lazy">' . ( '' !== $row['promo'] ? '<strong>' . esc_html( $row['promo'] ) . '</strong>' : '' ) : '';
 	$promo = $promo ? ( $row['url'] ? '<a class="bk-promo" href="' . esc_url( $row['url'] ) . '">' . $promo . '</a>' : '<div class="bk-promo">' . $promo . '</div>' ) : '';
 	/* translators: %s: entry of a menu */
-	$more = '<button type="button" class="bk-more' . ( $name ? '' : ' is-text' ) . '" popovertarget="' . esc_attr( $id ) . '"' . ( $name ? ' aria-label="' . esc_attr( sprintf( __( 'More below %s', 'blocklify-ai' ), $row['title'] ) ) . '"' : '' ) . '>' . ( $name ? '' : '<span>' . $text . '</span>' ) . $arrow . '</button>';
+	$more = '<button type="button" class="bk-more' . ( $name ? '' : ' is-text' ) . '" popovertarget="' . esc_attr( $id ) . '"' . ( $name ? ' aria-label="' . esc_attr( sprintf( __( 'More below %s', 'mantrabrain-starter-sites' ), $row['title'] ) ) . '"' : '' ) . '>' . ( $name ? '' : '<span>' . $text . '</span>' ) . $arrow . '</button>';
 
 	return '<li class="bk-has' . ( $row['wide'] ? ' is-wide' : '' ) . '" data-bk-item="' . esc_attr( $row['row'] ) . '" style="anchor-name:--' . esc_attr( $id ) . '">' . $name . $more
-		. '<div class="bk-sub" id="' . esc_attr( $id ) . '" popover style="position-anchor:--' . esc_attr( $id ) . '"><button type="button" class="bk-back" popovertarget="' . esc_attr( $id ) . '" popovertargetaction="hide">' . $icon( '<path d="m15 18-6-6 6-6"/>', 20 ) . esc_html__( 'Back', 'blocklify-ai' ) . '</button>'
+		. '<div class="bk-sub" id="' . esc_attr( $id ) . '" popover style="position-anchor:--' . esc_attr( $id ) . '"><button type="button" class="bk-back" popovertarget="' . esc_attr( $id ) . '" popovertargetaction="hide">' . $icon( '<path d="m15 18-6-6 6-6"/>', 20 ) . esc_html__( 'Back', 'mantrabrain-starter-sites' ) . '</button>'
 		. '<p class="bk-here">' . ( $name ? $name : $text ) . '</p><div class="bk-panel"><ul>' . $items . '</ul>' . $promo . '</div></div></li>';
 };
 
@@ -90,9 +91,12 @@ $menu = static function ( $d, $c, $is_flat = false ) use ( $link, $entry ) {
 
 	foreach ( $c['menu'] as $row ) {
 		// At the bottom of the page nothing opens. What stands below a heading takes its place there.
-		foreach ( $is_flat ? ( $row['url'] ? array( array( 'items' => array() ) + $row ) : array_filter( $row['items'], static function ( $item ) {
-			return $item['url'];
-		} ) ) : array( $row ) as $one ) {
+		foreach ( $is_flat ? ( $row['url'] ? array( array( 'items' => array() ) + $row ) : array_filter(
+			$row['items'],
+			static function ( $item ) {
+				return $item['url'];
+			}
+		) ) : array( $row ) as $one ) {
 			$list .= $entry( $is_flat ? array( 'items' => array() ) + $one : $one, 0 );
 		}
 	}
@@ -132,8 +136,30 @@ $social = static function ( $d ) {
 	return $html ? '<ul class="bk-social">' . $html . '</ul>' : '';
 };
 
-$header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $plain ) {
-	return static function ( $d, $t, $c ) use ( $layout, $icon, $link, $logo, $menu, $way, $plain ) {
+// Search, cart and account, each a round button.
+$tool = static function ( $name, $c ) use ( $icon ) {
+	if ( 'search' === $name ) {
+		return '<button type="button" class="bk-icon" popovertarget="bk-search" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/>' ) . '</button>'
+			. '<form class="bk-search" id="bk-search" popover role="search" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" autofocus required placeholder="' . esc_attr__( 'What are you looking for?', 'mantrabrain-starter-sites' ) . '" aria-label="' . esc_attr__( 'Search', 'mantrabrain-starter-sites' ) . '"><button class="bk-button">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>';
+	}
+
+	if ( 'cart' === $name && $c['cart'] ) {
+		// How many things are in it is only known at the visit.
+		return Library::is_marked() ? Cart::link( $c['cart'], 2 ) : Cart::MARK;
+	}
+
+	return 'account' === $name && ! empty( $c['account'] ) ? '<a class="bk-icon" href="' . esc_url( $c['account'] ) . '" aria-label="' . esc_attr__( 'Your account', 'mantrabrain-starter-sites' ) . '">' . $icon( '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-3.700 3.800-6 7.500-6s6.700 2.300 7.500 6"/>' ) . '</a>' : '';
+};
+
+// The menu, which is a window on phones. What stands in $more shows only there.
+$window = static function ( $list, $more ) use ( $icon ) {
+	return '<nav class="bk-nav" id="bk-menu" popover aria-label="' . esc_attr__( 'Main menu', 'mantrabrain-starter-sites' ) . '"><button type="button" class="bk-close" popovertarget="bk-menu" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close the menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M18 6 6 18M6 6l12 12"/>', 24 ) . '</button>' . $list . $more . '</nav>';
+};
+
+$burger = '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'mantrabrain-starter-sites' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>';
+
+$header = static function ( $layout ) use ( $link, $logo, $menu, $way, $plain, $tool, $window, $burger ) {
+	return static function ( $d, $t, $c ) use ( $layout, $link, $logo, $menu, $way, $plain, $tool, $window, $burger ) {
 		$note = '' !== $d['note'] ? '<div class="bk-note">' . $link( $d['note_url'], $d['note'] ) . '</div>' : '';
 		$info = '';
 
@@ -152,23 +178,14 @@ $header = static function ( $layout ) use ( $icon, $link, $logo, $menu, $way, $p
 		$button = $link( $d['button_url'], $d['button'], 'bk-button' );
 		$list   = $menu( $d, $c );
 		$again  = '' !== $plain( $d['button'] ) ? $link( $d['button_url'], esc_html( $plain( $d['button'] ) ), 'bk-button' ) : '';
-		$nav    = $list ? '<nav class="bk-nav" id="bk-menu" popover aria-label="' . esc_attr__( 'Main menu', 'blocklify-ai' ) . '"><button type="button" class="bk-close" popovertarget="bk-menu" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close the menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M18 6 6 18M6 6l12 12"/>', 24 ) . '</button>' . $list . $again . '</nav>' : '';
+		$nav    = $list ? $window( $list, $again ) : '';
 		$end    = '';
 
-		if ( $d['search'] ) {
-			$end .= '<button type="button" class="bk-icon" popovertarget="bk-search" aria-label="' . esc_attr__( 'Search', 'blocklify-ai' ) . '">' . $icon( '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.9-3.9"/>' ) . '</button>'
-				. '<form class="bk-search" id="bk-search" popover role="search" action="' . esc_url( home_url( '/' ) ) . '"><input type="search" name="s" autofocus required placeholder="' . esc_attr__( 'What are you looking for?', 'blocklify-ai' ) . '" aria-label="' . esc_attr__( 'Search', 'blocklify-ai' ) . '"><button class="bk-button">' . esc_html__( 'Search', 'blocklify-ai' ) . '</button></form>';
-		}
-		if ( $d['cart'] && $c['cart'] ) {
-			// How many things are in it is only known at the visit.
-			$end .= Library::is_marked() ? Cart::link( $c['cart'], 2 ) : Cart::MARK;
+		foreach ( array( 'search', 'cart', 'account' ) as $name ) {
+			$end .= ! empty( $d[ $name ] ) ? $tool( $name, $c ) : '';
 		}
 
-		if ( ! empty( $d['account'] ) && ! empty( $c['account'] ) ) {
-			$end .= '<a class="bk-icon" href="' . esc_url( $c['account'] ) . '" aria-label="' . esc_attr__( 'Your account', 'blocklify-ai' ) . '">' . $icon( '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.700 3.800-6 7.500-6s6.700 2.300 7.500 6"/>' ) . '</a>';
-		}
-
-		$end .= $button . ( $nav ? '<button type="button" class="bk-icon bk-burger" popovertarget="bk-menu" aria-label="' . esc_attr__( 'Menu', 'blocklify-ai' ) . '">' . $icon( '<path d="M4 7h16M4 12h16M4 17h16"/>', 24 ) . '</button>' : '' );
+		$end .= $button . ( $nav ? $burger : '' );
 
 		return '<header class="bk-head is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( ! empty( $d['over'] ) ? ' is-over' : '' ) . ( ! empty( $d['sticky'] ) ? ' is-sticky' : '' ) . '">' . $note . $info . '<div class="bk-bar">' . $date . $logo( $d, $c, $d['logosize'] ) . $nav . '<div class="bk-end">' . $end . '</div></div></header>';
 	};
@@ -191,7 +208,7 @@ $top = array(
 	'search'     => $toggle( false ),
 	'cart'       => $toggle( true ),
 	'account'    => $toggle( false ),
-	'over'       => $toggle( false ) + array( 'help' => __( 'Without a ground of its own, above the photo of the first section. Under Design, the dark colouring makes its words white. Pages that begin without a photo or a dark ground show it with its ground.', 'blocklify-ai' ) ),
+	'over'       => $toggle( false ) + array( 'help' => __( 'Without a ground of its own, above the photo of the first section. Under Design, the dark colouring makes its words white. Pages that begin without a photo or a dark ground show it with its ground.', 'mantrabrain-starter-sites' ) ),
 );
 
 $bottom = array(
@@ -220,71 +237,399 @@ $footer = static function ( $layout, $inside ) use ( $link, $social ) {
 		$line = '' !== $d['line'] ? '<p>© ' . wp_date( 'Y' ) . ' ' . $d['line'] . '</p>' : '';
 		$last = $line . ( $extra ? '<ul>' . $extra . '</ul>' : '' ) . $social( $d );
 
-		return '<footer class="bk-foot is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . '"><div class="bk-foot__in">' . $inside( $d, $c ) . ( $last ? '<div class="bk-last">' . $last . '</div>' : '' ) . '</div></footer>';
+		return '<footer class="bk-foot is-' . $layout . ' is-tone-' . $t->name . ' is-width-' . $t->design['width'] . '"><div class="bk-foot__in">' . $inside( $d, $c, $t ) . ( $last ? '<div class="bk-last">' . $last . '</div>' : '' ) . '</div></footer>';
 	};
 };
 
 $pages = static function ( $c ) use ( $menu ) {
 	$list = $menu( array(), $c, true );
 
-	return $list ? '<nav aria-label="' . esc_attr__( 'Menu at the bottom', 'blocklify-ai' ) . '">' . $list . '</nav>' : '';
+	return $list ? '<nav aria-label="' . esc_attr__( 'Menu at the bottom', 'mantrabrain-starter-sites' ) . '">' . $list . '</nav>' : '';
 };
+
+/*
+ * Header and footer that the owner arranges.
+ */
+
+$signs = array(
+	'phone'   => '<path d="M22 16.920v3a2 2 0 0 1-2.180 2 19.800 19.800 0 0 1-8.630-3.070 19.500 19.500 0 0 1-6-6 19.800 19.800 0 0 1-3.070-8.670A2 2 0 0 1 4.110 2h3a2 2 0 0 1 2 1.720c.13.96.36 1.900.7 2.810a2 2 0 0 1-.45 2.110L8.090 9.910a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.45c.91.34 1.850.57 2.810.7A2 2 0 0 1 22 16.920z"/>',
+	'email'   => '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.970 5.700a1.940 1.940 0 0 1-2.060 0L2 7"/>',
+	'address' => '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+	'hours'   => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+);
+$facts = array_keys( $signs );
+
+// What a part can say. The kind is the first field, because it decides about the others.
+$bits = static function ( $kinds, $more = array() ) use ( $toggle, $facts ) {
+	return array(
+		'kind'       => array( 'type' => 'kind', 'choices' => $kinds, 'default' => 'text' ),
+		'text'       => F::text() + array( 'for' => array_merge( array( 'text', 'title' ), $facts ) ),
+		'to'         => F::url() + array( 'for' => array( 'text' ), 'name' => __( 'Leads to', 'mantrabrain-starter-sites' ) ),
+		'sign'       => $toggle( true ) + array( 'for' => $facts, 'name' => __( 'With an icon', 'mantrabrain-starter-sites' ) ),
+		'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
+		'button_url' => F::url() + array( 'for' => array( 'button' ) ),
+		'buttonlook' => array( 'type' => 'choice', 'choices' => array( 'strong', 'quiet' ), 'default' => 'strong', 'for' => array( 'button' ) ),
+		'links'      => F::items( array( 'label' => F::text(), 'url' => F::url() ), array(), 10 ) + array( 'for' => array( 'links' ), 'name' => __( 'Links', 'mantrabrain-starter-sites' ) ),
+		'networks'   => F::items( array( 'url' => F::url() ), array(), 8 ) + array( 'for' => array( 'social' ) ),
+	) + $more;
+};
+
+$part = static function ( $p, $d, $c ) use ( $link, $logo, $way, $social, $tool, $icon, $signs ) {
+	switch ( $p['kind'] ) {
+		case 'logo':
+			return $logo( $d, $c, 'normal' === $d['logosize'] ? '' : $d['logosize'] );
+
+		case 'button':
+			return $link( $p['button_url'], $p['button'], 'bk-button' . ( 'quiet' === $p['buttonlook'] ? ' is-quiet' : '' ) );
+
+		case 'search':
+		case 'cart':
+		case 'account':
+			return $tool( $p['kind'], $c );
+
+		case 'text':
+			return '' !== $p['text'] ? '<p class="bk-words">' . ( $p['to'] ? $link( $p['to'], $p['text'] ) : $p['text'] ) . '</p>' : '';
+
+		case 'title':
+			return '' !== $p['text'] ? '<h2 class="bk-cap is-' . $p['size'] . '">' . $p['text'] . '</h2>' : '';
+
+		case 'phone':
+		case 'email':
+		case 'address':
+		case 'hours':
+			$html = $way( array( $p['kind'] => $p['text'] ), $p['kind'] );
+
+			return $html ? '<p class="bk-fact">' . ( $p['sign'] ? $icon( $signs[ $p['kind'] ], 17 ) : '' ) . $html . '</p>' : '';
+
+		case 'links':
+			$html = '';
+			foreach ( $p['links'] as $row ) {
+				$html .= '' !== $row['label'] && $row['url'] ? '<li>' . $link( $row['url'], $row['label'] ) . '</li>' : '';
+			}
+
+			return $html ? '<ul class="bk-links">' . $html . '</ul>' : '';
+
+		case 'social':
+			return $social( array( 'socials' => $p['networks'] ) );
+
+		case 'today':
+			return '<p class="bk-words">' . ( Library::is_marked() ? Stories::today() : Stories::TODAY ) . '</p>';
+
+		case 'language':
+			return Library::is_marked() ? Frame::languages( true ) : Frame::LANGUAGE;
+
+		case 'photo':
+			return $p['photo'] ? '<img class="bk-shot" src="' . esc_url( $p['photo']['url'] ) . '" alt="' . esc_attr( $p['photo']['alt'] ) . '" loading="lazy">' : '';
+
+		case 'line':
+			return '<span class="bk-rule" aria-hidden="true"></span>';
+	}
+
+	return '';
+};
+
+$places = array( 'left', 'middle', 'right' );
+
+$own_header = static function ( $d, $t, $c ) use ( $places, $part, $menu, $window, $burger ) {
+	$rows  = array();
+	$extra = '';
+	$once  = array();
+	$home  = -1;
+	$main  = -1;
+
+	foreach ( $d['rows'] as $r => $row ) {
+		$zones = array();
+		$stays = false;
+
+		foreach ( $places as $place ) {
+			$zones[ $place ] = '';
+
+			foreach ( $row[ $place ] as $n => $p ) {
+				$kind = $p['kind'];
+
+				// Menu, search and cart have an address on the page, so there is one of each.
+				if ( in_array( $kind, array( 'nav', 'search', 'cart' ), true ) ) {
+					if ( isset( $once[ $kind ] ) ) {
+						continue;
+					}
+					$once[ $kind ] = true;
+				}
+
+				$html = 'nav' === $kind ? '<!--menu-->' : $part( $p, $d, $c );
+				if ( '' === $html ) {
+					continue;
+				}
+
+				$phones = in_array( $kind, array( 'logo', 'nav', 'search', 'cart', 'account' ), true ) ? 'show' : $p['phones'];
+				$spot   = Library::spot( "rows.$r.$place.$n" );
+
+				if ( 'nav' === $kind ) {
+					$main   = $r;
+					$list   = $menu( array( 'menutopics' => $p['menutopics'] ), $c );
+					$marked = $spot;
+				} elseif ( 'inmenu' === $phones ) {
+					$extra .= preg_replace( '/\{\{.*?\}\}/', '', $html );
+				}
+				if ( 'logo' === $kind && $home < 0 ) {
+					$home = $r;
+				}
+
+				$stays            = $stays || 'nav' !== $kind && 'show' === $phones;
+				$zones[ $place ] .= 'nav' === $kind ? $html : ( 'show' === $phones ? $spot . $html : '<div class="bk-wide">' . $spot . $html . '</div>' );
+			}
+		}
+
+		$rows[ $r ] = array( $row, $zones, $stays && $row['phones'] );
+	}
+
+	// On phones the button for the menu stands beside the name.
+	$nav  = $main >= 0 && ( $list || $extra ) ? $marked . $window( $list, $extra ? '<div class="bk-extra">' . $extra . '</div>' : '' ) : '';
+	$home = $home < 0 || ! $rows[ $home ][0]['phones'] ? $main : $home;
+	$html = '';
+
+	foreach ( $rows as $r => $row ) {
+		list( $look, $zones, $stays ) = $row;
+
+		if ( $nav && $r === $home ) {
+			$zones['right'] .= $burger;
+			$stays           = true;
+		}
+
+		$inside = '';
+		foreach ( $places as $place ) {
+			$inside .= '' === $zones[ $place ] ? ( 'middle' === $place ? '' : '<div class="bk-zone"></div>' ) : '<div class="bk-zone is-' . $place . '">' . str_replace( '<!--menu-->', $nav, $zones[ $place ] ) . '</div>';
+		}
+
+		if ( '' === implode( '', $zones ) ) {
+			// Only the studio shows a row that is still empty.
+			if ( ! Library::is_marked() ) {
+				continue;
+			}
+			$inside = '<div class="bk-zone is-empty">' . esc_html__( 'This row is still empty.', 'mantrabrain-starter-sites' ) . '</div>';
+		}
+
+		$html .= Library::spot( "rows.$r" ) . '<div class="bk-tier is-tone-' . $look['ground'] . ( $look['slim'] ? ' is-slim' : '' ) . ( $r === $main ? ' is-main' : '' ) . ( $stays ? '' : ( $nav && $r === $main ? ' is-only-menu' : ' bk-wide' ) ) . '"><div class="bk-tier__in' . ( '' === $zones['middle'] ? '' : ' has-middle' ) . '">' . $inside . '</div></div>';
+	}
+
+	// Over a photo the whole header goes along. In the studio a row alone cannot stay, because each section stands in a frame.
+	$stays = 'menu' === $d['stays'] && ( $d['over'] || $main < 0 || 1 === count( $rows ) || Library::is_marked() ) ? 'whole' : $d['stays'];
+
+	return '<header class="bk-head is-free is-tone-' . $t->name . ' is-width-' . $t->design['width'] . ( $d['over'] ? ' is-over' : '' ) . ( 'whole' === $stays ? ' is-sticky' : ( 'menu' === $stays ? ' is-sticky-row' : '' ) ) . '">' . $html . '</header>';
+};
+
+// The arrangement a ready header or footer has, so that nobody begins with an empty one.
+$bit = static function ( $kind, $data = array() ) {
+	return array( 'kind' => $kind ) + $data;
+};
+
+$fact = static function ( $d, $name, $sign ) use ( $bit ) {
+	return isset( $d[ $name ] ) && '' !== $d[ $name ] ? array( $bit( $name, array( 'text' => $d[ $name ], 'sign' => $sign, 'phones' => 'show' ) ) ) : array();
+};
+
+$from_header = static function ( $d, $layout ) use ( $bit, $fact ) {
+	$d   += array( 'note' => '', 'note_url' => '', 'button' => '', 'button_url' => '', 'links' => array(), 'sticky' => true );
+	$row  = static function ( $left, $middle, $right, $more = array() ) {
+		return $more + array( 'left' => $left, 'middle' => $middle, 'right' => $right, 'phones' => true, 'slim' => false, 'ground' => 'same' );
+	};
+	$logo = array( $bit( 'logo' ) );
+	$nav  = array( $bit( 'nav', array( 'menutopics' => ! empty( $d['menutopics'] ) ) ) );
+	$end  = array();
+
+	if ( $d['links'] ) {
+		$nav[] = $bit( 'links', array( 'links' => $d['links'], 'phones' => 'inmenu' ) );
+	}
+	foreach ( array( 'search', 'cart', 'account' ) as $name ) {
+		if ( ! empty( $d[ $name ] ) ) {
+			$end[] = $bit( $name );
+		}
+	}
+	if ( '' !== $d['button'] ) {
+		$end[] = $bit( 'button', array( 'button' => $d['button'], 'button_url' => $d['button_url'], 'phones' => 'inmenu' ) );
+	}
+
+	$rows = array();
+	if ( '' !== $d['note'] ) {
+		$rows[] = $row( array(), array( $bit( 'text', array( 'text' => $d['note'], 'to' => $d['note_url'], 'phones' => 'show' ) ) ), array(), array( 'slim' => true, 'ground' => 'brand' ) );
+	}
+	if ( 'contact' === $layout ) {
+		$rows[] = $row( array_merge( $fact( $d, 'phone', true ), $fact( $d, 'email', true ) ), array(), $fact( $d, 'hours', true ), array( 'slim' => true, 'phones' => false ) );
+	}
+
+	if ( 'split' === $layout ) {
+		$rows[] = $row( $nav, $logo, $end );
+	} elseif ( 'center' === $layout ) {
+		$rows[] = $row( array(), $logo, $end );
+		$rows[] = $row( array(), $nav, array() );
+	} elseif ( 'news' === $layout ) {
+		$rows[] = $row( ! empty( $d['showtoday'] ) ? array( $bit( 'today', array( 'phones' => 'hide' ) ) ) : array(), $logo, $end );
+		$rows[] = $row( array(), $nav, array(), array( 'slim' => true ) );
+	} else {
+		$rows[] = $row( $logo, array(), array_merge( $nav, $end ) );
+	}
+
+	return array( 'rows' => array_slice( $rows, 0, 4 ), 'stays' => $d['sticky'] && 'news' !== $layout ? 'whole' : 'no' );
+};
+
+$from_footer = static function ( $d, $layout ) use ( $bit, $fact ) {
+	$column = static function ( $span, $parts, $align = 'left' ) {
+		return array( 'span' => $span, 'align' => $align, 'parts' => $parts );
+	};
+	$text   = isset( $d['text'] ) && '' !== $d['text'] ? array( $bit( 'text', array( 'text' => $d['text'] ) ) ) : array();
+	$ways   = static function ( ...$names ) use ( $d, $fact ) {
+		$parts = array();
+		foreach ( $names as $name ) {
+			$parts = array_merge( $parts, $fact( $d, $name, false ) );
+		}
+
+		return $parts;
+	};
+	$logo   = array( $bit( 'logo' ) );
+	$nav    = array( $bit( 'nav' ) );
+	$flat   = array( $bit( 'nav', array( 'inline' => true ) ) );
+
+	if ( 'simple' === $layout ) {
+		$cols = array( $column( 's6', $logo ), $column( 's6', $flat, 'right' ) );
+	} elseif ( 'center' === $layout ) {
+		$cols = array( $column( 's12', array_merge( $logo, $text, $flat ), 'center' ) );
+	} elseif ( 'big' === $layout ) {
+		$cols = array( $column( 's8', array( $bit( 'title', array( 'text' => $d['title'], 'size' => 'large' ) ) ) ), $column( 's4', array( $bit( 'button', array( 'button' => $d['button'], 'button_url' => $d['button_url'] ) ) ), 'right' ), $column( 's6', $flat ), $column( 's6', $ways( 'phone', 'email', 'address', 'hours' ), 'right' ) );
+	} else {
+		$cols = array( $column( 's4', array_merge( $logo, $text ) ), $column( 's2', $nav ), $column( 's3', $ways( 'phone', 'email' ) ), $column( 's3', $ways( 'address', 'hours' ) ) );
+	}
+
+	return array( 'cols' => $cols );
+};
+
+$own_footer = static function ( $d, $c, $t ) use ( $part, $menu ) {
+	$html = '';
+
+	foreach ( $d['cols'] as $i => $col ) {
+		$inside = '';
+
+		foreach ( $col['parts'] as $n => $p ) {
+			if ( 'nav' === $p['kind'] ) {
+				$list = $menu( array(), $c, true );
+				$one  = $list ? '<nav' . ( $p['inline'] ? ' class="is-inline"' : '' ) . ' aria-label="' . esc_attr__( 'Menu at the bottom', 'mantrabrain-starter-sites' ) . '">' . $list . '</nav>' : '';
+			} elseif ( 'form' === $p['kind'] ) {
+				$one = '<div class="bk-ask">' . Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ) . '</div>';
+			} else {
+				$one = $part( $p, $d, $c );
+				$one = 'links' === $p['kind'] && $p['inline'] ? str_replace( 'class="bk-links"', 'class="bk-links is-inline"', $one ) : $one;
+			}
+
+			$inside .= $one ? Library::spot( "cols.$i.parts.$n" ) . $one : '';
+		}
+
+		if ( '' === $inside && Library::is_marked() ) {
+			$inside = '<p class="bk-zone is-empty">' . esc_html__( 'This column is still empty.', 'mantrabrain-starter-sites' ) . '</p>';
+		}
+		$html .= Library::spot( "cols.$i" ) . '<div class="bk-col is-' . $col['span'] . ' is-' . $col['align'] . '">' . $inside . '</div>';
+	}
+
+	return '<div class="bk-cols">' . $html . '</div>';
+};
+
+$phones = array( 'phones' => array( 'type' => 'choice', 'choices' => array( 'show', 'inmenu', 'hide' ), 'default' => 'show', 'for' => array_merge( array( 'text', 'button', 'links', 'social', 'today', 'language', 'line' ), $facts ), 'name' => __( 'On phones', 'mantrabrain-starter-sites' ), 'names' => array( 'show' => __( 'Show', 'mantrabrain-starter-sites' ), 'inmenu' => __( 'In the menu', 'mantrabrain-starter-sites' ), 'hide' => __( 'Leave out', 'mantrabrain-starter-sites' ) ) ) );
+$zone   = array( 'zone' => true, 'once' => array( 'logo', 'nav', 'search', 'cart', 'account', 'today', 'language' ) );
+$above  = $bits( array( 'logo', 'nav', 'button', 'links', 'search', 'cart', 'account', 'text', 'phone', 'email', 'address', 'hours', 'social', 'language', 'today', 'line' ), array( 'menutopics' => $toggle( false ) + array( 'for' => array( 'nav' ) ) ) + $phones );
+$below  = $bits(
+	array( 'logo', 'nav', 'links', 'title', 'text', 'phone', 'email', 'address', 'hours', 'social', 'button', 'form', 'photo', 'line' ),
+	array(
+		'size'   => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title' ) ),
+		'inline' => $toggle( false ) + array( 'for' => array( 'nav', 'links' ), 'name' => __( 'Beside each other', 'mantrabrain-starter-sites' ) ),
+		'photo'  => F::photo() + array( 'for' => array( 'photo' ) ),
+	) + \Blocklify\Forms\Questions::fields( 'newsletter', array( 'form' ) )
+);
+$places_of = array(
+	'left'   => F::items( $above, array(), 8 ) + $zone + array( 'name' => __( 'Left', 'mantrabrain-starter-sites' ) ),
+	'middle' => F::items( $above, array(), 8 ) + $zone + array( 'name' => __( 'Middle', 'mantrabrain-starter-sites' ) ),
+	'right'  => F::items( $above, array(), 8 ) + $zone + array( 'name' => __( 'Right', 'mantrabrain-starter-sites' ) ),
+);
+$row_look  = array(
+	'ground' => array( 'type' => 'choice', 'choices' => array( 'same', 'light', 'soft', 'dark', 'brand' ), 'default' => 'same', 'name' => __( 'Background', 'mantrabrain-starter-sites' ), 'names' => array( 'same' => __( 'Like the header', 'mantrabrain-starter-sites' ), 'light' => __( 'Light', 'mantrabrain-starter-sites' ), 'soft' => __( 'Soft', 'mantrabrain-starter-sites' ), 'dark' => __( 'Dark', 'mantrabrain-starter-sites' ), 'brand' => __( 'Accent', 'mantrabrain-starter-sites' ) ) ),
+	'slim'   => $toggle( false ) + array( 'name' => __( 'A thin row with small words', 'mantrabrain-starter-sites' ) ),
+	'phones' => $toggle( true ) + array( 'name' => __( 'Also on phones', 'mantrabrain-starter-sites' ) ),
+);
+$spans     = array( 's2' => __( 'A sixth', 'mantrabrain-starter-sites' ), 's3' => __( 'A quarter', 'mantrabrain-starter-sites' ), 's4' => __( 'A third', 'mantrabrain-starter-sites' ), 's6' => __( 'Half', 'mantrabrain-starter-sites' ), 's8' => __( 'Two thirds', 'mantrabrain-starter-sites' ), 's12' => __( 'Whole width', 'mantrabrain-starter-sites' ) );
 
 return array(
 	'top-bar'        => array(
-		'title'       => __( 'Everything in one line', 'blocklify-ai' ),
+		'title'       => __( 'Everything in one line', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'Name on the left, menu and button on the right.', 'blocklify-ai' ),
+		'description' => __( 'Name on the left, menu and button on the right.', 'mantrabrain-starter-sites' ),
 		'fields'      => $top,
 		'render'      => $header( 'bar' ),
+		'layout'      => 'bar',
 	),
 	'top-split'      => array(
-		'title'       => __( 'Name in the middle', 'blocklify-ai' ),
+		'title'       => __( 'Name in the middle', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'Menu on the left, button on the right.', 'blocklify-ai' ),
+		'description' => __( 'Menu on the left, button on the right.', 'mantrabrain-starter-sites' ),
 		'fields'      => $top,
 		'render'      => $header( 'split' ),
+		'layout'      => 'split',
 	),
 	'top-center'     => array(
-		'title'       => __( 'Menu below the name', 'blocklify-ai' ),
+		'title'       => __( 'Menu below the name', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'Two quiet lines, for a name that should stand out.', 'blocklify-ai' ),
+		'description' => __( 'Two quiet lines, for a name that should stand out.', 'mantrabrain-starter-sites' ),
 		'fields'      => $top,
 		'render'      => $header( 'center' ),
+		'layout'      => 'center',
 	),
 	'top-contact'    => array(
-		'title'       => __( 'With phone and hours', 'blocklify-ai' ),
+		'title'       => __( 'With phone and hours', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'A thin line above says how to reach you.', 'blocklify-ai' ),
+		'description' => __( 'A thin line above says how to reach you.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $top, array( 'phone' => $ways['phone'], 'email' => $ways['email'], 'hours' => $ways['hours'] ) ),
 		'render'      => $header( 'contact' ),
+		'layout'      => 'contact',
 	),
 	'top-float'      => array(
-		'title'       => __( 'Floating bar', 'blocklify-ai' ),
+		'title'       => __( 'Floating bar', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'A rounded bar that stands above the page.', 'blocklify-ai' ),
+		'description' => __( 'A rounded bar that stands above the page.', 'mantrabrain-starter-sites' ),
 		'fields'      => $top,
 		'render'      => $header( 'float' ),
+		'layout'      => 'float',
 	),
 	'top-news'       => array(
-		'title'       => __( 'Front page of a newspaper', 'blocklify-ai' ),
+		'title'       => __( 'Front page of a newspaper', 'mantrabrain-starter-sites' ),
 		'category'    => 'top',
 		'frame'       => 'header',
-		'description' => __( 'The date, a large name in the middle, and your categories below it.', 'blocklify-ai' ),
+		'description' => __( 'The date, a large name in the middle, and your categories below it.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( array_diff_key( $top, array( 'sticky' => 1, 'over' => 1 ) ), array( 'button' => F::text( '' ), 'button_url' => F::url( '' ), 'search' => $toggle( true ), 'slogan' => F::text( '{tagline}' ), 'showtoday' => $toggle( true ), 'menutopics' => $toggle( true ) ) ),
 		'render'      => $header( 'news' ),
+		'layout'      => 'news',
+	),
+	'top-free'       => array(
+		'title'       => __( 'Arrange it yourself', 'mantrabrain-starter-sites' ),
+		'category'    => 'top',
+		'frame'       => 'header',
+		'description' => __( 'Up to four rows, with whatever you like on the left, in the middle and on the right.', 'mantrabrain-starter-sites' ),
+		'fields'      => array(
+			'rows'     => array( 'type' => 'items', 'max' => 4, 'arrange' => 'rows', 'name' => __( 'What stands where', 'mantrabrain-starter-sites' ), 'fields' => $row_look + $places_of, 'default' => $from_header( array( 'button' => 'Contact', 'button_url' => 'page:contact', 'cart' => true ), 'bar' )['rows'] ),
+			'name'     => $top['name'],
+			'logo'     => $top['logo'],
+			'logosize' => $top['logosize'],
+			'stays'    => array( 'type' => 'choice', 'choices' => array( 'whole', 'menu', 'no' ), 'default' => 'whole', 'name' => __( 'Stays in view while people scroll', 'mantrabrain-starter-sites' ), 'names' => array( 'whole' => __( 'All of it', 'mantrabrain-starter-sites' ), 'menu' => __( 'The row with the menu', 'mantrabrain-starter-sites' ), 'no' => __( 'Nothing', 'mantrabrain-starter-sites' ) ) ),
+			'over'     => $top['over'],
+		),
+		'takes'       => $from_header,
+		'render'      => $own_header,
 	),
 	'bottom-columns' => array(
-		'title'       => __( 'Columns with contact', 'blocklify-ai' ),
+		'title'       => __( 'Columns with contact', 'mantrabrain-starter-sites' ),
+		'layout'      => 'columns',
 		'category'    => 'bottom',
 		'frame'       => 'footer',
 		'tone'        => 'dark',
-		'description' => __( 'What you do, the pages, and how to reach you.', 'blocklify-ai' ),
+		'description' => __( 'What you do, the pages, and how to reach you.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $bottom, array( 'text' => F::long( '{tagline}' ) ), $ways ),
 		'render'      => $footer(
 			'columns',
@@ -305,10 +650,11 @@ return array(
 		),
 	),
 	'bottom-simple'  => array(
-		'title'       => __( 'One line', 'blocklify-ai' ),
+		'title'       => __( 'One line', 'mantrabrain-starter-sites' ),
+		'layout'      => 'simple',
 		'category'    => 'bottom',
 		'frame'       => 'footer',
-		'description' => __( 'Name on the left, pages on the right.', 'blocklify-ai' ),
+		'description' => __( 'Name on the left, pages on the right.', 'mantrabrain-starter-sites' ),
 		'fields'      => $bottom,
 		'render'      => $footer(
 			'simple',
@@ -318,10 +664,11 @@ return array(
 		),
 	),
 	'bottom-center'  => array(
-		'title'       => __( 'In the middle', 'blocklify-ai' ),
+		'title'       => __( 'In the middle', 'mantrabrain-starter-sites' ),
+		'layout'      => 'center',
 		'category'    => 'bottom',
 		'frame'       => 'footer',
-		'description' => __( 'Name, pages and networks below each other.', 'blocklify-ai' ),
+		'description' => __( 'Name, pages and networks below each other.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( $bottom, array( 'text' => F::long( '{tagline}' ) ) ),
 		'render'      => $footer(
@@ -332,11 +679,12 @@ return array(
 		),
 	),
 	'bottom-big'     => array(
-		'title'       => __( 'Large last word', 'blocklify-ai' ),
+		'title'       => __( 'Large last word', 'mantrabrain-starter-sites' ),
+		'layout'      => 'big',
 		'category'    => 'bottom',
 		'frame'       => 'footer',
 		'tone'        => 'dark',
-		'description' => __( 'A large sentence and a button before the page ends.', 'blocklify-ai' ),
+		'description' => __( 'A large sentence and a button before the page ends.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( $bottom, array( 'title' => F::text( 'Shall we talk?' ), 'button' => F::text( 'Write to us' ), 'button_url' => F::url( 'page:contact' ) ), $ways ),
 		'render'      => $footer(
 			'big',
@@ -350,5 +698,28 @@ return array(
 				return '<div class="bk-row">' . ( '' !== $d['title'] ? '<p class="bk-big">' . $d['title'] . '</p>' : '' ) . $link( $d['button_url'], $d['button'], 'bk-button' ) . '</div><div class="bk-row">' . $pages( $c ) . ( $ways ? '<address>' . $ways . '</address>' : '' ) . '</div>';
 			}
 		),
+	),
+	'bottom-free'    => array(
+		'title'       => __( 'Arrange it yourself', 'mantrabrain-starter-sites' ),
+		'category'    => 'bottom',
+		'frame'       => 'footer',
+		'tone'        => 'dark',
+		'description' => __( 'Columns of any width, with menus, links, contact, a form for news, photos and more.', 'mantrabrain-starter-sites' ),
+		'fields'      => array(
+			'cols' => array(
+				'type'    => 'items',
+				'max'     => 12,
+				'arrange' => 'cols',
+				'name'    => __( 'What stands where', 'mantrabrain-starter-sites' ),
+				'fields'  => array(
+					'span'  => array( 'type' => 'choice', 'choices' => array_keys( $spans ), 'default' => 's3', 'name' => __( 'Width', 'mantrabrain-starter-sites' ), 'names' => $spans ),
+					'align' => array( 'type' => 'choice', 'choices' => array( 'left', 'center', 'right' ), 'default' => 'left' ),
+					'parts' => F::items( $below, array(), 12 ) + array( 'zone' => true, 'once' => array( 'logo' ) ),
+				),
+				'default' => $from_footer( array( 'text' => '{tagline}', 'phone' => '{phone}', 'email' => '{email}', 'address' => '{address}', 'hours' => '{hours}' ), 'columns' )['cols'],
+			),
+		) + $bottom + array( 'logosize' => $top['logosize'] ),
+		'takes'       => $from_footer,
+		'render'      => $footer( 'free', $own_footer ),
 	),
 );

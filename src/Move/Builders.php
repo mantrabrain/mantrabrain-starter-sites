@@ -132,7 +132,7 @@ final class Builders {
 		if ( get_post_meta( $post->ID, '_fl_builder_enabled', true ) && get_post_meta( $post->ID, '_fl_builder_data', true ) ) {
 			return 'Beaver Builder';
 		}
-		if ( is_array( get_post_meta( $post->ID, '_bricks_page_content_2', true ) ) && 'wordpress' !== get_post_meta( $post->ID, '_bricks_editor_mode', true ) ) {
+		if ( is_array( get_post_meta( $post->ID, '_bricks_page_content_2', true ) ) && 'WordPress' !== get_post_meta( $post->ID, '_bricks_editor_mode', true ) ) {
 			return 'Bricks';
 		}
 
@@ -259,7 +259,7 @@ final class Builders {
 		}
 
 		$kind  = 'short' === $kinds[ $kind ] && preg_match( '/^\W*(your\s+|full\s+|first\s+|last\s+)?name\W*$/i', $label ) ? 'person' : $kinds[ $kind ];
-		$label = '' !== trim( $label ) ? wp_strip_all_tags( $label ) : ( 'mail' === $kind ? __( 'Your email', 'blocklify-ai' ) : __( 'Your message', 'blocklify-ai' ) );
+		$label = '' !== trim( $label ) ? wp_strip_all_tags( $label ) : ( 'mail' === $kind ? __( 'Your email', 'mantrabrain-starter-sites' ) : __( 'Your message', 'mantrabrain-starter-sites' ) );
 
 		return array( 'kind' => $kind, 'label' => $label, 'options' => $options, 'need' => (bool) $need );
 	}
@@ -283,10 +283,10 @@ final class Builders {
 			array(
 				'kind'     => 'form',
 				'fields'   => $questions,
-				'button'   => trim( (string) $button ) ? wp_strip_all_tags( $button ) : __( 'Send', 'blocklify-ai' ),
-				'thanks'   => trim( (string) $thanks ) ? wp_strip_all_tags( $thanks ) : __( 'Thank you. Your message has arrived.', 'blocklify-ai' ),
+				'button'   => trim( (string) $button ) ? wp_strip_all_tags( $button ) : __( 'Send', 'mantrabrain-starter-sites' ),
+				'thanks'   => trim( (string) $thanks ) ? wp_strip_all_tags( $thanks ) : __( 'Thank you. Your message has arrived.', 'mantrabrain-starter-sites' ),
 				'mailto'   => is_email( trim( (string) $mailto ) ) ? trim( $mailto ) : '',
-				'formname' => trim( (string) $name ) ? wp_strip_all_tags( $name ) : __( 'Contact', 'blocklify-ai' ),
+				'formname' => trim( (string) $name ) ? wp_strip_all_tags( $name ) : __( 'Contact', 'mantrabrain-starter-sites' ),
 				'email'    => '{email}',
 			),
 		);
@@ -472,9 +472,12 @@ final class Builders {
 				return '' === trim( $title ) ? array() : array( Html::title( $title, $level ) + $center );
 
 			case 'text-editor':
-				return array_map( static function ( $piece ) use ( $center ) {
-					return $piece + $center;
-				}, Html::pieces( $get( 'editor' ) ) );
+				return array_map(
+					static function ( $piece ) use ( $center ) {
+						return $piece + $center;
+					},
+					Html::pieces( $get( 'editor' ) )
+				);
 
 			case 'e-paragraph':
 				return Html::text( $get( 'paragraph' ) );
@@ -487,9 +490,12 @@ final class Builders {
 
 			case 'button':
 			case 'e-button':
-				return array_map( static function ( $piece ) use ( $center ) {
-					return $piece + $center;
-				}, self::button( $get( 'text' ), isset( $link['destination'] ) ? $link['destination'] : $link ) );
+				return array_map(
+					static function ( $piece ) use ( $center ) {
+						return $piece + $center;
+					},
+					self::button( $get( 'text' ), isset( $link['destination'] ) ? $link['destination'] : $link )
+				);
 
 			case 'icon':
 				return array( array( 'kind' => 'icon', 'icon' => self::icon( isset( $s['selected_icon'] ) ? $s['selected_icon'] : $get( 'icon' ) ) ) );
@@ -508,9 +514,12 @@ final class Builders {
 					$list[] = $url && 0 !== strpos( $url, 'page:' ) && false === strpos( $text, '<a' ) ? '<a href="' . esc_url( $url ) . '">' . $text . '</a>' : $text;
 				}
 
-				return array_map( static function ( $text ) {
-					return array( 'kind' => 'list', 'text' => $text );
-				}, Html::rows( array_filter( $list, 'strlen' ) ) );
+				return array_map(
+					static function ( $text ) {
+						return array( 'kind' => 'list', 'text' => $text );
+					},
+					Html::rows( array_filter( $list, 'strlen' ) )
+				);
 
 			case 'divider':
 			case 'e-divider':
@@ -531,9 +540,12 @@ final class Builders {
 			case 'accordion':
 			case 'toggle':
 			case 'tabs':
-				return array_map( static function ( $row ) {
-					return Html::answer( isset( $row['tab_title'] ) ? $row['tab_title'] : '', isset( $row['tab_content'] ) ? $row['tab_content'] : '' );
-				}, $rows( 'tabs' ) );
+				return array_map(
+					static function ( $row ) {
+						return Html::answer( isset( $row['tab_title'] ) ? $row['tab_title'] : '', isset( $row['tab_content'] ) ? $row['tab_content'] : '' );
+					},
+					$rows( 'tabs' )
+				);
 
 			case 'nested-accordion':
 			case 'nested-tabs':
@@ -543,7 +555,7 @@ final class Builders {
 					foreach ( Mover::flat( self::elementor( isset( $children[ $i ] ) ? array( $children[ $i ] ) : array(), $depth + 1 ) ) as $piece ) {
 						$words .= isset( $piece['text'] ) ? ( 'title' === $piece['kind'] ? '<p><strong>' . $piece['text'] . '</strong></p>' : '<p>' . str_replace( "\n", '<br>', $piece['text'] ) . '</p>' ) : '';
 						if ( ! isset( $piece['text'] ) ) {
-							Html::leave( __( 'Photo or button in a tab', 'blocklify-ai' ) );
+							Html::leave( __( 'Photo or button in a tab', 'mantrabrain-starter-sites' ) );
 						}
 					}
 					$list[] = Html::answer( isset( $row['tab_title'] ) ? $row['tab_title'] : ( isset( $row['item_title'] ) ? $row['item_title'] : '' ), $words );
@@ -560,9 +572,12 @@ final class Builders {
 
 			case 'testimonial-carousel':
 			case 'reviews':
-				return array_map( static function ( $row ) {
-					return array( 'kind' => 'quote', 'text' => wp_strip_all_tags( isset( $row['content'] ) ? $row['content'] : '' ), 'label' => implode( ', ', array_filter( array( isset( $row['name'] ) ? $row['name'] : '', isset( $row['title'] ) ? $row['title'] : '' ) ) ), 'face' => isset( $row['image']['url'] ) ? Html::photo_id( $row['image']['url'], isset( $row['image']['id'] ) ? $row['image']['id'] : 0 ) : 0 );
-				}, $rows( 'slides' ) );
+				return array_map(
+					static function ( $row ) {
+						return array( 'kind' => 'quote', 'text' => wp_strip_all_tags( isset( $row['content'] ) ? $row['content'] : '' ), 'label' => implode( ', ', array_filter( array( isset( $row['name'] ) ? $row['name'] : '', isset( $row['title'] ) ? $row['title'] : '' ) ) ), 'face' => isset( $row['image']['url'] ) ? Html::photo_id( $row['image']['url'], isset( $row['image']['id'] ) ? $row['image']['id'] : 0 ) : 0 );
+					},
+					$rows( 'slides' )
+				);
 
 			case 'counter':
 				return array( array( 'kind' => 'number', 'text' => $get( 'prefix' ) . ( ! isset( $s['thousand_separator'] ) || 'yes' === $s['thousand_separator'] ? self::thousands( $get( 'ending_number' ), $get( 'thousand_separator_char' ) ) : $get( 'ending_number' ) ) . $get( 'suffix' ), 'label' => $get( 'title' ) ) );
@@ -649,9 +664,15 @@ final class Builders {
 			case 'form':
 				$list = array();
 				foreach ( $rows( 'form_fields' ) as $row ) {
-					$options = isset( $row['field_options'] ) ? implode( '<br>', array_map( static function ( $line ) {
-						return trim( current( explode( '|', $line ) ) );
-					}, explode( "\n", (string) $row['field_options'] ) ) ) : '';
+					$options = isset( $row['field_options'] ) ? implode(
+						'<br>',
+						array_map(
+							static function ( $line ) {
+								return trim( current( explode( '|', $line ) ) );
+							},
+							explode( "\n", (string) $row['field_options'] )
+						)
+					) : '';
 					$label   = ! empty( $row['field_label'] ) ? $row['field_label'] : ( isset( $row['placeholder'] ) ? $row['placeholder'] : '' );
 					$list[]  = self::question( isset( $row['field_type'] ) ? $row['field_type'] : 'text', (string) $label, ! empty( $row['required'] ), $options );
 				}
@@ -814,13 +835,19 @@ final class Builders {
 				return array_merge( self::reason( '', $get( 'title' ), $get( 'text' ) ), self::button( $get( 'btn_text' ), $get( 'btn_link' ) ) );
 			case 'accordion':
 			case 'tabs':
-				return array_map( static function ( $row ) {
-					return Html::answer( isset( $row['label'] ) ? $row['label'] : '', isset( $row['content'] ) ? $row['content'] : '' );
-				}, $rows( 'items' ) );
+				return array_map(
+					static function ( $row ) {
+						return Html::answer( isset( $row['label'] ) ? $row['label'] : '', isset( $row['content'] ) ? $row['content'] : '' );
+					},
+					$rows( 'items' )
+				);
 			case 'testimonials':
-				return array_map( static function ( $row ) {
-					return array( 'kind' => 'quote', 'text' => wp_strip_all_tags( isset( $row['testimonial'] ) ? $row['testimonial'] : '' ), 'label' => '' );
-				}, $rows( 'testimonials' ) );
+				return array_map(
+					static function ( $row ) {
+						return array( 'kind' => 'quote', 'text' => wp_strip_all_tags( isset( $row['testimonial'] ) ? $row['testimonial'] : '' ), 'label' => '' );
+					},
+					$rows( 'testimonials' )
+				);
 			case 'numbers':
 				return array( array( 'kind' => 'number', 'text' => $get( 'number_prefix' ) . $get( 'number' ) . ( 'percent' === $get( 'number_type' ) ? '%' : $get( 'number_suffix' ) ), 'label' => trim( $get( 'before_number_text' ) . ' ' . $get( 'after_number_text' ) ) ) );
 			case 'video':
@@ -831,16 +858,21 @@ final class Builders {
 				return Html::film( $get( 'video' ) ? (string) wp_get_attachment_url( (int) $get( 'video' ) ) : '' );
 			case 'gallery':
 			case 'slideshow':
-				return Html::gallery( array_map( static function ( $id ) {
-					return array( $id );
-				}, isset( $s['photos'] ) && is_array( $s['photos'] ) ? array_filter( $s['photos'], 'is_scalar' ) : array() ) );
+				return Html::gallery(
+					array_map(
+						static function ( $id ) {
+							return array( $id );
+						},
+						isset( $s['photos'] ) && is_array( $s['photos'] ) ? array_filter( $s['photos'], 'is_scalar' ) : array()
+					)
+				);
 			case 'map':
 				return '' === $get( 'address' ) ? array() : array( array( 'kind' => 'map', 'place' => $get( 'address' ) ) );
 			case 'contact-form':
 				$list = array();
 				foreach ( array( 'name' => 'name', 'subject' => 'text', 'email' => 'email', 'phone' => 'tel', 'message' => 'textarea' ) as $field => $kind ) {
 					if ( 'hide' !== $get( $field . '_toggle' ) ) {
-						$label  = array( 'name' => __( 'Your name', 'blocklify-ai' ), 'subject' => __( 'Subject', 'blocklify-ai' ), 'email' => __( 'Your email', 'blocklify-ai' ), 'phone' => __( 'Phone', 'blocklify-ai' ), 'message' => __( 'Your message', 'blocklify-ai' ) );
+						$label  = array( 'name' => __( 'Your name', 'mantrabrain-starter-sites' ), 'subject' => __( 'Subject', 'mantrabrain-starter-sites' ), 'email' => __( 'Your email', 'mantrabrain-starter-sites' ), 'phone' => __( 'Phone', 'mantrabrain-starter-sites' ), 'message' => __( 'Your message', 'mantrabrain-starter-sites' ) );
 						$list[] = self::question( $kind, $label[ $field ], 'phone' !== $field );
 					}
 				}
@@ -982,9 +1014,17 @@ final class Builders {
 				case 'image-gallery':
 				case 'carousel':
 					$images = isset( $s['items']['images'] ) && is_array( $s['items']['images'] ) ? $s['items']['images'] : array();
-					$out    = array_merge( $out, Html::gallery( array_map( static function ( $row ) {
-						return array( isset( $row['id'] ) ? $row['id'] : 0, isset( $row['url'] ) ? $row['url'] : '' );
-					}, array_filter( $images, 'is_array' ) ) ) );
+					$out    = array_merge(
+						$out,
+						Html::gallery(
+							array_map(
+								static function ( $row ) {
+									return array( isset( $row['id'] ) ? $row['id'] : 0, isset( $row['url'] ) ? $row['url'] : '' );
+								},
+								array_filter( $images, 'is_array' )
+							)
+						)
+					);
 					break;
 				case 'form':
 					$list = array();
@@ -1205,9 +1245,17 @@ final class Builders {
 				case 'et_pb_gallery':
 				case 'vc_gallery':
 				case 'vc_images_carousel':
-					$out = array_merge( $out, Html::gallery( array_map( static function ( $id ) {
-						return array( $id );
-					}, array_filter( explode( ',', $get( 'gallery_ids' ) . $get( 'images' ) ) ) ) ) );
+					$out = array_merge(
+						$out,
+						Html::gallery(
+							array_map(
+								static function ( $id ) {
+									return array( $id );
+								},
+								array_filter( explode( ',', $get( 'gallery_ids' ) . $get( 'images' ) ) )
+							)
+						)
+					);
 					break;
 
 				case 'et_pb_divider':
@@ -1470,9 +1518,12 @@ final class Builders {
 				};
 				$walk( $kids );
 
-				return $kids ? array_map( static function ( $text ) {
-					return array( 'kind' => 'list', 'text' => $text );
-				}, Html::rows( array_filter( $rows, 'strlen' ) ) ) : Html::pieces( $html );
+				return $kids ? array_map(
+					static function ( $text ) {
+						return array( 'kind' => 'list', 'text' => $text );
+					},
+					Html::rows( array_filter( $rows, 'strlen' ) )
+				) : Html::pieces( $html );
 
 			case 'core/buttons':
 				return self::blocks( $kids );

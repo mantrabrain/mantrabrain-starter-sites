@@ -133,9 +133,9 @@ $kit = static function ( $title, $type, $description, $style, $photo, $pages, $m
 
 $kits = array(
 	'business'   => $kit(
-		__( 'Business and consulting', 'blocklify-ai' ),
+		__( 'Business and consulting', 'mantrabrain-starter-sites' ),
 		'business',
-		__( 'For advisers, agencies and offices that win customers with trust.', 'blocklify-ai' ),
+		__( 'For advisers, agencies and offices that win customers with trust.', 'mantrabrain-starter-sites' ),
 		'clear',
 		'business',
 		array(
@@ -146,7 +146,7 @@ $kits = array(
 					$s( 'hero-split', array( 'title' => 'Clear advice for decisions that matter', 'text' => 'We help small and mid-sized companies plan, decide and get things done, with one contact person from the first call to the last invoice.', 'button' => 'Book a first call', 'button_url' => 'page:contact', 'button2' => 'Our services', 'button2_url' => 'page:services', 'photo' => 'lounge' ) ),
 					$s( 'services-cards', array( 'eyebrow' => '', 'title' => 'Where we can help', 'text' => '', 'items' => $items( $service, array( array( 'Strategy', 'Find out where you stand, where you want to go, and what to do first.', 'desk', 'More about strategy', 'page:services' ), array( 'Finance', 'Budgets and reports that you understand without a glossary.', 'flatlay', 'More about finance', 'page:services' ), array( 'Projects', 'We plan the work, keep an eye on dates and tell you early when something changes.', 'studio', 'More about projects', 'page:services' ) ) ) ) ),
 					$s( 'about-split', array( 'eyebrow' => 'About {name}', 'title' => 'You work with people, not with a department', 'text' => 'We are a small office on purpose. Whoever advises you also does the work, knows your numbers and picks up the phone.', 'text2' => '', 'button' => 'Meet us', 'button_url' => 'page:about', 'photo' => 'desk' ) ),
-					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'From first call to result' ), 'soft' ),
+					$s( 'features-steps', array( 'eyebrow' => '', 'title' => 'From first call to result' ), 'soft', true ),
 					$s( 'cta-banner', array( 'title' => 'What is on your desk right now?', 'text' => 'Tell us in a free first call. After half an hour you know whether we are the right people for it.', 'button' => 'Get in touch', 'button_url' => 'page:contact' ) ),
 				),
 				'Advice for small and mid-sized companies: strategy, finance and projects from one contact person.'
@@ -157,7 +157,7 @@ $kits = array(
 				array(
 					$s( 'hero-plain', array( 'title' => 'Services', 'text' => 'Three fields, one team. Choose a single topic or let us look after the whole.' ) ),
 					$s( 'services-list', array( 'eyebrow' => '', 'title' => '', 'items' => $items( $service, array( array( 'Strategy', 'Market, offer, prices: we look at your business from the outside and write down what we would do in your place.', '', '', '' ), array( 'Finance', 'Planning, reports and talks with your bank. You always know how much room you have.', '', '', '' ), array( 'Projects', 'From moving offices to new software: we lead the project until it runs.', '', '', '' ), array( 'Workshops', 'One day, one question, and a plan at the end that everybody has agreed on.', '', '', '' ) ) ) ) ),
-					$s( 'faq-split', array( 'button_url' => 'page:contact' ) ),
+					$s( 'faq-split', array( 'button_url' => 'page:contact' ), '', true ),
 				),
 				'What we do: strategy, finance, projects and workshops.'
 			),
@@ -166,7 +166,7 @@ $kits = array(
 				'About',
 				array(
 					$s( 'hero-plain', array( 'title' => 'About us', 'text' => 'Who we are, and what you can expect when you work with us.' ) ),
-					$s( 'about-columns' ),
+					$s( 'about-columns', array( 'title' => 'We began with one client and a borrowed desk', 'text' => 'Today we are a small team, and we still work the same way: we listen first, we say what we think, and we stay until it works.', 'text2' => 'Most of our clients come because somebody told them about us. That is the best reason we know to do good work.', 'button' => '' ), '', true ),
 					$s( 'team-cards', array(), '', true ),
 					$s( 'cta-split', array( 'title' => 'Come by for a coffee', 'text' => 'The best way to find out if we fit is to meet.', 'button' => 'Contact', 'button_url' => 'page:contact' ) ),
 				)
@@ -175,9 +175,9 @@ $kits = array(
 		)
 	),
 	'restaurant' => $kit(
-		__( 'Restaurant and café', 'blocklify-ai' ),
+		__( 'Restaurant and café', 'mantrabrain-starter-sites' ),
 		'restaurant',
-		__( 'Menu, opening hours and the mood of your place.', 'blocklify-ai' ),
+		__( 'Menu, opening hours and the mood of your place.', 'mantrabrain-starter-sites' ),
 		'kitchen',
 		'restaurant',
 		array(
@@ -204,14 +204,14 @@ $kits = array(
 				),
 				'Our menu: starters, mains and the special of the day.'
 			),
-			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'How a few friends and one stove became this place.' ) ), $s( 'about-split', array( 'photo' => 'spicy', 'button' => '' ) ) ) ),
-			$page( 'contact', 'Contact', array( $form( 'Table', array( 'title' => 'Reserve a table', 'text' => 'We write to you to confirm it. For groups of more than eight, please call us.', 'button' => 'Ask for a table', 'thanks' => 'Thank you. We look into the book and write to you to confirm the table.' ), array( array( 'date', 'Day', true, true ), array( 'clock', 'Time', true, true ), array( 'amount', 'How many people?', true, true ), array( 'tel', 'Phone', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'Is there something you do not eat, or something you need?', false ) ) ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'Do I need a reservation?', 'On weekends it is a good idea. During the week there is usually a free table.' ), array( 'Do you have dishes without meat?', 'Yes, there are always several on the menu.' ), array( 'Can we come with children?', 'Of course. Tell us and we get a high chair ready.' ) ) ) ), 'soft' ) ) ),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'How a few friends and one stove became this place.' ) ), $s( 'about-split', array( 'eyebrow' => '', 'title' => 'It started with Sunday dinners', 'text' => 'We cooked for friends, then for friends of friends. When the living room became too small, we looked for a place with a bigger table.', 'text2' => 'We buy what the market has in the morning and write the menu afterwards. In the evening we are in the kitchen and between the tables ourselves.', 'photo' => 'spicy', 'button' => '' ), '', true ) ) ),
+			$page( 'contact', 'Contact', array( $form( 'Table', array( 'title' => 'Reserve a table', 'text' => 'We write to you to confirm it. For groups of more than eight, please call us.', 'button' => 'Ask for a table', 'thanks' => 'Thank you. We look into the book and write to you to confirm the table.' ), array( array( 'coming', 'Day', true, true ), array( 'clock', 'Time', true, true ), array( 'amount', 'How many people?', true, true ), array( 'tel', 'Phone', false, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'Is there something you do not eat, or something you need?', false ) ) ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'Do I need a reservation?', 'On weekends it is a good idea. During the week there is usually a free table.' ), array( 'Do you have dishes without meat?', 'Yes, there are always several on the menu.' ), array( 'Can we come with children?', 'Of course. Tell us and we get a high chair ready.' ) ) ) ), 'soft' ) ) ),
 		)
 	),
 	'wellness'   => $kit(
-		__( 'Salon and wellness', 'blocklify-ai' ),
+		__( 'Salon and wellness', 'mantrabrain-starter-sites' ),
 		'wellness',
-		__( 'Treatments, prices and an easy way to book.', 'blocklify-ai' ),
+		__( 'Treatments, prices and an easy way to book.', 'mantrabrain-starter-sites' ),
 		'garden',
 		'wellness',
 		array(
@@ -227,14 +227,14 @@ $kits = array(
 				'Hair, skin and massage in a quiet place.'
 			),
 			$page( 'prices', 'Prices', array( $s( 'hero-plain', array( 'title' => 'Treatments and prices', 'text' => 'All prices include advice and a cup of tea.' ) ), $s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Hair', 'items' => $items( $price, array( array( 'Cut', '45 minutes', '$45' ), array( 'Cut and colour', '2 hours', '$110' ), array( 'Care', '30 minutes', '$30' ), array( 'Styling', 'For your special day', '$65' ) ) ) ), '', true ), $s( 'pricing-list', array( 'eyebrow' => '', 'title' => 'Skin and massage', 'items' => $items( $price, array( array( 'Facial', '60 minutes', '$70' ), array( 'Back massage', '30 minutes', '$40' ), array( 'Full massage', '60 minutes', '$75' ), array( 'Hands', '30 minutes', '$25' ) ) ) ), 'soft', true ) ) ),
-			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About us', 'text' => 'A small salon with a lot of calm.' ) ), $s( 'about-split', array( 'photo' => 'corner', 'button' => '' ) ), $s( 'team-cards', array(), 'soft', true ) ) ),
-			$page( 'contact', 'Book', array( $form( 'Visit', array( 'eyebrow' => '', 'title' => 'Book a visit', 'text' => 'Say what you would like and when. We write to you to confirm the time.', 'button' => 'Ask for a visit', 'thanks' => 'Thank you. We will write to you to confirm the day and the time.' ), array( array( 'select', 'What would you like?', true, false, 'Hair<br>Skin<br>Massage<br>Something else' ), array( 'date', 'Which day suits you?', true, true ), array( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'tel', 'Phone', false ), array( 'longtext', 'Anything we should know?', false ) ) ) ) ),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About us', 'text' => 'A small salon with a lot of calm.' ) ), $s( 'about-split', array( 'eyebrow' => '', 'title' => 'We take our time, so that you can, too', 'text' => 'We wanted a place without a waiting room full of people and a clock on the wall. So we take fewer visits a day, and each one gets the time it needs.', 'text2' => 'We use few products and know what is in each of them. If something does not suit you, we tell you, and look for something that does.', 'photo' => 'corner', 'button' => '' ), '', true ), $s( 'team-cards', array(), 'soft', true ) ) ),
+			$page( 'contact', 'Book', array( $form( 'Visit', array( 'eyebrow' => '', 'title' => 'Book a visit', 'text' => 'Say what you would like and when. We write to you to confirm the time.', 'button' => 'Ask for a visit', 'thanks' => 'Thank you. We will write to you to confirm the day and the time.' ), array( array( 'select', 'What would you like?', true, false, 'Hair<br>Skin<br>Massage<br>Something else' ), array( 'coming', 'Which day suits you?', true, true ), array( 'radio', 'What time of day?', false, true, 'Morning<br>Afternoon' ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'tel', 'Phone', false ), array( 'longtext', 'Anything we should know?', false ) ) ) ) ),
 		)
 	),
 	'shop'       => $kit(
-		__( 'Shop with a story', 'blocklify-ai' ),
+		__( 'Shop with a story', 'mantrabrain-starter-sites' ),
 		'store',
-		__( 'For makers and small shops. With WooCommerce or Ambikly your products appear in it.', 'blocklify-ai' ),
+		__( 'For makers and small shops. With WooCommerce or Ambikly your products appear in it.', 'mantrabrain-starter-sites' ),
 		'studio',
 		'shop',
 		array(
@@ -252,14 +252,14 @@ $kits = array(
 				),
 				'Bowls, vases and small things for the home, made in small numbers.'
 			),
-			$page( 'about', 'Our story', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'Who makes these things, and why.' ) ), $s( 'about-photos', array( 'photo' => 'studio', 'photo2' => 'pots' ) ), $s( 'features-steps', array( 'eyebrow' => 'How a piece is made', 'title' => 'Three steps, six weeks', 'items' => $items( $reason, array( array( 'Shape', 'Every piece begins on the wheel.' ), array( 'Dry and fire', 'It rests, then goes into the kiln for the first time.' ), array( 'Glaze', 'Colour comes last, and the fire has the final word.' ) ) ) ), '', true ) ) ),
+			$page( 'about', 'Our story', array( $s( 'hero-plain', array( 'title' => 'Our story', 'text' => 'Who makes these things, and why.' ) ), $s( 'about-photos', array( 'text' => 'The workshop is one bright room with two wheels, a kiln and shelves up to the ceiling. If you come by, you can watch, ask and hold a piece in your hands before you choose it.', 'photo' => 'studio', 'photo2' => 'pots' ), '', true ), $s( 'features-steps', array( 'eyebrow' => 'How a piece is made', 'title' => 'Three steps, six weeks', 'items' => $items( $reason, array( array( 'Shape', 'Every piece begins on the wheel.' ), array( 'Dry and fire', 'It rests, then goes into the kiln for the first time.' ), array( 'Glaze', 'Colour comes last, and the fire has the final word.' ) ) ) ), '', true ) ) ),
 			$page( 'contact', 'Contact', array( $form( 'Question', array( 'title' => 'Ask us', 'text' => 'About a piece, an order or a parcel.' ), array( array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'short', 'Order number, if you have one', false ), array( 'longtext', 'Your question' ) ) ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'How long does delivery take?', 'Write here how long a parcel takes, and to which countries you send.' ), array( 'Can I return something?', 'Write here how returns work in your shop.' ), array( 'Do you make pieces to order?', 'Say whether you do, and how long it takes.' ) ) ) ), 'soft', true ) ) ),
 		)
 	),
 	'portfolio'  => $kit(
-		__( 'Portfolio', 'blocklify-ai' ),
+		__( 'Portfolio', 'mantrabrain-starter-sites' ),
 		'portfolio',
-		__( 'For designers, architects and photographers: the work first, few words.', 'blocklify-ai' ),
+		__( 'For designers, architects and photographers: the work first, few words.', 'mantrabrain-starter-sites' ),
 		'studio',
 		'portfolio',
 		array(
@@ -272,14 +272,14 @@ $kits = array(
 					$s( 'portfolio-feature', array( 'photo' => 'skyline', 'button' => 'Ask about this project', 'button_url' => 'page:contact' ), '', true ),
 				)
 			),
-			$page( 'about', 'About', array( $s( 'about-split', array( 'eyebrow' => 'About', 'title' => 'I like it simple', 'photo' => 'studio', 'button' => '' ) ), $s( 'services-list', array( 'eyebrow' => 'What I do', 'title' => '', 'items' => $items( $service, array( array( 'Design', 'From the first sketch to drawings a builder can work with.', '', '', '' ), array( 'Guidance on site', 'I come by, answer questions and see that it turns out as planned.', '', '', '' ), array( 'Advice', 'Two hours, your floor plan and a pencil.', '', '', '' ) ) ) ), 'soft' ) ) ),
-			$page( 'contact', 'Contact', array( $form( 'Project', array( 'eyebrow' => '', 'title' => 'Tell me about your project', 'text' => 'A few lines are enough. I read everything myself.' ), array( array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What do you have in mind?' ), array( 'date', 'When should it be ready?', false ) ) ) ) ),
+			$page( 'about', 'About', array( $s( 'about-split', array( 'eyebrow' => 'About', 'title' => 'I like it simple', 'text' => 'I plan rooms that are easy to live in: good light, few materials, and a place for everything. What is not needed, I leave out.', 'text2' => 'I work alone and with people I have known for years, on a few projects at a time. So you always talk to the person who draws.', 'photo' => 'studio', 'button' => '' ), '', true ), $s( 'services-list', array( 'eyebrow' => 'What I do', 'title' => '', 'items' => $items( $service, array( array( 'Design', 'From the first sketch to drawings a builder can work with.', '', '', '' ), array( 'Guidance on site', 'I come by, answer questions and see that it turns out as planned.', '', '', '' ), array( 'Advice', 'Two hours, your floor plan and a pencil.', '', '', '' ) ) ) ), 'soft' ) ) ),
+			$page( 'contact', 'Contact', array( $form( 'Project', array( 'eyebrow' => '', 'title' => 'Tell me about your project', 'text' => 'A few lines are enough. I read everything myself.' ), array( array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What do you have in mind?' ), array( 'coming', 'When should it be ready?', false ) ) ) ) ),
 		)
 	),
 	'trades'     => $kit(
-		__( 'Trades and home services', 'blocklify-ai' ),
+		__( 'Trades and home services', 'mantrabrain-starter-sites' ),
 		'trades',
-		__( 'For builders, painters, electricians and cleaners. The phone number is never far.', 'blocklify-ai' ),
+		__( 'For builders, painters, electricians and cleaners. The phone number is never far.', 'mantrabrain-starter-sites' ),
 		'sunny',
 		'trades',
 		array(
@@ -301,9 +301,9 @@ $kits = array(
 		)
 	),
 	'school'     => $kit(
-		__( 'School and courses', 'blocklify-ai' ),
+		__( 'School and courses', 'mantrabrain-starter-sites' ),
 		'education',
-		__( 'Courses, how lessons work, and answers for parents and students.', 'blocklify-ai' ),
+		__( 'Courses, how lessons work, and answers for parents and students.', 'mantrabrain-starter-sites' ),
 		'coast',
 		'school',
 		array(
@@ -319,14 +319,14 @@ $kits = array(
 				'Courses in small groups, for beginners and for those who go on.'
 			),
 			$page( 'courses', 'Courses', array( $s( 'hero-plain', array( 'title' => 'Courses', 'text' => 'All courses begin with a free trial lesson.' ) ), $s( 'pricing-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '', 'items' => $items( array( 'title', 'price', 'period', 'text', 'points', 'button', 'url' ), array( array( 'Beginners', '$120', 'a course', 'Eight evenings', "Up to 10 people\nBook included\nTrial lesson", 'Join', 'page:contact' ), array( 'Next steps', '$150', 'a course', 'Ten evenings', "Up to 8 people\nBook included\nCertificate", 'Join', 'page:contact' ), array( 'One to one', '$35', 'an hour', 'When it suits you', "Your own topic\nOn site or online\nBook single hours", 'Ask', 'page:contact' ) ) ) ), '', true ), $s( 'faq-list', array(), 'soft', true ) ) ),
-			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About the school', 'text' => 'Who teaches here, and what we believe in.' ) ), $s( 'about-split', array( 'photo' => 'classroom', 'button' => '' ) ), $s( 'team-cards', array(), 'soft', true ) ) ),
+			$page( 'about', 'About', array( $s( 'hero-plain', array( 'title' => 'About the school', 'text' => 'Who teaches here, and what we believe in.' ) ), $s( 'about-split', array( 'eyebrow' => '', 'title' => 'Everybody can learn it', 'text' => 'Some people need an example, others a drawing, and some have to try it three times. In a small group there is time for all of them.', 'text2' => 'Our teachers work in the field they teach. They know which parts are hard, because they found them hard themselves.', 'photo' => 'classroom', 'button' => '' ), '', true ), $s( 'team-cards', array(), 'soft', true ) ) ),
 			$page( 'contact', 'Contact', array( $form( 'Course', array( 'title' => 'Ask us or sign up', 'text' => 'By phone, by email or in person before a lesson.' ), array( array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'short', 'Which course is it about?', false ), array( 'longtext', 'Your question' ) ) ) ) ),
 		)
 	),
 	'travel'     => $kit(
-		__( 'Travel and tours', 'blocklify-ai' ),
+		__( 'Travel and tours', 'mantrabrain-starter-sites' ),
 		'travel',
-		__( 'Large photos, tours and an answer to every question before the trip.', 'blocklify-ai' ),
+		__( 'Large photos, tours and an answer to every question before the trip.', 'mantrabrain-starter-sites' ),
 		'night',
 		'travel',
 		array(
@@ -342,14 +342,14 @@ $kits = array(
 				'Guided walks and trips in small groups.'
 			),
 			$page( 'tours', 'Tours', array( $s( 'hero-plain', array( 'title' => 'Tours', 'text' => 'All tours can be booked for a group of your own.' ) ), $s( 'pricing-cards', array( 'eyebrow' => '', 'title' => '', 'text' => '', 'items' => $items( array( 'title', 'price', 'period', 'text', 'points', 'button', 'url' ), array( array( 'Waterfalls', '$90', 'per person', 'One day', "Guide\nLunch\nTransport", 'Ask for a date', 'page:contact' ), array( 'Mountain walk', '$480', 'per person', 'Five days', "Guide\nAll meals\nFour nights", 'Ask for a date', 'page:contact' ), array( 'Along the coast', '$350', 'per person', 'Three days', "Guide\nBreakfast\nTwo nights", 'Ask for a date', 'page:contact' ) ) ) ), '', true ), $s( 'faq-list', array( 'items' => $items( $reason, array( array( 'How fit do I have to be?', 'Say here how far you walk in a day and how steep it is.' ), array( 'What do I have to bring?', 'List the most important things.' ), array( 'What if the weather is bad?', 'Say here when you change the route or the date.' ) ) ) ), 'soft', true ) ) ),
-			$page( 'about', 'About', array( $s( 'about-split', array( 'photo' => 'hills', 'button' => '' ) ), $s( 'team-cards', array( 'title' => 'Your guides' ), 'soft', true ) ) ),
-			$page( 'contact', 'Contact', array( $form( 'Trip', array( 'title' => 'Plan your trip', 'text' => 'Tell us when, how many you are, and what you like.', 'button' => 'Send my wishes', 'thanks' => 'Thank you. We think about it and write to you with a plan.' ), array( array( 'date', 'Day you leave', false, true ), array( 'amount', 'How many people?', true, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What would you like to see and do?' ) ) ) ) ),
+			$page( 'about', 'About', array( $s( 'about-split', array( 'title' => 'We show you the paths we walk ourselves', 'text' => 'We grew up here. We know which path is quiet in the morning, where the view is best, and who makes the soup you will talk about at home.', 'text2' => 'We keep the groups small, pay our guides fairly and leave the places as we found them, so that we can come back.', 'photo' => 'hills', 'button' => '' ), '', true ), $s( 'team-cards', array( 'title' => 'Your guides' ), 'soft', true ) ) ),
+			$page( 'contact', 'Contact', array( $form( 'Trip', array( 'title' => 'Plan your trip', 'text' => 'Tell us when, how many you are, and what you like.', 'button' => 'Send my wishes', 'thanks' => 'Thank you. We think about it and write to you with a plan.' ), array( array( 'coming', 'Day you leave', false, true ), array( 'amount', 'How many people?', true, true ), array( 'person', 'Your name', true, true ), array( 'mail', 'Email', true, true ), array( 'longtext', 'What would you like to see and do?' ) ) ) ) ),
 		)
 	),
 	'landing'    => $kit(
-		__( 'One page for one offer', 'blocklify-ai' ),
+		__( 'One page for one offer', 'mantrabrain-starter-sites' ),
 		'landing',
-		__( 'A single page for a campaign, a product or an event. Your other pages stay as they are.', 'blocklify-ai' ),
+		__( 'A single page for a campaign, a product or an event. Your other pages stay as they are.', 'mantrabrain-starter-sites' ),
 		'cloud',
 		'landing',
 		array(

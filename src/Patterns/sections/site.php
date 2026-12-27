@@ -16,9 +16,9 @@ $bar = static function ( $inner, $t, $justify ) {
 
 return array(
 	'header-bar'     => array(
-		'title'       => __( 'Name left, menu right', 'blocklify-ai' ),
+		'title'       => __( 'Name left, menu right', 'mantrabrain-starter-sites' ),
 		'category'    => 'headers',
-		'description' => __( 'A simple header for block themes.', 'blocklify-ai' ),
+		'description' => __( 'A simple header for block themes.', 'mantrabrain-starter-sites' ),
 		'site_editor' => true,
 		'fields'      => F::buttons( 'Contact', 'page:contact' ),
 		'render'      => static function ( $d, $t ) use ( $bar ) {
@@ -26,9 +26,9 @@ return array(
 		},
 	),
 	'header-center'  => array(
-		'title'       => __( 'Name and menu in the middle', 'blocklify-ai' ),
+		'title'       => __( 'Name and menu in the middle', 'mantrabrain-starter-sites' ),
 		'category'    => 'headers',
-		'description' => __( 'A centred header for block themes.', 'blocklify-ai' ),
+		'description' => __( 'A centred header for block themes.', 'mantrabrain-starter-sites' ),
 		'site_editor' => true,
 		'fields'      => array(),
 		'render'      => static function ( $d, $t ) use ( $bar ) {
@@ -36,9 +36,9 @@ return array(
 		},
 	),
 	'footer-columns' => array(
-		'title'       => __( 'Footer with contact', 'blocklify-ai' ),
+		'title'       => __( 'Footer with contact', 'mantrabrain-starter-sites' ),
 		'category'    => 'footers',
-		'description' => __( 'Name, a sentence, and how to reach you.', 'blocklify-ai' ),
+		'description' => __( 'Name, a sentence, and how to reach you.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
 		'site_editor' => true,
 		'fields'      => array( 'title' => F::text( '{name}' ), 'text' => F::long( '{tagline}' ), 'phone' => F::text( '{phone}' ), 'email' => F::text( '{email}' ), 'address' => F::long( '{address}' ), 'hours' => F::long( '{hours}' ) ),
@@ -55,9 +55,9 @@ return array(
 		},
 	),
 	'footer-simple'  => array(
-		'title'       => __( 'Footer in one line', 'blocklify-ai' ),
+		'title'       => __( 'Footer in one line', 'mantrabrain-starter-sites' ),
 		'category'    => 'footers',
-		'description' => __( 'Only a line in the middle.', 'blocklify-ai' ),
+		'description' => __( 'Only a line in the middle.', 'mantrabrain-starter-sites' ),
 		'site_editor' => true,
 		'fields'      => array( 'text' => F::long( '© {name}' ) ),
 		'render'      => static function ( $d, $t ) {

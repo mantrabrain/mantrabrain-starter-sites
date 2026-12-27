@@ -6,32 +6,32 @@ import { Button, Icon, Notice, Select, Toggle } from './ui.jsx';
 export const partnerWords = {
 	trips: {
 		icon: 'plane',
-		title: __( 'Trips', 'blocklify-ai' ),
+		title: __( 'Trips', 'mantrabrain-starter-sites' ),
 		more: 'yatra tours travel booking destinations',
-		first: __( 'Add your first trip', 'blocklify-ai' ),
-		empty: __( 'There are no trips yet', 'blocklify-ai' ),
-		text: __( 'Add one with its days, dates and price. The page shows it when you come back to this tab.', 'blocklify-ai' ),
-		inMenu: __( 'All trips in the menu', 'blocklify-ai' ),
-		newest: __( 'The newest trip', 'blocklify-ai' ),
-		count: /* translators: %d: number of trips */ __( 'Trips (%d)', 'blocklify-ai' ),
-		page: __( 'All trips', 'blocklify-ai' ),
-		offer: __( 'Trips with dates and booking', 'blocklify-ai' ),
-		about: /* translators: %s: name of a plugin */ __( 'Trips, dates, prices and bookings come from %s, a free plugin from WordPress.org.', 'blocklify-ai' ),
+		first: __( 'Add your first trip', 'mantrabrain-starter-sites' ),
+		empty: __( 'There are no trips yet', 'mantrabrain-starter-sites' ),
+		text: __( 'Add one with its days, dates and price. The page shows it when you come back to this tab.', 'mantrabrain-starter-sites' ),
+		inMenu: __( 'All trips in the menu', 'mantrabrain-starter-sites' ),
+		newest: __( 'The newest trip', 'mantrabrain-starter-sites' ),
+		count: /* translators: %d: number of trips */ __( 'Trips (%d)', 'mantrabrain-starter-sites' ),
+		page: __( 'All trips', 'mantrabrain-starter-sites' ),
+		offer: __( 'Trips with dates and booking', 'mantrabrain-starter-sites' ),
+		about: /* translators: %s: name of a plugin */ __( 'Trips, dates, prices and bookings come from %s, a free plugin from WordPress.org.', 'mantrabrain-starter-sites' ),
 		ways: [ 'trips-opening', 'trips-new', 'trips-deals', 'trips-destinations', 'trips-activities', 'trips-groups', 'trips-search', 'trips-one' ],
 	},
 	courses: {
 		icon: 'graduation-cap',
-		title: __( 'Courses', 'blocklify-ai' ),
+		title: __( 'Courses', 'mantrabrain-starter-sites' ),
 		more: 'sikshya lms lessons quizzes students',
-		first: __( 'Add your first course', 'blocklify-ai' ),
-		empty: __( 'There are no courses yet', 'blocklify-ai' ),
-		text: __( 'Add one with its lessons and price. The page shows it when you come back to this tab.', 'blocklify-ai' ),
-		inMenu: __( 'All courses in the menu', 'blocklify-ai' ),
-		newest: __( 'The newest course', 'blocklify-ai' ),
-		count: /* translators: %d: number of courses */ __( 'Courses (%d)', 'blocklify-ai' ),
-		page: __( 'All courses', 'blocklify-ai' ),
-		offer: __( 'Courses with lessons and quizzes', 'blocklify-ai' ),
-		about: /* translators: %s: name of a plugin */ __( 'Courses, lessons, quizzes and payments come from %s, a free plugin from WordPress.org.', 'blocklify-ai' ),
+		first: __( 'Add your first course', 'mantrabrain-starter-sites' ),
+		empty: __( 'There are no courses yet', 'mantrabrain-starter-sites' ),
+		text: __( 'Add one with its lessons and price. The page shows it when you come back to this tab.', 'mantrabrain-starter-sites' ),
+		inMenu: __( 'All courses in the menu', 'mantrabrain-starter-sites' ),
+		newest: __( 'The newest course', 'mantrabrain-starter-sites' ),
+		count: /* translators: %d: number of courses */ __( 'Courses (%d)', 'mantrabrain-starter-sites' ),
+		page: __( 'All courses', 'mantrabrain-starter-sites' ),
+		offer: __( 'Courses with lessons and quizzes', 'mantrabrain-starter-sites' ),
+		about: /* translators: %s: name of a plugin */ __( 'Courses, lessons, quizzes and payments come from %s, a free plugin from WordPress.org.', 'mantrabrain-starter-sites' ),
 		ways: [ 'courses-opening', 'courses-new', 'courses-free', 'courses-groups', 'courses-one', 'courses-search', 'courses-join', 'courses-levels', 'courses-leaderboard' ],
 	},
 };
@@ -44,7 +44,7 @@ export const emptyPartners = ( doc ) => partnerKinds().filter( ( k ) => ! store.
 /* Where a button may lead, beside pages and shop. */
 export const partnerPlaces = () => [
 	...partnerKinds().map( ( k ) => [ `{${ k }}`, partnerWords[ k ].page ] ),
-	...( partnerKinds().length || store.shop.plugin ? [ [ '{account}', __( 'Account of the visitor', 'blocklify-ai' ) ] ] : [] ),
+	...( partnerKinds().length || store.shop.plugin ? [ [ '{account}', __( 'Account of the visitor', 'mantrabrain-starter-sites' ) ] ] : [] ),
 ];
 
 /* Can people buy here? What only the settings of another plugin can put right. */
@@ -53,9 +53,9 @@ export const saleNotes = ( doc ) => {
 	const has = ( kind ) => doc.pages.some( ( p ) => p.sections.some( isPartner( kind ) ) );
 	const sells = shop.plugin && ( has( 'shop' ) || JSON.stringify( [ doc.pages, doc.header, doc.footer, doc.menu ] ).includes( '{shop}' ) );
 	return [
-		sells && shop.closed && { key: 'closed', kind: 'shop', url: shop.closed, title: __( 'Your shop is not open yet', 'blocklify-ai' ), text: __( 'WooCommerce shows visitors "coming soon" in place of your shop. Only you see the products. Set it to "Live" before you launch.', 'blocklify-ai' ) },
-		...partnerKinds().filter( ( k ) => partners[ k ].clash?.length && ( sells || has( k ) ) ).map( ( k ) => ( { key: 'clash' + k, kind: k, url: partners[ k ].settings, title: __( 'Two carts at one address', 'blocklify-ai' ), text: sprintf( /* translators: 1: name of a plugin, 2: list of addresses such as /cart/ */ __( '%1$s and your shop use the same address: %2$s. Only one of them can open there. Give %1$s another one.', 'blocklify-ai' ), partners[ k ].name, partners[ k ].clash.join( ', ' ) ) } ) ),
-		partners.courses?.closed && doc.pages.some( ( p ) => p.sections.some( ( x ) => x.section === 'courses-join' ) ) && { key: 'join', kind: 'courses', url: partners.courses.closed, title: __( 'Nobody can join yet', 'blocklify-ai' ), text: __( 'Nobody can open an account yet. Allow it with "Anyone can register" in the settings of WordPress.', 'blocklify-ai' ) },
+		sells && shop.closed && { key: 'closed', kind: 'shop', url: shop.closed, title: __( 'Your shop is not open yet', 'mantrabrain-starter-sites' ), text: __( 'WooCommerce shows visitors "coming soon" in place of your shop. Only you see the products. Set it to "Live" before you launch.', 'mantrabrain-starter-sites' ) },
+		...partnerKinds().filter( ( k ) => partners[ k ].clash?.length && ( sells || has( k ) ) ).map( ( k ) => ( { key: 'clash' + k, kind: k, url: partners[ k ].settings, title: __( 'Two carts at one address', 'mantrabrain-starter-sites' ), text: sprintf( /* translators: 1: name of a plugin, 2: list of addresses such as /cart/ */ __( '%1$s and your shop use the same address: %2$s. Only one of them can open there. Give %1$s another one.', 'mantrabrain-starter-sites' ), partners[ k ].name, partners[ k ].clash.join( ', ' ) ) } ) ),
+		partners.courses?.closed && doc.pages.some( ( p ) => p.sections.some( ( x ) => x.section === 'courses-join' ) ) && { key: 'join', kind: 'courses', url: partners.courses.closed, title: __( 'Nobody can join yet', 'mantrabrain-starter-sites' ), text: __( 'Nobody can open an account yet. Allow it with "Anyone can register" in the settings of WordPress.', 'mantrabrain-starter-sites' ) },
 	].filter( Boolean );
 };
 
@@ -90,8 +90,8 @@ export const PickField = ( { label, from, value, onChange } ) => {
 	const list = ( part === 'items' ? data.items : data.choices?.[ part ] ) || [];
 	const known = ! value || list.some( ( x ) => x.id === value );
 	return <Select label={ label } value={ value || 0 } onChange={ ( v ) => onChange( Number( v ) ) } options={ [
-		[ 0, part === 'items' ? partnerWords[ kind ].newest : __( 'All', 'blocklify-ai' ) ],
-		...( known ? [] : [ [ value, sprintf( /* translators: %d: number of something that is not in the list */ __( 'Number %d', 'blocklify-ai' ), value ) ] ] ),
+		[ 0, part === 'items' ? partnerWords[ kind ].newest : __( 'All', 'mantrabrain-starter-sites' ) ],
+		...( known ? [] : [ [ value, sprintf( /* translators: %d: number of something that is not in the list */ __( 'Number %d', 'mantrabrain-starter-sites' ), value ) ] ] ),
 		...list.map( ( x ) => [ x.id, x.name ] ),
 	] } />;
 };
@@ -107,14 +107,14 @@ export const PartnerPanel = ( { kind, doc, change, add } ) => {
 	const menu = doc.header?.data?.links;
 	const url = `{${ kind }}`;
 	return <>
-		{ saleNotes( doc ).filter( ( n ) => n.kind === kind ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'blocklify-ai' ) }</Button> }>{ n.text }</Notice> ) }
+		{ saleNotes( doc ).filter( ( n ) => n.kind === kind ).map( ( n ) => <Notice key={ n.key } kind="warning" action={ <Button small href={ n.url } target="_blank">{ __( 'Settings', 'mantrabrain-starter-sites' ) }</Button> }>{ n.text }</Notice> ) }
 		{ data.total
 			? <Button icon="plus" href={ create.url } target="_blank">{ create.title }</Button>
 			: <div className="bk-soon"><Icon name={ words.icon } /><div><strong>{ words.empty }</strong><p>{ words.text }</p><Button small kind="primary" icon="plus" href={ create.url } target="_blank">{ words.first }</Button></div></div> }
 		{ data.total > 0 && <h3>{ sprintf( words.count, data.total ) }</h3> }
-		{ data.total > 0 && <ul className="bk-products">{ data.items.slice( 0, 12 ).map( ( x ) => <li key={ x.id }>{ x.image ? <img src={ x.image } alt="" loading="lazy" /> : <i><Icon name={ words.icon } size={ 18 } /></i> }<span>{ x.name }<small>{ x.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a trip or a course */ __( 'Edit %s', 'blocklify-ai' ), x.name ) } href={ x.edit } target="_blank" /></li> ) }</ul> }
+		{ data.total > 0 && <ul className="bk-products">{ data.items.slice( 0, 12 ).map( ( x ) => <li key={ x.id }>{ x.image ? <img src={ x.image } alt="" loading="lazy" /> : <i><Icon name={ words.icon } size={ 18 } /></i> }<span>{ x.name }<small>{ x.price }</small></span><Button kind="ghost" small icon="pencil" label={ sprintf( /* translators: %s: name of a trip or a course */ __( 'Edit %s', 'mantrabrain-starter-sites' ), x.name ) } href={ x.edit } target="_blank" /></li> ) }</ul> }
 		<div className="bk-row">{ links.map( ( l ) => <Button key={ l.url } small icon="external-link" href={ l.url } target="_blank">{ l.title }</Button> ) }</div>
-		<h3>{ __( 'Show it on this page', 'blocklify-ai' ) }</h3>
+		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
 		<div className="bk-show">{ words.ways.filter( ( s ) => sectionBySlug[ s ] ).map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 		{ doc.frame === 'own' && menu && <Toggle label={ words.inMenu } checked={ menu.some( ( l ) => l.url === url ) } onChange={ ( on ) => change( ( d ) => {
 			d.header.data.links = on ? [ ...d.header.data.links, { label: words.title, url } ] : d.header.data.links.filter( ( l ) => l.url !== url );
@@ -131,7 +131,7 @@ export const MoreToSell = ( { save } ) => {
 		return null;
 	}
 	return <>
-		<h3>{ __( 'More to offer', 'blocklify-ai' ) }</h3>
+		<h3>{ __( 'More to offer', 'mantrabrain-starter-sites' ) }</h3>
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 		{ rest.map( ( k ) => <div className="bk-soon" key={ k }><Icon name={ partnerWords[ k ].icon } /><div>
 			<strong>{ partnerWords[ k ].offer }</strong>
@@ -145,7 +145,7 @@ export const MoreToSell = ( { save } ) => {
 				} catch ( e ) {
 					setState( { error: e.message } );
 				}
-			} }>{ sprintf( /* translators: %s: name of a plugin */ __( 'Add %s', 'blocklify-ai' ), partners[ k ].name ) }</Button>
+			} }>{ sprintf( /* translators: %s: name of a plugin */ __( 'Add %s', 'mantrabrain-starter-sites' ), partners[ k ].name ) }</Button>
 		</div></div> ) }
 	</>;
 };
@@ -155,7 +155,7 @@ const needs = { tours: 'trips', academy: 'courses' };
 export const needOf = ( kit ) => {
 	const slug = kit.split( ':' ).pop();
 	if ( [ 'shop', 'store' ].includes( slug ) ) {
-		return store.shop.plugin ? null : { name: 'Ambikly', can_install: store.shop.can_install, path: '/shop/install', about: /* translators: %s: name of a plugin */ __( 'Products, cart, checkout and orders come from %s, a free plugin from WordPress.org.', 'blocklify-ai' ) };
+		return store.shop.plugin ? null : { name: 'Ambikly', can_install: store.shop.can_install, path: '/shop/install', about: /* translators: %s: name of a plugin */ __( 'Products, cart, checkout and orders come from %s, a free plugin from WordPress.org.', 'mantrabrain-starter-sites' ) };
 	}
 	const partner = store.partners[ needs[ slug ] ];
 	return ! partner || partner.active ? null : { ...partner, path: `/partners/${ needs[ slug ] }/install`, about: partnerWords[ needs[ slug ] ].about };
@@ -168,7 +168,7 @@ export const KitNeeds = ( { kit, on, set } ) => {
 	return <div className="bk-soon"><Icon name="plug" /><div>
 		<p>{ sprintf( need.about, need.name ) }</p>
 		{ need.can_install
-			? <Toggle label={ sprintf( /* translators: %s: name of a plugin */ __( 'Install %s now', 'blocklify-ai' ), need.name ) } checked={ on } onChange={ set } />
-			: <p className="bk-muted">{ sprintf( /* translators: %s: name of a plugin */ __( 'Ask the administrator of this site to install %s. The website works without it as well.', 'blocklify-ai' ), need.name ) }</p> }
+			? <Toggle label={ sprintf( /* translators: %s: name of a plugin */ __( 'Install %s now', 'mantrabrain-starter-sites' ), need.name ) } checked={ on } onChange={ set } />
+			: <p className="bk-muted">{ sprintf( /* translators: %s: name of a plugin */ __( 'Ask the administrator of this site to install %s. The website works without it as well.', 'mantrabrain-starter-sites' ), need.name ) }</p> }
 	</div></div>;
 };

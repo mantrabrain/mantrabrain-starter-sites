@@ -29,7 +29,7 @@ final class Reader {
 		$url = esc_url_raw( $url, array( 'http', 'https' ) );
 
 		if ( ! wp_http_validate_url( $url ) ) {
-			return new \WP_Error( 'bad_address', __( 'This is not an address of a public website.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'bad_address', __( 'This is not an address of a public website.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$until = microtime( true ) + 25;
@@ -85,14 +85,14 @@ final class Reader {
 
 		if ( is_wp_error( $answer ) ) {
 			/* translators: %s: error */
-			return new \WP_Error( 'not_reached', sprintf( __( 'The website could not be reached: %s', 'blocklify-ai' ), $answer->get_error_message() ), array( 'status' => 502 ) );
+			return new \WP_Error( 'not_reached', sprintf( __( 'The website could not be reached: %s', 'mantrabrain-starter-sites' ), $answer->get_error_message() ), array( 'status' => 502 ) );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $answer );
 
 		if ( 200 !== $code || false === strpos( (string) wp_remote_retrieve_header( $answer, 'content-type' ), 'html' ) ) {
 			/* translators: %d: HTTP status code */
-			return new \WP_Error( 'not_reached', sprintf( __( 'The website did not give a page to read (answer %d). Some sites keep programs out; then copy the text by hand.', 'blocklify-ai' ), $code ), array( 'status' => 502 ) );
+			return new \WP_Error( 'not_reached', sprintf( __( 'The website did not give a page to read (answer %d). Some sites keep programs out; then copy the text by hand.', 'mantrabrain-starter-sites' ), $code ), array( 'status' => 502 ) );
 		}
 
 		$url = $answer['final_url'];

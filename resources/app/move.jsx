@@ -18,7 +18,7 @@ const Compare = ( { site, page } ) => {
 	}, [] );
 	return (
 		<div className="bk-compare">
-			<Choice label={ __( 'Compare', 'blocklify-ai' ) } hideLabel value={ side } onChange={ setSide } options={ [ [ 'new', __( 'In the studio', 'blocklify-ai' ) ], [ 'old', __( 'On your site now', 'blocklify-ai' ) ] ] } />
+			<Choice label={ __( 'Compare', 'mantrabrain-starter-sites' ) } hideLabel value={ side } onChange={ setSide } options={ [ [ 'new', __( 'In the studio', 'mantrabrain-starter-sites' ) ], [ 'old', __( 'On your site now', 'mantrabrain-starter-sites' ) ] ] } />
 			<div className="bk-live" ref={ box } aria-busy={ ready !== src }>
 				<iframe key={ src } ref={ frame } src={ src } title={ page.title } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
 					try {
@@ -44,24 +44,24 @@ const Report = ( { done } ) => {
 	return (
 		<div className="bk-create">
 			<div className="bk-create__main">
-				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/websites" /></header>
+				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/websites" /></header>
 				<div className="bk-create__body">
-					<h1>{ sprintf( /* translators: %d: number */ _n( '%d page is in the studio', '%d pages are in the studio', done.report.length, 'blocklify-ai' ), done.report.length ) }</h1>
-					<p>{ __( 'Your site has not changed. Look through the pages, change what you like, and launch when it is right. Then the new pages can take the place of the old ones, with the same addresses.', 'blocklify-ai' ) }</p>
-					{ lost ? <Notice>{ sprintf( /* translators: %d: number */ _n( 'On %d page something could not come along. It is listed below, so you can add it again.', 'On %d pages something could not come along. It is listed below, so you can add it again.', lost, 'blocklify-ai' ), lost ) }</Notice> : <Notice kind="success">{ __( 'All texts, photos and buttons came along.', 'blocklify-ai' ) }</Notice> }
-					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design.', 'blocklify-ai' ), done.fonts.join( ', ' ) ) }</Notice> }
+					<h1>{ sprintf( /* translators: %d: number */ _n( '%d page is in the studio', '%d pages are in the studio', done.report.length, 'mantrabrain-starter-sites' ), done.report.length ) }</h1>
+					<p>{ __( 'Your site has not changed. Look through the pages, change what you like, and launch when it is right. Then the new pages can take the place of the old ones, with the same addresses.', 'mantrabrain-starter-sites' ) }</p>
+					{ lost ? <Notice>{ sprintf( /* translators: %d: number */ _n( 'On %d page something could not come along. It is listed below, so you can add it again.', 'On %d pages something could not come along. It is listed below, so you can add it again.', lost, 'mantrabrain-starter-sites' ), lost ) }</Notice> : <Notice kind="success">{ __( 'All texts, photos and buttons came along.', 'mantrabrain-starter-sites' ) }</Notice> }
+					{ done.fonts.length > 0 && <Notice>{ sprintf( /* translators: %s: names of fonts */ __( 'Your site uses the font %s, which does not come with Blocklify. You can upload it in the studio under Design.', 'mantrabrain-starter-sites' ), done.fonts.join( ', ' ) ) }</Notice> }
 					<ul className="bk-moved">{ done.report.map( ( p ) => (
 						<li key={ p.id } className={ p.id === at ? 'is-on' : '' }>
 							<button type="button" aria-pressed={ p.id === at } onClick={ () => setAt( p.id ) }>
 								<Icon name={ p.left.length || ! p.sections ? 'info' : 'check' } />
-								<span><strong>{ p.title }</strong><small>{ p.sections ? sprintf( /* translators: %d: number */ _n( '%d section', '%d sections', p.sections, 'blocklify-ai' ), p.sections ) : __( 'Nothing on it could be read', 'blocklify-ai' ) }</small></span>
+								<span><strong>{ p.title }</strong><small>{ p.sections ? sprintf( /* translators: %d: number */ _n( '%d section', '%d sections', p.sections, 'mantrabrain-starter-sites' ), p.sections ) : __( 'Nothing on it could be read', 'mantrabrain-starter-sites' ) }</small></span>
 							</button>
-							<a href={ p.url } target="_blank" rel="noreferrer">{ __( 'Old page', 'blocklify-ai' ) }<Icon name="external-link" size={ 14 } /></a>
-							{ p.left.length > 0 && <p>{ sprintf( /* translators: %s: list of things */ __( 'Not brought along: %s', 'blocklify-ai' ), p.left.join( ', ' ) ) }</p> }
+							<a href={ p.url } target="_blank" rel="noreferrer">{ __( 'Old page', 'mantrabrain-starter-sites' ) }<Icon name="external-link" size={ 14 } /></a>
+							{ p.left.length > 0 && <p>{ sprintf( /* translators: %s: list of things */ __( 'Not brought along: %s', 'mantrabrain-starter-sites' ), p.left.join( ', ' ) ) }</p> }
 						</li>
 					) ) }</ul>
 				</div>
-				<footer><Button kind="primary" iconEnd="arrow-right" onClick={ () => go( 'studio/' + done.site.id ) }>{ __( 'Open in the studio', 'blocklify-ai' ) }</Button></footer>
+				<footer><Button kind="primary" iconEnd="arrow-right" onClick={ () => go( 'studio/' + done.site.id ) }>{ __( 'Open in the studio', 'mantrabrain-starter-sites' ) }</Button></footer>
 			</div>
 			<div className="bk-create__side"><Compare site={ done.site.id } page={ now } /></div>
 		</div>
@@ -112,41 +112,41 @@ export const FromPages = () => {
 	return (
 		<div className="bk-create is-single">
 			<div className="bk-create__main">
-				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" /></header>
+				<header><Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" /></header>
 				<div className="bk-create__body">
-					<h1>{ __( 'Bring your own pages', 'blocklify-ai' ) }</h1>
-					<p>{ __( 'Choose pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. Their texts, photos, buttons, columns and colors come into the studio as sections you can change. Your site stays as it is until you launch.', 'blocklify-ai' ) }</p>
+					<h1>{ __( 'Bring your own pages', 'mantrabrain-starter-sites' ) }</h1>
+					<p>{ __( 'Choose pages made with Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. Their texts, photos, buttons, columns and colors come into the studio as sections you can change. Your site stays as it is until you launch.', 'mantrabrain-starter-sites' ) }</p>
 					{ ! data && ! error && <Spinner /> }
-					{ error && <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
-					{ data && ! pages.length && <Empty icon="file-text" title={ __( 'There are no pages to bring', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/new/design">{ __( 'Start with a design', 'blocklify-ai' ) }</Button> }>{ __( 'Empty pages, the cart and the like, and pages that come from the studio already are not listed.', 'blocklify-ai' ) }</Empty> }
+					{ error && <Notice kind="error" action={ <Button small onClick={ load }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ error }</Notice> }
+					{ data && ! pages.length && <Empty icon="file-text" title={ __( 'There are no pages to bring', 'mantrabrain-starter-sites' ) } action={ <Button kind="primary" href="#/new/design">{ __( 'Start with a design', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Empty pages, the cart and the like, and pages that come from the studio already are not listed.', 'mantrabrain-starter-sites' ) }</Empty> }
 					{ pages.length > 0 && <>
-						{ pages.length > 8 && <Text type="search" label={ __( 'Find a page', 'blocklify-ai' ) } value={ words } onChange={ setWords } /> }
+						{ pages.length > 8 && <Text type="search" label={ __( 'Find a page', 'mantrabrain-starter-sites' ) } value={ words } onChange={ setWords } /> }
 						<div className="bk-movelist">
 							<label className="bk-movelist__all"><input type="checkbox" checked={ all } onChange={ () => {
 								const ids = shown.map( ( p ) => p.id );
 								setPicked( all ? chosen.filter( ( id ) => ! ids.includes( id ) ) : [ ...new Set( [ ...chosen, ...ids ] ) ] );
-							} } />{ __( 'All', 'blocklify-ai' ) }<span>{ sprintf( /* translators: 1: number chosen, 2: number of all */ __( '%1$d of %2$d chosen', 'blocklify-ai' ), chosen.length, pages.length ) }</span></label>
+							} } />{ __( 'All', 'mantrabrain-starter-sites' ) }<span>{ sprintf( /* translators: 1: number chosen, 2: number of all */ __( '%1$d of %2$d chosen', 'mantrabrain-starter-sites' ), chosen.length, pages.length ) }</span></label>
 							<ul>{ shown.map( ( p ) => (
 								<li key={ p.id }>
 									<label>
 										<input type="checkbox" checked={ chosen.includes( p.id ) } onChange={ ( e ) => setPicked( e.target.checked ? [ ...chosen, p.id ] : chosen.filter( ( id ) => id !== p.id ) ) } />
 										<strong>{ p.title }</strong>
-										{ p.front && <Badge kind="info">{ __( 'Front page', 'blocklify-ai' ) }</Badge> }
-										{ p.status !== 'publish' && <Badge>{ p.status === 'private' ? __( 'Private', 'blocklify-ai' ) : __( 'Draft', 'blocklify-ai' ) }</Badge> }
-										{ p.locked && <Badge>{ __( 'With a password', 'blocklify-ai' ) }</Badge> }
+										{ p.front && <Badge kind="info">{ __( 'Front page', 'mantrabrain-starter-sites' ) }</Badge> }
+										{ p.status !== 'publish' && <Badge>{ p.status === 'private' ? __( 'Private', 'mantrabrain-starter-sites' ) : __( 'Draft', 'mantrabrain-starter-sites' ) }</Badge> }
+										{ p.locked && <Badge>{ __( 'With a password', 'mantrabrain-starter-sites' ) }</Badge> }
 										<span>{ p.builder }</span>
 									</label>
-									<a href={ p.url } target="_blank" rel="noreferrer" aria-label={ sprintf( /* translators: %s: title of a page */ __( 'Open %s in a new tab', 'blocklify-ai' ), p.title ) }><Icon name="external-link" size={ 16 } /></a>
+									<a href={ p.url } target="_blank" rel="noreferrer" aria-label={ sprintf( /* translators: %s: title of a page */ __( 'Open %s in a new tab', 'mantrabrain-starter-sites' ), p.title ) }><Icon name="external-link" size={ 16 } /></a>
 								</li>
 							) ) }</ul>
-							{ ! shown.length && <p className="bk-muted">{ __( 'No page with these words.', 'blocklify-ai' ) }</p> }
+							{ ! shown.length && <p className="bk-muted">{ __( 'No page with these words.', 'mantrabrain-starter-sites' ) }</p> }
 						</div>
-						{ home && <Choice label={ __( 'Header and footer', 'blocklify-ai' ) } value={ frame } onChange={ setFrame } options={ [ [ 'theme', __( 'Keep the ones of my theme', 'blocklify-ai' ) ], [ 'own', __( 'New ones from the studio', 'blocklify-ai' ) ] ] } help={ frame === 'own' ? __( 'You get a header with your menu and a footer, and design both in the studio.', 'blocklify-ai' ) : __( 'Your pages stay between the header and footer you have now. You can change this in the studio at any time.', 'blocklify-ai' ) } /> }
-						{ over && <Notice kind="error">{ sprintf( /* translators: %d: number */ __( 'Up to %d pages can come along at once. Bring the others as a second website.', 'blocklify-ai' ), data.most ) }</Notice> }
+						{ home && <Choice label={ __( 'Header and footer', 'mantrabrain-starter-sites' ) } value={ frame } onChange={ setFrame } options={ [ [ 'theme', __( 'Keep the ones of my theme', 'mantrabrain-starter-sites' ) ], [ 'own', __( 'New ones from the studio', 'mantrabrain-starter-sites' ) ] ] } help={ frame === 'own' ? __( 'You get a header with your menu and a footer, and design both in the studio.', 'mantrabrain-starter-sites' ) : __( 'Your pages stay between the header and footer you have now. You can change this in the studio at any time.', 'mantrabrain-starter-sites' ) } /> }
+						{ over && <Notice kind="error">{ sprintf( /* translators: %d: number */ __( 'Up to %d pages can come along at once. Bring the others as a second website.', 'mantrabrain-starter-sites' ), data.most ) }</Notice> }
 					</> }
 					{ failed && <Notice kind="error">{ failed }</Notice> }
 				</div>
-				{ pages.length > 0 && <footer><Button kind="primary" busy={ busy } disabled={ ! chosen.length || over } onClick={ start }>{ sprintf( /* translators: %d: number */ _n( 'Bring %d page', 'Bring %d pages', chosen.length, 'blocklify-ai' ), chosen.length ) }</Button></footer> }
+				{ pages.length > 0 && <footer><Button kind="primary" busy={ busy } disabled={ ! chosen.length || over } onClick={ start }>{ sprintf( /* translators: %d: number */ _n( 'Bring %d page', 'Bring %d pages', chosen.length, 'mantrabrain-starter-sites' ), chosen.length ) }</Button></footer> }
 			</div>
 		</div>
 	);

@@ -21,10 +21,10 @@ final class Wxr {
 	 * @return array|\WP_Error url, terms, posts.
 	 */
 	public static function parse( $xml ) {
-		$bad = new \WP_Error( 'bad_export', __( 'The content file of this site could not be read.', 'blocklify-ai' ) );
+		$bad = new \WP_Error( 'bad_export', __( 'The content file of this site could not be read.', 'mantrabrain-starter-sites' ) );
 
 		if ( ! class_exists( 'SimpleXMLElement' ) ) {
-			return new \WP_Error( 'no_xml', __( 'Your server has no SimpleXML extension for PHP. Ask your host to switch it on.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_xml', __( 'Your server has no SimpleXML extension for PHP. Ask your host to switch it on.', 'mantrabrain-starter-sites' ) );
 		}
 
 		// A document type is never part of an export, but could be used to read files of the server. It can only stand before the first element.

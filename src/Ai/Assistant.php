@@ -60,7 +60,7 @@ final class Assistant {
 		$wish = mb_substr( Text::lines( $wish ), 0, 2000 );
 
 		if ( '' === $wish && ! $is_review ) {
-			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_wish', __( 'Say what should change.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$kinds = array_merge( array( '' ), array_keys( self::kinds() ), array( 'name', 'tagline', 'phone', 'email', 'address', 'hours' ) );
@@ -130,7 +130,7 @@ final class Assistant {
 		$say = mb_substr( Text::lines( $data['say'] ), 0, 2000 );
 
 		if ( '' === $say && ! $steps ) {
-			return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Nothing was changed. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Nothing was changed. Try to say it in other words.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 		}
 
 		return array(

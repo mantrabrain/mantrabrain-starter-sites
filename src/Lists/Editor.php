@@ -62,9 +62,12 @@ final class Editor {
 				'id'     => $id,
 				'many'   => $list['many'],
 				'group'  => $list['group'],
-				'groups' => array_map( static function ( $term ) {
-					return array( 'id' => $term->term_id, 'name' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) );
-				}, is_array( $terms ) ? $terms : array() ),
+				'groups' => array_map(
+					static function ( $term ) {
+						return array( 'id' => $term->term_id, 'name' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) );
+					},
+					is_array( $terms ) ? $terms : array()
+				),
 				'fields' => $fields,
 				'orders' => (object) Block::orders( $list ),
 				'url'    => Lists::url( $list ),
@@ -111,14 +114,14 @@ final class Editor {
 		wp_enqueue_media();
 		wp_enqueue_style( 'wp-components' );
 		wp_enqueue_script( 'blocklify-ai-list-fields', plugins_url( 'assets/list-fields.js', BLOCKLIFY_AI_FILE ), $needs, App::version( 'assets/list-fields.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-list-fields', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_set_script_translations( 'blocklify-ai-list-fields', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
 		wp_add_inline_script(
 			'blocklify-ai-list-fields',
 			'window.blocklifyAiEntry=' . wp_json_encode(
 				array(
 					'type'     => Lists::type( $list['id'] ),
 					/* translators: %s: what one entry of a list is called, for example Property */
-					'title'    => sprintf( __( '%s: facts', 'blocklify-ai' ), $list['one'] ),
+					'title'    => sprintf( __( '%s: facts', 'mantrabrain-starter-sites' ), $list['one'] ),
 					'fields'   => $fields,
 					'values'   => (object) $values,
 					'images'   => (object) $images,
@@ -188,10 +191,10 @@ final class Editor {
 	public static function state( $states, $post ) {
 		if ( Lists::of_type( $post->post_type ) ) {
 			if ( get_post_meta( $post->ID, Entries::SAMPLE, true ) ) {
-				$states['bk_sample'] = __( 'Sample', 'blocklify-ai' );
+				$states['bk_sample'] = __( 'Sample', 'mantrabrain-starter-sites' );
 			}
 			if ( get_post_meta( $post->ID, Entries::STAR, true ) ) {
-				$states['bk_star'] = __( 'Recommended', 'blocklify-ai' );
+				$states['bk_star'] = __( 'Recommended', 'mantrabrain-starter-sites' );
 			}
 		}
 

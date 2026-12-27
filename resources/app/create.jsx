@@ -49,11 +49,11 @@ const Frame = ( { children, step, steps, onBack, next, side } ) => {
 	return <div className="bk-create">
 		<div className="bk-create__main">
 			<header>
-				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+				<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
 				<ol className="bk-stages">{ steps.map( ( s, i ) => <li key={ s } aria-current={ i === step ? 'step' : undefined } className={ i < step ? 'is-done' : '' }>{ s }</li> ) }</ol>
 			</header>
 			<div className="bk-create__body" ref={ body }>{ children }</div>
-			<footer>{ onBack && <Button icon="arrow-left" onClick={ onBack }>{ __( 'Back', 'blocklify-ai' ) }</Button> }{ next }</footer>
+			<footer>{ onBack && <Button icon="arrow-left" onClick={ onBack }>{ __( 'Back', 'mantrabrain-starter-sites' ) }</Button> }{ next }</footer>
 		</div>
 		<div className="bk-create__side">{ side }</div>
 	</div>;
@@ -99,7 +99,7 @@ const LivePreview = ( { kit, facts, look } ) => {
 	}, [] );
 	return (
 		<div className="bk-live" ref={ box } aria-busy={ ready !== kit }>
-			<iframe key={ kit } ref={ frame } src={ previewUrl( 'starter:' + kit ) } title={ __( 'Preview of your website', 'blocklify-ai' ) } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
+			<iframe key={ kit } ref={ frame } src={ previewUrl( 'starter:' + kit ) } title={ __( 'Preview of your website', 'mantrabrain-starter-sites' ) } tabIndex="-1" style={ { transform: `scale(${ scale })`, height: 100 / scale + '%' } } onLoad={ () => {
 				frame.current.contentDocument?.addEventListener( 'click', ( e ) => e.preventDefault(), true );
 				apply();
 				setReady( kit );
@@ -117,11 +117,11 @@ const Swatch = ( { look, on, pick } ) => {
 			<input type="radio" name="bk-look" checked={ on } onChange={ pick } />
 			<b style={ { fontFamily: font?.stack, fontWeight: look.styles.heading_weight } }>{ look.title }</b>
 			<span>{ [ c.primary, c.dark, c.soft, c.line ].map( ( x, i ) => <i key={ i } style={ { background: x } } /> ) }</span>
-			<em style={ { background: c.primary, color: c[ 'on-primary' ], borderRadius: Math.min( 20, look.styles.button_radius ) } }>{ __( 'Button', 'blocklify-ai' ) }</em>
+			<em style={ { background: c.primary, color: c[ 'on-primary' ], borderRadius: Math.min( 20, look.styles.button_radius ) } }>{ __( 'Button', 'mantrabrain-starter-sites' ) }</em>
 		</label>
 	);
 };
-export const Looks = ( { value, onPick } ) => <div className="bk-looks" role="radiogroup" aria-label={ __( 'Look', 'blocklify-ai' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
+export const Looks = ( { value, onPick } ) => <div className="bk-looks" role="radiogroup" aria-label={ __( 'Look', 'mantrabrain-starter-sites' ) }>{ boot.looks.map( ( l ) => <Swatch key={ l.id } look={ l } on={ value === l.id } pick={ () => onPick( l ) } /> ) }</div>;
 
 /* Fonts of the looks, for their names in the list. */
 export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).flatMap( ( f ) => ( f.own ? f.files : [ { url: f.file, weight: 'all' } ] ).map( ( x ) => `@font-face{font-family:"BK ${ f.title }";src:url("${ x.url }") format("woff2");font-weight:${ x.weight === 'all' ? '100 900' : x.weight };font-display:swap}` ) ).join( '' ) }</style>;
@@ -129,13 +129,13 @@ export const FontFaces = () => <style>{ boot.fonts.filter( ( f ) => f.file ).fla
 export const FactFields = ( { facts, onChange, only } ) => {
 	const set = ( name ) => ( v ) => onChange( { ...facts, [ name ]: v } );
 	const fields = {
-		name: { label: __( 'Name of the business', 'blocklify-ai' ), autoComplete: 'organization' },
-		tagline: { label: __( 'What you do, in a few words', 'blocklify-ai' ), placeholder: __( 'Bread and cakes from Patan', 'blocklify-ai' ) },
-		phone: { label: __( 'Phone', 'blocklify-ai' ), type: 'tel', autoComplete: 'tel' },
-		email: { label: __( 'Email for visitors', 'blocklify-ai' ), type: 'email', autoComplete: 'email' },
-		address: { label: __( 'Address', 'blocklify-ai' ), long: true, rows: 2 },
-		hours: { label: __( 'Opening hours', 'blocklify-ai' ), long: true, rows: 2, placeholder: __( 'Monday to Friday, 9 to 17', 'blocklify-ai' ) },
-		shop: { label: __( 'Address of your shop page', 'blocklify-ai' ), type: 'url', placeholder: 'https://' },
+		name: { label: __( 'Name of the business', 'mantrabrain-starter-sites' ), autoComplete: 'organization' },
+		tagline: { label: __( 'What you do, in a few words', 'mantrabrain-starter-sites' ), placeholder: __( 'Bread and cakes from Patan', 'mantrabrain-starter-sites' ) },
+		phone: { label: __( 'Phone', 'mantrabrain-starter-sites' ), type: 'tel', autoComplete: 'tel' },
+		email: { label: __( 'Email for visitors', 'mantrabrain-starter-sites' ), type: 'email', autoComplete: 'email' },
+		address: { label: __( 'Address', 'mantrabrain-starter-sites' ), long: true, rows: 2 },
+		hours: { label: __( 'Opening hours', 'mantrabrain-starter-sites' ), long: true, rows: 2, placeholder: __( 'Monday to Friday, 9 to 17', 'mantrabrain-starter-sites' ) },
+		shop: { label: __( 'Address of your shop page', 'mantrabrain-starter-sites' ), type: 'url', placeholder: 'https://' },
 	};
 	return ( only || Object.keys( fields ) ).map( ( name ) => <Text key={ name } { ...fields[ name ] } value={ facts[ name ] || '' } onChange={ set( name ) } /> );
 };
@@ -158,17 +158,17 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 		}
 	};
 	return (
-		<details className="bk-more"><summary>{ __( 'I have a website already', 'blocklify-ai' ) }</summary><form className="bk-bring" onSubmit={ read }>
-			<Text label={ __( 'Its address', 'blocklify-ai' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'blocklify-ai' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'blocklify-ai' ) } />
-			<Button type="submit" small icon="download" busy={ state.busy } disabled={ ! url.trim() }>{ __( 'Bring it over', 'blocklify-ai' ) }</Button>
+		<details className="bk-more"><summary>{ __( 'I have a website already', 'mantrabrain-starter-sites' ) }</summary><form className="bk-bring" onSubmit={ read }>
+			<Text label={ __( 'Its address', 'mantrabrain-starter-sites' ) } value={ url } onChange={ setUrl } placeholder="example.com" inputMode="url" help={ onText ? __( 'Its facts and texts are read, so that you need not type them again.', 'mantrabrain-starter-sites' ) : __( 'Name, phone, address and networks are read from it, so that you need not type them again.', 'mantrabrain-starter-sites' ) } />
+			<Button type="submit" small icon="download" busy={ state.busy } disabled={ ! url.trim() }>{ __( 'Bring it over', 'mantrabrain-starter-sites' ) }</Button>
 			{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			{ state.taken && ( state.taken.length || state.pages.length
 				? <Notice kind="success">{ [
-					state.taken.length && sprintf( /* translators: %s: list such as "name, phone" */ __( 'Found: %s.', 'blocklify-ai' ), factList( state.taken ) ),
-					onText && state.pages.length && sprintf( /* translators: %s: list of pages */ __( 'Texts read from: %s.', 'blocklify-ai' ), state.pages.join( ', ' ) ),
-					__( 'Look over it below.', 'blocklify-ai' ),
+					state.taken.length && sprintf( /* translators: %s: list such as "name, phone" */ __( 'Found: %s.', 'mantrabrain-starter-sites' ), factList( state.taken ) ),
+					onText && state.pages.length && sprintf( /* translators: %s: list of pages */ __( 'Texts read from: %s.', 'mantrabrain-starter-sites' ), state.pages.join( ', ' ) ),
+					__( 'Look over it below.', 'mantrabrain-starter-sites' ),
 				].filter( Boolean ).join( ' ' ) }</Notice>
-				: <Notice kind="warning">{ __( 'The page could be opened, but nothing useful stands in it. Some websites build their page only in the browser.', 'blocklify-ai' ) }</Notice> ) }
+				: <Notice kind="warning">{ __( 'The page could be opened, but nothing useful stands in it. Some websites build their page only in the browser.', 'mantrabrain-starter-sites' ) }</Notice> ) }
 		</form></details>
 	);
 };
@@ -186,9 +186,9 @@ export const Create = ( { args } ) => {
 	}
 	return (
 		<div className="bk-create is-choice">
-			<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+			<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
 			<Logo />
-			<h1>{ __( 'How do you want to begin?', 'blocklify-ai' ) }</h1>
+			<h1>{ __( 'How do you want to begin?', 'mantrabrain-starter-sites' ) }</h1>
 			<Ways />
 			<EmptyStart />
 		</div>
@@ -208,12 +208,12 @@ const EmptyStart = () => {
 				setError( e.message );
 				setBusy( false );
 			}
-		} }>{ __( 'Or begin with an empty page', 'blocklify-ai' ) }</Button>
+		} }>{ __( 'Or begin with an empty page', 'mantrabrain-starter-sites' ) }</Button>
 		{ error && <Notice kind="error">{ error }</Notice> }
 	</>;
 };
 
-const steps = [ __( 'What', 'blocklify-ai' ), __( 'Who', 'blocklify-ai' ), __( 'Look', 'blocklify-ai' ) ];
+const steps = [ __( 'What', 'mantrabrain-starter-sites' ), __( 'Who', 'mantrabrain-starter-sites' ), __( 'Look', 'mantrabrain-starter-sites' ) ];
 
 const FromDesign = ( { preset } ) => {
 	const [ { list, error: loadError } ] = useStarter();
@@ -258,19 +258,19 @@ const FromDesign = ( { preset } ) => {
 						setFacts( { ...facts, tagline: about.trim()[ 0 ].toUpperCase() + about.trim().slice( 1 ) } );
 					}
 					setStep( step + 1 );
-				} } disabled={ ! list && ! preset }>{ __( 'Next', 'blocklify-ai' ) }</Button>
-				: <Button kind="primary" iconEnd="arrow-right" busy={ state.busy } onClick={ make }>{ __( 'Open my website', 'blocklify-ai' ) }</Button> }
+				} } disabled={ ! list && ! preset }>{ __( 'Next', 'mantrabrain-starter-sites' ) }</Button>
+				: <Button kind="primary" iconEnd="arrow-right" busy={ state.busy } onClick={ make }>{ __( 'Open my website', 'mantrabrain-starter-sites' ) }</Button> }
 			side={ <LivePreview kit={ kit } facts={ facts } look={ look } /> }
 		>
 			<FontFaces />
 			{ step === 0 && <>
-				<h1>{ __( 'What is your website about?', 'blocklify-ai' ) }</h1>
+				<h1>{ __( 'What is your website about?', 'mantrabrain-starter-sites' ) }</h1>
 				{ loadError && ! kits.length && <Notice kind="warning">{ loadError }</Notice> }
 				<Kinds kits={ kits } loading={ ! list } value={ kit } onPick={ setKit } text={ about } onText={ setAbout } />
 			</> }
 			{ step === 1 && <>
-				<h1>{ __( 'Who are you?', 'blocklify-ai' ) }</h1>
-				<p>{ __( 'You write this once, and it stands everywhere on your site. Leave empty what you do not want to show.', 'blocklify-ai' ) }</p>
+				<h1>{ __( 'Who are you?', 'mantrabrain-starter-sites' ) }</h1>
+				<p>{ __( 'You write this once, and it stands everywhere on your site. Leave empty what you do not want to show.', 'mantrabrain-starter-sites' ) }</p>
 				<BringOver facts={ facts } setFacts={ ( f, s ) => {
 					setFacts( f );
 					setSocials( s );
@@ -278,10 +278,10 @@ const FromDesign = ( { preset } ) => {
 				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name', 'tagline', 'phone', 'email', 'address', 'hours' ] } />
 			</> }
 			{ step === 2 && <>
-				<h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1>
-				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'blocklify-ai' ) }</p>
+				<h1>{ __( 'How should it look?', 'mantrabrain-starter-sites' ) }</h1>
+				<p>{ __( 'Colours, fonts and corners in one click. Later you can change each of them.', 'mantrabrain-starter-sites' ) }</p>
 				<Looks value={ look || chosen?.look } onPick={ ( l ) => setLook( l.id ) } />
-				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'blocklify-ai' ), chosen.pages.join( ', ' ) ) }</p> }
+				{ chosen && <p className="bk-muted">{ sprintf( /* translators: %s: list of pages */ __( 'Your website begins with these pages: %s.', 'mantrabrain-starter-sites' ), chosen.pages.join( ', ' ) ) }</p> }
 				<KitNeeds kit={ kit } on={ add } set={ setAdd } />
 				{ state.error && <Notice kind="error">{ state.error }</Notice> }
 			</> }
@@ -289,7 +289,7 @@ const FromDesign = ( { preset } ) => {
 	);
 };
 
-const aiSteps = [ __( 'Describe', 'blocklify-ai' ), __( 'Plan', 'blocklify-ai' ), __( 'Look', 'blocklify-ai' ), __( 'Write', 'blocklify-ai' ) ];
+const aiSteps = [ __( 'Describe', 'mantrabrain-starter-sites' ), __( 'Plan', 'mantrabrain-starter-sites' ), __( 'Look', 'mantrabrain-starter-sites' ), __( 'Write', 'mantrabrain-starter-sites' ) ];
 
 const FromAi = () => {
 	const { ai } = useStore();
@@ -321,13 +321,13 @@ const FromAi = () => {
 	if ( ! ai.ready ) {
 		return (
 			<div className="bk-create is-choice">
-				<Button kind="ghost" icon="x" label={ __( 'Close', 'blocklify-ai' ) } href="#/" />
+				<Button kind="ghost" icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } href="#/" />
 				<i className="bk-create__mark"><Icon name="sparkles" size={ 26 } /></i>
-				<h1>{ __( 'The AI needs a provider first', 'blocklify-ai' ) }</h1>
-				<p>{ __( 'Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'blocklify-ai' ) }</p>
+				<h1>{ __( 'The AI needs a provider first', 'mantrabrain-starter-sites' ) }</h1>
+				<p>{ __( 'Blocklify works with your own account at an AI service, so that you decide what it costs. Everything else works without it.', 'mantrabrain-starter-sites' ) }</p>
 				<div className="bk-row">
-					{ boot.can.manage ? <Button kind="primary" href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> : <Notice>{ __( 'Ask an administrator of this site to set one up.', 'blocklify-ai' ) }</Notice> }
-					<Button href="#/new/design">{ __( 'Start with a design instead', 'blocklify-ai' ) }</Button>
+					{ boot.can.manage ? <Button kind="primary" href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</Button> : <Notice>{ __( 'Ask an administrator of this site to set one up.', 'mantrabrain-starter-sites' ) }</Notice> }
+					<Button href="#/new/design">{ __( 'Start with a design instead', 'mantrabrain-starter-sites' ) }</Button>
 				</div>
 			</div>
 		);
@@ -398,10 +398,10 @@ const FromAi = () => {
 		setPlan( { ...plan, pages: list } );
 	};
 	const next = [
-		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ ( brief.about.trim().length < 15 && brief.old.length < 200 ) || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'blocklify-ai' ) }</Button>,
-		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'blocklify-ai' ) }</Button>,
-		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'blocklify-ai' ), plan.pages.length ) : '' }</Button>,
-		( state.error || state.paused ) && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ state.paused ? __( 'Go on writing', 'blocklify-ai' ) : __( 'Try again', 'blocklify-ai' ) }</Button>,
+		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } disabled={ ( brief.about.trim().length < 15 && brief.old.length < 200 ) || ! facts.name } onClick={ makePlan }>{ __( 'Make a plan', 'mantrabrain-starter-sites' ) }</Button>,
+		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'mantrabrain-starter-sites' ) }</Button>,
+		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'mantrabrain-starter-sites' ), plan.pages.length ) : '' }</Button>,
+		( state.error || state.paused ) && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ state.paused ? __( 'Go on writing', 'mantrabrain-starter-sites' ) : __( 'Try again', 'mantrabrain-starter-sites' ) }</Button>,
 	][ step ];
 
 	return (
@@ -410,47 +410,47 @@ const FromAi = () => {
 			setStep( step - 1 );
 		} : null } next={ next } side={ step === 2 ? <LivePreview kit="any:business" facts={ facts } look={ look } /> : (
 			<div className={ cx( 'bk-aside', plan && step > 0 && 'has-map' ) }>
-				<h2>{ [ __( 'The more real, the better', 'blocklify-ai' ), __( 'This is your plan', 'blocklify-ai' ), '', __( 'What you get', 'blocklify-ai' ) ][ step ] }</h2>
-				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'blocklify-ai' ) }</p><p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'blocklify-ai' ), ai.label ) }</p></> }
-				{ step === 1 && <p>{ __( 'Rename pages, take some out, or change their sections. Each page is written for exactly this plan.', 'blocklify-ai' ) }</p> }
-				{ step === 3 && <p>{ __( 'Normal WordPress pages that you can change in the studio by clicking. Where the AI did not know something, such as a price, it left a gap in [brackets] for you.', 'blocklify-ai' ) }</p> }
+				<h2>{ [ __( 'The more real, the better', 'mantrabrain-starter-sites' ), __( 'This is your plan', 'mantrabrain-starter-sites' ), '', __( 'What you get', 'mantrabrain-starter-sites' ) ][ step ] }</h2>
+				{ step === 0 && <><p>{ __( 'Write as if you told a friend: what you sell, for whom, what is special, what people ask you. The AI uses only this and makes up no numbers, prices or reviews.', 'mantrabrain-starter-sites' ) }</p><p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p></> }
+				{ step === 1 && <p>{ __( 'Rename pages, take some out, or change their sections. Each page is written for exactly this plan.', 'mantrabrain-starter-sites' ) }</p> }
+				{ step === 3 && <p>{ __( 'Normal WordPress pages that you can change in the studio by clicking. Where the AI did not know something, such as a price, it left a gap in [brackets] for you.', 'mantrabrain-starter-sites' ) }</p> }
 				{ plan && step > 0 && <SiteMap plan={ plan } made={ step === 3 ? pages : null } /> }
 			</div>
 		) }>
 			<FontFaces />
 			{ step === 0 && <>
-				<h1>{ __( 'Tell me about your business', 'blocklify-ai' ) }</h1>
-				<Choice label={ __( 'What do you need?', 'blocklify-ai' ) } value={ scope } onChange={ setScope } options={ [ [ 'site', __( 'A whole website', 'blocklify-ai' ) ], [ 'page', __( 'One landing page', 'blocklify-ai' ) ] ] } />
+				<h1>{ __( 'Tell me about your business', 'mantrabrain-starter-sites' ) }</h1>
+				<Choice label={ __( 'What do you need?', 'mantrabrain-starter-sites' ) } value={ scope } onChange={ setScope } options={ [ [ 'site', __( 'A whole website', 'mantrabrain-starter-sites' ) ], [ 'page', __( 'One landing page', 'mantrabrain-starter-sites' ) ] ] } />
 				<BringOver facts={ facts } setFacts={ ( f, s ) => {
 					setFacts( f );
 					setSocials( s );
 				} } onText={ set( 'old' ) } />
 				<FactFields facts={ facts } onChange={ setFacts } only={ [ 'name' ] } />
-				<Text long rows={ 6 } label={ __( 'What do you do?', 'blocklify-ai' ) } value={ brief.about } onChange={ set( 'about' ) } maxLength={ 2000 } placeholder={ __( 'We bake bread and birthday cakes in a small shop. Everything is made in the morning. People can order cakes two days ahead …', 'blocklify-ai' ) } />
-				<Text label={ __( 'For whom?', 'blocklify-ai' ) } value={ brief.audience } onChange={ set( 'audience' ) } placeholder={ __( 'Families nearby, and offices that order for meetings', 'blocklify-ai' ) } />
-				<Text label={ __( 'What should visitors do?', 'blocklify-ai' ) } value={ brief.goal } onChange={ set( 'goal' ) } placeholder={ __( 'Call us or come by', 'blocklify-ai' ) } />
-				<details className="bk-more"><summary>{ __( 'Phone, address and tone', 'blocklify-ai' ) }</summary>
+				<Text long rows={ 6 } label={ __( 'What do you do?', 'mantrabrain-starter-sites' ) } value={ brief.about } onChange={ set( 'about' ) } maxLength={ 2000 } placeholder={ __( 'We bake bread and birthday cakes in a small shop. Everything is made in the morning. People can order cakes two days ahead …', 'mantrabrain-starter-sites' ) } />
+				<Text label={ __( 'For whom?', 'mantrabrain-starter-sites' ) } value={ brief.audience } onChange={ set( 'audience' ) } placeholder={ __( 'Families nearby, and offices that order for meetings', 'mantrabrain-starter-sites' ) } />
+				<Text label={ __( 'What should visitors do?', 'mantrabrain-starter-sites' ) } value={ brief.goal } onChange={ set( 'goal' ) } placeholder={ __( 'Call us or come by', 'mantrabrain-starter-sites' ) } />
+				<details className="bk-more"><summary>{ __( 'Phone, address and tone', 'mantrabrain-starter-sites' ) }</summary>
 					<FactFields facts={ facts } onChange={ setFacts } only={ [ 'phone', 'email', 'address', 'hours' ] } />
-					<Text label={ __( 'How should it sound?', 'blocklify-ai' ) } value={ brief.tone } onChange={ set( 'tone' ) } />
-					<Text label={ __( 'Language', 'blocklify-ai' ) } value={ brief.language } onChange={ set( 'language' ) } placeholder={ store.settings.ai_language || __( 'The one you write in', 'blocklify-ai' ) } />
+					<Text label={ __( 'How should it sound?', 'mantrabrain-starter-sites' ) } value={ brief.tone } onChange={ set( 'tone' ) } />
+					<Text label={ __( 'Language', 'mantrabrain-starter-sites' ) } value={ brief.language } onChange={ set( 'language' ) } placeholder={ store.settings.ai_language || __( 'The one you write in', 'mantrabrain-starter-sites' ) } />
 				</details>
 			</> }
 			{ step === 1 && plan && <>
-				<h1>{ __( 'Does this fit?', 'blocklify-ai' ) }</h1>
+				<h1>{ __( 'Does this fit?', 'mantrabrain-starter-sites' ) }</h1>
 				<ol className="bk-plan">
 					{ plan.pages.map( ( p, i ) => (
 						<li key={ p.id }>
 							<div className="bk-plan__head">
-								<input type="text" value={ p.title } aria-label={ __( 'Name of the page', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { title: e.target.value } ) } />
-								<Button kind="ghost" small icon="arrow-up" label={ __( 'Move up', 'blocklify-ai' ) } disabled={ i < 2 } onClick={ () => move( i, -1 ) } />
-								<Button kind="ghost" small icon="arrow-down" label={ __( 'Move down', 'blocklify-ai' ) } disabled={ ! i || i === plan.pages.length - 1 } onClick={ () => move( i, 1 ) } />
-								<Button kind="ghost" small icon="trash-2" label={ sprintf( __( 'Remove %s', 'blocklify-ai' ), p.title ) } disabled={ ! i } onClick={ () => setPlan( { ...plan, pages: plan.pages.filter( ( x ) => x !== p ) } ) } />
+								<input type="text" value={ p.title } aria-label={ __( 'Name of the page', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { title: e.target.value } ) } />
+								<Button kind="ghost" small icon="arrow-up" label={ __( 'Move up', 'mantrabrain-starter-sites' ) } disabled={ i < 2 } onClick={ () => move( i, -1 ) } />
+								<Button kind="ghost" small icon="arrow-down" label={ __( 'Move down', 'mantrabrain-starter-sites' ) } disabled={ ! i || i === plan.pages.length - 1 } onClick={ () => move( i, 1 ) } />
+								<Button kind="ghost" small icon="trash-2" label={ sprintf( __( 'Remove %s', 'mantrabrain-starter-sites' ), p.title ) } disabled={ ! i } onClick={ () => setPlan( { ...plan, pages: plan.pages.filter( ( x ) => x !== p ) } ) } />
 							</div>
-							<textarea rows={ 2 } value={ p.purpose } aria-label={ __( 'What the page is for', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { purpose: e.target.value } ) } />
+							<textarea rows={ 2 } value={ p.purpose } aria-label={ __( 'What the page is for', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { purpose: e.target.value } ) } />
 							<ul className="bk-chips">
-								{ p.sections.map( ( s ) => <li key={ s }>{ sectionBySlug[ s ]?.title || s }<button type="button" aria-label={ sprintf( __( 'Remove %s', 'blocklify-ai' ), sectionBySlug[ s ]?.title || s ) } onClick={ () => editPage( i, { sections: p.sections.filter( ( x ) => x !== s ) } ) }><Icon name="x" size={ 13 } /></button></li> ) }
-								<li className="is-add"><select value="" aria-label={ __( 'Add a section', 'blocklify-ai' ) } onChange={ ( e ) => editPage( i, { sections: [ ...p.sections, e.target.value ] } ) }>
-									<option value="">{ __( '+ Section', 'blocklify-ai' ) }</option>
+								{ p.sections.map( ( s ) => <li key={ s }>{ sectionBySlug[ s ]?.title || s }<button type="button" aria-label={ sprintf( __( 'Remove %s', 'mantrabrain-starter-sites' ), sectionBySlug[ s ]?.title || s ) } onClick={ () => editPage( i, { sections: p.sections.filter( ( x ) => x !== s ) } ) }><Icon name="x" size={ 13 } /></button></li> ) }
+								<li className="is-add"><select value="" aria-label={ __( 'Add a section', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => editPage( i, { sections: [ ...p.sections, e.target.value ] } ) }>
+									<option value="">{ __( '+ Section', 'mantrabrain-starter-sites' ) }</option>
 									{ boot.categories.map( ( c ) => {
 										const list = studioSections.filter( ( s ) => s.category === c.slug && ! p.sections.includes( s.slug ) );
 										return list.length ? <optgroup key={ c.slug } label={ c.title }>{ list.map( ( s ) => <option key={ s.slug } value={ s.slug }>{ s.title }</option> ) }</optgroup> : null;
@@ -460,18 +460,18 @@ const FromAi = () => {
 						</li>
 					) ) }
 				</ol>
-				{ scope === 'site' && plan.pages.length < 10 && <Button icon="plus" onClick={ () => setPlan( { ...plan, pages: [ ...plan.pages, { id: 'page-' + Math.random().toString( 36 ).slice( 2, 7 ), title: __( 'New page', 'blocklify-ai' ), purpose: '', sections: [ 'hero-plain', 'about-columns' ] } ] } ) }>{ __( 'Add a page', 'blocklify-ai' ) }</Button> }
+				{ scope === 'site' && plan.pages.length < 10 && <Button icon="plus" onClick={ () => setPlan( { ...plan, pages: [ ...plan.pages, { id: 'page-' + Math.random().toString( 36 ).slice( 2, 7 ), title: __( 'New page', 'mantrabrain-starter-sites' ), purpose: '', sections: [ 'hero-plain', 'about-columns' ] } ] } ) }>{ __( 'Add a page', 'mantrabrain-starter-sites' ) }</Button> }
 			</> }
-			{ step === 2 && <><h1>{ __( 'How should it look?', 'blocklify-ai' ) }</h1><p>{ __( 'The AI has chosen one. Take another if you like it better; the preview shows a sample text.', 'blocklify-ai' ) }</p><Looks value={ look } onPick={ ( l ) => setLook( l.id ) } /></> }
+			{ step === 2 && <><h1>{ __( 'How should it look?', 'mantrabrain-starter-sites' ) }</h1><p>{ __( 'The AI has chosen one. Take another if you like it better; the preview shows a sample text.', 'mantrabrain-starter-sites' ) }</p><Looks value={ look } onPick={ ( l ) => setLook( l.id ) } /></> }
 			{ step === 3 && plan && <>
-				<h1 aria-live="polite">{ state.paused ? __( 'Some pages are still missing', 'blocklify-ai' ) : state.error ? __( 'One page did not work', 'blocklify-ai' ) : __( 'Writing your pages', 'blocklify-ai' ) }</h1>
+				<h1 aria-live="polite">{ state.paused ? __( 'Some pages are still missing', 'mantrabrain-starter-sites' ) : state.error ? __( 'One page did not work', 'mantrabrain-starter-sites' ) : __( 'Writing your pages', 'mantrabrain-starter-sites' ) }</h1>
 				<ol className="bk-steps">
 					{ plan.pages.map( ( p ) => {
 						const s = pages[ p.id ];
 						return <li key={ p.id } className={ s?.sections ? 'is-done' : s?.error ? 'is-failed' : s?.busy ? 'is-running' : 'is-waiting' }>{ s?.sections ? <Icon name="check" /> : s?.error ? <Icon name="triangle-alert" /> : s?.busy ? <Spinner /> : <i /> }{ p.title }</li>;
 					} ) }
 				</ol>
-				<p className="bk-muted">{ state.paused ? __( 'You left while they were written. The finished ones are kept.', 'blocklify-ai' ) : __( 'Keep this page open. A page can take up to a minute.', 'blocklify-ai' ) }</p>
+				<p className="bk-muted">{ state.paused ? __( 'You left while they were written. The finished ones are kept.', 'mantrabrain-starter-sites' ) : __( 'Keep this page open. A page can take up to a minute.', 'mantrabrain-starter-sites' ) }</p>
 			</> }
 			{ state.error && <Failed>{ state.error }</Failed> }
 		</Frame>

@@ -60,7 +60,7 @@ export const TwinList = ( { doc, page, Thumb, onAdd } ) => {
 	const list = Object.values( Object.fromEntries( all( doc ).map( ( t ) => [ t.item.twin, t.item ] ) ) );
 	return <div className="bk-add__list">{ list.map( ( s ) => {
 		const uses = twinsOf( doc, s );
-		return <button key={ s.twin } type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }><Thumb section={ sectionBySlug[ s.section ] || {} } /><strong>{ nameOf( s ) }</strong><span>{ uses.some( ( t ) => t.page.id === page.id ) ? __( 'Stands on this page already', 'blocklify-ai' ) : uses.map( ( t ) => t.page.title ).join( ', ' ) }</span></button>;
+		return <button key={ s.twin } type="button" disabled={ ! sectionBySlug[ s.section ] } onClick={ () => onAdd( s ) }><Thumb section={ sectionBySlug[ s.section ] || {} } /><strong>{ nameOf( s ) }</strong><span>{ uses.some( ( t ) => t.page.id === page.id ) ? __( 'Stands on this page already', 'mantrabrain-starter-sites' ) : uses.map( ( t ) => t.page.title ).join( ', ' ) }</span></button>;
 	} ) }</div>;
 };
 export const hasTwins = ( doc ) => doc.pages.some( ( p ) => p.sections.some( ( s ) => s.twin ) );
@@ -72,15 +72,15 @@ export const TwinBar = ( { doc, item, change, setDialog } ) => {
 	}
 	const count = new Set( twinsOf( doc, item ).map( ( t ) => t.page.id ) ).size;
 	return <div className="bk-part">
-		<p><Icon name="layers" size={ 15 } /> { sprintf( /* translators: %d: number of pages */ _n( 'This section stands several times on %d page. A change here changes all of them.', 'This section stands on %d pages. A change here changes all of them.', count, 'blocklify-ai' ), count ) }</p>
+		<p><Icon name="layers" size={ 15 } /> { sprintf( /* translators: %d: number of pages */ _n( 'This section stands several times on %d page. A change here changes all of them.', 'This section stands on %d pages. A change here changes all of them.', count, 'mantrabrain-starter-sites' ), count ) }</p>
 		<div className="bk-row">
-			<Button small icon="settings" onClick={ () => setDialog( { type: 'twins', id: item.id } ) }>{ __( 'Pages and differences', 'blocklify-ai' ) }</Button>
+			<Button small icon="settings" onClick={ () => setDialog( { type: 'twins', id: item.id } ) }>{ __( 'Pages and differences', 'mantrabrain-starter-sites' ) }</Button>
 			<Button small kind="ghost" icon="scissors" onClick={ () => change( ( d ) => d.pages.forEach( ( p ) => p.sections.forEach( ( s ) => {
 				if ( s.id === item.id ) {
 					delete s.twin;
 					delete s.own;
 				}
-			} ) ) ) }>{ __( 'Only this page from now on', 'blocklify-ai' ) }</Button>
+			} ) ) ) }>{ __( 'Only this page from now on', 'mantrabrain-starter-sites' ) }</Button>
 		</div>
 	</div>;
 };
@@ -112,15 +112,15 @@ export const TwinsDialog = ( { doc, item, page, change, onClose } ) => {
 		onClose();
 	};
 	const linked = item.twin || more.length > 0;
-	return <Dialog title={ sprintf( /* translators: %s: title of a section */ __( 'Use "%s" on several pages', 'blocklify-ai' ), nameOf( item ) ) } onClose={ onClose } footer={ <><Button onClick={ onClose }>{ __( 'Cancel', 'blocklify-ai' ) }</Button><Button kind="primary" icon="check" disabled={ ! more.length && ! less.length && same( own, item.own || [] ) } onClick={ save }>{ __( 'Done', 'blocklify-ai' ) }</Button></> }>
-		<p>{ __( 'You write it once. Whatever you change later, in the text or in the design, changes on all of these pages.', 'blocklify-ai' ) }</p>
-		<fieldset className="bk-roles bk-checks"><legend>{ __( 'Pages', 'blocklify-ai' ) }</legend>
-			{ doc.pages.map( ( p ) => <label key={ p.id }><input type="checkbox" checked={ p.id === page.id || pages.includes( p.id ) } disabled={ p.id === page.id } onChange={ () => flip( pages, setPages, p.id ) } />{ p.title }{ p.id === page.id && <small>{ __( 'open now', 'blocklify-ai' ) }</small> }</label> ) }
+	return <Dialog title={ sprintf( /* translators: %s: title of a section */ __( 'Use "%s" on several pages', 'mantrabrain-starter-sites' ), nameOf( item ) ) } onClose={ onClose } footer={ <><Button onClick={ onClose }>{ __( 'Cancel', 'mantrabrain-starter-sites' ) }</Button><Button kind="primary" icon="check" disabled={ ! more.length && ! less.length && same( own, item.own || [] ) } onClick={ save }>{ __( 'Done', 'mantrabrain-starter-sites' ) }</Button></> }>
+		<p>{ __( 'You write it once. Whatever you change later, in the text or in the design, changes on all of these pages.', 'mantrabrain-starter-sites' ) }</p>
+		<fieldset className="bk-roles bk-checks"><legend>{ __( 'Pages', 'mantrabrain-starter-sites' ) }</legend>
+			{ doc.pages.map( ( p ) => <label key={ p.id }><input type="checkbox" checked={ p.id === page.id || pages.includes( p.id ) } disabled={ p.id === page.id } onChange={ () => flip( pages, setPages, p.id ) } />{ p.title }{ p.id === page.id && <small>{ __( 'open now', 'mantrabrain-starter-sites' ) }</small> }</label> ) }
 		</fieldset>
-		{ more.length > 0 && <Choice label={ __( 'Where it stands on the new pages', 'blocklify-ai' ) } value={ place } onChange={ setPlace } options={ [ [ 'top', __( 'At the top', 'blocklify-ai' ) ], [ 'end', __( 'At the end', 'blocklify-ai' ) ] ] } /> }
-		{ less.length > 0 && <Notice kind="warning">{ sprintf( /* translators: %s: titles of pages */ __( 'It is taken off these pages: %s', 'blocklify-ai' ), doc.pages.filter( ( p ) => less.includes( p.id ) ).map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
-		{ linked && <fieldset className="bk-roles bk-checks"><legend>{ sprintf( /* translators: %s: title of a page */ __( 'What "%s" has for itself', 'blocklify-ai' ), page.title ) }</legend>
-			<p className="bk-muted">{ __( 'For example another title. The rest goes on following.', 'blocklify-ai' ) }</p>
+		{ more.length > 0 && <Choice label={ __( 'Where it stands on the new pages', 'mantrabrain-starter-sites' ) } value={ place } onChange={ setPlace } options={ [ [ 'top', __( 'At the top', 'mantrabrain-starter-sites' ) ], [ 'end', __( 'At the end', 'mantrabrain-starter-sites' ) ] ] } /> }
+		{ less.length > 0 && <Notice kind="warning">{ sprintf( /* translators: %s: titles of pages */ __( 'It is taken off these pages: %s', 'mantrabrain-starter-sites' ), doc.pages.filter( ( p ) => less.includes( p.id ) ).map( ( p ) => p.title ).join( ', ' ) ) }</Notice> }
+		{ linked && <fieldset className="bk-roles bk-checks"><legend>{ sprintf( /* translators: %s: title of a page */ __( 'What "%s" has for itself', 'mantrabrain-starter-sites' ), page.title ) }</legend>
+			<p className="bk-muted">{ __( 'For example another title. The rest goes on following.', 'mantrabrain-starter-sites' ) }</p>
 			{ fields.map( ( [ name, f ] ) => <label key={ name }><input type="checkbox" checked={ own.includes( name ) } onChange={ () => flip( own, setOwn, name ) } />{ f.name || boot.labels[ name ] || name }</label> ) }
 		</fieldset> }
 	</Dialog>;

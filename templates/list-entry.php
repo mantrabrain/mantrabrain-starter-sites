@@ -53,7 +53,7 @@ $blocklify_ai_aside  = $blocklify_ai_links || $blocklify_ai_ask;
 		<div>
 			<h1><?php echo esc_html( $blocklify_ai_item['title'] ); ?></h1>
 			<?php if ( $blocklify_ai_tags || $blocklify_ai_item['sample'] ) : ?>
-				<p class="bk-one__tags"><?php echo $blocklify_ai_item['sample'] ? '<span class="is-sample">' . esc_html__( 'Sample', 'blocklify-ai' ) . '</span>' : ''; ?><?php echo $blocklify_ai_tags ? '<span>' . implode( '</span><span>', array_map( 'esc_html', $blocklify_ai_tags ) ) . '</span>' : ''; ?></p>
+				<p class="bk-one__tags"><?php echo $blocklify_ai_item['sample'] ? '<span class="is-sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span>' : ''; ?><?php echo $blocklify_ai_tags ? '<span>' . implode( '</span><span>', array_map( 'esc_html', $blocklify_ai_tags ) ) . '</span>' : ''; ?></p>
 			<?php endif; ?>
 		</div>
 		<?php if ( $blocklify_ai_price ) : ?>
@@ -62,7 +62,7 @@ $blocklify_ai_aside  = $blocklify_ai_links || $blocklify_ai_ask;
 	</header>
 	<?php if ( $blocklify_ai_over ) : ?>
 		<?php /* translators: %s: date */ ?>
-		<p class="bk-one__over"><?php echo esc_html( sprintf( __( 'This ended on %s.', 'blocklify-ai' ), $blocklify_ai_over ) ); ?></p>
+		<p class="bk-one__over"><?php echo esc_html( sprintf( __( 'This ended on %s.', 'mantrabrain-starter-sites' ), $blocklify_ai_over ) ); ?></p>
 	<?php endif; ?>
 	<?php echo $blocklify_ai_photos; ?>
 	<div class="bk-one__body<?php echo $blocklify_ai_aside ? ' has-aside' : ''; ?>">

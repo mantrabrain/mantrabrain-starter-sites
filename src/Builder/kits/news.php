@@ -11,9 +11,9 @@ defined( 'ABSPATH' ) || exit;
 
 return array(
 	'news' => $kit(
-		__( 'News portal and magazine', 'blocklify-ai' ),
+		__( 'News portal and magazine', 'mantrabrain-starter-sites' ),
 		'magazine',
-		__( 'A front page that fills itself: large story, categories, headlines and archives.', 'blocklify-ai' ),
+		__( 'A front page that fills itself: large story, categories, headlines and archives.', 'mantrabrain-starter-sites' ),
 		'press',
 		'news',
 		array(
@@ -45,9 +45,9 @@ return array(
 		)
 	),
 	'blog' => $kit(
-		__( 'Personal blog', 'blocklify-ai' ),
+		__( 'Personal blog', 'mantrabrain-starter-sites' ),
 		'blog',
-		__( 'You, your stories below each other, and nothing in between.', 'blocklify-ai' ),
+		__( 'You, your stories below each other, and nothing in between.', 'mantrabrain-starter-sites' ),
 		'paper',
 		'blog',
 		array(

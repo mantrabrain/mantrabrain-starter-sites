@@ -101,10 +101,10 @@ final class Trips {
 				'group'       => self::groups( 'TripCategory' ),
 			),
 			'links'    => array(
-				array( 'title' => __( 'New trip', 'blocklify-ai' ), 'url' => $link . 'trips&action=create' ),
-				array( 'title' => __( 'All trips', 'blocklify-ai' ), 'url' => $link . 'trips' ),
-				array( 'title' => __( 'Bookings', 'blocklify-ai' ), 'url' => $link . 'bookings' ),
-				array( 'title' => __( 'Currency and payment', 'blocklify-ai' ), 'url' => admin_url( 'admin.php?page=yatra-setup' ) ),
+				array( 'title' => __( 'New trip', 'mantrabrain-starter-sites' ), 'url' => $link . 'trips&action=create' ),
+				array( 'title' => __( 'All trips', 'mantrabrain-starter-sites' ), 'url' => $link . 'trips' ),
+				array( 'title' => __( 'Bookings', 'mantrabrain-starter-sites' ), 'url' => $link . 'bookings' ),
+				array( 'title' => __( 'Currency and payment', 'mantrabrain-starter-sites' ), 'url' => admin_url( 'admin.php?page=yatra-setup' ) ),
 			),
 		);
 	}

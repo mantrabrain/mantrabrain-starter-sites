@@ -135,9 +135,13 @@ $smoke = new class() {
 
 	public function run( $parts ) {
 		set_error_handler( array( $this, 'notice' ) );
-		add_filter( 'pre_http_request', static function () {
-			return new WP_Error( 'smoke', 'No network in a test.' );
-		}, 1000 );
+		add_filter(
+			'pre_http_request',
+			static function () {
+				return new WP_Error( 'smoke', 'No network in a test.' );
+			},
+			1000
+		);
 		add_filter( 'pre_wp_mail', '__return_false', 1000 );
 
 		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
@@ -255,9 +259,15 @@ $smoke = new class() {
 		);
 		$this->check( 0 === $rows[0]['level'], 'Menu: the first entry has to stand at the top.' );
 		$this->check( false === strpos( wp_json_encode( $rows ), 'javascript' ) && false === strpos( wp_json_encode( $rows ), '<script' ), 'Menu: a script came through.' );
-		$this->check( ! array_filter( $rows, static function ( $r ) {
-			return $r['level'] > 2 || ! in_array( $r['kind'], array( 'page', 'link', 'title', 'fill' ), true );
-		} ), 'Menu: an unknown kind or a level that is too deep.' );
+		$this->check(
+			! array_filter(
+				$rows,
+				static function ( $r ) {
+					return $r['level'] > 2 || ! in_array( $r['kind'], array( 'page', 'link', 'title', 'fill' ), true );
+				}
+			),
+			'Menu: an unknown kind or a level that is too deep.'
+		);
 
 		$now = array_values( \Blocklify\Builder\Menu::rows( $rows, array( 'one', 'two' ) ) );
 		$this->check( ! wp_list_filter( $now, array( 'page' => 'gone' ) ), 'Menu: a page that is gone is still there.' );
@@ -290,6 +300,32 @@ $smoke = new class() {
 		$site['parts'] = array();
 		$site          = Sites::clean( $site, $site );
 		$this->check( 'standard' === $of( 'header', $first ) && 'standard' === $of( 'header', '', 'checkout' ), 'Frames: a version that was removed is still used.' );
+
+		// What people arrange themselves begins like the layout they had, and nothing in it can break the page.
+		$filled = array( 'phone' => '1234', 'email' => 'a@example.org', 'address' => 'Way 1', 'hours' => 'Always', 'note' => 'News', 'button' => 'Go', 'button_url' => 'https://example.org/go', 'links' => array( array( 'label' => 'More', 'url' => 'https://example.org/more' ) ), 'search' => true, 'title' => 'Bye', 'text' => 'Words' );
+		$menu   = array( array( 'id' => 7, 'row' => 'r7', 'title' => 'First page', 'url' => 'https://example.org/first', 'here' => false, 'wide' => false, 'items' => array() ) );
+		$view   = array( 'frame' => \Blocklify\Builder\Frame::context( $menu, 'Smoke' ), 'facts' => array( 'name' => 'Smoke' ) );
+		foreach ( Library::all() as $slug => $section ) {
+			if ( ! isset( $section['layout'] ) ) {
+				continue;
+			}
+			$to   = 'header' === $section['frame'] ? 'top-free' : 'bottom-free';
+			$data = Library::clean_data( $filled, $section['fields'], true );
+			$own  = Library::convert( $data, $section, Library::get( $to ) );
+			$html = Library::render( $to, $own, array(), $view );
+			$was  = Library::render( $slug, $data, array(), $view );
+
+			foreach ( array( 'First page', 'Smoke', '1234', 'a@example.org', 'Way 1', 'News', 'More', 'bk-search', 'example.org/go', 'Bye', 'Words' ) as $word ) {
+				$this->check( false === strpos( $was, $word ) || false !== strpos( $html, $word ), "$slug: when people arrange it themselves, $word is lost." );
+			}
+			$this->check( Library::clean_data( $own, Library::get( $to )['fields'] ) === $own, "$to from $slug changes when it is saved again." );
+			$this->check( substr_count( $html, 'id="bk-menu"' ) === ( 'top-free' === $to ? 1 : 0 ) && 1 >= substr_count( $html, 'id="bk-search"' ), "$to from $slug has a menu or a search twice, or none." );
+		}
+
+		$odd  = Library::clean_data( array( 'rows' => array( 7, array( 'left' => array( array( 'kind' => 'evil', 'text' => '<script>x</script>' ), array( 'kind' => 'nav' ), array( 'kind' => 'nav' ), array( 'kind' => 'text', 'text' => 'x', 'to' => 'javascript:alert(1)' ) ), 'ground' => '"><b' ) ) ), Library::get( 'top-free' )['fields'] );
+		$html = Library::render( 'top-free', $odd, array(), $view );
+		$this->check( 1 === substr_count( $html, 'id="bk-menu"' ) && ! preg_match( '~<script|javascript:|is-tone-"~', $html ), 'A header people arrange lets something bad through.' );
+		$this->check( '' === \Blocklify\Builder\Frame::languages() || 1 < substr_count( \Blocklify\Builder\Frame::languages(), '<li>' ), 'Links to one language only.' );
 
 		return 'menu and versions of header and footer';
 	}
@@ -349,6 +385,14 @@ $smoke = new class() {
 
 			// People can write to the owner before a phone number or an email address is filled in.
 			$this->check( (bool) preg_match( '~"section":"(contact-form|form-[a-z]+)"~', wp_json_encode( $site['pages'] ) ), "Kit $id has no form." );
+
+			// Advice for the owner must not go online unnoticed.
+			foreach ( $site['pages'] as $page ) {
+				foreach ( $page['sections'] as $item ) {
+					$advice = empty( $item['sample'] ) && preg_match( '~"(Write (how|what|who|why|a|one|here)|Say (here|what|who|how)|Mention |Keep it to|A second paragraph can|One friendly sentence)(?![^"]*\bWe )~', wp_json_encode( $item['data'] ) );
+					$this->check( ! $advice, "Kit $id, page {$page['title']}, {$item['section']}: advice for the owner that no check would name" );
+				}
+			}
 
 			$again = Sites::clean( $site, $site );
 			unset( $site['updated'], $again['updated'] );
@@ -437,8 +481,16 @@ $smoke = new class() {
 			return $this->finish()['record'];
 		};
 		$undo = function ( $record ) {
+			$photos = static function () use ( $record ) {
+				return count( \Blocklify\Import\Content::ids( "p.post_type = 'attachment'", 0, $record ) );
+			};
+			$had    = $photos();
+			$plan   = $this->rest( 'GET', '/undo', array( 'record' => $record ) )->get_data();
 			$this->rest( 'POST', '/undo', array( 'record' => $record ) );
 			$this->finish();
+			$says = isset( $plan['gone']['attachment'] ) ? $plan['gone']['attachment'] : 0;
+			$this->check( $had === $says + $plan['shared'], "An undo speaks of $says photos that go and {$plan['shared']} that stay, but there are $had." );
+			$this->check( $photos() <= $plan['shared'], 'An undo deletes fewer photos than it says.' );
 		};
 		$did  = false;
 		$save = static function ( $post_id, $post ) use ( $id, &$did ) {
@@ -457,9 +509,12 @@ $smoke = new class() {
 		$site = Sites::get( $id );
 		$page = $site['pages'][0]['post_id'];
 		$this->check( 'Saved meanwhile' === $site['title'] && $page && 'live' === $site['status'], 'A launch overwrites what somebody saves in the meantime.' );
+		$this->check( 0 === $site['launched'], 'What was saved during a launch counts as launched.' );
 
 		$two   = $go( 'Smoke two' );
 		$three = $go( 'Smoke three' );
+		$site  = Sites::get( $id );
+		$this->check( $site['launched'] === $site['rev'], 'After a launch the studio says that something is not launched yet.' );
 		$undo( $two );
 		$this->check( 'Smoke three' === get_post( $page )->post_title, 'The undo of an older launch takes the newer one back.' );
 		$undo( $three );
@@ -578,7 +633,7 @@ $smoke = new class() {
 				$this->rest( 'POST', '/undo', array( 'record' => $record ) );
 				$job = $this->finish();
 				$this->check( 'done' === $job['status'], 'An undo ends with ' . $job['error'] );
-				$this->check( ! in_array( __( 'the front page', 'blocklify-ai' ), $plan['own'], true ), 'An undo says that somebody changed the front page, and nobody did.' );
+				$this->check( ! in_array( __( 'the front page', 'mantrabrain-starter-sites' ), $plan['own'], true ), 'An undo says that somebody changed the front page, and nobody did.' );
 
 				return array( $plan, $job );
 			};
@@ -695,6 +750,33 @@ $smoke = new class() {
 	 * What a visitor types stays words, hidden text stays hidden, and what the owner changed is no sample any more.
 	 */
 	private function safe() {
+		// Settings of a demo: repaired when Git shortened its texts, refused when it holds an object of a class.
+		$read = static function ( $text ) {
+			// PHP grumbles about broken data although the plugin asks it not to; here that is what is tested.
+			set_error_handler( '__return_true' ); // phpcs:ignore
+			$data = \Blocklify\Import\Importer::unserialize( $text );
+			restore_error_handler();
+
+			return $data;
+		};
+		$this->check( array( 'a' => 'short' ) === $read( 'a:1:{s:1:"a";s:9:"short";}' ), 'Settings with wrong lengths are not repaired.' );
+		$this->check( is_array( $read( 'a:1:{i:0;O:8:"stdClass":1:{s:1:"x";i:3;}}' ) ), 'A header image of a demo is refused.' );
+
+		foreach ( array( 'a:1:{i:0;O:8:"WP_Theme":0:{}}', 'a:1:{i:0;O:8:"stdClass":1:{s:1:"x";O:4:"Evil":0:{}}}', 'O:8:"stdClass":0:{}', 'a:1:{i:0;O:8:"stdClass":1:{s:1:"x";s:9:"y";O:4:"Evil":0:{}}}' ) as $evil ) {
+			$this->check( '' === $read( $evil ), 'An object comes in with an import: ' . $evil );
+		}
+
+		foreach ( array( 'about_page' => 1, 'contact_page1' => 1, 'image_id_2' => 1, 'homepage' => 0, 'page_width' => 0 ) as $key => $is ) {
+			$this->check( $is === preg_match( \Blocklify\Import\Setup::PAGE_KEY, $key ), 'Setting with the number of a page: ' . $key );
+		}
+
+		// A booking for yesterday is no booking. A birthday is in the past.
+		foreach ( array( 'coming' => false, 'date' => true ) as $kind => $is_fine ) {
+			$ask = array( 'kind' => $kind, 'need' => true, 'options' => array() );
+			$this->check( ( '' === \Blocklify\Forms\Questions::check( $ask, '2020-01-31' )[1] ) === $is_fine, "A question of the kind $kind takes a day of 2020 wrongly." );
+			$this->check( '' === \Blocklify\Forms\Questions::check( $ask, wp_date( 'Y-m-d' ) )[1], "A question of the kind $kind refuses today." );
+		}
+
 		$still = \Blocklify\Core\Text::still( '<p title="[gallery]">[gallery]</p><script>var a=[1];</script>[x]' );
 		$this->check( '<p title="&#091;gallery&#093;">&#091;gallery&#093;</p><script>var a=[1];</script>&#091;x&#093;' === $still, 'Words of a visitor can call a shortcode.' );
 
@@ -991,11 +1073,23 @@ $smoke = new class() {
 		$was = get_current_user_id();
 
 		wp_set_current_user( 0 );
-		foreach ( array( 'bk-who-in' => false, 'bk-who-out' => true, 'bk-from-' . $day( 2 ) => false, 'bk-from-' . $day( 0 ) => true, 'bk-until-' . $day( -2 ) => false, 'bk-until-' . $day( 0 ) => true, 'bk-days-' . wp_date( 'N' ) => true, 'bk-days-' . ( 1 + (int) wp_date( 'N' ) % 7 ) => false, 'some-bk-who-in' => true ) as $class => $shown ) {
+		foreach ( array( 'bk-who-in' => false, 'bk-who-out' => true, 'bk-role-administrator' => false, 'bk-from-' . $day( 2 ) => false, 'bk-from-' . $day( 0 ) => true, 'bk-until-' . $day( -2 ) => false, 'bk-until-' . $day( 0 ) => true, 'bk-days-' . wp_date( 'N' ) => true, 'bk-days-' . ( 1 + (int) wp_date( 'N' ) % 7 ) => false, 'some-bk-who-in' => true ) as $class => $shown ) {
 			$this->check( $shown === ( false !== strpos( $box( $class ), 'here' ) ), "The condition $class is not kept." );
 		}
 		wp_set_current_user( $was );
 		$this->check( false !== strpos( $box( 'bk-who-in' ), 'here' ), 'People who are logged in do not see what is for them.' );
+
+		// An entry that shows its own first words, and has no summary: it must not draw itself without end.
+		foreach ( array( '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"blocklify-ai/data","args":{"key":"entry:excerpt"}}}}} --><p>n</p><!-- /wp:paragraph -->', '<!-- wp:paragraph --><p><span class="bk-data" data-bk-data="entry:excerpt">n</span></p><!-- /wp:paragraph -->' ) as $loop ) {
+			$id              = wp_insert_post( array( 'post_title' => 'Smoke loop', 'post_status' => 'publish', 'post_content' => $loop . '<!-- wp:paragraph --><p>Smoke words</p><!-- /wp:paragraph -->' ) );
+			$GLOBALS['post'] = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			setup_postdata( $GLOBALS['post'] );
+			$this->check( 2 === substr_count( apply_filters( 'the_content', get_the_content() ), 'Smoke words' ), 'The first words of an entry are not shown in it.' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals
+			$this->check( false !== strpos( get_the_excerpt(), 'Smoke words' ), 'An entry that shows its first words has no summary.' );
+			wp_reset_postdata();
+			$GLOBALS['post'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+			wp_delete_post( $id, true );
+		}
 
 		// What an author writes into the link of a window stays what it is.
 		$html   = do_blocks( '<!-- wp:blocklify-ai/window --><!-- wp:html --><a class="wp-block-button__link" title=\' href="\' rel="nofollow" data-x=\' onmouseover=alert(1) \'>Open</a><!-- /wp:html --><!-- wp:paragraph --><p>In</p><!-- /wp:paragraph --><!-- /wp:blocklify-ai/window -->' );
@@ -1048,9 +1142,12 @@ $smoke = new class() {
 		// What the editor offers.
 		$ready = Group::ready();
 		foreach ( $ready as $name => $row ) {
-			$roots = array_filter( parse_blocks( trim( $row[3] ) ), static function ( $block ) {
-				return $block['blockName'];
-			} );
+			$roots = array_filter(
+				parse_blocks( trim( $row[3] ) ),
+				static function ( $block ) {
+					return $block['blockName'];
+				}
+			);
 			$this->check( 1 === count( $roots ), "The ready block $name is not one block." );
 			$this->check( isset( Group::ICONS[ $name ] ), "The ready block $name has no icon." );
 		}
@@ -1203,9 +1300,17 @@ $smoke = new class() {
 		}
 
 		wp_set_current_user( $now );
-		WP_CLI::log( str_pad( 'route', 26 ) . ' ' . implode( ' ', array_map( static function ( $role ) {
-			return str_pad( $role, 13 );
-		}, array_keys( $who ) ) ) );
+		WP_CLI::log(
+			str_pad( 'route', 26 ) . ' ' . implode(
+				' ',
+				array_map(
+					static function ( $role ) {
+						return str_pad( $role, 13 );
+					},
+					array_keys( $who )
+				)
+			)
+		);
 		array_map( array( 'WP_CLI', 'log' ), $rows );
 
 		foreach ( array_diff_key( self::RIGHTS, $seen ) as $name => $right ) {

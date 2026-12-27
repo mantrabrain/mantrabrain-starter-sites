@@ -34,6 +34,27 @@ jobs:
           # Deprecated syntax is no error for PHP, but one for us.
           ! grep -E 'Deprecated|Warning' lint.txt
 
+  standard:
+    name: Coding standard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Get the standard of WordPress
+        run: |
+          composer global config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction wp-coding-standards/wpcs:^3.1 phpcompatibility/phpcompatibility-wp:*
+
+      - name: Check
+        run: php -d memory_limit=1G "$(composer global config bin-dir --absolute --quiet)/phpcs" -q
+
   release:
     name: Versions and scripts
     runs-on: ubuntu-latest

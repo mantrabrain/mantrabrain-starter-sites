@@ -66,7 +66,7 @@ final class Net {
 			$url = \WP_Http::make_absolute_url( $next, $url );
 		}
 
-		return new \WP_Error( 'too_many_redirects', __( 'The address leads from one page to the next without an end.', 'blocklify-ai' ) );
+		return new \WP_Error( 'too_many_redirects', __( 'The address leads from one page to the next without an end.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -76,7 +76,7 @@ final class Net {
 	 * @return string|\WP_Error IPv4 address, or nothing for the own site.
 	 */
 	private static function address( $url ) {
-		$bad  = new \WP_Error( 'not_public', __( 'This is not an address of a public website.', 'blocklify-ai' ) );
+		$bad  = new \WP_Error( 'not_public', __( 'This is not an address of a public website.', 'mantrabrain-starter-sites' ) );
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 
 		if ( ! wp_http_validate_url( $url ) || '' === $host ) {

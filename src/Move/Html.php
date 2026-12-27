@@ -48,7 +48,7 @@ final class Html {
 	 */
 	private static function shorten( $text, $most ) {
 		if ( mb_strlen( $text ) > $most ) {
-			self::leave( __( 'End of a very long text', 'blocklify-ai' ) );
+			self::leave( __( 'End of a very long text', 'mantrabrain-starter-sites' ) );
 		}
 
 		return Blocks::cut( $text, $most );
@@ -303,7 +303,7 @@ final class Html {
 				return;
 
 			case 'form':
-				self::leave( __( 'Form', 'blocklify-ai' ) );
+				self::leave( __( 'Form', 'mantrabrain-starter-sites' ) );
 				return;
 
 			default:
@@ -443,7 +443,7 @@ final class Html {
 
 		foreach ( self::pieces( $html ) as $piece ) {
 			if ( 'photo' === $piece['kind'] ) {
-				self::leave( __( 'Photo in an answer', 'blocklify-ai' ) );
+				self::leave( __( 'Photo in an answer', 'mantrabrain-starter-sites' ) );
 			}
 			$words[] = isset( $piece['text'] ) ? ( 'list' === $piece['kind'] ? '• ' . str_replace( array( "\n", '<br>' ), "\n• ", $piece['text'] ) : $piece['text'] ) : ( isset( $piece['button'] ) && $piece['button_url'] && 0 !== strpos( $piece['button_url'], 'page:' ) ? '<a href="' . esc_url( $piece['button_url'] ) . '">' . esc_html( $piece['button'] ) . '</a>' : '' );
 		}
@@ -489,7 +489,7 @@ final class Html {
 		$id  = $id ? $id : Photos::from_site( $url, $alt );
 
 		if ( ! $id ) {
-			self::leave( __( 'Photo that is not in your media library', 'blocklify-ai' ) );
+			self::leave( __( 'Photo that is not in your media library', 'mantrabrain-starter-sites' ) );
 		}
 
 		return (int) $id;
@@ -539,14 +539,14 @@ final class Html {
 			if ( ! empty( $query['q'] ) && is_string( $query['q'] ) ) {
 				return array( array( 'kind' => 'map', 'place' => Text::line( $query['q'] ) ) );
 			}
-			self::leave( __( 'Map', 'blocklify-ai' ) );
+			self::leave( __( 'Map', 'mantrabrain-starter-sites' ) );
 			return array();
 		}
 		if ( preg_match( '#^https?://.+\.(mp4|webm|ogv|m4v|mov|mp3|ogg|wav|m4a)(\?|$)#i', $src ) ) {
 			return array( array( 'kind' => 'video', 'video' => $src ) );
 		}
 		if ( '' !== $src && 'about:blank' !== $src ) {
-			self::leave( __( 'Frame of another website', 'blocklify-ai' ) );
+			self::leave( __( 'Frame of another website', 'mantrabrain-starter-sites' ) );
 		}
 
 		return array();

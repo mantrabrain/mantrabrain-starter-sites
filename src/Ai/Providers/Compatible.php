@@ -22,11 +22,11 @@ final class Compatible extends OpenAi {
 	private $way = 'json_schema';
 
 	public function label() {
-		return __( 'Other service (OpenAI-compatible)', 'blocklify-ai' );
+		return __( 'Other service (OpenAI-compatible)', 'mantrabrain-starter-sites' );
 	}
 
 	public function help() {
-		return __( 'For gateways and for models on a server of your own. The address ends with /v1 in most cases. The key can stay empty if the service needs none.', 'blocklify-ai' );
+		return __( 'For gateways and for models on a server of your own. The address ends with /v1 in most cases. The key can stay empty if the service needs none.', 'mantrabrain-starter-sites' );
 	}
 
 	public function key_url() {

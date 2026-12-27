@@ -44,8 +44,8 @@ const Sections = () => {
 		}
 	};
 	return (
-		<PanelBody title={ __( 'Add a section', 'blocklify-ai' ) }>
-			<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Purpose', 'blocklify-ai' ) } value={ cat } onChange={ setCat } options={ cats.map( ( c ) => ( { value: c.slug, label: c.title } ) ) } />
+		<PanelBody title={ __( 'Add a section', 'mantrabrain-starter-sites' ) }>
+			<SelectControl __nextHasNoMarginBottom __next40pxDefaultSize label={ __( 'Purpose', 'mantrabrain-starter-sites' ) } value={ cat } onChange={ setCat } options={ cats.map( ( c ) => ( { value: c.slug, label: c.title } ) ) } />
 			{ state.error && <Notice status="error" isDismissible={ false }>{ state.error }</Notice> }
 			<div className="bk-ed-list">
 				{ studioSections.filter( ( s ) => s.category === cat ).map( ( s ) => (
@@ -75,11 +75,11 @@ const AiSection = () => {
 		}
 	};
 	return (
-		<PanelBody title={ __( 'Write a section with AI', 'blocklify-ai' ) }>
-			<TextareaControl __nextHasNoMarginBottom label={ __( 'What should it say?', 'blocklify-ai' ) } value={ wish } onChange={ setWish } maxLength={ 1000 } help={ __( 'The more facts you give, the fewer gaps in [brackets] are left.', 'blocklify-ai' ) } />
-			<Button variant="primary" isBusy={ state.busy } disabled={ state.busy || ! wish.trim() } onClick={ write }>{ __( 'Write it', 'blocklify-ai' ) }</Button>
+		<PanelBody title={ __( 'Write a section with AI', 'mantrabrain-starter-sites' ) }>
+			<TextareaControl __nextHasNoMarginBottom label={ __( 'What should it say?', 'mantrabrain-starter-sites' ) } value={ wish } onChange={ setWish } maxLength={ 1000 } help={ __( 'The more facts you give, the fewer gaps in [brackets] are left.', 'mantrabrain-starter-sites' ) } />
+			<Button variant="primary" isBusy={ state.busy } disabled={ state.busy || ! wish.trim() } onClick={ write }>{ __( 'Write it', 'mantrabrain-starter-sites' ) }</Button>
 			{ state.error && <Notice status="error" isDismissible={ false }>{ state.error }</Notice> }
-			{ state.done && <Notice status="success" isDismissible={ false }>{ __( 'The section is on the page. Read it before you publish.', 'blocklify-ai' ) }</Notice> }
+			{ state.done && <Notice status="success" isDismissible={ false }>{ __( 'The section is on the page. Read it before you publish.', 'mantrabrain-starter-sites' ) }</Notice> }
 		</PanelBody>
 	);
 };
@@ -103,12 +103,12 @@ const AiText = () => {
 		}
 	};
 	return (
-		<PanelBody title={ __( 'Improve a text with AI', 'blocklify-ai' ) }>
-			{ ! html ? <p>{ __( 'Select a paragraph, title, list entry or button with text.', 'blocklify-ai' ) }</p> : <>
+		<PanelBody title={ __( 'Improve a text with AI', 'mantrabrain-starter-sites' ) }>
+			{ ! html ? <p>{ __( 'Select a paragraph, title, list entry or button with text.', 'mantrabrain-starter-sites' ) }</p> : <>
 				<div className="bk-ed-actions">{ Object.entries( boot.ai.actions ).map( ( [ id, label ] ) => <Button key={ id } variant="secondary" size="compact" isBusy={ state.busy === id } disabled={ !! state.busy } onClick={ () => run( id ) }>{ label }</Button> ) }</div>
-				<TextareaControl __nextHasNoMarginBottom label={ __( 'Or say it in your words', 'blocklify-ai' ) } value={ wish } onChange={ setWish } rows={ 2 } maxLength={ 500 } />
-				<Button variant="primary" isBusy={ state.busy === 'wish' } disabled={ !! state.busy || ! wish.trim() } onClick={ () => run( '' ) }>{ __( 'Change it', 'blocklify-ai' ) }</Button>
-				<p className="bk-ed-note">{ __( 'Undo brings the old text back.', 'blocklify-ai' ) }</p>
+				<TextareaControl __nextHasNoMarginBottom label={ __( 'Or say it in your words', 'mantrabrain-starter-sites' ) } value={ wish } onChange={ setWish } rows={ 2 } maxLength={ 500 } />
+				<Button variant="primary" isBusy={ state.busy === 'wish' } disabled={ !! state.busy || ! wish.trim() } onClick={ () => run( '' ) }>{ __( 'Change it', 'mantrabrain-starter-sites' ) }</Button>
+				<p className="bk-ed-note">{ __( 'Undo brings the old text back.', 'mantrabrain-starter-sites' ) }</p>
 			</> }
 			{ state.error && <Notice status="error" isDismissible={ false }>{ state.error }</Notice> }
 		</PanelBody>
@@ -119,15 +119,15 @@ const Panel = () => <>
 	<PluginSidebarMoreMenuItem target="blocklify-ai" icon={ <Mark /> }>Blocklify</PluginSidebarMoreMenuItem>
 	<PluginSidebar name="blocklify-ai" title="Blocklify" icon={ <Mark /> }>
 		{ boot.studio && <PanelBody>
-			<p>{ __( 'This page comes from the studio. What you change here stays here: the studio then asks before it replaces the page.', 'blocklify-ai' ) }</p>
-			<Button variant="secondary" href={ boot.studio }>{ __( 'Edit in Studio', 'blocklify-ai' ) }</Button>
+			<p>{ __( 'This page comes from the studio. What you change here stays here: the studio then asks before it replaces the page.', 'mantrabrain-starter-sites' ) }</p>
+			<Button variant="secondary" href={ boot.studio }>{ __( 'Edit in Studio', 'mantrabrain-starter-sites' ) }</Button>
 		</PanelBody> }
 		<Sections />
-		{ boot.can.ai && ( boot.ai.ready ? <><AiSection /><AiText /></> : <PanelBody title={ __( 'AI help', 'blocklify-ai' ) }>
-			<p>{ __( 'No AI provider is set up yet, so there is nothing here that could write.', 'blocklify-ai' ) }</p>
-			{ boot.can.manage && <ExternalLink href={ boot.urls.ai }>{ __( 'Set up a provider', 'blocklify-ai' ) }</ExternalLink> }
+		{ boot.can.ai && ( boot.ai.ready ? <><AiSection /><AiText /></> : <PanelBody title={ __( 'AI help', 'mantrabrain-starter-sites' ) }>
+			<p>{ __( 'No AI provider is set up yet, so there is nothing here that could write.', 'mantrabrain-starter-sites' ) }</p>
+			{ boot.can.manage && <ExternalLink href={ boot.urls.ai }>{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</ExternalLink> }
 		</PanelBody> ) }
-		{ boot.can.ai && boot.ai.ready && <PanelBody><p className="bk-ed-note">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'blocklify-ai' ), boot.ai.label ) }</p></PanelBody> }
+		{ boot.can.ai && boot.ai.ready && <PanelBody><p className="bk-ed-note">{ sprintf( /* translators: %s: name of an AI provider */ __( 'Your words go to %s.', 'mantrabrain-starter-sites' ), boot.ai.label ) }</p></PanelBody> }
 	</PluginSidebar>
 </>;
 

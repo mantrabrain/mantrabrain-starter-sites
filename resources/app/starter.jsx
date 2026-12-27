@@ -63,39 +63,39 @@ export const Starter = ( { args } ) => {
 		&& words.every( ( w ) => [ s.title, s.description, s.theme_name, typeNames[ s.type ], ...( s.categories || [] ) ].join( ' ' ).toLowerCase().includes( w ) )
 	);
 	const groups = [
-		[ 'theme', sprintf( /* translators: %s: name of the active theme */ __( 'Demos of %s', 'blocklify-ai' ), boot.theme.name ), __( 'The demo websites of your theme. Imported with their pages, posts, images and settings.', 'blocklify-ai' ), ( s ) => s.kind === 'pack' && s.fits_theme ],
-		[ 'any', __( 'Designs for every theme', 'blocklify-ai' ), __( 'They bring their own look. You change them in the studio before anything goes live.', 'blocklify-ai' ), ( s ) => s.kind === 'kit' ],
-		[ 'other', __( 'Demos of other themes', 'blocklify-ai' ), __( 'They need another theme, which you can install with one click.', 'blocklify-ai' ), ( s ) => s.kind === 'pack' && ! s.fits_theme ],
+		[ 'theme', sprintf( /* translators: %s: name of the active theme */ __( 'Demos of %s', 'mantrabrain-starter-sites' ), boot.theme.name ), __( 'The demo websites of your theme. Imported with their pages, posts, images and settings.', 'mantrabrain-starter-sites' ), ( s ) => s.kind === 'pack' && s.fits_theme ],
+		[ 'any', __( 'Designs for every theme', 'mantrabrain-starter-sites' ), __( 'They bring their own look. You change them in the studio before anything goes live.', 'mantrabrain-starter-sites' ), ( s ) => s.kind === 'kit' ],
+		[ 'other', __( 'Demos of other themes', 'mantrabrain-starter-sites' ), __( 'They need another theme, which you can install with one click.', 'mantrabrain-starter-sites' ), ( s ) => s.kind === 'pack' && ! s.fits_theme ],
 	].map( ( [ key, title, text, is ] ) => ( { key, title, text, total: all.filter( is ).length, items: fits.filter( is ).sort( ( a, b ) => a.locked - b.locked ) } ) ).filter( ( g ) => g.total );
 	const shown = groups.filter( ( g ) => g.items.length && ( origin === 'all' || origin === g.key ) );
-	const names = { theme: boot.theme.name, any: __( 'Every theme', 'blocklify-ai' ), other: __( 'Other themes', 'blocklify-ai' ) };
+	const names = { theme: boot.theme.name, any: __( 'Every theme', 'mantrabrain-starter-sites' ), other: __( 'Other themes', 'mantrabrain-starter-sites' ) };
 
 	return (
 		<div className="bk-page">
 			<div className="bk-page__head">
-				<div><h1>{ __( 'Starter sites', 'blocklify-ai' ) }</h1><p>{ __( 'Whole websites to start from. Open one to see it live, then take it with one click.', 'blocklify-ai' ) }</p></div>
-				<Button icon="refresh-cw" busy={ busy && !! list } onClick={ () => load( true ) }>{ __( 'Look for new ones', 'blocklify-ai' ) }</Button>
+				<div><h1>{ __( 'Starter sites', 'mantrabrain-starter-sites' ) }</h1><p>{ __( 'Whole websites to start from. Open one to see it live, then take it with one click.', 'mantrabrain-starter-sites' ) }</p></div>
+				<Button icon="refresh-cw" busy={ busy && !! list } onClick={ () => load( true ) }>{ __( 'Check for new demos', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
 
 			<div className="bk-filter" role="search">
-				{ groups.length > 1 && <Choice label={ __( 'Which sites', 'blocklify-ai' ) } hideLabel value={ origin } onChange={ setOrigin } options={ [ [ 'all', sprintf( /* translators: %d: number */ __( 'All (%d)', 'blocklify-ai' ), all.length ) ], ...groups.map( ( g ) => [ g.key, `${ names[ g.key ] } (${ g.total })` ] ) ] } /> }
-				<select value={ type } onChange={ ( e ) => setType( e.target.value ) } aria-label={ __( 'Kind of website', 'blocklify-ai' ) }>
-					<option value="">{ __( 'All kinds', 'blocklify-ai' ) }</option>
+				{ groups.length > 1 && <Choice label={ __( 'Which sites', 'mantrabrain-starter-sites' ) } hideLabel value={ origin } onChange={ setOrigin } options={ [ [ 'all', sprintf( /* translators: %d: number */ __( 'All (%d)', 'mantrabrain-starter-sites' ), all.length ) ], ...groups.map( ( g ) => [ g.key, `${ names[ g.key ] } (${ g.total })` ] ) ] } /> }
+				<select value={ type } onChange={ ( e ) => setType( e.target.value ) } aria-label={ __( 'Kind of website', 'mantrabrain-starter-sites' ) }>
+					<option value="">{ __( 'All kinds', 'mantrabrain-starter-sites' ) }</option>
 					{ types.map( ( t ) => <option key={ t } value={ t }>{ typeNames[ t ] || t }</option> ) }
 				</select>
-				<div className="bk-search"><Icon name="search" /><input type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ __( 'Restaurant, shop, travel …', 'blocklify-ai' ) } aria-label={ __( 'Search starter sites', 'blocklify-ai' ) } /></div>
+				<div className="bk-search"><Icon name="search" /><input type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ __( 'Restaurant, shop, travel …', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search starter sites', 'mantrabrain-starter-sites' ) } /></div>
 			</div>
 
-			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ __( 'The demos of some themes could not be loaded. The designs below work without them.', 'blocklify-ai' ) }<details><summary>{ __( 'What the server answered', 'blocklify-ai' ) }</summary>{ error }</details></Notice> }
+			{ error && <Notice kind="warning" action={ <Button small busy={ busy } onClick={ () => load( true ) }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The demos of some themes could not be loaded. The designs below work without them.', 'mantrabrain-starter-sites' ) }<details><summary>{ __( 'What the server answered', 'mantrabrain-starter-sites' ) }</summary>{ error }</details></Notice> }
 
 			{ ! list && <div className="bk-grid" aria-busy="true">{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => <div key={ i } className="bk-card is-skeleton"><i /><b /><b /></div> ) }</div> }
 
 			{ list && ! shown.length && (
-				<Empty icon="search" title={ __( 'Nothing fits these filters', 'blocklify-ai' ) } action={ <Button onClick={ () => {
+				<Empty icon="search" title={ __( 'Nothing fits these filters', 'mantrabrain-starter-sites' ) } action={ <Button onClick={ () => {
 					setFind( '' );
 					setType( '' );
 					setOrigin( 'all' );
-				} }>{ __( 'Show all sites', 'blocklify-ai' ) }</Button> }>{ __( 'Try another word, or begin with any design: every text and photo can be changed.', 'blocklify-ai' ) }</Empty>
+				} }>{ __( 'Show all sites', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Try another word, or begin with any design: every text and photo can be changed.', 'mantrabrain-starter-sites' ) }</Empty>
 			) }
 
 			{ shown.map( ( g ) => (
@@ -104,12 +104,12 @@ export const Starter = ( { args } ) => {
 					<div className="bk-grid">
 						{ g.items.map( ( s ) => (
 							<a key={ s.id } className="bk-card" href={ '#/sites/' + encodeURIComponent( s.id ) }>
-								<span className="bk-shot"><Shot site={ s } /><em aria-hidden="true"><Icon name="eye" size={ 15 } />{ __( 'See it live', 'blocklify-ai' ) }</em></span>
+								<span className="bk-shot"><Shot site={ s } /><em aria-hidden="true"><Icon name="eye" size={ 15 } />{ __( 'See it live', 'mantrabrain-starter-sites' ) }</em></span>
 								<span className="bk-card__text">
 									<strong>{ s.title }</strong>
-									{ s.imported && <Badge kind="good">{ __( 'In use', 'blocklify-ai' ) }</Badge> }
+									{ s.imported && <Badge kind="good">{ __( 'In use', 'mantrabrain-starter-sites' ) }</Badge> }
 									{ s.pro && <Badge kind={ s.locked ? 'plain' : 'good' }>{ s.locked && <Icon name="lock" size={ 12 } /> }Pro</Badge> }
-									<span>{ s.kind === 'kit' ? s.description : [ g.key === 'other' && s.theme_name, s.plugins.length ? sprintf( /* translators: %s: names of plugins */ __( 'With %s', 'blocklify-ai' ), s.plugins.map( ( p ) => p.name ).join( ', ' ) ) : __( 'Needs no plugin', 'blocklify-ai' ) ].filter( Boolean ).join( ' · ' ) }</span>
+									<span>{ s.kind === 'kit' ? s.description : [ g.key === 'other' && s.theme_name, s.plugins.length ? sprintf( /* translators: %s: names of plugins */ __( 'With %s', 'mantrabrain-starter-sites' ), s.plugins.map( ( p ) => p.name ).join( ', ' ) ) : __( 'Needs no plugin', 'mantrabrain-starter-sites' ) ].filter( Boolean ).join( ' · ' ) }</span>
 								</span>
 							</a>
 						) ) }
@@ -124,7 +124,7 @@ const close = () => go( 'sites' );
 
 /* The frame of both: the site in use on one side, what to do with it on the other. */
 const screens = { desktop: 1280, tablet: 820, mobile: 390 };
-const devices = [ [ 'desktop', __( 'Computer', 'blocklify-ai' ), 'monitor' ], [ 'tablet', __( 'Tablet', 'blocklify-ai' ), 'tablet' ], [ 'mobile', __( 'Phone', 'blocklify-ai' ), 'smartphone' ] ];
+const devices = [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ), 'monitor' ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ), 'tablet' ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ), 'smartphone' ] ];
 
 const Look = ( { site, src, own, locked, switcher, note, footer, children } ) => {
 	const stage = useRef();
@@ -160,17 +160,17 @@ const Look = ( { site, src, own, locked, switcher, note, footer, children } ) =>
 	return (
 		<div className="bk-studio is-look">
 			<div className="bk-studio__top">
-				<Button kind="ghost" icon="arrow-left" label={ __( 'Back to the starter sites', 'blocklify-ai' ) } disabled={ locked } href={ locked ? undefined : '#/sites' } />
-				<div className="bk-studio__name"><strong>{ site.title }</strong><span>{ site.kind === 'kit' ? __( 'For every theme', 'blocklify-ai' ) : site.theme_name }</span></div>
+				<Button kind="ghost" icon="arrow-left" label={ __( 'Back to the starter sites', 'mantrabrain-starter-sites' ) } disabled={ locked } href={ locked ? undefined : '#/sites' } />
+				<div className="bk-studio__name"><strong>{ site.title }</strong>{ ( site.kind === 'kit' || site.theme_name !== site.title ) && <span>{ site.kind === 'kit' ? __( 'For every theme', 'mantrabrain-starter-sites' ) : site.theme_name }</span> }</div>
 				<div className="bk-studio__mid">
-					{ src && <Choice label={ __( 'Screen', 'blocklify-ai' ) } hideLabel value={ device } onChange={ setDevice } options={ devices } /> }
+					{ src && <Choice label={ __( 'Screen', 'mantrabrain-starter-sites' ) } hideLabel value={ device } onChange={ setDevice } options={ devices } /> }
 				</div>
 				<div className="bk-studio__acts">
 					{ switcher }
-					{ src && <Button kind="ghost" icon="external-link" href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'blocklify-ai' ) }</Button> }
+					{ src && <Button kind="ghost" icon="external-link" href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'mantrabrain-starter-sites' ) }</Button> }
 				</div>
 			</div>
-			<aside className="bk-studio__panel" aria-label={ __( 'Import', 'blocklify-ai' ) }>
+			<aside className="bk-studio__panel" aria-label={ __( 'Import', 'mantrabrain-starter-sites' ) }>
 				<div className="bk-studio__scroll">
 					<h1 ref={ title } tabIndex="-1">{ site.title }</h1>
 					{ children }
@@ -179,34 +179,34 @@ const Look = ( { site, src, own, locked, switcher, note, footer, children } ) =>
 			</aside>
 			<div className="bk-studio__stage" ref={ stage } data-device={ device }>
 				{ src ? size.width > 0 && <div className="bk-studio__frame" style={ { width: width * scale, height: tall } }>
-					<iframe key={ src } src={ src } title={ own ? __( 'Your site', 'blocklify-ai' ) : sprintf( /* translators: %s: name of a demo */ __( 'Live demo: %s', 'blocklify-ai' ), site.title ) } sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" style={ { width, height: tall / scale, transform: `scale(${ scale })` } } onLoad={ loaded } />
+					<iframe key={ src } src={ src } title={ own ? __( 'Your site', 'mantrabrain-starter-sites' ) : sprintf( /* translators: %s: name of a demo */ __( 'Live demo: %s', 'mantrabrain-starter-sites' ), site.title ) } sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer" style={ { width, height: tall / scale, transform: `scale(${ scale })` } } onLoad={ loaded } />
 				</div> : <div className="bk-look__shot"><Shot site={ site } /></div> }
 				{ src && state !== 'ready' && <div className="bk-studio__wait" role="status">{ state === 'slow'
-					? <Notice action={ <Button small href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'blocklify-ai' ) }</Button> }>{ __( 'The live demo takes long to answer. You can import it all the same.', 'blocklify-ai' ) }</Notice>
-					: <><Spinner size={ 26 } /><span className="screen-reader-text">{ __( 'The page is loading', 'blocklify-ai' ) }</span></> }</div> }
+					? <Notice action={ <Button small href={ src } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The live demo takes long to answer. You can import it all the same.', 'mantrabrain-starter-sites' ) }</Notice>
+					: <><Spinner size={ 26 } /><span className="screen-reader-text">{ __( 'The page is loading', 'mantrabrain-starter-sites' ) }</span></> }</div> }
 			</div>
 		</div>
 	);
 };
 
 const KitLook = ( { site } ) => (
-	<Look site={ site } src={ previewUrl( 'starter:' + site.id ) } own note={ __( 'It opens in the studio with your name and your theme. Nothing on your live site changes yet.', 'blocklify-ai' ) } footer={ <Button kind="primary" iconEnd="arrow-right" href={ '#/new/design/' + encodeURIComponent( site.id ) }>{ __( 'Start with this one', 'blocklify-ai' ) }</Button> }>
+	<Look site={ site } src={ previewUrl( 'starter:' + site.id ) } own note={ __( 'It opens in the studio with your name and your theme. Nothing on your live site changes yet.', 'mantrabrain-starter-sites' ) } footer={ <Button kind="primary" iconEnd="arrow-right" href={ '#/new/design/' + encodeURIComponent( site.id ) }>{ __( 'Start with this one', 'mantrabrain-starter-sites' ) }</Button> }>
 		<p>{ site.description }</p>
-		<h2>{ __( 'Pages', 'blocklify-ai' ) }</h2>
+		<h2>{ __( 'Pages', 'mantrabrain-starter-sites' ) }</h2>
 		<ul className="bk-ticks">{ site.pages.map( ( p ) => <li key={ p }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
 	</Look>
 );
 
 const parts = {
-	pages: [ __( 'Pages', 'blocklify-ai' ) ],
-	posts: [ __( 'Posts', 'blocklify-ai' ) ],
-	other: [ __( 'Products and other content', 'blocklify-ai' ) ],
-	media: [ __( 'Images', 'blocklify-ai' ) ],
-	menus: [ __( 'Menus', 'blocklify-ai' ), __( 'The number counts their entries.', 'blocklify-ai' ) ],
-	design: [ __( 'Design settings', 'blocklify-ai' ), __( 'Colours, layout and front page of the theme. Your present settings are saved first.', 'blocklify-ai' ) ],
-	widgets: [ __( 'Widgets', 'blocklify-ai' ), __( 'Your present widgets are moved to the inactive ones.', 'blocklify-ai' ) ],
-	identity: [ __( 'Name and logo of the demo', 'blocklify-ai' ), __( 'Leave this off to keep your own site title, tagline and logo.', 'blocklify-ai' ) ],
-	language: [ __( 'Language of the demo', 'blocklify-ai' ), __( 'Also sets the reading direction. Your dashboard keeps its language.', 'blocklify-ai' ) ],
+	pages: [ __( 'Pages', 'mantrabrain-starter-sites' ) ],
+	posts: [ __( 'Posts', 'mantrabrain-starter-sites' ) ],
+	other: [ __( 'Products and other content', 'mantrabrain-starter-sites' ) ],
+	media: [ __( 'Images', 'mantrabrain-starter-sites' ) ],
+	menus: [ __( 'Menus', 'mantrabrain-starter-sites' ), __( 'The number counts their entries.', 'mantrabrain-starter-sites' ) ],
+	design: [ __( 'Design settings', 'mantrabrain-starter-sites' ), __( 'Colours, layout and front page of the theme. Your present settings are saved first.', 'mantrabrain-starter-sites' ) ],
+	widgets: [ __( 'Widgets', 'mantrabrain-starter-sites' ), __( 'Your present widgets are moved to the inactive ones.', 'mantrabrain-starter-sites' ) ],
+	identity: [ __( 'Name and logo of the demo', 'mantrabrain-starter-sites' ), __( 'Leave this off to keep your own site title, tagline and logo.', 'mantrabrain-starter-sites' ) ],
+	language: [ __( 'Language of the demo', 'mantrabrain-starter-sites' ), __( 'Also sets the reading direction. Your dashboard keeps its language.', 'mantrabrain-starter-sites' ) ],
 };
 
 /* Removing the demo of an earlier import cannot be undone, so nobody gets there without a clear yes. */
@@ -218,19 +218,19 @@ const EarlierDialog = ( { items, onClose, onPick } ) => {
 	}, [] );
 	const stay = looks ? looks.flatMap( ( l ) => stayOf( { ...l, own: [] } ) ) : [];
 	return (
-		<Dialog title={ __( 'Remove the earlier demo?', 'blocklify-ai' ) } onClose={ onClose } className="is-confirm is-choice" footer={ <>
-			<Button onClick={ onClose }>{ __( 'Cancel', 'blocklify-ai' ) }</Button>
-			<Button onClick={ () => onPick( false ) }>{ __( 'No, keep it and import', 'blocklify-ai' ) }</Button>
-			<Button kind="danger" icon="trash-2" disabled={ ! looks } onClick={ () => onPick( true ) }>{ __( 'Yes, remove it and import', 'blocklify-ai' ) }</Button>
+		<Dialog title={ __( 'Remove the earlier demo?', 'mantrabrain-starter-sites' ) } onClose={ onClose } className="is-confirm is-choice" footer={ <>
+			<Button onClick={ onClose }>{ __( 'Cancel', 'mantrabrain-starter-sites' ) }</Button>
+			<Button onClick={ () => onPick( false ) }>{ __( 'No, keep it and import', 'mantrabrain-starter-sites' ) }</Button>
+			<Button kind="danger" icon="trash-2" disabled={ ! looks } onClick={ () => onPick( true ) }>{ __( 'Yes, remove it and import', 'mantrabrain-starter-sites' ) }</Button>
 		</> }>
-			<p>{ __( 'Your site still has demo content from an earlier import.', 'blocklify-ai' ) }</p>
-			{ ! looks && ! error && <p><Spinner /> { __( 'Looking at what would change', 'blocklify-ai' ) }</p> }
+			<p>{ __( 'Your site still has demo content from an earlier import.', 'mantrabrain-starter-sites' ) }</p>
+			{ ! looks && ! error && <p><Spinner /> { __( 'Looking at what would change', 'mantrabrain-starter-sites' ) }</p> }
 			{ error && <Notice kind="error">{ error }</Notice> }
 			{ looks && <ul className="bk-will">
-				{ items.map( ( item, i ) => <li key={ item.id }><Icon name="trash-2" /><span><strong>{ sprintf( /* translators: 1: name of a demo, 2: time, such as "2 hours ago" */ __( '"%1$s", imported %2$s', 'blocklify-ai' ), item.title, ago( item.started ) ) }</strong>{ goneOf( looks[ i ] ).join( ', ' ) || __( 'Nothing is left to remove.', 'blocklify-ai' ) }</span></li> ) }
-				<li><Icon name="shield-check" /><span><strong>{ __( 'What is yours stays', 'blocklify-ai' ) }</strong>{ __( 'Your own pages, posts and photos, and demo content you have changed.', 'blocklify-ai' ) }{ stay.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'Here: %s', 'blocklify-ai' ), stay.join( ', ' ) ) }</span></li>
+				{ items.map( ( item, i ) => <li key={ item.id }><Icon name="trash-2" /><span><strong>{ sprintf( /* translators: 1: name of a demo, 2: time, such as "2 hours ago" */ __( '"%1$s", imported %2$s', 'mantrabrain-starter-sites' ), item.title, ago( item.started ) ) }</strong>{ goneOf( looks[ i ] ).join( ', ' ) || __( 'Nothing is left to remove.', 'mantrabrain-starter-sites' ) }</span></li> ) }
+				<li><Icon name="shield-check" /><span><strong>{ __( 'What is yours stays', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Your own pages, posts and photos, and demo content you have changed.', 'mantrabrain-starter-sites' ) }{ stay.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'Here: %s', 'mantrabrain-starter-sites' ), stay.join( ', ' ) ) }</span></li>
 			</ul> }
-			<Notice kind="warning">{ __( 'If you remove it, you cannot bring it back. If you keep it, the old and the new demo stand next to each other.', 'blocklify-ai' ) }</Notice>
+			<Notice kind="warning">{ __( 'If you remove it, you cannot bring it back. If you keep it, the old and the new demo stand next to each other.', 'mantrabrain-starter-sites' ) }</Notice>
 		</Dialog>
 	);
 };
@@ -308,15 +308,15 @@ const PackLook = ( { site, onChange } ) => {
 	if ( started ) {
 		footer = null;
 	} else if ( site.locked ) {
-		footer = site.buy_url && <Button kind="primary" iconEnd="external-link" href={ site.buy_url } target="_blank" rel="noreferrer">{ __( 'Get the Pro version', 'blocklify-ai' ) }</Button>;
+		footer = site.buy_url && <Button kind="primary" iconEnd="external-link" href={ site.buy_url } target="_blank" rel="noreferrer">{ __( 'Get the Pro version', 'mantrabrain-starter-sites' ) }</Button>;
 	} else if ( ! boot.can.import ) {
 		footer = null;
 	} else if ( ! site.fits_theme ) {
-		footer = <Button kind="primary" busy={ working === 'theme' } onClick={ theme }>{ site.theme_status === 'installed' ? sprintf( __( 'Activate %s', 'blocklify-ai' ), site.theme_name ) : sprintf( __( 'Install and activate %s', 'blocklify-ai' ), site.theme_name ) }</Button>;
-		note = __( 'Then you come back here and import the demo.', 'blocklify-ai' );
+		footer = <Button kind="primary" busy={ working === 'theme' } onClick={ theme }>{ site.theme_status === 'installed' ? sprintf( __( 'Activate %s', 'mantrabrain-starter-sites' ), site.theme_name ) : sprintf( __( 'Install and activate %s', 'mantrabrain-starter-sites' ), site.theme_name ) }</Button>;
+		note = __( 'Then you come back here and import the demo.', 'mantrabrain-starter-sites' );
 	} else {
-		footer = <Button kind="primary" icon="download" busy={ !! working } disabled={ busy || ! info || ! Object.values( chosen ).some( Boolean ) } onClick={ () => ( earlier.length ? setAsk( true ) : start( false ) ) }>{ missing.length ? __( 'Set up the plugins and import', 'blocklify-ai' ) : __( 'Import this site', 'blocklify-ai' ) }</Button>;
-		note = __( 'One click takes everything back later.', 'blocklify-ai' );
+		footer = <Button kind="primary" icon="download" busy={ !! working } disabled={ busy || ! info || ! Object.values( chosen ).some( Boolean ) } onClick={ () => ( earlier.length ? setAsk( true ) : start( false ) ) }>{ missing.length ? __( 'Set up the plugins and import', 'mantrabrain-starter-sites' ) : __( 'Import this site', 'mantrabrain-starter-sites' ) }</Button>;
+		note = __( 'One click takes everything back later.', 'mantrabrain-starter-sites' );
 	}
 
 	const own = done && shows === 'own';
@@ -329,55 +329,55 @@ const PackLook = ( { site, onChange } ) => {
 			locked={ !! working }
 			footer={ footer }
 			note={ note }
-			switcher={ done && site.preview_url && <Choice label={ __( 'Compare', 'blocklify-ai' ) } hideLabel value={ shows } onChange={ setShows } options={ [ [ 'demo', __( 'Demo', 'blocklify-ai' ) ], [ 'own', __( 'Your site', 'blocklify-ai' ) ] ] } /> }
+			switcher={ done && site.preview_url && <Choice label={ __( 'Compare', 'mantrabrain-starter-sites' ) } hideLabel value={ shows } onChange={ setShows } options={ [ [ 'demo', __( 'Demo', 'mantrabrain-starter-sites' ) ], [ 'own', __( 'Your site', 'mantrabrain-starter-sites' ) ] ] } /> }
 		>
 			{ started && job ? <JobView job={ job } /> : <>
-				<p>{ site.description || sprintf( /* translators: %s: name of a theme */ __( 'The demo of the theme %s with its pages, images, menus and settings.', 'blocklify-ai' ), site.theme_name ) }</p>
-				{ error && <Notice kind="error" action={ ! info && usable && <Button small onClick={ inspect }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
-				{ busy && <Notice kind="warning" action={ <Button small href="#/job">{ __( 'Show', 'blocklify-ai' ) }</Button> }>{ __( 'Another import or launch has not ended yet.', 'blocklify-ai' ) }</Notice> }
+				<p>{ site.description || sprintf( /* translators: %s: name of a theme */ __( 'The demo of the theme %s with its pages, images, menus and settings.', 'mantrabrain-starter-sites' ), site.theme_name ) }</p>
+				{ error && <Notice kind="error" action={ ! info && usable && <Button small onClick={ inspect }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button> }>{ error }</Notice> }
+				{ busy && <Notice kind="warning" action={ <Button small href="#/job">{ __( 'Show', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Another import or launch has not ended yet.', 'mantrabrain-starter-sites' ) }</Notice> }
 				{ site.notice && <Notice>{ site.notice }</Notice> }
-				{ site.locked && <Notice icon="lock">{ __( 'This site belongs to the Pro version of the theme.', 'blocklify-ai' ) }</Notice> }
-				{ ! site.fits_theme && ! site.locked && <Notice>{ sprintf( /* translators: 1: theme needed, 2: active theme */ __( 'It needs the theme %1$s. Your site now uses %2$s, and would change its look.', 'blocklify-ai' ), site.theme_name, boot.theme.name ) }</Notice> }
-				{ ! site.locked && ! boot.can.import && <Notice icon="lock">{ __( 'Ask an administrator of this site to import a starter site. The designs for every theme are open to you in the studio.', 'blocklify-ai' ) }</Notice> }
-				{ usable && ! info && ! error && <p><Spinner /> { __( 'Reading what is in it', 'blocklify-ai' ) }</p> }
+				{ site.locked && <Notice icon="lock">{ __( 'This site belongs to the Pro version of the theme.', 'mantrabrain-starter-sites' ) }</Notice> }
+				{ ! site.fits_theme && ! site.locked && <Notice>{ sprintf( /* translators: 1: theme needed, 2: active theme */ __( 'It needs the theme %1$s. Your site now uses %2$s, and would change its look.', 'mantrabrain-starter-sites' ), site.theme_name, boot.theme.name ) }</Notice> }
+				{ ! site.locked && ! boot.can.import && <Notice icon="lock">{ __( 'Ask an administrator of this site to import a starter site. The designs for every theme are open to you in the studio.', 'mantrabrain-starter-sites' ) }</Notice> }
+				{ usable && ! info && ! error && <p><Spinner /> { __( 'Reading what is in it', 'mantrabrain-starter-sites' ) }</p> }
 
 				{ usable && <>
-					<h2>{ __( 'What happens', 'blocklify-ai' ) }</h2>
+					<h2>{ __( 'What happens', 'mantrabrain-starter-sites' ) }</h2>
 					<ul className="bk-will">
-						{ chosen.design && <li><Icon name="palette" /><span><strong>{ __( 'Your site will look like the demo', 'blocklify-ai' ) }</strong>{ __( 'It gets the front page and the design of the demo.', 'blocklify-ai' ) }</span></li> }
-						<li><Icon name="shield-check" /><span><strong>{ __( 'Nothing of yours is lost', 'blocklify-ai' ) }</strong>{ __( 'Your pages, posts and images stay. Menus, widgets and settings are saved first.', 'blocklify-ai' ) }</span></li>
-						{ chosen.identity && <li><Icon name="pencil" /><span><strong>{ __( 'The name and logo of the demo come along', 'blocklify-ai' ) }</strong>{ __( 'So the header is as in the demo until you put your own there. Turn it off below to keep yours.', 'blocklify-ai' ) }</span></li> }
-						{ chosen.language && site.language && <li><Icon name="globe" /><span><strong>{ sprintf( /* translators: %s: name of a language */ __( 'Your website changes to %s', 'blocklify-ai' ), site.language ) }</strong>{ __( 'The demo is written in it. Your dashboard keeps its language, and undo brings yours back.', 'blocklify-ai' ) }</span></li> }
-						{ chosen.design && boot.import.is_covered && <li><Icon name="layout-template" /><span><strong>{ __( 'The theme gets header and footer back', 'blocklify-ai' ) }</strong>{ __( 'Now the website you made in the studio puts its own around your posts and archives. That would hide the design of the demo. Its pages stay as they are.', 'blocklify-ai' ) }</span></li> }
-						{ earlier.length > 0 && <li><Icon name="history" /><span><strong>{ __( 'There is demo content from an earlier import', 'blocklify-ai' ) }</strong>{ __( 'Before the import starts, you are asked whether it goes or stays.', 'blocklify-ai' ) }</span></li> }
+						{ chosen.design && <li><Icon name="palette" /><span><strong>{ __( 'Your site will look like the demo', 'mantrabrain-starter-sites' ) }</strong>{ __( 'It gets the front page and the design of the demo.', 'mantrabrain-starter-sites' ) }</span></li> }
+						<li><Icon name="shield-check" /><span><strong>{ __( 'Nothing of yours is lost', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Your pages, posts and images stay. Menus, widgets and settings are saved first.', 'mantrabrain-starter-sites' ) }</span></li>
+						{ chosen.identity && <li><Icon name="pencil" /><span><strong>{ __( 'The name and logo of the demo come along', 'mantrabrain-starter-sites' ) }</strong>{ __( 'So the header is as in the demo until you put your own there. Turn it off below to keep yours.', 'mantrabrain-starter-sites' ) }</span></li> }
+						{ chosen.language && site.language && <li><Icon name="globe" /><span><strong>{ sprintf( /* translators: %s: name of a language */ __( 'Your website changes to %s', 'mantrabrain-starter-sites' ), site.language ) }</strong>{ __( 'The demo is written in it. Your dashboard keeps its language, and undo brings yours back.', 'mantrabrain-starter-sites' ) }</span></li> }
+						{ chosen.design && boot.import.is_covered && <li><Icon name="layout-template" /><span><strong>{ __( 'The theme gets header and footer back', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Now the website you made in the studio puts its own around your posts and archives. That would hide the design of the demo. Its pages stay as they are.', 'mantrabrain-starter-sites' ) }</span></li> }
+						{ earlier.length > 0 && <li><Icon name="history" /><span><strong>{ __( 'There is demo content from an earlier import', 'mantrabrain-starter-sites' ) }</strong>{ __( 'Before the import starts, you are asked whether it goes or stays.', 'mantrabrain-starter-sites' ) }</span></li> }
 					</ul>
 				</> }
 
 				{ site.plugins.length > 0 && <>
-					<h2>{ __( 'Plugins', 'blocklify-ai' ) }</h2>
+					<h2>{ __( 'Plugins', 'mantrabrain-starter-sites' ) }</h2>
 					<ul className="bk-plugins">{ site.plugins.map( ( p ) => <li key={ p.slug }>
 						<Icon name="plug" />
-						<span><strong>{ p.name }</strong><small>{ p.required ? __( 'Needed for some of the content', 'blocklify-ai' ) : __( 'Recommended', 'blocklify-ai' ) }</small></span>
-						{ p.status === 'active' ? <Badge kind="good">{ __( 'Active', 'blocklify-ai' ) }</Badge>
-							: working === p.slug ? <span className="bk-plugins__now" role="status"><Spinner size={ 16 } />{ p.status === 'installed' ? __( 'Is being activated', 'blocklify-ai' ) : __( 'Is being installed', 'blocklify-ai' ) }</span>
+						<span><strong>{ p.name }</strong><small>{ p.required ? __( 'Needed for some of the content', 'mantrabrain-starter-sites' ) : __( 'Recommended', 'mantrabrain-starter-sites' ) }</small></span>
+						{ p.status === 'active' ? <Badge kind="good">{ __( 'Active', 'mantrabrain-starter-sites' ) }</Badge>
+							: working === p.slug ? <span className="bk-plugins__now" role="status"><Spinner size={ 16 } />{ p.status === 'installed' ? __( 'Is being activated', 'mantrabrain-starter-sites' ) : __( 'Is being installed', 'mantrabrain-starter-sites' ) }</span>
 								: ! usable ? null
-									: p.required ? <Badge>{ p.status === 'installed' ? __( 'Will be activated', 'blocklify-ai' ) : __( 'Will be installed', 'blocklify-ai' ) }</Badge>
-										: <Toggle label={ __( 'Install it, too', 'blocklify-ai' ) } checked={ ! without.includes( p.slug ) } disabled={ !! working } onChange={ ( v ) => setWithout( v ? without.filter( ( x ) => x !== p.slug ) : [ ...without, p.slug ] ) } /> }
+									: p.required ? <Badge>{ p.status === 'installed' ? __( 'Will be activated', 'mantrabrain-starter-sites' ) : __( 'Will be installed', 'mantrabrain-starter-sites' ) }</Badge>
+										: <Toggle label={ __( 'Install it, too', 'mantrabrain-starter-sites' ) } checked={ ! without.includes( p.slug ) } disabled={ !! working } onChange={ ( v ) => setWithout( v ? without.filter( ( x ) => x !== p.slug ) : [ ...without, p.slug ] ) } /> }
 					</li> ) }</ul>
 				</> }
 
 				{ info && <>
-					<h2>{ __( 'What you take', 'blocklify-ai' ) }</h2>
+					<h2>{ __( 'What you take', 'mantrabrain-starter-sites' ) }</h2>
 					<div className="bk-look__parts">{ shown.map( ( [ k, [ label, help ] ] ) => (
 						<Toggle key={ k } label={ count( k ) ? `${ label } (${ count( k ) })` : label } help={ help } checked={ chosen[ k ] } disabled={ !! working } onChange={ ( v ) => setChosen( { ...chosen, [ k ]: v } ) } />
 					) ) }</div>
 					{ info.pages.length > 0 && <details className="bk-more">
-						<summary>{ sprintf( /* translators: %d: number */ __( 'Pages (%d)', 'blocklify-ai' ), info.pages.length ) }</summary>
+						<summary>{ sprintf( /* translators: %d: number */ __( 'Pages (%d)', 'mantrabrain-starter-sites' ), info.pages.length ) }</summary>
 						<ul className="bk-ticks">{ info.pages.map( ( p, i ) => <li key={ i }><Icon name="file-text" size={ 15 } />{ p }</li> ) }</ul>
 					</details> }
 				</> }
 
-				{ usable && older && <Notice action={ <Button small href={ boot.urls.pages } target="_blank" rel="noreferrer">{ __( 'See the pages', 'blocklify-ai' ) }</Button> }>{ __( 'The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them.', 'blocklify-ai' ) }</Notice> }
+				{ usable && older && <Notice action={ <Button small href={ boot.urls.pages } target="_blank" rel="noreferrer">{ __( 'See the pages', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them.', 'mantrabrain-starter-sites' ) }</Notice> }
 			</> }
 			{ ask && <EarlierDialog items={ earlier } onClose={ () => setAsk( false ) } onPick={ start } /> }
 		</Look>

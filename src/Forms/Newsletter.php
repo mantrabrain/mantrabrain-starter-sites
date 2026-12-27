@@ -72,7 +72,7 @@ final class Newsletter {
 
 		if ( 'mailpoet' === $id ) {
 			if ( ! class_exists( '\MailPoet\API\API' ) ) {
-				return new \WP_Error( 'no_mailpoet', __( 'The plugin MailPoet is not active on this site.', 'blocklify-ai' ), array( 'status' => 400 ) );
+				return new \WP_Error( 'no_mailpoet', __( 'The plugin MailPoet is not active on this site.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 			}
 			try {
 				$rows = \MailPoet\API\API::MP( 'v1' )->getLists();
@@ -81,7 +81,7 @@ final class Newsletter {
 			}
 		} else {
 			$paths  = array( 'mailchimp' => array( 'lists?count=200&fields=lists.id,lists.name', 'lists' ), 'brevo' => array( 'contacts/lists?limit=50', 'lists' ), 'mailerlite' => array( 'groups?limit=200', 'data' ) );
-			$answer = isset( $paths[ $id ] ) ? self::ask( $id, 'GET', $paths[ $id ][0] ) : new \WP_Error( 'no_service', __( 'This service is not known.', 'blocklify-ai' ), array( 'status' => 404 ) );
+			$answer = isset( $paths[ $id ] ) ? self::ask( $id, 'GET', $paths[ $id ][0] ) : new \WP_Error( 'no_service', __( 'This service is not known.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 
 			if ( is_wp_error( $answer ) ) {
 				return $answer;
@@ -170,7 +170,7 @@ final class Newsletter {
 			$body = array( 'email' => $email ) + ( ctype_digit( $list ) ? array( 'groups' => array( $list ) ) : array() );
 			$done = self::ask( $id, 'POST', 'subscribers', $name ? $body + array( 'fields' => array( 'name' => $name ) ) : $body );
 		} else {
-			return new \WP_Error( 'no_service', __( 'This service is not known.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_service', __( 'This service is not known.', 'mantrabrain-starter-sites' ) );
 		}
 
 		return is_wp_error( $done ) ? $done : true;
@@ -180,7 +180,7 @@ final class Newsletter {
 	 * @return \WP_Error
 	 */
 	private static function no_list() {
-		return new \WP_Error( 'no_list', __( 'No list is chosen under Settings, Forms.', 'blocklify-ai' ) );
+		return new \WP_Error( 'no_list', __( 'No list is chosen under Settings, Forms.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -188,7 +188,7 @@ final class Newsletter {
 	 */
 	private static function mailpoet( $list, $email, $name ) {
 		if ( ! class_exists( '\MailPoet\API\API' ) ) {
-			return new \WP_Error( 'no_mailpoet', __( 'The plugin MailPoet is not active on this site.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_mailpoet', __( 'The plugin MailPoet is not active on this site.', 'mantrabrain-starter-sites' ) );
 		}
 		if ( ! ctype_digit( $list ) ) {
 			return self::no_list();
@@ -229,13 +229,13 @@ final class Newsletter {
 
 		if ( '' === $key ) {
 			/* translators: %s: name of a service */
-			return new \WP_Error( 'no_key', sprintf( __( 'The key of %s is missing.', 'blocklify-ai' ), $name ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_key', sprintf( __( 'The key of %s is missing.', 'mantrabrain-starter-sites' ), $name ), array( 'status' => 400 ) );
 		}
 
 		if ( 'mailchimp' === $id ) {
 			// The end of the key says which of their servers has the account.
 			if ( ! preg_match( '/-([a-z]{2,4}\d{1,3})$/', $key, $m ) ) {
-				return new \WP_Error( 'bad_key', __( 'A key of Mailchimp ends with a dash and the name of a server, such as -us21. Copy it once more.', 'blocklify-ai' ), array( 'status' => 400 ) );
+				return new \WP_Error( 'bad_key', __( 'A key of Mailchimp ends with a dash and the name of a server, such as -us21. Copy it once more.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 			}
 			$url  = 'https://' . $m[1] . '.api.mailchimp.com/3.0/';
 			$head = array( 'Authorization' => 'Basic ' . base64_encode( 'blocklify:' . $key ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- As HTTP wants it.
@@ -271,7 +271,7 @@ final class Newsletter {
 			$said = is_string( $said ) ? mb_substr( sanitize_text_field( $said ), 0, 200 ) : '';
 
 			/* translators: 1: name of a service, 2: number of an error, 3: what the service says */
-			return new \WP_Error( 'refused', in_array( $code, array( 401, 403 ), true ) ? sprintf( __( '%s does not accept the key.', 'blocklify-ai' ), $name ) : trim( sprintf( __( '%1$s answers with error %2$d. %3$s', 'blocklify-ai' ), $name, $code, $said ) ), array( 'status' => 502 ) );
+			return new \WP_Error( 'refused', in_array( $code, array( 401, 403 ), true ) ? sprintf( __( '%s does not accept the key.', 'mantrabrain-starter-sites' ), $name ) : trim( sprintf( __( '%1$s answers with error %2$d. %3$s', 'mantrabrain-starter-sites' ), $name, $code, $said ) ), array( 'status' => 502 ) );
 		}
 
 		return $data;

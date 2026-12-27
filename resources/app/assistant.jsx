@@ -5,11 +5,11 @@ import { Button, Icon, Notice, Spinner, cx } from './ui.jsx';
 import { partOf, framesHere, seen } from './parts.jsx';
 
 const ideas = [
-	[ 'review', __( 'Find the weak points of my website', 'blocklify-ai' ) ],
-	[ '', __( 'Make all texts shorter and simpler', 'blocklify-ai' ) ],
-	[ '', __( 'Add a page with common questions', 'blocklify-ai' ) ],
-	[ '', __( 'Give it warmer, calmer colours', 'blocklify-ai' ) ],
-	[ '', __( 'Translate the whole website into Spanish', 'blocklify-ai' ) ],
+	[ 'review', __( 'Find the weak points of my website', 'mantrabrain-starter-sites' ) ],
+	[ '', __( 'Make all texts shorter and simpler', 'mantrabrain-starter-sites' ) ],
+	[ '', __( 'Add a page with common questions', 'mantrabrain-starter-sites' ) ],
+	[ '', __( 'Give it warmer, calmer colours', 'mantrabrain-starter-sites' ) ],
+	[ '', __( 'Translate the whole website into Spanish', 'mantrabrain-starter-sites' ) ],
 ];
 
 const allSections = ( doc, pageId ) => [
@@ -58,7 +58,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const write = async ( id, text, options ) => {
 		const before = allSections( now.current.doc ).find( ( s ) => s.id === id );
 		if ( ! before ) {
-			throw new Error( __( 'This section is not here any more.', 'blocklify-ai' ) );
+			throw new Error( __( 'This section is not here any more.', 'mantrabrain-starter-sites' ) );
 		}
 		const { section } = await ask( '/ai/section', { site: seen( now.current.doc ), section: id, wish: text } );
 		change( ( d ) => {
@@ -148,7 +148,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 		remove_page: async ( s, o ) => {
 			const left = now.current.doc.pages.filter( ( p ) => p.id !== s.page );
 			if ( ! left.length ) {
-				throw new Error( __( 'A website needs at least one page.', 'blocklify-ai' ) );
+				throw new Error( __( 'A website needs at least one page.', 'mantrabrain-starter-sites' ) );
 			}
 			if ( now.current.pageId === s.page ) {
 				await show( left[ 0 ].id, '' );
@@ -239,7 +239,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				await carry( id, plan.steps.map( ( s, i ) => i ) );
 			}
 		} catch ( e ) {
-			setRound( id, { busy: false, error: stop.current.signal.aborted ? __( 'Stopped.', 'blocklify-ai' ) : e.message } );
+			setRound( id, { busy: false, error: stop.current.signal.aborted ? __( 'Stopped.', 'mantrabrain-starter-sites' ) : e.message } );
 		}
 		setBusy( '' );
 	};
@@ -259,7 +259,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 	const where = selected ? sectionBySlug[ [ ...page.sections, ...framesHere( now.current.doc ) ].find( ( s ) => s?.id === selected )?.section ]?.title : page.title;
 
 	return (
-		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'blocklify-ai' ) } onKeyDown={ ( e ) => {
+		<div className={ cx( 'bk-assist', open && 'is-open', ! ai.ready && 'is-quiet', selected === 'announce' && ! open && 'is-away' ) } role="region" aria-label={ __( 'Assistant', 'mantrabrain-starter-sites' ) } onKeyDown={ ( e ) => {
 			if ( open && e.key === 'Escape' ) {
 				e.stopPropagation();
 				document.activeElement.blur();
@@ -271,28 +271,28 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 			! rounds.length && ! wish && setTimeout( () => document.activeElement !== document.body && ! box.contains( document.activeElement ) && setOpen( false ) );
 		} }>
 			{ open && <div className="bk-assist__card">
-				<header><strong>{ __( 'What should change?', 'blocklify-ai' ) }</strong>{ ai.ready && rounds.length > 0 && ! busy && ideas.filter( ( [ kind ] ) => kind ).map( ( [ kind, text ] ) => <Button key={ text } small kind="ghost" icon="search" onClick={ () => begin( text, kind ) }>{ text }</Button> ) }<Button kind="ghost" small icon="x" label={ __( 'Close', 'blocklify-ai' ) } onClick={ () => setOpen( false ) } /></header>
-				{ ! ai.ready ? <div className="bk-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'blocklify-ai' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'blocklify-ai' ) }</Notice></div>
+				<header><strong>{ __( 'What should change?', 'mantrabrain-starter-sites' ) }</strong>{ ai.ready && rounds.length > 0 && ! busy && ideas.filter( ( [ kind ] ) => kind ).map( ( [ kind, text ] ) => <Button key={ text } small kind="ghost" icon="search" onClick={ () => begin( text, kind ) }>{ text }</Button> ) }<Button kind="ghost" small icon="x" label={ __( 'Close', 'mantrabrain-starter-sites' ) } onClick={ () => setOpen( false ) } /></header>
+				{ ! ai.ready ? <div className="bk-assist__talk"><Notice action={ boot.can.manage && <Button small href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'Here you change the whole website by saying what you want: texts, pages, colours, the order. For that the AI needs your account at a provider first. Everything else in the studio works without it.', 'mantrabrain-starter-sites' ) }</Notice></div>
 					: <div className="bk-assist__talk" ref={ end } aria-live="polite">
 						{ ! rounds.length && <>
-							<p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'It works on the page in front of you, and one click takes it back. Your texts go to %s.', 'blocklify-ai' ), ai.label ) }</p>
+							<p className="bk-muted">{ sprintf( /* translators: %s: name of an AI provider */ __( 'It works on the page in front of you, and one click takes it back. Your texts go to %s.', 'mantrabrain-starter-sites' ), ai.label ) }</p>
 							<div className="bk-row">{ ideas.map( ( [ kind, text ] ) => <Button key={ text } small icon={ kind ? 'search' : undefined } onClick={ () => begin( text, kind ) }>{ text }</Button> ) }</div>
 						</> }
 						{ rounds.map( ( r ) => (
 							<section key={ r.id }>
 								<p className="bk-assist__wish">{ r.wish }</p>
-								{ r.busy && <p className="bk-assist__wait"><Spinner size={ 15 } />{ __( 'Reading your website', 'blocklify-ai' ) }</p> }
+								{ r.busy && <p className="bk-assist__wait"><Spinner size={ 15 } />{ __( 'Reading your website', 'mantrabrain-starter-sites' ) }</p> }
 								{ r.say && <p>{ r.say }</p> }
 								{ r.steps?.length > 0 && <ol>{ r.steps.map( ( s, i ) => (
 									<li key={ i } className={ 'is-' + ( s.state || 'open' ) }>
 										{ s.state === 'busy' ? <Spinner size={ 15 } /> : <Icon size={ 15 } name={ { done: 'check', failed: 'triangle-alert', undone: 'undo-2' }[ s.state ] || 'arrow-right' } /> }
 										<span>{ s.spot && s.state === 'done' ? <button type="button" onClick={ () => show( s.spot.page, s.spot.id ) }>{ s.label }</button> : s.label }{ s.of > 1 && s.state === 'busy' && <small> { s.done }/{ s.of }</small> }{ s.error && <em>{ s.error }</em> }</span>
-										{ ! busy && ( ! s.state || [ 'failed', 'stopped', 'undone' ].includes( s.state ) ) && <Button small onClick={ () => again( r.id, [ i ] ) }>{ s.state === 'failed' ? __( 'Try again', 'blocklify-ai' ) : __( 'Do it', 'blocklify-ai' ) }</Button> }
+										{ ! busy && ( ! s.state || [ 'failed', 'stopped', 'undone' ].includes( s.state ) ) && <Button small onClick={ () => again( r.id, [ i ] ) }>{ s.state === 'failed' ? __( 'Try again', 'mantrabrain-starter-sites' ) : __( 'Do it', 'mantrabrain-starter-sites' ) }</Button> }
 									</li>
 								) ) }</ol> }
-								{ r.lost > 0 && <p className="bk-muted">{ __( 'A step that made no sense here was left out.', 'blocklify-ai' ) }</p> }
+								{ r.lost > 0 && <p className="bk-muted">{ __( 'A step that made no sense here was left out.', 'mantrabrain-starter-sites' ) }</p> }
 								{ r.error && <Notice kind="error">{ r.error }</Notice> }
-								{ r.after && r.after === now.current.doc && ! busy && r.changed && <Button small icon="undo-2" onClick={ () => back( r ) }>{ __( 'Take it back', 'blocklify-ai' ) }</Button> }
+								{ r.after && r.after === now.current.doc && ! busy && r.changed && <Button small icon="undo-2" onClick={ () => back( r ) }>{ __( 'Take it back', 'mantrabrain-starter-sites' ) }</Button> }
 							</section>
 						) ) }
 					</div> }
@@ -302,8 +302,8 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 				! busy && wish.trim() && begin( wish.trim() );
 			} }>
 				<Icon name="sparkles" />
-				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } readOnly={ ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'blocklify-ai' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'blocklify-ai' ), where ) : __( 'Say what should change', 'blocklify-ai' ) } />
-				{ busy ? <Button small onClick={ () => stop.current.abort() }>{ __( 'Stop', 'blocklify-ai' ) }</Button> : <Button small kind="primary" type="submit" icon="arrow-up" label={ __( 'Go', 'blocklify-ai' ) } disabled={ ! wish.trim() || ! ai.ready } /> }
+				<input ref={ input } type="text" value={ wish } maxLength={ 2000 } readOnly={ ! ai.ready } onFocus={ () => setOpen( true ) } onChange={ ( e ) => setWish( e.target.value ) } aria-label={ __( 'Say what should change', 'mantrabrain-starter-sites' ) } placeholder={ open && where ? sprintf( /* translators: %s: name of a section or page */ __( 'About "%s" or the whole website', 'mantrabrain-starter-sites' ), where ) : __( 'Say what should change', 'mantrabrain-starter-sites' ) } />
+				{ busy ? <Button small onClick={ () => stop.current.abort() }>{ __( 'Stop', 'mantrabrain-starter-sites' ) }</Button> : <Button small kind="primary" type="submit" icon="arrow-up" label={ __( 'Go', 'mantrabrain-starter-sites' ) } disabled={ ! wish.trim() || ! ai.ready } /> }
 			</form>
 		</div>
 	);

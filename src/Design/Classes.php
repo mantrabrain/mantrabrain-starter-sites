@@ -45,9 +45,11 @@ final class Classes {
 	 */
 	public static function css( $html ) {
 		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points( static function () use ( $html ) {
-				return self::css( $html );
-			} );
+			return \Blocklify\Core\Settings::with_points(
+				static function () use ( $html ) {
+					return self::css( $html );
+				}
+			);
 		}
 
 		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip|first)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
@@ -312,7 +314,7 @@ final class Classes {
 		if ( 'al' === $what ) {
 			$sides = array( 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' );
 
-			return isset( $sides[ $value ] ) ? ".$class{text-align:$value!important;justify-content:{$sides[ $value ]}!important}" . ".$class.bk-size>*{margin-inline:" . array( 'left' => '0 auto', 'center' => 'auto', 'right' => 'auto 0' )[ $value ] . '!important}' : '';
+			return isset( $sides[ $value ] ) ? ".$class{text-align:$value!important;justify-content:{$sides[ $value ]}!important}.$class.bk-size>*{margin-inline:" . array( 'left' => '0 auto', 'center' => 'auto', 'right' => 'auto 0' )[ $value ] . '!important}' : '';
 		}
 
 		$value = min( 400, (int) $value );

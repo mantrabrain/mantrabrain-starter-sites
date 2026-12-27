@@ -32,9 +32,9 @@ $card = static function ( $d, $t ) use ( $form ) {
 
 return array(
 	'form-plain'  => array(
-		'title'       => __( 'Form below a title', 'blocklify-ai' ),
+		'title'       => __( 'Form below a title', 'mantrabrain-starter-sites' ),
 		'category'    => 'forms',
-		'description' => __( 'Any form with its own questions: a quote, feedback, an application. Answers arrive by mail and under Messages.', 'blocklify-ai' ),
+		'description' => __( 'Any form with its own questions: a quote, feedback, an application. Answers arrive by mail and under Messages.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( '', 'Tell us what you need', '' ), Questions::fields( 'quote' ) ),
 		'presets'     => array(
 			'quote'    => $preset( 'quote', array( 'title' => 'Ask for a quote', 'text' => 'Tell us what you have in mind. You get a price without any obligation.' ) ),
@@ -47,9 +47,9 @@ return array(
 		},
 	),
 	'form-beside' => array(
-		'title'       => __( 'Form next to a text', 'blocklify-ai' ),
+		'title'       => __( 'Form next to a text', 'mantrabrain-starter-sites' ),
 		'category'    => 'forms',
-		'description' => __( 'Appointments, bookings, sign-ups: what it is about on the left, with points that help to decide, and the form on the right.', 'blocklify-ai' ),
+		'description' => __( 'Appointments, bookings, sign-ups: what it is about on the left, with points that help to decide, and the form on the right.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( '', 'Book an appointment', '' ), array( 'points' => F::long( 'Choose a day that suits you<br>We confirm by email or phone<br>Changing the day is no problem' ) ), Questions::fields( 'appointment' ) ),
 		'presets'     => array(
 			'appointment' => $preset( 'appointment', array( 'title' => 'Ask for an appointment', 'text' => 'Tell us what it is about and when you have time. It is fixed as soon as we have confirmed it.' ) ),
@@ -77,9 +77,9 @@ return array(
 		},
 	),
 	'form-photo'  => array(
-		'title'       => __( 'Form next to a photo', 'blocklify-ai' ),
+		'title'       => __( 'Form next to a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'forms',
-		'description' => __( 'For an event, a course or a visit: a photo that makes people look forward to it, and the form.', 'blocklify-ai' ),
+		'description' => __( 'For an event, a course or a visit: a photo that makes people look forward to it, and the form.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( '', 'Come along', '' ), array( 'photo' => F::photo( 'lounge' ) ), Questions::fields( 'event' ) ),
 		'presets'     => array(
 			'event' => $preset( 'event', array( 'title' => 'Come along', 'text' => 'Tell us that you are coming, so that there is a chair for everybody.' ) ),
@@ -99,10 +99,10 @@ return array(
 		},
 	),
 	'form-line'   => array(
-		'title'       => __( 'Sign-up in one line', 'blocklify-ai' ),
+		'title'       => __( 'Sign-up in one line', 'mantrabrain-starter-sites' ),
 		'category'    => 'forms',
 		'tone'        => 'soft',
-		'description' => __( 'Newsletter: one field and the button next to it. Best with one or two questions.', 'blocklify-ai' ),
+		'description' => __( 'Newsletter: one field and the button next to it. Best with one or two questions.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( '', 'News from us', '' ), Questions::fields( 'newsletter' ) ),
 		'presets'     => array(
 			'newsletter' => $preset( 'newsletter', array( 'title' => 'News from us, now and then', 'text' => 'What is new and what is coming, about once a month.' ) ),

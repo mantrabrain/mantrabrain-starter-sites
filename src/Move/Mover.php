@@ -79,8 +79,8 @@ final class Mover {
 
 			$list[] = array(
 				'id'      => $post->ID,
-				'title'   => '' !== $post->post_title ? html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) : __( '(no title)', 'blocklify-ai' ),
-				'builder' => $builder ? $builder : __( 'WordPress', 'blocklify-ai' ),
+				'title'   => '' !== $post->post_title ? html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ) : __( '(no title)', 'mantrabrain-starter-sites' ),
+				'builder' => $builder ? $builder : __( 'WordPress', 'mantrabrain-starter-sites' ),
 				'other'   => '' !== $builder,
 				'status'  => $post->post_status,
 				'locked'  => '' !== $post->post_password,
@@ -135,7 +135,7 @@ final class Mover {
 		}
 
 		if ( ! $posts ) {
-			return new \WP_Error( 'no_pages', __( 'Choose at least one page.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_pages', __( 'Choose at least one page.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
@@ -414,7 +414,7 @@ final class Mover {
 		}
 
 		foreach ( array_slice( $out, Sites::MOST_SECTIONS ) as $ignored ) {
-			Html::leave( __( 'Section at the end of a very long page', 'blocklify-ai' ) );
+			Html::leave( __( 'Section at the end of a very long page', 'mantrabrain-starter-sites' ) );
 		}
 
 		return array_slice( $out, 0, Sites::MOST_SECTIONS );
@@ -536,9 +536,15 @@ final class Mover {
 			$small = array( 'button', 'icon', 'social' );
 
 			// Two buttons next to each other are one thing.
-			if ( ! array_diff( array_map( static function ( $node ) {
-				return isset( $node['kind'] ) ? $node['kind'] : 'box';
-			}, $in ), $small ) ) {
+			if ( ! array_diff(
+				array_map(
+					static function ( $node ) {
+						return isset( $node['kind'] ) ? $node['kind'] : 'box';
+					},
+					$in
+				),
+				$small
+			) ) {
 				foreach ( $in as $i => $node ) {
 					$parts[] = $i ? array( 'look' => array( 'beside' => true ) + ( isset( $node['look'] ) ? $node['look'] : array() ) ) + $node : $node;
 				}
@@ -588,9 +594,12 @@ final class Mover {
 				continue;
 			}
 			$flush();
-			if ( isset( $own['bg']['photo'] ) && count( $in ) > 1 && ! array_filter( $under, static function ( $row ) {
-				return ! isset( $row['section'] ) && 1 === count( $row );
-			} ) ) {
+			if ( isset( $own['bg']['photo'] ) && count( $in ) > 1 && ! array_filter(
+				$under,
+				static function ( $row ) {
+					return ! isset( $row['section'] ) && 1 === count( $row );
+				}
+			) ) {
 				// No single box can carry this photo.
 				$parts[] = self::picture( $own['bg']['photo'] );
 				$flush();
@@ -622,9 +631,15 @@ final class Mover {
 				$node['in'][ $i ] = self::pictures( $one );
 			}
 		}
-		if ( ! empty( $node['photo'] ) && ! array_diff( array_map( static function ( $piece ) {
-			return isset( $piece['kind'] ) ? $piece['kind'] : 'section';
-		}, self::flat( $node['in'] ) ), array( 'space', 'line' ) ) && ! self::lists( $node['in'] ) ) {
+		if ( ! empty( $node['photo'] ) && ! array_diff(
+			array_map(
+				static function ( $piece ) {
+					return isset( $piece['kind'] ) ? $piece['kind'] : 'section';
+				},
+				self::flat( $node['in'] )
+			),
+			array( 'space', 'line' )
+		) && ! self::lists( $node['in'] ) ) {
 			$node['in'] = array( self::picture( $node['photo'] ) );
 			unset( $node['photo'], $node['color'] );
 		}
@@ -774,9 +789,14 @@ final class Mover {
 				}
 				$rows[ $r ][ $c ]['pieces'] = $pieces;
 			}
-			$rows[ $r ] = array_values( array_filter( $rows[ $r ], static function ( $column ) {
-				return (bool) $column['pieces'];
-			} ) );
+			$rows[ $r ] = array_values(
+				array_filter(
+					$rows[ $r ],
+					static function ( $column ) {
+						return (bool) $column['pieces'];
+					}
+				)
+			);
 		}
 		$rows = array_values( array_filter( $rows ) );
 		$data = array( 'title' => '', 'text' => '' );
@@ -882,9 +902,15 @@ final class Mover {
 		$lines = array();
 		$some  = array();
 		$end   = static function () use ( &$out, &$lines, &$some ) {
-			$out   = array_merge( $out, count( $lines ) > 1 ? array_map( static function ( $text ) {
-				return array( 'kind' => 'list', 'text' => $text );
-			}, Html::rows( $lines ) ) : $some );
+			$out   = array_merge(
+				$out,
+				count( $lines ) > 1 ? array_map(
+					static function ( $text ) {
+						return array( 'kind' => 'list', 'text' => $text );
+					},
+					Html::rows( $lines )
+				) : $some
+			);
 			$lines = array();
 			$some  = array();
 		};

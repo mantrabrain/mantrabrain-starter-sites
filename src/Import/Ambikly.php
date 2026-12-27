@@ -48,7 +48,7 @@ final class Ambikly {
 		$data = json_decode( $json, true );
 
 		if ( ! is_array( $data ) || ( empty( $data['products'] ) && empty( $data['categories'] ) && empty( $data['pages'] ) ) ) {
-			return new \WP_Error( 'bad_products', __( 'The products of this site could not be read.', 'blocklify-ai' ) );
+			return new \WP_Error( 'bad_products', __( 'The products of this site could not be read.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$items = array();
@@ -124,7 +124,7 @@ final class Ambikly {
 
 			if ( $state['tries'] > 1 ) {
 				/* translators: %s: name of a post or an image */
-				$state['notes'][] = sprintf( __( 'Left out "%s": the server stopped while importing it.', 'blocklify-ai' ), $row['name'] );
+				$state['notes'][] = sprintf( __( 'Left out "%s": the server stopped while importing it.', 'mantrabrain-starter-sites' ), $row['name'] );
 			} else {
 				$state['tries']++;
 
@@ -163,7 +163,7 @@ final class Ambikly {
 		} else {
 			if ( isset( $row['sub_type'] ) && ! in_array( $row['sub_type'], array( '', 'simple', 'external' ), true ) ) {
 				/* translators: %s: name of a product */
-				$state['notes'][] = sprintf( __( '"%s" was left out, because it has variants. Add it in Ambikly.', 'blocklify-ai' ), $row['name'] );
+				$state['notes'][] = sprintf( __( '"%s" was left out, because it has variants. Add it in Ambikly.', 'mantrabrain-starter-sites' ), $row['name'] );
 				return;
 			}
 
@@ -179,7 +179,7 @@ final class Ambikly {
 
 				if ( is_wp_error( $found ) ) {
 					/* translators: 1: name of an image, 2: error */
-					$state['notes'][] = sprintf( __( 'Could not fetch the image "%1$s": %2$s', 'blocklify-ai' ), wp_basename( $value ), $found->get_error_message() );
+					$state['notes'][] = sprintf( __( 'Could not fetch the image "%1$s": %2$s', 'mantrabrain-starter-sites' ), wp_basename( $value ), $found->get_error_message() );
 
 					$state['counts']['failed'] = isset( $state['counts']['failed'] ) ? $state['counts']['failed'] + 1 : 1;
 					return '';
@@ -207,7 +207,7 @@ final class Ambikly {
 
 			if ( ! $id ) {
 				/* translators: 1: title of a post, 2: error */
-				$state['notes'][] = sprintf( __( 'Could not import "%1$s": %2$s', 'blocklify-ai' ), $row['name'], is_wp_error( $made ) ? $made->get_error_message() : '' );
+				$state['notes'][] = sprintf( __( 'Could not import "%1$s": %2$s', 'mantrabrain-starter-sites' ), $row['name'], is_wp_error( $made ) ? $made->get_error_message() : '' );
 				return;
 			}
 

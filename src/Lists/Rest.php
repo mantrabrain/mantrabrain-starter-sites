@@ -61,7 +61,7 @@ final class Rest {
 							$list = Lists::get( $request['list'] );
 
 							if ( ! $list ) {
-								return new \WP_Error( 'no_list', __( 'This list is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+								return new \WP_Error( 'no_list', __( 'This list is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 							}
 						}
 
@@ -72,7 +72,7 @@ final class Rest {
 					'permission_callback' => static function () use ( $route ) {
 						return Access::build() && call_user_func( array( Lists::class, $route[3] ) )
 							? true
-							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'blocklify-ai' ), array( 'status' => rest_authorization_required_code() ) );
+							: new \WP_Error( 'rest_forbidden', __( 'Your account may not do this. Ask an administrator of the site.', 'mantrabrain-starter-sites' ), array( 'status' => rest_authorization_required_code() ) );
 					},
 				)
 			);
@@ -160,9 +160,12 @@ final class Rest {
 				'icon'    => Kinds::get( $list['kind'] )['icon'],
 				'fields'  => self::fields( $list ),
 				'orders'  => (object) Block::orders( $list ),
-				'groups'  => array_map( static function ( $term ) {
-					return array( 'id' => $term->term_id, 'name' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) );
-				}, is_array( $terms ) ? $terms : array() ),
+				'groups'  => array_map(
+					static function ( $term ) {
+						return array( 'id' => $term->term_id, 'name' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) );
+					},
+					is_array( $terms ) ? $terms : array()
+				),
 				'total'   => $count + Entries::count_own( $id ),
 				'samples' => $count,
 				'url'     => Lists::url( $list ),
@@ -235,7 +238,7 @@ final class Rest {
 	public static function read( $request, $list ) {
 		$form = current_user_can( 'edit_post', (int) $request['id'] ) ? Entries::form( (int) $request['id'], $list ) : null;
 
-		return $form ? $form : new \WP_Error( 'no_entry', __( 'This entry is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		return $form ? $form : new \WP_Error( 'no_entry', __( 'This entry is not here any more.', 'mantrabrain-starter-sites' ), array( 'status' => 404 ) );
 	}
 
 	public static function write( $request, $list ) {
@@ -243,7 +246,7 @@ final class Rest {
 		$notes = Values::doubts( isset( $input['values'] ) ? $input['values'] : array(), $list['fields'] );
 
 		if ( $notes ) {
-			return new \WP_Error( 'unclear', __( 'Something does not fit its field yet. Nothing was saved.', 'blocklify-ai' ), array( 'status' => 400, 'fields' => $notes ) );
+			return new \WP_Error( 'unclear', __( 'Something does not fit its field yet. Nothing was saved.', 'mantrabrain-starter-sites' ), array( 'status' => 400, 'fields' => $notes ) );
 		}
 
 		$id = Entries::save( $list, $input );
@@ -255,7 +258,7 @@ final class Rest {
 		$id = (int) $request['id'];
 
 		if ( Lists::type( $list['id'] ) !== get_post_type( $id ) || ! current_user_can( 'delete_post', $id ) ) {
-			return new \WP_Error( 'no_access', __( 'You are not allowed to remove this entry.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'no_access', __( 'You are not allowed to remove this entry.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 
 		// Without a trash on this site the entry could not come back.
@@ -269,7 +272,7 @@ final class Rest {
 		$id = (int) $request['id'];
 
 		if ( Lists::type( $list['id'] ) !== get_post_type( $id ) || ! current_user_can( 'delete_post', $id ) ) {
-			return new \WP_Error( 'no_access', __( 'You are not allowed to change this entry.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'no_access', __( 'You are not allowed to change this entry.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 
 		$old = get_post_meta( $id, '_wp_trash_meta_status', true );
@@ -287,7 +290,7 @@ final class Rest {
 		$batch = is_string( $request['batch'] ) && preg_match( '/^[a-z0-9]{8,20}$/', $request['batch'] ) ? $request['batch'] : '';
 
 		if ( ! $batch || ! is_array( $request['rows'] ) ) {
-			return new \WP_Error( 'no_rows', __( 'There is nothing in this file.', 'blocklify-ai' ), array( 'status' => 400 ) );
+			return new \WP_Error( 'no_rows', __( 'There is nothing in this file.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
 		$done = Entries::import( $list, $request['rows'], $batch, (bool) $request['photos'] );

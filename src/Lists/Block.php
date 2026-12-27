@@ -59,7 +59,7 @@ final class Block {
 	 */
 	public static function register() {
 		wp_register_script( 'blocklify-ai-list-block', plugins_url( 'assets/list-block.js', BLOCKLIFY_AI_FILE ), array( 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-server-side-render', \Blocklify\Blocks\Group::SCRIPT ), BLOCKLIFY_AI_VERSION, true );
-		wp_set_script_translations( 'blocklify-ai-list-block', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_set_script_translations( 'blocklify-ai-list-block', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
 		wp_register_style( self::STYLE, false, array(), BLOCKLIFY_AI_VERSION );
 
 		if ( is_admin() ) {
@@ -70,10 +70,10 @@ final class Block {
 			self::BLOCK,
 			array(
 				'api_version'           => 3,
-				'title'                 => __( 'List', 'blocklify-ai' ),
+				'title'                 => __( 'List', 'mantrabrain-starter-sites' ),
 				'category'              => \Blocklify\Blocks\Group::SLUG,
 				'icon'                  => 'list-view',
-				'description'           => __( 'Entries of a list of your website: homes, jobs, places and the like.', 'blocklify-ai' ),
+				'description'           => __( 'Entries of a list of your website: homes, jobs, places and the like.', 'mantrabrain-starter-sites' ),
 				'attributes'            => array(
 					'list'     => array( 'type' => 'string', 'default' => '' ),
 					'show'     => array( 'type' => 'string', 'default' => 'cards' ),
@@ -281,8 +281,8 @@ final class Block {
 	 */
 	public static function orders( $list ) {
 		$orders = array(
-			'newest' => __( 'Newest first', 'blocklify-ai' ),
-			'byname' => __( 'By name', 'blocklify-ai' ),
+			'newest' => __( 'Newest first', 'mantrabrain-starter-sites' ),
+			'byname' => __( 'By name', 'mantrabrain-starter-sites' ),
 		);
 
 		foreach ( $list['fields'] as $key => $field ) {
@@ -292,12 +292,12 @@ final class Block {
 
 			if ( 'date' === $field['type'] ) {
 				/* translators: %s: name of a date, for example Starts */
-				$orders[ $key . '-up' ] = sprintf( __( '%s: soonest first', 'blocklify-ai' ), $field['label'] );
+				$orders[ $key . '-up' ] = sprintf( __( '%s: soonest first', 'mantrabrain-starter-sites' ), $field['label'] );
 			} elseif ( in_array( $field['type'], array( 'number', 'price' ), true ) ) {
 				/* translators: %s: name of a number, for example Price */
-				$orders[ $key . '-up' ] = sprintf( __( '%s: low to high', 'blocklify-ai' ), $field['label'] );
+				$orders[ $key . '-up' ] = sprintf( __( '%s: low to high', 'mantrabrain-starter-sites' ), $field['label'] );
 				/* translators: %s: name of a number, for example Price */
-				$orders[ $key . '-down' ] = sprintf( __( '%s: high to low', 'blocklify-ai' ), $field['label'] );
+				$orders[ $key . '-down' ] = sprintf( __( '%s: high to low', 'mantrabrain-starter-sites' ), $field['label'] );
 			}
 		}
 
@@ -399,7 +399,7 @@ final class Block {
 
 		if ( ! $filters ) {
 			if ( '' === $html ) {
-				return self::$is_studio || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<div class="' . esc_attr( $class ) . '"><p class="bk-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'blocklify-ai' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'blocklify-ai' ) ) . '</p></div>' : '';
+				return self::$is_studio || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<div class="' . esc_attr( $class ) . '"><p class="bk-list__none">' . esc_html( empty( $attrs['star'] ) ? __( 'This list has no entries yet. Add the first one under Lists.', 'mantrabrain-starter-sites' ) : __( 'No entry is recommended yet. Mark some with the star under Lists.', 'mantrabrain-starter-sites' ) ) . '</p></div>' : '';
 			}
 
 			return '<div class="' . esc_attr( $class ) . '">' . $html . '</div>';
@@ -479,9 +479,12 @@ final class Block {
 		}
 
 		// One photo in a row of cards without any looks like a mistake, and so does a card without one among others.
-		$photos = $list['photo'] && array_filter( $items, static function ( $item ) {
-			return $item['photo'] || $item['src'];
-		} );
+		$photos = $list['photo'] && array_filter(
+			$items,
+			static function ( $item ) {
+				return $item['photo'] || $item['src'];
+			}
+		);
 		$show   = 'lead' === $show && count( $items ) < 2 ? 'rows' : $show;
 		$html   = '';
 
@@ -533,7 +536,7 @@ final class Block {
 		}
 
 		return '<li class="bk-entry' . ( $is_large ? ' is-large' : '' ) . '">' . $photo . '<div class="bk-entry__text">'
-			. ( $item['group'] || $item['sample'] ? '<p class="bk-entry__group">' . ( $item['sample'] ? '<span class="bk-entry__sample">' . esc_html__( 'Sample', 'blocklify-ai' ) . '</span> ' : '' ) . esc_html( $item['group'] ) . '</p>' : '' )
+			. ( $item['group'] || $item['sample'] ? '<p class="bk-entry__group">' . ( $item['sample'] ? '<span class="bk-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span> ' : '' ) . esc_html( $item['group'] ) . '</p>' : '' )
 			. '<h3 class="bk-entry__title"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a></h3>'
 			. $place . ( $facts ? '<ul class="bk-entry__facts">' . $facts . '</ul>' : '' ) . $price . '</div></li>';
 	}
@@ -586,15 +589,18 @@ final class Block {
 	 */
 	private static function table( $items, $list, $fields ) {
 		// Columns nobody filled in only take room.
-		$fields = array_filter( $fields, static function ( $key ) use ( $items ) {
-			foreach ( $items as $item ) {
-				if ( '' !== $item['values'][ $key ] && array() !== $item['values'][ $key ] ) {
-					return true;
+		$fields = array_filter(
+			$fields,
+			static function ( $key ) use ( $items ) {
+				foreach ( $items as $item ) {
+					if ( '' !== $item['values'][ $key ] && array() !== $item['values'][ $key ] ) {
+						return true;
+					}
 				}
-			}
 
-			return false;
-		} );
+				return false;
+			}
+		);
 		$head   = '<th scope="col">' . esc_html( $list['one'] ) . '</th>';
 		$rows   = '';
 
@@ -602,7 +608,7 @@ final class Block {
 			$head .= '<th scope="col" class="is-' . esc_attr( $list['fields'][ $key ]['type'] ) . '">' . esc_html( $list['fields'][ $key ]['label'] ) . '</th>';
 		}
 		foreach ( $items as $item ) {
-			$rows .= '<tr><th scope="row"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a>' . ( $item['sample'] ? ' <span class="bk-entry__sample">' . esc_html__( 'Sample', 'blocklify-ai' ) . '</span>' : '' ) . '</th>';
+			$rows .= '<tr><th scope="row"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['title'] ) . '</a>' . ( $item['sample'] ? ' <span class="bk-entry__sample">' . esc_html__( 'Sample', 'mantrabrain-starter-sites' ) . '</span>' : '' ) . '</th>';
 
 			foreach ( $fields as $key ) {
 				$field = $list['fields'][ $key ];
@@ -687,10 +693,10 @@ final class Block {
 			}
 		}
 
-		$words  = '<div class="bk-filter is-words"><label for="' . self::anchor() . '-q">' . esc_html__( 'Search', 'blocklify-ai' ) . '</label><input type="search" id="' . self::anchor() . '-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'blocklify-ai' ) . '" maxlength="100"></div>';
-		$button = '<button type="submit">' . esc_html__( 'Show', 'blocklify-ai' ) . '</button>';
+		$words  = '<div class="bk-filter is-words"><label for="' . self::anchor() . '-q">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</label><input type="search" id="' . self::anchor() . '-q" name="l_q" value="' . esc_attr( $asked['words'] ) . '" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"></div>';
+		$button = '<button type="submit">' . esc_html__( 'Show', 'mantrabrain-starter-sites' ) . '</button>';
 		$count  = count( array_diff_key( $asked['query'], array( 'l_q' => 1 ) ) );
-		$label  = esc_html__( 'Filters', 'blocklify-ai' ) . ( $count ? ' <b>' . $count . '</b>' : '' );
+		$label  = esc_html__( 'Filters', 'mantrabrain-starter-sites' ) . ( $count ? ' <b>' . $count . '</b>' : '' );
 		$html   = '<form class="bk-list__form" role="search" method="get" action="' . esc_url( strtok( '#' === $here ? '#' : $here, '?' ) ) . '#' . self::anchor() . '" aria-label="' . esc_attr( $list['many'] ) . '">' . self::hidden( $here, $asked['sort'] );
 
 		if ( 'top' === $where ) {
@@ -755,7 +761,7 @@ final class Block {
 	 */
 	private static function select( $name, $label, $options, $now ) {
 		$id   = self::anchor() . '-' . sanitize_html_class( strtr( $name, '_[]', '-  ' ) );
-		$html = '<option value="">' . esc_html__( 'All', 'blocklify-ai' ) . '</option>';
+		$html = '<option value="">' . esc_html__( 'All', 'mantrabrain-starter-sites' ) . '</option>';
 
 		foreach ( $options as $value => $text ) {
 			$html .= '<option value="' . esc_attr( $value ) . '"' . selected( (string) $value, $now, false ) . '>' . esc_html( $text ) . '</option>';
@@ -797,7 +803,7 @@ final class Block {
 		$unit    = '' !== $unit && false !== mb_stripos( $field['label'], $unit ) ? '' : $unit;
 		$html    = '';
 
-		foreach ( array( 'min' => __( 'from', 'blocklify-ai' ), 'max' => __( 'to', 'blocklify-ai' ) ) as $end => $word ) {
+		foreach ( array( 'min' => __( 'from', 'mantrabrain-starter-sites' ), 'max' => __( 'to', 'mantrabrain-starter-sites' ) ) as $end => $word ) {
 			$value = isset( $query[ $name . '_' . $end ] ) ? $query[ $name . '_' . $end ] : '';
 			$hint  = isset( $range[ 'min' === $end ? 0 : 1 ] ) ? $range[ 'min' === $end ? 0 : 1 ] : '';
 			$html .= '<input ' . ( $is_date ? 'type="date"' : 'type="text" inputmode="decimal" placeholder="' . esc_attr( trim( $word . ' ' . ( '' !== $hint ? Values::short( $hint ) : '' ) ) ) . '"' ) . ' name="' . esc_attr( $name . '_' . $end ) . '" value="' . esc_attr( $value ) . '" aria-label="' . esc_attr( $field['label'] . ' ' . $word ) . '">';
@@ -821,7 +827,7 @@ final class Block {
 		$chips = '';
 		$chip  = static function ( $text, $rest ) use ( $here ) {
 			/* translators: %s: a filter, for example Garden */
-			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'blocklify-ai' ), $text ) ) . '">' . esc_html( $text ) . \Blocklify\Design\Classes::svg( 'x', 15 ) . '</a></li>';
+			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'mantrabrain-starter-sites' ), $text ) ) . '">' . esc_html( $text ) . \Blocklify\Design\Classes::svg( 'x', 15 ) . '</a></li>';
 		};
 
 		foreach ( $asked['query'] as $name => $value ) {
@@ -839,7 +845,7 @@ final class Block {
 			} else {
 				$is_end = preg_match( '/^l_(.+)_(min|max)$/', $name, $m ) && isset( $list['fields'][ $m[1] ] );
 				$field  = Values::beside_label( $list['fields'][ $is_end ? $m[1] : substr( $name, 2 ) ] );
-				$chips .= $chip( $is_end ? $field['label'] . ' ' . ( 'min' === $m[2] ? __( 'from', 'blocklify-ai' ) : __( 'to', 'blocklify-ai' ) ) . ' ' . Values::plain( $value, $field, $list ) : $field['label'], $rest );
+				$chips .= $chip( $is_end ? $field['label'] . ' ' . ( 'min' === $m[2] ? __( 'from', 'mantrabrain-starter-sites' ) : __( 'to', 'mantrabrain-starter-sites' ) ) . ' ' . Values::plain( $value, $field, $list ) : $field['label'], $rest );
 			}
 		}
 
@@ -856,11 +862,11 @@ final class Block {
 		}
 
 		/* translators: %s: a number */
-		$sum = sprintf( _n( '%s result', '%s results', $total, 'blocklify-ai' ), number_format_i18n( $total ) );
+		$sum = sprintf( _n( '%s result', '%s results', $total, 'mantrabrain-starter-sites' ), number_format_i18n( $total ) );
 
 		return '<div class="bk-list__head"><h2 class="bk-list__sum">' . esc_html( $sum ) . '</h2>'
-			. ( $total > 1 ? '<details class="bk-list__sort"><summary><span class="bk-hide">' . esc_html__( 'Order:', 'blocklify-ai' ) . ' </span>' . esc_html( isset( $orders[ $now ] ) ? $orders[ $now ] : $orders['newest'] ) . '</summary><ul>' . $links . '</ul></details>' : '' )
-			. ( $chips ? '<ul class="bk-list__chips" aria-label="' . esc_attr__( 'Chosen filters', 'blocklify-ai' ) . '">' . $chips . '<li><a class="is-all" href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'blocklify-ai' ) . '</a></li></ul>' : '' ) . '</div>';
+			. ( $total > 1 ? '<details class="bk-list__sort"><summary><span class="bk-hide">' . esc_html__( 'Order:', 'mantrabrain-starter-sites' ) . ' </span>' . esc_html( isset( $orders[ $now ] ) ? $orders[ $now ] : $orders['newest'] ) . '</summary><ul>' . $links . '</ul></details>' : '' )
+			. ( $chips ? '<ul class="bk-list__chips" aria-label="' . esc_attr__( 'Chosen filters', 'mantrabrain-starter-sites' ) . '">' . $chips . '<li><a class="is-all" href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'mantrabrain-starter-sites' ) . '</a></li></ul>' : '' ) . '</div>';
 	}
 
 	/**
@@ -871,8 +877,8 @@ final class Block {
 	 */
 	private static function nothing( $list, $asked, $here ) {
 		return '<div class="bk-list__none">' . ( $asked['query']
-			? '<p><strong>' . esc_html__( 'Nothing fits all of this.', 'blocklify-ai' ) . '</strong> ' . esc_html__( 'Take away one of the filters, or look at everything.', 'blocklify-ai' ) . '</p><p><a href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'blocklify-ai' ) . '</a></p>'
-			: '<p>' . esc_html__( 'There is nothing here at the moment.', 'blocklify-ai' ) . '</p>' ) . '</div>';
+			? '<p><strong>' . esc_html__( 'Nothing fits all of this.', 'mantrabrain-starter-sites' ) . '</strong> ' . esc_html__( 'Take away one of the filters, or look at everything.', 'mantrabrain-starter-sites' ) . '</p><p><a href="' . esc_url( self::address( $here, array() ) ) . '">' . esc_html__( 'Show all', 'mantrabrain-starter-sites' ) . '</a></p>'
+			: '<p>' . esc_html__( 'There is nothing here at the moment.', 'mantrabrain-starter-sites' ) . '</p>' ) . '</div>';
 	}
 
 	/**
@@ -894,21 +900,21 @@ final class Block {
 		$link  = static function ( $page, $text, $more = '' ) use ( $query, $here ) {
 			return '<li><a href="' . esc_url( self::address( $here, $page > 1 ? $query + array( 'l_page' => $page ) : $query ) ) . '"' . $more . '>' . $text . '</a></li>';
 		};
-		$html  = $now > 1 ? $link( $now - 1, \Blocklify\Design\Classes::svg( 'arrow-left' ) . '<span class="bk-hide">' . esc_html__( 'Page before', 'blocklify-ai' ) . '</span>', ' rel="prev"' ) : '';
+		$html  = $now > 1 ? $link( $now - 1, \Blocklify\Design\Classes::svg( 'arrow-left' ) . '<span class="bk-hide">' . esc_html__( 'Page before', 'mantrabrain-starter-sites' ) . '</span>', ' rel="prev"' ) : '';
 		$shown = 0;
 
 		for ( $page = 1; $page <= $last; $page++ ) {
 			if ( 1 === $page || $last === $page || abs( $page - $now ) <= 1 ) {
 				$html .= $shown && $page - $shown > 1 ? '<li aria-hidden="true">…</li>' : '';
 				/* translators: %s: number of a page */
-				$html .= $link( $page, number_format_i18n( $page ), ( $page === $now ? ' aria-current="page"' : '' ) . ' aria-label="' . esc_attr( sprintf( __( 'Page %s', 'blocklify-ai' ), number_format_i18n( $page ) ) ) . '"' );
+				$html .= $link( $page, number_format_i18n( $page ), ( $page === $now ? ' aria-current="page"' : '' ) . ' aria-label="' . esc_attr( sprintf( __( 'Page %s', 'mantrabrain-starter-sites' ), number_format_i18n( $page ) ) ) . '"' );
 				$shown = $page;
 			}
 		}
 
-		$html .= $now < $last ? $link( $now + 1, '<span class="bk-hide">' . esc_html__( 'Next page', 'blocklify-ai' ) . '</span>' . \Blocklify\Design\Classes::svg( 'arrow-right' ), ' rel="next"' ) : '';
+		$html .= $now < $last ? $link( $now + 1, '<span class="bk-hide">' . esc_html__( 'Next page', 'mantrabrain-starter-sites' ) . '</span>' . \Blocklify\Design\Classes::svg( 'arrow-right' ), ' rel="next"' ) : '';
 
-		return '<nav class="bk-list__pages" aria-label="' . esc_attr__( 'Pages', 'blocklify-ai' ) . '"><ul>' . $html . '</ul></nav>';
+		return '<nav class="bk-list__pages" aria-label="' . esc_attr__( 'Pages', 'mantrabrain-starter-sites' ) . '"><ul>' . $html . '</ul></nav>';
 	}
 
 	/**
@@ -929,7 +935,7 @@ final class Block {
 
 		return '<form class="bk-finder" role="search" method="get" action="' . esc_url( strtok( $url, '?' ) ) . '">' . self::hidden( $url )
 			/* translators: %s: what a list contains, for example Properties */
-			. '<label class="bk-hide" for="bk-find">' . esc_html( sprintf( __( 'Search: %s', 'blocklify-ai' ), $list['many'] ) ) . '</label><input type="search" id="bk-find" name="l_q" placeholder="' . esc_attr__( 'Name, place or word', 'blocklify-ai' ) . '" maxlength="100"><button type="submit">' . esc_html__( 'Search', 'blocklify-ai' ) . '</button></form>'
+			. '<label class="bk-hide" for="bk-find">' . esc_html( sprintf( __( 'Search: %s', 'mantrabrain-starter-sites' ), $list['many'] ) ) . '</label><input type="search" id="bk-find" name="l_q" placeholder="' . esc_attr__( 'Name, place or word', 'mantrabrain-starter-sites' ) . '" maxlength="100"><button type="submit">' . esc_html__( 'Search', 'mantrabrain-starter-sites' ) . '</button></form>'
 			. ( count( $groups ) > 1 ? '<ul class="bk-pills" aria-label="' . esc_attr( $list['group'] ) . '">' . $pills . '</ul>' : '' );
 	}
 }

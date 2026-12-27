@@ -116,9 +116,9 @@ final class Courses {
 				),
 			),
 			'links'    => array(
-				array( 'title' => __( 'New course', 'blocklify-ai' ), 'url' => $link . 'courses&create=1' ),
-				array( 'title' => __( 'All courses', 'blocklify-ai' ), 'url' => $link . 'courses' ),
-				array( 'title' => __( 'Currency and payment', 'blocklify-ai' ), 'url' => admin_url( 'admin.php?page=sikshya-setup' ) ),
+				array( 'title' => __( 'New course', 'mantrabrain-starter-sites' ), 'url' => $link . 'courses&create=1' ),
+				array( 'title' => __( 'All courses', 'mantrabrain-starter-sites' ), 'url' => $link . 'courses' ),
+				array( 'title' => __( 'Currency and payment', 'mantrabrain-starter-sites' ), 'url' => admin_url( 'admin.php?page=sikshya-setup' ) ),
 			),
 		);
 	}
@@ -152,7 +152,7 @@ final class Courses {
 			static function () use ( $id ) {
 				$price = sikshya_get_course_pricing( $id );
 
-				return empty( $price['effective'] ) ? __( 'Free', 'blocklify-ai' ) : html_entity_decode( sikshya_format_price_plain( (float) $price['effective'], (string) $price['currency'] ), ENT_QUOTES, 'UTF-8' );
+				return empty( $price['effective'] ) ? __( 'Free', 'mantrabrain-starter-sites' ) : html_entity_decode( sikshya_format_price_plain( (float) $price['effective'], (string) $price['currency'] ), ENT_QUOTES, 'UTF-8' );
 			},
 			''
 		);

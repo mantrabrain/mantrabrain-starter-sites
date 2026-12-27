@@ -124,11 +124,11 @@ abstract class Provider {
 		if ( is_wp_error( $response ) ) {
 			if ( preg_match( '/timed? ?out/i', $response->get_error_message() ) ) {
 				/* translators: %s: name of an AI provider */
-				return new \WP_Error( 'ai_timeout', sprintf( __( '%s took too long to answer. Try again, ask for less at once, or choose a faster model in the settings.', 'blocklify-ai' ), $this->label() ), array( 'status' => 504 ) );
+				return new \WP_Error( 'ai_timeout', sprintf( __( '%s took too long to answer. Try again, ask for less at once, or choose a faster model in the settings.', 'mantrabrain-starter-sites' ), $this->label() ), array( 'status' => 504 ) );
 			}
 
 			/* translators: 1: name of an AI provider, 2: error */
-			return new \WP_Error( 'ai_connection', sprintf( __( '%1$s could not be reached: %2$s', 'blocklify-ai' ), $this->label(), $response->get_error_message() ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_connection', sprintf( __( '%1$s could not be reached: %2$s', 'mantrabrain-starter-sites' ), $this->label(), $response->get_error_message() ), array( 'status' => 502 ) );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
@@ -140,7 +140,7 @@ abstract class Provider {
 
 		if ( $code >= 200 && $code < 300 ) {
 			/* translators: %s: name of an AI provider */
-			return new \WP_Error( 'ai_provider', sprintf( __( '%s gave an answer that is not from an AI service. Check the address in the settings.', 'blocklify-ai' ), $this->label() ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_provider', sprintf( __( '%s gave an answer that is not from an AI service. Check the address in the settings.', 'mantrabrain-starter-sites' ), $this->label() ), array( 'status' => 502 ) );
 		}
 
 		$said = '';
@@ -161,15 +161,15 @@ abstract class Provider {
 			case 401:
 			case 403:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( '%s does not accept the key, or the key may not use this model. An administrator can change both in the settings.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( '%s does not accept the key, or the key may not use this model. An administrator can change both in the settings.', 'mantrabrain-starter-sites' ), $name );
 				break;
 			case 402:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( 'Your account at %s has no credit left. Add some there, then try again.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( 'Your account at %s has no credit left. Add some there, then try again.', 'mantrabrain-starter-sites' ), $name );
 				break;
 			case 404:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( '%s does not know this model or address. Choose another model in the settings.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( '%s does not know this model or address. Choose another model in the settings.', 'mantrabrain-starter-sites' ), $name );
 				break;
 			case 429:
 				// Seconds, or the time when to come back.
@@ -177,9 +177,9 @@ abstract class Provider {
 				$wait = is_numeric( $wait ) ? (int) ceil( (float) $wait ) : ( $wait ? max( 0, (int) strtotime( $wait ) - time() ) : 0 );
 				$text = $wait
 					/* translators: 1: name of an AI provider, 2: seconds */
-					? sprintf( __( '%1$s asks for a pause. Try again in %2$d seconds.', 'blocklify-ai' ), $name, $wait )
+					? sprintf( __( '%1$s asks for a pause. Try again in %2$d seconds.', 'mantrabrain-starter-sites' ), $name, $wait )
 					/* translators: %s: name of an AI provider */
-					: sprintf( __( '%s has reached a limit for your account. Wait a little, or check the limits of your account.', 'blocklify-ai' ), $name );
+					: sprintf( __( '%s has reached a limit for your account. Wait a little, or check the limits of your account.', 'mantrabrain-starter-sites' ), $name );
 
 				return new \WP_Error( 'ai_rate_limit', trim( $text . ' ' . $said ), array( 'status' => 429, 'retry_after' => $wait ) );
 			case 500:
@@ -188,11 +188,11 @@ abstract class Provider {
 			case 504:
 			case 529:
 				/* translators: %s: name of an AI provider */
-				$text = sprintf( __( '%s is overloaded or has a fault right now. Try again in a minute.', 'blocklify-ai' ), $name );
+				$text = sprintf( __( '%s is overloaded or has a fault right now. Try again in a minute.', 'mantrabrain-starter-sites' ), $name );
 				break;
 			default:
 				/* translators: 1: name of an AI provider, 2: HTTP status code */
-				$text = sprintf( __( '%1$s answered with error %2$d.', 'blocklify-ai' ), $name, $code );
+				$text = sprintf( __( '%1$s answered with error %2$d.', 'mantrabrain-starter-sites' ), $name, $code );
 		}
 
 		return new \WP_Error( 'ai_provider', trim( $text . ' ' . $said ), array( 'status' => 502, 'code' => $code ) );
@@ -204,13 +204,13 @@ abstract class Provider {
 	 */
 	protected function stopped( $reason ) {
 		if ( 'length' === $reason ) {
-			return new \WP_Error( 'ai_too_long', __( 'The answer became too long and was cut off. Ask for less at once.', 'blocklify-ai' ), array( 'status' => 502 ) );
+			return new \WP_Error( 'ai_too_long', __( 'The answer became too long and was cut off. Ask for less at once.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 		}
 		if ( 'refusal' === $reason ) {
-			return new \WP_Error( 'ai_refusal', __( 'The AI declined this request. Try to say it in other words.', 'blocklify-ai' ), array( 'status' => 422 ) );
+			return new \WP_Error( 'ai_refusal', __( 'The AI declined this request. Try to say it in other words.', 'mantrabrain-starter-sites' ), array( 'status' => 422 ) );
 		}
 
-		return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Try again.', 'blocklify-ai' ), array( 'status' => 502 ) );
+		return new \WP_Error( 'ai_empty', __( 'The AI gave no usable answer. Try again.', 'mantrabrain-starter-sites' ), array( 'status' => 502 ) );
 	}
 
 	/**

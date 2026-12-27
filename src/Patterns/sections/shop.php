@@ -42,9 +42,9 @@ $products = static function ( $d, $woo, $ambikly = array() ) {
 
 return array(
 	'shop-new'        => array(
-		'title'       => __( 'New products', 'blocklify-ai' ),
+		'title'       => __( 'New products', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'The newest products of your shop, or of one category.', 'blocklify-ai' ),
+		'description' => __( 'The newest products of your shop, or of one category.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Shop', 'New in the shop', '' ), array( 'category' => $category, 'count' => $count ), F::buttons( 'See all products', '{shop}' ) ),
@@ -53,9 +53,9 @@ return array(
 		},
 	),
 	'shop-popular'    => array(
-		'title'       => __( 'Products you recommend', 'blocklify-ai' ),
+		'title'       => __( 'Products you recommend', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'The bestsellers of WooCommerce, or the products marked as featured in Ambikly.', 'blocklify-ai' ),
+		'description' => __( 'The bestsellers of WooCommerce, or the products marked as featured in Ambikly.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'products', 'filled' ),
 		'tone'        => 'soft',
@@ -65,9 +65,9 @@ return array(
 		},
 	),
 	'shop-sale'       => array(
-		'title'       => __( 'On sale', 'blocklify-ai' ),
+		'title'       => __( 'On sale', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'Products of your shop with a lower price.', 'blocklify-ai' ),
+		'description' => __( 'Products of your shop with a lower price.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Sale', 'For a better price', '' ), array( 'count' => $count ) ),
@@ -76,9 +76,9 @@ return array(
 		},
 	),
 	'shop-row'        => array(
-		'title'       => __( 'Products to swipe through', 'blocklify-ai' ),
+		'title'       => __( 'Products to swipe through', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'One row of products that moves sideways.', 'blocklify-ai' ),
+		'description' => __( 'One row of products that moves sideways.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_ambikly,
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => array_merge( F::intro( 'Shop', 'Have a look around', '' ), array( 'category' => $category, 'count' => array( 'default' => '8' ) + $count ), F::buttons( 'See all products', '{shop}' ) ),
@@ -87,9 +87,9 @@ return array(
 		},
 	),
 	'shop-product'    => array(
-		'title'       => __( 'One product, large', 'blocklify-ai' ),
+		'title'       => __( 'One product, large', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'A single product with its photo, price and the button for the cart.', 'blocklify-ai' ),
+		'description' => __( 'A single product with its photo, price and the button for the cart.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_ambikly,
 		'needs'       => array( 'products' ),
 		'tone'        => 'soft',
@@ -102,9 +102,9 @@ return array(
 		},
 	),
 	'shop-categories' => array(
-		'title'       => __( 'Product categories', 'blocklify-ai' ),
+		'title'       => __( 'Product categories', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'The categories of your shop with their photos.', 'blocklify-ai' ),
+		'description' => __( 'The categories of your shop with their photos.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'products', 'filled' ),
 		'fields'      => F::intro( 'Shop', 'Find it by category', '' ),
@@ -113,9 +113,9 @@ return array(
 		},
 	),
 	'shop-search'     => array(
-		'title'       => __( 'Search for products', 'blocklify-ai' ),
+		'title'       => __( 'Search for products', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'A large search field for the shop.', 'blocklify-ai' ),
+		'description' => __( 'A large search field for the shop.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_ambikly,
 		'needs'       => array( 'products' ),
 		'tone'        => 'soft',
@@ -125,9 +125,9 @@ return array(
 		},
 	),
 	'shop-all'        => array(
-		'title'       => __( 'The whole shop', 'blocklify-ai' ),
+		'title'       => __( 'The whole shop', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'All products of your Ambikly shop, with search, filters and pages.', 'blocklify-ai' ),
+		'description' => __( 'All products of your Ambikly shop, with search, filters and pages.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_ambikly,
 		'needs'       => array( 'products' ),
 		'fields'      => F::intro( 'Shop', 'Our products', '' ),
@@ -136,9 +136,9 @@ return array(
 		},
 	),
 	'shop-countdown'  => array(
-		'title'       => __( 'Sale that ends', 'blocklify-ai' ),
+		'title'       => __( 'Sale that ends', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'A clock counts down to the end of the sale, above the reduced products.', 'blocklify-ai' ),
+		'description' => __( 'A clock counts down to the end of the sale, above the reduced products.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'products', 'filled' ),
 		'tone'        => 'soft',
@@ -149,30 +149,30 @@ return array(
 			if ( $d['ends'] ) {
 				$clock = Blocks::group( Extra::markup( 'countdown', array( 'day' => gmdate( 'Y-m-d', strtotime( $d['ends'] . ' +1 day' ) ), 'note' => Extra::note( $d['ends'] ) ) ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '32px' ) ), 'color' => array( 'text' => $t->ink( 'heading' ) ) ) ) );
 			} elseif ( Library::is_marked() ) {
-				$clock = $t->text( __( 'Choose the last day of the sale, and the clock stands here.', 'blocklify-ai' ) );
+				$clock = $t->text( __( 'Choose the last day of the sale, and the clock stands here.', 'mantrabrain-starter-sites' ) );
 			}
 
 			return $t->section( $t->intro( $d ) . $clock . $products( $d, array( 'woocommerceOnSale' => true ), array( 'onSale' => true ) ) );
 		},
 	),
 	'shop-recent'     => array(
-		'title'       => __( 'Seen before', 'blocklify-ai' ),
+		'title'       => __( 'Seen before', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'What a visitor looked at last. It shows only when there is something. From Ambikly Pro.', 'blocklify-ai' ),
+		'description' => __( 'What a visitor looked at last. It shows only when there is something. From Ambikly Pro.', 'mantrabrain-starter-sites' ),
 		'when'        => static function () use ( $has_ambikly ) {
 			return $has_ambikly() && shortcode_exists( 'ambikly_recently_viewed' );
 		},
 		'fields'      => array(),
 		'render'      => static function ( $d, $t ) {
-			$note = Library::is_marked() ? $t->text( __( 'The last products a visitor looked at stand here. Who has seen none does not see this section.', 'blocklify-ai' ) ) : '';
+			$note = Library::is_marked() ? $t->text( __( 'The last products a visitor looked at stand here. Who has seen none does not see this section.', 'mantrabrain-starter-sites' ) ) : '';
 
 			return $t->section( $note . Blocks::maybe( 'ambikly:recent' ) );
 		},
 	),
 	'shop-offer'      => array(
-		'title'       => __( 'Offer with a photo', 'blocklify-ai' ),
+		'title'       => __( 'Offer with a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'shop',
-		'description' => __( 'A banner that leads to the shop.', 'blocklify-ai' ),
+		'description' => __( 'A banner that leads to the shop.', 'mantrabrain-starter-sites' ),
 		'when'        => $has_shop,
 		'needs'       => array( 'shop' ),
 		'tone'        => 'soft',

@@ -64,7 +64,7 @@ final class Editor {
 			$bar->add_node(
 				array(
 					'id'    => 'blocklify-ai',
-					'title' => __( 'Edit in Studio', 'blocklify-ai' ),
+					'title' => __( 'Edit in Studio', 'mantrabrain-starter-sites' ),
 					'href'  => $url,
 				)
 			);
@@ -82,7 +82,7 @@ final class Editor {
 		$url = 'trash' === $post->post_status ? '' : self::studio_url( $post->ID );
 
 		if ( $url ) {
-			$actions['blocklify_ai'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Edit in Studio', 'blocklify-ai' ) . '</a>';
+			$actions['blocklify_ai'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Edit in Studio', 'mantrabrain-starter-sites' ) . '</a>';
 		}
 
 		return $actions;
@@ -106,7 +106,7 @@ final class Editor {
 		}
 
 		wp_enqueue_script( 'blocklify-ai-editor', plugins_url( 'assets/editor.js', BLOCKLIFY_AI_FILE ), $needs, App::version( 'assets/editor.js' ), true );
-		wp_set_script_translations( 'blocklify-ai-editor', 'blocklify-ai', BLOCKLIFY_AI_DIR . 'languages' );
+		wp_set_script_translations( 'blocklify-ai-editor', 'mantrabrain-starter-sites', BLOCKLIFY_AI_DIR . 'languages' );
 		wp_enqueue_style( 'blocklify-ai-editor', plugins_url( 'assets/editor.css', BLOCKLIFY_AI_FILE ), array( 'wp-components' ), App::version( 'assets/editor.css' ) );
 
 		$categories = array();

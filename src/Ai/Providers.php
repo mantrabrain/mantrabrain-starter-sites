@@ -110,7 +110,7 @@ final class Providers {
 	public static function is_ready( $provider ) {
 		return ( ! $provider->needs_key() || '' !== Keys::get( self::id_of( $provider ) ) )
 			&& ( ! $provider->needs_url() || '' !== (string) Settings::get( 'ai_base_url' ) )
-			&& ( '' !== self::model( $provider ) || 'wordpress' === self::id_of( $provider ) );
+			&& ( '' !== self::model( $provider ) || 'WordPress' === self::id_of( $provider ) );
 	}
 
 	/**

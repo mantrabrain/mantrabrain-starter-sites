@@ -17,7 +17,7 @@ const rank = ( row, words ) => {
 };
 
 /* rows: group, icon, label, more (other words for it), keys, note, run. */
-export const Palette = ( { rows, onClose, title = __( 'Search', 'blocklify-ai' ) } ) => {
+export const Palette = ( { rows, onClose, title = __( 'Search', 'mantrabrain-starter-sites' ) } ) => {
 	const [ find, setFind ] = useState( '' );
 	const [ at, setAt ] = useState( 0 );
 	const list = useRef();
@@ -37,7 +37,7 @@ export const Palette = ( { rows, onClose, title = __( 'Search', 'blocklify-ai' )
 	let group = '';
 	return <Dialog title={ title } onClose={ onClose } className="is-palette">
 		<div className="bk-palette">
-			<div className="bk-palette__find"><Icon name="search" /><input ref={ input } type="text" role="combobox" aria-expanded="true" aria-controls={ id } aria-activedescendant={ hits[ at ] ? id + at : undefined } aria-label={ __( 'A page, a section, a setting or something to do', 'blocklify-ai' ) } placeholder={ __( 'A page, a section, a setting or something to do', 'blocklify-ai' ) } value={ find } onChange={ ( e ) => {
+			<div className="bk-palette__find"><Icon name="search" /><input ref={ input } type="text" role="combobox" aria-expanded="true" aria-controls={ id } aria-activedescendant={ hits[ at ] ? id + at : undefined } aria-label={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } placeholder={ __( 'A page, a section, a setting or something to do', 'mantrabrain-starter-sites' ) } value={ find } onChange={ ( e ) => {
 				setFind( e.target.value );
 				setAt( 0 );
 			} } onKeyDown={ ( e ) => {
@@ -59,35 +59,35 @@ export const Palette = ( { rows, onClose, title = __( 'Search', 'blocklify-ai' )
 						<div role="option" id={ id + i } aria-selected={ i === at } className={ row.danger ? 'is-danger' : '' } onMouseMove={ () => i !== at && setAt( i ) } onClick={ () => run( row ) }><Icon name={ row.icon } size={ 16 } /><span>{ row.label }</span>{ row.note && <small>{ row.note }</small> }{ words.length > 0 && <small>{ row.group }</small> }{ row.keys && <Keys keys={ row.keys } /> }</div>
 					</div>;
 				} ) }
-				{ ! hits.length && <p>{ __( 'Nothing has this name. Try another word.', 'blocklify-ai' ) }</p> }
+				{ ! hits.length && <p>{ __( 'Nothing has this name. Try another word.', 'mantrabrain-starter-sites' ) }</p> }
 			</div>
 		</div>
 	</Dialog>;
 };
 
 const all = [
-	[ __( 'Everywhere', 'blocklify-ai' ), [
-		[ [ 'mod', 'K' ], __( 'Search pages, sections, settings', 'blocklify-ai' ) ],
-		[ [ 'mod', 'J' ], __( 'Tell the assistant what should change', 'blocklify-ai' ) ],
-		[ [ 'mod', 'Z' ], __( 'Undo', 'blocklify-ai' ) ],
-		[ [ 'mod', 'shift', 'Z' ], __( 'Redo', 'blocklify-ai' ) ],
-		[ [ 'mod', 'S' ], __( 'Save', 'blocklify-ai' ) ],
-		[ [ '?' ], __( 'This list', 'blocklify-ai' ) ],
+	[ __( 'Everywhere', 'mantrabrain-starter-sites' ), [
+		[ [ 'mod', 'K' ], __( 'Search pages, sections, settings', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'J' ], __( 'Tell the assistant what should change', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'Z' ], __( 'Undo', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'shift', 'Z' ], __( 'Redo', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'S' ], __( 'Save', 'mantrabrain-starter-sites' ) ],
+		[ [ '?' ], __( 'This list', 'mantrabrain-starter-sites' ) ],
 	] ],
-	[ __( 'With a section chosen', 'blocklify-ai' ), [
-		[ [ 'mod', 'C' ], __( 'Copy it, also for another website', 'blocklify-ai' ) ],
-		[ [ 'mod', 'X' ], __( 'Cut it out', 'blocklify-ai' ) ],
-		[ [ 'mod', 'V' ], __( 'Paste below it', 'blocklify-ai' ) ],
-		[ [ 'mod', 'D' ], __( 'Duplicate it', 'blocklify-ai' ) ],
-		[ [ 'mod', 'alt', 'C' ], __( 'Copy only its design', 'blocklify-ai' ) ],
-		[ [ 'mod', 'alt', 'V' ], __( 'Give it the copied design', 'blocklify-ai' ) ],
-		[ [ 'alt', 'up' ], __( 'Move it up', 'blocklify-ai' ) ],
-		[ [ 'alt', 'down' ], __( 'Move it down', 'blocklify-ai' ) ],
-		[ [ 'Delete' ], __( 'Remove it', 'blocklify-ai' ) ],
-		[ [ 'Esc' ], __( 'Leave a text, then the section', 'blocklify-ai' ) ],
+	[ __( 'With a section chosen', 'mantrabrain-starter-sites' ), [
+		[ [ 'mod', 'C' ], __( 'Copy it, also for another website', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'X' ], __( 'Cut it out', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'V' ], __( 'Paste below it', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'D' ], __( 'Duplicate it', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'alt', 'C' ], __( 'Copy only its design', 'mantrabrain-starter-sites' ) ],
+		[ [ 'mod', 'alt', 'V' ], __( 'Give it the copied design', 'mantrabrain-starter-sites' ) ],
+		[ [ 'alt', 'up' ], __( 'Move it up', 'mantrabrain-starter-sites' ) ],
+		[ [ 'alt', 'down' ], __( 'Move it down', 'mantrabrain-starter-sites' ) ],
+		[ [ 'Delete' ], __( 'Remove it', 'mantrabrain-starter-sites' ) ],
+		[ [ 'Esc' ], __( 'Leave a text, then the section', 'mantrabrain-starter-sites' ) ],
 	] ],
 ];
 
-export const Shortcuts = ( { onClose } ) => <Dialog title={ __( 'Keys', 'blocklify-ai' ) } onClose={ onClose } wide className="is-keys">
+export const Shortcuts = ( { onClose } ) => <Dialog title={ __( 'Keys', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide className="is-keys">
 	<div className="bk-keylist">{ all.map( ( [ title, rows ] ) => <section key={ title }><h3>{ title }</h3><dl>{ rows.map( ( [ keys, text ] ) => <div key={ text }><dt>{ text }</dt><dd><Keys keys={ keys } /></dd></div> ) }</dl></section> ) }</div>
 </Dialog>;

@@ -3,7 +3,8 @@ import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
 export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', sound: 'music', download: 'file-down', compare: 'square-split-horizontal', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', way: 'chevrons-right', window: 'app-window-mac', formwindow: 'app-window-mac', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
-	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
+	logo: 'store', nav: 'menu', links: 'link', search: 'search', cart: 'shopping-bag', account: 'user', phone: 'phone', email: 'mail', address: 'map-pin', hours: 'clock', language: 'languages', today: 'calendar-days',
+	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', coming: 'calendar-days', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
 	title: { text: 'A title' },
@@ -28,6 +29,11 @@ const starts = {
 	window: { opener: 'More about it', label: 'What stands in the window', text: 'Write here what only some people want to know.' },
 	formwindow: { opener: 'Write to us', label: 'What can we do for you?', text: '' },
 	answer: { question: 'A question people ask', text: 'The answer in two or three sentences.' },
+	phone: { text: '{phone}', sign: true },
+	email: { text: '{email}', sign: true },
+	address: { text: '{address}', sign: true },
+	hours: { text: '{hours}', sign: true },
+	links: { links: [ { label: 'Privacy', url: '' } ] },
 	person: { label: 'Your name', need: true },
 	mail: { label: 'Your email', need: true },
 	tel: { label: 'Your phone number' },
@@ -44,7 +50,7 @@ const starts = {
 };
 
 /* A form begins with the questions of a contact form. */
-const ownStart = ( fields ) => clone( { ...Object.fromEntries( Object.entries( fields ).filter( ( [ , f ] ) => f.for?.includes( 'form' ) ).map( ( [ k, f ] ) => [ k, f.default ?? '' ] ) ), button: boot.starts.contact.button } );
+const ownStart = ( fields ) => clone( { ...Object.fromEntries( Object.entries( fields ).filter( ( [ , f ] ) => f.for?.includes( 'form' ) ).map( ( [ k, f ] ) => [ k, f.default ?? '' ] ) ), button: Object.values( boot.starts ).find( ( s ) => s.title === fields.formname?.default )?.button || boot.starts.contact.button } );
 
 /* Width of each box of a free layout in twelfths, as the server counts them: 0 for one that stands below another. */
 export const spansOf = ( data ) => {
@@ -88,9 +94,9 @@ export const listAt = ( slug, path ) => {
 	}
 };
 
-export const KindDialog = ( { field, onPick, onClose } ) => (
-	<Dialog title={ field?.starts ? __( 'What do you want to ask?', 'blocklify-ai' ) : __( 'What should stand here?', 'blocklify-ai' ) } onClose={ onClose }>
-		<div className="bk-parts">{ Object.entries( boot.kinds ).filter( ( [ id ] ) => ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
+export const KindDialog = ( { field, without = [], onPick, onClose } ) => (
+	<Dialog title={ field?.starts ? __( 'What do you want to ask?', 'mantrabrain-starter-sites' ) : __( 'What should stand here?', 'mantrabrain-starter-sites' ) } onClose={ onClose }>
+		<div className="bk-parts">{ ( field?.zone ? field.fields.kind.choices.map( ( id ) => [ id, boot.kinds[ id ] ] ) : Object.entries( boot.kinds ) ).filter( ( [ id ] ) => ! without.includes( id ) && ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
 	</Dialog>
 );
 

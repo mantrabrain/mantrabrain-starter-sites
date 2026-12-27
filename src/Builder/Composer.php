@@ -164,7 +164,7 @@ final class Composer {
 			'can_publish' => current_user_can( 'publish_pages' ),
 			'front_same'  => self::is_front( $site, $front ),
 			'named'       => $site['facts']['name'] === wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ),
-			'front_now'   => 'page' === get_option( 'show_on_front' ) && $front ? get_the_title( $front ) : __( 'Your latest posts', 'blocklify-ai' ),
+			'front_now'   => 'page' === get_option( 'show_on_front' ) && $front ? get_the_title( $front ) : __( 'Your latest posts', 'mantrabrain-starter-sites' ),
 			'menu_spot'   => self::menu_spot_label(),
 			'block_theme' => wp_is_block_theme(),
 			'menu_fixed'  => wp_is_block_theme() && self::has_fixed_navigation(),
@@ -209,14 +209,14 @@ final class Composer {
 		$site = Sites::get( isset( $args['project'] ) ? $args['project'] : '' );
 
 		if ( ! $site ) {
-			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_site', __( 'This website is not here any more.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$record       = $job['record'];
 		$status       = ! empty( $args['publish'] ) && user_can( $job['user'], 'publish_pages' ) ? 'publish' : 'draft';
 		$overwrite    = isset( $args['overwrite'] ) ? (array) $args['overwrite'] : array();
 		$job['total'] = 2 * count( $site['pages'] ) + 1;
-		$state        = array_merge( array( 'made' => 0, 'filled' => 0 ), $job['state'] );
+		$state        = array_merge( array( 'made' => 0, 'filled' => 0, 'rev' => (int) $site['rev'] ), $job['state'] );
 
 		// Whoever may not change the design of the site leaves it as it is, also when it is used everywhere.
 		$may_design = user_can( $job['user'], 'edit_theme_options' );
@@ -229,7 +229,7 @@ final class Composer {
 				// Undo has to know the styles from before, and new pages need the new ones.
 				update_option( Styles::OPTION, array_merge( $site['styles'], array( 'whole_site' => $everywhere ) ), true );
 			} elseif ( Styles::clean( $now ) !== Styles::clean( array_merge( $site['styles'], array( 'whole_site' => true ) ) ) ) {
-				$job['notes'][] = __( 'The colors and fonts of the whole site stay as they are. An administrator can change them with a launch.', 'blocklify-ai' );
+				$job['notes'][] = __( 'The colors and fonts of the whole site stay as they are. An administrator can change them with a launch.', 'mantrabrain-starter-sites' );
 			}
 		}
 
@@ -260,7 +260,7 @@ final class Composer {
 			if ( ! self::is_there( $page ) ) {
 				// The server may die right after a page is made. The next step finds it by this mark, and does not make a second one.
 				$mark = $record . ':' . $page['id'];
-				$half = get_posts( array( 'post_type' => 'page', 'post_status' => 'draft', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true, 'suppress_filters' => true, 'meta_key' => self::MAKING, 'meta_value' => $mark ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+				$half = get_posts( array( 'post_type' => 'page', 'post_status' => 'draft', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true, 'meta_key' => self::MAKING, 'meta_value' => $mark ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 				$id   = $half ? $half[0] : wp_insert_post(
 					wp_slash(
 						array(
@@ -310,17 +310,17 @@ final class Composer {
 			if ( ! $post ) {
 				// Somebody has added it in the studio, or deleted it on the site, while this launch was going on.
 				/* translators: %s: title of a page */
-				$job['notes'][] = sprintf( __( '"%s" was left out. Launch again to add it.', 'blocklify-ai' ), $page['title'] );
+				$job['notes'][] = sprintf( __( '"%s" was left out. Launch again to add it.', 'mantrabrain-starter-sites' ), $page['title'] );
 			} elseif ( ! user_can( $job['user'], 'edit_post', $post->ID ) ) {
 				/* translators: %s: title of a page */
-				$job['notes'][] = sprintf( __( '"%s" stays as it is, because your account may not change this page.', 'blocklify-ai' ), $page['title'] );
+				$job['notes'][] = sprintf( __( '"%s" stays as it is, because your account may not change this page.', 'mantrabrain-starter-sites' ), $page['title'] );
 			} elseif ( ! $new && self::is_changed( $page ) && ! in_array( $page['id'], $overwrite, true ) ) {
 				/* translators: %s: title of a page */
-				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'blocklify-ai' ), $page['title'] );
+				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'mantrabrain-starter-sites' ), $page['title'] );
 			} else {
 				if ( ! $new && ! self::remember( $record, $post, $page['hash'], $take ? Takeover::marks( $post->ID ) : array() ) ) {
 					// Without a copy there is no way back, so the page is not touched.
-					return new \WP_Error( 'no_copy', __( 'The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host.', 'blocklify-ai' ) );
+					return new \WP_Error( 'no_copy', __( 'The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host.', 'mantrabrain-starter-sites' ) );
 				}
 				if ( $take ) {
 					Takeover::begin( $post->ID );
@@ -334,7 +334,7 @@ final class Composer {
 
 				if ( $is_private && 'publish' === $status ) {
 					/* translators: %s: title of a page */
-					$job['notes'][] = sprintf( __( '"%s" stays private, as it was. You can make it public in the list of pages.', 'blocklify-ai' ), $page['title'] );
+					$job['notes'][] = sprintf( __( '"%s" stays private, as it was. You can make it public in the list of pages.', 'mantrabrain-starter-sites' ), $page['title'] );
 				}
 
 				$content = self::content( $site, $page, $links );
@@ -416,7 +416,7 @@ final class Composer {
 
 			if ( $samples ) {
 				/* translators: %d: number of drafts */
-				$job['notes'][] = sprintf( __( '%d sample articles are waiting as drafts under Posts.', 'blocklify-ai' ), $samples );
+				$job['notes'][] = sprintf( __( '%d sample articles are waiting as drafts under Posts.', 'mantrabrain-starter-sites' ), $samples );
 			}
 		}
 
@@ -430,11 +430,13 @@ final class Composer {
 		// Only what the launch knows better. The rest may have been saved in the studio in the meantime.
 		Sites::update(
 			$site['id'],
-			static function ( $now ) use ( $record, $may_design, $everywhere, $is_shared ) {
+			static function ( $now ) use ( $record, $may_design, $everywhere, $is_shared, $state ) {
 				$now['styles']['whole_site'] = $may_design ? $everywhere : $is_shared;
 				$now['status']               = 'live';
 				$now['record']               = $record;
+				$is_same                     = (int) $now['rev'] === (int) $state['rev'];
 				$now['rev']++;
+				$now['launched'] = $is_same ? (int) $now['rev'] : 0;
 
 				return $now;
 			}
@@ -840,6 +842,7 @@ final class Composer {
 					$now['status'] = array_filter( wp_list_pluck( $now['pages'], 'post_id' ) ) ? 'live' : 'draft';
 					$now['record'] = $record === $now['record'] ? '' : $now['record'];
 					$now['rev']++;
+					$now['launched'] = 0;
 
 					return $now;
 				}
@@ -928,7 +931,7 @@ final class Composer {
 		}
 
 		if ( ! $pages ) {
-			return __( 'No menu was made, because no page of it is published yet.', 'blocklify-ai' );
+			return __( 'No menu was made, because no page of it is published yet.', 'mantrabrain-starter-sites' );
 		}
 
 		$tree = Menu::tree( isset( $site['menu'] ) ? $site['menu'] : array(), $pages, array( 'facts' => Sites::facts( $site ), 'links' => $links ) );
@@ -945,13 +948,13 @@ final class Composer {
 				)
 			);
 
-			return self::has_fixed_navigation() ? __( 'The header of your theme shows a certain menu. Choose the new menu there in the site editor.', 'blocklify-ai' ) : '';
+			return self::has_fixed_navigation() ? __( 'The header of your theme shows a certain menu. Choose the new menu there in the site editor.', 'mantrabrain-starter-sites' ) : '';
 		}
 
 		$spot = self::menu_spot();
 
 		if ( ! $spot ) {
-			return __( 'Your theme has no place for a menu, so none was made.', 'blocklify-ai' );
+			return __( 'Your theme has no place for a menu, so none was made.', 'mantrabrain-starter-sites' );
 		}
 
 		$old = get_term_by( 'name', $site['title'], 'nav_menu' );

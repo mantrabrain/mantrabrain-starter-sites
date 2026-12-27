@@ -47,7 +47,7 @@ final class Usage {
 
 		if ( $usage['limit'] && $usage['requests'] >= $usage['limit'] ) {
 			/* translators: %d: number of requests */
-			return new \WP_Error( 'ai_monthly_limit', sprintf( __( 'The limit of %d AI requests for this month is reached. An administrator can raise it in the settings.', 'blocklify-ai' ), $usage['limit'] ), array( 'status' => 429 ) );
+			return new \WP_Error( 'ai_monthly_limit', sprintf( __( 'The limit of %d AI requests for this month is reached. An administrator can raise it in the settings.', 'mantrabrain-starter-sites' ), $usage['limit'] ), array( 'status' => 429 ) );
 		}
 
 		$key  = 'blocklify_ai_rate_' . get_current_user_id();
@@ -62,7 +62,7 @@ final class Usage {
 			$wait = MINUTE_IN_SECONDS - ( time() - min( $sent ) );
 
 			/* translators: %d: seconds */
-			return new \WP_Error( 'ai_rate_limit', sprintf( __( 'That was a lot at once. Try again in %d seconds.', 'blocklify-ai' ), $wait ), array( 'status' => 429, 'retry_after' => $wait ) );
+			return new \WP_Error( 'ai_rate_limit', sprintf( __( 'That was a lot at once. Try again in %d seconds.', 'mantrabrain-starter-sites' ), $wait ), array( 'status' => 429, 'retry_after' => $wait ) );
 		}
 
 		$sent[] = time();

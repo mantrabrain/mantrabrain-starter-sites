@@ -35,7 +35,7 @@
 			}, [] );
 
 			if ( ! list ) {
-				return el( 'div', blockEditor.useBlockProps(), el( components.Placeholder, { icon: 'list-view', label: __( 'List', 'blocklify-ai' ), instructions: __( 'This website has no lists yet. Make one in the Blocklify studio, under Pages.', 'blocklify-ai' ) } ) );
+				return el( 'div', blockEditor.useBlockProps(), el( components.Placeholder, { icon: 'list-view', label: __( 'List', 'mantrabrain-starter-sites' ), instructions: __( 'This website has no lists yet. Make one in the Blocklify studio, under Pages.', 'mantrabrain-starter-sites' ) } ) );
 			}
 
 			var shown = a.fields.length ? a.fields.filter( function ( key ) {
@@ -48,8 +48,8 @@
 
 			return el( 'div', blockEditor.useBlockProps(),
 				el( blockEditor.InspectorControls, null,
-					el( components.PanelBody, { title: __( 'List', 'blocklify-ai' ) }, el( 'div', { style: { display: 'grid', gap: 16 } },
-						select( 'list', __( 'List', 'blocklify-ai' ), lists.map( function ( one ) {
+					el( components.PanelBody, { title: __( 'List', 'mantrabrain-starter-sites' ) }, el( 'div', { style: { display: 'grid', gap: 16 } },
+						select( 'list', __( 'List', 'mantrabrain-starter-sites' ), lists.map( function ( one ) {
 							return [ one.id, one.many ];
 						} ), { onChange: function ( id ) {
 							var next = lists.filter( function ( one ) {
@@ -57,23 +57,23 @@
 							} )[ 0 ];
 							props.setAttributes( { list: id, group: 0, order: '', fields: [], link: next.url, linkText: next.many } );
 						} } ),
-						select( 'show', __( 'Layout', 'blocklify-ai' ), [ [ 'cards', __( 'Cards', 'blocklify-ai' ) ], [ 'rows', __( 'Rows', 'blocklify-ai' ) ], [ 'table', __( 'Table', 'blocklify-ai' ) ], [ 'lead', __( 'One large, others beside it', 'blocklify-ai' ) ], [ 'find', __( 'Only a search field', 'blocklify-ai' ) ] ] ),
-						a.show !== 'find' && a.show !== 'lead' ? select( 'filters', __( 'Search and filters', 'blocklify-ai' ), [ [ '', __( 'None', 'blocklify-ai' ) ], [ 'top', __( 'Above the entries', 'blocklify-ai' ) ], [ 'side', __( 'Beside the entries', 'blocklify-ai' ) ] ] ) : null,
-						a.show === 'cards' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: __( 'Columns', 'blocklify-ai' ), min: 1, max: 4, value: a.columns, onChange: set( 'columns' ) } ) : null,
-						a.show !== 'find' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: a.filters ? __( 'How many on a page', 'blocklify-ai' ) : __( 'How many', 'blocklify-ai' ), min: 1, max: 60, value: a.count, onChange: set( 'count' ) } ) : null
+						select( 'show', __( 'Layout', 'mantrabrain-starter-sites' ), [ [ 'cards', __( 'Cards', 'mantrabrain-starter-sites' ) ], [ 'rows', __( 'Rows', 'mantrabrain-starter-sites' ) ], [ 'table', __( 'Table', 'mantrabrain-starter-sites' ) ], [ 'lead', __( 'One large, others beside it', 'mantrabrain-starter-sites' ) ], [ 'find', __( 'Only a search field', 'mantrabrain-starter-sites' ) ] ] ),
+						a.show !== 'find' && a.show !== 'lead' ? select( 'filters', __( 'Search and filters', 'mantrabrain-starter-sites' ), [ [ '', __( 'None', 'mantrabrain-starter-sites' ) ], [ 'top', __( 'Above the entries', 'mantrabrain-starter-sites' ) ], [ 'side', __( 'Beside the entries', 'mantrabrain-starter-sites' ) ] ] ) : null,
+						a.show === 'cards' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: __( 'Columns', 'mantrabrain-starter-sites' ), min: 1, max: 4, value: a.columns, onChange: set( 'columns' ) } ) : null,
+						a.show !== 'find' ? el( components.RangeControl, { __nextHasNoMarginBottom: true, __next40pxDefaultSize: true, label: a.filters ? __( 'How many on a page', 'mantrabrain-starter-sites' ) : __( 'How many', 'mantrabrain-starter-sites' ), min: 1, max: 60, value: a.count, onChange: set( 'count' ) } ) : null
 					) ),
-					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Which entries', 'blocklify-ai' ), initialOpen: false }, el( 'div', { style: { display: 'grid', gap: 16 } },
-						list.groups.length ? select( 'group', list.group, [ [ 0, __( 'All', 'blocklify-ai' ) ] ].concat( list.groups.map( function ( one ) {
+					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Which entries', 'mantrabrain-starter-sites' ), initialOpen: false }, el( 'div', { style: { display: 'grid', gap: 16 } },
+						list.groups.length ? select( 'group', list.group, [ [ 0, __( 'All', 'mantrabrain-starter-sites' ) ] ].concat( list.groups.map( function ( one ) {
 							return [ one.id, one.name ];
 						} ) ), { onChange: function ( id ) {
 							props.setAttributes( { group: Number( id ) } );
 						} } ) : null,
-						select( 'order', __( 'Order', 'blocklify-ai' ), [ [ '', __( 'As set for the list', 'blocklify-ai' ) ] ].concat( Object.keys( list.orders ).map( function ( key ) {
+						select( 'order', __( 'Order', 'mantrabrain-starter-sites' ), [ [ '', __( 'As set for the list', 'mantrabrain-starter-sites' ) ] ].concat( Object.keys( list.orders ).map( function ( key ) {
 							return [ key, list.orders[ key ] ];
 						} ) ) ),
-						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Only recommended entries', 'blocklify-ai' ), checked: a.star, onChange: set( 'star' ) } )
+						el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Only recommended entries', 'mantrabrain-starter-sites' ), checked: a.star, onChange: set( 'star' ) } )
 					) ) : null,
-					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Fields to show', 'blocklify-ai' ), initialOpen: false }, list.fields.map( function ( field ) {
+					a.show !== 'find' ? el( components.PanelBody, { title: __( 'Fields to show', 'mantrabrain-starter-sites' ), initialOpen: false }, list.fields.map( function ( field ) {
 						return el( 'div', { key: field.key, style: { marginBottom: 8 } }, el( components.CheckboxControl, { __nextHasNoMarginBottom: true, label: field.label, checked: shown.indexOf( field.key ) >= 0, onChange: function ( on ) {
 							var left = on ? shown.concat( [ field.key ] ) : shown.filter( function ( key ) {
 								return key !== field.key;
@@ -83,14 +83,14 @@
 						} } ) );
 					} ) ) : null
 				),
-				! list.live && ! made[ list.id ] ? el( components.Notice, { status: 'warning', isDismissible: false, actions: about.can ? [ { label: __( 'Show it to visitors', 'blocklify-ai' ), onClick: function () {
+				! list.live && ! made[ list.id ] ? el( components.Notice, { status: 'warning', isDismissible: false, actions: about.can ? [ { label: __( 'Show it to visitors', 'mantrabrain-starter-sites' ), onClick: function () {
 					window.wp.apiFetch( { path: '/blocklify-ai/v1/lists/' + list.id, method: 'PUT', data: { live: true } } ).then( function () {
 						made[ list.id ] = true;
 						redraw[ 1 ]( redraw[ 0 ] + 1 );
 					}, function ( e ) {
 						window.wp.data.dispatch( 'core/notices' ).createErrorNotice( e.message, { type: 'snackbar' } );
 					} );
-				} } ] : [] }, __( 'Only you see this list so far. Visitors see nothing here.', 'blocklify-ai' ) ) : null,
+				} } ] : [] }, __( 'Only you see this list so far. Visitors see nothing here.', 'mantrabrain-starter-sites' ) ) : null,
 				el( components.Disabled, null, el( ServerSideRender, { block: 'blocklify-ai/list', attributes: a, httpMethod: 'POST' } ) )
 			);
 		},

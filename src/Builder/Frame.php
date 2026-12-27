@@ -30,6 +30,9 @@ final class Frame {
 	/** Drawings kept for one website. */
 	const LANGUAGES = 6;
 
+	/** Place of the links to other languages. Where they lead is only known at the visit. */
+	const LANGUAGE = '<!--bk:languages-->';
+
 	const PARTS  = array(
 		'header' => 'top-bar',
 		'footer' => 'bottom-columns',
@@ -555,7 +558,48 @@ final class Frame {
 		// Links beside the pages of the website, for example to the shop.
 		$html = $link ? str_replace( '<li><a href="' . esc_url( $link ) . '">', '<li><a href="' . esc_url( $link ) . '" aria-current="page">', $html ) : $html;
 
-		return \Blocklify\Blocks\Data::fill( \Blocklify\News\Stories::fill( Cart::fill( $html ) ) );
+		if ( false !== strpos( $html, self::LANGUAGE ) ) {
+			$html = str_replace( self::LANGUAGE, self::languages(), $html );
+		}
+
+		$html = \Blocklify\Blocks\Data::fill( \Blocklify\News\Stories::fill( Cart::fill( $html ) ) );
+
+		// A form in the footer is a block.
+		return false === strpos( $html, '<!-- wp:' ) ? $html : do_blocks( $html );
+	}
+
+	/**
+	 * Links to this page in the other languages, from Polylang or WPML.
+	 *
+	 * @param bool $is_sample For the studio: show how it looks when there is no such plugin.
+	 * @return string
+	 */
+	public static function languages( $is_sample = false ) {
+		$rows = array();
+
+		if ( function_exists( 'pll_the_languages' ) ) {
+			foreach ( (array) pll_the_languages( array( 'raw' => 1, 'hide_if_empty' => 0 ) ) as $row ) {
+				$rows[] = array( $row['slug'], $row['name'], $row['url'], ! empty( $row['current_lang'] ) );
+			}
+		} else {
+			foreach ( (array) apply_filters( 'wpml_active_languages', array(), 'skip_missing=0' ) as $row ) {
+				$rows[] = array( $row['language_code'], $row['native_name'], $row['url'], ! empty( $row['active'] ) );
+			}
+		}
+
+		if ( count( $rows ) < 2 ) {
+			if ( ! $is_sample ) {
+				return '';
+			}
+			$rows = array( array( 'en', 'English', '#', true ), array( 'ne', 'नेपाली', '#', false ) );
+		}
+
+		$html = '';
+		foreach ( $rows as $row ) {
+			$html .= '<li><a href="' . esc_url( $row[2] ) . '" lang="' . esc_attr( $row[0] ) . '" hreflang="' . esc_attr( $row[0] ) . '" aria-label="' . esc_attr( $row[1] ) . '"' . ( $row[3] ? ' aria-current="true"' : '' ) . '>' . esc_html( strtoupper( substr( $row[0], 0, 2 ) ) ) . '</a></li>';
+		}
+
+		return '<ul class="bk-langs" aria-label="' . esc_attr__( 'Languages', 'mantrabrain-starter-sites' ) . '">' . $html . '</ul>';
 	}
 
 	/**
@@ -770,7 +814,7 @@ final class Frame {
 		self::$has_left = true;
 
 		// WordPress wants to hear this earlier, but which page it is shows only now.
-		$GLOBALS['_wp_theme_features']['title-tag'] = true;
+		$GLOBALS['_wp_theme_features']['title-tag'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- See above.
 		add_theme_support( 'responsive-embeds' );
 		$GLOBALS['content_width'] = 1160; // The column of the theme would make the photos small and blurred.
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
@@ -1047,14 +1091,14 @@ final class Frame {
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php
-	self::preload();
-	wp_head();
-	?>
+		<?php
+		self::preload();
+		wp_head();
+		?>
 </head>
 <body <?php body_class( 'bk-own' ); ?>>
-	<?php wp_body_open(); ?>
-<a class="bk-skip" href="#<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Skip to content', 'blocklify-ai' ); ?></a>
+		<?php wp_body_open(); ?>
+<a class="bk-skip" href="#<?php echo esc_attr( $id ); ?>"><?php esc_html_e( 'Skip to content', 'mantrabrain-starter-sites' ); ?></a>
 		<?php
 		echo $header; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped where it is drawn.
 		echo '<main class="' . esc_attr( $class ) . '" id="' . esc_attr( $id ) . '" tabindex="-1">';

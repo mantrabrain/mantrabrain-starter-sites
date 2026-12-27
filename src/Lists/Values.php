@@ -27,20 +27,20 @@ final class Values {
 	 */
 	public static function types() {
 		return array(
-			'text'    => __( 'Short text', 'blocklify-ai' ),
-			'long'    => __( 'Longer text', 'blocklify-ai' ),
-			'number'  => __( 'Number', 'blocklify-ai' ),
-			'price'   => __( 'Price', 'blocklify-ai' ),
-			'date'    => __( 'Date', 'blocklify-ai' ),
-			'choice'  => __( 'Choice, one of a few', 'blocklify-ai' ),
-			'choices' => __( 'Choice, several', 'blocklify-ai' ),
-			'yes'     => __( 'Yes or no', 'blocklify-ai' ),
-			'place'   => __( 'Address or place', 'blocklify-ai' ),
-			'phone'   => __( 'Phone', 'blocklify-ai' ),
-			'email'   => __( 'Email', 'blocklify-ai' ),
-			'link'    => __( 'Link', 'blocklify-ai' ),
-			'photo'   => __( 'Photo', 'blocklify-ai' ),
-			'gallery' => __( 'Several photos', 'blocklify-ai' ),
+			'text'    => __( 'Short text', 'mantrabrain-starter-sites' ),
+			'long'    => __( 'Longer text', 'mantrabrain-starter-sites' ),
+			'number'  => __( 'Number', 'mantrabrain-starter-sites' ),
+			'price'   => __( 'Price', 'mantrabrain-starter-sites' ),
+			'date'    => __( 'Date', 'mantrabrain-starter-sites' ),
+			'choice'  => __( 'Choice, one of a few', 'mantrabrain-starter-sites' ),
+			'choices' => __( 'Choice, several', 'mantrabrain-starter-sites' ),
+			'yes'     => __( 'Yes or no', 'mantrabrain-starter-sites' ),
+			'place'   => __( 'Address or place', 'mantrabrain-starter-sites' ),
+			'phone'   => __( 'Phone', 'mantrabrain-starter-sites' ),
+			'email'   => __( 'Email', 'mantrabrain-starter-sites' ),
+			'link'    => __( 'Link', 'mantrabrain-starter-sites' ),
+			'photo'   => __( 'Photo', 'mantrabrain-starter-sites' ),
+			'gallery' => __( 'Several photos', 'mantrabrain-starter-sites' ),
 		);
 	}
 
@@ -90,7 +90,7 @@ final class Values {
 				return array_values( array_unique( array_filter( $list, 'strlen' ) ) );
 
 			case 'yes':
-				return in_array( strtolower( $text ), array( '', '0', 'no', 'false', 'n', strtolower( __( 'No', 'blocklify-ai' ) ) ), true ) ? '' : '1';
+				return in_array( strtolower( $text ), array( '', '0', 'no', 'false', 'n', strtolower( __( 'No', 'mantrabrain-starter-sites' ) ) ), true ) ? '' : '1';
 
 			case 'link':
 				$text = '' !== $text && ! preg_match( '~^[a-z][a-z0-9+.-]*:~i', $text ) && strpos( $text, '.' ) ? 'https://' . $text : $text;
@@ -134,9 +134,11 @@ final class Values {
 		}
 
 		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points( static function () use ( $text ) {
-				return self::number( $text );
-			} );
+			return \Blocklify\Core\Settings::with_points(
+				static function () use ( $text ) {
+					return self::number( $text );
+				}
+			);
 		}
 
 		$text = preg_replace( '/[^\d.,-]/u', '', $text );
@@ -215,12 +217,12 @@ final class Values {
 	public static function doubts( $input, $fields ) {
 		$notes = array();
 		$words = array(
-			'number' => __( 'Write a number, such as 3 or 2.5.', 'blocklify-ai' ),
-			'price'  => __( 'Write the full number, such as 500000. The currency stands there by itself.', 'blocklify-ai' ),
-			'date'   => __( 'Choose a date.', 'blocklify-ai' ),
-			'email'  => __( 'This is no full email address.', 'blocklify-ai' ),
-			'link'   => __( 'This is no web address. It looks like https://example.com.', 'blocklify-ai' ),
-			'phone'  => __( 'There is no phone number in it.', 'blocklify-ai' ),
+			'number' => __( 'Write a number, such as 3 or 2.5.', 'mantrabrain-starter-sites' ),
+			'price'  => __( 'Write the full number, such as 500000. The currency stands there by itself.', 'mantrabrain-starter-sites' ),
+			'date'   => __( 'Choose a date.', 'mantrabrain-starter-sites' ),
+			'email'  => __( 'This is no full email address.', 'mantrabrain-starter-sites' ),
+			'link'   => __( 'This is no web address. It looks like https://example.com.', 'mantrabrain-starter-sites' ),
+			'phone'  => __( 'There is no phone number in it.', 'mantrabrain-starter-sites' ),
 		);
 
 		foreach ( $fields as $key => $field ) {
@@ -302,7 +304,7 @@ final class Values {
 			$value = self::clean( $input[ $key ], $field );
 
 			if ( 'choices' === $field['type'] ) {
-				if ( get_post_meta( $id, $name ) !== $value ) {
+				if ( get_post_meta( $id, $name, false ) !== $value ) {
 					delete_post_meta( $id, $name );
 					foreach ( $value as $one ) {
 						add_post_meta( $id, $name, wp_slash( $one ) );
@@ -479,7 +481,7 @@ final class Values {
 			case 'choices':
 				return implode( ', ', $value );
 			case 'yes':
-				return __( 'Yes', 'blocklify-ai' );
+				return __( 'Yes', 'mantrabrain-starter-sites' );
 			case 'photo':
 			case 'gallery':
 				return '';

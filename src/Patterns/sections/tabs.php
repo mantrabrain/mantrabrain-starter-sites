@@ -21,9 +21,9 @@ $points = static function ( $text, $t ) {
 
 return array(
 	'tabs-text'  => array(
-		'title'       => __( 'Tabs', 'blocklify-ai' ),
+		'title'       => __( 'Tabs', 'mantrabrain-starter-sites' ),
 		'category'    => 'tabs',
-		'description' => __( 'Several texts in one place. Visitors choose what they read.', 'blocklify-ai' ),
+		'description' => __( 'Several texts in one place. Visitors choose what they read.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( '', 'Everything you want to know', 'Choose what matters to you.' ),
 			array(
@@ -49,9 +49,9 @@ return array(
 		},
 	),
 	'tabs-photo' => array(
-		'title'       => __( 'Tabs with photos', 'blocklify-ai' ),
+		'title'       => __( 'Tabs with photos', 'mantrabrain-starter-sites' ),
 		'category'    => 'tabs',
-		'description' => __( 'Each tab has a photo beside its text. Good for services, rooms or products.', 'blocklify-ai' ),
+		'description' => __( 'Each tab has a photo beside its text. Good for services, rooms or products.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge(
 			F::intro( '', 'What we do', '' ),

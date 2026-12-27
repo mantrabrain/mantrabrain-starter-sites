@@ -25,6 +25,7 @@ final class Job {
 	const OPTION = 'blocklify_ai_job';
 	const LOCK   = 'blocklify_ai_job_lock';
 	const CRON   = 'blocklify_ai_job_step';
+	const THEME  = 'blocklify_ai_theme_before';
 	const STOP   = 'blocklify_ai_job_stop';
 	const MOST   = 50 * MB_IN_BYTES;
 
@@ -58,19 +59,19 @@ final class Job {
 	 */
 	public static function steps() {
 		return array(
-			'download' => __( 'Fetching and checking the files', 'blocklify-ai' ),
-			'backup'   => __( 'Saving your current setup', 'blocklify-ai' ),
-			'clean'    => __( 'Removing the earlier demo content', 'blocklify-ai' ),
-			'shop'     => __( 'Adding the products', 'blocklify-ai' ),
-			'content'  => __( 'Importing content and images', 'blocklify-ai' ),
-			'connect'  => __( 'Connecting links and menus', 'blocklify-ai' ),
-			'design'   => __( 'Applying the design', 'blocklify-ai' ),
-			'widgets'  => __( 'Placing the widgets', 'blocklify-ai' ),
-			'photos'   => __( 'Adding the photos', 'blocklify-ai' ),
-			'pages'    => __( 'Making the pages', 'blocklify-ai' ),
-			'finish'   => __( 'Finishing', 'blocklify-ai' ),
-			'remove'   => __( 'Removing the imported content', 'blocklify-ai' ),
-			'restore'  => __( 'Bringing back your earlier setup', 'blocklify-ai' ),
+			'download' => __( 'Fetching and checking the files', 'mantrabrain-starter-sites' ),
+			'backup'   => __( 'Saving your current setup', 'mantrabrain-starter-sites' ),
+			'clean'    => __( 'Removing the earlier demo content', 'mantrabrain-starter-sites' ),
+			'shop'     => __( 'Adding the products', 'mantrabrain-starter-sites' ),
+			'content'  => __( 'Importing content and images', 'mantrabrain-starter-sites' ),
+			'connect'  => __( 'Connecting links and menus', 'mantrabrain-starter-sites' ),
+			'design'   => __( 'Applying the design', 'mantrabrain-starter-sites' ),
+			'widgets'  => __( 'Placing the widgets', 'mantrabrain-starter-sites' ),
+			'photos'   => __( 'Adding the photos', 'mantrabrain-starter-sites' ),
+			'pages'    => __( 'Making the pages', 'mantrabrain-starter-sites' ),
+			'finish'   => __( 'Finishing', 'mantrabrain-starter-sites' ),
+			'remove'   => __( 'Removing the imported content', 'mantrabrain-starter-sites' ),
+			'restore'  => __( 'Bringing back your earlier setup', 'mantrabrain-starter-sites' ),
 		);
 	}
 
@@ -173,12 +174,12 @@ final class Job {
 		}
 
 		if ( ! empty( $site['locked'] ) ) {
-			return new \WP_Error( 'locked', __( 'This site belongs to the Pro version of the theme.', 'blocklify-ai' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'locked', __( 'This site belongs to the Pro version of the theme.', 'mantrabrain-starter-sites' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! $site['fits_theme'] ) {
 			/* translators: %s: name of a theme */
-			return new \WP_Error( 'theme', sprintf( __( 'Activate the theme %s first.', 'blocklify-ai' ), $site['theme_name'] ), array( 'status' => 409 ) );
+			return new \WP_Error( 'theme', sprintf( __( 'Activate the theme %s first.', 'mantrabrain-starter-sites' ), $site['theme_name'] ), array( 'status' => 409 ) );
 		}
 
 		$kit   = 'kit' === $site['kind'];
@@ -209,13 +210,19 @@ final class Job {
 			return self::busy();
 		}
 
+		$theme  = get_option( self::THEME );
 		$record = History::add(
 			array(
 				'type'   => isset( $args['type'] ) ? $args['type'] : ( $kit ? 'kit' : 'import' ),
 				'title'  => $site['title'],
 				'source' => isset( $args['project'] ) ? $args['project'] : $site['id'],
+				'before' => ! $kit && is_array( $theme ) && get_stylesheet() === $theme['to'] ? $theme['from'] : '',
 			)
 		);
+
+		if ( ! $kit ) {
+			delete_option( self::THEME );
+		}
 
 		self::save(
 			self::blank(
@@ -248,6 +255,13 @@ final class Job {
 		$pages = Composer::outlook( $record );
 		$gone  = array();
 		$stay  = $pages['stay'];
+		$until = microtime( true ) + 4;
+		$later = '';
+		$used  = 0;
+
+		foreach ( array_keys( $pages['later'] ) as $id ) {
+			$later .= get_post_field( 'post_content', $id );
+		}
 
 		foreach ( Content::ids( "p.post_type <> 'nav_menu_item'", 0, $record ) as $id ) {
 			if ( isset( $pages['later'][ $id ] ) ) {
@@ -258,6 +272,8 @@ final class Job {
 
 			if ( 'attachment' !== $type && ( Content::is_changed( $id ) || ( $since && Content::is_later( $id, $since ) ) ) ) {
 				$stay[ $id ] = get_the_title( $id );
+			} elseif ( 'attachment' === $type && microtime( true ) < $until && Content::is_used( $id, $record, $later ) ) {
+				++$used;
 			} else {
 				$gone[ $type ] = isset( $gone[ $type ] ) ? $gone[ $type ] + 1 : 1;
 			}
@@ -284,25 +300,50 @@ final class Job {
 		$setup = Backup::outlook( $record );
 		$theme = Backup::theme( $record );
 
+		$before = self::theme_before( $record );
+
 		return array(
-			'gone'  => $gone,
-			'names' => $names,
-			'back'  => array_values( $pages['back'] ),
-			'stay'  => array_values( $stay ),
-			'later' => count( $pages['later'] ),
-			'setup' => null !== $setup,
-			'own'   => $setup ? $setup : array(),
-			'theme' => $theme ? array( 'slug' => $theme, 'name' => wp_get_theme( $theme )->get( 'Name' ) ) : null,
+			'gone'   => $gone,
+			'names'  => $names,
+			'back'   => array_values( $pages['back'] ),
+			'stay'   => array_values( $stay ),
+			'shared' => $used,
+			'later'  => count( $pages['later'] ),
+			'setup'  => null !== $setup,
+			'own'    => $setup ? $setup : array(),
+			'before' => $before ? array( 'slug' => $before, 'name' => wp_get_theme( $before )->get( 'Name' ) ) : null,
+			'theme'  => $theme ? array( 'slug' => $theme, 'name' => wp_get_theme( $theme )->get( 'Name' ) ) : null,
 		);
+	}
+
+	/**
+	 * The theme from before the one that was installed for this demo.
+	 *
+	 * @param string $record Id in the history.
+	 * @return string Folder, or nothing when there is no way back or somebody has chosen another theme since.
+	 */
+	private static function theme_before( $record ) {
+		$item   = History::get( $record );
+		$backup = Backup::get();
+
+		// A later import has made the site what it is now. Its undo comes first.
+		if ( ! $backup || $backup['record'] !== $record ) {
+			return '';
+		}
+
+		$theme = $item && ! empty( $item['before'] ) ? wp_get_theme( $item['before'] ) : null;
+
+		return $theme && $theme->exists() && $theme->is_allowed() && get_stylesheet() === $item['theme'] && current_user_can( 'switch_themes' ) ? $item['before'] : '';
 	}
 
 	/**
 	 * Start to take an import back.
 	 *
-	 * @param string $record Id in the history.
+	 * @param string $record     Id in the history.
+	 * @param bool   $with_theme Also go back to the theme from before.
 	 * @return true|\WP_Error
 	 */
-	public static function undo( $record ) {
+	public static function undo( $record, $with_theme = false ) {
 		$job = self::get();
 
 		// An import that stopped on the way does not have to be ended first.
@@ -319,7 +360,7 @@ final class Job {
 		$item = History::get( $record );
 
 		if ( ! $item || ! $item['undo'] ) {
-			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'blocklify-ai' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'no_undo', __( 'This import cannot be undone.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 		}
 
 		if ( ! self::lock() || is_wp_error( self::is_free() ) ) {
@@ -354,6 +395,7 @@ final class Job {
 					'title'  => $item['title'],
 					'steps'  => $steps,
 					'step'   => 'remove',
+					'args'   => array( 'theme' => $with_theme ? self::theme_before( $record ) : '' ),
 					'total'  => count( Content::ids( '1=1', 0, $record ) ) + count( Extras::get( $record ) ),
 				)
 			)
@@ -408,7 +450,7 @@ final class Job {
 	 * @return \WP_Error
 	 */
 	private static function busy() {
-		return new \WP_Error( 'busy', __( 'Another import or launch has not ended yet. Continue it or stop it first.', 'blocklify-ai' ), array( 'status' => 409 ) );
+		return new \WP_Error( 'busy', __( 'Another import or launch has not ended yet. Continue it or stop it first.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 	}
 
 	/**
@@ -432,7 +474,7 @@ final class Job {
 		$job = self::get();
 
 		if ( ! $job || 'failed' !== $job['status'] ) {
-			return new \WP_Error( 'no_job', __( 'There is nothing to continue.', 'blocklify-ai' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'no_job', __( 'There is nothing to continue.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 		}
 
 		Content::spare( $job['record'], $job['updated'] );
@@ -455,7 +497,7 @@ final class Job {
 		$job = self::get();
 
 		if ( ! $job || ! in_array( $job['status'], array( 'running', 'failed' ), true ) ) {
-			return new \WP_Error( 'no_job', __( 'There is nothing to stop.', 'blocklify-ai' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'no_job', __( 'There is nothing to stop.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
 		}
 
 		// The request that is at work now comes to the end of its file or page. It ends the job itself, if it is slower.
@@ -646,7 +688,7 @@ final class Job {
 
 			if ( $job['tries'] >= 3 ) {
 				/* translators: %s: name of a step */
-				self::fail( $job, sprintf( __( 'The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP.', 'blocklify-ai' ), self::steps()[ $step ] ) );
+				self::fail( $job, sprintf( __( 'The server stopped three times at this step: %s. Your host may have to allow more memory or time for PHP.', 'mantrabrain-starter-sites' ), self::steps()[ $step ] ) );
 				break;
 			}
 
@@ -752,7 +794,7 @@ final class Job {
 			}
 
 			// phpcs:ignore WordPress.WP.AlternativeFunctions -- A local file.
-			return $ok && is_readable( $path ) ? (string) file_get_contents( $path ) : new \WP_Error( 'not_found', __( 'A file of this site is missing.', 'blocklify-ai' ) );
+			return $ok && is_readable( $path ) ? (string) file_get_contents( $path ) : new \WP_Error( 'not_found', __( 'A file of this site is missing.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$response = wp_safe_remote_get(
@@ -765,19 +807,19 @@ final class Job {
 
 		if ( is_wp_error( $response ) ) {
 			/* translators: %s: error */
-			return new \WP_Error( 'no_connection', sprintf( __( 'The demo server could not be reached: %s', 'blocklify-ai' ), $response->get_error_message() ) );
+			return new \WP_Error( 'no_connection', sprintf( __( 'The demo server could not be reached: %s', 'mantrabrain-starter-sites' ), $response->get_error_message() ) );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 
 		if ( 200 !== $code ) {
 			/* translators: %d: HTTP status code */
-			return new \WP_Error( 404 === $code ? 'not_found' : 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'blocklify-ai' ), $code ) );
+			return new \WP_Error( 404 === $code ? 'not_found' : 'bad_response', sprintf( __( 'The demo server answered with error %d.', 'mantrabrain-starter-sites' ), $code ) );
 		}
 
 		$body = (string) wp_remote_retrieve_body( $response );
 
-		return strlen( $body ) < self::MOST ? $body : new \WP_Error( 'too_large', __( 'A file of this site is too large to import.', 'blocklify-ai' ) );
+		return strlen( $body ) < self::MOST ? $body : new \WP_Error( 'too_large', __( 'A file of this site is too large to import.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -876,7 +918,7 @@ final class Job {
 		$dir     = $uploads['basedir'] . '/blocklify-ai/' . $job['id'] . strtolower( wp_generate_password( 12, false ) );
 
 		if ( $uploads['error'] || ! wp_mkdir_p( $dir ) ) {
-			return new \WP_Error( 'no_uploads', __( 'The uploads folder cannot be written to.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_uploads', __( 'The uploads folder cannot be written to.', 'mantrabrain-starter-sites' ) );
 		}
 
 		self::remove_dir( $job['dir'] );
@@ -898,7 +940,7 @@ final class Job {
 			if ( ! is_wp_error( $design ) ) {
 				$files['design'] = $design;
 			} elseif ( 'not_found' === $design->get_error_code() ) {
-				$job['notes'][] = __( 'This site has no file with design settings, so the design of your theme stays.', 'blocklify-ai' );
+				$job['notes'][] = __( 'This site has no file with design settings, so the design of your theme stays.', 'mantrabrain-starter-sites' );
 			} else {
 				return $design;
 			}
@@ -916,7 +958,7 @@ final class Job {
 			if ( is_array( $widgets ) ) {
 				$files['widgets'] = $widgets;
 			} else {
-				$job['notes'][] = __( 'This site has no readable widgets file, so no widgets were placed.', 'blocklify-ai' );
+				$job['notes'][] = __( 'This site has no readable widgets file, so no widgets were placed.', 'mantrabrain-starter-sites' );
 			}
 		}
 
@@ -927,7 +969,7 @@ final class Job {
 			if ( ! is_wp_error( $shop ) ) {
 				$files['shop'] = $shop;
 			} elseif ( 'not_found' === $shop->get_error_code() ) {
-				$job['notes'][] = __( 'This site has no file with products, so none were added.', 'blocklify-ai' );
+				$job['notes'][] = __( 'This site has no file with products, so none were added.', 'mantrabrain-starter-sites' );
 			} else {
 				return $shop;
 			}
@@ -939,7 +981,7 @@ final class Job {
 			$json = wp_json_encode( $data, JSON_INVALID_UTF8_SUBSTITUTE );
 
 			if ( ! $json || false === file_put_contents( $dir . '/' . ( 'index' === $name ? 'index.html' : $name . '.json' ), 'index' === $name ? '' : $json ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
-				return new \WP_Error( 'no_uploads', __( 'The uploads folder cannot be written to.', 'blocklify-ai' ) );
+				return new \WP_Error( 'no_uploads', __( 'The uploads folder cannot be written to.', 'mantrabrain-starter-sites' ) );
 			}
 		}
 
@@ -950,7 +992,7 @@ final class Job {
 	 * Keep a copy of the setup.
 	 */
 	private static function step_backup( &$job, $until ) {
-		return Backup::make( $job['record'] ) ? true : new \WP_Error( 'no_backup', __( 'Your current setup could not be saved, so nothing was changed.', 'blocklify-ai' ) );
+		return Backup::make( $job['record'] ) ? true : new \WP_Error( 'no_backup', __( 'Your current setup could not be saved, so nothing was changed.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -992,7 +1034,7 @@ final class Job {
 
 			if ( ! empty( $notes['kept'] ) ) {
 				/* translators: %d: number of posts and images */
-				$job['notes'][] = sprintf( __( '%d items of the earlier demo stay, because you changed them or still use them.', 'blocklify-ai' ), $notes['kept'] );
+				$job['notes'][] = sprintf( __( '%d items of the earlier demo stay, because you changed them or still use them.', 'mantrabrain-starter-sites' ), $notes['kept'] );
 			}
 		}
 
@@ -1011,7 +1053,7 @@ final class Job {
 
 		if ( ! Ambikly::is_on() ) {
 			/* translators: 1: number of items, 2: type of content, for example product */
-			$job['notes'][] = sprintf( __( '%1$d items of the type "%2$s" were left out, because the plugin they belong to is not active.', 'blocklify-ai' ), count( $data['items'] ), 'Ambikly' );
+			$job['notes'][] = sprintf( __( '%1$d items of the type "%2$s" were left out, because the plugin they belong to is not active.', 'mantrabrain-starter-sites' ), count( $data['items'] ), 'Ambikly' );
 
 			return true;
 		}
@@ -1062,7 +1104,7 @@ final class Job {
 		$data = self::file( $job, 'content' );
 
 		if ( ! $data ) {
-			return new \WP_Error( 'no_file', __( 'The downloaded files are gone. Undo this import and start again.', 'blocklify-ai' ) );
+			return new \WP_Error( 'no_file', __( 'The downloaded files are gone. Undo this import and start again.', 'mantrabrain-starter-sites' ) );
 		}
 
 		$importer     = new Importer( $data, $job['state'], $job['parts'] );
@@ -1110,16 +1152,16 @@ final class Job {
 
 			if ( $sample ) {
 				/* translators: %s: title of a post */
-				$job['notes'][] = sprintf( __( 'The sample post "%s" of WordPress is a draft now, so that it does not stand between the posts of the demo.', 'blocklify-ai' ), $sample );
+				$job['notes'][] = sprintf( __( 'The sample post "%s" of WordPress is a draft now, so that it does not stand between the posts of the demo.', 'mantrabrain-starter-sites' ), $sample );
 			}
 		}
 
 		foreach ( $job['state']['skipped'] as $type => $number ) {
 			$job['notes'][] = 'nav_menu_item' === $type
 				/* translators: %d: number of menu entries */
-				? sprintf( __( '%d menu entries were left out, because their pages were not imported.', 'blocklify-ai' ), $number )
+				? sprintf( __( '%d menu entries were left out, because their pages were not imported.', 'mantrabrain-starter-sites' ), $number )
 				/* translators: 1: number of items, 2: type of content, for example product */
-				: sprintf( __( '%1$d items of the type "%2$s" were left out, because no active plugin knows this type.', 'blocklify-ai' ), $number, $type );
+				: sprintf( __( '%1$d items of the type "%2$s" were left out, because no active plugin knows this type.', 'mantrabrain-starter-sites' ), $number, $type );
 		}
 
 		do_action( 'mantrabrain_ajax_dummy_xml_imported', $job['site']['config'], $job['site']['slug'] );
@@ -1135,7 +1177,7 @@ final class Job {
 	 */
 	private static function few( $notes ) {
 		/* translators: 1: name of an image, 2: error */
-		$start  = strstr( __( 'Could not fetch the image "%1$s": %2$s', 'blocklify-ai' ), '%1$s', true );
+		$start  = strstr( __( 'Could not fetch the image "%1$s": %2$s', 'mantrabrain-starter-sites' ), '%1$s', true );
 		$images = $start ? array_filter(
 			$notes,
 			static function ( $note ) use ( $start ) {
@@ -1150,7 +1192,7 @@ final class Job {
 		$rest   = array_slice( $images, 3, null, true );
 		$notes  = array_values( array_diff_key( $notes, $rest ) );
 		/* translators: %d: number of images */
-		$notes[] = sprintf( __( '%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there.', 'blocklify-ai' ), count( $rest ) );
+		$notes[] = sprintf( __( '%d more images could not be fetched. Undo this import and start it again later, or put photos of your own there.', 'mantrabrain-starter-sites' ), count( $rest ) );
 
 		return $notes;
 	}
@@ -1173,7 +1215,7 @@ final class Job {
 
 		// Header, footer and fonts of a website from the studio would hide the design that is about to come.
 		if ( $job['parts']['design'] && \Blocklify\Builder\Frame::uncover_theme() ) {
-			$job['notes'][] = __( 'Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back.', 'blocklify-ai' );
+			$job['notes'][] = __( 'Posts and archives now have the header, the footer and the fonts of the theme, as in the demo. The website you made in the studio keeps its own on its pages. Undo brings everything back.', 'mantrabrain-starter-sites' );
 		}
 
 		if ( $job['parts']['design'] && $design ) {
@@ -1221,7 +1263,7 @@ final class Job {
 
 			if ( is_wp_error( $id ) ) {
 				/* translators: 1: name of a photo, 2: error */
-				$job['notes'][] = sprintf( __( 'Could not add the photo "%1$s": %2$s', 'blocklify-ai' ), $photo, $id->get_error_message() );
+				$job['notes'][] = sprintf( __( 'Could not add the photo "%1$s": %2$s', 'mantrabrain-starter-sites' ), $photo, $id->get_error_message() );
 			} else {
 				$job['counts']['attachment'] = isset( $job['counts']['attachment'] ) ? $job['counts']['attachment'] + 1 : 1;
 			}
@@ -1253,6 +1295,13 @@ final class Job {
 
 		if ( 'undo' === $job['type'] ) {
 			Backup::take_out( $job['record'], true );
+
+			if ( ! empty( $job['args']['theme'] ) && wp_get_theme( $job['args']['theme'] )->exists() ) {
+				switch_theme( $job['args']['theme'] );
+				/* translators: %s: name of a theme */
+				$job['notes'][] = sprintf( __( 'Your site uses the theme %s again. The theme of the demo is still installed.', 'mantrabrain-starter-sites' ), wp_get_theme()->get( 'Name' ) );
+			}
+
 			History::update( $job['record'], array( 'status' => 'undone', 'undo' => false, 'ended' => time(), 'log' => self::log( $job ) ) );
 			delete_option( 'rewrite_rules' );
 
@@ -1347,7 +1396,7 @@ final class Job {
 
 			if ( $kept ) {
 				/* translators: %d: number of pages */
-				$job['notes'][] = sprintf( _n( '%d page stays as it is, because somebody changed it after the launch.', '%d pages stay as they are, because somebody changed them after the launch.', $kept, 'blocklify-ai' ), $kept );
+				$job['notes'][] = sprintf( _n( '%d page stays as it is, because somebody changed it after the launch.', '%d pages stay as they are, because somebody changed them after the launch.', $kept, 'mantrabrain-starter-sites' ), $kept );
 			}
 		}
 
@@ -1360,11 +1409,11 @@ final class Job {
 
 		if ( $done && $notes['kept'] ) {
 			/* translators: %d: number of posts and images */
-			$job['notes'][] = sprintf( _n( '%d item stays, because you changed it or still use it.', '%d items stay, because you changed them or still use them.', $notes['kept'], 'blocklify-ai' ), $notes['kept'] );
+			$job['notes'][] = sprintf( _n( '%d item stays, because you changed it or still use it.', '%d items stay, because you changed them or still use them.', $notes['kept'], 'mantrabrain-starter-sites' ), $notes['kept'] );
 		}
 		if ( $done && ! empty( $notes['off'] ) ) {
 			/* translators: %d: number of products */
-			$job['notes'][] = sprintf( __( '%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there.', 'blocklify-ai' ), $notes['off'] );
+			$job['notes'][] = sprintf( __( '%d products or attributes stay, because the shop plugin is switched off. Switch it on to delete them there.', 'mantrabrain-starter-sites' ), $notes['off'] );
 		}
 
 		return $done;
@@ -1382,7 +1431,7 @@ final class Job {
 
 		if ( $said ) {
 			/* translators: %s: list, for example "2 widgets, the tagline" */
-			$job['notes'][] = sprintf( __( 'You have changed these since then, so they stay as they are: %s.', 'blocklify-ai' ), implode( ', ', $said ) );
+			$job['notes'][] = sprintf( __( 'You have changed these since then, so they stay as they are: %s.', 'mantrabrain-starter-sites' ), implode( ', ', $said ) );
 		}
 
 		return true;

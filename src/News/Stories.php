@@ -354,7 +354,7 @@ final class Stories {
 			return '';
 		}
 
-		return str_replace( self::NOTHING, '<p>' . esc_html__( 'All these stories stand further up already, so visitors do not see this section until there are more. You can change that on the left.', 'blocklify-ai' ) . '</p>', $html );
+		return str_replace( self::NOTHING, '<p>' . esc_html__( 'All these stories stand further up already, so visitors do not see this section until there are more. You can change that on the left.', 'mantrabrain-starter-sites' ) . '</p>', $html );
 	}
 
 	/**
@@ -493,7 +493,7 @@ final class Stories {
 	 */
 	public static function today() {
 		/* translators: date in the header of a newspaper, see https://www.php.net/manual/datetime.format.php */
-		return '<time datetime="' . esc_attr( wp_date( 'Y-m-d' ) ) . '">' . esc_html( wp_date( __( 'l, F j, Y', 'blocklify-ai' ) ) ) . '</time>';
+		return '<time datetime="' . esc_attr( wp_date( 'Y-m-d' ) ) . '">' . esc_html( wp_date( __( 'l, F j, Y', 'mantrabrain-starter-sites' ) ) ) . '</time>';
 	}
 
 	/**

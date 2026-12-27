@@ -41,7 +41,7 @@ $blocklify_ai_open = ! post_password_required();
 	<div class="bk-read bk-content">
 		<?php
 		the_content();
-		wp_link_pages( array( 'before' => '<nav class="bk-numbers" aria-label="' . esc_attr__( 'Parts of this article', 'blocklify-ai' ) . '">', 'after' => '</nav>' ) );
+		wp_link_pages( array( 'before' => '<nav class="bk-numbers" aria-label="' . esc_attr__( 'Parts of this article', 'mantrabrain-starter-sites' ) . '">', 'after' => '</nav>' ) );
 		?>
 	</div>
 	<footer class="bk-read">
@@ -55,7 +55,7 @@ $blocklify_ai_open = ! post_password_required();
 				<div>
 					<p class="bk-author__name"><?php the_author(); ?></p>
 					<p><?php echo wp_kses_post( get_the_author_meta( 'description' ) ); ?></p>
-					<p><a href="<?php echo esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ); ?>"><?php esc_html_e( 'All articles by this author', 'blocklify-ai' ); ?></a></p>
+					<p><a href="<?php echo esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ); ?>"><?php esc_html_e( 'All articles by this author', 'mantrabrain-starter-sites' ); ?></a></p>
 				</div>
 			</aside>
 		<?php endif; ?>
@@ -68,7 +68,7 @@ $blocklify_ai_open = ! post_password_required();
 	$blocklify_ai_more = $blocklify_ai_show['related'] ? Article::related() : null;
 
 	if ( $blocklify_ai_more ) {
-		echo '<section class="bk-related"><h2>' . esc_html__( 'More to read', 'blocklify-ai' ) . '</h2><div class="bk-posts is-' . (int) Article::columns( $blocklify_ai_more->post_count ) . '">';
+		echo '<section class="bk-related"><h2>' . esc_html__( 'More to read', 'mantrabrain-starter-sites' ) . '</h2><div class="bk-posts is-' . (int) Article::columns( $blocklify_ai_more->post_count ) . '">';
 		while ( $blocklify_ai_more->have_posts() ) {
 			$blocklify_ai_more->the_post();
 			Article::story( 'card', 3 );

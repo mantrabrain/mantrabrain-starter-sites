@@ -19,9 +19,9 @@ $ways = array(
 
 return array(
 	'contact-form' => array(
-		'title'       => __( 'Contact form', 'blocklify-ai' ),
+		'title'       => __( 'Contact form', 'mantrabrain-starter-sites' ),
 		'category'    => 'contact',
-		'description' => __( 'Visitors write to you here. You get a mail, and every message is kept under Messages.', 'blocklify-ai' ),
+		'description' => __( 'Visitors write to you here. You get a mail, and every message is kept under Messages.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Contact', 'Write to us', 'Tell us what you need. We answer within one working day.' ),
 			\Blocklify\Forms\Questions::fields( 'contact', array(), true ),
@@ -61,9 +61,9 @@ return array(
 		},
 	),
 	'own-blocks'   => array(
-		'title'       => __( 'Your own blocks', 'blocklify-ai' ),
+		'title'       => __( 'Your own blocks', 'mantrabrain-starter-sites' ),
 		'category'    => 'more',
-		'description' => __( 'Any block of WordPress or of a plugin: a video, a map, a slider, a booking form. You make it in the block editor, and it stands here.', 'blocklify-ai' ),
+		'description' => __( 'Any block of WordPress or of a plugin: a video, a map, a slider, a booking form. You make it in the block editor, and it stands here.', 'mantrabrain-starter-sites' ),
 		'by_hand'     => true,
 		'fields'      => array( 'pattern' => array( 'type' => 'pattern', 'default' => 0 ) ),
 		'render'      => static function ( $d, $t ) {
@@ -71,7 +71,7 @@ return array(
 				return $t->section( Blocks::block( 'block', array( 'ref' => $d['pattern'] ) ) );
 			}
 
-			return $d['pattern'] < 0 ? $t->section( $t->text( __( 'Choose in the panel what stands here.', 'blocklify-ai' ), 'l', true ) ) : '';
+			return $d['pattern'] < 0 ? $t->section( $t->text( __( 'Choose in the panel what stands here.', 'mantrabrain-starter-sites' ), 'l', true ) ) : '';
 		},
 	),
 );

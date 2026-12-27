@@ -81,8 +81,8 @@ final class Canvas {
 		register_block_template(
 			'blocklify-ai//' . self::TEMPLATE,
 			array(
-				'title'       => __( 'Blocklify: whole width', 'blocklify-ai' ),
-				'description' => __( 'Header, the page without its title, footer.', 'blocklify-ai' ),
+				'title'       => __( 'Blocklify: whole width', 'mantrabrain-starter-sites' ),
+				'description' => __( 'Header, the page without its title, footer.', 'mantrabrain-starter-sites' ),
 				'post_types'  => array( 'page' ),
 				'content'     => '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' . "\n"
 					. '<!-- wp:group {"tagName":"main","style":{"spacing":{"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"default"}} --><main class="wp-block-group" style="margin-top:0;margin-bottom:0"><!-- wp:post-content {"align":"full","layout":{"type":"constrained"}} /--></main><!-- /wp:group -->' . "\n"
@@ -97,7 +97,7 @@ final class Canvas {
 	 */
 	public static function add_template( $templates ) {
 		if ( ! wp_is_block_theme() || ! function_exists( 'register_block_template' ) ) {
-			$templates[ self::TEMPLATE ] = __( 'Blocklify: whole width', 'blocklify-ai' );
+			$templates[ self::TEMPLATE ] = __( 'Blocklify: whole width', 'mantrabrain-starter-sites' );
 		}
 
 		return $templates;

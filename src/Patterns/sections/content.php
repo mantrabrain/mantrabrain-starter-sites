@@ -33,9 +33,9 @@ $reasons = array(
 
 return array(
 	'about-split'       => array(
-		'title'       => __( 'Story next to a photo', 'blocklify-ai' ),
+		'title'       => __( 'Story next to a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'about',
-		'description' => __( 'A photo on the left, your story on the right.', 'blocklify-ai' ),
+		'description' => __( 'A photo on the left, your story on the right.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'About us', 'A small team that cares about the details', 'Write how it all began, what you believe in and how you work today. People like to know who they are dealing with.' ),
 			array( 'text2' => F::long( 'A second paragraph can say where you work and who your customers are.' ) ),
@@ -55,9 +55,9 @@ return array(
 		},
 	),
 	'about-columns'     => array(
-		'title'       => __( 'Title left, text right', 'blocklify-ai' ),
+		'title'       => __( 'Title left, text right', 'mantrabrain-starter-sites' ),
 		'category'    => 'about',
-		'description' => __( 'A calm layout for a longer text.', 'blocklify-ai' ),
+		'description' => __( 'A calm layout for a longer text.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Our story', 'It began with one simple idea', 'Tell the story behind the business. When did it start, and why? What was hard, and what are you proud of?' ),
 			array( 'text2' => F::long( 'Go on with what you do today, and what will stay the same tomorrow.' ) )
@@ -75,9 +75,9 @@ return array(
 		},
 	),
 	'about-photos'      => array(
-		'title'       => __( 'Story with two photos', 'blocklify-ai' ),
+		'title'       => __( 'Story with two photos', 'mantrabrain-starter-sites' ),
 		'category'    => 'about',
-		'description' => __( 'Your story above a pair of photos.', 'blocklify-ai' ),
+		'description' => __( 'Your story above a pair of photos.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge(
 			F::intro( 'About us', 'Come in and look around', 'Describe the place, the mood and what people can expect when they visit.' ),
@@ -95,9 +95,9 @@ return array(
 		},
 	),
 	'services-cards'    => array(
-		'title'       => __( 'Boxes', 'blocklify-ai' ),
+		'title'       => __( 'Boxes', 'mantrabrain-starter-sites' ),
 		'category'    => 'services',
-		'description' => __( 'Each service in a box of its own.', 'blocklify-ai' ),
+		'description' => __( 'Each service in a box of its own.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'What we do', 'How we can help you', 'A short sentence that ties your services together.' ), array( 'items' => F::items( $service_fields, $services, 9 ) ) ),
 		'render'      => static function ( $d, $t ) {
@@ -110,9 +110,9 @@ return array(
 		},
 	),
 	'services-photos'   => array(
-		'title'       => __( 'Photos with text', 'blocklify-ai' ),
+		'title'       => __( 'Photos with text', 'mantrabrain-starter-sites' ),
 		'category'    => 'services',
-		'description' => __( 'A photo for each service, with a few words under it.', 'blocklify-ai' ),
+		'description' => __( 'A photo for each service, with a few words under it.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'What we do', 'Services made for you', '' ), array( 'items' => F::items( $service_fields, $services, 9 ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$cards = array();
@@ -124,9 +124,9 @@ return array(
 		},
 	),
 	'services-list'     => array(
-		'title'       => __( 'Rows', 'blocklify-ai' ),
+		'title'       => __( 'Rows', 'mantrabrain-starter-sites' ),
 		'category'    => 'services',
-		'description' => __( 'One service in each row, good for many services.', 'blocklify-ai' ),
+		'description' => __( 'One service in each row, good for many services.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Services', 'Everything we offer', '' ), array( 'items' => F::items( $service_fields, $services, 12 ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$rows = '';
@@ -150,9 +150,9 @@ return array(
 		},
 	),
 	'features-grid'     => array(
-		'title'       => __( 'Reasons in columns', 'blocklify-ai' ),
+		'title'       => __( 'Reasons in columns', 'mantrabrain-starter-sites' ),
 		'category'    => 'features',
-		'description' => __( 'Short reasons, two or four next to each other.', 'blocklify-ai' ),
+		'description' => __( 'Short reasons, two or four next to each other.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Why us', 'Reasons to choose {name}', '' ), array( 'items' => F::items( array( 'title' => F::text(), 'text' => F::long() ), $reasons, 8 ) ) ),
 		'render'      => static function ( $d, $t ) {
 			$boxes = array();
@@ -167,9 +167,9 @@ return array(
 		},
 	),
 	'features-photo'    => array(
-		'title'       => __( 'Reasons next to a photo', 'blocklify-ai' ),
+		'title'       => __( 'Reasons next to a photo', 'mantrabrain-starter-sites' ),
 		'category'    => 'features',
-		'description' => __( 'A photo on the right and your reasons on the left.', 'blocklify-ai' ),
+		'description' => __( 'A photo on the right and your reasons on the left.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Why us', 'What you can count on', '' ), array( 'items' => F::items( array( 'title' => F::text(), 'text' => F::long() ), array_slice( $reasons, 0, 3 ), 6 ), 'photo' => F::photo( 'pots' ) ) ),
 		'render'      => static function ( $d, $t ) {
@@ -193,9 +193,9 @@ return array(
 		},
 	),
 	'features-steps'    => array(
-		'title'       => __( 'Steps', 'blocklify-ai' ),
+		'title'       => __( 'Steps', 'mantrabrain-starter-sites' ),
 		'category'    => 'features',
-		'description' => __( 'How it works, one step after the other.', 'blocklify-ai' ),
+		'description' => __( 'How it works, one step after the other.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'How it works', 'Three steps to get started', '' ),
 			array(
@@ -216,9 +216,9 @@ return array(
 		},
 	),
 	'portfolio-grid'    => array(
-		'title'       => __( 'Photos in a grid', 'blocklify-ai' ),
+		'title'       => __( 'Photos in a grid', 'mantrabrain-starter-sites' ),
 		'category'    => 'portfolio',
-		'description' => __( 'Your work as photos with a title.', 'blocklify-ai' ),
+		'description' => __( 'Your work as photos with a title.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Our work', 'Selected projects', '' ),
 			array(
@@ -227,7 +227,7 @@ return array(
 					array( array( 'house', 'House by the park', 'Interior', '' ), array( 'tower', 'North tower', 'Facade', '' ), array( 'studio', 'Shared studio', 'Workspace', '' ), array( 'corner', 'Sunny corner', 'Interior', '' ) ),
 					12
 				),
-				'zoom'  => array( 'type' => 'toggle', 'default' => true, 'help' => __( 'Not for photos with a link.', 'blocklify-ai' ) ),
+				'zoom'  => array( 'type' => 'toggle', 'default' => true, 'help' => __( 'Not for photos with a link.', 'mantrabrain-starter-sites' ) ),
 			),
 			F::buttons( '', '' )
 		),
@@ -242,9 +242,9 @@ return array(
 		},
 	),
 	'portfolio-feature' => array(
-		'title'       => __( 'One project in detail', 'blocklify-ai' ),
+		'title'       => __( 'One project in detail', 'mantrabrain-starter-sites' ),
 		'category'    => 'portfolio',
-		'description' => __( 'A wide photo with a title, a text and a button.', 'blocklify-ai' ),
+		'description' => __( 'A wide photo with a title, a text and a button.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'In focus', 'A project we are proud of', 'What was the task, what did you do, and what is better now?' ), F::buttons( 'See the project', '' ), array( 'photo' => F::photo( 'house' ) ) ),
 		'render'      => static function ( $d, $t ) {
@@ -260,9 +260,9 @@ return array(
 		},
 	),
 	'team-cards'        => array(
-		'title'       => __( 'People in boxes', 'blocklify-ai' ),
+		'title'       => __( 'People in boxes', 'mantrabrain-starter-sites' ),
 		'category'    => 'team',
-		'description' => __( 'Name, role and a sentence for each person. Photos are optional.', 'blocklify-ai' ),
+		'description' => __( 'Name, role and a sentence for each person. Photos are optional.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Team', 'The people behind {name}', '' ),
 			array(
@@ -277,9 +277,15 @@ return array(
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
 				$plain   = trim( preg_replace( '/\{\{.*?\}\}/', '', wp_strip_all_tags( $item['name'] ) ) );
-				$letters = implode( '', array_map( static function ( $word ) {
-					return mb_strtoupper( mb_substr( $word, 0, 1 ) );
-				}, array_slice( preg_split( '/\s+/', $plain ), 0, 2 ) ) );
+				$letters = implode(
+					'',
+					array_map(
+						static function ( $word ) {
+							return mb_strtoupper( mb_substr( $word, 0, 1 ) );
+						},
+						array_slice( preg_split( '/\s+/', $plain ), 0, 2 )
+					)
+				);
 				$top     = $item['photo'] ? Blocks::image( $item['photo'], '1/1', $t->radius() ) : ( $letters ? $t->badge( $letters, true ) : '' );
 				$words   = $t->title( $item['name'], 's', 3, false, '2px' ) . $t->text( $item['role'], 's', false, '10px', 'accent' ) . $t->text( $item['text'], 's' );
 				$cards[] = $item['photo'] ? $top . Blocks::group( $words, array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '16px' ) ) ) ) ) : $t->card( $top . $words, '26px' );

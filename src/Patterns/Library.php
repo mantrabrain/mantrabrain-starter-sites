@@ -75,34 +75,34 @@ final class Library {
 	 */
 	public static function categories() {
 		return array(
-			'hero'         => array( __( 'Opening', 'blocklify-ai' ), __( 'Welcome visitors and say what you do', 'blocklify-ai' ) ),
-			'about'        => array( __( 'About', 'blocklify-ai' ), __( 'Tell your story', 'blocklify-ai' ) ),
-			'services'     => array( __( 'Services', 'blocklify-ai' ), __( 'Show what you offer', 'blocklify-ai' ) ),
-			'features'     => array( __( 'Reasons', 'blocklify-ai' ), __( 'Explain why you are a good choice', 'blocklify-ai' ) ),
-			'tabs'         => array( __( 'Tabs', 'blocklify-ai' ), __( 'Much to say in little room', 'blocklify-ai' ) ),
-			'portfolio'    => array( __( 'Work', 'blocklify-ai' ), __( 'Show your work in photos', 'blocklify-ai' ) ),
-			'testimonials' => array( __( 'Reviews', 'blocklify-ai' ), __( 'Let customers speak', 'blocklify-ai' ) ),
-			'logos'        => array( __( 'Partners', 'blocklify-ai' ), __( 'Show who works with you', 'blocklify-ai' ) ),
-			'pricing'      => array( __( 'Prices', 'blocklify-ai' ), __( 'Say what it costs', 'blocklify-ai' ) ),
-			'team'         => array( __( 'Team', 'blocklify-ai' ), __( 'Introduce the people', 'blocklify-ai' ) ),
-			'programme'    => array( __( 'Programme', 'blocklify-ai' ), __( 'Say what happens when', 'blocklify-ai' ) ),
-			'blog'         => array( __( 'News', 'blocklify-ai' ), __( 'Show your latest articles', 'blocklify-ai' ) ),
-			'posts'        => array( __( 'From your site', 'blocklify-ai' ), __( 'List anything: articles, products, events of your plugins', 'blocklify-ai' ) ),
-			'shop'         => array( __( 'Shop', 'blocklify-ai' ), __( 'Sell products', 'blocklify-ai' ) ),
-			'trips'        => array( __( 'Trips', 'blocklify-ai' ), __( 'Tours people can search and book', 'blocklify-ai' ) ),
-			'courses'      => array( __( 'Courses', 'blocklify-ai' ), __( 'Lessons people can join', 'blocklify-ai' ) ),
-			'lists'        => array( __( 'Lists', 'blocklify-ai' ), __( 'Homes, jobs, places: entries people can search', 'blocklify-ai' ) ),
-			'faq'          => array( __( 'Questions', 'blocklify-ai' ), __( 'Answer common questions', 'blocklify-ai' ) ),
-			'contact'      => array( __( 'Contact', 'blocklify-ai' ), __( 'Help people reach you', 'blocklify-ai' ) ),
-			'forms'        => array( __( 'Forms', 'blocklify-ai' ), __( 'Take bookings, questions and sign-ups', 'blocklify-ai' ) ),
-			'cta'          => array( __( 'Next step', 'blocklify-ai' ), __( 'Ask visitors to act', 'blocklify-ai' ) ),
-			'free'         => array( __( 'Free layout', 'blocklify-ai' ), __( 'Put together what you like', 'blocklify-ai' ) ),
-			'more'         => array( __( 'Your own', 'blocklify-ai' ), __( 'Anything the block editor can make', 'blocklify-ai' ) ),
-			'top'          => array( __( 'Header', 'blocklify-ai' ), __( 'Name, menu and button at the top of every page', 'blocklify-ai' ) ),
-			'bottom'       => array( __( 'Footer', 'blocklify-ai' ), __( 'The end of every page', 'blocklify-ai' ) ),
-			'notice'       => array( __( 'Announcement', 'blocklify-ai' ), __( 'News in a bar, a card or a window', 'blocklify-ai' ) ),
-			'headers'      => array( __( 'Headers', 'blocklify-ai' ), __( 'Top of the site, for block themes', 'blocklify-ai' ) ),
-			'footers'      => array( __( 'Footers', 'blocklify-ai' ), __( 'Bottom of the site', 'blocklify-ai' ) ),
+			'hero'         => array( __( 'Opening', 'mantrabrain-starter-sites' ), __( 'Welcome visitors and say what you do', 'mantrabrain-starter-sites' ) ),
+			'about'        => array( __( 'About', 'mantrabrain-starter-sites' ), __( 'Tell your story', 'mantrabrain-starter-sites' ) ),
+			'services'     => array( __( 'Services', 'mantrabrain-starter-sites' ), __( 'Show what you offer', 'mantrabrain-starter-sites' ) ),
+			'features'     => array( __( 'Reasons', 'mantrabrain-starter-sites' ), __( 'Explain why you are a good choice', 'mantrabrain-starter-sites' ) ),
+			'tabs'         => array( __( 'Tabs', 'mantrabrain-starter-sites' ), __( 'A lot of content in little space', 'mantrabrain-starter-sites' ) ),
+			'portfolio'    => array( __( 'Work', 'mantrabrain-starter-sites' ), __( 'Show your work in photos', 'mantrabrain-starter-sites' ) ),
+			'testimonials' => array( __( 'Reviews', 'mantrabrain-starter-sites' ), __( 'Let customers speak', 'mantrabrain-starter-sites' ) ),
+			'logos'        => array( __( 'Partners', 'mantrabrain-starter-sites' ), __( 'Show who works with you', 'mantrabrain-starter-sites' ) ),
+			'pricing'      => array( __( 'Prices', 'mantrabrain-starter-sites' ), __( 'Say what it costs', 'mantrabrain-starter-sites' ) ),
+			'team'         => array( __( 'Team', 'mantrabrain-starter-sites' ), __( 'Introduce the people', 'mantrabrain-starter-sites' ) ),
+			'programme'    => array( __( 'Programme', 'mantrabrain-starter-sites' ), __( 'Say what happens when', 'mantrabrain-starter-sites' ) ),
+			'blog'         => array( __( 'News', 'mantrabrain-starter-sites' ), __( 'Show your latest articles', 'mantrabrain-starter-sites' ) ),
+			'posts'        => array( __( 'From your site', 'mantrabrain-starter-sites' ), __( 'List anything: articles, products, events of your plugins', 'mantrabrain-starter-sites' ) ),
+			'shop'         => array( __( 'Shop', 'mantrabrain-starter-sites' ), __( 'Sell products', 'mantrabrain-starter-sites' ) ),
+			'trips'        => array( __( 'Trips', 'mantrabrain-starter-sites' ), __( 'Tours people can search and book', 'mantrabrain-starter-sites' ) ),
+			'courses'      => array( __( 'Courses', 'mantrabrain-starter-sites' ), __( 'Lessons people can join', 'mantrabrain-starter-sites' ) ),
+			'lists'        => array( __( 'Lists', 'mantrabrain-starter-sites' ), __( 'Homes, jobs, places: entries people can search', 'mantrabrain-starter-sites' ) ),
+			'faq'          => array( __( 'Questions', 'mantrabrain-starter-sites' ), __( 'Answer common questions', 'mantrabrain-starter-sites' ) ),
+			'contact'      => array( __( 'Contact', 'mantrabrain-starter-sites' ), __( 'Help people reach you', 'mantrabrain-starter-sites' ) ),
+			'forms'        => array( __( 'Forms', 'mantrabrain-starter-sites' ), __( 'Take bookings, questions and sign-ups', 'mantrabrain-starter-sites' ) ),
+			'cta'          => array( __( 'Next step', 'mantrabrain-starter-sites' ), __( 'Ask visitors to act', 'mantrabrain-starter-sites' ) ),
+			'free'         => array( __( 'Free layout', 'mantrabrain-starter-sites' ), __( 'Put together what you like', 'mantrabrain-starter-sites' ) ),
+			'more'         => array( __( 'Your own', 'mantrabrain-starter-sites' ), __( 'Anything the block editor can make', 'mantrabrain-starter-sites' ) ),
+			'top'          => array( __( 'Header', 'mantrabrain-starter-sites' ), __( 'Name, menu and button at the top of every page', 'mantrabrain-starter-sites' ) ),
+			'bottom'       => array( __( 'Footer', 'mantrabrain-starter-sites' ), __( 'The end of every page', 'mantrabrain-starter-sites' ) ),
+			'notice'       => array( __( 'Announcement', 'mantrabrain-starter-sites' ), __( 'News in a bar, a card or a window', 'mantrabrain-starter-sites' ) ),
+			'headers'      => array( __( 'Headers', 'mantrabrain-starter-sites' ), __( 'Top of the site, for block themes', 'mantrabrain-starter-sites' ) ),
+			'footers'      => array( __( 'Footers', 'mantrabrain-starter-sites' ), __( 'Bottom of the site', 'mantrabrain-starter-sites' ) ),
 		);
 	}
 
@@ -260,9 +260,16 @@ final class Library {
 					break;
 
 				case 'pages':
-					$clean[ $name ] = array_values( array_unique( array_filter( array_slice( is_array( $value ) ? $value : array(), 0, 60 ), static function ( $id ) {
-						return is_string( $id ) && preg_match( '/^[a-z0-9-]{1,40}$/', $id );
-					} ) ) );
+					$clean[ $name ] = array_values(
+						array_unique(
+							array_filter(
+								array_slice( is_array( $value ) ? $value : array(), 0, 60 ),
+								static function ( $id ) {
+									return is_string( $id ) && preg_match( '/^[a-z0-9-]{1,40}$/', $id );
+								}
+							)
+						)
+					);
 					break;
 
 				case 'list':
@@ -344,6 +351,11 @@ final class Library {
 			}
 		}
 
+		// A layout that people arrange begins with the arrangement they had.
+		if ( isset( $to['takes'], $from['layout'] ) ) {
+			$new = call_user_func( $to['takes'], $data, $from['layout'] ) + $new;
+		}
+
 		// What has no field with the same name goes to the examples of the new layout.
 		foreach ( $to['fields'] as $name => $field ) {
 			if ( ! isset( $new[ $name ] ) || ( 'items' === $field['type'] && ! $new[ $name ] ) || ( 'photo' === $field['type'] && ! $new[ $name ] ) ) {
@@ -378,9 +390,11 @@ final class Library {
 	 */
 	public static function render( $slug, $data, $design = array(), $context = array() ) {
 		if ( \Blocklify\Core\Settings::has_comma() ) {
-			return \Blocklify\Core\Settings::with_points( static function () use ( $slug, $data, $design, $context ) {
-				return self::render( $slug, $data, $design, $context );
-			} );
+			return \Blocklify\Core\Settings::with_points(
+				static function () use ( $slug, $data, $design, $context ) {
+					return self::render( $slug, $data, $design, $context );
+				}
+			);
 		}
 
 		$section = self::get( $slug );
@@ -683,12 +697,12 @@ final class Library {
 	 */
 	public static function fact_labels() {
 		return array(
-			'name'    => __( 'Your name', 'blocklify-ai' ),
-			'tagline' => __( 'What you do, in a few words', 'blocklify-ai' ),
-			'phone'   => __( 'Your phone number', 'blocklify-ai' ),
-			'email'   => __( 'Your email', 'blocklify-ai' ),
-			'address' => __( 'Your address', 'blocklify-ai' ),
-			'hours'   => __( 'Your opening hours', 'blocklify-ai' ),
+			'name'    => __( 'Your name', 'mantrabrain-starter-sites' ),
+			'tagline' => __( 'What you do, in a few words', 'mantrabrain-starter-sites' ),
+			'phone'   => __( 'Your phone number', 'mantrabrain-starter-sites' ),
+			'email'   => __( 'Your email', 'mantrabrain-starter-sites' ),
+			'address' => __( 'Your address', 'mantrabrain-starter-sites' ),
+			'hours'   => __( 'Your opening hours', 'mantrabrain-starter-sites' ),
 		);
 	}
 

@@ -45,9 +45,9 @@ $steps = F::items(
 
 return array(
 	'logos-row'           => array(
-		'title'       => __( 'Logos in a row', 'blocklify-ai' ),
+		'title'       => __( 'Logos in a row', 'mantrabrain-starter-sites' ),
 		'category'    => 'logos',
-		'description' => __( 'Customers, partners or the press, as a quiet line.', 'blocklify-ai' ),
+		'description' => __( 'Customers, partners or the press, as a quiet line.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array( 'title' => F::text( 'Good company: they work with us' ), 'items' => $logos ),
 		'render'      => static function ( $d, $t ) use ( $logo ) {
@@ -60,9 +60,9 @@ return array(
 		},
 	),
 	'logos-cards'         => array(
-		'title'       => __( 'Logos in boxes', 'blocklify-ai' ),
+		'title'       => __( 'Logos in boxes', 'mantrabrain-starter-sites' ),
 		'category'    => 'logos',
-		'description' => __( 'Each partner in a box of the same size, with a title above.', 'blocklify-ai' ),
+		'description' => __( 'Each partner in a box of the same size, with a title above.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Partners', 'People we like to work with', '' ), array( 'items' => $logos ) ),
 		'render'      => static function ( $d, $t ) use ( $logo ) {
 			$cards = array();
@@ -74,9 +74,9 @@ return array(
 		},
 	),
 	'testimonials-slider' => array(
-		'title'       => __( 'Reviews to swipe through', 'blocklify-ai' ),
+		'title'       => __( 'Reviews to swipe through', 'mantrabrain-starter-sites' ),
 		'category'    => 'testimonials',
-		'description' => __( 'Room for many reviews in one row.', 'blocklify-ai' ),
+		'description' => __( 'Room for many reviews in one row.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Reviews', 'In the words of our customers', '' ),
 			array(
@@ -97,9 +97,9 @@ return array(
 		},
 	),
 	'portfolio-slider'    => array(
-		'title'       => __( 'Photos to swipe through', 'blocklify-ai' ),
+		'title'       => __( 'Photos to swipe through', 'mantrabrain-starter-sites' ),
 		'category'    => 'portfolio',
-		'description' => __( 'Large photos in one row, each with a title.', 'blocklify-ai' ),
+		'description' => __( 'Large photos in one row, each with a title.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Our work', 'A look around', '' ),
 			array(
@@ -120,9 +120,9 @@ return array(
 		},
 	),
 	'timeline'            => array(
-		'title'       => __( 'Your history, step by step', 'blocklify-ai' ),
+		'title'       => __( 'Your history, step by step', 'mantrabrain-starter-sites' ),
 		'category'    => 'about',
-		'description' => __( 'Years or steps along a line, with a title beside them.', 'blocklify-ai' ),
+		'description' => __( 'Years or steps along a line, with a title beside them.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( 'Our story', 'How we got here', 'Every business has a history. A few honest lines say more than a long text.' ), array( 'items' => $steps ) ),
 		'render'      => static function ( $d, $t ) use ( $none ) {
 			$html = '';
@@ -151,9 +151,9 @@ return array(
 		},
 	),
 	'timeline-row'        => array(
-		'title'       => __( 'Your history from left to right', 'blocklify-ai' ),
+		'title'       => __( 'Your history from left to right', 'mantrabrain-starter-sites' ),
 		'category'    => 'about',
-		'description' => __( 'Up to four steps next to each other below a line.', 'blocklify-ai' ),
+		'description' => __( 'Up to four steps next to each other below a line.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge( F::intro( 'Our story', 'How we got here', '' ), array( 'items' => $steps ) ),
 		'render'      => static function ( $d, $t ) {
@@ -174,9 +174,9 @@ return array(
 		},
 	),
 	'pricing-compare'     => array(
-		'title'       => __( 'Compare in a table', 'blocklify-ai' ),
+		'title'       => __( 'Compare in a table', 'mantrabrain-starter-sites' ),
 		'category'    => 'pricing',
-		'description' => __( 'Two or three offers, line by line. Leave the last name empty for two.', 'blocklify-ai' ),
+		'description' => __( 'Two or three offers, line by line. Leave the last name empty for two.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge(
 			F::intro( 'Compare', 'What is in which offer', '' ),
 			array(
@@ -221,9 +221,9 @@ return array(
 		},
 	),
 	'contact-hours'       => array(
-		'title'       => __( 'Opening hours', 'blocklify-ai' ),
+		'title'       => __( 'Opening hours', 'mantrabrain-starter-sites' ),
 		'category'    => 'contact',
-		'description' => __( 'Day by day, next to your address and a button to call.', 'blocklify-ai' ),
+		'description' => __( 'Day by day, next to your address and a button to call.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
 		'fields'      => array_merge(
 			F::intro( 'Opening hours', 'When you find us here', '' ),
