@@ -26,6 +26,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Writer {
 
+	/** Parts of a free layout that need an address, a file or photos only the owner has. */
+	const OWNERS = array( 'video', 'sound', 'download', 'compare', 'shortcode' );
+
 	/**
 	 * Sections that state things only the owner can know.
 	 */
@@ -319,7 +322,7 @@ final class Writer {
 					break;
 				case 'kind':
 					// What needs an address or a code comes from the owner, not from the AI.
-					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_values( array_diff( $field['choices'], array( 'video', 'shortcode' ) ) ) );
+					$schema[ $name ] = array( 'type' => 'string', 'enum' => array_values( array_diff( $field['choices'], self::OWNERS ) ) );
 					break;
 				case 'term':
 					// Only categories that exist, by name; the numbers stay here.
@@ -803,7 +806,7 @@ final class Writer {
 			} elseif ( 'items' === $field['type'] && is_array( $was ) ) {
 				// Videos and shortcodes in a free layout are not known to the AI either.
 				foreach ( isset( $field['fields']['kind'] ) ? $was : array() as $i => $item ) {
-					if ( in_array( $item['kind'], array( 'video', 'shortcode' ), true ) && ! in_array( $item, $new[ $name ], true ) ) {
+					if ( in_array( $item['kind'], self::OWNERS, true ) && ! in_array( $item, $new[ $name ], true ) ) {
 						array_splice( $new[ $name ], $i, 0, array( $item ) );
 					}
 				}
@@ -973,7 +976,7 @@ final class Writer {
 		);
 
 		foreach ( $roles as $role => $use ) {
-			$fields[ $role ] = self::string( "Hex colour for $use" );
+			$fields[ $role ] = self::string( "Hex colour such as #1f5eff for $use" );
 		}
 
 		$fonts                  = array_keys( Styles::fonts() );
@@ -987,7 +990,12 @@ final class Writer {
 			return $data;
 		}
 
-		$colors = array_filter( array_map( 'sanitize_hex_color', array_map( 'trim', array_intersect_key( $data, $roles ) ) ) );
+		$colors = array();
+		foreach ( array_intersect_key( $data, $roles ) as $role => $color ) {
+			// Small models forget the sign in front.
+			$colors[ $role ] = sanitize_hex_color( '#' . ltrim( trim( $color ), '#' ) );
+		}
+		$colors = array_filter( $colors );
 
 		// Without any colour it is no answer. A single one that cannot be read stays as it is.
 		if ( ! $colors ) {
@@ -1008,6 +1016,11 @@ final class Writer {
 				)
 			)
 		);
+
+		// The same words stand on both grounds, so one cannot be dark and the other light.
+		if ( Styles::contrast( $styles['colors']['base'], $styles['colors']['soft'] ) > 1.8 ) {
+			$styles['colors']['soft'] = Styles::contrast( '#ffffff', $styles['colors']['base'] ) > 7 ? '#262a31' : '#f4f5f6';
+		}
 
 		// The AI may count wrong; what cannot be read goes back to safe colours.
 		foreach ( array( 'ink' => 4.5, 'text' => 4.5 ) as $role => $least ) {

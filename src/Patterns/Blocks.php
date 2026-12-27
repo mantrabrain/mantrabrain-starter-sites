@@ -884,6 +884,9 @@ final class Blocks {
 		if ( ! $url ) {
 			return '';
 		}
+		if ( preg_match( '/\.(mp3|m4a|ogg|oga|wav|flac|aac|opus)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
+			return self::sound( $url );
+		}
 		if ( preg_match( '/\.(mp4|webm|ogv|mov|m4v)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
 			return self::block( 'video', array(), '<figure class="wp-block-video"><video controls src="' . esc_url( $url ) . '"></video></figure>' );
 		}
@@ -905,6 +908,43 @@ final class Blocks {
 		}
 
 		return self::block( 'embed', $attrs, '<figure class="' . $class . '"><div class="wp-block-embed__wrapper">' . "\n" . esc_url( $url ) . "\n" . '</div></figure>' );
+	}
+
+	/**
+	 * A sound: a file, or a page of Spotify, SoundCloud and the like.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
+	public static function sound( $url ) {
+		if ( $url && preg_match( '/\.(mp3|m4a|ogg|oga|wav|flac|aac|opus)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
+			return self::block( 'audio', array(), '<figure class="wp-block-audio"><audio controls src="' . esc_url( $url ) . '"></audio></figure>' );
+		}
+
+		return self::video( $url );
+	}
+
+	/**
+	 * Two photos on top of each other with a line to pull. Without a script, and without the plugin, they stand side by side.
+	 *
+	 * @param array[] $pairs  Twice a photo (url, alt, id) and what is written on it.
+	 * @param string  $ratio
+	 * @param string  $radius
+	 * @return string
+	 */
+	public static function compare( $pairs, $ratio, $radius ) {
+		$html = '';
+
+		foreach ( $pairs as $pair ) {
+			$photo = self::image( $pair[0], $ratio, $radius );
+
+			if ( ! $photo ) {
+				return '';
+			}
+			$html .= self::group( $photo . ( '' !== $pair[1] ? self::paragraph( $pair[1], array( 'style' => array( 'typography' => array( 'fontSize' => '14px' ) ) ) ) : '' ) );
+		}
+
+		return self::row( $html, 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-ba', 'style' => array( 'spacing' => array( 'blockGap' => '14px' ) ) ) );
 	}
 
 	/**

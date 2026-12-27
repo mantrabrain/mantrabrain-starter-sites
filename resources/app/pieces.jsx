@@ -2,7 +2,7 @@
 import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
-export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
+export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', sound: 'music', download: 'file-down', compare: 'square-split-horizontal', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
 	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
@@ -13,6 +13,8 @@ const starts = {
 	list: { text: 'First point<br>Second point<br>Third point' },
 	number: { text: '100', label: 'What the number means' },
 	quote: { text: 'What somebody said about you.', label: 'Name, place' },
+	download: { label: 'Name of the file', about: 'PDF' },
+	compare: { photo: 'corner', photo2: 'lounge', onfirst: 'Before', onsecond: 'After', shape: 'flat' },
 	icon: { icon: 'star', iconlook: 'disc' },
 	gallery: { photos: [ { photo: 'corner' }, { photo: 'lounge' }, { photo: 'pots' } ], across: 'col3', shape: 'square' },
 	note: { icon: 'lightbulb', label: 'Good to know', text: 'What people should know before they decide.' },

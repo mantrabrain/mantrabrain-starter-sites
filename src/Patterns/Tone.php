@@ -641,7 +641,7 @@ final class Tone {
 		$first  = isset( $d['button'] ) ? $draw( $d['button'], $d['button_url'], $full ) : '';
 		$second = isset( $d['button2'] ) ? $draw( $d['button2'], $d['button2_url'], $line ) : '';
 
-		return Blocks::buttons( $first . $second, $this->side( $center ), $top, self::part_classes( $this->part ) );
+		return Blocks::buttons( $first . $second, $this->side( $center ), $top, trim( self::part_classes( $this->part ) . ( empty( $d['full'] ) ? '' : ' bk-fill' ) ) );
 	}
 
 	/**

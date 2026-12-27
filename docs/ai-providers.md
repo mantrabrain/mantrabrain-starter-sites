@@ -19,7 +19,7 @@ How they are asked:
 | `anthropic` | `POST /v1/messages` | JSON schema in `output_config.format` |
 | `openai` | `POST /v1/chat/completions` | Strict JSON schema in `response_format` |
 | `google` | `POST …:generateContent` | JSON; the schema stands in the instructions |
-| `custom` | `POST <address>/chat/completions` | `json_object`; the schema stands in the instructions. A key is optional |
+| `custom` | `POST <address>/chat/completions` | Strict JSON schema, then `json_object`, then nothing in `response_format`, until the service agrees; remembered for a week. The schema stands in the instructions in any case. A key is optional |
 
 Only Claude has a model chosen beforehand. For the others the owner picks one from the list of the service.
 

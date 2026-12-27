@@ -17,7 +17,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 = Why Blocklify =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks. Take the plugin away, and the texts, photos, columns and colours are still there.
-* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown and an announcement bring a few lines.
+* **Visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
 * **You start with a website, not with an empty page.** And where a ready section does not fit, you draw your own layout.
 * **It is complete.** Header and footer, forms, lists with search and filters, announcements and own fonts are in the free plugin. There is no paid version with the rest.
 * **You can go back.** Every step, every import and every launch can be undone, and your live site changes only when you launch. Before an undo you read what goes, what comes back and what stays because you changed it.
@@ -35,7 +35,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
 * Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos and questions that open into the boxes, in any order.
+* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos and questions that open into the boxes, in any order.
 * Choose from more than 1,500 icons: search for a word, or look through eleven topics.
 * Give the look of a box a name. Change it once, and all boxes with this look change.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
@@ -92,7 +92,7 @@ News, an offer or a sign-up as a bar or a small window, on the pages and days yo
 
 = Fast for visitors =
 
-The sections, forms, lists and articles load no script of this plugin. Only an announcement and a countdown bring a few lines of their own, on the pages where they show. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, or a visitor opens a map. A site that uses only the importer gets nothing at all.
+The sections, forms, lists and articles load no script of this plugin. Only an announcement, a countdown and a before and after of two photos bring a few lines of their own, on the pages where they show. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, or a visitor opens a map. A site that uses only the importer gets nothing at all.
 
 = Nothing to be afraid of =
 
@@ -173,7 +173,7 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 * Icons, the plain lines of tables, and what moves under the mouse. Tabs become questions that open below each other.
 * Rules about when a section is shown. Without the plugin everybody sees it.
 * Dynamic data: a word keeps what it said when you wrote it, and a whole text or picture that is filled in stays empty.
-* A countdown leaves its day, a map a link. Links to share, the contents of the page and forms of other plugins are gone.
+* A countdown leaves its day, a map a link, and a before and after two photos beside each other. Links to share, the contents of the page and forms of other plugins are gone.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
@@ -316,6 +316,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: a group of blocks in the block editor, with tabs, countdown, map, icons, prices and more.
 * New: dynamic data in texts, titles, buttons and pictures, and lists of any kind of entries with their custom fields.
 * New: more than 1,500 icons with search.
+* New: sound, files to download, donations with a goal, a page of links, and a before and after of two photos.
 * New: one section on several pages, sections for some days or for people who are logged in, and named looks for boxes.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.

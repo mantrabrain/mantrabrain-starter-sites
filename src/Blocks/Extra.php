@@ -22,12 +22,14 @@ final class Extra {
 
 	const STYLE  = 'blocklify-ai-extra';
 	const SCRIPT = 'blocklify-ai-countdown';
+	const COMPARE = 'blocklify-ai-compare';
 
 	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_filter( 'render_block_core/group', array( __CLASS__, 'compare' ) );
 	}
 
 	/**
@@ -77,6 +79,20 @@ final class Extra {
 		}
 
 		add_filter( 'the_content', array( __CLASS__, 'places' ), 12 );
+	}
+
+	/**
+	 * The script that moves the line between two photos, only where there are some.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function compare( $html ) {
+		if ( preg_match( '/^\s*<div[^>]*\sclass="[^"]*(?<![\w-])bk-ba(?![\w-])/', $html ) ) {
+			wp_enqueue_script( self::COMPARE, plugins_url( 'assets/compare.js', BLOCKLIFY_AI_FILE ), array(), BLOCKLIFY_AI_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+
+		return $html;
 	}
 
 	/**

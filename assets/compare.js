@@ -1,0 +1,9 @@
+/* Two photos on top of each other: the line between them follows the finger, the mouse and the arrow keys. */
+document.querySelectorAll( '.bk-ba' ).forEach( ( box ) => {
+	const line = document.createElement( 'input' );
+	line.type = 'range';
+	line.value = 50;
+	line.setAttribute( 'aria-label', [ ...box.querySelectorAll( 'p' ) ].map( ( p ) => p.textContent.trim() ).filter( Boolean ).join( ' / ' ) || '1 / 2' );
+	line.addEventListener( 'input', () => box.style.setProperty( '--bk-at', line.value + '%' ) );
+	box.append( line );
+} );

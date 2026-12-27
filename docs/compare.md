@@ -14,7 +14,7 @@ change and redraw all of it.
 | | Blocklify AI |
 | --- | --- |
 | Without the plugin | Pages stay as blocks that can be edited. Header, footer, forms, lists, icons and fonts of the studio go (see the readme) |
-| Scripts for visitors | None, except where a section needs one (a countdown, filters of a list) |
+| Scripts for visitors | None, except where a section needs one (a countdown, a before and after, filters of a list) |
 | In the WordPress editor | A group of blocks named Blocklify, made of core blocks where that is possible. No shortcodes |
 | Icons and data | More than 1,500 icons drawn in the page, without an icon font. Phone, address, year, title, fields and more, filled in when the page is shown |
 | Before going live | Draft, check, launch, undo of every launch, earlier versions |
@@ -35,8 +35,8 @@ change and redraw all of it.
 | Animations on a timeline, reactions to clicks | Divi 5, Elementor | Movement when a section appears, three effects under the mouse |
 | Loops over any content | Divi 5, Bricks | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks | Sections by day, by signed in or not, by phone or computer. Fewer rules than the others |
-| Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries and more are there. Fewer kinds and fewer settings for each |
-| Templates and add-ons | Elementor, Divi | 21 websites and 94 sections, each in four colourings. Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
+| Templates and add-ons | Elementor, Divi | 21 websites and 109 kinds of sections with 131 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
 
 ## Taken from others for 2.0
@@ -49,6 +49,7 @@ change and redraw all of it.
 - Galleries, tables, notes, stars, bars and networks as parts of the free layout.
 - Menu for the right mouse button, and copying a design (Elementor).
 - Notes of clients on the page (Wix Studio).
+- Before and after, sound, files to download, donations with a goal and a page of links, as parts and ready starts (widgets and add-ons elsewhere).
 
 ## Ours alone, as far as we know
 

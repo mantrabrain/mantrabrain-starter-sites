@@ -146,7 +146,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'move', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'ai', 'move', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -659,6 +659,50 @@ $smoke = new class() {
 		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
 
 		return 'shortcodes, hidden text and samples';
+	}
+
+	/**
+	 * A service of one's own that knows only some ways to ask for JSON.
+	 */
+	private function ai() {
+		$asked = array();
+		$knows = 'json_object';
+		$reply = static function ( $was, $args ) use ( &$asked, &$knows ) {
+			$body    = json_decode( $args['body'], true );
+			$way     = isset( $body['response_format']['type'] ) ? $body['response_format']['type'] : 'none';
+			$asked[] = $way;
+			$is_ok   = $way === $knows;
+
+			return array(
+				'headers'  => array(),
+				'cookies'  => array(),
+				'response' => array( 'code' => $is_ok ? 200 : 400, 'message' => '' ),
+				'body'     => $is_ok ? '{"choices":[{"message":{"content":"{}"}}]}' : '{"error":{"message":"response_format is not known"}}',
+			);
+		};
+		$service = new \Blocklify\Ai\Providers\Compatible( 'custom' );
+		$schema  = array( 'type' => 'object', 'properties' => array(), 'required' => array(), 'additionalProperties' => false );
+		$ask     = static function ( $model ) use ( $service, $schema, &$asked ) {
+			$asked  = array();
+			$answer = $service->ask( 'Smoke', 'Smoke', $schema, $model );
+
+			return ( is_wp_error( $answer ) ? 'error' : $answer['text'] ) . ' ' . implode( ' ', $asked );
+		};
+		add_filter( 'pre_http_request', $reply, 2000, 2 );
+
+		$this->check( '{} json_schema json_object' === $ask( 'smoke-a' ), 'A service without JSON schemas is not asked again in another way.' );
+		$this->check( '{} json_object' === $ask( 'smoke-a' ), 'What a service can do is not remembered.' );
+		$knows = 'none';
+		$this->check( '{} json_schema json_object none' === $ask( 'smoke-b' ), 'A service that knows no response_format gets no answer.' );
+		$knows = 'nothing';
+		$this->check( 'error json_schema json_object none' === $ask( 'smoke-c' ), 'A service that turns everything away does not end in an error.' );
+
+		remove_filter( 'pre_http_request', $reply, 2000 );
+		foreach ( array( 'smoke-a', 'smoke-b' ) as $model ) {
+			delete_transient( 'blocklify_ai_json_' . md5( untrailingslashit( (string) \Blocklify\Core\Settings::get( 'ai_base_url' ) ) . '|' . $model ) );
+		}
+
+		return 'three ways to ask for JSON';
 	}
 
 	/**

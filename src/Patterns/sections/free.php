@@ -15,11 +15,14 @@ defined( 'ABSPATH' ) || exit;
 
 $words = array( 'title', 'text', 'list', 'number', 'quote', 'answer', 'note' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'countdown', 'map', 'share', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'sound', 'download', 'compare', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'countdown', 'map', 'share', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
 	'question'   => F::text() + array( 'for' => array( 'answer' ) ),
 	'text'       => F::long() + array( 'for' => $words ),
 	'stars'      => array( 'type' => 'choice', 'choices' => array( '5', '4', '3', '2', '1' ), 'default' => '5', 'for' => array( 'stars' ) ),
-	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share' ) ),
+	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share', 'sound', 'download' ) ),
+	'about'      => F::text() + array( 'for' => array( 'download' ), 'help' => __( 'For example: PDF, 2 MB.', 'blocklify-ai' ) ),
+	'sound'      => array( 'type' => 'address', 'media' => 'audio', 'default' => '', 'for' => array( 'sound' ) ),
+	'file'       => array( 'type' => 'address', 'media' => 'any', 'default' => '', 'for' => array( 'download' ) ),
 	'face'       => F::photo() + array( 'for' => array( 'quote' ) ),
 	'percent'    => F::text() + array( 'for' => array( 'bar' ) ),
 	'photos'     => F::items( array( 'photo' => F::photo() ), array(), 24 ) + array( 'for' => array( 'gallery' ) ),
@@ -33,10 +36,14 @@ $part  = array(
 	'clocktime'  => F::text() + array( 'for' => array( 'countdown' ), 'help' => __( 'For example 18:30. Empty is midnight.', 'blocklify-ai' ) ),
 	'finished'   => F::text() + array( 'for' => array( 'countdown' ) ),
 	'place'      => F::text() + array( 'for' => array( 'map' ) ),
-	'photo'      => F::photo() + array( 'for' => array( 'photo' ) ),
-	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery' ) ),
-	'button'     => F::text() + array( 'for' => array( 'button', 'form' ) ),
+	'photo'      => F::photo() + array( 'for' => array( 'photo', 'compare' ) ),
+	'onfirst'    => F::text() + array( 'for' => array( 'compare' ) ),
+	'photo2'     => F::photo() + array( 'for' => array( 'compare' ) ),
+	'onsecond'   => F::text() + array( 'for' => array( 'compare' ) ),
+	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery', 'compare' ) ),
+	'button'     => F::text() + array( 'for' => array( 'button', 'form', 'download' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
+	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
@@ -128,6 +135,39 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 		case 'video':
 			$html = Library::is_marked() ? $t->card( $t->text( '▶ ' . esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'blocklify-ai' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );
+
+			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
+
+		case 'sound':
+			$html = Blocks::sound( $p['sound'] );
+			$html = Library::is_marked() && ( ! $html || false === strpos( $html, '<audio' ) ) ? $t->card( $t->text( '♪ ' . esc_html( $p['sound'] ? $p['sound'] : __( 'Choose the sound in the panel.', 'blocklify-ai' ) ), 's', true, '0' ), '20px' ) : $html;
+
+			return $html ? $narrow( ( $p['label'] ? $t->text( $p['label'], 'm', $center, '8px', 'heading' ) : '' ) . $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
+
+		case 'download':
+			if ( ! $p['file'] && ! Library::is_marked() ) {
+				return '';
+			}
+			$t->part();
+			$name = $p['label'] ? $p['label'] : esc_html( rawurldecode( wp_basename( (string) wp_parse_url( $p['file'], PHP_URL_PATH ) ) ) );
+			$html = $t->text( $name, 'm', false, $p['about'] ? '2px' : '0', 'heading' ) . ( $p['about'] ? $t->text( $p['about'], 's', false, '0' ) : '' );
+			$html = Blocks::row(
+				Blocks::row(
+					Blocks::group( Blocks::icon( 'file-down', 26 ), array( 'style' => array( 'color' => array( 'text' => $t->ink( 'accent' ) ) ) ) ) . Blocks::group( $html ),
+					'left',
+					array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
+				) . $t->buttons( array( 'button' => $p['button'] ? $p['button'] : __( 'Download', 'blocklify-ai' ), 'button_url' => $p['file'] ? $p['file'] : '#' ), false, '0' ),
+				'space-between',
+				array( 'nowrap' => true, 'vertical' => 'center', 'className' => 'bk-line', 'style' => array( 'spacing' => array( 'blockGap' => '16px' ) ) )
+			);
+
+			return Blocks::group( $t->card( $html, '20px' ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => isset( $look['below'] ) || $is_last ? $under : '12px' ) ) ) ) );
+
+		case 'compare':
+			$t->part();
+			$shapes = array( 'wide' => '16/9', 'flat' => '4/3', 'square' => '1', 'tall' => '3/4', 'asitis' => '' );
+			$html   = Blocks::compare( array( array( $p['photo'], $p['onfirst'] ), array( $p['photo2'], $p['onsecond'] ) ), $shapes[ $p['shape'] ], $t->radius() );
+			$html   = $html || ! Library::is_marked() ? $html : $t->text( __( 'Choose both photos in the panel.', 'blocklify-ai' ), 's', $center );
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
@@ -283,7 +323,7 @@ return array(
 		'part'        => $draw,
 		'title'       => __( 'Free layout', 'blocklify-ai' ),
 		'category'    => 'free',
-		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, galleries, videos, lists, tables, icons, notes, stars, bars, questions, numbers, quotes, networks and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
+		'description' => __( 'Boxes next to each other. In each one: titles, texts, photos, galleries, videos, sound, files to download, two photos to compare, lists, tables, icons, notes, stars, bars, questions, numbers, quotes, networks and buttons, in any order. Only for what no other section can show.', 'blocklify-ai' ),
 		'fields'      => array_merge(
 			F::intro( '', '', '' ),
 			array(
@@ -349,6 +389,42 @@ return array(
 				__( 'Text with bars', 'blocklify-ai' ),
 				__( 'Shares and progress, drawn as bars.', 'blocklify-ai' ),
 				array( 'columns' => 'col2', 'middle' => true, 'boxes' => array( $box( $p( 'title', 'Where your money goes', array( 'size' => 'large' ) ), $p( 'text', 'Say in two sentences what the numbers mean.' ) ), $box( $p( 'bar', '', array( 'label' => 'First share', 'percent' => '60%' ) ), $p( 'bar', '', array( 'label' => 'Second share', 'percent' => '30%' ) ), $p( 'bar', '', array( 'label' => 'Third share', 'percent' => '10%' ) ) ) ) ),
+			),
+			'videos'  => array(
+				__( 'Several videos', 'blocklify-ai' ),
+				__( 'Films next to each other, each with a title.', 'blocklify-ai' ),
+				array( 'columns' => 'col3', 'boxes' => array( $box( $p( 'video' ), $p( 'title', 'First film' ), $p( 'text', 'What people see in it.' ) ), $box( $p( 'video' ), $p( 'title', 'Second film' ), $p( 'text', 'What people see in it.' ) ), $box( $p( 'video' ), $p( 'title', 'Third film' ), $p( 'text', 'What people see in it.' ) ) ) ),
+			),
+			'sound'   => array(
+				__( 'Episodes to listen to', 'blocklify-ai' ),
+				__( 'For a podcast, music or a talk.', 'blocklify-ai' ),
+				array( 'title' => 'Listen', 'columns' => 'col1', 'boxed' => true, 'boxes' => array( $box( $p( 'title', 'Name of the newest episode' ), $p( 'text', 'One or two sentences about what you talk about.' ), $p( 'sound' ) ), $box( $p( 'title', 'The one before' ), $p( 'text', 'One or two sentences about what you talk about.' ), $p( 'sound' ) ) ) ),
+			),
+			'files'   => array(
+				__( 'Files to download', 'blocklify-ai' ),
+				__( 'Brochures, forms, menus, notices.', 'blocklify-ai' ),
+				array( 'columns' => 'wideright', 'boxes' => array( $box( $p( 'title', 'Files', array( 'size' => 'large' ) ), $p( 'text', 'Everything to print or to keep.' ) ), $box( $p( 'download', '', array( 'label' => 'Application form', 'about' => 'PDF' ) ), $p( 'download', '', array( 'label' => 'Prices', 'about' => 'PDF' ) ), $p( 'download', '', array( 'label' => 'Rules of the house', 'about' => 'PDF' ) ) ) ) ),
+			),
+			'compare' => array(
+				__( 'Before and after', 'blocklify-ai' ),
+				__( 'Two photos on top of each other, with a line to pull.', 'blocklify-ai' ),
+				array( 'columns' => 'wideleft', 'middle' => true, 'boxes' => array( $box( $p( 'compare', '', array( 'photo' => 'corner', 'photo2' => 'lounge', 'onfirst' => 'Before', 'onsecond' => 'After', 'shape' => 'flat' ) ) ), $box( $p( 'title', 'See the difference', array( 'size' => 'large' ) ), $p( 'text', 'Say what was done, and how long it took. Use two photos taken from the same place.' ), $p( 'button', '', array( 'button' => 'Ask for yours', 'button_url' => 'page:contact' ) ) ) ) ),
+			),
+			'goal'    => array(
+				__( 'Donations with a goal', 'blocklify-ai' ),
+				__( 'What the money is for, how far you are, and a button to give.', 'blocklify-ai' ),
+				array( 'columns' => 'col2', 'middle' => true, 'boxes' => array( $box( $p( 'photo', '', array( 'photo' => 'studio', 'shape' => 'flat' ) ) ), $box( $p( 'title', 'Help us reach our goal', array( 'size' => 'large' ) ), $p( 'text', 'Say in two sentences what the money pays for, and who gets help.' ), $p( 'bar', '', array( 'label' => 'Sum so far, and the sum you need', 'percent' => '40%' ) ), $p( 'list', 'What a small gift pays for<br>What a larger gift pays for<br>What a gift every month pays for' ), $p( 'button', '', array( 'button' => 'Give now', 'button_url' => 'page:contact' ) ) ) ) ),
+			),
+			'countdown' => array(
+				__( 'Countdown to a day', 'blocklify-ai' ),
+				__( 'For an opening, an event or a wedding.', 'blocklify-ai' ),
+				array( 'columns' => 'col1', 'align' => 'center', 'boxes' => array( $box( $p( 'title', 'We open soon', array( 'size' => 'large' ) ), $p( 'text', 'Say what begins on this day, and why people should be there.' ), $p( 'countdown', '', array( 'day' => gmdate( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ), 'finished' => 'We are open' ) ), $p( 'button', '', array( 'button' => 'Tell me when it starts', 'button_url' => 'page:contact' ) ) ) ) ),
+			),
+			'links'   => array(
+				__( 'Page of links', 'blocklify-ai' ),
+				__( 'One address for your profile on Instagram, TikTok or YouTube.', 'blocklify-ai' ),
+				array( 'columns' => 'col1', 'align' => 'center', 'boxes' => array( $box( $p( 'title', 'Your name', array( 'size' => 'large' ) ), $p( 'text', 'What you do, in one line.' ), $p( 'button', '', array( 'button' => 'Write to me', 'button_url' => 'page:contact', 'full' => true ) ), $p( 'button', '', array( 'button' => 'My newest work', 'button_url' => 'page:home', 'full' => true ) ), $p( 'button', '', array( 'button' => 'About me', 'button_url' => 'page:about', 'full' => true ) ), $p( 'space', '', array( 'size' => 'small' ) ), $p( 'social', '', array( 'networks' => array( array( 'url' => 'https://instagram.com/' ), array( 'url' => 'https://youtube.com/' ) ) ) ) ) ) ),
+				array( 'max' => 480 ),
 			),
 			'text'    => array( __( 'Long text', 'blocklify-ai' ), __( 'One narrow column, for terms, an article or a letter.', 'blocklify-ai' ), array( 'columns' => 'col1', 'boxes' => array( $box( $p( 'title', 'A heading' ), $p( 'text', 'Write as much as you like here. Add more headings and texts below.' ), $p( 'title', 'Another heading' ), $p( 'text', 'A text of its own under every heading makes long pages easy to read.' ) ) ) ), array( 'width' => 'narrow' ) ),
 		),

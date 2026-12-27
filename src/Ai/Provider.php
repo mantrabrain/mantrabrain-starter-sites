@@ -195,7 +195,7 @@ abstract class Provider {
 				$text = sprintf( __( '%1$s answered with error %2$d.', 'blocklify-ai' ), $name, $code );
 		}
 
-		return new \WP_Error( 'ai_provider', trim( $text . ' ' . $said ), array( 'status' => 502 ) );
+		return new \WP_Error( 'ai_provider', trim( $text . ' ' . $said ), array( 'status' => 502, 'code' => $code ) );
 	}
 
 	/**

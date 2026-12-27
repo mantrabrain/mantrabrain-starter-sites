@@ -50,7 +50,7 @@ final class Classes {
 			} );
 		}
 
-		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
+		if ( false === strpos( $html, 'bk-' ) || ! preg_match_all( '/\bbk-(?:(?:t|m)-(?:pt|pb|fs|al|w|cols|flip)(?:-[a-z0-9]+)?|edge-[a-z0-9]+(?:-[a-z]+)?|move-[a-z]+|gap-[0-9]+|grid(?:-middle)?|mosaic-[0-9]+|span-[0-9]+|hover-[a-z]+|pic(?:-[a-z0-9-]+)?|whole|fill|ba|cells|cats|box|opens|order|gone-(?:mobile|tablet|desktop)|tabs-[0-9]+)(?![\w-])/', $html, $found ) ) {
 			return '';
 		}
 
@@ -99,6 +99,15 @@ final class Classes {
 			} elseif ( 'bk-cells' === $class ) {
 				// Lines between the rows instead of a frame around every cell.
 				$css .= '.bk-cells.bk-cells{margin:6px 0 0;overflow-x:auto}.bk-cells table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px}.bk-cells.bk-cells :is(th,td){padding:13px 20px 13px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);background:none;text-align:start;vertical-align:top}.bk-cells.bk-cells thead{border:0}.bk-cells.bk-cells th{font-size:14px;font-weight:600;border-bottom-color:currentColor}';
+			} elseif ( 'bk-fill' === $class ) {
+				$css .= '.bk-fill.bk-fill>.wp-block-button{flex:1 0 100%;width:100%}.bk-fill .wp-block-button__link{display:block;box-sizing:border-box;width:100%;text-align:center}';
+			} elseif ( 'bk-ba' === $class ) {
+				// The second photo lies on the first and is cut at the line. assets/compare.js moves the line.
+				$css .= '.bk-ba.bk-ba{--bk-at:50%;position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;border-radius:var(--bk-radius,14px)}.bk-ba.bk-ba>*{grid-area:1/1;position:relative;width:100%;max-width:none;margin:0}.bk-ba figure.wp-block-image{margin:0}.bk-ba .wp-block-image img{display:block;width:100%;border-radius:0!important}.bk-ba>:nth-child(2){clip-path:inset(0 0 0 var(--bk-at))}'
+					. '.bk-ba.bk-ba p{position:absolute;bottom:14px;left:14px;margin:0;padding:5px 13px;border-radius:99px;background:rgba(12,16,22,.74);color:#fff;font-weight:600;line-height:1.4}.bk-ba.bk-ba>:nth-child(2) p{left:auto;right:14px}'
+					. '.bk-ba::before,.bk-ba::after{content:"";position:absolute;z-index:2;left:var(--bk-at);transform:translate(-50%,-50%);top:50%;pointer-events:none}.bk-ba::before{width:3px;height:100%;background:#fff}.bk-ba::after{width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'none\' stroke=\'%23111\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m9 7-5 5 5 5M15 7l5 5-5 5\'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 14px rgba(0,0,0,.3)}'
+					. '.bk-ba.bk-ba>input{z-index:3;height:100%;padding:0;opacity:0;direction:ltr;cursor:ew-resize;touch-action:pan-y}.bk-ba:has(input:focus-visible){outline:3px solid var(--bk-primary,currentColor);outline-offset:3px}'
+					. '@media (scripting:none){.bk-ba.bk-ba{display:flex;gap:14px}.bk-ba>:nth-child(2){clip-path:none}.bk-ba::before,.bk-ba::after{display:none}}';
 			} elseif ( 'bk-cats' === $class ) {
 				// Product categories of WooCommerce as pictures next to each other.
 				$css .= '.bk-cats ul.wc-block-product-categories-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px;margin:0;padding:0;list-style:none}.bk-cats li.wc-block-product-categories-list-item{margin:0}.bk-cats li a{display:grid;gap:12px;color:var(--bk-ink,inherit);font-weight:600;text-decoration:none}.bk-cats li a:hover{text-decoration:underline;text-underline-offset:.14em}.bk-cats .wc-block-product-categories-list-item__image{display:block;width:100%;max-width:none;margin:0;border:0;padding:0}.bk-cats .wc-block-product-categories-list-item__image img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--bk-radius,14px)}';
@@ -176,7 +185,7 @@ final class Classes {
 	private static function icon( $name ) {
 		if ( '' === $name ) {
 			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}'
-				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>.wp-block-group:has(>.bk-pic){flex:none}';
+				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>:is(.wp-block-group:has(>.bk-pic),.wp-block-buttons){flex:none}.bk-line>.bk-line{flex:1;min-width:0}';
 		}
 		if ( 'disc' === $name ) {
 			return '.bk-pic.bk-pic-disc{border-radius:min(var(--bk-radius,14px),24px);background:color-mix(in srgb,currentColor 13%,transparent)}.bk-pic.bk-pic-disc::before{width:50%;height:50%}';

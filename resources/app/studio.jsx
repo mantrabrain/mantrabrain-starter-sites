@@ -1,7 +1,7 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
 import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf, knowFacts, factList } from './core.js';
-import { Button, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
+import { Button, Empty, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
 import { JobDialog, startJob } from './job.jsx';
@@ -23,6 +23,7 @@ import { Palette, Shortcuts, chord } from './palette.jsx';
 import { useShare, ShareDialog, Notes } from './share.jsx';
 import { useTips, Tips, AltDialog } from './checkup.jsx';
 import { FindDialog } from './find.jsx';
+import { noticeWords, wordsOf } from './words.js';
 import { follow, twinCopy, TwinBar, TwinList, TwinsDialog, hasTwins } from './twins.jsx';
 import { whenWords } from './when.jsx';
 import { makeActions, restored } from './actions.jsx';
@@ -943,7 +944,15 @@ const Workshop = ( { first } ) => {
 					: <Spinner size={ 26 } /> }</div> }
 			</div>
 
-			{ dialog?.type === 'add' && <AddDialog doc={ doc } page={ page } onClose={ () => setDialog( null ) } onAdd={ ( slug, data, own ) => {
+			{ dialog?.type === 'add' && <AddDialog doc={ doc } page={ page } onClose={ () => setDialog( null ) } onAnnounce={ () => {
+				if ( doc.announce ) {
+					setDialog( null );
+					pick( 'announce' );
+					setSide( 'section' );
+				} else {
+					setDialog( { type: 'announce' } );
+				}
+			} } onAdd={ ( slug, data, own ) => {
 				setDialog( null );
 				addSection( slug, dialog.at, data, own );
 			} } /> }
@@ -1273,6 +1282,11 @@ const PagePanel = ( { page, doc, change, setDialog } ) => {
 const LinkField = ( { label, value, onChange, doc } ) => {
 	const pages = places( doc );
 	const known = placeOf( doc, value );
+	/* An example may lead to a page this website does not have yet. It works as soon as there is one with this name. */
+	const missing = value.startsWith( 'page:' ) && ! pages.some( ( [ v ] ) => v === known || v === value );
+	if ( missing ) {
+		pages.push( [ value, sprintf( /* translators: %s: name of a page */ __( 'Page "%s", which is not there yet', 'blocklify-ai' ), value.slice( 5 ).replace( /#.*/, '' ) ) ] );
+	}
 	const kind = pages.some( ( [ v ] ) => v === known ) ? known : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}', '#bk-announce', ...partnerPlaces().map( ( [ v ] ) => v ) ].includes( value ) ? value : 'url';
 	const [ own, setOwn ] = useState( kind === 'url' );
 	return <>
@@ -1430,7 +1444,7 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		} } />;
 	}
 	if ( field.type === 'address' ) {
-		return <VideoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v, 'text' ) } />;
+		return <MediaField key={ name } media={ field.media || 'video' } label={ label } value={ value } onChange={ ( v ) => set( here, v, 'text' ) } />;
 	}
 	if ( field.type === 'items' ) {
 		return <Items key={ name } label={ label } field={ field } list={ value || [] } path={ here } set={ set } doc={ doc } focus={ focus } starts={ field.starts && ( ( form ) => set( Object.fromEntries( Object.entries( form ).map( ( [ k, v ] ) => [ path + ( k === 'button' && fields.send ? 'send' : k ), v ] ) ) ) ) } />;
@@ -1485,10 +1499,15 @@ const ShopField = ( { label, what, value, onChange } ) => {
 	return <Select label={ label } value={ value || 0 } onChange={ ( v ) => onChange( Number( v ) ) } options={ [ [ 0, what === 'product' ? __( 'The newest one', 'blocklify-ai' ) : __( 'All categories', 'blocklify-ai' ) ], ...( list || [] ).map( ( x ) => [ x.id, x.name ] ) ] } />;
 };
 
-const VideoField = ( { label, value, onChange } ) => <div className="bk-ask">
-	<Text type="url" label={ label } value={ value || '' } placeholder="https://" onChange={ onChange } help={ __( 'From YouTube, Vimeo, Spotify or SoundCloud. It plays on the launched page.', 'blocklify-ai' ) } />
+const mediaWords = {
+	video: [ __( 'Choose a video', 'blocklify-ai' ), __( 'From YouTube or Vimeo. It plays on the launched page.', 'blocklify-ai' ) ],
+	audio: [ __( 'Choose a sound', 'blocklify-ai' ), __( 'From Spotify or SoundCloud, or a file of your own.', 'blocklify-ai' ) ],
+	any: [ __( 'Choose a file', 'blocklify-ai' ), __( 'Visitors do not see this part before it has a file.', 'blocklify-ai' ) ],
+};
+const MediaField = ( { media, label, value, onChange } ) => <div className="bk-ask">
+	<Text type="url" label={ label } value={ value || '' } placeholder="https://" onChange={ onChange } help={ mediaWords[ media ][ 1 ] } />
 	{ boot.can.upload && <Button small icon="upload" onClick={ () => {
-		const frame = window.wp.media( { title: __( 'Choose a video', 'blocklify-ai' ), library: { type: 'video' }, multiple: false } );
+		const frame = window.wp.media( { title: mediaWords[ media ][ 0 ], library: media === 'any' ? {} : { type: media }, multiple: false } );
 		frame.on( 'select', () => onChange( frame.state().get( 'selection' ).first().toJSON().url ) );
 		frame.open();
 	} }>{ __( 'Your own file', 'blocklify-ai' ) }</Button> }
@@ -1643,7 +1662,7 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 
 const Thumb = ( { section } ) => section.thumb ? <img src={ section.thumb } alt="" loading="lazy" /> : <span className="bk-thumb"><Icon name="layout-template" size={ 24 } /></span>;
 
-const AddDialog = ( { doc, page, onClose, onAdd } ) => {
+const AddDialog = ( { doc, page, onClose, onAdd, onAnnounce } ) => {
 	const { ai } = useStore();
 	const have = page.sections.map( ( s ) => sectionBySlug[ s.section ]?.category );
 	const cats = boot.categories.filter( ( c ) => studioSections.some( ( s ) => s.category === c.slug ) );
@@ -1659,12 +1678,25 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 		top.current?.scrollTo( 0, 0 );
 	};
 	const words = find.trim().toLowerCase().split( /\s+/ ).filter( Boolean );
-	const fits = ( ...texts ) => words.every( ( w ) => texts.join( ' ' ).toLowerCase().includes( w ) );
-	const cards = ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( s.category === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] );
+	// How well something fits: 0 is not at all. A word may begin one of the others; "reviews" also finds "review".
+	const stem = ( w ) => ( w.length > 4 ? w.replace( /(?:es|s)$/, '' ) : w );
+	const fits = ( ...texts ) => {
+		const points = words.map( ( w ) => {
+			const at = texts.findIndex( ( t ) => ( ' ' + ( t || '' ).toLowerCase() ).split( /[\s,.;:()"/-]+/ ).some( ( x ) => x.startsWith( stem( w ) ) ) );
+			return at < 0 ? 0 : texts.length - at;
+		} );
+		return points.every( Boolean ) ? points.reduce( ( a, b ) => a + b, 0 ) : 0;
+	};
+	const cards = ( s ) => ( s.presets.length ? s.presets.map( ( p ) => ( { ...p, key: s.slug + p.slug, start: p.slug, run: () => onAdd( s.slug, clone( p.data ), { design: p.design, sample: p.slug !== 'blank' } ) } ) ) : [ { ...s, key: s.slug, run: () => ( s.category === 'lists' ? onAdd( s.slug, { ...clone( s.example ), list }, { sample: true } ) : onAdd( s.slug ) ) } ] );
 	const found = words.length ? studioSections.flatMap( ( s ) => {
 		const c = cats.find( ( x ) => x.slug === s.category );
-		return cards( s ).filter( ( x ) => fits( x.title, x.description || '', s.title, s.description, c?.title || '', c?.text || '' ) );
-	} ) : studioSections.filter( ( s ) => s.category === cat ).flatMap( cards );
+		return cards( s ).map( ( x ) => {
+			const [ start, section, group ] = wordsOf( s, x.start );
+			return { ...x, points: fits( x.title, start, section, s.title, x.description, c?.title, s.description, group, c?.text ) };
+		} ).filter( ( x ) => x.points );
+	} ).sort( ( a, b ) => b.points - a.points ) : studioSections.filter( ( s ) => s.category === cat ).flatMap( cards );
+	// Not a part of the page, but people look for it here.
+	const notice = words.length > 0 && fits( __( 'Announcement', 'blocklify-ai' ), noticeWords ) > 0;
 	const ask = async ( e ) => {
 		e.preventDefault();
 		setState( { busy: true } );
@@ -1696,10 +1728,10 @@ const AddDialog = ( { doc, page, onClose, onAdd } ) => {
 				} } /> : ! words.length && cat === 'kept' ? <KeptList Thumb={ Thumb } onAdd={ ( s ) => {
 					const { data, design, sample } = unpack( doc, page, s );
 					onAdd( s.section, data, { design, sample } );
-				} } /> : <div className="bk-add__list">
+				} } /> : ! found.length && ! notice ? <Empty icon="search" title={ __( 'Nothing has this name', 'blocklify-ai' ) } action={ <Button icon="layout-grid" onClick={ () => choose( 'free' ) }>{ __( 'Put it together yourself', 'blocklify-ai' ) }</Button> }>{ __( 'Try a simpler word, or choose a purpose on the left.', 'blocklify-ai' ) }</Empty> : <div className="bk-add__list">
 						{ ! words.length && cat === 'lists' && <ListPick value={ list } onChange={ setList } /> }
 						{ found.map( ( s ) => <button key={ s.key } type="button" onClick={ s.run }><Thumb section={ s } /><strong>{ s.title }</strong><span>{ s.description }</span></button> ) }
-						{ ! found.length && <p className="bk-muted">{ __( 'Nothing has this name. Try a simpler word, or choose a purpose on the left.', 'blocklify-ai' ) }</p> }
+						{ notice && <button type="button" onClick={ onAnnounce }><span className="bk-thumb"><Icon name="megaphone" size={ 24 } /></span><strong>{ __( 'Announcement', 'blocklify-ai' ) }</strong><span>{ __( 'A bar, a card in the corner or a window. It stands on every page you choose.', 'blocklify-ai' ) }</span></button> }
 					</div> }
 				</div>
 			</div>

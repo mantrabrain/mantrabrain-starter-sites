@@ -604,7 +604,10 @@ final class Frame {
 		$area = $part && isset( $part->area ) ? $part->area : '';
 
 		if ( ! in_array( $area, array( 'header', 'footer' ), true ) ) {
-			return $html;
+			// A bar that the theme lets float over the page belongs to its frame too: the search of the default theme of WordPress 7.
+			$look = isset( $block['attrs']['className'] ) ? (string) $block['attrs']['className'] : '';
+
+			return false !== strpos( $look, 'is-style-sticky-bottom' ) ? '' : $html;
 		}
 
 		if ( ! wp_style_is( 'blocklify-ai-frame', 'registered' ) ) {

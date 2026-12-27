@@ -81,13 +81,15 @@ class OpenAi extends Provider {
 			'POST',
 			$this->url() . '/chat/completions',
 			$this->headers(),
-			array(
-				'model'           => $model,
-				'messages'        => array(
-					array( 'role' => 'system', 'content' => $system . "\n\nAnswer with one JSON object that follows this JSON schema:\n" . wp_json_encode( $schema ) ),
-					array( 'role' => 'user', 'content' => $prompt ),
-				),
-				'response_format' => $this->format( $schema ),
+			array_filter(
+				array(
+					'model'           => $model,
+					'messages'        => array(
+						array( 'role' => 'system', 'content' => $system . "\n\nAnswer with one JSON object that follows this JSON schema:\n" . wp_json_encode( $schema ) ),
+						array( 'role' => 'user', 'content' => $prompt ),
+					),
+					'response_format' => $this->format( $schema ),
+				)
 			)
 		);
 

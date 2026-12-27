@@ -51,6 +51,10 @@ final class Group {
 		'person'    => 'user',
 		'steps'     => 'list-ordered',
 		'table'     => 'table',
+		'download'  => 'file-down',
+		'compare'   => 'square-split-horizontal',
+		'videos'    => 'circle-play',
+		'links'     => 'link',
 		'posts'     => 'layout-grid',
 		'list'      => 'list',
 		'form'      => 'mail',
@@ -145,6 +149,15 @@ final class Group {
 				return Blocks::row( Blocks::group( $t->text( (string) $n, 'l', false, '0', 'heading' ) ) . Blocks::group( $t->title( $title, 's', 3 ) . $t->text( $text, 'm', false, '18px' ) ), 'left', array( 'className' => 'bk-order-step', 'nowrap' => true, 'vertical' => 'top', 'style' => array( 'spacing' => array( 'blockGap' => '20px' ) ) ) );
 			}, array( 1, 2, 3 ) ) ), array( 'className' => 'bk-order' ) ) ),
 			'table'    => array( __( 'Table with lines', 'blocklify-ai' ), __( 'Rows with thin lines between them. It scrolls on a phone.', 'blocklify-ai' ), 'compare prices hours', $part( 'table', array( 'heads' => true, 'cells' => __( 'What | When | Price<br>First | Monday | 20<br>Second | Tuesday | 30', 'blocklify-ai' ) ) ) ),
+		);
+
+		$photo = '<!-- wp:image -->' . "\n" . '<figure class="wp-block-image"><img alt=""/></figure>' . "\n" . '<!-- /wp:image -->' . "\n\n";
+		$film  = Blocks::group( '<!-- wp:embed {"providerNameSlug":"youtube","responsive":true} /-->' . "\n\n" . $t->title( $title, 's', 3 ) . $t->text( $text ) );
+		$all  += array(
+			'download' => array( __( 'File to download', 'blocklify-ai' ), __( 'Name, kind and size of a file, with a button.', 'blocklify-ai' ), 'pdf attachment brochure form', $part( 'download', array( 'label' => __( 'Name of the file', 'blocklify-ai' ), 'about' => 'PDF', 'file' => home_url( '/' ) ) ) ),
+			'compare'  => array( __( 'Before and after', 'blocklify-ai' ), __( 'Two photos on top of each other, with a line to pull. In the editor they stand side by side.', 'blocklify-ai' ), 'image comparison slider renovation', Blocks::row( Blocks::group( $photo . Blocks::paragraph( __( 'Before', 'blocklify-ai' ) ) ) . Blocks::group( $photo . Blocks::paragraph( __( 'After', 'blocklify-ai' ) ) ), 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'bk-ba' ) ) ),
+			'videos'   => array( __( 'Three videos', 'blocklify-ai' ), __( 'Films next to each other, each with a title.', 'blocklify-ai' ), 'youtube vimeo film playlist', Blocks::columns( array( $film, $film, $film ) ) ),
+			'links'    => array( __( 'Page of links', 'blocklify-ai' ), __( 'Wide buttons below each other, for the link in your profile.', 'blocklify-ai' ), 'bio linktree instagram', Blocks::group( str_repeat( $t->buttons( array( 'full' => true ) + $go, true, '12px' ), 4 ) ) ),
 		);
 
 		// Lists of entries and single values come as they stand in a section, without the section.
