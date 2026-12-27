@@ -107,7 +107,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 			return undefined;
 		}
 		setBusy( true );
-		place.current = frame.current?.contentWindow?.scrollY || 0;
+		place.current = frame.current?.contentDocument?.defaultView.scrollY || 0;
 		save().then( ( ok ) => {
 			if ( ! off ) {
 				setFailed( ! ok );
@@ -148,7 +148,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 					{ failed && <Notice kind="error">{ __( 'Your last changes are not saved yet, so the picture may be old. Check your connection.', 'mantrabrain-starter-sites' ) }</Notice> }
 					<div className="mantrio-articles__stage" ref={ stage } aria-busy={ busy }>
 						{ url && <iframe ref={ frame } src={ url } title={ view === 'post' ? __( 'An article', 'mantrabrain-starter-sites' ) : __( 'A category', 'mantrabrain-starter-sites' ) } style={ { width, height: box.height / scale || 600, transform: `scale(${ scale })`, marginInlineStart: Math.max( 0, ( box.width - width * scale ) / 2 ) } } onLoad={ () => {
-							const w = frame.current?.contentWindow;
+							const w = frame.current?.contentDocument?.defaultView;
 							w?.document.addEventListener( 'click', ( e ) => e.target.closest( 'a, button, input' ) && e.preventDefault(), true );
 							w?.document.addEventListener( 'submit', ( e ) => e.preventDefault(), true );
 							w?.scrollTo( { top: place.current, behavior: 'instant' } );

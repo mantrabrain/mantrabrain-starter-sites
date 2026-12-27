@@ -105,7 +105,8 @@ export class Mirror {
 	constructor( frame, on ) {
 		this.doc = frame.contentDocument;
 		this.win = frame.contentWindow;
-		this.root = this.doc.getElementById( 'mantrio-canvas' );
+		// The browser gives no document when it was not allowed to show the page, or when the server gave no answer.
+		this.root = this.doc?.getElementById( 'mantrio-canvas' ) || null;
 		if ( ! this.root ) {
 			return;
 		}
@@ -188,7 +189,8 @@ export class Canvas {
 	constructor( frame, on ) {
 		this.doc = frame.contentDocument;
 		this.win = frame.contentWindow;
-		this.root = this.doc.getElementById( 'mantrio-canvas' );
+		// The browser gives no document when it was not allowed to show the page, or when the server gave no answer.
+		this.root = this.doc?.getElementById( 'mantrio-canvas' ) || null;
 		this.on = on;
 		this.facts = {};
 		this.selected = '';

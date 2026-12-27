@@ -154,6 +154,7 @@ const Workshop = ( { first } ) => {
 	const canvas = useRef( null );
 	const twinFrame = useRef();
 	const mirror = useRef( null );
+	const retried = useRef( false );
 	const now = useLatest( { doc, pageId, selected, device, dialog } );
 	here.page = pageId;
 	useEffect( () => () => {
@@ -286,7 +287,7 @@ const Workshop = ( { first } ) => {
 		const run = {};
 		ids.forEach( ( id ) => {
 			run[ id ] = drawing.current[ id ] = ( drawing.current[ id ] || 0 ) + 1;
-			canvas.current.slot( id )?.classList.add( 'is-busy' );
+			canvas.current?.slot( id )?.classList.add( 'is-busy' );
 		} );
 		try {
 			const data = await api( 'POST', '/render', { site: seen( now.current.doc ), sections: ids, page: now.current.pageId } );
@@ -862,9 +863,17 @@ const Workshop = ( { first } ) => {
 		} );
 		canvas.current = c;
 		if ( ! c.root ) {
-			setReady( 'broken' );
+			canvas.current = null;
+			// A server that was busy for a moment gets a second chance.
+			if ( ! c.doc && ! retried.current ) {
+				retried.current = true;
+				setTimeout( () => setFrameUrl( draftUrl( first.id, now.current.pageId, win ) + '&t=' + Date.now() ), 700 );
+				return;
+			}
+			setReady( c.doc ? 'broken' : 'closed' );
 			return;
 		}
+		retried.current = false;
 		[ 'copy', 'cut', 'paste' ].forEach( ( n ) => c.doc.addEventListener( n, ( e ) => handlers.current.clip( e ) ) );
 		css.current && c.setCss( css.current );
 		setReady( true );
@@ -1073,8 +1082,16 @@ const Workshop = ( { first } ) => {
 				{ twin && <div className="mantrio-studio__frame is-phone" style={ { width: widths.mobile * small, height: Math.min( stage.height - 32, 844 * small ) } }>
 					<iframe key={ frameUrl } ref={ twinFrame } src={ frameUrl } title={ __( 'The same page on a phone', 'mantrabrain-starter-sites' ) } tabIndex="-1" style={ { width: widths.mobile, height: Math.min( ( stage.height - 32 ) / small, 844 ), transform: `scale(${ small })` } } onLoad={ attachMirror } />
 				</div> }
-				{ ready !== true && <div className="mantrio-studio__wait">{ ready === 'broken'
-					? <Notice kind="error" action={ <Button small onClick={ () => window.location.reload() }>{ __( 'Reload', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The page could not be shown. Maybe the preview has expired, or the theme or another plugin stops it.', 'mantrabrain-starter-sites' ) }</Notice>
+				{ ready !== true && <div className="mantrio-studio__wait">{ ready === 'broken' || ready === 'closed'
+					? <Notice kind="error" action={ <span className="mantrio-row">
+						<Button small onClick={ () => {
+							retried.current = false;
+							reloadFrame();
+						} }>{ __( 'Try again', 'mantrabrain-starter-sites' ) }</Button>
+						<Button small kind="ghost" icon="external-link" href={ frameUrl } target="_blank" rel="noreferrer">{ __( 'Open in a new tab', 'mantrabrain-starter-sites' ) }</Button>
+					</span> }>{ ready === 'closed'
+							? __( 'Your browser could not show the page here. Your design is safe. If the page opens in a new tab, a security plugin or your server forbids showing it inside another page (X-Frame-Options). If it does not, the theme or a plugin stops with an error.', 'mantrabrain-starter-sites' )
+							: __( 'The page could not be shown. Maybe the preview has expired, or the theme or another plugin stops it.', 'mantrabrain-starter-sites' ) }</Notice>
 					: <Spinner size={ 26 } /> }</div> }
 			</div>
 

@@ -252,6 +252,8 @@ final class Preview {
 		add_filter( 'autoptimize_filter_noptimize', '__return_true' );
 		do_action( 'litespeed_disable_all', 'preview of a draft' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A hook of LiteSpeed Cache.
 		nocache_headers();
+		add_action( 'template_redirect', array( __CLASS__, 'let_in' ), 0 );
+		add_action( 'template_include', array( __CLASS__, 'let_in' ), 999 );
 
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'redirect_canonical', '__return_false' );
@@ -299,6 +301,36 @@ final class Preview {
 		add_filter( 'pre_option_show_on_front', array( __CLASS__, 'show_on_front' ) );
 		add_filter( 'pre_option_page_on_front', array( __CLASS__, 'page_on_front' ) );
 		add_filter( 'pre_option_page_for_posts', '__return_zero' );
+	}
+
+	/**
+	 * Security plugins forbid that a page is shown inside of another. The studio of the same site may do it: everybody else
+	 * stays outside, and all other pages keep their rules.
+	 *
+	 * @param string $template
+	 * @return string
+	 */
+	public static function let_in( $template = '' ) {
+		if ( headers_sent() ) {
+			return $template;
+		}
+
+		$has = false;
+		foreach ( headers_list() as $header ) {
+			list( $name, $value ) = explode( ':', $header, 2 ) + array( '', '' );
+
+			if ( 'content-security-policy' === strtolower( trim( $name ) ) && false !== stripos( $value, 'frame-ancestors' ) ) {
+				header( trim( $name ) . ': ' . trim( preg_replace( '/frame-ancestors[^;,]*/i', "frame-ancestors 'self'", $value ) ) );
+				$has = true;
+			}
+		}
+		// Browsers follow this one before X-Frame-Options, which the server itself may add later.
+		if ( ! $has ) {
+			header( "Content-Security-Policy: frame-ancestors 'self'", false );
+		}
+		header( 'X-Frame-Options: SAMEORIGIN' );
+
+		return $template;
 	}
 
 	/**

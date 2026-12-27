@@ -374,6 +374,8 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 = 2.0.2 =
 * Fixed: words in angle brackets, such as "Which table? <inside>", were lost in questions of forms, titles of entries and names. They stay now.
 * Fixed: a form whose receiver is written as "Name <me@example.org>" now sends to that address.
+* Fixed: the studio stopped with an error and an endless wait when the browser could not show the page, for example because of a security plugin or an empty answer of the server. It now asks the browser for its own page only, tries again, and says what to do.
+* Fixed: the studio works when WordPress and the website have different addresses, such as with and without www.
 * Fixed: "Before and after" without photos showed visitors a lone handle.
 * Fixed: some themes drew a line right under the texts of "Entries of any kind".
 

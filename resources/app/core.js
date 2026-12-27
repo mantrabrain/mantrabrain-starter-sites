@@ -91,6 +91,11 @@ export const useRoute = () => {
 /* Address of the preview of a website inside the active theme. */
 export const previewUrl = ( id, page = '' ) => {
 	const url = new URL( boot.urls.preview );
+	// The studio can only work in a page at its own address, and only there people are logged in for certain. Some sites have
+	// another one for visitors: with or without www, or without https.
+	url.protocol = window.location.protocol;
+	url.host = window.location.host;
+	url.port = window.location.port;
 	url.searchParams.set( 'mantrio_preview', id );
 	url.searchParams.set( 'mantrio_page', page );
 	url.searchParams.set( 'mantrio_nonce', boot.nonce );

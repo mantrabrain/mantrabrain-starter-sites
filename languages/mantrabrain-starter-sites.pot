@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T09:40:43+00:00\n"
+"POT-Creation-Date: 2026-12-27T09:49:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mantrabrain-starter-sites\n"
@@ -1279,7 +1279,7 @@ msgstr ""
 msgid "This preview has expired. Reload the studio."
 msgstr ""
 
-#: src/Builder/Preview.php:317
+#: src/Builder/Preview.php:349
 #: assets/app.js:4
 msgid "Monday to Friday, 9 to 17"
 msgstr ""
@@ -7262,6 +7262,7 @@ msgid "Screen"
 msgstr ""
 
 #: assets/app.js:4
+#: assets/app.js:64
 msgid "Open in a new tab"
 msgstr ""
 
@@ -11773,8 +11774,7 @@ msgid "The same page on a phone"
 msgstr ""
 
 #: assets/app.js:64
-#: assets/app.js:66
-msgid "Reload"
+msgid "Your browser could not show the page here. Your design is safe. If the page opens in a new tab, a security plugin or your server forbids showing it inside another page (X-Frame-Options). If it does not, the theme or a plugin stops with an error."
 msgstr ""
 
 #: assets/app.js:64
@@ -12737,6 +12737,10 @@ msgstr ""
 
 #: assets/app.js:66
 msgid "This cannot be undone. Files that came with it are deleted, too."
+msgstr ""
+
+#: assets/app.js:66
+msgid "Reload"
 msgstr ""
 
 #: assets/app.js:66
