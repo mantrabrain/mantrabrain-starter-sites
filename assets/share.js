@@ -14,6 +14,11 @@
 		el.append( ...inside );
 		return el;
 	};
+	const cross = () => {
+		const box = make( 'span', { className: 'sign' } );
+		box.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+		return box;
+	};
 	const css = `
 		*{box-sizing:border-box}[hidden]{display:none!important}
 		.bar,.box,button,input,select,textarea{font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#12211c}
@@ -29,7 +34,7 @@
 		.x{width:36px;height:36px;padding:0;background:none;font-size:20px}
 		p{margin:0;color:#52605a;font-size:14px;font-weight:400}
 		.about{display:flex;align-items:center;gap:8px;margin:14px 0;padding:9px 12px;border-radius:9px;background:#eaf3ee;color:#0b5a3e}
-		.about span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.about button{height:28px;width:28px;padding:0;background:none}
+		.sign{display:grid;place-items:center}.about>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.about button{height:28px;width:28px;padding:0;background:none}
 		label{display:block;margin-top:12px}
 		input,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #8b9791;border-radius:9px;background:#fff;font-weight:400;font-size:16px}
 		textarea{min-height:96px;resize:vertical}
@@ -53,7 +58,7 @@
 
 	const mark = make( 'div', { className: 'mark', hidden: true } );
 	const about = make( 'span' );
-	const whole = make( 'button', { type: 'button', title: words.whole, ariaLabel: words.whole, onclick: () => choose( null ) }, '×' );
+	const whole = make( 'button', { type: 'button', title: words.whole, ariaLabel: words.whole, onclick: () => choose( null ) }, cross() );
 	const name = make( 'input', { type: 'text', maxLength: 60, autocomplete: 'name' } );
 	const text = make( 'textarea', { maxLength: 1500, required: true } );
 	const send = make( 'button', { type: 'submit', className: 'send' }, words.send );
@@ -62,7 +67,7 @@
 	const notes = make( 'div', {}, make( 'h3', {}, words.notes ), list );
 	const form = make( 'form', {}, make( 'div', { className: 'about' }, about, whole ), make( 'label', {}, words.text, text ), make( 'label', {}, words.name, name ), send, state );
 	const box = make( 'section', { className: 'box', hidden: true, ariaLabel: words.title },
-		make( 'div', { className: 'top' }, make( 'h2', {}, words.title ), make( 'button', { type: 'button', className: 'x', ariaLabel: words.close, onclick: () => open( false ) }, '×' ) ),
+		make( 'div', { className: 'top' }, make( 'h2', {}, words.title ), make( 'button', { type: 'button', className: 'x', ariaLabel: words.close, onclick: () => open( false ) }, cross() ) ),
 		make( 'p', {}, words.hint ), form, notes, make( 'p', { className: 'small' }, words.seen ) );
 	const pages = make( 'select', { ariaLabel: words.pages, onchange: () => {
 		window.location.href = data.pages.find( ( p ) => p.id === pages.value ).url;

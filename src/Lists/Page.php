@@ -275,7 +275,17 @@ final class Page {
 		}
 
 		$data = Schema::of( Entries::item( $post->ID, $list ), $list, $post );
+		$back = Lists::url( $list );
 
+		if ( $back && ! \Blocklify\News\Article::has_seo() ) {
+			$url = get_permalink( $post );
+			$way = array(
+				array( \Blocklify\News\Article::plain( get_bloginfo( 'name', 'raw' ) ), home_url( '/' ) ),
+				array( $list['many'], $back ),
+				array( \Blocklify\News\Article::plain( get_the_title( $post ) ), $url ),
+			);
+			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org' ) + \Blocklify\Builder\Meta::path( $way, $url ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON.
+		}
 		if ( $data ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON.
 		}
@@ -350,9 +360,9 @@ final class Page {
 
 			$large .= '<figure class="bk-photo" id="photo-' . $n . '">' . wp_get_attachment_image( $id, 'full', false, array( 'alt' => $alt ? $alt : $title, 'loading' => 'lazy', 'sizes' => '100vw' ) )
 				. '<figcaption>' . esc_html( $name ) . '</figcaption>'
-				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '"><span aria-hidden="true">←</span><span class="bk-hide">' . esc_html__( 'Photo before', 'blocklify-ai' ) . '</span></a>' : '' )
-				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '"><span aria-hidden="true">→</span><span class="bk-hide">' . esc_html__( 'Next photo', 'blocklify-ai' ) . '</span></a>' : '' )
-				. '<a class="is-close" href="#photos"><span aria-hidden="true">×</span><span class="bk-hide">' . esc_html__( 'Close', 'blocklify-ai' ) . '</span></a></figure>';
+				. ( $n > 1 ? '<a class="is-before" href="#photo-' . $i . '">' . \Blocklify\Design\Classes::svg( 'arrow-left', 24 ) . '<span class="bk-hide">' . esc_html__( 'Photo before', 'blocklify-ai' ) . '</span></a>' : '' )
+				. ( $n < $count ? '<a class="is-next" href="#photo-' . ( $n + 1 ) . '">' . \Blocklify\Design\Classes::svg( 'arrow-right', 24 ) . '<span class="bk-hide">' . esc_html__( 'Next photo', 'blocklify-ai' ) . '</span></a>' : '' )
+				. '<a class="is-close" href="#photos">' . \Blocklify\Design\Classes::svg( 'x', 24 ) . '<span class="bk-hide">' . esc_html__( 'Close', 'blocklify-ai' ) . '</span></a></figure>';
 		}
 
 		return '<div class="bk-photos is-' . $shown . '" id="photos">' . $small . '</div>' . $large;

@@ -169,8 +169,8 @@ export const Messages = ( { args } ) => {
 	const count = ( name, n ) => ( n ? `${ name } ${ n }` : name );
 
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div>
 					<h1>{ __( 'Messages', 'blocklify-ai' ) }</h1>
 					<p>{ sprintf( /* translators: %s: email address */ __( 'Everything people send through your forms. Each one also goes by email to %s, or to the address set in the form.', 'blocklify-ai' ), store.settings.form_email || boot.messages.mail ) }</p>
@@ -182,7 +182,7 @@ export const Messages = ( { args } ) => {
 						boot.can.manage && { icon: 'clock', label: __( 'How long messages are kept', 'blocklify-ai' ), href: '#/settings' },
 					].filter( Boolean ) } />
 				</div> }
-			</header>
+			</div>
 			{ error && <Notice kind="error" action={ <Button small onClick={ () => load() }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ error }</Notice> }
 			{ ! data && ! error && <Spinner size={ 26 } /> }
 			{ none && <Empty icon="inbox" title={ __( 'No messages yet', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/websites">{ __( 'My websites', 'blocklify-ai' ) }</Button> }>{ __( 'Put a form on a page: open a website, choose "Section" and then "Forms". What people write there arrives here and in your mailbox.', 'blocklify-ai' ) }</Empty> }
@@ -225,6 +225,6 @@ export const Messages = ( { args } ) => {
 					await act( 'delete', ask.id );
 				}
 			} }><p>{ __( 'This cannot be undone. Files that came with it are deleted, too.', 'blocklify-ai' ) }</p></Confirm> }
-		</main>
+		</div>
 	);
 };

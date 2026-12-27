@@ -1,6 +1,6 @@
 /* What makes a finished website better: found by search engines, usable for everybody. Nothing here has to be done. */
 import { useState, useEffect, useMemo } from '@wordpress/element';
-import { __, _n, sprintf, api, sectionBySlug, toPlain } from './core.js';
+import { __, _n, sprintf, boot, api, sectionBySlug, toPlain } from './core.js';
 import { Button, Dialog, Icon, Notice, Spinner, Text, toast } from './ui.jsx';
 import { isShown } from './formfields.jsx';
 import { weakColors } from './colors.js';
@@ -88,6 +88,18 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 			const target = to && doc.pages.find( ( p ) => p.id === to[ 1 ] || p.slug === to[ 1 ] );
 			target && target !== page && linked.add( target.id );
 		} );
+		/* Whoever hears only the links of a page cannot tell two with one name apart. */
+		const alike = doc.pages.map( ( page ) => {
+			const by = {};
+			eachField( { ...doc, pages: [ page ], header: null, footer: null, parts: [], announce: null }, ( { field, value, data, name } ) => {
+				const text = field.type === 'url' && value && toPlain( data[ name.replace( '_url', '' ) ] || ( name === 'url' && data.button ) || '' ).trim();
+				if ( text ) {
+					( by[ text ] = by[ text ] || new Set() ).add( value );
+				}
+			} );
+			const found = Object.entries( by ).find( ( [ , to ] ) => to.size > 1 );
+			return found && { page, text: found[ 0 ] };
+		} ).filter( Boolean );
 		const titles = {};
 		doc.pages.forEach( ( p ) => {
 			const t = ( p.seo.title || p.title ).trim().toLowerCase();
@@ -96,6 +108,7 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 		return {
 			photos: [ ...used ].sort( ( a, b ) => a - b ),
 			silent: doc.pages.filter( ( p ) => p.sections.length && ! p.seo.description.trim() ).map( ( p ) => ( { ...p, idea: describe( doc, p ) } ) ),
+			alike,
 			long: doc.pages.filter( ( p ) => p.seo.title.length > MOST.title || p.seo.description.length > MOST.text ),
 			same: Object.values( titles ).filter( ( l ) => l.length > 1 ),
 			lost: doc.scope === 'site' ? doc.pages.filter( ( p ) => ! p.home && ! p.menu && ! linked.has( p.id ) ) : [],
@@ -108,19 +121,27 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 	const ready = found.silent.filter( ( p ) => p.idea );
 	const dumb = found.silent.filter( ( p ) => ! p.idea );
 	return [
-		found.mute && { key: 'mute', icon: 'phone', text: __( 'Nobody can reach you: give a phone number or an email, or add a form', 'blocklify-ai' ), run: facts },
-		found.weak && { key: 'weak', icon: 'palette', text: __( 'Some words are hard to read in these colours', 'blocklify-ai' ), run: look },
-		bare.length > 0 && { key: 'alt', icon: 'image', text: sprintf( /* translators: %d: number */ _n( 'Describe %d photo for people who cannot see it, and for search engines', 'Describe %d photos for people who cannot see them, and for search engines', bare.length, 'blocklify-ai' ), bare.length ), run: () => photos( bare ) },
-		ready.length > 0 && { key: 'silent', icon: 'search', text: sprintf( /* translators: %s: titles of pages */ __( 'Search results have no description of: %s', 'blocklify-ai' ), names( ready ) ), run: () => openPage( ready[ 0 ].id ), fix: [ __( 'Take it from the page', 'blocklify-ai' ), () => {
+		boot.unseen && { key: 'unseen', about: 'seo', icon: 'eye-off', text: __( 'WordPress asks search engines to stay away from this whole site. Change it under Settings, Reading.', 'blocklify-ai' ), run: () => window.open( boot.urls.reading, '_blank' ) },
+		doc.pages.some( ( p ) => p.home && p.seo.hide ) && { key: 'homehide', about: 'seo', icon: 'eye-off', text: __( 'The front page is kept out of search results. Then hardly anybody finds the website.', 'blocklify-ai' ), run: () => openPage( doc.pages.find( ( p ) => p.home ).id ), fix: [ __( 'Show it again', 'blocklify-ai' ), () => {
+			change( ( d ) => {
+				d.pages.find( ( p ) => p.home ).seo.hide = false;
+			} );
+			return __( 'Search engines may show the front page.', 'blocklify-ai' );
+		} ] },
+		found.mute && { key: 'mute', about: 'access', icon: 'phone', text: __( 'Nobody can reach you: give a phone number or an email, or add a form', 'blocklify-ai' ), run: facts },
+		found.weak && { key: 'weak', about: 'access', icon: 'palette', text: __( 'Some words are hard to read in these colours', 'blocklify-ai' ), run: look },
+		bare.length > 0 && { key: 'alt', about: 'access', icon: 'image', text: sprintf( /* translators: %d: number */ _n( 'Describe %d photo for people who cannot see it, and for search engines', 'Describe %d photos for people who cannot see them, and for search engines', bare.length, 'blocklify-ai' ), bare.length ), run: () => photos( bare ) },
+		...found.alike.map( ( { page, text } ) => ( { key: 'a' + page.id, about: 'access', icon: 'link', text: sprintf( /* translators: 1: text of links, 2: title of a page */ __( 'Several links are called "%1$s" on "%2$s" but lead to different places. Say where each one goes.', 'blocklify-ai' ), text, page.title ), run: () => openPage( page.id ) } ) ),
+		ready.length > 0 && { key: 'silent', about: 'seo', icon: 'search', text: sprintf( /* translators: %s: titles of pages */ __( 'Search results have no description of: %s', 'blocklify-ai' ), names( ready ) ), run: () => openPage( ready[ 0 ].id ), fix: [ __( 'Take it from the page', 'blocklify-ai' ), () => {
 			change( ( d ) => ready.forEach( ( p ) => {
 				d.pages.find( ( x ) => x.id === p.id ).seo.description = p.idea;
 			} ) );
 			return sprintf( /* translators: %d: number */ _n( '%d description is written. Look at it under the settings of the page.', '%d descriptions are written. Look at them under the settings of the pages.', ready.length, 'blocklify-ai' ), ready.length );
 		} ] },
-		...dumb.map( ( p ) => ( { key: 'd' + p.id, icon: 'search', text: sprintf( /* translators: %s: title of a page */ __( 'Write what search results say about "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ) } ) ),
-		...found.long.map( ( p ) => ( { key: 'l' + p.id, icon: 'search', text: sprintf( /* translators: %s: title of a page */ __( 'Search results cut off the title or description of "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ) } ) ),
-		...found.same.map( ( l ) => ( { key: 't' + l[ 0 ].id, icon: 'files', text: sprintf( /* translators: %s: title */ __( 'More than one page is called "%s"', 'blocklify-ai' ), l[ 0 ].seo.title || l[ 0 ].title ), run: () => openPage( l[ 1 ].id ) } ) ),
-		...found.lost.map( ( p ) => ( { key: 'u' + p.id, icon: 'link', text: sprintf( /* translators: %s: title of a page */ __( 'No menu and no button leads to "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ), fix: [ __( 'Put it in the menu', 'blocklify-ai' ), () => {
+		...dumb.map( ( p ) => ( { key: 'd' + p.id, about: 'seo', icon: 'search', text: sprintf( /* translators: %s: title of a page */ __( 'Write what search results say about "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ) } ) ),
+		...found.long.map( ( p ) => ( { key: 'l' + p.id, about: 'seo', icon: 'search', text: sprintf( /* translators: %s: title of a page */ __( 'Search results cut off the title or description of "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ) } ) ),
+		...found.same.map( ( l ) => ( { key: 't' + l[ 0 ].id, about: 'seo', icon: 'files', text: sprintf( /* translators: %s: title */ __( 'More than one page is called "%s"', 'blocklify-ai' ), l[ 0 ].seo.title || l[ 0 ].title ), run: () => openPage( l[ 1 ].id ) } ) ),
+		...found.lost.map( ( p ) => ( { key: 'u' + p.id, about: 'seo', icon: 'link', text: sprintf( /* translators: %s: title of a page */ __( 'No menu and no button leads to "%s"', 'blocklify-ai' ), p.title ), run: () => openPage( p.id ), fix: [ __( 'Put it in the menu', 'blocklify-ai' ), () => {
 			change( ( d ) => {
 				d.pages.find( ( x ) => x.id === p.id ).menu = true;
 			} );
@@ -129,13 +150,36 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 	].filter( Boolean );
 };
 
-export const Tips = ( { rows, undo } ) => <section className="bk-tips">
-	<h3>{ __( 'Make it even better', 'blocklify-ai' ) }</h3>
-	{ rows.length ? <ul className="bk-left">{ rows.map( ( r ) => <li key={ r.key }>
+const Topic = ( { title, icon, rows, undo, done } ) => <section>
+	<h4><Icon name={ icon } size={ 17 } /><span>{ title }</span>{ rows.length ? <b>{ rows.length }</b> : <Icon name="circle-check" size={ 17 } /> }</h4>
+	{ rows.length > 0 && <ul className="bk-left">{ rows.map( ( r ) => <li key={ r.key }>
 		<button type="button" onClick={ r.run }><Icon name={ r.icon } size={ 16 } /><span>{ r.text }</span><Icon name="chevron-right" size={ 15 } /></button>
 		{ r.fix && <Button small icon="wand-sparkles" onClick={ () => toast( r.fix[ 1 ](), { action: { label: __( 'Undo', 'blocklify-ai' ), run: undo } } ) }>{ r.fix[ 0 ] }</Button> }
-	</li> ) }</ul> : <p className="bk-tips__good"><Icon name="check" size={ 16 } />{ __( 'Search results, photos, links and colours are all in order.', 'blocklify-ai' ) }</p> }
+	</li> ) }</ul> }
+	<details><summary>{ __( 'What Blocklify does by itself', 'blocklify-ai' ) }</summary><ul>{ done.map( ( text ) => <li key={ text }><Icon name="check" size={ 15 } /><span>{ text }</span></li> ) }</ul></details>
 </section>;
+
+export const Tips = ( { rows, undo } ) => <div className="bk-tips">
+	<h3>{ __( 'Make it even better', 'blocklify-ai' ) }</h3>
+	<Topic title={ __( 'Found by search engines', 'blocklify-ai' ) } icon="search" rows={ rows.filter( ( r ) => r.about === 'seo' ) } undo={ undo } done={ boot.seo_plugin ? [
+		__( 'Titles and descriptions go to your SEO plugin, which writes the rest', 'blocklify-ai' ),
+		__( 'One main heading on each page, and the others in order', 'blocklify-ai' ),
+		__( 'Small photos, own fonts and hardly any script, so that pages open fast', 'blocklify-ai' ),
+	] : [
+		__( 'Title, description and picture for search results, networks and messengers', 'blocklify-ai' ),
+		__( 'Data about your business, each page and the way to it, for search engines', 'blocklify-ai' ),
+		__( 'One main heading on each page, and the others in order', 'blocklify-ai' ),
+		__( 'Pages you hide stay out of the sitemap of WordPress', 'blocklify-ai' ),
+		__( 'Small photos, own fonts and hardly any script, so that pages open fast', 'blocklify-ai' ),
+	] } />
+	<Topic title={ __( 'Usable for everybody', 'blocklify-ai' ) } icon="users" rows={ rows.filter( ( r ) => r.about === 'access' ) } undo={ undo } done={ [
+		__( 'Everything works with the keyboard, with a visible frame around the place', 'blocklify-ai' ),
+		__( 'A link to skip the menu, and names for all parts of the page', 'blocklify-ai' ),
+		__( 'Forms say what is missing, next to the field and aloud', 'blocklify-ai' ),
+		__( 'No movement for people who have switched it off', 'blocklify-ai' ),
+		__( 'Icons and buttons stay visible with the high contrast of Windows', 'blocklify-ai' ),
+	] } />
+</div>;
 
 export const AltDialog = ( { ids, onClose, onDone } ) => {
 	const [ texts, setTexts ] = useState( {} );

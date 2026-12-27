@@ -2,7 +2,7 @@
 import { build, context } from 'esbuild';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const icons = `arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link ellipsis
+const icons = `app-window-mac chevrons-right arrow-left arrow-right arrow-up arrow-down check chevron-down chevron-left chevron-right copy eye external-link ellipsis
 	file-text globe history house image info laptop layers layout-grid layout-template link list loader-circle lock monitor moon
 	palette pencil phone plus redo-2 refresh-cw rocket search settings shield-check smartphone sparkles sun tablet trash-2
 	triangle-alert type undo-2 upload wand-sparkles x circle-help menu plug star eye-off mail map-pin clock shopping-bag

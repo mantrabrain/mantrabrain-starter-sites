@@ -482,9 +482,15 @@ final class Composer {
 				// The address the page has once it is published.
 				$copy              = clone $post;
 				$copy->post_status = 'publish';
-				$copy->post_name   = $post->post_name ? $post->post_name : wp_unique_post_slug( $page['slug'], $post->ID, 'publish', 'page', 0 );
 				$copy->filter      = 'sample';
 				$url               = get_permalink( $copy );
+
+				// WordPress keeps the name of a draft as it was asked for. It gets a number when it is published, if another page
+				// has this name already; without it the link would lead to that other page.
+				if ( 'publish' !== $post->post_status ) {
+					$name = $post->post_name ? $post->post_name : $page['slug'];
+					$url  = preg_replace( '~/' . preg_quote( $name, '~' ) . '(/?)$~', '/' . wp_unique_post_slug( $name, $post->ID, 'publish', 'page', $post->post_parent ) . '$1', $url );
+				}
 			} else {
 				$url = add_query_arg( 'page_id', $post->ID, home_url( '/' ) );
 			}
@@ -502,14 +508,16 @@ final class Composer {
 	 * @return string[]
 	 */
 	private static function seo_keys() {
+		$own = array( 'hide' => Canvas::SEO_HIDE, 'image' => Canvas::SEO_IMAGE );
+
 		if ( defined( 'WPSEO_VERSION' ) ) {
-			return array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' );
+			return array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' ) + $own;
 		}
 		if ( defined( 'RANK_MATH_VERSION' ) ) {
-			return array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' );
+			return array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' ) + $own;
 		}
 
-		return array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION );
+		return array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION ) + $own;
 	}
 
 	/**
@@ -536,9 +544,17 @@ final class Composer {
 	 * @param bool  $new
 	 */
 	private static function seo( $post_id, $seo, $new ) {
+		if ( ! empty( $seo['image'] ) && ! is_numeric( $seo['image'] ) ) {
+			$photo        = Photos::attach( $seo['image'] );
+			$seo['image'] = is_wp_error( $photo ) ? '' : $photo;
+		}
+		$seo['hide'] = empty( $seo['hide'] ) ? '' : '1';
+
 		foreach ( self::seo_keys() as $name => $key ) {
-			if ( '' !== $seo[ $name ] ) {
-				update_post_meta( $post_id, $key, wp_slash( $seo[ $name ] ) );
+			$value = isset( $seo[ $name ] ) ? (string) $seo[ $name ] : '';
+
+			if ( '' !== $value ) {
+				update_post_meta( $post_id, $key, wp_slash( $value ) );
 			} elseif ( ! $new && 0 === strpos( $key, '_blocklify' ) ) {
 				delete_post_meta( $post_id, $key );
 			}

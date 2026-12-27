@@ -119,6 +119,7 @@ const Workshop = ( { first } ) => {
 	const [ screen, setDevice ] = useState( window.innerWidth < 600 ? 'mobile' : 'desktop' );
 	const [ menu, setMenu ] = useState( null );
 	const [ saved, setSaved ] = useState( first.unsaved ? 'waiting' : 'saved' );
+	const [ fresh, setFresh ] = useState( 0 );
 	const lost = useRef( false );
 	const [ conflict, setConflict ] = useState( false );
 	const [ dialog, setDialog ] = useState( null );
@@ -210,9 +211,13 @@ const Workshop = ( { first } ) => {
 		setSaved( 'saving' );
 		const run = ( async () => {
 			try {
-				const data = await api( 'PUT', '/sites/' + first.id, { site: now.current.doc, rev: rev.current } );
+				// Quick servers answer before anybody has seen that something happens.
+				const [ data ] = await Promise.all( [ api( 'PUT', '/sites/' + first.id, { site: now.current.doc, rev: rev.current } ), new Promise( ( r ) => setTimeout( r, 450 ) ) ] );
 				rev.current = data.rev;
-				! dirty.current && setSaved( 'saved' );
+				if ( ! dirty.current ) {
+					setSaved( 'saved' );
+					setFresh( Date.now() );
+				}
 				lost.current && toast( __( 'Your changes are saved again.', 'blocklify-ai' ) );
 				lost.current = false;
 				return true;
@@ -895,7 +900,7 @@ const Workshop = ( { first } ) => {
 	return (
 		<div className={ cx( 'bk-studio', ! side && 'is-wide' ) }>
 			<FontFaces />
-			<header className="bk-studio__top">
+			<div className="bk-studio__top">
 				<Button kind="ghost" icon="arrow-left" label={ __( 'Leave the studio', 'blocklify-ai' ) } href="#/" onClick={ ( e ) => {
 					if ( dirty.current ) {
 						e.preventDefault();
@@ -927,10 +932,10 @@ const Workshop = ( { first } ) => {
 						{ icon: 'clock', label: __( 'Earlier versions', 'blocklify-ai' ), run: () => setDialog( { type: 'versions' } ) },
 						{ icon: 'keyboard', label: __( 'Show all keys', 'blocklify-ai' ), run: () => setDialog( { type: 'keys' } ) },
 					] } />
-					<Button className="bk-save" icon="save" label={ __( 'Save', 'blocklify-ai' ) } busy={ saved === 'saving' } disabled={ saved === 'saved' } onClick={ () => save() }>{ __( 'Save', 'blocklify-ai' ) }</Button>
+					<Button key={ 'save' + ( saved === 'saved' ? fresh : '' ) } className={ cx( 'bk-save', 'is-' + saved, saved === 'saved' && fresh && 'is-fresh' ) } icon={ saved === 'saved' ? 'check' : 'save' } label={ saved === 'saved' ? __( 'Everything is saved', 'blocklify-ai' ) : __( 'Save', 'blocklify-ai' ) } busy={ saved === 'saving' } disabled={ saved === 'saved' } onClick={ () => save() }>{ { saved: __( 'Saved', 'blocklify-ai' ), saving: __( 'Saving', 'blocklify-ai' ) }[ saved ] || __( 'Save', 'blocklify-ai' ) }</Button>
 					<Button kind="primary" onClick={ () => setDialog( { type: 'launch' } ) }>{ doc.status === 'live' ? __( 'Launch changes', 'blocklify-ai' ) : __( 'Launch', 'blocklify-ai' ) }</Button>
 				</div>
-			</header>
+			</div>
 
 			<nav className="bk-rail" aria-label={ __( 'Studio', 'blocklify-ai' ) }>
 				<div role="tablist" aria-orientation="vertical">
@@ -1332,7 +1337,7 @@ const PagePanel = ( { page, doc, change, setDialog } ) => {
 			try {
 				const data = await api( 'POST', '/ai/seo', { site: doc, page: page.id } );
 				set( ( p ) => {
-					p.seo = data.seo;
+					p.seo = { ...p.seo, ...data.seo };
 				}, 'seoai' );
 				update( { ai: { ...store.ai, usage: data.usage } } );
 				setState( {} );
@@ -1341,7 +1346,41 @@ const PagePanel = ( { page, doc, change, setDialog } ) => {
 			}
 		} }>{ __( 'Write both with AI', 'blocklify-ai' ) }</Button> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
+		<Toggle label={ __( 'Keep it out of search results', 'blocklify-ai' ) } help={ __( 'For pages such as a thank-you page. Everybody with the address can still open it.', 'blocklify-ai' ) } checked={ !! page.seo.hide } onChange={ ( v ) => set( ( p ) => {
+			p.seo.hide = v;
+		}, 'seoh' ) } />
+		<h3>{ __( 'When somebody shares the page', 'blocklify-ai' ) }</h3>
+		{ boot.seo_plugin ? <p className="bk-muted">{ __( 'Your SEO plugin looks after the picture and the text that networks show.', 'blocklify-ai' ) }</p> : <>
+			<ShareCard title={ page.seo.title || ( page.home ? doc.facts.name || doc.title : page.title ) } text={ page.seo.description } photo={ page.seo.image || firstPhoto( page ) } />
+			<PhotoField label={ __( 'Picture', 'blocklify-ai' ) } value={ page.seo.image || '' } onChange={ ( v ) => set( ( p ) => {
+				p.seo.image = v;
+			}, 'seoi' ) } />
+			{ page.seo.image ? <Button small icon="rotate-ccw" onClick={ () => set( ( p ) => {
+				p.seo.image = '';
+			}, 'seoi' ) }>{ __( 'Take the first photo of the page', 'blocklify-ai' ) }</Button> : <p className="bk-muted">{ __( 'Without a choice it is the first photo of the page.', 'blocklify-ai' ) }</p> }
+		</> }
 	</div>;
+};
+
+/* The first photo that stands in the page. */
+const firstPhoto = ( page ) => {
+	const look = ( fields, data ) => {
+		for ( const [ name, field ] of Object.entries( fields || {} ) ) {
+			const value = data?.[ name ];
+			const found = field.type === 'photo' ? value : field.type === 'items' ? ( value || [] ).map( ( x ) => look( field.fields, x ) ).find( Boolean ) : '';
+			if ( found && isShown( field, data ) ) {
+				return found;
+			}
+		}
+		return '';
+	};
+	return page.sections.map( ( s ) => look( sectionBySlug[ s.section ]?.fields, s.data ) ).find( Boolean ) || '';
+};
+
+/* Like the cards of networks and messengers. */
+const ShareCard = ( { title, text, photo } ) => {
+	const url = usePhoto( photo );
+	return <div className="bk-sharecard">{ url ? <img src={ url } alt="" /> : <span><Icon name="image" size={ 24 } /></span> }<div><small>{ boot.urls.home.replace( /^https?:\/\//, '' ).replace( /\/$/, '' ) }</small><strong>{ title }</strong>{ text && <p>{ text }</p> }</div></div>;
 };
 
 /* ---- Right: section ---- */

@@ -318,10 +318,14 @@ final class App {
 				'block' => wp_is_block_theme(),
 			),
 			'renamed'     => $news,
+			// Settings, Reading: search engines are asked to stay away from the whole site.
+			'unseen'      => ! get_option( 'blog_public' ),
+			'seo_plugin'  => \Blocklify\News\Article::has_seo(),
 			'urls'        => array(
 				'home'       => home_url( '/' ),
 				'pages'      => admin_url( 'edit.php?post_type=page' ),
 				'plugins'    => admin_url( 'plugins.php' ),
+				'reading'    => admin_url( 'options-reading.php' ),
 				'admin'      => admin_url(),
 				'app'        => blocklify_ai_url(),
 				'connectors' => admin_url( 'options-connectors.php' ),

@@ -148,7 +148,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'drafts', 'ai', 'move', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'drafts', 'seo', 'ai', 'move', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -363,9 +363,16 @@ $smoke = new class() {
 		$count = 0;
 
 		foreach ( $this->all_kits() as $id => $kit ) {
-			$before = $this->look();
-			$site   = Sites::from_kit( $kit, array( 'name' => 'Smoke' ) );
+			$site = Sites::from_kit( $kit, array( 'name' => 'Smoke' ) );
 			Sites::write( $site );
+
+			// Pages of the owner that have the same names already. No link of the new pages may lead to them.
+			$taken = array();
+			foreach ( $site['pages'] as $page ) {
+				$post_id           = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Taken', 'post_name' => $page['slug'] ) );
+				$taken[ $post_id ] = get_permalink( $post_id );
+			}
+			$before = $this->look();
 
 			$answer = $this->rest( 'POST', '/sites/' . $site['id'] . '/launch', array( 'publish' => true, 'front' => true, 'menu' => true, 'identity' => true, 'whole_site' => true ) );
 			$this->check( 200 === $answer->get_status(), "Kit $id does not launch: " . wp_json_encode( $answer->get_data() ) );
@@ -378,6 +385,10 @@ $smoke = new class() {
 			foreach ( $site['pages'] as $page ) {
 				$post = get_post( $page['post_id'] );
 				$this->check( $post && 'publish' === $post->post_status && '' !== trim( $post->post_content ), "Kit $id: the page {$page['title']} is empty or not published." );
+
+				foreach ( $post ? $taken : array() as $url ) {
+					$this->check( ! preg_match( '~["\']' . preg_quote( $url, '~' ) . '[#"\']~', str_replace( '\\/', '/', $post->post_content ) ), "Kit $id: a link on the page {$page['title']} leads to an older page, $url" );
+				}
 			}
 
 			$this->rest( 'POST', '/undo', array( 'record' => $job['record'] ) );
@@ -391,6 +402,9 @@ $smoke = new class() {
 				$new  = array_keys( array_diff_assoc( $after[ $what ], $list ) );
 				$gone = array_keys( array_diff_key( $list, $after[ $what ] ) );
 				$this->check( ! $new && ! $gone, "Kit $id: after the undo $what differ: " . implode( ', ', array_slice( array_merge( $new, $gone ), 0, 8 ) ) );
+			}
+			foreach ( array_keys( $taken ) as $post_id ) {
+				wp_delete_post( $post_id, true );
 			}
 			$count++;
 		}
@@ -690,7 +704,56 @@ $smoke = new class() {
 		$ask( 'DELETE', $path );
 		$this->check( false === get_option( 'blocklify_ai_draft_' . $site['id'] ), 'A draft stays after its website.' );
 
+		$stars = do_blocks( '<!-- wp:paragraph --><p>★★★☆☆</p><!-- /wp:paragraph -->' );
+		$this->check( 5 === substr_count( $stars, '<svg' ) && false === strpos( $stars, '★' ) && false !== strpos( $stars, 'aria-label="3 ' ), 'Stars are not drawn.' );
+
 		return 'saved only by the button';
+	}
+
+	/**
+	 * What search engines read about a page, before and after it is hidden.
+	 */
+	private function seo() {
+		$id   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Smoke found', 'post_content' => '<!-- wp:paragraph --><p>A sentence that is long enough to describe this page to a search engine.</p><!-- /wp:paragraph -->' ) );
+		$keep = array( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null );
+		update_post_meta( $id, '_wp_page_template', \Blocklify\Builder\Canvas::TEMPLATE );
+		$head = static function () use ( $id ) {
+			$GLOBALS['wp_query']     = new WP_Query( array( 'page_id' => $id ) );
+			$GLOBALS['wp_the_query'] = $GLOBALS['wp_query'];
+			ob_start();
+			\Blocklify\Builder\Meta::head();
+			wp_robots();
+
+			return ob_get_clean();
+		};
+		$ids  = static function () {
+			$args = apply_filters( 'wp_sitemaps_posts_query_args', array( 'post_type' => 'page', 'fields' => 'ids', 'posts_per_page' => -1 ), 'page' );
+
+			return ( new WP_Query( $args ) )->posts;
+		};
+
+		if ( ! \Blocklify\News\Article::has_seo() ) {
+			$html = $head();
+			preg_match( '#ld\+json">(.*?)</script>#s', $html, $found );
+			$data = $found ? json_decode( $found[1], true ) : array();
+			$this->check( isset( $data['@graph'] ) && array( 'WebSite', 'Organization', 'WebPage', 'BreadcrumbList' ) === array_column( $data['@graph'], '@type' ), 'Search engines are not told what a page is.' );
+			$this->check( false !== strpos( $html, 'name="description"' ) && false !== strpos( $html, 'og:title' ), 'A page has no description or no title for networks.' );
+			$this->check( false === strpos( $html, 'noindex' ) || ! get_option( 'blog_public' ), 'A page that is not hidden is kept out of search results.' );
+		}
+		$this->check( in_array( $id, $ids(), true ), 'A page is missing in the sitemap.' );
+
+		update_post_meta( $id, \Blocklify\Builder\Canvas::SEO_HIDE, '1' );
+		$html = $head();
+		$this->check( false !== strpos( $html, 'noindex' ) && false === strpos( $html, 'ld+json' ), 'A hidden page can be found.' );
+		$this->check( ! in_array( $id, $ids(), true ), 'A hidden page is in the sitemap.' );
+
+		wp_delete_post( $id, true );
+		list( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], $GLOBALS['post'] ) = $keep;
+
+		$way  = \Blocklify\Builder\Sites::clean( array( 'title' => 'Smoke', 'pages' => array( array( 'title' => 'Thanks', 'seo' => array( 'hide' => true, 'image' => 'no-such-photo' ) ) ) ) );
+		$this->check( ! is_wp_error( $way ) && true === $way['pages'][0]['seo']['hide'] && '' === $way['pages'][0]['seo']['image'], 'The studio does not keep that a page is hidden.' );
+
+		return 'found, hidden, and the way to a page';
 	}
 
 	/**
@@ -863,6 +926,13 @@ $smoke = new class() {
 		wp_delete_post( $id, true );
 		$option ? update_option( Types::OPTION, $option ) : delete_option( Types::OPTION );
 		unset( $GLOBALS['post'] );
+
+		// A window that a button opens, and one that comes back with an answer of its form.
+		$box  = '<!-- wp:blocklify-ai/window {"name":"Sizes"} --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#" target="_blank">All sizes</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:html -->%s<!-- /wp:html --><!-- /wp:blocklify-ai/window -->';
+		$html = do_blocks( sprintf( $box, '<p>inside</p>' ) );
+		$this->check( preg_match( '~<button type="button" popovertarget="([^"]+)"[^>]*>All sizes</button>~', $html, $m ) && false !== strpos( $html, 'id="' . $m[1] . '" role="dialog" aria-label="Sizes" popover>' ) && 1 === substr_count( $html, 'inside' ) && false === strpos( $html, 'target="_blank"' ), 'The button opens no window: ' . $html );
+		$this->check( false === strpos( do_blocks( sprintf( $box, '<p class="bk-form__done">Thanks</p>' ) ), ' popover>' ), 'The answer to a form stays in a closed window.' );
+		$this->check( false !== strpos( do_blocks( '<!-- wp:blocklify-ai/way /-->' ), 'aria-current="page"' ) || is_front_page(), 'The way to a page is empty.' );
 
 		// What the editor offers.
 		$ready = Group::ready();

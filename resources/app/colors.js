@@ -10,7 +10,7 @@ export const contrast = ( a, b ) => {
 	return ( x + 0.05 ) / ( y + 0.05 );
 };
 /* The pairs of a look that are hard to read. */
-export const weakColors = ( c ) => [ [ 'text', 'base' ], [ 'text', 'soft' ], [ 'ink', 'base' ], [ 'on-primary', 'primary' ] ].filter( ( [ a, b ] ) => /^#[0-9a-f]{6}$/i.test( c[ a ] ) && /^#[0-9a-f]{6}$/i.test( c[ b ] ) && contrast( c[ a ], c[ b ] ) < ( a === 'text' ? 4.5 : 3 ) );
+export const weakColors = ( c ) => [ [ 'text', 'base' ], [ 'text', 'soft' ], [ 'ink', 'base' ], [ 'on-primary', 'primary' ] ].filter( ( [ a, b ] ) => /^#[0-9a-f]{6}$/i.test( c[ a ] ) && /^#[0-9a-f]{6}$/i.test( c[ b ] ) && contrast( c[ a ], c[ b ] ) < ( a === 'ink' ? 3 : 4.5 ) );
 const mix = ( over, alpha, under ) => '#' + [ 1, 3, 5 ].map( ( i ) => Math.round( channel( over, i ) * alpha + channel( under, i ) * ( 1 - alpha ) ).toString( 16 ).padStart( 2, '0' ) ).join( '' );
 const six = ( hex ) => ( hex && hex.length === 4 ? '#' + [ ...hex.slice( 1 ) ].map( ( x ) => x + x ).join( '' ) : hex || '' );
 

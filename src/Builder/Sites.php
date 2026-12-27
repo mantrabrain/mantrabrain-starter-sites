@@ -261,6 +261,8 @@ final class Sites {
 				'seo'      => array(
 					'title'       => mb_substr( Text::line( isset( $row['seo']['title'] ) ? $row['seo']['title'] : '' ), 0, 200 ),
 					'description' => mb_substr( Text::line( isset( $row['seo']['description'] ) ? $row['seo']['description'] : '' ), 0, 400 ),
+					'hide'        => ! empty( $row['seo']['hide'] ),
+					'image'       => self::share_photo( isset( $row['seo']['image'] ) ? $row['seo']['image'] : '' ),
 				),
 				'sections' => array(),
 				// Only the launch writes these.
@@ -388,6 +390,20 @@ final class Sites {
 				return self::save_alone( $id, $input, $rev );
 			}
 		);
+	}
+
+	/**
+	 * Picture that networks show, from the media library or of the plugin.
+	 *
+	 * @param mixed $photo
+	 * @return int|string
+	 */
+	private static function share_photo( $photo ) {
+		if ( is_numeric( $photo ) ) {
+			return absint( $photo ) ? absint( $photo ) : '';
+		}
+
+		return is_string( $photo ) && isset( Photos::all()[ $photo ] ) ? $photo : '';
 	}
 
 	/**

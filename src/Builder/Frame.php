@@ -63,6 +63,8 @@ final class Frame {
 		add_action( 'init', array( __CLASS__, 'register_meta' ) );
 		add_filter( 'template_include', array( __CLASS__, 'template' ), 100 ); // After Yatra and Sikshya, which name their templates at 99.
 		add_filter( 'pre_render_block', array( __CLASS__, 'template_part' ), 10, 2 );
+		add_filter( 'render_block_core/query-pagination-previous', array( __CLASS__, 'arrow' ) );
+		add_filter( 'render_block_core/query-pagination-next', array( __CLASS__, 'arrow' ) );
 
 		foreach ( array( 'save_post_page', 'deleted_post', 'permalink_structure_changed', 'edit_attachment', 'update_option_woocommerce_cart_page_id', 'update_option_ambikly_settings_pages' ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'forget' ), 10, 0 );
@@ -585,6 +587,26 @@ final class Frame {
 		$own->content = self::html( $name );
 
 		return $own;
+	}
+
+	/**
+	 * The arrows of WordPress are letters. In our design they are drawings like all others.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function arrow( $html ) {
+		if ( ! self::is_own() || ! preg_match( '/>[←→«»]</u', $html ) ) {
+			return $html;
+		}
+
+		return (string) preg_replace_callback(
+			'/>([←→«»])</u',
+			static function ( $m ) {
+				return '>' . str_replace( '<svg ', '<svg style="vertical-align:-.25em" ', \Blocklify\Design\Classes::svg( in_array( $m[1], array( '←', '«' ), true ) ? 'arrow-left' : 'arrow-right', 18 ) ) . '<';
+			},
+			$html
+		);
 	}
 
 	/**

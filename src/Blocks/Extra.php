@@ -1,6 +1,7 @@
 <?php
 /**
- * Small blocks that WordPress itself does not have: a countdown, a map, buttons to share a page, and its contents.
+ * Small blocks that WordPress itself does not have: a countdown, a map, buttons to share a page, its contents, the way to it,
+ * and a window that a button opens.
  *
  * They need no script to say what they say, and nothing is loaded from others before a visitor asks for it. Without the
  * plugin the countdown shows its day and the map a link.
@@ -30,6 +31,7 @@ final class Extra {
 	public static function hooks() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_filter( 'render_block_core/group', array( __CLASS__, 'compare' ) );
+		add_filter( 'render_block_core/paragraph', array( __CLASS__, 'stars' ) );
 	}
 
 	/**
@@ -49,6 +51,7 @@ final class Extra {
 			'map'       => array( 'address' => __( '12 Main Street, your town', 'blocklify-ai' ), 'height' => 260 ),
 			'share'     => array( 'label' => __( 'Share this page', 'blocklify-ai' ) ),
 			'contents'  => array( 'label' => __( 'On this page', 'blocklify-ai' ) ),
+			'way'       => array(),
 		);
 
 		foreach (
@@ -57,6 +60,7 @@ final class Extra {
 				'map'       => array( __( 'Map', 'blocklify-ai' ), __( 'Shows where you are. The map is loaded when a visitor opens it, not before.', 'blocklify-ai' ), 'location-alt', array( 'address' => $text, 'zoom' => array( 'type' => 'number', 'default' => 15 ), 'height' => array( 'type' => 'number', 'default' => 380 ), 'link' => $text ), array( 'google', 'address', 'location' ) ),
 				'share'     => array( __( 'Share this page', 'blocklify-ai' ), __( 'Plain links to share the page. Nobody is followed.', 'blocklify-ai' ), 'share', array( 'label' => $text, 'to' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'default' => array( 'facebook', 'x', 'whatsapp', 'email' ) ), 'icons' => array( 'type' => 'boolean', 'default' => false ), 'textAlign' => $text ), array( 'social', 'facebook', 'whatsapp' ) ),
 				'contents'  => array( __( 'Contents of the page', 'blocklify-ai' ), __( 'Links to the headings of a long page or article.', 'blocklify-ai' ), 'editor-ol', array( 'label' => $text, 'deep' => array( 'type' => 'boolean', 'default' => false ) ), array( 'toc', 'table of contents', 'jump' ) ),
+				'way'       => array( __( 'Way to this page', 'blocklify-ai' ), __( 'Links to the front page and to what stands above this page, also known as breadcrumbs.', 'blocklify-ai' ), 'arrow-right-alt', array( 'textAlign' => $text ), array( 'breadcrumbs', 'path', 'navigation' ) ),
 			) as $name => $block
 		) {
 			register_block_type(
@@ -78,6 +82,25 @@ final class Extra {
 			);
 		}
 
+		register_block_type(
+			'blocklify-ai/window',
+			array(
+				'api_version'           => 3,
+				'title'                 => __( 'Button that opens a window', 'blocklify-ai' ),
+				'description'           => __( 'A window with whatever you put into it, opened by a button: a form, a table of sizes, a video.', 'blocklify-ai' ),
+				'icon'                  => 'external',
+				'category'              => Group::SLUG,
+				'keywords'              => array( 'popup', 'modal', 'dialog', 'lightbox' ),
+				// "shown" is only for the studio, where people write what stands in the window.
+				'attributes'            => array( 'name' => $text, 'shown' => array( 'type' => 'boolean', 'default' => false ) ),
+				'supports'              => array( 'html' => false, 'align' => array( 'wide', 'full' ), 'spacing' => array( 'margin' => true ) ),
+				'style_handles'         => array( self::STYLE ),
+				'editor_script_handles' => array( Group::SCRIPT ),
+				'skip_inner_blocks'     => true,
+				'render_callback'       => array( __CLASS__, 'window' ),
+			)
+		);
+
 		add_filter( 'the_content', array( __CLASS__, 'places' ), 12 );
 	}
 
@@ -93,6 +116,29 @@ final class Extra {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Stars are signs in the text, so that they can be written and stay without the plugin. The page shows them as drawings.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function stars( $html ) {
+		if ( false === strpos( $html, '★' ) && false === strpos( $html, '☆' ) || ! preg_match( '~^(\s*<p[^>]*>)\s*(★{0,5})(☆{0,5})\s*(</p>\s*)$~u', $html, $m ) ) {
+			return $html;
+		}
+
+		$full  = mb_substr_count( $m[2], '★' );
+		$empty = mb_substr_count( $m[3], '☆' );
+		$star  = static function ( $fill ) {
+			return str_replace( '<svg ', '<svg style="display:inline-block;width:1.1em;height:1.1em;margin-inline-end:.12em;vertical-align:-.15em" ', \Blocklify\Design\Classes::svg( 'star', 20, $fill ) );
+		};
+
+		/* translators: 1: number of stars, 2: most there can be */
+		$label = sprintf( __( '%1$d of %2$d stars', 'blocklify-ai' ), $full, $full + $empty );
+
+		return $m[1] . '<span role="img" aria-label="' . esc_attr( $label ) . '">' . str_repeat( $star( 'currentColor' ), $full ) . str_repeat( $star( 'none' ), $empty ) . '</span>' . $m[4];
 	}
 
 	/**
@@ -425,6 +471,140 @@ final class Extra {
 		}
 
 		return array( $html, $rows ? "<ol>$rows</ol>" : '' );
+	}
+
+	/*
+	 * The way to a page.
+	 */
+
+	/**
+	 * What stands above the page that is shown: name and address, the page itself without one.
+	 *
+	 * @return array[] Empty on the front page.
+	 */
+	public static function steps() {
+		if ( is_front_page() ) {
+			return array();
+		}
+
+		$steps = array( array( __( 'Home', 'blocklify-ai' ), home_url( '/' ) ) );
+		$blog  = (int) get_option( 'page_for_posts' );
+		$news  = 'page' === get_option( 'show_on_front' ) && $blog && 'publish' === get_post_status( $blog ) ? array( array( get_the_title( $blog ), get_permalink( $blog ) ) ) : array();
+		$terms = static function ( $term ) {
+			$rows = array();
+
+			foreach ( array_reverse( get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ) as $id ) {
+				$above = get_term( $id, $term->taxonomy );
+				$link  = $above instanceof \WP_Term ? get_term_link( $above ) : '';
+				$rows  = is_string( $link ) && '' !== $link ? array_merge( $rows, array( array( $above->name, $link ) ) ) : $rows;
+			}
+
+			return $rows;
+		};
+
+		if ( is_singular() ) {
+			$post = get_queried_object();
+
+			if ( 'post' === $post->post_type ) {
+				$steps  = array_merge( $steps, $news );
+				$topics = get_the_category( $post->ID );
+
+				if ( $topics ) {
+					$steps   = array_merge( $steps, $terms( $topics[0] ) );
+					$steps[] = array( $topics[0]->name, get_category_link( $topics[0] ) );
+				}
+			} elseif ( is_post_type_hierarchical( $post->post_type ) ) {
+				foreach ( array_reverse( get_post_ancestors( $post ) ) as $id ) {
+					$steps[] = array( get_the_title( $id ), get_permalink( $id ) );
+				}
+			} else {
+				$list = \Blocklify\Lists\Lists::of_type( $post->post_type );
+				$url  = $list ? \Blocklify\Lists\Lists::url( $list ) : get_post_type_archive_link( $post->post_type );
+				$type = get_post_type_object( $post->post_type );
+
+				if ( $url && $type ) {
+					$steps[] = array( $list ? $list['many'] : $type->labels->name, $url );
+				}
+			}
+			$steps[] = array( get_the_title( $post ), '' );
+		} elseif ( is_category() || is_tag() || is_tax() ) {
+			$term    = get_queried_object();
+			$steps   = array_merge( $steps, is_tax() ? array() : $news, $terms( $term ) );
+			$steps[] = array( $term->name, '' );
+		} elseif ( is_search() ) {
+			$steps[] = array( __( 'Search', 'blocklify-ai' ), '' );
+		} elseif ( is_home() ) {
+			$steps[] = array( $blog ? get_the_title( $blog ) : __( 'News', 'blocklify-ai' ), '' );
+		} elseif ( is_404() ) {
+			$steps[] = array( __( 'Not found', 'blocklify-ai' ), '' );
+		} else {
+			$steps[] = array( wp_strip_all_tags( is_post_type_archive() ? post_type_archive_title( '', false ) : get_the_archive_title() ), '' );
+		}
+
+		return $steps;
+	}
+
+	/**
+	 * @param array $a
+	 * @return string
+	 */
+	public static function way( $a ) {
+		$here  = \Blocklify\Builder\Preview::is_on() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+		$steps = (array) apply_filters( 'blocklify_ai_way', $here ? array( array( __( 'Home', 'blocklify-ai' ), '#' ), array( __( 'This page', 'blocklify-ai' ), '' ) ) : self::steps() );
+		$html  = '';
+
+		foreach ( $steps as $step ) {
+			$name  = esc_html( wp_strip_all_tags( html_entity_decode( $step[0], ENT_QUOTES, 'UTF-8' ) ) );
+			$html .= '<li>' . ( $step[1] ? '<a href="' . esc_url( $step[1] ) . '">' . $name . '</a>' : '<span aria-current="page">' . $name . '</span>' ) . '</li>';
+		}
+
+		return $html ? self::wrap( '<ol>' . $html . '</ol>', array( 'class' => 'bk-way' . self::side( (array) $a ), 'aria-label' => __( 'Way to this page', 'blocklify-ai' ) ), 'nav' ) : '';
+	}
+
+	/*
+	 * Window.
+	 */
+
+	/**
+	 * The first block holds the button, the others stand in the window. The browser opens and closes it without a script,
+	 * also with the Escape key and a click beside it. One that is too old shows what is inside below the button.
+	 *
+	 * @param array     $a
+	 * @param string    $content Empty, as the inner blocks are drawn here.
+	 * @param \WP_Block $block
+	 * @return string
+	 */
+	public static function window( $a, $content, $block ) {
+		$inner = array();
+
+		foreach ( $block->inner_blocks as $one ) {
+			$inner[] = $one->render();
+		}
+
+		$button = (string) array_shift( $inner );
+		$inside = implode( '', $inner );
+
+		if ( '' === trim( $inside ) || ! preg_match( '~<a\b[^>]*wp-block-button__link[^>]*>(.*?)</a>~s', $button, $m ) ) {
+			return $button . $inside;
+		}
+
+		$name = ! empty( $a['name'] ) ? $a['name'] : trim( wp_strip_all_tags( $m[1] ) );
+
+		if ( ! empty( $a['shown'] ) ) {
+			return self::wrap( $button . '<div class="bk-window__in">' . $inside . '</div>', array( 'class' => 'bk-window is-shown' ) );
+		}
+
+		// After sending a form the page comes back with thanks or with what is missing. Nobody should have to look for it.
+		$is_back = preg_match( '/bk-form__(?:done|error)"/', $inside );
+		$id      = wp_unique_id( 'bk-window-' );
+		$link    = preg_replace( '/\s(?:href|target|rel)="[^"]*"/', '', substr( $m[0], 2, strpos( $m[0], '>' ) - 2 ) );
+		$button  = str_replace( $m[0], '<button type="button" popovertarget="' . $id . '" aria-haspopup="dialog"' . $link . '>' . $m[1] . '</button>', $button );
+		$close   = '<button type="button" class="bk-window__x" popovertarget="' . $id . '" popovertargetaction="hide" aria-label="' . esc_attr__( 'Close', 'blocklify-ai' ) . '">' . \Blocklify\Design\Classes::svg( 'x', 22 ) . '</button>';
+
+		return self::wrap(
+			$button . '<div class="bk-window__in" id="' . $id . '" role="dialog" aria-label="' . esc_attr( $name ) . '"' . ( $is_back ? '' : ' popover' ) . '>' . ( $is_back ? '' : $close ) . $inside . '</div>',
+			array( 'class' => 'bk-window' . ( $is_back ? ' is-shown' : '' ) )
+		);
 	}
 
 	/**

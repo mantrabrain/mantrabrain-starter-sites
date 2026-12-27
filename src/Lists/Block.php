@@ -821,7 +821,7 @@ final class Block {
 		$chips = '';
 		$chip  = static function ( $text, $rest ) use ( $here ) {
 			/* translators: %s: a filter, for example Garden */
-			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'blocklify-ai' ), $text ) ) . '">' . esc_html( $text ) . ' <span aria-hidden="true">×</span></a></li>';
+			return '<li><a href="' . esc_url( self::address( $here, $rest ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Remove: %s', 'blocklify-ai' ), $text ) ) . '">' . esc_html( $text ) . \Blocklify\Design\Classes::svg( 'x', 15 ) . '</a></li>';
 		};
 
 		foreach ( $asked['query'] as $name => $value ) {
@@ -894,7 +894,7 @@ final class Block {
 		$link  = static function ( $page, $text, $more = '' ) use ( $query, $here ) {
 			return '<li><a href="' . esc_url( self::address( $here, $page > 1 ? $query + array( 'l_page' => $page ) : $query ) ) . '"' . $more . '>' . $text . '</a></li>';
 		};
-		$html  = $now > 1 ? $link( $now - 1, '<span aria-hidden="true">←</span><span class="bk-hide">' . esc_html__( 'Page before', 'blocklify-ai' ) . '</span>', ' rel="prev"' ) : '';
+		$html  = $now > 1 ? $link( $now - 1, \Blocklify\Design\Classes::svg( 'arrow-left' ) . '<span class="bk-hide">' . esc_html__( 'Page before', 'blocklify-ai' ) . '</span>', ' rel="prev"' ) : '';
 		$shown = 0;
 
 		for ( $page = 1; $page <= $last; $page++ ) {
@@ -906,7 +906,7 @@ final class Block {
 			}
 		}
 
-		$html .= $now < $last ? $link( $now + 1, '<span class="bk-hide">' . esc_html__( 'Next page', 'blocklify-ai' ) . '</span><span aria-hidden="true">→</span>', ' rel="next"' ) : '';
+		$html .= $now < $last ? $link( $now + 1, '<span class="bk-hide">' . esc_html__( 'Next page', 'blocklify-ai' ) . '</span>' . \Blocklify\Design\Classes::svg( 'arrow-right' ), ' rel="next"' ) : '';
 
 		return '<nav class="bk-list__pages" aria-label="' . esc_attr__( 'Pages', 'blocklify-ai' ) . '"><ul>' . $html . '</ul></nav>';
 	}

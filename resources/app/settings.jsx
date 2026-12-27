@@ -66,8 +66,8 @@ export const Settings = ( { args } ) => {
 	);
 
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head"><h1>{ __( 'Settings', 'blocklify-ai' ) }</h1></header>
+		<div className="bk-page">
+			<div className="bk-page__head"><h1>{ __( 'Settings', 'blocklify-ai' ) }</h1></div>
 			<div className="bk-settings">
 				<nav aria-label={ __( 'Settings', 'blocklify-ai' ) }>{ tabs.map( ( [ id, title, icon ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }><Icon name={ icon } size={ 17 } />{ title }</a> ) }</nav>
 				<form onSubmit={ ( e ) => {
@@ -122,7 +122,7 @@ export const Settings = ( { args } ) => {
 					} }>{ __( 'Discard', 'blocklify-ai' ) }</Button> }<Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'blocklify-ai' ) }</Button></div>
 				</Card></form>
 			</div>
-		</main>
+		</div>
 	);
 };
 

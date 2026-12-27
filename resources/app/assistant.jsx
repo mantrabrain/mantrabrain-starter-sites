@@ -189,7 +189,7 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 					if ( ! p ) {
 						return false;
 					}
-					p.seo = seo;
+					p.seo = { ...p.seo, ...seo };
 				}, o );
 				note( i + 1 );
 			}

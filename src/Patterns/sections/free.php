@@ -13,13 +13,14 @@ use Blocklify\Patterns\Tone;
 
 defined( 'ABSPATH' ) || exit;
 
-$words = array( 'title', 'text', 'list', 'number', 'quote', 'answer', 'note' );
+$words = array( 'title', 'text', 'list', 'number', 'quote', 'answer', 'note', 'window', 'formwindow' );
 $part  = array(
-	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'sound', 'download', 'compare', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'countdown', 'map', 'share', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
+	'kind'       => array( 'type' => 'kind', 'choices' => array( 'text', 'title', 'photo', 'button', 'list', 'number', 'quote', 'form', 'video', 'sound', 'download', 'compare', 'icon', 'answer', 'gallery', 'note', 'stars', 'bar', 'table', 'social', 'countdown', 'map', 'share', 'way', 'window', 'formwindow', 'line', 'space', 'shortcode' ), 'default' => 'text' ),
 	'question'   => F::text() + array( 'for' => array( 'answer' ) ),
+	'opener'     => F::text() + array( 'for' => array( 'window', 'formwindow' ) ),
 	'text'       => F::long() + array( 'for' => $words ),
 	'stars'      => array( 'type' => 'choice', 'choices' => array( '5', '4', '3', '2', '1' ), 'default' => '5', 'for' => array( 'stars' ) ),
-	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share', 'sound', 'download' ) ),
+	'label'      => F::text() + array( 'for' => array( 'number', 'quote', 'note', 'stars', 'bar', 'countdown', 'share', 'sound', 'download', 'window', 'formwindow' ) ),
 	'about'      => F::text() + array( 'for' => array( 'download' ), 'help' => __( 'For example: PDF, 2 MB.', 'blocklify-ai' ) ),
 	'sound'      => array( 'type' => 'address', 'media' => 'audio', 'default' => '', 'for' => array( 'sound' ) ),
 	'file'       => array( 'type' => 'address', 'media' => 'any', 'default' => '', 'for' => array( 'download' ) ),
@@ -41,7 +42,7 @@ $part  = array(
 	'photo2'     => F::photo() + array( 'for' => array( 'compare' ) ),
 	'onsecond'   => F::text() + array( 'for' => array( 'compare' ) ),
 	'shape'      => array( 'type' => 'choice', 'choices' => array( 'wide', 'flat', 'square', 'tall', 'asitis' ), 'default' => 'wide', 'for' => array( 'photo', 'gallery', 'compare' ) ),
-	'button'     => F::text() + array( 'for' => array( 'button', 'form', 'download' ) ),
+	'button'     => F::text() + array( 'for' => array( 'button', 'form', 'formwindow', 'download' ) ),
 	'button_url' => F::url() + array( 'for' => array( 'button' ) ),
 	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
@@ -49,7 +50,7 @@ $part  = array(
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
 	'look'       => array( 'type' => 'look', 'default' => array() ),
 );
-$part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form' ) );
+$part += \Blocklify\Forms\Questions::fields( 'contact', array( 'form', 'formwindow' ) );
 
 /** One part of a box. */
 $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
@@ -72,6 +73,11 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 				'layout'    => array( 'type' => 'constrained', 'contentSize' => 'max(' . ( isset( $look['width'] ) ? $look['width'] : 100 ) . '%,120px)', 'justifyContent' => 'right' === $aside ? 'right' : ( $aside ? 'center' : 'left' ) ),
 			)
 		);
+	};
+
+	/** The sign of something that is still to be chosen; only the studio shows it. */
+	$wait = static function ( $icon ) {
+		return Blocks::group( Blocks::icon( $icon, 26 ), array( 'layout' => array( 'type' => 'flex', 'justifyContent' => 'center' ) ) ) . Blocks::space( 8 );
 	};
 
 	switch ( $p['kind'] ) {
@@ -134,13 +140,13 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return $is_last ? $html : $html . Blocks::space( 20 );
 
 		case 'video':
-			$html = Library::is_marked() ? $t->card( $t->text( '▶ ' . esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'blocklify-ai' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );
+			$html = Library::is_marked() ? $t->card( $wait( 'play' ) . $t->text( esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'blocklify-ai' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
 		case 'sound':
 			$html = Blocks::sound( $p['sound'] );
-			$html = Library::is_marked() && ( ! $html || false === strpos( $html, '<audio' ) ) ? $t->card( $t->text( '♪ ' . esc_html( $p['sound'] ? $p['sound'] : __( 'Choose the sound in the panel.', 'blocklify-ai' ) ), 's', true, '0' ), '20px' ) : $html;
+			$html = Library::is_marked() && ( ! $html || false === strpos( $html, '<audio' ) ) ? $t->card( $wait( 'music' ) . $t->text( esc_html( $p['sound'] ? $p['sound'] : __( 'Choose the sound in the panel.', 'blocklify-ai' ) ), 's', true, '0' ), '20px' ) : $html;
 
 			return $html ? $narrow( ( $p['label'] ? $t->text( $p['label'], 'm', $center, '8px', 'heading' ) : '' ) . $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
@@ -285,6 +291,26 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 
 			return Blocks::group( Extra::markup( $p['kind'], $data ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'heading' ) ) ) ) );
 
+		case 'way':
+			$t->part();
+
+			return Blocks::group( Blocks::block( 'blocklify-ai/way', array_filter( array( 'textAlign' => true === $aside ? 'center' : ( $aside ? 'right' : '' ) ) ) ), ( $own ? array( 'className' => $own ) : array() ) + array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => $under ) ), 'color' => array( 'text' => $t->ink( 'text' ) ) ) ) );
+
+		case 'window':
+		case 'formwindow':
+			$t->part();
+			$words = $t->title( $p['label'], 's', 2, false, $p['text'] || 'formwindow' === $p['kind'] ? '10px' : '0' ) . $t->text( $p['text'], 'm', false, 'formwindow' === $p['kind'] ? '20px' : '0' );
+
+			if ( 'formwindow' === $p['kind'] ) {
+				$words .= Blocks::group( \Blocklify\Forms\Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ), array( 'style' => array( 'color' => array( 'text' => $t->color( 'heading' ) ) ) ) );
+			}
+			if ( '' === trim( $words ) || '' === trim( $p['opener'] ) ) {
+				return '';
+			}
+			$html = Blocks::block( 'blocklify-ai/window', array_filter( array( 'name' => trim( preg_replace( '/\{\{.*?\}\}/', '', Library::plain( $p['label'] ) ) ), 'shown' => Library::is_marked() ) ), trim( $t->buttons( array( 'button' => $p['opener'], 'button_url' => '#' ), $aside, '0' ) . $t->filled( $words, 'clamp(22px,4vw,36px)' ) ) );
+
+			return $html . ( $gap ? Blocks::space( $gap ) : '' );
+
 		case 'line':
 			return Blocks::line( $t->color( 'line' ) );
 
@@ -419,6 +445,11 @@ return array(
 				__( 'Countdown to a day', 'blocklify-ai' ),
 				__( 'For an opening, an event or a wedding.', 'blocklify-ai' ),
 				array( 'columns' => 'col1', 'align' => 'center', 'boxes' => array( $box( $p( 'title', 'We open soon', array( 'size' => 'large' ) ), $p( 'text', 'Say what begins on this day, and why people should be there.' ), $p( 'countdown', '', array( 'day' => gmdate( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ), 'finished' => 'We are open' ) ), $p( 'button', '', array( 'button' => 'Tell me when it starts', 'button_url' => 'page:contact' ) ) ) ) ),
+			),
+			'window'  => array(
+				__( 'Window with a form', 'blocklify-ai' ),
+				__( 'A few words and a button. The form opens over the page.', 'blocklify-ai' ),
+				array( 'columns' => 'col1', 'align' => 'center', 'boxes' => array( $box( $p( 'title', 'Ask us anything', array( 'size' => 'large' ) ), $p( 'text', 'Say what people can write to you about, and how fast you answer.' ), $p( 'formwindow', '', array( 'opener' => 'Write to us', 'label' => 'What can we do for you?' ) ) ) ) ),
 			),
 			'links'   => array(
 				__( 'Page of links', 'blocklify-ai' ),

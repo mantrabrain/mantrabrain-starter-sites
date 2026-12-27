@@ -107,7 +107,7 @@ final class Classes {
 					. '.bk-ba.bk-ba p{position:absolute;bottom:14px;left:14px;margin:0;padding:5px 13px;border-radius:99px;background:rgba(12,16,22,.74);color:#fff;font-weight:600;line-height:1.4}.bk-ba.bk-ba>:nth-child(2) p{left:auto;right:14px}'
 					. '.bk-ba::before,.bk-ba::after{content:"";position:absolute;z-index:2;left:var(--bk-at);transform:translate(-50%,-50%);top:50%;pointer-events:none}.bk-ba::before{width:3px;height:100%;background:#fff}.bk-ba::after{width:44px;height:44px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'none\' stroke=\'%23111\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpath d=\'m9 7-5 5 5 5M15 7l5 5-5 5\'/%3E%3C/svg%3E") center no-repeat;box-shadow:0 2px 14px rgba(0,0,0,.3)}'
 					. '.bk-ba.bk-ba>input{z-index:3;height:100%;padding:0;opacity:0;direction:ltr;cursor:ew-resize;touch-action:pan-y}.bk-ba:has(input:focus-visible){outline:3px solid var(--bk-primary,currentColor);outline-offset:3px}'
-					. '@media (scripting:none){.bk-ba.bk-ba{display:flex;gap:14px}.bk-ba>:nth-child(2){clip-path:none}.bk-ba::before,.bk-ba::after{display:none}}';
+					. '@media (forced-colors:active){.bk-ba::before,.bk-ba::after{forced-color-adjust:none;outline:1px solid #111}}@media (scripting:none){.bk-ba.bk-ba{display:flex;gap:14px}.bk-ba>:nth-child(2){clip-path:none}.bk-ba::before,.bk-ba::after{display:none}}';
 			} elseif ( 'bk-cats' === $class ) {
 				// Product categories of WooCommerce as pictures next to each other.
 				$css .= '.bk-cats ul.wc-block-product-categories-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:28px;margin:0;padding:0;list-style:none}.bk-cats li.wc-block-product-categories-list-item{margin:0}.bk-cats li a{display:grid;gap:12px;color:var(--bk-ink,inherit);font-weight:600;text-decoration:none}.bk-cats li a:hover{text-decoration:underline;text-underline-offset:.14em}.bk-cats .wc-block-product-categories-list-item__image{display:block;width:100%;max-width:none;margin:0;border:0;padding:0}.bk-cats .wc-block-product-categories-list-item__image img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--bk-radius,14px)}';
@@ -177,6 +177,25 @@ final class Classes {
 	}
 
 	/**
+	 * An icon to put into the page as it is, in the colour of the text.
+	 *
+	 * @param string $name
+	 * @param int    $size
+	 * @param string $fill
+	 * @return string
+	 */
+	public static function svg( $name, $size = 20, $fill = 'none' ) {
+		// The signs of lists and photos, so that the large file is not read for them.
+		$signs = array(
+			'arrow-left'  => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+			'arrow-right' => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+			'x'           => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+		);
+
+		return '<svg class="bk-sign is-' . $name . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="' . $fill . '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ( isset( $signs[ $name ] ) ? $signs[ $name ] : self::drawing( $name ) ) . '</svg>';
+	}
+
+	/**
 	 * An icon is a shape through which the colour of the text is seen. Only the icons of a page are sent with it.
 	 *
 	 * @param string $name Empty for what all of them share.
@@ -184,7 +203,7 @@ final class Classes {
 	 */
 	private static function icon( $name ) {
 		if ( '' === $name ) {
-			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}'
+			return '.bk-pic.bk-pic{display:grid;place-items:center;flex:none!important;width:auto!important;aspect-ratio:1;margin:0}.bk-pic::before{content:"";width:100%;height:100%;background:currentColor;-webkit-mask:var(--bk-i) center/contain no-repeat;mask:var(--bk-i) center/contain no-repeat}@media (forced-colors:active){.bk-pic::before{forced-color-adjust:none;background:CanvasText}}'
 				. '.bk-line>*{margin-top:0;margin-bottom:0}.bk-line>:is(.wp-block-group:has(>.bk-pic),.wp-block-buttons){flex:none}.bk-line>.bk-line{flex:1;min-width:0}';
 		}
 		if ( 'disc' === $name ) {

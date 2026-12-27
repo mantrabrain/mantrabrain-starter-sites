@@ -22,6 +22,8 @@ final class Canvas {
 	const TEMPLATE        = 'blocklify-canvas';
 	const SEO_TITLE       = '_blocklify_ai_seo_title';
 	const SEO_DESCRIPTION = '_blocklify_ai_seo_description';
+	const SEO_HIDE        = '_blocklify_ai_seo_hide';
+	const SEO_IMAGE       = '_blocklify_ai_seo_image';
 
 	/**
 	 * Hooks.
@@ -34,6 +36,15 @@ final class Canvas {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ), 5 );
 		add_action( 'wp_head', array( Meta::class, 'head' ), 1 );
+		Meta::hooks();
+
+		// OceanWP writes the title of the page above it once more.
+		add_filter(
+			'ocean_display_page_header',
+			static function ( $is_shown ) {
+				return $is_shown && ! self::is_canvas();
+			}
+		);
 		add_filter( 'render_block_core/post-content', array( __CLASS__, 'in_a_list' ), 10, 3 );
 	}
 

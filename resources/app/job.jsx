@@ -125,13 +125,20 @@ export const JobView = ( { job, onDone } ) => {
 				</details>
 			) }
 
+			{ done && ! isUndo && imported && <section className="bk-next">
+				<h2>{ __( 'Make it yours', 'blocklify-ai' ) }</h2>
+				<ul>{ [
+					job.result.customize && [ 'palette', __( 'Your name, logo and colours', 'blocklify-ai' ), __( 'Opens the settings of the theme.', 'blocklify-ai' ), job.result.customize ],
+					job.result.edit && [ 'pencil', __( 'Your own words', 'blocklify-ai' ), __( 'Opens the front page in the editor of WordPress.', 'blocklify-ai' ), job.result.edit ],
+					[ 'files', __( 'The other pages', 'blocklify-ai' ), __( 'Change what you need, delete what you do not.', 'blocklify-ai' ), boot.urls.pages ],
+				].filter( Boolean ).map( ( [ icon, title, text, url ] ) => <li key={ title }><a href={ url }><Icon name={ icon } size={ 20 } /><span><strong>{ title }</strong>{ text }</span><Icon name="chevron-right" size={ 16 } /></a></li> ) }</ul>
+			</section> }
+
 			<div className="bk-job__actions">
 				{ job.status === 'failed' && <Button kind="primary" icon="refresh-cw" onClick={ resume }>{ __( 'Continue', 'blocklify-ai' ) }</Button> }
 				{ ( job.status === 'failed' || job.status === 'running' ) && <Button onClick={ () => setStop( true ) }>{ __( 'Stop', 'blocklify-ai' ) }</Button> }
 				{ done && ! isUndo && <>
 					<Button kind="primary" icon="external-link" href={ job.result.url } target="_blank" rel="noreferrer">{ imported || job.result.front ? __( 'Look at the site', 'blocklify-ai' ) : __( 'Look at the pages', 'blocklify-ai' ) }</Button>
-					{ imported && job.result.edit && <Button href={ job.result.edit }>{ __( 'Open in the block editor', 'blocklify-ai' ) }</Button> }
-					{ imported && job.result.customize && <Button href={ job.result.customize }>{ __( 'Change the theme', 'blocklify-ai' ) }</Button> }
 					{ mine && <Button kind="ghost" icon="undo-2" onClick={ () => setUndo( true ) }>{ __( 'Undo', 'blocklify-ai' ) }</Button> }
 				</> }
 				{ done && isUndo && <Button icon="external-link" href={ boot.urls.home } target="_blank" rel="noreferrer">{ __( 'Look at the site', 'blocklify-ai' ) }</Button> }
@@ -149,7 +156,7 @@ export const JobScreen = () => {
 	useEffect( () => {
 		! job && go( '' );
 	}, [ job ] );
-	return job ? <main className="bk-page"><div className="bk-panel"><JobView job={ job } /></div></main> : null;
+	return job ? <div className="bk-page"><div className="bk-panel"><JobView job={ job } /></div></div> : null;
 };
 
 /* A line on the other screens while something runs or waits for an answer. */

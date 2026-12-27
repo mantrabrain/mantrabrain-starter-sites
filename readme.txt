@@ -35,13 +35,13 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 
 * Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
 * Draw your own layout: boxes beside and below each other, their widths pulled with the mouse or the arrow keys. Each box has its own colour, photo, line, shadow, height and corners, and can be a link as a whole.
-* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos and questions that open into the boxes, in any order.
+* Put titles, texts, photos, galleries, icons, buttons, lists, tables, notes, stars, bars, a countdown, a map, links to share the page, videos, sound, files to download, a before and after of two photos, questions that open, a window that a button opens (with words or a form) and the way to the page into the boxes, in any order.
 * Choose from more than 1,500 icons: search for a word, or look through eleven topics.
 * Give the look of a box a name. Change it once, and all boxes with this look change.
 * See the page as it looks on a computer, a tablet and a phone, or on a computer and a phone side by side while you type.
 * Click with the right button on anything to move, copy, change or remove it.
 * Find a word on all pages and replace it everywhere in one step.
-* Undo every step. Your work is saved while you go.
+* Undo every step. A button saves, and it says whether everything is saved.
 * Launch makes real pages of WordPress blocks. You can go on in the studio or in the block editor.
 * Header and footer from the studio, or those of your theme.
 * Menus in up to three levels: a list that opens, or a wide area with columns, a photo and a few words. Categories of the shop, trips and courses can fill in by themselves. On phones the menu becomes a list with a way back.
@@ -66,7 +66,7 @@ You like to work in the block editor? There is a group "Blocklify" at the top of
 
 * **To arrange:** section, opening, three cards, tabs, questions and answers, slider, steps, table.
 * **To show:** icon, icon with a text, price, large number, bar, stars, review, note, person, next step.
-* **What WordPress does not have:** form, list, countdown, map, links to share, contents of the page, and a block that shows a form of another plugin by its name.
+* **What WordPress does not have:** form, list, countdown, map, links to share, contents of the page, the way to the page (breadcrumbs), a window that a button opens, and a block that shows a form of another plugin by its name.
 * **Dynamic data:** in the settings of a paragraph, title, button or image you choose what it shows: phone, opening hours, title, date, author, photo or a custom field of the entry. In the toolbar, "Dynamic word" does the same for one word in a sentence.
 * **Entries of any kind:** articles, products, events or whatever your plugins add, with their fields.
 
@@ -93,6 +93,22 @@ News, an offer or a sign-up as a bar or a small window, on the pages and days yo
 = Fast for visitors =
 
 The sections, forms, lists and articles load no script of this plugin. Only an announcement, a countdown and a before and after of two photos bring a few lines of their own, on the pages where they show. The fonts are on your own site, and nothing is fetched from other servers unless you add a video, or a visitor opens a map. A site that uses only the importer gets nothing at all.
+
+= Found by search engines =
+
+* Title, description and share picture for each page, with a preview of the search result and of the card networks show. The AI can write the words.
+* Structured data about your business, each page, article and entry, and the way to it. Canonical addresses and one main heading on each page.
+* Keep a page out of search results and out of the sitemap with one switch.
+* The studio says what is missing, such as a page without a description, two pages with the same title, or a site that asks search engines to stay away.
+* With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, that plugin writes these things and Blocklify stays out of its way. Yoast SEO and Rank Math receive the titles and descriptions of the studio.
+
+= Usable for everybody =
+
+* Menus, tabs, questions, sliders and windows work with the keyboard, with a visible frame around the place. A link skips the menu.
+* Forms say what is missing, next to the question and aloud.
+* The studio warns of colours that are hard to read, photos without a description, and links with one name that lead to different places.
+* Movement stops for people who have switched it off, and the high contrast of Windows keeps icons and buttons visible.
+* There is no "accessibility widget" that lies over the page: the pages themselves are made well.
 
 = Nothing to be afraid of =
 
@@ -173,11 +189,11 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 * Icons, the plain lines of tables, and what moves under the mouse. Tabs become questions that open below each other.
 * Rules about when a section is shown. Without the plugin everybody sees it.
 * Dynamic data: a word keeps what it said when you wrote it, and a whole text or picture that is filled in stays empty.
-* A countdown leaves its day, a map a link, and a before and after two photos beside each other. Links to share, the contents of the page and forms of other plugins are gone.
+* A countdown leaves its day, a map a link, and a before and after two photos beside each other. What stood in a window stands below its button. Links to share, the contents of the page, the way to it and forms of other plugins are gone.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
-* Titles and descriptions for search engines that you wrote in the studio.
+* Titles, descriptions and share pictures that you wrote or chose in the studio, and which pages are kept out of search results. With Yoast SEO or Rank Math their titles and descriptions stay.
 
 When you switch the plugin on again, everything is back.
 

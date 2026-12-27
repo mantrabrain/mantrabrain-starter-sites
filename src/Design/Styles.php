@@ -399,7 +399,9 @@ final class Styles {
 	 */
 	private static function type_css( $styles ) {
 		$styles += self::defaults();
-		$css     = '';
+		$css     = '@media (forced-colors:active){.bk-section .wp-block-button__link{border:1px solid}}'
+			// Some themes take the line away from buttons, or give one to every photo with round corners.
+			. '.bk-section .wp-block-button__link.has-border-color{border-style:solid}.bk-section .has-custom-border img:where(:not([style*=border-width],[style*=border-top],[style*=border-bottom])){border-width:0}';
 
 		if ( 100 !== $styles['title_scale'] ) {
 			$f    = $styles['title_scale'] / 100;
@@ -467,6 +469,10 @@ final class Styles {
 	 * @return string
 	 */
 	private static function trust_css() {
+		// A picture does not know the colours of the page.
+		$now = apply_filters( 'blocklify_ai_current_styles', is_array( \Blocklify\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
+		$ink = isset( $now['colors']['ink'] ) ? $now['colors']['ink'] : '#10131a';
+
 		return '.bk-section .bk-logo{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;text-align:center}'
 			. '.bk-section .bk-logo img{width:auto;height:auto;max-width:170px;max-height:56px;object-fit:contain}'
 			. '.bk-section .bk-logo-rows.wp-block-group{gap:20px}.bk-section .bk-logo-rows>*{margin:0}@media (max-width:781px){.bk-section .bk-logo-rows.wp-block-group{gap:12px;grid-template-columns:1fr 1fr}.bk-section .bk-logo-rows>.wp-block-group{padding:18px 10px!important}}.bk-section .bk-logos.wp-block-group{gap:18px clamp(28px,5vw,64px)}.bk-section .bk-logos .bk-logo{opacity:.82}'
@@ -480,8 +486,8 @@ final class Styles {
 			. '@supports not selector(::scroll-button(right)){.bk-section .bk-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.bk-section .bk-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}}'
 			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.bk-section .bk-slide{anchor-name:--bk-slide;anchor-scope:--bk-slide}'
 			. '.bk-section .bk-slide::scroll-button(*){position:absolute;position-anchor:--bk-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--bk-base,#fff);color:var(--bk-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
-			. '.bk-section .bk-slide::scroll-button(inline-start){content:"\\2190"/"' . esc_attr( _x( 'Back', 'slider', 'blocklify-ai' ) ) . '";left:calc(anchor(left) - 12px)}'
-			. '.bk-section .bk-slide::scroll-button(inline-end){content:"\\2192"/"' . esc_attr( _x( 'Further', 'slider', 'blocklify-ai' ) ) . '";right:calc(anchor(right) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'blocklify-ai' ) ) . '";left:calc(anchor(left) - 12px)}'
+			. '.bk-section .bk-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'blocklify-ai' ) ) . '";right:calc(anchor(right) - 12px)}'
 			. '.bk-section .bk-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
 			. '.bk-section .bk-slide::scroll-button(*):focus-visible{outline:2px solid var(--bk-primary,#1f5eff);outline-offset:3px}}'
 			. '.bk-section .bk-time{position:relative}.bk-section .bk-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--bk-primary,#1f5eff);border:3px solid var(--bk-base,#fff)}'

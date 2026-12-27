@@ -8,6 +8,7 @@
 .bk-list ul{list-style:none}
 .bk-list li::before,.bk-list li::marker{content:none}
 .bk-list :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--h);outline-offset:2px}
+.bk-sign{display:block;flex:none}[dir=rtl] .bk-sign:is(.is-arrow-left,.is-arrow-right){transform:scaleX(-1)}
 .bk-hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .bk-entries.is-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(min(100%,240px),(100% - (var(--n) - 1)*28px)/var(--n)),1fr));gap:36px 28px}

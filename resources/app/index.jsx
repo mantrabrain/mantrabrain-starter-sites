@@ -92,14 +92,14 @@ const App = () => {
 	return (
 		<div className={ cx( 'bk-app', full && 'is-full' ) }>
 			{ ! full && (
-				<header className="bk-top">
+				<div className="bk-top">
 					<a className="bk-top__name" href="#/"><Logo />Blocklify AI</a>
 					<nav aria-label={ __( 'Blocklify AI', 'blocklify-ai' ) }>
 						{ tabs.filter( allowed ).map( ( [ id, name ] ) => (
 							<a key={ id } href={ '#/' + id } aria-current={ screen === id ? 'page' : undefined }>{ name }{ id === 'messages' && unread > 0 && <b className="bk-count"><span aria-hidden="true">{ unread > 99 ? '99+' : unread }</span><span className="screen-reader-text">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'blocklify-ai' ), unread ) }</span></b> }</a>
 						) ) }
 					</nav>
-				</header>
+				</div>
 			) }
 			{ ! full && screen !== 'job' && <JobBar /> }
 			<Guard key={ screen + ( full ? rest[ 0 ] : '' ) }>{ closed

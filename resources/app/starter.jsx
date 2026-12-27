@@ -1,7 +1,7 @@
 /* Starter sites: find one, look at it, choose what to take, import. */
 import { useState, useEffect } from '@wordpress/element';
 import { __, sprintf, boot, api, useStore, go, previewUrl, typeNames } from './core.js';
-import { Button, Icon, Badge, Notice, Empty, Dialog, Toggle, Spinner, Mini, cx } from './ui.jsx';
+import { Button, Icon, Notice, Badge, Empty, Dialog, Toggle, Spinner, Mini, cx } from './ui.jsx';
 import { startJob } from './job.jsx';
 import { countNames } from './screens.jsx';
 
@@ -53,11 +53,11 @@ export const Starter = ( { args } ) => {
 	);
 
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div><h1>{ __( 'Starter sites', 'blocklify-ai' ) }</h1><p>{ boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Whole websites to start from. The ones for %s come first.', 'blocklify-ai' ), boot.theme.name ) : __( 'Whole websites to start from. The designs for every theme work with yours.', 'blocklify-ai' ) }</p></div>
 				<Button icon="refresh-cw" busy={ busy && !! list } onClick={ () => load( true ) }>{ __( 'Look for new ones', 'blocklify-ai' ) }</Button>
-			</header>
+			</div>
 
 			<div className="bk-filter" role="search">
 				<div className="bk-search"><Icon name="search" /><input type="search" value={ find } onChange={ ( e ) => setFind( e.target.value ) } placeholder={ __( 'Restaurant, shop, travel …', 'blocklify-ai' ) } aria-label={ __( 'Search starter sites', 'blocklify-ai' ) } /></div>
@@ -99,7 +99,7 @@ export const Starter = ( { args } ) => {
 				) ) }
 			</div>
 			{ open && ( open.kind === 'kit' ? <KitDialog site={ open } /> : <PackDialog site={ open } onChange={ change } reload={ load } /> ) }
-		</main>
+		</div>
 	);
 };
 
@@ -149,6 +149,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 	const [ chosen, setChosen ] = useState( { pages: true, posts: true, other: true, media: true, menus: true, design: true, widgets: true, identity: !! boot.import.identity } );
 	const [ clean, setClean ] = useState( !! boot.import.clean );
 	const [ working, setWorking ] = useState( '' );
+	const [ without, setWithout ] = useState( [] );
 	const usable = site.fits_theme && ! site.locked && boot.can.import;
 
 	const inspect = async () => {
@@ -164,20 +165,6 @@ const PackDialog = ( { site, onChange, reload } ) => {
 		usable && inspect();
 	}, [ site.id, usable ] );
 
-	const plugin = async ( slug ) => {
-		setWorking( slug );
-		setError( '' );
-		try {
-			const { plugins } = await api( 'POST', '/plugins', { site: site.id, slug } );
-			onChange( { ...site, plugins } );
-			setWorking( '' );
-			return plugins;
-		} catch ( e ) {
-			setError( e.message );
-			setWorking( '' );
-			return null;
-		}
-	};
 	const theme = async () => {
 		setWorking( 'theme' );
 		setError( '' );
@@ -189,12 +176,17 @@ const PackDialog = ( { site, onChange, reload } ) => {
 			setWorking( '' );
 		}
 	};
-	const missing = site.plugins.filter( ( p ) => p.status !== 'active' );
-	const blocked = missing.filter( ( p ) => p.required );
+	const missing = site.plugins.filter( ( p ) => p.status !== 'active' && ( p.required || ! without.includes( p.slug ) ) );
 	const start = async () => {
-		setWorking( 'start' );
 		setError( '' );
 		try {
+			// First the plugins, one after the other, so that their products, courses and forms have a place.
+			for ( const p of missing ) {
+				setWorking( p.slug );
+				const { plugins } = await api( 'POST', '/plugins', { site: site.id, slug: p.slug } );
+				onChange( { ...site, plugins } );
+			}
+			setWorking( 'start' );
 			await startJob( api( 'POST', '/import', { site: site.id, parts: chosen, clean: clean && earlier } ) );
 			go( 'job' );
 		} catch ( e ) {
@@ -203,7 +195,7 @@ const PackDialog = ( { site, onChange, reload } ) => {
 		}
 	};
 	const busy = job && [ 'running', 'failed' ].includes( job.status );
-	const steps = [ __( 'Look', 'blocklify-ai' ), __( 'Choose', 'blocklify-ai' ), __( 'Plugins', 'blocklify-ai' ), __( 'Confirm', 'blocklify-ai' ) ];
+	const steps = [ __( 'Look', 'blocklify-ai' ), __( 'Get ready', 'blocklify-ai' ), __( 'Import', 'blocklify-ai' ) ];
 	const count = ( name ) => info && info.counts[ name === 'pages' ? 'pages' : name ];
 
 	let footer;
@@ -219,10 +211,10 @@ const PackDialog = ( { site, onChange, reload } ) => {
 		</>;
 	} else {
 		footer = <>
-			{ step > 0 ? <Button icon="arrow-left" onClick={ () => setStep( step - 1 ) } disabled={ working === 'start' }>{ __( 'Back', 'blocklify-ai' ) }</Button> : site.preview_url && <Button icon="external-link" href={ site.preview_url } target="_blank" rel="noreferrer">{ __( 'Live demo', 'blocklify-ai' ) }</Button> }
-			{ step < 3
-				? <Button kind="primary" iconEnd="arrow-right" disabled={ ! usable || ! info || ( step === 2 && blocked.length > 0 ) || ( step === 1 && ! Object.values( chosen ).some( Boolean ) ) } onClick={ () => setStep( step + 1 ) }>{ step === 0 ? __( 'Import this site', 'blocklify-ai' ) : __( 'Next', 'blocklify-ai' ) }</Button>
-				: <Button kind="primary" icon="download" busy={ working === 'start' } disabled={ busy || blocked.length > 0 } onClick={ start }>{ __( 'Start the import', 'blocklify-ai' ) }</Button> }
+			{ step > 0 ? <Button icon="arrow-left" onClick={ () => setStep( step - 1 ) } disabled={ !! working }>{ __( 'Back', 'blocklify-ai' ) }</Button> : site.preview_url && <Button icon="external-link" href={ site.preview_url } target="_blank" rel="noreferrer">{ __( 'Live demo', 'blocklify-ai' ) }</Button> }
+			{ step < 1
+				? <Button kind="primary" iconEnd="arrow-right" disabled={ ! usable || ! info } onClick={ () => setStep( 1 ) }>{ __( 'Import this site', 'blocklify-ai' ) }</Button>
+				: <Button kind="primary" icon="download" busy={ !! working } disabled={ busy || ! Object.values( chosen ).some( Boolean ) } onClick={ start }>{ missing.length ? __( 'Set up the plugins and import', 'blocklify-ai' ) : __( 'Start the import', 'blocklify-ai' ) }</Button> }
 		</>;
 	}
 
@@ -251,55 +243,34 @@ const PackDialog = ( { site, onChange, reload } ) => {
 				</div>
 			) }
 
-			{ step === 1 && (
-				<div className="bk-choose">
-					<h3>{ __( 'What do you want to have?', 'blocklify-ai' ) }</h3>
-					{ Object.entries( parts ).filter( ( [ k ] ) => ! [ 'pages', 'posts', 'other', 'media' ].includes( k ) || count( k ) ).map( ( [ k, [ label, help ] ] ) => (
-						<Toggle key={ k } label={ count( k ) ? `${ label } (${ count( k ) })` : label } help={ help } checked={ chosen[ k ] } onChange={ ( v ) => setChosen( { ...chosen, [ k ]: v } ) } />
-					) ) }
-					{ ( earlier || older ) && <h3>{ __( 'And what is already here?', 'blocklify-ai' ) }</h3> }
-					{ older && <Notice action={ <Button small href={ boot.urls.pages } target="_blank" rel="noreferrer">{ __( 'See the pages', 'blocklify-ai' ) }</Button> }>{ __( 'The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them.', 'blocklify-ai' ) }</Notice> }
-					{ earlier && <Toggle label={ __( 'Remove demo content of earlier imports', 'blocklify-ai' ) } help={ __( 'Your own pages and posts are never removed, and neither is demo content you have changed.', 'blocklify-ai' ) } checked={ clean } onChange={ setClean } /> }
-				</div>
-			) }
+			{ step === 1 && <div className="bk-prep">
+				<ul className="bk-will">
+					<li><Icon name="shield-check" /><span><strong>{ __( 'Nothing of yours is lost', 'blocklify-ai' ) }</strong>{ __( 'Your pages, posts and images stay. Menus, widgets and design settings are saved first, and one click takes everything back.', 'blocklify-ai' ) }</span></li>
+					{ chosen.design && <li><Icon name="palette" /><span><strong>{ __( 'Your site will look like the demo', 'blocklify-ai' ) }</strong>{ __( 'It gets the front page and the design of the demo.', 'blocklify-ai' ) }</span></li> }
+				</ul>
 
-			{ step === 2 && (
-				<div className="bk-choose">
-					<h3>{ __( 'Plugins this site needs', 'blocklify-ai' ) }</h3>
-					{ ! site.plugins.length && <Notice kind="success">{ __( 'None. You can go on.', 'blocklify-ai' ) }</Notice> }
-					<ul className="bk-plugins">
-						{ site.plugins.map( ( p ) => (
-							<li key={ p.slug }>
-								<Icon name="plug" />
-								<span><strong>{ p.name }</strong><small>{ p.required ? __( 'Needed for some of the content', 'blocklify-ai' ) : __( 'Recommended', 'blocklify-ai' ) }</small></span>
-								{ p.status === 'active' ? <Badge kind="good">{ __( 'Active', 'blocklify-ai' ) }</Badge> : <Button small busy={ working === p.slug } disabled={ !! working } onClick={ () => plugin( p.slug ) }>{ p.status === 'installed' ? __( 'Activate', 'blocklify-ai' ) : __( 'Install', 'blocklify-ai' ) }</Button> }
-							</li>
-						) ) }
-					</ul>
-					{ missing.length > 1 && <Button busy={ !! working } onClick={ async () => {
-						for ( const p of missing ) {
-							if ( ! await plugin( p.slug ) ) {
-								break;
-							}
-						}
-					} }>{ __( 'Set up all of them', 'blocklify-ai' ) }</Button> }
-					{ blocked.length > 0 && <p className="bk-muted">{ __( 'Without the needed plugins, their products, courses or forms could not be imported.', 'blocklify-ai' ) }</p> }
-				</div>
-			) }
+				{ site.plugins.length > 0 && <section>
+					<h3>{ __( 'Plugins', 'blocklify-ai' ) }</h3>
+					<ul className="bk-plugins">{ site.plugins.map( ( p ) => <li key={ p.slug }>
+						<Icon name="plug" />
+						<span><strong>{ p.name }</strong><small>{ p.required ? __( 'Needed for some of the content', 'blocklify-ai' ) : __( 'Recommended', 'blocklify-ai' ) }</small></span>
+						{ p.status === 'active' ? <Badge kind="good">{ __( 'Active', 'blocklify-ai' ) }</Badge>
+							: working === p.slug ? <span className="bk-plugins__now" role="status"><Spinner size={ 16 } />{ p.status === 'installed' ? __( 'Is being activated', 'blocklify-ai' ) : __( 'Is being installed', 'blocklify-ai' ) }</span>
+								: p.required ? <Badge>{ p.status === 'installed' ? __( 'Will be activated', 'blocklify-ai' ) : __( 'Will be installed', 'blocklify-ai' ) }</Badge>
+									: <Toggle label={ __( 'Install it, too', 'blocklify-ai' ) } checked={ ! without.includes( p.slug ) } disabled={ !! working } onChange={ ( v ) => setWithout( v ? without.filter( ( x ) => x !== p.slug ) : [ ...without, p.slug ] ) } /> }
+					</li> ) }</ul>
+				</section> }
 
-			{ step === 3 && (
-				<div className="bk-choose">
-					<h3>{ __( 'This is going to happen', 'blocklify-ai' ) }</h3>
-					<ul className="bk-will">
-						<li><Icon name="shield-check" />{ __( 'Your present menus, widgets and design settings are saved, so that you can go back.', 'blocklify-ai' ) }</li>
-						<li><Icon name="check" />{ sprintf( /* translators: %s: list, for example "Pages, Images, Menus" */ __( 'These are added: %s.', 'blocklify-ai' ), Object.keys( parts ).filter( ( k ) => chosen[ k ] ).map( ( k ) => parts[ k ][ 0 ] ).join( ', ' ) ) }</li>
-						{ chosen.design && <li><Icon name="palette" />{ __( 'The front page and the design of your site change to those of the demo.', 'blocklify-ai' ) }</li> }
-						{ clean && earlier && <li><Icon name="trash-2" />{ __( 'Demo content of earlier imports is removed.', 'blocklify-ai' ) }</li> }
-						<li><Icon name="file-text" />{ __( 'Your own pages, posts and images stay as they are.', 'blocklify-ai' ) }</li>
-					</ul>
-					{ blocked.length > 0 && <Notice kind="warning" action={ <Button small onClick={ () => setStep( 2 ) }>{ __( 'Go back', 'blocklify-ai' ) }</Button> }>{ sprintf( __( 'Still needed: %s', 'blocklify-ai' ), blocked.map( ( p ) => p.name ).join( ', ' ) ) }</Notice> }
-				</div>
-			) }
+				<details className="bk-more bk-prep__parts">
+					<summary>{ Object.keys( parts ).filter( ( k ) => k !== 'identity' ).every( ( k ) => chosen[ k ] ) ? __( 'Everything is imported. Choose only some of it', 'blocklify-ai' ) : __( 'Only some of it is imported', 'blocklify-ai' ) }</summary>
+					<div className="bk-choose">{ Object.entries( parts ).filter( ( [ k ] ) => ! [ 'pages', 'posts', 'other', 'media' ].includes( k ) || count( k ) ).map( ( [ k, [ label, help ] ] ) => (
+						<Toggle key={ k } label={ count( k ) ? `${ label } (${ count( k ) })` : label } help={ help } checked={ chosen[ k ] } disabled={ !! working } onChange={ ( v ) => setChosen( { ...chosen, [ k ]: v } ) } />
+					) ) }</div>
+				</details>
+
+				{ older && <Notice action={ <Button small href={ boot.urls.pages } target="_blank" rel="noreferrer">{ __( 'See the pages', 'blocklify-ai' ) }</Button> }>{ __( 'The demo you imported with an earlier version of this plugin stays. Delete its pages yourself if you do not need them.', 'blocklify-ai' ) }</Notice> }
+				{ earlier && <Toggle label={ __( 'Remove demo content of earlier imports', 'blocklify-ai' ) } help={ __( 'Your own pages and posts are never removed, and neither is demo content you have changed.', 'blocklify-ai' ) } checked={ clean } disabled={ !! working } onChange={ setClean } /> }
+			</div> }
 		</Dialog>
 	);
 };

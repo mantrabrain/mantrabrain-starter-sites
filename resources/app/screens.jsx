@@ -98,14 +98,14 @@ export const Home = () => {
 	const { sites, history, ai, unread } = useStore();
 	const [ last, ...others ] = sites;
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div>
 					<h1>{ last ? __( 'Go on where you stopped', 'blocklify-ai' ) : __( 'Let’s make your website', 'blocklify-ai' ) }</h1>
 					<p>{ last ? __( 'Nothing on your live site changes until you press Launch.', 'blocklify-ai' ) : __( 'Three short steps, then you write directly on the page. Your live site stays as it is until you press Launch.', 'blocklify-ai' ) }</p>
 				</div>
 				{ last && <Button icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button> }
-			</header>
+			</div>
 
 			{ boot.renamed && <Notice>{ boot.renamed + ' ' + __( 'New is the studio, where you build whole websites with any theme. The demos of your theme are under Starter sites.', 'blocklify-ai' ) }</Notice> }
 			{ last ? ( <>
@@ -127,24 +127,24 @@ export const Home = () => {
 				</div>
 				<Card className="is-bare" title={ __( 'Start another one', 'blocklify-ai' ) }><Ways /></Card>
 			</> ) : <><Ways /><FirstDesigns /><Why /></> }
-		</main>
+		</div>
 	);
 };
 
 export const Websites = () => {
 	const { sites } = useStore();
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div><h1>{ __( 'My websites', 'blocklify-ai' ) }</h1><p>{ __( 'Everything you work on in the studio. You can keep several versions and launch the one you like.', 'blocklify-ai' ) }</p></div>
 				<Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'blocklify-ai' ) }</Button>
-			</header>
+			</div>
 			{ sites.length ? <div className="bk-sites">{ sites.map( ( s ) => <SiteCard key={ s.id } site={ s } /> ) }<a className="bk-sites__new" href="#/new"><Icon name="plus" size={ 22 } />{ __( 'New website', 'blocklify-ai' ) }</a></div> : (
 				<Empty icon="globe" title={ __( 'No website yet', 'blocklify-ai' ) } action={ <Button kind="primary" href="#/new">{ __( 'Make the first one', 'blocklify-ai' ) }</Button> }>
 					{ __( 'It takes three steps: the kind of business, your name, and a look.', 'blocklify-ai' ) }
 				</Empty>
 			) }
-		</main>
+		</div>
 	);
 };
 
@@ -196,11 +196,11 @@ export const History = () => {
 		update( await api( 'DELETE', '/history', { id } ) );
 	};
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div><h1>{ __( 'History', 'blocklify-ai' ) }</h1><p>{ __( 'Every import and every launch, with what it made. You can undo them. What you changed yourself afterwards stays.', 'blocklify-ai' ) }</p></div>
 				{ history.length > 0 && boot.can.import && <Button onClick={ () => setAsk( { all: true } ) }>{ __( 'Clear the list', 'blocklify-ai' ) }</Button> }
-			</header>
+			</div>
 			{ ! history.length && <Empty icon="history" title={ __( 'Nothing has happened yet', 'blocklify-ai' ) }>{ __( 'When you import a demo or launch a website, you see it here and can undo it.', 'blocklify-ai' ) }</Empty> }
 			{ history.length > 0 && <ul className="bk-log">
 				{ history.map( ( item ) => {
@@ -238,7 +238,7 @@ export const History = () => {
 					<p>{ __( 'All content stays on your site. But you cannot undo these imports and launches here any more.', 'blocklify-ai' ) }</p>
 				</Confirm>
 			) : <UndoDialog item={ ask } onClose={ () => setAsk( null ) } /> ) }
-		</main>
+		</div>
 	);
 };
 
@@ -297,14 +297,14 @@ export const Help = () => {
 	];
 	const keys = [ [ 'Ctrl / ⌘ + Z', __( 'Undo', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + Shift + Z', __( 'Redo', 'blocklify-ai' ) ], [ 'Esc', __( 'Leave a text, then the section', 'blocklify-ai' ) ], [ 'Alt + ↑ / ↓', __( 'Move the section', 'blocklify-ai' ) ], [ 'Ctrl / ⌘ + K', __( 'Search pages, sections, settings', 'blocklify-ai' ) ], [ '?', __( 'All keys, in the studio', 'blocklify-ai' ) ] ];
 	return (
-		<main className="bk-page">
-			<header className="bk-page__head">
+		<div className="bk-page">
+			<div className="bk-page__head">
 				<div><h1>{ __( 'Help', 'blocklify-ai' ) }</h1><p>{ __( 'Short answers to what people ask first.', 'blocklify-ai' ) }</p></div>
 				<Button href={ boot.urls.help } icon="circle-help" target="_blank" rel="noreferrer">{ __( 'Ask in the support forum', 'blocklify-ai' ) }</Button>
-			</header>
+			</div>
 			<Card title={ __( 'Questions', 'blocklify-ai' ) }><dl className="bk-help">{ topics.map( ( [ q, a ] ) => <div key={ q }><dt>{ q }</dt><dd>{ a }</dd></div> ) }</dl></Card>
 			<Card title={ __( 'Keys in the studio', 'blocklify-ai' ) }><dl className="bk-keytable">{ keys.map( ( [ k, t ] ) => <div key={ k }><dt><kbd>{ k }</kbd></dt><dd>{ t }</dd></div> ) }</dl></Card>
-		</main>
+		</div>
 	);
 };
 

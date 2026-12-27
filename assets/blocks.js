@@ -505,6 +505,34 @@
 		return el( Headings, { a: a } );
 	} );
 
+	small( 'way', function () {
+		return null;
+	}, function () {
+		return el( 'p', null, __( 'It fills itself in on every page. The front page does not show it.', 'blocklify-ai' ) );
+	} );
+
+	/* The first block is the button, the rest stands in the window. */
+	wp.blocks.registerBlockType( 'blocklify-ai/window', {
+		edit: function ( props ) {
+			var box = E.useBlockProps( { className: 'bk-window is-edited' } );
+			return el( Fragment, null,
+				el( E.InspectorControls, null, el( C.PanelBody, null,
+					text( __( 'Name of the window', 'blocklify-ai' ), props.attributes.name, function ( v ) {
+						props.setAttributes( { name: v } );
+					}, { help: __( 'Read aloud when it opens. Empty: the words on the button.', 'blocklify-ai' ) } )
+				) ),
+				el( 'div', E.useInnerBlocksProps( box, { template: [
+					[ 'core/buttons', { lock: { remove: true, move: true } }, [ [ 'core/button', { text: __( 'More about it', 'blocklify-ai' ) } ] ] ],
+					[ 'core/heading', { level: 3, placeholder: __( 'Title of the window', 'blocklify-ai' ) } ],
+					[ 'core/paragraph', { placeholder: __( 'What stands in the window. Put any block here, for example a form.', 'blocklify-ai' ) } ],
+				] } ) )
+			);
+		},
+		save: function () {
+			return el( E.InnerBlocks.Content );
+		},
+	} );
+
 	small( 'plugin', function () {
 		return null;
 	}, function ( a, set ) {
@@ -520,7 +548,7 @@
 
 	var RULE = /(?:^|\s)bk-(?:from-\d{8}|until-\d{8}|days-\d{1,7}|who-(?:in|out))(?=\s|$)/g;
 	/* Blocks that can be shown only at some times or to some people. */
-	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'blocklify-ai/countdown', 'blocklify-ai/map', 'blocklify-ai/share', 'blocklify-ai/contents', 'blocklify-ai/form', 'blocklify-ai/list' ];
+	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'blocklify-ai/countdown', 'blocklify-ai/map', 'blocklify-ai/share', 'blocklify-ai/contents', 'blocklify-ai/way', 'blocklify-ai/window', 'blocklify-ai/form', 'blocklify-ai/list' ];
 	var read = function ( name ) {
 		var when = {};
 		( String( name || '' ).match( RULE ) || [] ).forEach( function ( one ) {

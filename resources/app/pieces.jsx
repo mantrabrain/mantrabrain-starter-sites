@@ -2,7 +2,7 @@
 import { __, boot, sectionBySlug, clone } from './core.js';
 import { Dialog, Icon } from './ui.jsx';
 
-export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', sound: 'music', download: 'file-down', compare: 'square-split-horizontal', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
+export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', sound: 'music', download: 'file-down', compare: 'square-split-horizontal', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', way: 'chevrons-right', window: 'app-window-mac', formwindow: 'app-window-mac', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
 	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
 
 const starts = {
@@ -25,6 +25,8 @@ const starts = {
 	countdown: { label: 'Until we open', day: new Date( Date.now() + 30 * 864e5 ).toISOString().slice( 0, 10 ) },
 	map: { place: '{address}' },
 	share: { label: 'Tell others' },
+	window: { opener: 'More about it', label: 'What stands in the window', text: 'Write here what only some people want to know.' },
+	formwindow: { opener: 'Write to us', label: 'What can we do for you?', text: '' },
 	answer: { question: 'A question people ask', text: 'The answer in two or three sentences.' },
 	person: { label: 'Your name', need: true },
 	mail: { label: 'Your email', need: true },
@@ -65,7 +67,7 @@ export const withSpans = ( data, change = {} ) => {
 
 /* An empty entry of a list. */
 export const blank = ( fields ) => Object.fromEntries( Object.entries( fields ).map( ( [ k, f ] ) => [ k, f.type === 'items' ? [] : f.default ?? '' ] ) );
-export const newPiece = ( fields, kind ) => ( { ...blank( fields ), ...( kind === 'form' ? ownStart( fields ) : starts[ kind ] || {} ), kind } );
+export const newPiece = ( fields, kind ) => ( { ...blank( fields ), ...( [ 'form', 'formwindow' ].includes( kind ) ? ownStart( fields ) : {} ), ...( starts[ kind ] || {} ), kind } );
 
 /* The fields that stand behind a path such as boxes.0.pieces: null when it is no list. */
 export const listAt = ( slug, path ) => {

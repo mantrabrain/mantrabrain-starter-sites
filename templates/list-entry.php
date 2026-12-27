@@ -47,7 +47,7 @@ $blocklify_ai_aside  = $blocklify_ai_links || $blocklify_ai_ask;
 ?>
 <article <?php post_class( 'bk-one__in' ); ?>>
 	<?php if ( $blocklify_ai_back ) : ?>
-		<p class="bk-one__path"><a href="<?php echo esc_url( $blocklify_ai_back ); ?>"><span aria-hidden="true">←</span> <?php echo esc_html( $blocklify_ai_list['many'] ); ?></a></p>
+		<p class="bk-one__path"><a href="<?php echo esc_url( $blocklify_ai_back ); ?>"><?php echo \Blocklify\Design\Classes::svg( 'arrow-left', 17 ); // phpcs:ignore WordPress.Security.EscapeOutput -- A drawing of ours. ?><?php echo esc_html( $blocklify_ai_list['many'] ); ?></a></p>
 	<?php endif; ?>
 	<header class="bk-one__top">
 		<div>

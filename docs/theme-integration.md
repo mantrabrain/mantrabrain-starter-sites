@@ -205,6 +205,7 @@ Filters:
 | `blocklify_ai_share_links` | Links to share an article, and its id |
 | `blocklify_ai_has_seo_plugin` | Whether another plugin writes the data for search engines |
 | `blocklify_ai_structured_data` | Data of an article for search engines |
+| `blocklify_ai_way` | Steps of the breadcrumbs, from the front page to the page that is shown |
 | `blocklify_ai_list_kinds` | Ready-made kinds of lists |
 | `blocklify_ai_list_schema` | Data of an entry for search engines, the post, the list |
 

@@ -1,5 +1,7 @@
 /* Made by resources/build.mjs from Lucide (ISC License, https://lucide.dev). */
 export default {
+	'app-window-mac': '<rect width="20" height="16" x="2" y="4" rx="2" /><path d="M6 8h.01" /><path d="M10 8h.01" /><path d="M14 8h.01" />',
+	'chevrons-right': '<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />',
 	'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
 	'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
 	'arrow-up': '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',

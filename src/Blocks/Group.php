@@ -62,6 +62,8 @@ final class Group {
 		'map'       => 'map-pin',
 		'share'     => 'share-2',
 		'contents'  => 'table-of-contents',
+		'way'       => 'chevrons-right',
+		'window'    => 'app-window-mac',
 		'plugin'    => 'plug',
 		'text'      => 'database',
 		'photo'     => 'image',
