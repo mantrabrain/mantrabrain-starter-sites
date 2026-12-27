@@ -339,6 +339,7 @@ Icons: [Lucide](https://lucide.dev), ISC License.
 * New: one section on several pages, sections for some days or for people who are logged in, and named looks for boxes.
 * New: a layout you draw yourself, with boxes of any width, icons, photos, questions that open and effects under the mouse.
 * New: header, footer and design for the whole site.
+* New: plugins that delay or join scripts leave the draft in the studio alone.
 * New: a change that visitors see on many pages clears the cache of eleven known cache plugins.
 * New: menus with lists and wide areas below an entry, made for phones, too.
 * New: a header without a ground above a photo. It gets its ground while people scroll, without a script, and on pages where its words could not be read.

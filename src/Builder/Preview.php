@@ -242,9 +242,14 @@ final class Preview {
 			\Blocklify\News\Examples::start();
 		}
 
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true );
+		// Plugins that put files together or delay scripts leave the draft alone: it changes all the time.
+		foreach ( array( 'DONOTCACHEPAGE', 'DONOTMINIFY', 'DONOTROCKETOPTIMIZE' ) as $name ) {
+			if ( ! defined( $name ) ) {
+				define( $name, true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- Names that cache plugins read.
+			}
 		}
+		add_filter( 'autoptimize_filter_noptimize', '__return_true' );
+		do_action( 'litespeed_disable_all', 'preview of a draft' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A hook of LiteSpeed Cache.
 		nocache_headers();
 
 		add_filter( 'show_admin_bar', '__return_false' );
