@@ -13,9 +13,18 @@ export const drive = async () => {
 	}
 	running = true;
 	let misses = 0;
+	let at = '';
+	let since = Date.now();
 	while ( store.job && store.job.status === 'running' ) {
 		try {
-			update( await api( 'POST', '/job/advance' ) );
+			const data = await api( 'POST', '/job/advance' );
+			const now = data.job && [ data.job.id, data.job.progress, data.job.done, data.job.steps.findIndex( ( x ) => x.state === 'running' ) ].join();
+			if ( now !== at ) {
+				at = now;
+				since = Date.now();
+			}
+			// After a restart of the server the job is still locked for up to three minutes.
+			update( data.job ? { ...data, job: { ...data.job, still: Date.now() - since > 20000 } } : data );
 			misses = 0;
 		} catch ( e ) {
 			// A short break in the connection is no reason to give up; the server goes on where it was.
@@ -113,6 +122,7 @@ export const JobView = ( { job, onDone } ) => {
 			</> }
 
 			{ job.status === 'running' && ! job.lost && <p className="bk-job__hint">{ ! job.background ? __( 'Keep this page open until it is done.', 'blocklify-ai' ) : __( 'You can close this page. The work goes on in the background and you find it here again.', 'blocklify-ai' ) }</p> }
+			{ job.status === 'running' && job.still && ! job.lost && <Notice>{ __( 'The server needs longer for this step. If it was restarted in between, the work goes on by itself within three minutes. Nothing is lost.', 'blocklify-ai' ) }</Notice> }
 			{ job.lost && <Notice kind="warning" action={ <Button small onClick={ resume }>{ __( 'Try again', 'blocklify-ai' ) }</Button> }>{ job.lost }</Notice> }
 			{ job.error && <Notice kind="error">{ job.error }</Notice> }
 			{ error && <Notice kind="error">{ error }</Notice> }
