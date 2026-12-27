@@ -62,6 +62,13 @@ final class Guard {
 
 		wp_enqueue_script( self::SCRIPT, 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'strategy' => 'defer', 'in_footer' => true ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters -- Their address has no version.
 
+		static $is_fitted = false;
+		if ( ! $is_fitted ) {
+			$is_fitted = true;
+			// Their wide box needs 300 pixels. Small phones and narrow columns get the small one.
+			wp_add_inline_script( self::SCRIPT, 'document.querySelectorAll(".cf-turnstile").forEach(function(e){if((e.offsetWidth||innerWidth-80)<300)e.dataset.size="compact"})', 'before' );
+		}
+
 		return '<div class="cf-turnstile" data-sitekey="' . esc_attr( $key ) . '" data-size="flexible" data-theme="' . ( $is_dark ? 'dark' : 'light' ) . '"></div>'
 			. '<noscript><p class="bk-form__note">' . esc_html__( 'Please switch on JavaScript to send this form.', 'blocklify-ai' ) . '</p></noscript>';
 	}

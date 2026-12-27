@@ -1,7 +1,7 @@
 # Blocklify AI and other builders
 
 For decisions about what to build next, and for honest answers to users. As of December 2026. What we say about others comes from
-their own pages and from reviews, linked below. We have measured one page against Elementor ourselves, with the limits given there.
+their own pages and from reviews, linked below. We have measured two pages against Elementor ourselves, with the limits given there.
 Do not use this page as advertising.
 
 ## The difference in one sentence
@@ -65,7 +65,7 @@ We have not checked every add-on, so do not say "the only one" in public.
 - Moving in from five other builders and keeping the addresses.
 - Ready websites whose forms ask what this kind of business has to know.
 
-## One page, measured
+## Two pages, measured
 
 December 2026. The same words, photo, icons, tabs and questions, built with Blocklify AI 2.0.0 and with Elementor 4.4.4 (free, its
 classic widgets), in the theme Agency Ecommerce. A window of 390 pixels, slow 4G, processor slowed four times, four runs each.
@@ -79,7 +79,19 @@ Sizes are packed with gzip. "Empty" is the theme with one line of text.
 | Elements in the page | 203 | 284 | 345 |
 | Largest part shown after about | 4.8 s | 5.1 s | 5.6 s |
 
-What this does not say: it is one page on a local server without a cache, and most of the time belongs to the theme. Pages with
+A second page, on another day and without a theme around it: the front page of the ready restaurant website with its seven photos, and
+the same words and photos put together in Elementor 4.4.4 with containers, on the same site. Not packed, two runs with the same result.
+
+| | Blocklify AI | Elementor |
+| --- | --- | --- |
+| Requests | 10 | 29 |
+| Sent in all | 801 KB | 1,230 KB |
+| Files with scripts | 0 | 9 |
+| Largest part shown after about | 1.9 s | 2.9 s |
+
+The Elementor page was built by us, quickly and without tuning, and shows four small photos more.
+
+What this does not say: these are two pages on a local server without a cache, and in the first table most of the time belongs to the theme. Pages with
 Elementor's newer elements, with other themes or with a cache can come out differently. Beaver Builder, Divi and Bricks were not
 measured.
 
