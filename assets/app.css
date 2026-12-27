@@ -406,7 +406,9 @@ body.bk-full #wpcontent{margin-inline-start:0}
 .bk-app input.bk-studio__title:hover{background:var(--hover)}
 .bk-saved{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);line-height:16px;color:var(--soft-ink);white-space:nowrap}
 .bk-saved i{width:7px;height:7px;border-radius:50%;background:var(--accent)}.bk-saved:is(.is-saving,.is-waiting) i{background:var(--line-strong)}
+.bk-saved.is-waiting i{background:#d58a00}
 .bk-saved.is-failed{color:var(--bad)}
+.bk-studio__acts .bk-save{margin-inline-start:6px}
 .bk-studio__mid,.bk-studio__acts{display:flex;align-items:center;gap:4px}
 .bk-studio__acts{justify-content:flex-end}.bk-studio__acts>i{width:1px;height:22px;margin:0 6px;background:var(--line)}
 .bk-studio__acts .is-primary{margin-inline-start:6px;padding:0 18px}
@@ -650,6 +652,7 @@ body.bk-full #wpcontent{margin-inline-start:0}
 	.bk-studio__stage,.bk-assist{grid-area:2/2}
 	.bk-todo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 	.bk-studio__mid{display:none}.bk-studio__acts{margin-inline-start:auto}
+	.bk-studio__acts .bk-save{padding:0 11px}.bk-studio__acts .bk-save span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media (prefers-reduced-motion:reduce){
 	.bk-app *,.bk-dialog,.bk-toast{animation-duration:.01ms!important;transition-duration:.01ms!important}

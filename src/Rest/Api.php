@@ -20,6 +20,7 @@ use Blocklify\Builder\Reader;
 use Blocklify\Builder\Sites;
 use Blocklify\Builder\Share;
 use Blocklify\Builder\Versions;
+use Blocklify\Builder\Drafts;
 use Blocklify\Core\Access;
 use Blocklify\Core\History;
 use Blocklify\Core\Settings;
@@ -75,6 +76,8 @@ final class Api {
 			array( 'GET', '/sites/' . $id, 'site_get', 'build' ),
 			array( 'PUT', '/sites/' . $id, 'site_save', 'build' ),
 			array( 'DELETE', '/sites/' . $id, 'site_delete', 'build' ),
+			array( 'PUT', '/sites/' . $id . '/draft', 'draft_save', 'build' ),
+			array( 'DELETE', '/sites/' . $id . '/draft', 'draft_drop', 'build' ),
 			array( 'POST', '/sites/' . $id . '/copy', 'site_copy', 'build' ),
 			array( 'GET', '/sites/' . $id . '/plan', 'site_plan', 'build' ),
 			array( 'POST', '/sites/' . $id . '/launch', 'site_launch', 'build' ),
@@ -484,12 +487,47 @@ final class Api {
 	public static function site_get( $request ) {
 		$site = self::site( $request );
 
-		return is_wp_error( $site ) ? $site : self::answer( array( 'site' => self::with_state( $site ) ) );
+		if ( is_wp_error( $site ) ) {
+			return $site;
+		}
+
+		$draft = Drafts::get( $site['id'] );
+
+		return self::answer(
+			array(
+				'site'  => self::with_state( $site ),
+				'draft' => $draft ? array(
+					'site'  => self::with_state( $draft['site'] ),
+					'time'  => $draft['time'],
+					'older' => $draft['rev'] !== (int) $site['rev'],
+				) : null,
+			)
+		);
+	}
+
+	/**
+	 * What is changed in the studio and not saved yet.
+	 */
+	public static function draft_save( $request ) {
+		$input = (array) $request->get_json_params();
+		$done  = Sites::draft( $request['id'], isset( $input['site'] ) ? (array) $input['site'] : array(), isset( $input['rev'] ) ? (int) $input['rev'] : -1 );
+
+		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array( 'kept' => true ) );
+	}
+
+	public static function draft_drop( $request ) {
+		Drafts::drop( $request['id'] );
+
+		return self::answer( array( 'kept' => false ) );
 	}
 
 	public static function site_save( $request ) {
 		$input = (array) $request->get_json_params();
 		$site  = Sites::save( $request['id'], isset( $input['site'] ) ? (array) $input['site'] : array(), isset( $input['rev'] ) ? (int) $input['rev'] : -1 );
+
+		if ( ! is_wp_error( $site ) ) {
+			Drafts::drop( $site['id'] );
+		}
 
 		return is_wp_error( $site ) ? self::fail( $site ) : self::answer( array( 'rev' => $site['rev'], 'updated' => $site['updated'] ) );
 	}

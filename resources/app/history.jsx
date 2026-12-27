@@ -26,10 +26,7 @@ export const Versions = ( { doc, pageId, save, restore, onClose } ) => {
 		}
 	};
 	useEffect( () => {
-		load( async () => {
-			await save();
-			return api( 'GET', path );
-		} );
+		load( () => api( 'GET', path ) );
 	}, [] );
 	const keep = async ( e ) => {
 		e.preventDefault();

@@ -74,6 +74,8 @@ $smoke = new class() {
 		'GET /sites/*'            => 'build',
 		'PUT /sites/*'            => 'build',
 		'DELETE /sites/*'         => 'build',
+		'PUT /sites/*/draft'      => 'build',
+		'DELETE /sites/*/draft'   => 'build',
 		'POST /sites/*/copy'      => 'build',
 		'GET /sites/*/plan'       => 'build',
 		'POST /sites/*/launch'    => 'build',
@@ -146,7 +148,7 @@ $smoke = new class() {
 		$this->own = $this->options( true );
 		register_shutdown_function( array( $this, 'clean' ) );
 
-		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'ai', 'move', 'rest' ) as $part ) {
+		foreach ( array( 'sections', 'frames', 'kits', 'launch', 'keep', 'input', 'blocks', 'needs', 'safe', 'drafts', 'ai', 'move', 'rest' ) as $part ) {
 			if ( ! $parts || in_array( $part, $parts, true ) ) {
 				$before = count( $this->bad );
 				$text   = $this->$part();
@@ -659,6 +661,36 @@ $smoke = new class() {
 		null === $gone ? delete_option( 'blocklify_ai_lists_gone' ) : update_option( 'blocklify_ai_lists_gone', $gone );
 
 		return 'shortcodes, hidden text and samples';
+	}
+
+	/**
+	 * Nothing is saved without the button, and what is not saved is not lost.
+	 */
+	private function drafts() {
+		$ask  = function ( $method, $path, $data = array() ) {
+			return json_decode( wp_json_encode( $this->rest( $method, $path, $data )->get_data() ), true );
+		};
+		$site = $ask( 'POST', '/sites', array( 'title' => 'Smoke saved', 'pages' => array( array( 'title' => 'Home', 'home' => true, 'sections' => array() ) ) ) )['site'];
+		$path = '/sites/' . $site['id'];
+		$new  = array_merge( $site, array( 'title' => 'Smoke draft' ) );
+		$ask( 'PUT', $path . '/draft', array( 'site' => $new, 'rev' => $site['rev'] ) );
+		$now = $ask( 'GET', $path );
+		$this->check( 'Smoke saved' === $now['site']['title'] && $now['site']['rev'] === $site['rev'], 'What is not saved changes the website.' );
+		$this->check( isset( $now['draft']['site']['title'] ) && 'Smoke draft' === $now['draft']['site']['title'], 'What is not saved is lost.' );
+
+		$me = get_current_user_id();
+		wp_set_current_user( 0 );
+		$this->check( null === \Blocklify\Builder\Drafts::get( $site['id'] ), 'Somebody else gets the draft.' );
+		wp_set_current_user( $me );
+
+		$ask( 'PUT', $path, array( 'site' => $new, 'rev' => $site['rev'] ) );
+		$now = $ask( 'GET', $path );
+		$this->check( 'Smoke draft' === $now['site']['title'] && null === $now['draft'], 'A draft stays after saving.' );
+		$ask( 'PUT', $path . '/draft', array( 'site' => $new, 'rev' => $site['rev'] ) );
+		$ask( 'DELETE', $path );
+		$this->check( false === get_option( 'blocklify_ai_draft_' . $site['id'] ), 'A draft stays after its website.' );
+
+		return 'saved only by the button';
 	}
 
 	/**

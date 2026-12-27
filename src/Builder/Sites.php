@@ -391,6 +391,25 @@ final class Sites {
 	}
 
 	/**
+	 * Keep changes that are not saved yet beside the website.
+	 *
+	 * @param string $id
+	 * @param array  $input
+	 * @param int    $rev
+	 * @return true|\WP_Error
+	 */
+	public static function draft( $id, $input, $rev ) {
+		$old  = self::get( $id );
+		$many = self::too_many( $input );
+
+		if ( ! $old || $many ) {
+			return $many ? $many : new \WP_Error( 'no_site', __( 'This website is not here any more.', 'blocklify-ai' ), array( 'status' => 404 ) );
+		}
+
+		return Drafts::put( self::keep_css( self::clean( $input, $old ), $old ), $rev ) ? true : Settings::not_stored();
+	}
+
+	/**
 	 * Change what is stored of a website right now, for a launch that began with an earlier state of it.
 	 *
 	 * @param string   $id
@@ -533,6 +552,7 @@ final class Sites {
 					update_option( self::INDEX, $list, false );
 					delete_option( self::ITEM . $id );
 					Versions::forget( $id );
+					Drafts::forget( $id );
 					Share::forget( $id );
 				}
 			}

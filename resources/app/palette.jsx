@@ -71,7 +71,7 @@ const all = [
 		[ [ 'mod', 'J' ], __( 'Tell the assistant what should change', 'blocklify-ai' ) ],
 		[ [ 'mod', 'Z' ], __( 'Undo', 'blocklify-ai' ) ],
 		[ [ 'mod', 'shift', 'Z' ], __( 'Redo', 'blocklify-ai' ) ],
-		[ [ 'mod', 'S' ], __( 'Save now (it also saves by itself)', 'blocklify-ai' ) ],
+		[ [ 'mod', 'S' ], __( 'Save', 'blocklify-ai' ) ],
 		[ [ '?' ], __( 'This list', 'blocklify-ai' ) ],
 	] ],
 	[ __( 'With a section chosen', 'blocklify-ai' ), [

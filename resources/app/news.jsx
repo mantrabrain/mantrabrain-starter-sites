@@ -111,7 +111,7 @@ const ArticlesDialog = ( { doc, change, save, onClose } ) => {
 		save().then( ( ok ) => {
 			if ( ! off ) {
 				setFailed( ! ok );
-				setUrl( previewUrl( doc.id, '' ) + '&bk_view=' + view + '&t=' + Date.now() );
+				setUrl( previewUrl( doc.id, '' ) + '&bk_draft=1&bk_view=' + view + '&t=' + Date.now() );
 			}
 		} );
 		return () => {

@@ -126,7 +126,7 @@ final class Preview {
 			return '#bk-page:' . $page;
 		}
 
-		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) );
+		return Share::url( $page ) ? Share::url( $page ) : self::url( self::$site['id'], $page, array( 'bk_plain' => 1 ) + ( empty( $_GET['bk_draft'] ) ? array() : array( 'bk_draft' => 1 ) ) ) /* phpcs:ignore WordPress.Security.NonceVerification -- Checked in start(). */;
 	}
 
 	/**
@@ -197,6 +197,8 @@ final class Preview {
 			}
 		} else {
 			$site    = Sites::get( $id );
+			$draft   = $site && ! empty( $_GET['bk_draft'] ) ? Drafts::get( $id ) : null;
+			$site    = $draft ? $draft['site'] : $site;
 			$version = isset( $_GET['bk_version'] ) ? sanitize_key( $_GET['bk_version'] ) : '';
 
 			// A look at an earlier version.

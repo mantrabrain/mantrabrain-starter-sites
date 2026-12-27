@@ -50,7 +50,7 @@ Blocklify AI helps you get from an empty WordPress to a finished website. It was
 * Use one section on several pages. Write it once and it changes everywhere; a page can keep a title or a photo of its own.
 * Show a section only from one day to another, on some days of the week, or only to people who are logged in.
 * Let values fill themselves in: your phone number, the year, today's date.
-* Go back to earlier versions, and keep sections you like for other pages and websites.
+* Save when you are ready. What is not saved waits for you, even when the window closes. Go back to earlier versions, and keep sections you like for other pages and websites.
 
 = Show it before it is live =
 

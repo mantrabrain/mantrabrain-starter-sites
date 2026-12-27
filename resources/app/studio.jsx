@@ -1,6 +1,6 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
-import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf, knowFacts, factList } from './core.js';
+import { __, _n, sprintf, boot, api, update, store, useStore, go, ago, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf, knowFacts, factList } from './core.js';
 import { Button, Empty, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, toast, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
@@ -76,20 +76,40 @@ export const Studio = ( { args } ) => {
 	const [ loaded, setLoaded ] = useState( null );
 	const [ error, setError ] = useState( '' );
 	const [ turn, setTurn ] = useState( 0 );
+	const [ draft, setDraft ] = useState( null );
 	useEffect( () => {
 		setLoaded( null );
+		setDraft( null );
 		setError( '' );
-		api( 'GET', '/sites/' + args[ 0 ] ).then( ( d ) => setLoaded( { ...d.site, open: args[ 1 ] } ) ).catch( ( e ) => setError( e.message ) );
+		api( 'GET', '/sites/' + args[ 0 ] ).then( ( d ) => {
+			d.draft ? setDraft( d ) : setLoaded( { ...d.site, open: args[ 1 ] } );
+		} ).catch( ( e ) => setError( e.message ) );
 	}, [ args[ 0 ], turn ] );
 	if ( error ) {
 		return <div className="bk-create is-choice"><Notice kind="error">{ error }</Notice><div className="bk-row"><Button kind="primary" onClick={ () => setTurn( turn + 1 ) }>{ __( 'Try again', 'blocklify-ai' ) }</Button><Button href="#/websites">{ __( 'My websites', 'blocklify-ai' ) }</Button></div></div>;
 	}
+	if ( draft ) {
+		return <div className="bk-create is-choice"><Dialog title={ __( 'You have changes that are not saved', 'blocklify-ai' ) } locked onClose={ () => {} } footer={ <>
+			<Button onClick={ () => {
+				api( 'DELETE', `/sites/${ args[ 0 ] }/draft` ).catch( () => {} );
+				setDraft( null );
+				setLoaded( { ...draft.site, open: args[ 1 ] } );
+			} }>{ __( 'Throw them away', 'blocklify-ai' ) }</Button>
+			<Button kind="primary" onClick={ () => {
+				setDraft( null );
+				setLoaded( { ...draft.draft.site, rev: draft.site.rev, status: draft.site.status, open: args[ 1 ], unsaved: true } );
+			} }>{ __( 'Go on with them', 'blocklify-ai' ) }</Button>
+		</> }><p>{ sprintf( /* translators: %s: for example "2 hours ago" */ __( 'You left the studio %s without saving.', 'blocklify-ai' ), ago( draft.draft.time ) ) }</p>{ draft.draft.older && <p>{ __( 'The website was saved in another window since. When you save your changes, they take the place of what was saved there.', 'blocklify-ai' ) }</p> }</Dialog></div>;
+	}
 	return loaded ? <Workshop key={ loaded.id } first={ loaded } /> : <div className="bk-create is-choice" aria-busy="true"><Spinner size={ 28 } /><p>{ __( 'Opening your website', 'blocklify-ai' ) }</p></div>;
 };
 
+/* With what is not saved yet. */
+const draftUrl = ( id, page ) => previewUrl( id, page ) + '&bk_draft=1';
+
 const Workshop = ( { first } ) => {
 	const [ doc, setDoc ] = useState( () => {
-		const { open, ...site } = first;
+		const { open, unsaved, ...site } = first;
 		// A shop that was opened since the last visit has an address now.
 		return site.facts.shop || ! boot.facts.shop ? site : { ...site, facts: { ...site.facts, shop: boot.facts.shop } };
 	} );
@@ -98,7 +118,7 @@ const Workshop = ( { first } ) => {
 	const [ focus, setFocus ] = useState( '' );
 	const [ screen, setDevice ] = useState( window.innerWidth < 600 ? 'mobile' : 'desktop' );
 	const [ menu, setMenu ] = useState( null );
-	const [ saved, setSaved ] = useState( 'saved' );
+	const [ saved, setSaved ] = useState( first.unsaved ? 'waiting' : 'saved' );
 	const lost = useRef( false );
 	const [ conflict, setConflict ] = useState( false );
 	const [ dialog, setDialog ] = useState( null );
@@ -112,7 +132,7 @@ const Workshop = ( { first } ) => {
 	};
 	const [ tab, setTab ] = useState( 'content' );
 	const [ ready, setReady ] = useState( false );
-	const [ frameUrl, setFrameUrl ] = useState( () => previewUrl( first.id, pageId ) );
+	const [ frameUrl, setFrameUrl ] = useState( () => draftUrl( first.id, pageId ) );
 	const [ stage, setStage ] = useState( { width: 1000, height: 700 } );
 	const [ history, setHistory ] = useState( { past: 0, future: 0 } );
 
@@ -140,7 +160,9 @@ const Workshop = ( { first } ) => {
 	const rev = useRef( first.rev );
 	const saving = useRef( null );
 	const timer = useRef( 0 );
-	const dirty = useRef( false );
+	const dirty = useRef( !! first.unsaved );
+	// Changed since the server last heard of it.
+	const loose = useRef( false );
 	const drawing = useRef( {} );
 	const followers = useRef( 0 );
 	const css = useRef( '' );
@@ -152,6 +174,27 @@ const Workshop = ( { first } ) => {
 
 	/* ---- Saving ---- */
 
+	/* Only the button saves. What is not saved is kept beside the website: for the preview, and for a window that closes. */
+	const stash = useCallback( async () => {
+		clearTimeout( timer.current );
+		while ( saving.current ) {
+			await saving.current;
+		}
+		if ( ! loose.current ) {
+			return true;
+		}
+		loose.current = false;
+		const run = api( 'PUT', `/sites/${ first.id }/draft`, { site: now.current.doc, rev: rev.current } ).then( () => true, () => {
+			loose.current = true;
+			timer.current = setTimeout( stash, 8000 );
+			return false;
+		} );
+		saving.current = run;
+		const ok = await run;
+		saving.current = null;
+		return ok;
+	}, [] );
+
 	const save = useCallback( async ( force ) => {
 		clearTimeout( timer.current );
 		// Whoever waits here may find the next one saving already.
@@ -162,6 +205,8 @@ const Workshop = ( { first } ) => {
 			return true;
 		}
 		dirty.current = false;
+		const were = loose.current;
+		loose.current = false;
 		setSaved( 'saving' );
 		const run = ( async () => {
 			try {
@@ -173,17 +218,18 @@ const Workshop = ( { first } ) => {
 				return true;
 			} catch ( e ) {
 				dirty.current = true;
+				loose.current = loose.current || were;
 				setSaved( 'failed' );
 				// Small screens have no room for the word next to the name.
 				if ( e.code !== 'conflict' && ! lost.current ) {
 					lost.current = true;
-					toast( __( 'Your changes could not be saved. The studio keeps trying; leave this page open.', 'blocklify-ai' ), { kind: 'error' } );
+					toast( __( 'Your changes could not be saved. Leave this page open, check your connection and press Save again.', 'blocklify-ai' ), { kind: 'error' } );
 				}
 				if ( e.code === 'conflict' ) {
 					rev.current = e.data.rev;
 					setConflict( true );
 				} else {
-					timer.current = setTimeout( save, 8000 );
+					timer.current = setTimeout( stash, 8000 );
 				}
 				return false;
 			}
@@ -196,9 +242,10 @@ const Workshop = ( { first } ) => {
 
 	const later = () => {
 		dirty.current = true;
+		loose.current = true;
 		setSaved( 'waiting' );
 		clearTimeout( timer.current );
-		timer.current = setTimeout( save, 1200 );
+		timer.current = setTimeout( stash, 1500 );
 	};
 
 	useEffect( () => {
@@ -206,7 +253,8 @@ const Workshop = ( { first } ) => {
 		window.addEventListener( 'beforeunload', stay );
 		return () => {
 			window.removeEventListener( 'beforeunload', stay );
-			save().then( () => api( 'GET', '/boot' ) ).then( ( d ) => update( { sites: d.sites } ) ).catch( () => {} );
+			// Back in the browser: what is not saved waits for the next visit.
+			stash().then( () => api( 'GET', '/boot' ) ).then( ( d ) => update( { sites: d.sites } ) ).catch( () => {} );
 		};
 	}, [] );
 
@@ -373,14 +421,14 @@ const Workshop = ( { first } ) => {
 		setSelected( '' );
 		here.show = {};
 		setPageId( id );
-		await save();
-		setFrameUrl( previewUrl( first.id, id ) + '&t=' + Date.now() );
+		await stash();
+		setFrameUrl( draftUrl( first.id, id ) + '&t=' + Date.now() );
 	};
 
 	const reloadFrame = async () => {
 		setReady( false );
-		await save( true );
-		setFrameUrl( previewUrl( first.id, now.current.pageId ) + '&t=' + Date.now() );
+		await stash();
+		setFrameUrl( draftUrl( first.id, now.current.pageId ) + '&t=' + Date.now() );
 	};
 
 	const pick = ( id, field = '' ) => {
@@ -668,10 +716,10 @@ const Workshop = ( { first } ) => {
 	};
 	const openPreview = async () => {
 		const w = window.open( '', '_blank' );
-		await save();
+		await stash();
 		if ( w ) {
 			// Like the finished page: links lead to the other pages.
-			w.location = previewUrl( doc.id, now.current.pageId ) + '&bk_plain=1';
+			w.location = draftUrl( doc.id, now.current.pageId ) + '&bk_plain=1';
 		}
 	};
 
@@ -689,7 +737,7 @@ const Workshop = ( { first } ) => {
 			redo();
 		} else if ( mod && e.key.toLowerCase() === 's' ) {
 			e.preventDefault();
-			save( true );
+			save();
 		} else if ( e.altKey && [ 'ArrowUp', 'ArrowDown' ].includes( e.key ) && ! mod && now.current.selected && ! inField ) {
 			e.preventDefault();
 			moveSection( now.current.selected, e.key === 'ArrowUp' ? -1 : 1 );
@@ -842,13 +890,18 @@ const Workshop = ( { first } ) => {
 		photos: ( ids ) => setDialog( { type: 'alt', ids } ),
 	} );
 	const drawAll = () => draw( [ ...shown().map( ( s ) => s.id ), ...( now.current.doc.frame === 'own' ? [ 'header', 'footer' ] : [] ), ...( now.current.doc.announce ? [ 'announce' ] : [] ) ] );
-	const saveText = { saved: __( 'Saved', 'blocklify-ai' ), saving: __( 'Saving', 'blocklify-ai' ), waiting: __( 'Saving', 'blocklify-ai' ), failed: __( 'Not saved yet', 'blocklify-ai' ) }[ saved ];
+	const saveText = { saved: __( 'Saved', 'blocklify-ai' ), saving: __( 'Saving', 'blocklify-ai' ), waiting: __( 'Not saved yet', 'blocklify-ai' ), failed: __( 'Not saved yet', 'blocklify-ai' ) }[ saved ];
 
 	return (
 		<div className={ cx( 'bk-studio', ! side && 'is-wide' ) }>
 			<FontFaces />
 			<header className="bk-studio__top">
-				<Button kind="ghost" icon="arrow-left" label={ __( 'Leave the studio', 'blocklify-ai' ) } href="#/" />
+				<Button kind="ghost" icon="arrow-left" label={ __( 'Leave the studio', 'blocklify-ai' ) } href="#/" onClick={ ( e ) => {
+					if ( dirty.current ) {
+						e.preventDefault();
+						setDialog( { type: 'leave' } );
+					}
+				} } />
 				<div className="bk-studio__name">
 					<input className="bk-studio__title" type="text" value={ doc.title } aria-label={ __( 'Name of this website in the studio', 'blocklify-ai' ) } onChange={ ( e ) => change( ( d ) => {
 						d.title = e.target.value;
@@ -874,6 +927,7 @@ const Workshop = ( { first } ) => {
 						{ icon: 'clock', label: __( 'Earlier versions', 'blocklify-ai' ), run: () => setDialog( { type: 'versions' } ) },
 						{ icon: 'keyboard', label: __( 'Show all keys', 'blocklify-ai' ), run: () => setDialog( { type: 'keys' } ) },
 					] } />
+					<Button className="bk-save" icon="save" label={ __( 'Save', 'blocklify-ai' ) } busy={ saved === 'saving' } disabled={ saved === 'saved' } onClick={ () => save() }>{ __( 'Save', 'blocklify-ai' ) }</Button>
 					<Button kind="primary" onClick={ () => setDialog( { type: 'launch' } ) }>{ doc.status === 'live' ? __( 'Launch changes', 'blocklify-ai' ) : __( 'Launch', 'blocklify-ai' ) }</Button>
 				</div>
 			</header>
@@ -909,7 +963,7 @@ const Workshop = ( { first } ) => {
 						canvas.current?.select( id, true );
 					} } move={ moveSection } add={ () => setDialog( { type: 'add', at: page.sections.length } ) } setDialog={ setDialog } removeAnnounce={ () => removeSection( 'announce' ) } /> }
 					{ side === 'look' && <><LookPanel doc={ doc } setStyles={ setStyles } />
-						{ doc.frame === 'own' && doc.scope === 'site' && <ArticlesRow doc={ doc } change={ change } save={ save } /> }
+						{ doc.frame === 'own' && doc.scope === 'site' && <ArticlesRow doc={ doc } change={ change } save={ stash } /> }
 						<h3>{ __( 'Header and footer', 'blocklify-ai' ) }</h3>
 						<Choice label={ __( 'Header and footer', 'blocklify-ai' ) } hideLabel value={ doc.frame } onChange={ ( v ) => {
 							change( ( d ) => {
@@ -1027,9 +1081,22 @@ const Workshop = ( { first } ) => {
 				now.current.doc = next;
 				setDoc( next );
 			} } /> }
+			{ dialog?.type === 'leave' && <Dialog title={ __( 'Save your changes?', 'blocklify-ai' ) } onClose={ () => setDialog( null ) } footer={ <>
+				<Button onClick={ async () => {
+					clearTimeout( timer.current );
+					await saving.current;
+					dirty.current = loose.current = false;
+					await api( 'DELETE', `/sites/${ first.id }/draft` ).catch( () => {} );
+					go( '' );
+				} }>{ __( 'Leave without saving', 'blocklify-ai' ) }</Button>
+				<Button kind="primary" icon="save" busy={ saved === 'saving' } onClick={ async () => {
+					await save() ? go( '' ) : setDialog( null );
+				} }>{ __( 'Save and leave', 'blocklify-ai' ) }</Button>
+			</> }><p>{ __( 'Without saving, the website stays in the studio as it was when you last saved it. Visitors see no change until you launch.', 'blocklify-ai' ) }</p></Dialog> }
 			{ conflict && <Dialog title={ __( 'Changed in another window', 'blocklify-ai' ) } locked onClose={ () => {} } footer={ <>
-				<Button onClick={ () => {
-					dirty.current = false;
+				<Button onClick={ async () => {
+					dirty.current = loose.current = false;
+					await api( 'DELETE', `/sites/${ first.id }/draft` ).catch( () => {} );
 					window.location.reload();
 				} }>{ __( 'Take the other version', 'blocklify-ai' ) }</Button>
 				<Button kind="primary" onClick={ () => {

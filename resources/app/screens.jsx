@@ -285,7 +285,7 @@ export const UndoDialog = ( { item, onClose } ) => {
 
 export const Help = () => {
 	const topics = [
-		[ __( 'How do I change a text?', 'blocklify-ai' ), __( 'Open the website in the studio and click the text. Write, then click somewhere else. It is saved by itself.', 'blocklify-ai' ) ],
+		[ __( 'How do I change a text?', 'blocklify-ai' ), __( 'Open the website in the studio and click the text. Write, then click somewhere else. Press Save when you are done.', 'blocklify-ai' ) ],
 		[ __( 'What are the facts?', 'blocklify-ai' ), __( 'Name, phone, email, address and opening hours. You write them once. When you change one, it changes in every place on every page.', 'blocklify-ai' ) ],
 		[ __( 'Can visitors see what I am doing?', 'blocklify-ai' ), __( 'No. Visitors see it only after you press Launch and choose to publish.', 'blocklify-ai' ) ],
 		[ __( 'What happens when I launch?', 'blocklify-ai' ), __( 'The studio saves how your site is set up now, then makes the pages, the menu and the front page. Under History you can undo it.', 'blocklify-ai' ) ],

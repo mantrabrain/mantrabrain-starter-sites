@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T02:06:14+00:00\n"
+"POT-Creation-Date: 2026-12-27T02:11:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: blocklify-ai\n"
@@ -938,9 +938,10 @@ msgid "Your latest posts"
 msgstr ""
 
 #: src/Builder/Composer.php:210
-#: src/Builder/Preview.php:209
-#: src/Builder/Sites.php:423
-#: src/Rest/Api.php:422
+#: src/Builder/Preview.php:211
+#: src/Builder/Sites.php:406
+#: src/Builder/Sites.php:442
+#: src/Rest/Api.php:425
 #: src/Rest/Tools.php:141
 msgid "This website is not here any more."
 msgstr ""
@@ -1248,7 +1249,7 @@ msgstr ""
 msgid "This preview has expired. Reload the studio."
 msgstr ""
 
-#: src/Builder/Preview.php:309
+#: src/Builder/Preview.php:311
 #: assets/app.js:4
 msgid "Monday to Friday, 9 to 17"
 msgstr ""
@@ -1413,12 +1414,12 @@ msgstr ""
 msgid "New page"
 msgstr ""
 
-#: src/Builder/Sites.php:427
+#: src/Builder/Sites.php:446
 msgid "This website was changed in another window."
 msgstr ""
 
 #. translators: %s: name of a website
-#: src/Builder/Sites.php:548
+#: src/Builder/Sites.php:568
 #: assets/app.js:62
 #, php-format,js-format
 msgid "%s (copy)"
@@ -1782,8 +1783,8 @@ msgstr ""
 #: src/Forms/Messages.php:317
 #: src/Forms/Messages.php:625
 #: src/Lists/Rest.php:75
-#: src/Rest/Api.php:113
-#: src/Rest/Api.php:371
+#: src/Rest/Api.php:116
+#: src/Rest/Api.php:374
 #: src/Rest/Tools.php:64
 msgid "Your account may not do this. Ask an administrator of the site."
 msgstr ""
@@ -2201,7 +2202,7 @@ msgid "Activate the theme %s first."
 msgstr ""
 
 #: src/Import/Job.php:316
-#: src/Rest/Api.php:387
+#: src/Rest/Api.php:390
 msgid "This import cannot be undone."
 msgstr ""
 
@@ -3472,7 +3473,7 @@ msgstr ""
 
 #: src/Move/Mover.php:82
 #: src/News/Article.php:278
-#: src/Rest/Api.php:642
+#: src/Rest/Api.php:680
 #: assets/app.js:4
 msgid "(no title)"
 msgstr ""
@@ -5661,55 +5662,55 @@ msgstr ""
 msgid "Day by day, next to your address and a button to call."
 msgstr ""
 
-#: src/Rest/Api.php:184
-#: src/Rest/Api.php:436
+#: src/Rest/Api.php:187
+#: src/Rest/Api.php:439
 msgid "This starter site does not exist any more. Reload the list."
 msgstr ""
 
-#: src/Rest/Api.php:241
+#: src/Rest/Api.php:244
 msgid "This plugin does not belong to the starter site."
 msgstr ""
 
-#: src/Rest/Api.php:263
+#: src/Rest/Api.php:266
 msgid "This theme is not in the list."
 msgstr ""
 
-#: src/Rest/Api.php:268
+#: src/Rest/Api.php:271
 msgid "This theme is not allowed on this site. Ask the administrator of the network."
 msgstr ""
 
-#: src/Rest/Api.php:273
+#: src/Rest/Api.php:276
 msgid "You are not allowed to install themes on this site."
 msgstr ""
 
-#: src/Rest/Api.php:282
+#: src/Rest/Api.php:285
 msgid "Your server asks for FTP details before it installs themes. Install the theme on the Themes screen, then come back."
 msgstr ""
 
-#: src/Rest/Api.php:299
+#: src/Rest/Api.php:302
 msgid "The theme could not be installed."
 msgstr ""
 
-#: src/Rest/Api.php:321
+#: src/Rest/Api.php:324
 msgid "Open this website in the studio."
 msgstr ""
 
-#: src/Rest/Api.php:629
-#: src/Rest/Api.php:655
-#: src/Rest/Api.php:772
+#: src/Rest/Api.php:667
+#: src/Rest/Api.php:693
+#: src/Rest/Api.php:810
 msgid "This section does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:677
-#: src/Rest/Api.php:692
+#: src/Rest/Api.php:715
+#: src/Rest/Api.php:730
 msgid "This AI provider does not exist."
 msgstr ""
 
-#: src/Rest/Api.php:745
+#: src/Rest/Api.php:783
 msgid "This page is not in the plan."
 msgstr ""
 
-#: src/Rest/Api.php:829
+#: src/Rest/Api.php:867
 msgid "This page is not here any more."
 msgstr ""
 
@@ -6602,7 +6603,7 @@ msgid "How do I change a text?"
 msgstr ""
 
 #: assets/app.js:4
-msgid "Open the website in the studio and click the text. Write, then click somewhere else. It is saved by itself."
+msgid "Open the website in the studio and click the text. Write, then click somewhere else. Press Save when you are done."
 msgstr ""
 
 #: assets/app.js:4
@@ -10281,10 +10282,6 @@ msgid "Tell the assistant what should change"
 msgstr ""
 
 #: assets/app.js:62
-msgid "Save now (it also saves by itself)"
-msgstr ""
-
-#: assets/app.js:62
 msgid "This list"
 msgstr ""
 
@@ -10766,6 +10763,27 @@ msgid "Look: %s"
 msgstr ""
 
 #: assets/app.js:62
+msgid "You have changes that are not saved"
+msgstr ""
+
+#: assets/app.js:62
+msgid "Throw them away"
+msgstr ""
+
+#: assets/app.js:62
+msgid "Go on with them"
+msgstr ""
+
+#: assets/app.js:62
+#, js-format
+msgid "You left the studio %s without saving."
+msgstr ""
+
+#: assets/app.js:62
+msgid "The website was saved in another window since. When you save your changes, they take the place of what was saved there."
+msgstr ""
+
+#: assets/app.js:62
 msgid "Opening your website"
 msgstr ""
 
@@ -10774,7 +10792,7 @@ msgid "Your changes are saved again."
 msgstr ""
 
 #: assets/app.js:62
-msgid "Your changes could not be saved. The studio keeps trying; leave this page open."
+msgid "Your changes could not be saved. Leave this page open, check your connection and press Save again."
 msgstr ""
 
 #: assets/app.js:62
@@ -10919,6 +10937,22 @@ msgstr ""
 
 #: assets/app.js:62
 msgid "The AI has changed the section."
+msgstr ""
+
+#: assets/app.js:62
+msgid "Save your changes?"
+msgstr ""
+
+#: assets/app.js:62
+msgid "Leave without saving"
+msgstr ""
+
+#: assets/app.js:62
+msgid "Save and leave"
+msgstr ""
+
+#: assets/app.js:62
+msgid "Without saving, the website stays in the studio as it was when you last saved it. Visitors see no change until you launch."
 msgstr ""
 
 #: assets/app.js:62
