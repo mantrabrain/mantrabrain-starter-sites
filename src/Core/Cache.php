@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 final class Cache {
 
 	/** Options that visitors see on many pages. */
-	const SEEN = array( 'mantrio_frame', 'mantrio_styles', 'mantrio_facts', 'mantrio_fonts', 'mantrio_lists', 'mantrio_shown_fields', 'show_on_front', 'page_on_front' );
+	const SEEN = array( 'mantrio_frame', 'mantrio_styles', 'mantrio_facts', 'mantrio_fonts', 'mantrio_lists', 'mantrio_shown_fields', 'mantrio_sign', 'show_on_front', 'page_on_front' );
 
 	/** @var array<int,bool> Sites of the network whose cache is to go. */
 	private static $sites = array();

@@ -24,6 +24,9 @@ Kadence and Extendify have them, too.
 | Undo | Says beforehand what goes, comes back and stays, back to the theme from before a demo. Works in any order, and keeps what the owner changed |
 | Empty places | Sections without products, trips or entries hide from visitors until there is something to show |
 | With clients | A link to the draft without an account, with notes on each section |
+| Small business | Opening hours with holidays that search engines can read, a contact bar on phones, reviews of customers with their consent |
+| Taking it along | A whole website of the studio as one file with its photos |
+| AI apps | Claude, ChatGPT and other apps with MCP build in the draft with the same sections. It looks at the pages on a phone and a computer, and proposes changes to live texts, prices and stock that wait for a yes. Of a WooCommerce shop it hears sums, never customers. No quota, each change can be taken back by itself, and no app can launch. Tested with Claude Code; not yet with Claude and ChatGPT on the web |
 | Price | All of it is free. AI is paid to the provider |
 | Shops, trips, courses | Ambikly, WooCommerce, Yatra and Sikshya stand in the same design |
 
@@ -38,10 +41,10 @@ Kadence and Extendify have them, too.
 | Loops over any content | Divi 5, Bricks, and the paid versions of Elementor, Breakdance, Kadence and Spectra | Lists with search and filters, news, products, trips, courses, and entries of any public post type with their fields. No free query, and the card is chosen, not drawn |
 | Showing parts only to some people or on some days | Elementor Pro, Divi, Bricks, Otter (free). WordPress itself hides blocks by device since 7.0 | Sections by day, by signed in or not, by role, by a word in the link, by phone or computer. Fewer rules than the others |
 | Number of widgets | All of them | Tabs, countdown, map, forms, tables, galleries, sound, downloads, before and after and more are there. Fewer kinds and fewer settings for each |
-| Templates and add-ons | Elementor, Divi | 21 websites, 8 page templates and 109 kinds of sections with 133 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
+| Templates and add-ons | Elementor, Divi | 21 websites, 8 page templates and about 110 kinds of sections with more than 130 ready starts, each in four colourings (some need a shop, trips or courses). Few add-ons, but open to other plugins (`docs/patterns.md`) |
 | Newsletter and other services for forms | Elementor Pro, Bricks, Breakdance, Kadence Pro, Otter | MailPoet, Mailchimp, Brevo and MailerLite, and a webhook for everything else, all free. Only MailPoet was tested with the real service. Plugins can use the action `mantrio_form_sent` |
 | Several languages | Most of them name WPML and Polylang | Pages are normal blocks that these plugins can translate, and the menus of header and footer follow the language of the page (tested with Polylang; the way for WPML is built, but not tested). Free words in the header, such as a button, and announcements have one language |
-| Search for stock photos | Kadence, Extendify, Spectra | Only the photos that come along and the media library |
+| Search for stock photos | Kadence, Extendify, Spectra | The WordPress Photo Directory, all CC0. No Unsplash or Pexels |
 | Known for years, many helpers | All of them | New. Not yet proven on many sites |
 
 ## Taken from others for 2.0

@@ -39,7 +39,7 @@ export const pack = ( doc, item ) => {
 	if ( design.bg ) {
 		[ 'color', 'from', 'to' ].forEach( ( k ) => design.bg[ k ] && ( design.bg[ k ] = plain( design.bg[ k ] ) ) );
 	}
-	return { section, data, design, sample };
+	return { section, data, design, sample, was: item.id };
 };
 
 /* What belongs to another WordPress site cannot come along: its media library, its products, its patterns. */
@@ -203,19 +203,62 @@ export const renameAnchor = ( doc, id, name ) => {
 	return true;
 };
 
-/* Places on the pages a link can lead to. */
+/* Pages a link can lead to, and the places on them. */
 export const places = ( doc ) => doc.pages.flatMap( ( p ) => [ [ 'page:' + p.id, p.title ], ...p.sections.filter( ( s ) => s.design.anchor ).map( ( s ) => [ `page:${ p.id }#${ s.design.anchor }`, `${ p.title } › ${ s.design.anchor }` ] ) ] );
+
+/* "section:ID@PAGE#NAME", see src/Builder/Places.php. The server writes the name. */
+const SECTION = /^section:([a-z0-9-]+)(?:@([a-z0-9-]+))?(?:#[a-z0-9-]+)?$/;
+export const linkTo = ( page, item ) => `section:${ item.id }@${ page.id }`;
+/* The place a link means: its page, and its section when that is still there. Null for other links. */
+export const placeIn = ( doc, value ) => {
+	const [ , id, on ] = SECTION.exec( value || '' ) || [];
+	if ( id ) {
+		const has = doc.pages.filter( ( p ) => p.sections.some( ( s ) => s.id === id ) );
+		const page = has.find( ( p ) => p.id === on ) || has[ 0 ];
+		return { page: page || doc.pages.find( ( p ) => p.id === on ), item: page?.sections.find( ( s ) => s.id === id ) };
+	}
+	const [ , key, name ] = /^page:([^#]+)#(.+)$/.exec( value || '' ) || [];
+	const page = key && doc.pages.find( ( p ) => p.id === key || p.slug === key );
+	return page ? { page, item: page.sections.find( ( s ) => s.design.anchor === name ) } : null;
+};
+
+/* A copy of a page: its sections get new ids, and the links among them lead to the copies. */
+export const freshPage = ( page, id ) => {
+	const copy = { ...clone( page ), id };
+	const now = Object.fromEntries( copy.sections.map( ( s ) => [ s.id, uid() ] ) );
+	copy.sections.forEach( ( s ) => {
+		s.id = now[ s.id ];
+		each( sectionBySlug[ s.section ]?.fields, s.data, ( value, field ) => {
+			const [ , to, on ] = ( field.type === 'url' && SECTION.exec( value ) ) || [];
+			return to && now[ to ] && ( ! on || on === page.id ) ? `section:${ now[ to ] }@${ id }` : value;
+		} );
+	} );
+	return copy;
+};
 /* The value as it stands in that list, when the page is named by its address. */
 export const placeOf = ( doc, value ) => {
 	const [ , key, place ] = /^page:([^#]*)(#.*)?$/.exec( value || '' ) || [];
 	const page = key && doc.pages.find( ( p ) => p.id === key || p.slug === key );
 	return page ? `page:${ page.id }${ place || '' }` : value;
 };
-export const leadsNowhere = ( doc, value ) => value.startsWith( 'page:' ) && ! places( doc ).some( ( [ v ] ) => v === placeOf( doc, value ) );
+/* What an owner brings along may have names nobody here knows. */
+const isOpen = ( page ) => page.sections.some( ( s ) => ! sectionBySlug[ s.section ] || Object.values( sectionBySlug[ s.section ].fields ).some( ( f ) => [ 'pattern', 'shortcode' ].includes( f.type ) ) );
+/* page: the one it stands on. Without it the link stands on all of them. */
+export const leadsNowhere = ( doc, value, page ) => {
+	if ( value.startsWith( 'section:' ) ) {
+		return ! placeIn( doc, value )?.item;
+	}
+	if ( /^#[^#\s]+$/.test( value ) && ! /^#(top$|mantrio-)/i.test( value ) ) {
+		return ! ( page?.sections ? [ page ] : doc.pages ).some( ( p ) => isOpen( p ) || p.sections.some( ( s ) => s.design.anchor === value.slice( 1 ) ) );
+	}
+	return value.startsWith( 'page:' ) && ! places( doc ).some( ( [ v ] ) => v === placeOf( doc, value ) );
+};
 
 /* A section for this page: a new id, and no name another section has. */
 export const unpack = ( doc, page, item ) => {
 	const design = clone( item.design );
 	page.sections.some( ( s ) => s.design.anchor && s.design.anchor === design.anchor ) && delete design.anchor;
-	return { id: uid(), section: item.section, data: clone( item.data ), design: { hide: [], ...design }, sample: !! item.sample };
+	// What was cut out keeps its id, so that links to it go on working.
+	const free = /^[a-z0-9-]{1,40}$/.test( item.was || '' ) && ! doc.pages.some( ( p ) => p.sections.some( ( s ) => s.id === item.was ) );
+	return { id: free ? item.was : uid(), section: item.section, data: clone( item.data ), design: { hide: [], ...design }, sample: !! item.sample };
 };

@@ -59,6 +59,13 @@ final class Fields {
 	}
 
 	/**
+	 * A photo that is never cut, such as a logo. People need not choose what stays in view.
+	 */
+	public static function whole( $default = '' ) {
+		return array( 'type' => 'photo', 'default' => $default, 'whole' => true );
+	}
+
+	/**
 	 * A list.
 	 *
 	 * @param array $fields
@@ -73,6 +80,36 @@ final class Fields {
 		}
 
 		return array( 'type' => 'items', 'fields' => $fields, 'default' => $default, 'max' => $max );
+	}
+
+	/**
+	 * What a customer has said. "review" is the key of the message it came from, see Mantrio\Forms\Reviews; the stars and the
+	 * day are for the owner, not for an AI.
+	 *
+	 * @return array[]
+	 */
+	public static function quote() {
+		return array(
+			'text'   => self::long() + array( 'most' => 30000 ),
+			'name'   => self::text() + array( 'most' => 1200 ),
+			'role'   => self::text(),
+			'face'   => self::photo(),
+			'stars'  => array( 'type' => 'choice', 'choices' => array( '', '5', '4', '3', '2', '1' ), 'default' => '', 'ai' => false, 'list' => true, 'names' => array( '' => __( 'None', 'mantrabrain-starter-sites' ), '5' => '★★★★★', '4' => '★★★★☆', '3' => '★★★☆☆', '2' => '★★☆☆☆', '1' => '★☆☆☆☆' ) ),
+			'date'   => array( 'type' => 'day', 'default' => '', 'ai' => false, 'name' => __( 'Date', 'mantrabrain-starter-sites' ) ),
+			'review' => array( 'type' => 'review', 'default' => '', 'ai' => false ),
+		);
+	}
+
+	/**
+	 * A button to the reviews on Google, below those of the section. Nothing is fetched from there.
+	 *
+	 * @return array[]
+	 */
+	public static function google() {
+		return array(
+			'google'     => array( 'type' => 'address', 'default' => '', 'ai' => false, 'plain' => true, 'name' => __( 'Link to your reviews on Google', 'mantrabrain-starter-sites' ), 'help' => __( 'Open your business on Google Maps, choose Share and copy the link. Empty: no button.', 'mantrabrain-starter-sites' ) ),
+			'googleword' => self::text() + array( 'ai' => false, 'if' => 'google', 'name' => __( 'Words on this button', 'mantrabrain-starter-sites' ), 'help' => __( 'Empty: Read our reviews on Google.', 'mantrabrain-starter-sites' ) ),
+		);
 	}
 
 	/**
@@ -257,6 +294,9 @@ final class Fields {
 			'asitis'      => __( 'As it is', 'mantrabrain-starter-sites' ),
 			'size'        => __( 'Size', 'mantrabrain-starter-sites' ),
 			'video'       => __( 'Address of the video', 'mantrabrain-starter-sites' ),
+			'ondemand'    => __( 'Load it after a click', 'mantrabrain-starter-sites' ),
+			'filmname'    => __( 'Title on the video', 'mantrabrain-starter-sites' ),
+			'still'       => __( 'Preview photo', 'mantrabrain-starter-sites' ),
 			'sound'       => __( 'Address of the sound', 'mantrabrain-starter-sites' ),
 			'file'        => __( 'Address of the file', 'mantrabrain-starter-sites' ),
 			'buttonlook'  => __( 'Look', 'mantrabrain-starter-sites' ),

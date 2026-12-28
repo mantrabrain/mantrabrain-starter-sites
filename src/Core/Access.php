@@ -20,7 +20,7 @@ final class Access {
 	 * @return bool
 	 */
 	public static function import() {
-		return current_user_can( 'switch_themes' ) && current_user_can( 'import' ) && current_user_can( 'edit_theme_options' );
+		return self::may( 'import', current_user_can( 'switch_themes' ) && current_user_can( 'import' ) && current_user_can( 'edit_theme_options' ) );
 	}
 
 	/**
@@ -29,7 +29,7 @@ final class Access {
 	 * @return bool
 	 */
 	public static function manage() {
-		return current_user_can( 'manage_options' );
+		return self::may( 'manage', current_user_can( 'manage_options' ) );
 	}
 
 	/**
@@ -38,7 +38,7 @@ final class Access {
 	 * @return bool
 	 */
 	public static function build() {
-		return current_user_can( 'edit_pages' ) && self::has_role( 'roles_build' );
+		return self::may( 'build', current_user_can( 'edit_pages' ) && self::has_role( 'roles_build' ) );
 	}
 
 	/**
@@ -47,7 +47,7 @@ final class Access {
 	 * @return bool
 	 */
 	public static function css() {
-		return current_user_can( 'edit_css' ) && current_user_can( 'edit_theme_options' );
+		return self::may( 'css', current_user_can( 'edit_css' ) && current_user_can( 'edit_theme_options' ) );
 	}
 
 	/**
@@ -56,7 +56,31 @@ final class Access {
 	 * @return bool
 	 */
 	public static function ai() {
-		return current_user_can( 'edit_pages' ) && self::has_role( 'roles_ai' );
+		return self::may( 'ai', current_user_can( 'edit_pages' ) && self::has_role( 'roles_ai' ) );
+	}
+
+	/**
+	 * Read what people have sent with forms.
+	 *
+	 * @return bool
+	 */
+	public static function messages() {
+		return self::may( 'messages', current_user_can( 'edit_others_pages' ) );
+	}
+
+	/**
+	 * @param string $what
+	 * @param bool   $may
+	 * @return bool
+	 */
+	private static function may( $what, $may ) {
+		/**
+		 * Filters what the present user may do in Mantrio. It can take a right away, and never gives one.
+		 *
+		 * @param bool   $may
+		 * @param string $what import, manage, build, css, ai or messages.
+		 */
+		return $may && apply_filters( 'mantrio_access', true, $what );
 	}
 
 	/**

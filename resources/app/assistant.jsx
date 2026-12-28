@@ -167,9 +167,14 @@ export const Assistant = ( { now, change, show, setStyles, changeLayout, selecte
 			}
 			p.menu = s.value === 'yes';
 		}, o ),
-		fact: ( s, o ) => change( ( d ) => {
-			d.facts = { ...d.facts, [ s.kind ]: s.value };
-		}, o ),
+		fact: ( s, o ) => {
+			if ( s.kind === 'hours' && now.current.doc.facts.opening ) {
+				throw new Error( __( 'Your hours are kept day by day. Change them under Business.', 'mantrabrain-starter-sites' ) );
+			}
+			change( ( d ) => {
+				d.facts = { ...d.facts, [ s.kind ]: s.value };
+			}, o );
+		},
 		look: ( s, o ) => {
 			const look = boot.looks.find( ( l ) => l.id === s.value );
 			const { space, width, motion, whole_site: whole } = now.current.doc.styles;

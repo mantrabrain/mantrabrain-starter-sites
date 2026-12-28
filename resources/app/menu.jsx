@@ -1,7 +1,8 @@
 /* The menu of the website: its pages, links, headings and lists that fill themselves, in up to three levels. */
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { __, sprintf, boot, uid } from './core.js';
-import { Button, Choice, Dialog, Icon, Menu, Select, Text, cx } from './ui.jsx';
+import { __, sprintf, api, boot, uid, titleOf } from './core.js';
+import { linkTo } from './library.jsx';
+import { Button, Choice, Dialog, Icon, Menu, Select, Spinner, Text, Toggle, cx } from './ui.jsx';
 
 const icons = { page: 'file-text', link: 'link', title: 'heading', fill: 'refresh-cw' };
 
@@ -26,6 +27,39 @@ export const menuRows = ( doc ) => {
 	} );
 	pages.forEach( ( page ) => known.has( page ) || rows.push( { id: 'p' + page, kind: 'page', level: 0, label: '', page } ) );
 	return rows;
+};
+
+/* A website with one page, whose menu leads to its sections by itself. See Menu::is_auto(). */
+export const isAuto = ( doc ) => !! doc.auto_menu && doc.scope === 'site' && doc.pages.length === 1 && !! doc.pages[ 0 ].menu && ! doc.menu?.length;
+
+const AutoMenu = ( { doc, change } ) => {
+	const [ rows, setRows ] = useState( null );
+	useEffect( () => {
+		let gone = false;
+		const wait = setTimeout( () => api( 'POST', '/menu', { site: doc } ).then( ( d ) => gone || setRows( d.rows ) ).catch( () => gone || setRows( [] ) ), rows ? 600 : 0 );
+		return () => {
+			gone = true;
+			clearTimeout( wait );
+		};
+	}, [ doc ] );
+	/* From here on it is a menu like any other. The page itself is not in it; the name of the website leads there. */
+	const take = ( menu ) => change( ( d ) => {
+		d.menu = menu;
+		if ( menu.length ) {
+			d.pages[ 0 ].menu = false;
+		}
+		delete d.auto_menu;
+	} );
+	return <fieldset className="mantrio-items mantrio-menurows is-auto">
+		<legend>{ __( 'Menu', 'mantrabrain-starter-sites' ) }</legend>
+		<Toggle label={ __( 'The menu makes itself', 'mantrabrain-starter-sites' ) } help={ __( 'Your website has one page, so the menu leads to its sections. It follows when you change them.', 'mantrabrain-starter-sites' ) } checked onChange={ () => take( [] ) } />
+		{ ! rows && <Spinner /> }
+		{ rows && ! rows.length && <p className="mantrio-muted">{ __( 'It appears as soon as the page has two sections or more below the first one.', 'mantrabrain-starter-sites' ) }</p> }
+		{ rows?.length > 0 && <>
+			<ul className="mantrio-automenu">{ rows.map( ( r ) => <li key={ r.id }><Icon name="link" size={ 15 } />{ r.label }</li> ) }</ul>
+			<Button small icon="pencil" onClick={ () => take( rows ) }>{ __( 'Arrange it myself', 'mantrabrain-starter-sites' ) }</Button>
+		</> }
+	</fieldset>;
 };
 
 /* What stood below an entry that goes moves up in its place. */
@@ -63,11 +97,18 @@ const topOf = ( rows, i ) => {
 
 const nameOf = ( doc, row ) => row.label || ( row.kind === 'page' ? doc.pages.find( ( p ) => p.id === row.page )?.title : row.kind === 'fill' ? boot.menu_fills.find( ( f ) => f.id === row.from )?.name || __( 'A list that fills itself', 'mantrabrain-starter-sites' ) : __( 'Without a name', 'mantrabrain-starter-sites' ) );
 
-export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
+export const MenuEditor = ( props ) => ( isAuto( props.doc ) ? <AutoMenu { ...props } /> : <Rows { ...props } /> );
+
+const Rows = ( { doc, change, peek, LinkField, PhotoField } ) => {
 	const [ open, setOpen ] = useState( '' );
 	const [ drag, setDrag ] = useState( '' );
 	const [ over, setOver ] = useState( null );
 	const [ adding, setAdding ] = useState( null );
+	const [ placing, setPlacing ] = useState( false );
+	const close = () => {
+		setAdding( null );
+		setPlacing( false );
+	};
 	const rows = menuRows( doc );
 	useEffect( () => () => peek( '' ), [] );
 	const box = useRef( null );
@@ -109,7 +150,7 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 		const fresh = list.map( ( r ) => ( { id: uid(), label: '', ...r, level: Math.min( 2, r.level + level ) } ) );
 		const next = [ ...rows.slice( 0, at ), ...fresh, ...rows.slice( at ) ];
 		put( next, '', more );
-		setAdding( null );
+		close();
 		setOpen( fresh[ 0 ].id );
 		peek( topOf( next, at ).id );
 	};
@@ -200,9 +241,21 @@ export const MenuEditor = ( { doc, change, peek, LinkField, PhotoField } ) => {
 		} ) }
 		<Button small icon="plus" onClick={ () => setAdding( {} ) }>{ __( 'Add to the menu', 'mantrabrain-starter-sites' ) }</Button>
 		<p className="mantrio-muted">{ __( 'Drag an entry onto another one, and it opens below it. On phones the menu becomes a list by itself.', 'mantrabrain-starter-sites' ) }</p>
-		{ adding && <Dialog title={ __( 'What should stand in the menu?', 'mantrabrain-starter-sites' ) } onClose={ () => setAdding( null ) }>
+		{ doc.scope === 'site' && doc.pages.length === 1 && ( ! rows.length || ( rows.length === 1 && rows[ 0 ].kind === 'page' && ! doc.menu?.length ) ) && doc.pages[ 0 ].sections.length > 2 && <Button small icon="wand-sparkles" onClick={ () => change( ( d ) => {
+			d.menu = [];
+			d.auto_menu = true;
+			d.pages[ 0 ].menu = true;
+		} ) }>{ __( 'Make a menu from the sections', 'mantrabrain-starter-sites' ) }</Button> }
+		{ adding && placing && <Dialog title={ __( 'To which place should it lead?', 'mantrabrain-starter-sites' ) } onClose={ close }>
+			{ doc.pages.filter( ( p ) => p.sections.length ).map( ( p ) => <div key={ p.id }>
+				<h3>{ p.title }</h3>
+				<ul className="mantrio-left">{ p.sections.map( ( s ) => <li key={ s.id }><button type="button" onClick={ () => add( [ { kind: 'link', level: 0, label: titleOf( s ).slice( 0, 80 ), url: linkTo( p, s ) } ] ) }><Icon name="map-pin" size={ 16 } /><span>{ titleOf( s ) }</span></button></li> ) }</ul>
+			</div> ) }
+		</Dialog> }
+		{ adding && ! placing && <Dialog title={ __( 'What should stand in the menu?', 'mantrabrain-starter-sites' ) } onClose={ close }>
 			<div className="mantrio-parts">
 				<button type="button" onClick={ () => add( [ { kind: 'link', level: 0, label: __( 'New link', 'mantrabrain-starter-sites' ), url: '' } ] ) }><Icon name="link" size={ 22 } />{ __( 'Link', 'mantrabrain-starter-sites' ) }</button>
+				{ doc.pages.some( ( p ) => p.sections.length ) && <button type="button" onClick={ () => setPlacing( true ) }><Icon name="map-pin" size={ 22 } />{ __( 'A place on a page', 'mantrabrain-starter-sites' ) }</button> }
 				<button type="button" onClick={ () => add( [ { kind: 'title', level: 0, label: __( 'New heading', 'mantrabrain-starter-sites' ) } ] ) }><Icon name="heading" size={ 22 } />{ __( 'Heading', 'mantrabrain-starter-sites' ) }</button>
 				{ ! adding.level && <button type="button" onClick={ () => add( [
 					{ kind: 'title', level: 0, label: __( 'Discover', 'mantrabrain-starter-sites' ), wide: true, photo: 'lounge', promo: __( 'What you want people to see first', 'mantrabrain-starter-sites' ) },

@@ -68,7 +68,7 @@ const globals = {
 };
 
 const options = {
-	entryPoints: { app: 'resources/app/index.jsx', editor: 'resources/app/editor.jsx' },
+	entryPoints: { app: 'resources/app/index.jsx', editor: 'resources/app/editor.jsx', look: 'resources/app/look.js' },
 	outdir: 'assets',
 	bundle: true,
 	format: 'iife',

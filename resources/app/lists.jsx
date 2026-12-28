@@ -670,7 +670,7 @@ const RemoveDialog = ( { list, doc, onClose, onGone } ) => {
 		onGone();
 	} }>
 		<p>{ __( 'The page of each entry goes, and visitors do not see the sections with this list any more.', 'mantrabrain-starter-sites' ) }{ used.length > 0 && ' ' + sprintf( /* translators: %s: titles of pages */ __( 'On this website it stands on: %s.', 'mantrabrain-starter-sites' ), used.join( ', ' ) ) }</p>
-		{ list.total > 0 && <Toggle label={ sprintf( /* translators: %d: number of entries */ __( 'Also delete its %d entries for good', 'mantrabrain-starter-sites' ), list.total ) } help={ __( 'Off keeps them stored. They come back when you make the same kind of list again.', 'mantrabrain-starter-sites' ) } checked={ entries } onChange={ setEntries } /> }
+		{ list.total > 0 && <Toggle label={ sprintf( /* translators: %d: number of entries */ _n( 'Also delete its %d entry for good', 'Also delete its %d entries for good', list.total, 'mantrabrain-starter-sites' ), list.total ) } help={ __( 'Off keeps them stored. They come back when you make the same kind of list again.', 'mantrabrain-starter-sites' ) } checked={ entries } onChange={ setEntries } /> }
 	</Confirm>;
 };
 

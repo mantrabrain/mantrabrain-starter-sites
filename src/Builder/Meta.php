@@ -228,6 +228,15 @@ final class Meta {
 			}
 		}
 
+		// A place one can go to. Without a name, an address and hours that are kept day by day nobody has said that it is one.
+		$facts = \Mantrio\News\Types::facts();
+
+		if ( '' !== $name && isset( $who['address'] ) && ! empty( $facts['opening'] ) ) {
+			$who['@type']   = 'LocalBusiness';
+			$who['address'] = array( '@type' => 'PostalAddress', 'streetAddress' => $who['address'] );
+			$who           += Hours::schema( $facts['opening'] );
+		}
+
 		$footer = Frame::about( 'footer' );
 		$links  = isset( $footer['data']['socials'] ) ? array_filter( array_column( (array) $footer['data']['socials'], 'url' ), 'wp_http_validate_url' ) : array();
 

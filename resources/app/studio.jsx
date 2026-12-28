@@ -1,29 +1,34 @@
 /* The studio: the whole website in one place, edited on the real page. */
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import { __, _n, sprintf, boot, api, update, store, useStore, go, ago, previewUrl, clone, kinOf, uid, sectionBySlug, studioSections, entryOf, toPlain, toHtml, useKey, useLatest, titleOf, knowFacts, factList } from './core.js';
 import { Button, Empty, Icon, Notice, Spinner, Text, Select, Toggle, Choice, Range, Dialog, Confirm, PhotoPicker, usePhoto, pickMany, toast, dropToasts, cx, Menu, PointMenu, Badge } from './ui.jsx';
 import { Looks, FactFields, FontFaces } from './create.jsx';
 import { Canvas, Mirror } from './canvas.js';
 import { JobDialog, startJob } from './job.jsx';
+import { changeSign, OtherSigns, StillClosed } from './sign.jsx';
 import { Assistant } from './assistant.jsx';
 import { ShopPanel } from './shop.jsx';
 import { saleNotes, PartnerPanel, PickField, partnerWords, partnerKinds, usePartners, partnerPlaces, emptyPartners } from './partners.jsx';
 import { ArticlesRow, NewsBar, EntryBar, EntryField, EntryContext, TermField, useNews, hasNews } from './news.jsx';
 import { ListsPanel, ListField, ListPick, LaunchLists, usesLists, firstList, isGone } from './lists.jsx';
 import { IconField } from './icons.jsx';
-import { KindDialog, kindIcons, newPiece, blank, listAt, withSpans } from './pieces.jsx';
+import { KindDialog, kindIcons, newPiece, blank, listAt, withSpans, pointIn, putPoint, putPhoto } from './pieces.jsx';
 import Arrange from './arrange.jsx';
 import { isShown, isOwn, OwnField, Group, FormStarts, AnnounceDialog, AnnounceNote } from './formfields.jsx';
-import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, roles } from './design.jsx';
+import { Screen, SectionDesign, PartDesign, LookMore, OwnColors, OwnFonts, Fold, FocusPoint, roles } from './design.jsx';
 import { weakColors } from './colors.js';
-import { MenuEditor, menuRows } from './menu.jsx';
+import { MenuEditor, menuRows, isAuto } from './menu.jsx';
 import { here, isFrame, partOf, framesHere, allFrames, seen, placeOfPart, PartBar, PartSelect, PartsDialog } from './parts.jsx';
-import { KeepDialog, KeptList, renameAnchor, places, placeOf, leadsNowhere, unpack } from './library.jsx';
+import { KeepDialog, KeptList, renameAnchor, placeIn, linkTo, freshPage, placeOf, leadsNowhere, unpack } from './library.jsx';
 import { Versions } from './history.jsx';
 import { Palette, Shortcuts, chord } from './palette.jsx';
-import { useShare, ShareDialog, Notes } from './share.jsx';
+import { useShare, ShareDialog, Notes, Answer as ShareAnswer } from './share.jsx';
+import { SaveFileDialog } from './carry.jsx';
 import { useTips, Tips, AltDialog } from './checkup.jsx';
 import { FindDialog } from './find.jsx';
+import { saidFacts } from './hours.jsx';
+import { BarPanel, barMisses, barWord, isLocalNumber } from './bar.jsx';
 import { noticeWords, wordsOf } from './words.js';
 import { follow, twinCopy, TwinBar, TwinList, TwinsDialog, hasTwins } from './twins.jsx';
 import { whenWords } from './when.jsx';
@@ -110,6 +115,7 @@ export const Studio = ( { args } ) => {
 const draftUrl = ( id, page, win ) => previewUrl( id, page ) + '&mantrio_draft=' + win;
 
 const Workshop = ( { first } ) => {
+	const { sign } = useStore();
 	const [ doc, setDoc ] = useState( () => {
 		const { open, unsaved, ...site } = first;
 		// A shop that was opened since the last visit has an address now.
@@ -176,9 +182,10 @@ const Workshop = ( { first } ) => {
 	const followers = useRef( 0 );
 	const css = useRef( '' );
 	const styleRun = useRef( 0 );
+	const refollow = useRef();
 
 	const page = doc.pages.find( ( p ) => p.id === pageId ) || doc.pages[ 0 ];
-	const facts = { ...doc.facts, name: doc.facts.name || doc.title };
+	const facts = saidFacts( doc );
 	knowFacts( facts );
 
 	/* ---- Saving ---- */
@@ -222,6 +229,8 @@ const Workshop = ( { first } ) => {
 				// Quick servers answer before anybody has seen that something happens.
 				const [ data ] = await Promise.all( [ api( 'PUT', '/sites/' + first.id, { site: now.current.doc, rev: rev.current, win } ), new Promise( ( r ) => setTimeout( r, 450 ) ) ] );
 				rev.current = data.rev;
+				// This window is older than the wish of the customer. The website itself is right already.
+				data.withdrawn && toast( __( 'A customer has taken a review back. It is out of the website, but this window still shows it.', 'mantrabrain-starter-sites' ), { about: 'review', action: { label: __( 'Load again', 'mantrabrain-starter-sites' ), run: () => window.location.reload() } } );
 				if ( ! dirty.current ) {
 					setSaved( 'saved' );
 					setFresh( Date.now() );
@@ -267,6 +276,40 @@ const Workshop = ( { first } ) => {
 		timer.current = setTimeout( stash, 1500 );
 	};
 
+	/* An app that works on this website: what it does appears here, as a step that can be undone. */
+	const { agent } = useStore();
+	useEffect( () => {
+		if ( ! agent ) {
+			return;
+		}
+		let next = 0;
+		let gone = false;
+		const look = async () => {
+			let wait = 15000;
+			// What is not saved here is never overwritten. Saving asks which one stays.
+			const free = () => ! document.hidden && ! dirty.current && ! saving.current && ! now.current.dialog;
+			try {
+				const { rev: newest, last } = free() ? await api( 'GET', '/agent/pulse/' + first.id ) : {};
+				if ( newest > rev.current ) {
+					const { site } = await api( 'GET', '/sites/' + first.id );
+					if ( ! gone && free() && site.rev > rev.current ) {
+						refollow.current( site );
+						toast( last && last.rev === site.rev && last.by ? `${ last.by }: ${ last.text }` : __( 'Somebody has changed this website. You see the new state.', 'mantrabrain-starter-sites' ), { about: 'agent' } );
+					}
+					wait = 4000;
+				}
+			} catch ( e ) {} // eslint-disable-line no-empty
+			if ( ! gone ) {
+				next = setTimeout( look, wait );
+			}
+		};
+		next = setTimeout( look, 4000 );
+		return () => {
+			gone = true;
+			clearTimeout( next );
+		};
+	}, [ agent ] );
+
 	useEffect( () => {
 		const stay = ( e ) => dirty.current && e.preventDefault();
 		window.addEventListener( 'beforeunload', stay );
@@ -295,8 +338,8 @@ const Workshop = ( { first } ) => {
 			Object.keys( data.html ).forEach( ( id ) => run[ id ] !== drawing.current[ id ] && delete data.html[ id ] );
 			canvas.current?.draw( data );
 			mirror.current?.draw( data );
-			mirror.current?.setFacts( { ...now.current.doc.facts, name: now.current.doc.facts.name || now.current.doc.title } );
-			canvas.current?.setFacts( { ...now.current.doc.facts, name: now.current.doc.facts.name || now.current.doc.title } );
+			mirror.current?.setFacts( saidFacts( now.current.doc ) );
+			canvas.current?.setFacts( saidFacts( now.current.doc ) );
 		} catch ( e ) {
 			ids.forEach( ( id ) => undrawn.current.add( id ) );
 			// One message is enough: that nothing could be saved says more.
@@ -418,6 +461,14 @@ const Workshop = ( { first } ) => {
 		future.current = [];
 		setHistory( { past: past.current.length, future: 0 } );
 	};
+	/* What an app has saved. It is on the server already, so there is nothing to save. */
+	refollow.current = ( site ) => {
+		travelTo( site );
+		clearTimeout( timer.current );
+		dirty.current = loose.current = false;
+		rev.current = site.rev;
+		setSaved( 'saved' );
+	};
 	const redo = () => travel( future, past, /* translators: %s: title of a page */ __( 'Done again on "%s"', 'mantrabrain-starter-sites' ) );
 
 	/* ---- Styles ---- */
@@ -441,8 +492,8 @@ const Workshop = ( { first } ) => {
 			d.styles = { ...d.styles, ...part };
 		}, { key: options.key, join: options.join } );
 		const styles = now.current.doc.styles;
-		if ( styles.css || styles.palette?.length ) {
-			// A look knows nothing of own colours and own CSS.
+		if ( styles.css || styles.palette?.length || styles.photos || styles.rhythm ) {
+			// A look knows nothing of own colours, own CSS, the photos and the rhythm.
 			options = { ...options, css: '' };
 		}
 		if ( options.css ) {
@@ -493,6 +544,15 @@ const Workshop = ( { first } ) => {
 		setFrameUrl( draftUrl( first.id, now.current.pageId, win ) + '&t=' + Date.now() );
 	};
 
+	/* Another language can turn the whole page around and brings its own words and style sheets. */
+	const speaks = page.language || doc.language || '';
+	const spoken = useRef( [ page.id, speaks ] );
+	useEffect( () => {
+		const [ id, was ] = spoken.current;
+		spoken.current = [ page.id, speaks ];
+		id === page.id && was !== speaks && reloadFrame();
+	}, [ page.id, speaks ] );
+
 	/* Whoever opens a section with the keyboard goes on in its panel. */
 	const intoPanel = ( e ) => e.detail === 0 && setTimeout( () => document.querySelector( '.mantrio-panel__head h2' )?.focus(), 80 );
 	const pick = ( id, field = '' ) => {
@@ -507,7 +567,7 @@ const Workshop = ( { first } ) => {
 
 	const addSection = ( slug, at, data, own = {} ) => {
 		const section = sectionBySlug[ slug ];
-		const item = { id: uid(), section: slug, data: data || clone( section.example ), design: own.design || { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: own.sample ?? ! data, ...( own.twin ? { twin: own.twin } : {} ) };
+		const item = { id: uid(), section: slug, data: data || { ...clone( section.example ), ...( slug === 'contact-hours' && now.current.doc.facts.opening ? { from: 'facts' } : {} ) }, design: own.design || { tone: section.tone, space: 'normal', width: 'normal', hide: [] }, sample: own.sample ?? ! data, ...( own.twin ? { twin: own.twin } : {} ) };
 		change( ( d ) => {
 			const sells = d.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ) );
 			if ( section.category === 'shop' && ! sells && d.header?.data?.cart === false ) {
@@ -636,6 +696,10 @@ const Workshop = ( { first } ) => {
 		}, 0 );
 	};
 	const show = async ( p, id ) => {
+		if ( id === 'bar' ) {
+			setSide( 'facts' );
+			return;
+		}
 		if ( p?.startsWith( 'part:' ) ) {
 			showPart( p.slice( 5 ), id );
 			return;
@@ -838,12 +902,20 @@ const Workshop = ( { first } ) => {
 		return () => names.forEach( ( n ) => document.removeEventListener( n, clip ) );
 	}, [] );
 
-	const handlers = useLatest( { pick, openPage, tool, entry, keys, clip: actions.clip, setDialog, editSection, setFacts, draw } );
+	const handlers = useLatest( { pick, openPage, tool, entry, keys, clip: actions.clip, setDialog, editSection, setFacts, setSide, draw } );
 	const attach = () => {
 		canvas.current?.destroy();
 		const h = handlers.current;
 		const c = new Canvas( frame.current, {
-			select: ( id, field ) => handlers.current.pick( id, field ),
+			select: ( id, field ) => {
+				// The contact bar is made of facts, so it is set where they are.
+				if ( id === 'bar' ) {
+					handlers.current.pick( '' );
+					handlers.current.setSide( 'facts' );
+					return;
+				}
+				handlers.current.pick( id, field );
+			},
 			page: ( id ) => handlers.current.openPage( id ),
 			tool: ( name, id ) => handlers.current.tool( name, id ),
 			keys: ( e, inField ) => handlers.current.keys( e, inField ),
@@ -914,7 +986,7 @@ const Workshop = ( { first } ) => {
 	}, [ selected ] );
 
 	/* The menu follows the pages at once. */
-	const menuKey = JSON.stringify( [ doc.menu, doc.pages.map( ( p ) => [ p.id, p.title, p.menu, p.home ] ) ] );
+	const menuKey = JSON.stringify( [ doc.menu, doc.pages.map( ( p ) => [ p.id, p.title, p.menu, p.home ] ), isAuto( doc ) && doc.pages[ 0 ].sections.map( ( s ) => [ s.id, s.section, s.data.title, s.data.eyebrow, s.design.when, s.design.hide ] ) ] );
 	const menuShown = useRef( menuKey );
 	useEffect( () => {
 		if ( menuShown.current === menuKey || ready !== true ) {
@@ -969,15 +1041,34 @@ const Workshop = ( { first } ) => {
 		facts: () => setSide( 'facts' ),
 		look: () => setSide( 'look' ),
 		photos: ( ids ) => setDialog( { type: 'alt', ids } ),
+		reload: () => reloadFrame(),
 	} );
 	const drawAll = () => draw( [ ...shown().map( ( s ) => s.id ), ...( now.current.doc.frame === 'own' ? [ 'header', 'footer' ] : [] ), ...( now.current.doc.announce ? [ 'announce' ] : [] ) ] );
+	/* What the server writes from the facts: the contact bar, and the hours wherever they stand. */
+	const { phone, email, address, opening } = doc.facts;
+	const factKeys = { bar: JSON.stringify( [ doc.bar, phone, email, address, doc.language, doc.pages.map( ( p ) => [ p.id, p.slug ] ) ] ), hours: JSON.stringify( opening || null ) };
+	const factsShown = useRef( factKeys );
+	useEffect( () => {
+		if ( ready !== true ) {
+			return;
+		}
+		const was = factsShown.current;
+		const wait = ( was.bar !== factKeys.bar || was.hours !== factKeys.hours ) && setTimeout( () => {
+			factsShown.current = factKeys;
+			was.hours !== factKeys.hours && drawAll();
+			was.bar !== factKeys.bar && draw( [ 'bar' ] );
+		}, 350 );
+		return () => clearTimeout( wait );
+	}, [ factKeys.bar, factKeys.hours, ready ] );
+	/* Sections whose hours were typed by hand, although the facts have them now. */
+	const typedHours = opening ? doc.pages.flatMap( ( p ) => p.sections.filter( ( s ) => s.section === 'contact-hours' && s.data.from !== 'facts' ).map( ( s ) => s.id ) ) : [];
 	const saveText = { saved: __( 'Saved', 'mantrabrain-starter-sites' ), saving: __( 'Saving', 'mantrabrain-starter-sites' ), waiting: __( 'Not saved yet', 'mantrabrain-starter-sites' ), failed: __( 'Not saved yet', 'mantrabrain-starter-sites' ) }[ saved ];
 
 	const online = doc.pages.some( ( p ) => p.live?.status === 'publish' );
 	const isLaunched = doc.status === 'live' && saved === 'saved' && doc.launched === rev.current;
 	const standing = doc.status !== 'live' ? __( 'Only in the studio so far', 'mantrabrain-starter-sites' )
 		: ! isLaunched ? __( 'Changes are not launched yet', 'mantrabrain-starter-sites' )
-			: online ? __( 'Online, nothing new to launch', 'mantrabrain-starter-sites' ) : __( 'On your site as drafts', 'mantrabrain-starter-sites' );
+			: online ? sign.on ? __( 'Launched, but visitors see your sign', 'mantrabrain-starter-sites' ) : __( 'Online, nothing new to launch', 'mantrabrain-starter-sites' ) : __( 'On your site as drafts', 'mantrabrain-starter-sites' );
 
 	return (
 		<div className={ cx( 'mantrio-studio', ! side && 'is-wide' ) }>
@@ -1004,6 +1095,7 @@ const Workshop = ( { first } ) => {
 					<Button kind="ghost" icon="redo-2" className="is-redo" label={ __( 'Redo', 'mantrabrain-starter-sites' ) } disabled={ ! history.future } onClick={ redo } />
 					<i />
 					<Todo count={ todo.length + notes.length } on={ side === 'todo' } onClick={ () => setSide( side === 'todo' ? '' : 'todo' ) } />
+					{ sign.on && <Button kind="ghost" icon="eye-off" className="mantrio-share is-sign" label={ __( 'Visitors see your sign', 'mantrabrain-starter-sites' ) } onClick={ () => setDialog( { type: 'sign' } ) } /> }
 					<Button kind="ghost" icon="share-2" className="mantrio-share" label={ __( 'Show it to others', 'mantrabrain-starter-sites' ) } onClick={ () => setDialog( { type: 'share' } ) } />
 					<Button kind="ghost" icon="eye" onClick={ openPreview }>{ __( 'Preview', 'mantrabrain-starter-sites' ) }</Button>
 					<Menu label={ __( 'More', 'mantrabrain-starter-sites' ) } items={ [
@@ -1012,7 +1104,9 @@ const Workshop = ( { first } ) => {
 						window.innerWidth < 782 && { icon: 'eye', label: __( 'Preview in a new tab', 'mantrabrain-starter-sites' ), run: openPreview },
 						{ icon: 'replace', label: __( 'Find and replace', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'find' } ) },
 						{ icon: 'share-2', label: __( 'Show it to others', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'share' } ) },
+						sign.on && { icon: 'eye-off', label: __( 'Visitors see your sign', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'sign' } ) },
 						{ icon: 'clock', label: __( 'Earlier versions', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'versions' } ) },
+						{ icon: 'file-down', label: __( 'Save as a file', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'file' } ) },
 						{ icon: 'keyboard', label: __( 'Show all keys', 'mantrabrain-starter-sites' ), run: () => setDialog( { type: 'keys' } ) },
 					] } />
 					<Button key={ 'save' + ( saved === 'saved' ? fresh : '' ) } className={ cx( 'mantrio-save', 'is-' + saved, saved === 'saved' && fresh && 'is-fresh' ) } icon={ saved === 'saved' ? 'check' : 'save' } label={ saved === 'saved' ? __( 'Everything is saved', 'mantrabrain-starter-sites' ) : __( 'Save', 'mantrabrain-starter-sites' ) } busy={ saved === 'saving' } disabled={ saved === 'saved' } onClick={ () => save() }>{ { saved: __( 'Saved', 'mantrabrain-starter-sites' ), saving: __( 'Saving', 'mantrabrain-starter-sites' ) }[ saved ] || __( 'Save', 'mantrabrain-starter-sites' ) }</Button>
@@ -1062,11 +1156,22 @@ const Workshop = ( { first } ) => {
 							reloadFrame();
 						} } options={ [ [ 'own', __( 'Of this website', 'mantrabrain-starter-sites' ) ], [ 'theme', __( 'Of the theme', 'mantrabrain-starter-sites' ) ] ] } />
 						<p className="mantrio-muted">{ doc.frame === 'own' ? __( 'The pages do not need your theme and load nothing of it, so they look the same with every theme and open faster.', 'mantrabrain-starter-sites' ) : __( 'Your theme shows its header, menu and footer around the pages.', 'mantrabrain-starter-sites' ) }</p></> }
-					{ side === 'facts' && <><p className="mantrio-muted">{ __( 'Write it once. It changes in every place on every page.', 'mantrabrain-starter-sites' ) }</p><FactFields facts={ doc.facts } onChange={ ( f ) => setFacts( f ) } /></> }
+					{ side === 'facts' && <><p className="mantrio-muted">{ __( 'Write it once. It changes in every place on every page.', 'mantrabrain-starter-sites' ) }</p><FactFields facts={ doc.facts } onChange={ ( f ) => setFacts( f ) } />
+						{ typedHours.length > 0 && <Notice action={ <Button small onClick={ () => change( ( d ) => d.pages.forEach( ( p ) => p.sections.forEach( ( s ) => {
+							if ( typedHours.includes( s.id ) ) {
+								s.data.from = 'facts';
+								s.sample = false;
+							}
+						} ) ), { draw: typedHours.filter( ( id ) => shown().some( ( s ) => s.id === id ) ) } ) }>{ __( 'Show these there', 'mantrabrain-starter-sites' ) }</Button> }>{ __( 'The section "Opening hours" on your pages still shows hours that were typed there.', 'mantrabrain-starter-sites' ) }</Notice> }
+						<LanguageSelect label={ __( 'Language of this website', 'mantrabrain-starter-sites' ) } standard={ sprintf( /* translators: %s: name of a language */ __( 'As WordPress (%s)', 'mantrabrain-starter-sites' ), boot.languages.wordpress ) } value={ doc.language } onChange={ ( v ) => change( ( d ) => {
+							d.language = v;
+						}, { key: 'language' } ) } help={ __( 'Choose it when the texts are not in the language of your WordPress. It also sets whether people read from the left or from the right.', 'mantrabrain-starter-sites' ) } />
+						<BarPanel doc={ doc } change={ change } LinkField={ LinkField } device={ screen === 'both' ? 'mobile' : device } setDevice={ ( v ) => screen === 'both' && roomy || setDevice( v ) } /></> }
 					{ side === 'shop' && <ShopPanel doc={ doc } change={ change } save={ save } add={ ( slug ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, clone( sectionBySlug[ slug ].example ) ) } redraw={ () => draw( page.sections.filter( ( s ) => sectionBySlug[ s.section ]?.category === 'shop' ).map( ( s ) => s.id ) ) } /> }
 					{ partnerWords[ side ] && <PartnerPanel key={ side } kind={ side } doc={ doc } change={ change } add={ ( slug ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, clone( sectionBySlug[ slug ].example ) ) } /> }
 					{ side === 'lists' && <ListsPanel doc={ doc } add={ ( slug, list ) => addSection( slug, current && ! sectionBySlug[ current.section ]?.frame ? page.sections.indexOf( current ) + 1 : page.sections.length, { ...clone( sectionBySlug[ slug ].example ), list } ) } redraw={ () => draw( shown().filter( ( s ) => sectionBySlug[ s.section ]?.category === 'lists' ).map( ( s ) => s.id ) ) } /> }
 					{ side === 'todo' && <>
+						<ShareAnswer share={ share } act={ shareAct } />
 						<Notes doc={ doc } share={ share } act={ shareAct } show={ show } />
 						{ ( notes.length > 0 || share?.notes.length > 0 ) && <h3>{ __( 'Before you launch', 'mantrabrain-starter-sites' ) }</h3> }
 						<Left rows={ todo } />
@@ -1115,7 +1220,7 @@ const Workshop = ( { first } ) => {
 			} } /> }
 			{ dialog?.type === 'palette' && <Palette key={ dialog.id || 'all' } title={ dialog.id ? __( 'This section', 'mantrabrain-starter-sites' ) : undefined } rows={ dialog.id ? actions.ofSection( dialog.id ) : actions.everything() } onClose={ () => setDialog( null ) } /> }
 			{ menu && <PointMenu key={ menu.x + '-' + menu.y } x={ menu.x } y={ menu.y } onClose={ () => setMenu( null ) } groups={ pointGroups( menu ) } /> }
-			{ dialog?.type === 'share' && <ShareDialog share={ share } act={ shareAct } save={ save } onClose={ () => setDialog( null ) } notes={ () => {
+			{ dialog?.type === 'share' && <ShareDialog id={ first.id } share={ share } act={ shareAct } save={ save } onClose={ () => setDialog( null ) } notes={ () => {
 				setDialog( null );
 				setSide( 'todo' );
 			} } /> }
@@ -1139,6 +1244,7 @@ const Workshop = ( { first } ) => {
 				drawAll();
 				toast( __( 'The descriptions are saved in the media library.', 'mantrabrain-starter-sites' ) );
 			} } /> }
+			{ dialog?.type === 'file' && <SaveFileDialog id={ first.id } title={ doc.title } save={ save } onClose={ () => setDialog( null ) } /> }
 			{ dialog?.type === 'keys' && <Shortcuts onClose={ () => setDialog( null ) } /> }
 			{ dialog?.type === 'keep' && findItem( doc, dialog.id ).item && <KeepDialog doc={ doc } item={ findItem( doc, dialog.id ).item } onClose={ () => setDialog( null ) } /> }
 			{ dialog?.type === 'twins' && findItem( doc, dialog.id ).page && <TwinsDialog doc={ doc } { ...findItem( doc, dialog.id ) } change={ change } onClose={ () => setDialog( null ) } /> }
@@ -1162,7 +1268,8 @@ const Workshop = ( { first } ) => {
 				}, { sample: section.sample, draw: [ dialog.id ] } );
 				toast( __( 'The AI has changed the section.', 'mantrabrain-starter-sites' ), { about: 'step', action: { label: __( 'Undo', 'mantrabrain-starter-sites' ), run: undo } } );
 			} } /> }
-			{ dialog?.type === 'photo' && findItem( doc, dialog.id ).item && <PhotoPicker value={ getAt( findItem( doc, dialog.id ).item.data, dialog.path ) } onClose={ () => setDialog( null ) } onPick={ ( v ) => editSection( dialog.id, ( s ) => setAt( s.data, dialog.path, v ), { sample: findItem( now.current.doc, dialog.id ).item.sample, draw: [ dialog.id ] } ) } /> }
+			{ dialog?.type === 'photo' && findItem( doc, dialog.id ).item && <PhotoPicker value={ getAt( findItem( doc, dialog.id ).item.data, dialog.path ) } onClose={ () => setDialog( null ) } onPick={ ( v ) => editSection( dialog.id, ( s ) => putPhoto( s, dialog.path, v ), { sample: findItem( now.current.doc, dialog.id ).item.sample, draw: [ dialog.id ] } ) } /> }
+			{ dialog?.type === 'sign' && <Dialog title={ __( 'Opening soon', 'mantrabrain-starter-sites' ) } onClose={ () => setDialog( null ) }>{ sign.on ? <StillClosed /> : <Notice kind="success">{ __( 'Your website is open. Visitors see it now.', 'mantrabrain-starter-sites' ) }</Notice> }</Dialog> }
 			{ dialog?.type === 'launch' && <Launch doc={ doc } save={ save } stash={ stash } win={ win } onClose={ () => setDialog( null ) } show={ ( p, id ) => {
 				setDialog( null );
 				show( p, id );
@@ -1240,10 +1347,7 @@ const Pages = ( { doc, page, change, open, settings, selected, pick, move, add, 
 								} );
 							} },
 							{ icon: 'copy', label: __( 'Duplicate', 'mantrabrain-starter-sites' ), run: () => {
-								const copy = { ...clone( p ), id: uid(), slug: '', home: false, post_id: 0, live: null, title: sprintf( __( '%s (copy)', 'mantrabrain-starter-sites' ), p.title ) };
-								copy.sections.forEach( ( s ) => {
-									s.id = uid();
-								} );
+								const copy = { ...freshPage( p, uid() ), slug: '', home: false, post_id: 0, live: null, title: sprintf( __( '%s (copy)', 'mantrabrain-starter-sites' ), p.title ) };
 								change( ( d ) => {
 									d.pages.splice( i + 1, 0, copy );
 								} );
@@ -1367,6 +1471,7 @@ const LookPanel = ( { doc, setStyles } ) => {
 		<Range label={ __( 'Corners of photos and boxes', 'mantrabrain-starter-sites' ) } min={ 0 } max={ 40 } unit="px" value={ s.radius } onChange={ ( v ) => setStyles( { radius: v }, { key: 'radius' } ) } />
 		<Range label={ __( 'Corners of buttons', 'mantrabrain-starter-sites' ) } min={ 0 } max={ 30 } unit="px" value={ Math.min( 30, s.button_radius ) } onChange={ ( v ) => setStyles( { button_radius: v >= 30 ? 999 : v }, { key: 'button' } ) } />
 		<Choice label={ __( 'Space between sections', 'mantrabrain-starter-sites' ) } value={ s.space } onChange={ ( v ) => setStyles( { space: v } ) } options={ [ [ 'compact', __( 'Little', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'airy', __( 'Much', 'mantrabrain-starter-sites' ) ] ] } />
+		<Toggle label={ __( 'Rhythm', 'mantrabrain-starter-sites' ) } help={ __( 'Large words get more room and a larger title, lists and prices less. Off, all sections are alike.', 'mantrabrain-starter-sites' ) } checked={ s.rhythm === 'steps' } onChange={ ( v ) => setStyles( { rhythm: v ? 'steps' : 'even' } ) } />
 		<Toggle label={ __( 'Gentle movement', 'mantrabrain-starter-sites' ) } help={ __( 'Sections rise a little as people scroll. It needs no script and costs no speed.', 'mantrabrain-starter-sites' ) } checked={ !! s.motion } onChange={ ( v ) => setStyles( { motion: v } ) } />
 		<Range label={ __( 'Width of the content', 'mantrabrain-starter-sites' ) } min={ 760 } max={ 1600 } step={ 20 } unit="px" value={ s.width } onChange={ ( v ) => setStyles( { width: v }, { key: 'width' } ) } /></Fold>
 		<LookMore styles={ s } setStyles={ setStyles } />
@@ -1423,6 +1528,16 @@ const Left = ( { rows } ) => rows.length
 
 const Todo = ( { count, on, onClick } ) => <button type="button" className={ cx( 'mantrio-todo', ! count && 'is-done' ) } aria-pressed={ on } onClick={ onClick }>{ count ? <b>{ count }</b> : <Icon name="check" size={ 15 } /> }<span>{ count ? __( 'to do', 'mantrabrain-starter-sites' ) : __( 'Ready', 'mantrabrain-starter-sites' ) }</span></button>;
 
+/* Language of the website or of a page. A plugin for languages knows better which page is in which. */
+const LanguageSelect = ( { label, standard, value, onChange, help } ) => {
+	const { rows, by } = boot.languages;
+	const known = rows.find( ( [ tag ] ) => tag === value );
+	if ( by && ! value ) {
+		return <p className="mantrio-muted">{ sprintf( /* translators: %s: name of a plugin, for example Polylang */ __( '%s decides about the languages of your pages.', 'mantrabrain-starter-sites' ), by ) }</p>;
+	}
+	return <Select label={ label } value={ value || '' } onChange={ onChange } options={ [ [ '', standard ], ...( value && ! known ? [ [ value, value ] ] : [] ), ...rows ] } help={ value && known && ! known[ 2 ] ? known[ 3 ] ? __( 'Mantrio brings its own words in this language. Those of WordPress and other plugins, such as a shop, need it once: choose it in Settings > General, then go back to your own.', 'mantrabrain-starter-sites' ) : __( 'Your WordPress has no words in this language yet, so small ones such as "Search" show in English. To add them, choose the language once in Settings > General, then go back to your own.', 'mantrabrain-starter-sites' ) : help } />;
+};
+
 const PagePanel = ( { page, doc, change, setDialog } ) => {
 	const { ai } = useStore();
 	const [ state, setState ] = useState( {} );
@@ -1435,6 +1550,9 @@ const PagePanel = ( { page, doc, change, setDialog } ) => {
 		<Text label={ __( 'Last part of the address', 'mantrabrain-starter-sites' ) } value={ page.slug } onChange={ ( v ) => set( ( p ) => {
 			p.slug = v.toLowerCase().replace( /\s+/g, '-' );
 		}, 'slug' ) } help={ page.home ? __( 'As the front page it stands at the main address of your site.', 'mantrabrain-starter-sites' ) : '' } />
+		<LanguageSelect label={ __( 'Language of this page', 'mantrabrain-starter-sites' ) } standard={ __( 'As the website', 'mantrabrain-starter-sites' ) } value={ page.language } onChange={ ( v ) => set( ( p ) => {
+			p.language = v;
+		}, 'language' ) } help={ __( 'For a page you have translated.', 'mantrabrain-starter-sites' ) } />
 		{ doc.frame === 'own' && <><h3>{ __( 'Header and footer', 'mantrabrain-starter-sites' ) }</h3>
 			<PartSelect doc={ doc } spot={ { page: page.id } } which="header" label={ __( 'Header', 'mantrabrain-starter-sites' ) } change={ change } />
 			<PartSelect doc={ doc } spot={ { page: page.id } } which="footer" label={ __( 'Footer', 'mantrabrain-starter-sites' ) } change={ change } />
@@ -1501,25 +1619,38 @@ const ShareCard = ( { title, text, photo } ) => {
 /* ---- Right: section ---- */
 
 const LinkField = ( { label, value, onChange, doc } ) => {
-	const pages = places( doc );
+	const pages = doc.pages.map( ( p ) => [ 'page:' + p.id, p.title ] );
 	const known = placeOf( doc, value );
+	const place = placeIn( doc, value );
+	const [ spot, setSpot ] = useState( '' );
 	/* An example may lead to a page this website does not have yet. It works as soon as there is one with this name. */
-	const missing = value.startsWith( 'page:' ) && ! pages.some( ( [ v ] ) => v === known || v === value );
+	const missing = value.startsWith( 'page:' ) && ! place && ! pages.some( ( [ v ] ) => v === known || v === value );
 	if ( missing ) {
 		pages.push( [ value, sprintf( /* translators: %s: name of a page */ __( 'Page "%s", which is not there yet', 'mantrabrain-starter-sites' ), value.slice( 5 ).replace( /#.*/, '' ) ) ] );
 	}
 	const kind = pages.some( ( [ v ] ) => v === known ) ? known : pages.some( ( [ v ] ) => v === value ) || [ '', 'tel:{phone}', 'mailto:{email}', '{shop}', '#mantrio-announce', ...partnerPlaces().map( ( [ v ] ) => v ) ].includes( value ) ? value : 'url';
-	const [ own, setOwn ] = useState( kind === 'url' );
+	const [ own, setOwn ] = useState( kind === 'url' && ! place );
+	const there = doc.pages.some( ( p ) => p.sections.length );
+	const on = place ? place.page : spot && ( doc.pages.find( ( p ) => p.id === spot ) || doc.pages[ 0 ] );
 	return <>
-		<Select label={ label } value={ own ? 'url' : kind } onChange={ ( v ) => {
+		<Select label={ label } value={ on ? 'place' : own ? 'url' : kind } onChange={ ( v ) => {
 			setOwn( v === 'url' );
-			onChange( v === 'url' ? '' : v );
-		} } options={ [ [ '', __( 'Nowhere yet', 'mantrabrain-starter-sites' ) ], ...pages, [ 'tel:{phone}', __( 'Call the phone number', 'mantrabrain-starter-sites' ) ], [ 'mailto:{email}', __( 'Write an email', 'mantrabrain-starter-sites' ) ], [ '{shop}', __( 'Shop', 'mantrabrain-starter-sites' ) ], ...partnerPlaces(), ...( value === '#mantrio-announce' || ( doc.announce && doc.announce.section !== 'notice-bar' ) ? [ [ '#mantrio-announce', __( 'Open the announcement', 'mantrabrain-starter-sites' ) ] ] : [] ), [ 'url', __( 'Another address', 'mantrabrain-starter-sites' ) ] ] } />
-		{ own && <Text type="url" label={ __( 'Address', 'mantrabrain-starter-sites' ) } value={ value } placeholder="https://" onChange={ onChange } /> }
+			setSpot( v === 'place' ? ( doc.pages.find( ( p ) => p.sections.length > 1 ) || doc.pages[ 0 ] ).id : '' );
+			onChange( [ 'url', 'place' ].includes( v ) ? '' : v );
+		} } options={ [ [ '', __( 'Nowhere yet', 'mantrabrain-starter-sites' ) ], ...pages, ...( there || place ? [ [ 'place', __( 'A place on a page', 'mantrabrain-starter-sites' ) ] ] : [] ), [ 'tel:{phone}', __( 'Call the phone number', 'mantrabrain-starter-sites' ) ], [ 'mailto:{email}', __( 'Write an email', 'mantrabrain-starter-sites' ) ], [ '{shop}', __( 'Shop', 'mantrabrain-starter-sites' ) ], ...partnerPlaces(), ...( value === '#mantrio-announce' || ( doc.announce && doc.announce.section !== 'notice-bar' ) ? [ [ '#mantrio-announce', __( 'Open the announcement', 'mantrabrain-starter-sites' ) ] ] : [] ), [ 'url', __( 'Another address', 'mantrabrain-starter-sites' ) ] ] } />
+		{ on && doc.pages.length > 1 && <Select label={ __( 'On which page?', 'mantrabrain-starter-sites' ) } value={ on.id } options={ doc.pages.map( ( p ) => [ p.id, p.title ] ) } onChange={ ( v ) => {
+			setSpot( v );
+			onChange( '' );
+		} } /> }
+		{ on && <Select label={ __( 'To which section?', 'mantrabrain-starter-sites' ) } value={ place?.item?.id || '' } options={ [ [ '', place && ! place.item ? __( 'This section is gone. Choose another one.', 'mantrabrain-starter-sites' ) : __( 'Choose a section', 'mantrabrain-starter-sites' ) ], ...on.sections.map( ( s ) => [ s.id, titleOf( s ) ] ) ] } onChange={ ( id ) => {
+			setSpot( on.id );
+			onChange( id ? linkTo( on, { id } ) : '' );
+		} } /> }
+		{ own && ! on && <Text type="url" label={ __( 'Address', 'mantrabrain-starter-sites' ) } value={ value } placeholder="https://" onChange={ onChange } /> }
 	</>;
 };
 
-const PhotoField = ( { label, value, onChange } ) => {
+const PhotoField = ( { label, value, onChange, children } ) => {
 	const [ open, setOpen ] = useState( false );
 	const url = usePhoto( value );
 	return (
@@ -1527,8 +1658,21 @@ const PhotoField = ( { label, value, onChange } ) => {
 			<span className="mantrio-field__label">{ label }</span>
 			<button type="button" className="mantrio-photo" onClick={ () => setOpen( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ value ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button>
 			{ open && <PhotoPicker value={ value } onClose={ () => setOpen( false ) } onPick={ onChange } /> }
+			{ children }
 		</div>
 	);
+};
+
+/* A photo of a section or of an entry, and which part of it stays in view where it is cut. */
+const CutPhoto = ( { here, value, cut, set, ...props } ) => {
+	const item = useContext( ItemContext );
+	const [ x, y ] = item && cut ? pointIn( item, here ) : [ 50, 50 ];
+	return <PhotoField { ...props } value={ value } onChange={ ( v ) => set( here, v, 'photo' ) }>
+		{ item && cut && value ? <Fold title={ __( 'How it is cut', 'mantrabrain-starter-sites' ) } name="cut" count={ x === 50 && y === 50 ? 0 : 1 }>
+			<FocusPoint photo={ value } x={ x } y={ y } onChange={ ( a, b ) => set( here, [ a, b ], 'point' ) } />
+			<p className="mantrio-muted">{ __( 'Each screen cuts a photo in another way. Click the most important spot, such as a face.', 'mantrabrain-starter-sites' ) }</p>
+		</Fold> : null }
+	</PhotoField>;
 };
 
 const AiText = ( { value, onChange, doc } ) => {
@@ -1603,6 +1747,8 @@ const PatternField = ( { label, value, onChange } ) => {
 const sizes = [ 'small', 'normal', 'large', 'huge' ];
 const inOrder = ( list ) => ( list.includes( 'normal' ) && list.every( ( c ) => sizes.includes( c ) ) ? sizes.filter( ( c ) => list.includes( c ) ) : list );
 
+/* The section whose fields are shown. */
+const ItemContext = createContext( null );
 const ToFacts = createContext( () => {} );
 /* Opens one entry of a section in the panel. */
 const ToEntry = createContext( () => {} );
@@ -1625,20 +1771,20 @@ const FactField = ( { label, name, value, here, onOwn } ) => {
 /* What a mark such as {name} in a sentence will show. */
 const told = ( value, facts ) => [ ...new Set( String( value || '' ).match( /\{[a-z]+\}/g ) || [] ) ].filter( ( m ) => m.slice( 1, -1 ) in boot.fact_labels ).map( ( m ) => sprintf( /* translators: 1: a mark such as {name}, 2: what it stands for */ __( '%1$s shows "%2$s" and changes with it.', 'mantrabrain-starter-sites' ), m, facts[ m.slice( 1, -1 ) ] || boot.fact_labels[ m.slice( 1, -1 ) ] ) ).join( ' ' );
 
-const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object.entries( fields ).map( ( [ name, field ], n, all ) => {
+const Fields = ( { fields, data, path = '', set, doc, focus, group, siblings } ) => Object.entries( fields ).map( ( [ name, field ], n, all ) => {
 	const here = path + name;
 	const label = field.name || boot.labels[ name ] || name;
 	const value = data[ name ];
 	// The kind of a part was chosen when it was made, and decides which fields it has. Only questions can change it.
-	if ( ! isShown( field, data ) || field.zone || ( field.type === 'kind' && ! field.change ) ) {
+	if ( field.type === 'spot' || ! isShown( field, data ) || field.zone || ( field.type === 'kind' && ! field.change ) ) {
 		return null;
 	}
 	if ( field.group && ! group ) {
 		const mine = all.filter( ( [ , f ] ) => f.group === field.group && isShown( f, data ) );
-		return mine[ 0 ][ 0 ] === name ? <Group key={ name } name={ field.group }><Fields fields={ Object.fromEntries( mine ) } data={ data } path={ path } set={ set } doc={ doc } focus={ focus } group /></Group> : null;
+		return mine[ 0 ][ 0 ] === name ? <Group key={ name } name={ field.group }><Fields fields={ Object.fromEntries( mine ) } data={ data } path={ path } set={ set } doc={ doc } focus={ focus } siblings={ siblings } group /></Group> : null;
 	}
 	if ( isOwn( field ) ) {
-		return <OwnField key={ name } field={ field } label={ label } value={ value } data={ data } doc={ doc } onChange={ ( v, kind ) => set( here, v, kind ) } onMany={ ( part ) => set( Object.fromEntries( Object.entries( part ).map( ( [ k, v ] ) => [ path + k, v ] ) ) ) } />;
+		return <OwnField key={ name } field={ field } label={ label } value={ value } data={ data } doc={ doc } list={ siblings } onChange={ ( v, kind ) => set( here, v, kind ) } onMany={ ( part ) => set( Object.fromEntries( Object.entries( part ).map( ( [ k, v ] ) => [ path + k, v ] ) ) ) } />;
 	}
 	if ( field.type === 'look' ) {
 		return <PartDesign key={ here } path={ here } value={ value } kind={ data.kind } box={ field.box } onBoxes={ ( v ) => set( { boxes: v } ) } onChange={ ( v, live ) => set( here, v, live ? 'live' : 'look' ) } />;
@@ -1688,7 +1834,8 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		return <Items key={ name } label={ label } field={ field } list={ value || [] } path={ here } set={ set } doc={ doc } focus={ focus } starts={ field.starts && ( ( form ) => set( Object.fromEntries( Object.entries( form ).map( ( [ k, v ] ) => [ path + ( k === 'button' && fields.send ? 'send' : k ), v ] ) ) ) ) } />;
 	}
 	if ( field.type === 'photo' ) {
-		return <PhotoField key={ name } label={ label } value={ value } onChange={ ( v ) => set( here, v ) } />;
+		// As it is, nothing is cut.
+		return <CutPhoto key={ name } label={ label } value={ value } here={ here } cut={ !! fields[ name + '_at' ] && data.shape !== 'asitis' } set={ set } />;
 	}
 	if ( field.type === 'url' ) {
 		return <LinkField key={ name } label={ label } value={ value || '' } doc={ doc } onChange={ ( v ) => set( here, v, 'url' ) } />;
@@ -1707,15 +1854,15 @@ const Fields = ( { fields, data, path = '', set, doc, focus, group } ) => Object
 		const known = ! value || forms.some( ( f ) => f.value === value );
 		return forms.length || value ? <Select key={ name } label={ label } value={ value || '' } onChange={ ( v ) => set( here, v ) } options={ [ [ '', __( 'None', 'mantrabrain-starter-sites' ) ], ...( known ? [] : [ [ value, value ] ] ), ...forms.map( ( f ) => [ f.value, f.label ] ) ] } /> : null;
 	}
-	const facts = { ...doc.facts, name: doc.facts.name || doc.title };
+	const facts = saidFacts( doc );
 	const fact = /^\{([a-z]+)\}$/.exec( value || '' );
 	if ( fact && boot.fact_labels[ fact[ 1 ] ] ) {
 		return <FactField key={ name } label={ label } name={ fact[ 1 ] } value={ facts[ fact[ 1 ] ] } here={ here } onOwn={ ( v ) => set( here, v ) } />;
 	}
 	return <div key={ name } data-field={ here } className="mantrio-fieldbox">
-		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, toHtml( v ), 'text' ) } help={ field.help || told( value, facts ) } />
-		{ ! field.about && ! field.group && <Fill onPick={ ( v ) => set( here, v ) } /> }
-		{ ! field.about && ! field.group && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
+		<Text label={ label } long={ field.type === 'long' } rows={ 3 } value={ toPlain( value ) } onChange={ ( v ) => set( here, toHtml( v ), 'text' ) } help={ field.help || ( data.review ? '' : told( value, facts ) ) } />
+		{ ! field.about && ! field.group && ! data.review && <Fill onPick={ ( v ) => set( here, v ) } /> }
+		{ ! field.about && ! field.group && ! data.review && field.ai !== false && toPlain( value ).length > 3 && <AiText value={ value } doc={ doc } onChange={ ( v ) => set( here, v ) } /> }
 	</div>;
 } );
 
@@ -1811,7 +1958,7 @@ const Items = ( { label, field, list, path, set, doc, focus, starts } ) => {
 								} },
 							] } />
 						</div>
-						{ open === i && <div className="mantrio-items__body"><Fields fields={ field.fields } data={ item } path={ path + '.' + i + '.' } set={ set } doc={ doc } focus={ focus } /></div> }
+						{ open === i && <div className="mantrio-items__body"><Fields fields={ field.fields } data={ item } path={ path + '.' + i + '.' } set={ set } doc={ doc } focus={ focus } siblings={ list } /></div> }
 					</div>
 				);
 			} ) }
@@ -1852,9 +1999,9 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 	};
 	const set = ( path, value, kind ) => {
 		// Several at once are one step for undo.
-		edit( item.id, ( s ) => ( typeof path === 'object' ? Object.entries( path ).forEach( ( [ p, v ] ) => setAt( s.data, p, v ) ) : setAt( s.data, path, value ) ), { key: kind ? item.id + path : '', sample: [ 'live', 'look' ].includes( kind ) ? item.sample : undefined } );
+		edit( item.id, ( s ) => ( kind === 'photo' ? putPhoto( s, path, value ) : kind === 'point' ? putPoint( s, path, ...value ) : typeof path === 'object' ? Object.entries( path ).forEach( ( [ p, v ] ) => setAt( s.data, p, v ) ) : setAt( s.data, path, value ) ), { key: kind && kind !== 'photo' ? item.id + path + ( kind === 'point' ? '-at' : '' ) : '', sample: [ 'live', 'look', 'point' ].includes( kind ) ? item.sample : undefined } );
 		clearTimeout( timer.current );
-		timer.current = setTimeout( () => draw( [ item.id ] ), { text: 350, live: 90 }[ kind ] || 0 );
+		timer.current = setTimeout( () => draw( [ item.id ] ), { text: 350, live: 90, point: 90 }[ kind ] || 0 );
 	};
 	useEffect( () => {
 		// Bring the field into view, but leave the cursor on the page.
@@ -1883,7 +2030,7 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			</nav>
 			<div className="mantrio-studio__scroll" ref={ box } key={ entry }>
 				{ Object.values( field.fields ).every( ( f ) => f.for && ! f.for.includes( mine.kind ) || f.type === 'kind' ) && <p className="mantrio-muted">{ __( 'There is nothing to set here.', 'mantrabrain-starter-sites' ) }</p> }
-				<EntryContext value={ item.data.type || 'post' }><Fields fields={ field.fields } data={ mine } path={ entry + '.' } set={ set } doc={ doc } focus={ focus } /></EntryContext>
+				<ItemContext.Provider value={ item }><EntryContext value={ item.data.type || 'post' }><Fields fields={ field.fields } data={ mine } path={ entry + '.' } set={ set } doc={ doc } focus={ focus } siblings={ getAt( item.data, entry.split( '.' ).slice( 0, -1 ).join( '.' ) ) } /></EntryContext></ItemContext.Provider>
 			</div>
 		</>;
 	}
@@ -1905,10 +2052,11 @@ const Inspector = ( { item, doc, tab, setTab, focus, setFocus, edit, rename, dra
 			{ section.frame === 'header' && tab === 'content' && <MenuEditor doc={ doc } change={ change } peek={ peek } LinkField={ LinkField } PhotoField={ PhotoField } /> }
 			{ tab === 'content' && section.category === 'blog' && <NewsBar /> }
 			{ tab === 'content' && section.category === 'posts' && <EntryBar type={ item.data.type } /> }
-			{ tab === 'content' ? <ToEntry.Provider value={ setFocus }><EntryContext value={ item.data.type || 'post' }><Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /></EntryContext></ToEntry.Provider> : <>
+			{ tab === 'content' ? <ToEntry.Provider value={ setFocus }><ItemContext.Provider value={ item }><EntryContext value={ item.data.type || 'post' }><Fields fields={ section.fields } data={ item.data } set={ set } doc={ doc } focus={ focus } /></EntryContext></ItemContext.Provider></ToEntry.Provider> : <>
 				<SectionDesign item={ item } doc={ doc } edit={ edit } draw={ draw } rename={ rename } />
 				<p className="mantrio-muted">{ __( 'Colours and fonts are set once for the whole website, under Look.', 'mantrabrain-starter-sites' ) }</p>
 			</> }
+			{ applyFilters( 'mantrio.section', [] ).map( ( More, i ) => <More key={ i } site={ doc.id } item={ item } tab={ tab } /> ) }
 		</div>
 	</>;
 };
@@ -2064,7 +2212,7 @@ const check = ( doc ) => {
 			// Others than these fill themselves in: {year}, {trips}.
 			( value.match( /\{([a-z]+)\}/g ) || [] ).forEach( ( m ) => {
 				const f = m.slice( 1, -1 );
-				if ( ( f in boot.fact_labels || ( f === 'shop' && ! shop.plugin ) ) && ! doc.facts[ f ] && ! ( f === 'name' && doc.title ) ) {
+				if ( ( f in boot.fact_labels || ( f === 'shop' && ! shop.plugin ) ) && ! doc.facts[ f ] && ! ( f === 'name' && doc.title ) && ! ( f === 'hours' && doc.facts.opening ) ) {
 					facts[ f ] = true;
 				}
 			} );
@@ -2073,7 +2221,7 @@ const check = ( doc ) => {
 			}
 			if ( field.type === 'url' ) {
 				const button = data[ name.replace( '_url', '' ) ] || ( name === 'url' && data.button );
-				const target = leadsNowhere( doc, value );
+				const target = leadsNowhere( doc, value, page );
 				const none = value === '#mantrio-announce' && ( ! doc.announce || doc.announce.section === 'notice-bar' );
 				if ( button && ( ! value || target || none ) ) {
 					nowhere.push( { page, item, text: toPlain( button ) } );
@@ -2087,7 +2235,7 @@ const check = ( doc ) => {
 		item.sample && samples.push( { page, item } );
 		// These sections say how to reach the business, so without an answer there is only their title.
 		const ways = { 'contact-details': [ 'phone', 'email', 'address' ], 'contact-photo': [ 'phone', 'email', 'address' ], 'contact-hours': [ 'hours' ] }[ item.section ] || [];
-		ways.length && ! ways.some( ( f ) => doc.facts[ f ] ) && ways.forEach( ( f ) => {
+		ways.length && ! ways.some( ( f ) => doc.facts[ f ] || ( f === 'hours' && doc.facts.opening ) ) && ! ( item.section === 'contact-hours' && item.data.from !== 'facts' ) && ways.forEach( ( f ) => {
 			facts[ f ] = true;
 		} );
 		section?.category === 'lists' && isGone( lists, item.data.list ) && gone.push( { page, item } );
@@ -2106,6 +2254,10 @@ const check = ( doc ) => {
 		walk( sectionBySlug[ doc.announce.section ].fields, doc.announce.data, doc.announce, page );
 		doc.announce.sample && samples.push( { page, item: doc.announce } );
 	}
+	barMisses( doc ).forEach( ( f ) => {
+		facts[ f ] = true;
+	} );
+	( doc.bar?.on ? doc.bar.buttons : [] ).filter( ( b ) => isLocalNumber( doc, b ) || ( b.kind === 'link' && ( ! b.url || leadsNowhere( doc, b.url ) ) ) ).forEach( ( b ) => nowhere.push( { page: { id: '', title: __( 'Contact bar on phones', 'mantrabrain-starter-sites' ) }, item: { id: 'bar' }, text: barWord( b ) } ) );
 	// What leads nowhere and has nothing below it is not shown in the menu.
 	const rows = doc.scope === 'site' && doc.frame === 'own' && doc.header ? menuRows( doc ) : [];
 	rows.forEach( ( row, i ) => {
@@ -2123,7 +2275,8 @@ const Some = ( { rows } ) => <>
 </>;
 
 const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) => {
-	const { job, news } = useStore();
+	const { job, news, sign } = useStore();
+	const [ closed, setClosed ] = useState( sign.on );
 	const own = doc.scope === 'site' && doc.frame === 'own';
 	const [ plan, setPlan ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -2149,20 +2302,35 @@ const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) =
 	const [ mail, setMail ] = useState( '' );
 	const running = started && job && job.id === started;
 	useEffect( () => {
-		running && job.status === 'done' && onLaunched().catch( () => {} );
+		if ( running && job.status === 'done' ) {
+			onLaunched().catch( () => {} ).then( () => {
+				// The sign comes down when everything stands, never before.
+				if ( o.publish && ! closed && sign.on && boot.can.manage ) {
+					changeSign( { on: false } ).catch( ( e ) => toast( e.message, { kind: 'error' } ) );
+				}
+			} );
+		}
 	}, [ running && job.status ] );
 
 	const start = async () => {
+		let raised = false;
 		setBusy( true );
 		setError( '' );
 		try {
 			if ( ! await save() ) {
 				throw new Error( __( 'Your last changes are not saved yet. Check your connection and try again.', 'mantrabrain-starter-sites' ) );
 			}
+			// The sign goes up first, so nobody sees a half made website.
+			if ( o.publish && plan.can_publish && closed && ! sign.on && boot.can.manage ) {
+				await changeSign( { on: true } );
+				raised = true;
+			}
 			await startJob( api( 'POST', `/sites/${ doc.id }/launch`, { ...o, front: o.front && o.publish, menu: o.menu && o.publish, replace: o.replace && o.publish } ) );
 			setStarted( store.job.id );
 		} catch ( e ) {
 			setError( e.message );
+			// Nothing was launched, so the site stays as open as it was.
+			raised && changeSign( { on: false } ).catch( () => {} );
 		}
 		setBusy( false );
 	};
@@ -2174,6 +2342,8 @@ const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) =
 	const old = plan ? plan.pages.filter( ( p ) => p.action === 'replace' ).length : 0;
 	const beside = plan ? plan.pages.filter( ( p ) => p.beside ) : [];
 	const instead = o.replace && o.publish && plan?.can_publish;
+	// A page that was changed by hand keeps its address, too, unless it is replaced.
+	const moved = ( p ) => p.moves && ( p.action !== 'changed' || o.overwrite.includes( p.id ) );
 	const choices = () => <>
 		<Toggle label={ __( 'Make the pages public', 'mantrabrain-starter-sites' ) } help={ plan.can_publish ? ( old > 0 && ! o.publish ? __( 'These drafts will be pages of their own: later they stand beside the old pages and do not take their place. To look at everything first, use the preview or the link for guests.', 'mantrabrain-starter-sites' ) : __( 'Off makes drafts that only you can see.', 'mantrabrain-starter-sites' ) ) : __( 'Your account may only make drafts.', 'mantrabrain-starter-sites' ) } checked={ o.publish && plan.can_publish } disabled={ ! plan.can_publish } onChange={ toggle( 'publish' ) } />
 		{ old > 0 && <Toggle label={ __( 'Put the new pages in place of the old ones', 'mantrabrain-starter-sites' ) } help={ __( 'Their addresses stay, so links and search results lead to the new pages. Undo brings the old pages back. Off makes new pages beside them.', 'mantrabrain-starter-sites' ) } checked={ instead } disabled={ ! o.publish } onChange={ toggle( 'replace' ) } /> }
@@ -2212,7 +2382,7 @@ const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) =
 					{ ! plan && ! error && <Spinner /> }
 					{ plan && <>
 						<ul className="mantrio-planned">{ plan.pages.map( ( p ) => (
-							<li key={ p.id }><span>{ p.title }</span>{ p.action === 'replace' && instead ? <Badge kind="info">{ __( 'In place of the old page', 'mantrabrain-starter-sites' ) }</Badge> : p.action === 'new' || p.action === 'replace' ? <Badge kind="good">{ __( 'New', 'mantrabrain-starter-sites' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'mantrabrain-starter-sites' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'mantrabrain-starter-sites' ) }</label> }</li>
+							<li key={ p.id }><span>{ p.title }{ moved( p ) && <small>{ sprintf( /* translators: %s: address of a page such as /about-us */ __( 'New address: %s', 'mantrabrain-starter-sites' ), '\u2068' + p.moves.address + '\u2069' ) }{ p.moves.leads && '. ' + __( 'The old address leads here.', 'mantrabrain-starter-sites' ) }</small> }</span>{ p.action === 'replace' && instead ? <Badge kind="info">{ __( 'In place of the old page', 'mantrabrain-starter-sites' ) }</Badge> : p.action === 'new' || p.action === 'replace' ? <Badge kind="good">{ __( 'New', 'mantrabrain-starter-sites' ) }</Badge> : p.action === 'update' ? <Badge>{ __( 'Update', 'mantrabrain-starter-sites' ) }</Badge> : <label><input type="checkbox" checked={ o.overwrite.includes( p.id ) } onChange={ ( e ) => setO( { ...o, overwrite: e.target.checked ? [ ...o.overwrite, p.id ] : o.overwrite.filter( ( x ) => x !== p.id ) } ) } />{ __( 'Changed in the block editor. Replace it?', 'mantrabrain-starter-sites' ) }</label> }</li>
 						) ) }</ul>
 						<LaunchLists rows={ plan.lists } />
 					</> }
@@ -2221,6 +2391,8 @@ const Launch = ( { doc, save, stash, win, onClose, show, facts, onLaunched } ) =
 					<h3>{ __( 'How it goes live', 'mantrabrain-starter-sites' ) }</h3>
 					{ plan && <>
 						{ doc.status === 'live' ? <details className="mantrio-more" open={ doc.scope === 'site' && plan.can_front && ! plan.front_same }><summary>{ __( 'More choices', 'mantrabrain-starter-sites' ) }</summary>{ choices() }</details> : choices() }
+						{ boot.can.manage && plan.can_publish && <Toggle label={ __( 'Show an "Opening soon" sign first', 'mantrabrain-starter-sites' ) } help={ closed ? __( 'Only you and your team see the website. You open it when you are ready.', 'mantrabrain-starter-sites' ) : sign.on ? __( 'The sign comes down after the launch, and visitors see the website.', 'mantrabrain-starter-sites' ) : __( 'Visitors see a sign in the look of your website until you open it.', 'mantrabrain-starter-sites' ) } checked={ closed && o.publish } disabled={ ! o.publish } onChange={ setClosed } /> }
+						<OtherSigns />
 						{ hasMail( doc ) && ( mail || plan.mail ) && <div className="mantrio-mailto"><p className="mantrio-muted"><Icon name="mail" size={ 15 } /> { sprintf( /* translators: %s: email address */ __( 'Messages from your forms go to %s.', 'mantrabrain-starter-sites' ), mail || plan.mail ) }</p>
 							{ plan.can_front && /^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test( doc.facts.email || '' ) && doc.facts.email !== ( mail || plan.mail ) && <Button small onClick={ async () => {
 								try {

@@ -193,6 +193,40 @@ final class Versions {
 	}
 
 	/**
+	 * Change all earlier versions, when something must not be kept in them either.
+	 *
+	 * @param string   $site_id
+	 * @param callable $change  Gets a document and gives it back.
+	 */
+	public static function rewrite( $site_id, $change ) {
+		Settings::alone(
+			array( self::OPTION . $site_id ),
+			static function () use ( $site_id, $change ) {
+				$list = self::read( $site_id );
+				$new  = $list;
+
+				foreach ( $list as $i => $row ) {
+					$json = base64_decode( $row['doc'], true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- Packed by add().
+					$json = $json ? gzuncompress( $json ) : false;
+					$doc  = $json ? json_decode( $json, true ) : null;
+					$then = is_array( $doc ) && ! empty( $doc['pages'] ) ? $change( $doc ) : $doc;
+
+					if ( $then !== $doc ) {
+						$json                  = (string) wp_json_encode( $then );
+						$new[ $i ]['hash']     = md5( $json );
+						$new[ $i ]['doc']      = base64_encode( gzcompress( $json, 6 ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- An option holds text.
+						$new[ $i ]['sections'] = array_sum( array_map( 'count', array_column( $then['pages'], 'sections' ) ) );
+					}
+				}
+
+				if ( $new !== $list ) {
+					Settings::put( self::OPTION . $site_id, $new );
+				}
+			}
+		);
+	}
+
+	/**
 	 * @param string $site_id
 	 */
 	public static function forget( $site_id ) {

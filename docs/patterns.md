@@ -50,6 +50,7 @@ It is then in the library of the studio, in the block editor and in what the AI 
 | `tone` | Colours it starts with: `light`, `soft`, `dark` or `brand` |
 | `when` | Function that says whether the section works here, for example only with a shop |
 | `presets` | More starts of the same section: name => title, description, data |
+| `rhythm` | Room (`small`, `normal`, `large`) and title (`statement`, `usual`, `quiet`) on websites with a rhythm, such as `array( 'small', 'quiet' )` |
 | `by_hand` | `true` keeps it away from the AI and from the block editor |
 
 ## Fields
@@ -58,6 +59,11 @@ Made with `Mantrio\Patterns\Fields`: `text`, `long` (several lines, simple forma
 list of small groups. Numbers, days, choices, switches and the fields for posts and lists are arrays with a `type`; see
 `src/Patterns/sections/news.php` and `lists.php`. `'ai' => false` keeps a field away from the AI. `intro` and `buttons` give the usual fields for the start and the buttons of a section. A label is
 found by the name of the field in `Fields::labels()`.
+
+Every `photo` gets a companion by itself: `<name>_at`, the point that stays in view when the photo is cut. It is kept as
+"30 20 corner": percent from the left and from the top, and the photo it was chosen for, so it is void as soon as the photo
+changes. In `render` it stands in the photo as `at`; `Blocks::image`, `face` and `cover` use it. For a photo that is never cut,
+such as a logo, use `Fields::whole()`. A field that came later can say in `'old'` what older data mean without it.
 
 `'type' => 'pick'` lets people choose one trip, course, or group of them by name; `from` says where they come from, such as `trips.items`. See
 `src/Patterns/sections/trips.php`.
@@ -82,6 +88,10 @@ colours. Use `Blocks` for the rest: `group`, `row`, `columns`, `grid`, `heading`
   a page needs it. The picker reads `assets/icons.json`. All three come from `resources/build.mjs`: a name in `shown` there makes
   an icon popular. The block is an empty spacer with a class, so nothing is left over without the plugin.
 
+A section can have other values on tablets (`t`, up to 1024 pixels) and phones (`m`, up to 600) in its design: `top`, `bottom`,
+`cols`, `titles` (percent) and `align`. They become classes such as `mantrio-m-tx-center` and `mantrio-m-fs-30-432-54` (a title of
+`clamp(30px,4.32vw,54px)`), and need nothing from `render`. What a part of the free layout has for itself counts first.
+
 `$tone->box()` gives the look of one box of the free layout; `Mantrio\Design\Part` says which values a box and a part may have.
 
 If you write blocks of your own, write exactly what the block editor saves, or it calls the block damaged. Two rules help:
@@ -94,6 +104,15 @@ If you write blocks of your own, write exactly what the block editor saves, or i
 
 `wp eval-file tests/smoke.php` checks both, and that every section has a picture for the library in
 `assets/sections/<name>.webp`.
+
+### Rhythm
+
+Websites made since 2.1 have `rhythm: steps` in their styles: `Mantrio\Design\Rhythm` chooses the room and the size of the title
+by the name or category of a section, neighbours on one ground share their room, and `Blocks::grid()` leaves no hole in the last
+row. Older websites do not have the value and are drawn as before. What somebody sets for a section (room, size of titles,
+number beside each other) counts first. `photos` in the styles (`natural`, `warm`, `cool`, `mono`) treats all photos alike, with
+CSS alone; logos and products stay as they are. Facts go through `Mantrio\Patterns\Glue`, so a phone number or a time does not
+break into two lines.
 
 ## Blocks in the block editor
 

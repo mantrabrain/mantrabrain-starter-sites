@@ -6,15 +6,17 @@
  * @package Mantrio
  */
 
+use Mantrio\Builder\Hours;
 use Mantrio\Patterns\Blocks;
 use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Review;
 
 defined( 'ABSPATH' ) || exit;
 
 $none = array( 'top' => '0', 'bottom' => '0' );
 
 $logos = F::items(
-	array( 'photo' => F::photo(), 'name' => F::text(), 'url' => F::url() ),
+	array( 'photo' => F::whole(), 'name' => F::text(), 'url' => F::url() ),
 	array( array( '', 'Northwind', '' ), array( '', 'Bluebird & Co', '' ), array( '', 'Harbour', '' ), array( '', 'Oak Studio', '' ), array( '', 'Meridian', '' ), array( '', 'Lumen', '' ) ),
 	16
 );
@@ -81,19 +83,20 @@ return array(
 			F::intro( 'Reviews', 'In the words of our customers', '' ),
 			array(
 				'items' => F::items(
-					array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text(), 'face' => F::photo() ),
+					F::quote(),
 					array_fill( 0, 5, array( 'Replace this with the words of a real customer. Two or three sentences are enough.', 'Name of the customer', 'Company or place' ) ),
 					20
 				),
-			)
+			),
+			F::google()
 		),
 		'render'      => static function ( $d, $t ) use ( $slides ) {
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) ), '30px' );
+				$cards[] = $t->card( Review::stars( $item, $t ) . $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) . Review::date( $item, $t ) ), '30px', array(), Review::mark( $item ) );
 			}
 
-			return $t->section( $t->intro( $d ) . $slides( $cards ) );
+			return $t->section( $t->intro( $d ) . $slides( $cards ) . Review::google( $d, $t ) );
 		},
 	),
 	'portfolio-slider'    => array(
@@ -225,10 +228,12 @@ return array(
 		'category'    => 'contact',
 		'description' => __( 'Day by day, next to your address and a button to call.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
+		'opening'     => true,
 		'fields'      => array_merge(
 			F::intro( 'Opening hours', 'When you find us here', '' ),
 			array(
-				'items'   => F::items(
+				'from'    => array( 'type' => 'choice', 'choices' => array( 'typed', 'facts' ), 'default' => 'typed', 'name' => __( 'Which hours', 'mantrabrain-starter-sites' ), 'names' => array( 'typed' => __( 'Written here', 'mantrabrain-starter-sites' ), 'facts' => __( 'Of your business', 'mantrabrain-starter-sites' ) ) ),
+				'items'   => array( 'if' => array( 'from', 'typed' ) ) + F::items(
 					array( 'day' => F::text(), 'time' => F::text() ),
 					array( array( 'Monday', 'Closed' ), array( 'Tuesday to Friday', '9:00 – 18:00' ), array( 'Saturday', '10:00 – 16:00' ), array( 'Sunday', 'Closed' ) ),
 					14
@@ -241,16 +246,34 @@ return array(
 		),
 		'render'      => static function ( $d, $t ) use ( $none ) {
 			$rows = '';
-			foreach ( $d['items'] as $item ) {
-				$rows .= Blocks::row(
-					$t->text( $item['day'], 'm', false, '0', 'heading' ) . $t->text( $item['time'] ),
+			$row  = static function ( $day, $time, $class = '' ) use ( $t, $none ) {
+				return Blocks::row(
+					$day . $time,
 					'space-between',
-					array(
+					( $class ? array( 'className' => $class ) : array() ) + array(
 						'nowrap' => true,
 						'style'  => array( 'spacing' => array( 'padding' => array( 'top' => '15px', 'bottom' => '15px' ), 'margin' => $none ), 'border' => array( 'bottom' => array( 'color' => $t->color['line'], 'width' => '1px', 'style' => 'solid' ) ) ),
 					)
 				);
+			};
+
+			if ( 'facts' !== $d['from'] ) {
+				foreach ( $d['items'] as $item ) {
+					$rows .= $row( $t->text( $item['day'], 'm', false, '0', 'heading' ), $t->text( $item['time'] ) );
+				}
+			} elseif ( ! $d['opening'] ) {
+				$rows = $t->text( $d['any_time'], 'm', false, '0', 'heading' );
+			} else {
+				foreach ( Hours::week( $d['opening'] ) as $one ) {
+					$rows .= $row( $t->text( esc_html( $one[0] ), 'm', false, '0', 'heading' ), $t->text( esc_html( $one[1] ) ) );
+				}
+				foreach ( Hours::special( $d['opening'] ) as $one ) {
+					// The day after the last one the row goes by itself, like a section with a last day.
+					$rows .= $row( $t->text( ( '' === $one['note'] ? '' : '<strong>' . esc_html( $one['note'] ) . '</strong><br>' ) . esc_html( $one['days'] ), 'm', false, '0', 'heading' ), $t->text( esc_html( $one['hours'] ) ), 'mantrio-until-' . str_replace( '-', '', $one['last'] ) );
+				}
 			}
+
+			$dial = '' === $d['phone'] ? '' : \Mantrio\Lists\Values::dial( trim( preg_replace( '/\{\{.*?\}\}/', '', wp_strip_all_tags( $d['phone'] ) ) ) );
 
 			$d['button']  = $d['button_url'] && 'tel:' !== $d['button_url'] ? $d['button'] : '';
 			$d['button2'] = $d['button2_url'] && 'mailto:' !== $d['button2_url'] ? $d['button2'] : '';
@@ -259,7 +282,7 @@ return array(
 				Blocks::columns(
 					array(
 						array( $t->eyebrow( $d['eyebrow'] ) . $t->title( $d['title'] ) . $t->text( $d['text'], 'l', false, '20px' ) . $rows, array( 'width' => '56%' ) ),
-						array( $t->card( $t->title( $d['name'], 's', 3, false, '10px' ) . $t->text( $d['address'], 'm', false, '10px' ) . $t->text( $d['phone'] ) . $t->buttons( $d, false, '24px' ), '34px' ), array( 'width' => '44%' ) ),
+						array( $t->card( $t->title( $d['name'], 's', 3, false, '10px' ) . $t->text( $d['address'], 'm', false, '10px' ) . $t->text( '' === $dial ? $d['phone'] : '<a href="tel:' . esc_attr( $dial ) . '">' . $d['phone'] . '</a>' ) . $t->buttons( $d, false, '24px' ), '34px' ), array( 'width' => '44%' ) ),
 					),
 					array( 'vertical' => 'center' )
 				)

@@ -14,6 +14,7 @@
 
 namespace Mantrio\Forms;
 
+use Mantrio\Builder\Language;
 use Mantrio\Core\Text;
 use Mantrio\Core\Settings;
 
@@ -98,25 +99,32 @@ final class Form {
 	public static function of_section( $d, $tone, $email = '', $more = array() ) {
 		$plain = array( \Mantrio\Patterns\Library::class, 'plain' );
 
-		return self::markup(
-			array_merge(
-				array(
-					'button'   => call_user_func( $plain, $d['button'] ),
-					'thanks'   => self::bare( call_user_func( $plain, $d['thanks'] ) ),
-					'fields'   => Questions::for_block( $d['fields'] ),
-					'formname' => self::bare( call_user_func( $plain, $d['formname'] ) ),
-					'mailto'   => self::bare( call_user_func( $plain, $d['mailto'] ) ),
-					'subject'  => self::bare( call_user_func( $plain, $d['subject'] ) ),
-					// In the studio, and when the page is gone, it is no address.
-					'goto'     => 0 === strpos( $d['goto'], '#' ) ? '' : $d['goto'],
-					'copy'     => (bool) $d['copy'],
-					'news'     => ! empty( $d['news'] ),
-					'tone'     => in_array( $tone, array( 'dark', 'brand' ), true ) ? $tone : '',
-				),
-				$more
+		$attrs = array_merge(
+			array(
+				'button'   => call_user_func( $plain, $d['button'] ),
+				'thanks'   => self::bare( call_user_func( $plain, $d['thanks'] ) ),
+				'fields'   => Questions::for_block( $d['fields'] ),
+				'formname' => self::bare( call_user_func( $plain, $d['formname'] ) ),
+				'mailto'   => self::bare( call_user_func( $plain, $d['mailto'] ) ),
+				'subject'  => self::bare( call_user_func( $plain, $d['subject'] ) ),
+				// In the studio, and when the page is gone, it is no address.
+				'goto'     => 0 === strpos( $d['goto'], '#' ) ? '' : $d['goto'],
+				'copy'     => (bool) $d['copy'],
+				'news'     => ! empty( $d['news'] ),
+				'tone'     => in_array( $tone, array( 'dark', 'brand' ), true ) ? $tone : '',
+				// People are meant to pay with it. Without the add-on that takes the money it must not look as if they had.
+				'needs'    => empty( $d['pro_pay'] ) || 'none' === $d['pro_pay'] ? '' : 'pay',
 			),
-			$email
+			$more
 		);
+
+		/**
+		 * Filters what the block of a form keeps.
+		 *
+		 * @param array $attrs
+		 * @param array $d     Data of the section, ready to print.
+		 */
+		return self::markup( (array) apply_filters( 'mantrio_form_attributes', $attrs, $d ), $email );
 	}
 
 	/**
@@ -125,7 +133,7 @@ final class Form {
 	 * @param string $text
 	 * @return string
 	 */
-	private static function bare( $text ) {
+	public static function bare( $text ) {
 		return trim( preg_replace( '/\{\{.*?\}\}/', '', (string) $text ) );
 	}
 
@@ -153,6 +161,13 @@ final class Form {
 			. '.mantrio-form .mantrio-form__pick{display:flex;align-items:flex-start;gap:10px;margin:0;padding:6px 0;font-weight:400;font-size:1rem;cursor:pointer}'
 			. '.mantrio-form .mantrio-form__pick input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:.1em 0 0;padding:0;accent-color:var(--f)}'
 			. '.mantrio-form .mantrio-form__pick input:focus-visible{outline:2px solid var(--f);outline-offset:2px}'
+			// Stars: five radio buttons that lie over their drawings. Up to the chosen one they are full.
+			. '.mantrio-form__stars{display:flex;margin-inline-start:-6px}.mantrio-form .mantrio-form__stars label{position:relative;display:grid;place-items:center;width:48px;height:48px;margin:0;border-radius:8px;cursor:pointer}'
+			. '.mantrio-form .mantrio-form__stars input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.mantrio-form__stars svg{display:block;width:32px;height:32px;pointer-events:none}'
+			. '.mantrio-form__stars span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
+			. '.mantrio-form__stars input:checked+svg{fill:var(--f);color:var(--f)}.mantrio-form__stars label:has(~label>:checked) svg{fill:var(--f);color:var(--f)}'
+			. '@media(hover:hover){.mantrio-form__stars label:hover svg{stroke-width:2.6}}'
+			. '.mantrio-form__stars label:focus-within{outline:2px solid var(--f);outline-offset:-2px}'
 			. '.mantrio-form .mantrio-form__pick a,.mantrio-form__note a{color:inherit;text-decoration:underline}'
 			. '.mantrio-form button{justify-self:start;min-height:48px;margin:0;padding:13px 26px;border:0;border-radius:var(--mantrio-button-radius,10px);background:var(--f);color:var(--o);font:inherit;font-weight:600;line-height:1.4;text-transform:none;letter-spacing:0;cursor:pointer}'
 			. '.mantrio-form button:hover{filter:brightness(.92)}'
@@ -160,7 +175,7 @@ final class Form {
 			. '.mantrio-form__note{font-size:.875rem;font-weight:400}.mantrio-form label+.mantrio-form__note,.mantrio-form legend+.mantrio-form__note{margin:-2px 0 8px;opacity:.85}'
 			. '.mantrio-form .mantrio-form__bad{margin:6px 0 0;padding:5px 10px;border-radius:6px;background:#fbe9e6;color:#8c1f15;font-size:.9rem;font-weight:600}'
 			. '.mantrio-form [aria-invalid=true]{border:2px solid #c0362c}'
-			. '.mantrio-form .mantrio-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.mantrio-form .mantrio-form__error a{color:inherit;text-decoration:underline}.mantrio-form__error ul{margin:6px 0 0;padding:0 0 0 20px}'
+			. '.mantrio-form .mantrio-form__error{padding:12px 14px;border-radius:8px;background:#fbe9e6;color:#8c1f15}.mantrio-form .mantrio-form__error a{color:inherit;text-decoration:underline}.mantrio-form__error ul{margin:6px 0 0;padding:0;padding-inline-start:20px}'
 			. '.mantrio-form .mantrio-form__done{padding:20px;border-radius:var(--mantrio-radius,14px);background:#e0f1e9;color:#0b4a34;font-size:1.1rem}'
 			. '.mantrio-form__trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'
 			. '@container (min-width:420px){.mantrio-form.is-inline .mantrio-form__grid{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}.mantrio-form.is-inline .mantrio-form__grid>:is(.is-first,.mantrio-form__send){grid-column:auto}}'
@@ -198,7 +213,7 @@ final class Form {
 			return isset( $attrs[ $name ] ) && is_string( $attrs[ $name ] ) ? mb_substr( Text::lines( self::bare( $attrs[ $name ] ) ), 0, $most ) : '';
 		};
 
-		return array(
+		$form = array(
 			'name'    => Text::line( $text( 'formname', 100 ) ),
 			'fields'  => $fields,
 			'button'  => isset( $attrs['button'] ) && is_string( $attrs['button'] ) && '' !== $attrs['button'] ? $attrs['button'] : __( 'Send', 'mantrabrain-starter-sites' ),
@@ -207,7 +222,49 @@ final class Form {
 			'subject' => Text::line( $text( 'subject', 200 ) ),
 			'goto'    => esc_url_raw( $text( 'goto', 500 ), array( 'http', 'https' ) ),
 			'copy'    => ! empty( $attrs['copy'] ),
-		) + ( empty( $attrs['news'] ) ? array() : array( 'news' => true ) );
+		) + ( empty( $attrs['news'] ) ? array() : array( 'news' => true ) ) + ( empty( $attrs['needs'] ) || ! is_string( $attrs['needs'] ) ? array() : array( 'needs' => sanitize_key( $attrs['needs'] ) ) );
+
+		/**
+		 * Filters the definition of a form. It is kept on the server, and an answer is checked against it.
+		 *
+		 * @param array $form
+		 * @param array $attrs What the block keeps.
+		 */
+		return (array) apply_filters( 'mantrio_form_definition', $form, $attrs );
+	}
+
+	/**
+	 * Whether a form can do what it was made for. One that takes money needs an add-on which says that it can.
+	 *
+	 * @param array $form
+	 * @return bool
+	 */
+	public static function is_ready( $form ) {
+		/**
+		 * Filters whether something a form needs is there.
+		 *
+		 * @param bool   $is_ready
+		 * @param string $needs    For example pay.
+		 * @param array  $form
+		 */
+		return empty( $form['needs'] ) || (bool) apply_filters( 'mantrio_form_ready', false, $form['needs'], $form );
+	}
+
+	/**
+	 * What people see in place of a form that cannot work at the moment.
+	 *
+	 * @param array $form
+	 * @return string
+	 */
+	private static function closed( $form ) {
+		$to   = current( self::receivers( $form ) );
+		$list = array();
+
+		foreach ( $form['fields'] as $q ) {
+			$list[] = self::bare( $q['label'] );
+		}
+
+		return '<p class="mantrio-form__error">' . esc_html__( 'This form is not available at the moment.', 'mantrabrain-starter-sites' ) . ' <a href="' . esc_url( 'mailto:' . $to . '?subject=' . rawurlencode( $form['name'] ) . '&body=' . rawurlencode( implode( ":\n", $list ) . ':' ) ) . '">' . esc_html__( 'Write us an email instead', 'mantrabrain-starter-sites' ) . '</a></p>';
 	}
 
 	/**
@@ -290,10 +347,14 @@ final class Form {
 		$time   = isset( $state['time'] ) ? $state['time'] : time();
 		$open   = '<%s class="mantrio-form' . $tone . ( $inline ? ' is-inline' : '' ) . '" id="' . esc_attr( $id ) . '"';
 
-		if ( ! empty( $state['done'] ) ) {
-			$thanks = $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' );
+		if ( empty( $state['done'] ) && ! self::is_ready( $form ) ) {
+			return sprintf( $open, 'div' ) . '>' . self::closed( $form ) . '</div>';
+		}
 
-			return sprintf( $open, 'div' ) . '><p class="mantrio-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>';
+		if ( ! empty( $state['done'] ) ) {
+			$thanks = ! empty( $state['thanks'] ) ? $state['thanks'] : ( $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' ) );
+
+			return (string) apply_filters( 'mantrio_form_html', sprintf( $open, 'div' ) . '><p class="mantrio-form__done" role="status">' . nl2br( esc_html( $thanks ) ) . '</p></div>', $form, $id, $state );
 		}
 
 		$errors   = isset( $state['errors'] ) ? $state['errors'] : array();
@@ -318,8 +379,18 @@ final class Form {
 
 			$html = self::question( $q, $id . '-' . $q['key'], $value, isset( $errors[ $q['key'] ] ) ? $errors[ $q['key'] ] : '', $policy, 0 === $i );
 
+			/**
+			 * Filters the HTML of one question.
+			 *
+			 * @param string $html
+			 * @param array  $q
+			 * @param array  $more  at (id), value, error, tone, look (only to look at, in an editor).
+			 * @param array  $form
+			 */
+			$html = (string) apply_filters( 'mantrio_form_question', $html, $q, array( 'at' => $id . '-' . $q['key'], 'value' => $value, 'error' => isset( $errors[ $q['key'] ] ) ? $errors[ $q['key'] ] : '', 'look' => $is_look ), $form );
+
 			$has_file = $has_file || 'file' === $q['kind'];
-			$agrees   = $agrees || 'consent' === $q['kind'];
+			$agrees   = $agrees || in_array( $q['kind'], array( 'consent', 'publish' ), true );
 
 			// Next to a field stands only the button; what people agree to comes below.
 			if ( $inline && $i ) {
@@ -334,11 +405,21 @@ final class Form {
 
 		$note = $policy && ! $agrees ? '<p class="mantrio-form__note">' . $policy . '</p>' : '';
 
-		return sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
+		$html = sprintf( $open, 'form' ) . ' method="post" action="' . esc_url( add_query_arg( 'action', self::ACTION, admin_url( 'admin-post.php' ) ) ) . '"' . ( $has_file ? ' enctype="multipart/form-data"' : '' ) . '>'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
 			. '<input type="hidden" name="mantrio_form" value="' . esc_attr( $ticket ) . '">'
 			. '<p class="mantrio-form__trap" aria-hidden="true"><label>' . esc_html__( 'Leave this empty', 'mantrabrain-starter-sites' ) . '<input type="text" name="mantrio_website" tabindex="-1" autocomplete="off"></label></p>'
 			. '<div class="mantrio-form__grid">' . self::summary( $state, $form, $id ) . $rows . ( $inline ? $send . $last . $guard . $note : $guard . $note . $send ) . '</div></form>';
+
+		/**
+		 * Filters the HTML of a form, or of the thanks after it was sent ($state['done']).
+		 *
+		 * @param string $html
+		 * @param array  $form
+		 * @param string $id
+		 * @param array  $state
+		 */
+		return (string) apply_filters( 'mantrio_form_html', $html, $form, $id, $state );
 	}
 
 	/**
@@ -398,16 +479,28 @@ final class Form {
 		$extra  = $q['need'] ? '' : ' <span class="mantrio-form__note">' . esc_html__( '(optional)', 'mantrabrain-starter-sites' ) . '</span>';
 		$hint   = $hint ? '<p class="mantrio-form__note" id="' . esc_attr( $at ) . '-h">' . esc_html( $hint ) . '</p>' : '';
 		$bad    = $error ? '<p class="mantrio-form__bad" id="' . esc_attr( $at ) . '-e">' . esc_html( $error ) . '</p>' : '';
-		$open   = '<div class="mantrio-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
+		$open   = '<div class="mantrio-form__q' . ( $q['half'] && ! in_array( $kind, array( 'longtext', 'consent', 'rating', 'publish' ), true ) ? ' is-half' : '' ) . ( $first ? ' is-first' : '' ) . '">';
 		$text   = is_string( $value ) ? $value : '';
 		$common = ' class="mantrio-form__in" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '"';
 
 		// Part of a free layout: the note stands before the element it means. In a section: inside of it.
 		$open = $spot && substr_count( $m[1], '.' ) > 1 ? $spot . $open : $open . $spot;
 
-		if ( 'consent' === $kind ) {
+		if ( 'consent' === $kind || 'publish' === $kind ) {
 			return $open . '<label class="mantrio-form__pick"><input type="checkbox" id="' . esc_attr( $at ) . '" name="' . esc_attr( $name ) . '" value="yes"' . checked( $text, 'yes', false ) . $state . '><span>' . $label . $extra . '</span></label>'
 				. ( $policy ? '<p class="mantrio-form__note" style="margin-inline-start:30px">' . $policy . '</p>' : '' ) . $bad . '</div>';
+		}
+
+		if ( 'rating' === $kind ) {
+			$list = '';
+			$star = \Mantrio\Design\Classes::svg( 'star', 32, 'none' );
+			for ( $i = 1; $i < 6; $i++ ) {
+				/* translators: %s: number */
+				$words = sprintf( _n( '%s star', '%s stars', $i, 'mantrabrain-starter-sites' ), number_format_i18n( $i ) );
+				$list .= '<label><input type="radio"' . ( 1 === $i ? ' id="' . esc_attr( $at ) . '"' : '' ) . ' name="' . esc_attr( $name ) . '" value="' . $i . '"' . checked( $text, (string) $i, false ) . ( $q['need'] ? ' required' : '' ) . '>' . $star . '<span>' . esc_html( $words ) . '</span></label>';
+			}
+
+			return $open . '<fieldset' . ( $tips ? ' aria-describedby="' . esc_attr( $tips ) . '"' : '' ) . '><legend>' . $label . $extra . '</legend>' . $hint . '<div class="mantrio-form__stars">' . $list . '</div></fieldset>' . $bad . '</div>';
 		}
 
 		if ( 'radio' === $kind || 'checks' === $kind ) {
@@ -518,6 +611,13 @@ final class Form {
 			wp_die( esc_html__( 'This form is not valid any more. Go back, reload the page and try again.', 'mantrabrain-starter-sites' ), '', array( 'response' => 400, 'back_link' => true ) );
 		}
 
+		// What the visitor reads from here on is in the language of the page.
+		Language::start( Language::of_form( $post ) );
+
+		if ( ! self::is_ready( $form ) ) {
+			wp_die( esc_html__( 'This form is not available at the moment.', 'mantrabrain-starter-sites' ), '', array( 'response' => 503, 'back_link' => true ) );
+		}
+
 		if ( ! self::may_try() ) {
 			wp_die( esc_html__( 'There were too many tries from your address just now. Wait a few minutes and try again.', 'mantrabrain-starter-sites' ), '', array( 'response' => 429, 'back_link' => true ) );
 		}
@@ -536,12 +636,35 @@ final class Form {
 		foreach ( $form['fields'] as $q ) {
 			$key = $q['key'];
 
+			/**
+			 * Filters whether a question was asked at all, after the answers before it.
+			 *
+			 * @param bool  $asks
+			 * @param array $q
+			 * @param array $form
+			 * @param array $values Answers so far, checked.
+			 */
+			if ( ! apply_filters( 'mantrio_form_asks', true, $q, $form, $values ) ) {
+				$values[ $key ] = 'checks' === $q['kind'] ? array() : '';
+				continue;
+			}
+
 			if ( 'file' === $q['kind'] ) {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Files.
 				list( $files[ $key ], $error ) = Files::check( isset( $_FILES[ 'mantrio_' . $key ] ) ? $_FILES[ 'mantrio_' . $key ] : null, $q['need'] );
 			} else {
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Checked in Questions.
 				list( $values[ $key ], $error ) = Questions::check( $q, isset( $_POST[ 'mantrio_' . $key ] ) ? wp_unslash( $_POST[ 'mantrio_' . $key ] ) : '' );
+
+				/**
+				 * Filters an answer after it was checked.
+				 *
+				 * @param array $checked Clean value, and what is wrong with it.
+				 * @param array $q
+				 * @param array $form
+				 * @param array $values  Answers before it.
+				 */
+				list( $values[ $key ], $error ) = apply_filters( 'mantrio_form_answer', array( $values[ $key ], $error ), $q, $form, array_diff_key( $values, array( $key => 1 ) ) );
 			}
 
 			if ( $error ) {
@@ -554,6 +677,14 @@ final class Form {
 
 		$state = array( 'n' => $n, 'done' => true );
 		$error = '';
+		// What is kept and mailed is for the owner.
+		$take  = static function ( $files, $is_fast ) use ( $form, $values, $post ) {
+			return Language::without(
+				static function () use ( $form, $values, $files, $post, $is_fast ) {
+					return Messages::take( $form, $values, $files, $post, $is_fast );
+				}
+			);
+		};
 
 		if ( ! $errors && ! $is_robot ) {
 			if ( ! array_filter( $values ) && ! array_filter( $files ) ) {
@@ -564,17 +695,37 @@ final class Form {
 				$error = __( 'This website cannot take files at the moment. Please send your message without them.', 'mantrabrain-starter-sites' );
 			} elseif ( ! self::may_send( (bool) array_filter( $files ) ) ) {
 				$error = __( 'You have sent several messages just now. Try again in a few minutes.', 'mantrabrain-starter-sites' );
-			} elseif ( ! Messages::take( $form, $values, $files, $post, time() - $time < 2 ) ) {
+			} elseif ( '' !== ( $refused = (string) apply_filters( 'mantrio_form_refuse', '', $form, $values, $post ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition, Squiz.PHP.DisallowMultipleAssignments -- The last question before it is kept: a reason, or nothing.
+				$error = $refused;
+			} elseif ( ! $take( $files, time() - $time < 2 ) ) {
 				$error = __( 'Your message could not be kept. Please try again.', 'mantrabrain-starter-sites' );
 			}
 		} elseif ( $is_robot && array_filter( $values ) && self::may_send( false ) ) {
 			// Some browsers fill in hidden fields on their own. So the message goes to the spam, and is not lost without a word.
-			Messages::take( $form, $values, array(), $post, true );
+			$take( array(), true );
 		}
 
 		// A robot that fills the hidden field gets the same thanks as everybody.
 		if ( ! $is_robot && ( $error || $errors ) ) {
 			$state = array( 'n' => $n, 'error' => $error, 'errors' => $errors, 'values' => $values, 'time' => $time, 'files' => array_filter( $files ) ? 1 : 0 );
+		}
+
+		if ( ! $is_robot && ! $error && ! $errors ) {
+			/**
+			 * Filters where people go after a message was kept, for example to pay.
+			 *
+			 * @param string $url
+			 * @param int    $message 0 when it was taken for spam.
+			 * @param array  $form
+			 * @param array  $values
+			 * @param array  $place   url (page of the form), n (number of the form on it).
+			 */
+			$next = (string) apply_filters( 'mantrio_form_next', '', Messages::$last, $form, $values, array( 'url' => self::back( $post ), 'n' => $n ) );
+
+			if ( $next ) {
+				wp_redirect( $next, 303 ); // phpcs:ignore WordPress.Security.SafeRedirect -- From a plugin and never from the visitor.
+				exit;
+			}
 		}
 
 		$goto = $form['goto'] && empty( $state['error'] ) && empty( $state['errors'] ) ? wp_validate_redirect( $form['goto'], '' ) : '';
@@ -584,11 +735,23 @@ final class Form {
 			exit;
 		}
 
-		$key = strtolower( wp_generate_password( 20, false ) );
-		set_transient( 'mantrio_sent_' . $key, $state, 10 * MINUTE_IN_SECONDS );
-
-		wp_safe_redirect( add_query_arg( 'mantrio_form', $key, self::back( $post ) ) . '#mantrio-form-' . $n, 303 );
+		wp_safe_redirect( self::tell( self::back( $post ), $n, $state ), 303 );
 		exit;
+	}
+
+	/**
+	 * Address of a page on which a form tells one visitor something.
+	 *
+	 * @param string $url
+	 * @param int    $n     Number of the form on the page.
+	 * @param array  $state done and thanks, or error.
+	 * @return string
+	 */
+	public static function tell( $url, $n, $state ) {
+		$key = strtolower( wp_generate_password( 20, false ) );
+		set_transient( 'mantrio_sent_' . $key, array( 'n' => $n ) + $state, 10 * MINUTE_IN_SECONDS );
+
+		return add_query_arg( 'mantrio_form', $key, $url ) . '#mantrio-form-' . $n;
 	}
 
 	/**

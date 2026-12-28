@@ -33,7 +33,7 @@ const spots = ( doc ) => {
 			item.sample = false;
 		},
 	} ) );
-	Object.entries( doc.facts ).forEach( ( [ name, value ] ) => typeof value === 'string' && value && boot.fact_labels[ name ] && list.push( { key: 'f' + name, value, where: __( 'Facts', 'mantrabrain-starter-sites' ), label: boot.fact_labels[ name ], set: ( v ) => {
+	Object.entries( doc.facts ).forEach( ( [ name, value ] ) => typeof value === 'string' && value && ! ( name === 'hours' && doc.facts.opening ) && boot.fact_labels[ name ] && list.push( { key: 'f' + name, value, where: __( 'Facts', 'mantrabrain-starter-sites' ), label: boot.fact_labels[ name ], set: ( v ) => {
 		doc.facts[ name ] = v;
 	} } ) );
 	doc.pages.forEach( ( page ) => {

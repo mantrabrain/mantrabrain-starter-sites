@@ -1540,6 +1540,9 @@ final class Builders {
 
 				return $film ? $film : ( ! empty( $a['url'] ) ? array( array( 'kind' => 'video', 'video' => $a['url'] ) ) : array() );
 
+			case 'mantrio/video':
+				return empty( $a['url'] ) ? array() : array( array( 'kind' => 'video', 'video' => $a['url'], 'ondemand' => true, 'filmname' => isset( $a['title'] ) ? $a['title'] : '', 'still' => isset( $kids[0]['attrs']['id'] ) ? (int) $kids[0]['attrs']['id'] : '' ) );
+
 			case 'core/spacer':
 				return array( array( 'kind' => 'space', 'size' => isset( $a['height'] ) && (int) $a['height'] < 40 ? 'small' : 'normal' ) );
 

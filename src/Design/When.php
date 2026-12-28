@@ -28,6 +28,7 @@ final class When {
 		add_filter( 'get_the_excerpt', array( __CLASS__, 'excerpt' ), 5, 2 );
 		add_filter( 'pre_render_block', array( __CLASS__, 'leave_out' ), 99, 2 );
 		add_action( 'save_post', array( __CLASS__, 'plan' ), 20, 2 );
+		add_action( 'deleted_post', array( __CLASS__, 'forget' ) );
 
 		// Since 7.0 WordPress can leave a block out on some screens. Before, the plugin does it from the same attribute.
 		if ( version_compare( get_bloginfo( 'version' ), '7.0-alpha', '<' ) ) {
@@ -304,6 +305,15 @@ final class When {
 		if ( $next ) {
 			wp_schedule_single_event( $next, self::EVENT, array( (int) $id ) );
 		}
+	}
+
+	/**
+	 * A page that is gone needs no day.
+	 *
+	 * @param int $id
+	 */
+	public static function forget( $id ) {
+		wp_clear_scheduled_hook( self::EVENT, array( (int) $id ) );
 	}
 
 	/**

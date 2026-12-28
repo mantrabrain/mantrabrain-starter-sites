@@ -67,6 +67,7 @@ if ( ! function_exists( 'mantrio_uninstall_site' ) ) {
 		wp_unschedule_hook( 'mantrio_job_step' );
 		wp_unschedule_hook( 'mantrio_messages' );
 		wp_unschedule_hook( 'mantrio_when' );
+		wp_unschedule_hook( 'mantrio_carry_tidy' );
 		// Entries of lists stay. Their search tables are made again from them.
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}mantrio_entries, {$wpdb->prefix}mantrio_values" ); // phpcs:ignore WordPress.DB
 		delete_option( 'mantrio_lists_index' );
@@ -78,18 +79,21 @@ if ( ! function_exists( 'mantrio_uninstall_site' ) ) {
 		mantrio_uninstall_options( array( '_transient_mantrio_', '_transient_timeout_mantrio_' ) );
 
 		if ( empty( $uploads['error'] ) ) {
-			// Files of imports that were not finished.
+			// Files of imports that were not finished, and of websites on their way in or out.
 			mantrio_uninstall_folder( $uploads['basedir'] . '/mantrio' );
 		}
 
 		if ( ! $all ) {
 			// Messages stay, and with them the key of the files people sent.
 			// Lists of starter sites fetched from outside start with mantrio_sites_, the websites of the studio do not.
-			mantrio_uninstall_options( array( 'mantrio_job', 'mantrio_sites_' ) );
+			mantrio_uninstall_options( array( 'mantrio_job', 'mantrio_sites_', 'mantrio_look_' ) );
 
-			foreach ( array( 'settings', 'keys', 'usage' ) as $name ) {
+			foreach ( array( 'settings', 'keys', 'usage', 'agent', 'agent_keys', 'agent_rules', 'agent_asks', 'agent_log_diary', 'sign' ) as $name ) {
 				delete_option( 'mantrio_' . $name );
 			}
+
+			// Without the plugin nobody follows the old addresses of pages.
+			delete_metadata( 'post', 0, '_mantrio_old_path', '', true );
 
 			return;
 		}

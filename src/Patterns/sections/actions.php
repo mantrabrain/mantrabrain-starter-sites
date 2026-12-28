@@ -33,6 +33,8 @@ $ways = static function ( $d, $t ) {
 			$value = '<a href="mailto:' . esc_attr( $plain ) . '">' . $value . '</a>';
 		} elseif ( 'phone' === $way ) {
 			$value = '<a href="tel:' . esc_attr( \Mantrio\Lists\Values::dial( $plain ) ) . '">' . $value . '</a>';
+		} elseif ( 'hours' === $way ) {
+			$value = \Mantrio\Patterns\Glue::days( $value );
 		}
 
 		$list[] = $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' );

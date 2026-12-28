@@ -3,6 +3,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf, api, update, useStore, store, go, refresh, boot } from './core.js';
 import { Button, Icon, Notice, Spinner, Confirm, Dialog, toast } from './ui.jsx';
 import { Counts, UndoDialog } from './screens.jsx';
+import { StillClosed } from './sign.jsx';
 
 let running = false;
 
@@ -67,7 +68,17 @@ const headline = ( job ) => {
 };
 
 /* The launch in the studio: the title of the dialog says how far it is. */
-export const JobDialog = ( { job, live, onClose } ) => <Dialog title={ job.status === 'done' ? live ? __( 'Your website is live', 'mantrabrain-starter-sites' ) : __( 'Your drafts are ready', 'mantrabrain-starter-sites' ) : headline( job ) } onClose={ onClose } locked={ ! [ 'done', 'cancelled' ].includes( job.status ) }><JobView job={ job } onDone={ onClose } /></Dialog>;
+export const JobDialog = ( { job, live, onClose } ) => {
+	const { sign } = useStore();
+	const done = job.status === 'done';
+	const title = ! done ? headline( job )
+		: ! live ? __( 'Your drafts are ready', 'mantrabrain-starter-sites' )
+			: sign.on ? __( 'Your website is ready, behind the sign', 'mantrabrain-starter-sites' ) : __( 'Your website is live', 'mantrabrain-starter-sites' );
+	return <Dialog title={ title } onClose={ onClose } locked={ ! [ 'done', 'cancelled' ].includes( job.status ) }>
+		{ done && live && <StillClosed /> }
+		<JobView job={ job } onDone={ onClose } />
+	</Dialog>;
+};
 
 export const JobView = ( { job, onDone } ) => {
 	const [ stop, setStop ] = useState( false );

@@ -1,8 +1,8 @@
 /* Building blocks of the screens. */
 import { useState, useEffect, useRef, useId, createPortal } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import icons from './icons.js';
-import { useKey, boot, photoByName } from './core.js';
+import { useKey, boot, photoByName, api } from './core.js';
 
 const cx = ( ...names ) => names.filter( Boolean ).join( ' ' );
 
@@ -424,8 +424,104 @@ export const pickFromLibrary = ( onPick ) => {
 	frame.open();
 };
 
+/* Free photos of the web. Nothing is sent before somebody searches; the chosen one is copied into the media library. */
+const WebPhotos = ( { first, onPick, onClose } ) => {
+	const [ words, setWords ] = useState( first );
+	const [ found, setFound ] = useState( null );
+	const [ state, setState ] = useState( { busy: '' } );
+	const turn = useRef( 0 );
+	const grid = useRef();
+	const input = useRef();
+
+	const search = async ( text, page = 1 ) => {
+		if ( ! text.trim() ) {
+			input.current?.focus();
+			return;
+		}
+		const mine = ++turn.current;
+		setState( { busy: page > 1 ? 'more' : 'search' } );
+		try {
+			const data = await api( 'GET', `/photos?words=${ encodeURIComponent( text.trim() ) }&page=${ page }` );
+			if ( mine !== turn.current ) {
+				return;
+			}
+			const had = page > 1 ? found.photos : [];
+			const fresh = data.photos.filter( ( p ) => ! had.some( ( h ) => h.id === p.id ) );
+			setFound( { ...data, words: text.trim(), page, photos: [ ...had, ...fresh ] } );
+			setState( { busy: '' } );
+			if ( page > 1 && fresh.length ) {
+				setTimeout( () => grid.current?.querySelectorAll( 'button' )[ had.length ]?.focus() );
+			}
+		} catch ( e ) {
+			if ( mine === turn.current ) {
+				setState( { busy: '', error: e.message } );
+			}
+		}
+	};
+	const take = async ( photo ) => {
+		const mine = ++turn.current;
+		setState( { busy: photo.id } );
+		try {
+			const data = await api( 'POST', '/photos', { photo: photo.id } );
+			// Closed in the meantime: the photo is in the library, but nobody waits for it here.
+			if ( mine === turn.current ) {
+				photoCache[ data.id ] = data.url;
+				onPick( data.id );
+				onClose();
+			}
+		} catch ( e ) {
+			if ( mine === turn.current ) {
+				setState( { busy: '', error: e.message } );
+			}
+		}
+	};
+	useEffect( () => {
+		input.current?.focus();
+		if ( first ) {
+			search( first );
+		}
+		return () => {
+			turn.current = -1;
+		};
+	}, [] );
+
+	return (
+		<>
+			<form className="mantrio-pick__top" onSubmit={ ( e ) => {
+				e.preventDefault();
+				e.stopPropagation();
+				search( words );
+			} }>
+				<input ref={ input } type="search" value={ words } maxLength="80" placeholder={ __( 'For example: bread, garden, office', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search free photos', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => setWords( e.target.value ) } />
+				<Button kind="primary" type="submit" icon="search" busy={ state.busy === 'search' }>{ __( 'Search', 'mantrabrain-starter-sites' ) }</Button>
+			</form>
+			<p className="mantrio-muted">{ __( 'Free photos of the WordPress Photo Directory, for any use. Your site sends the words there, and your browser loads the small pictures from there. English words find the most.', 'mantrabrain-starter-sites' ) }</p>
+			{ state.error && <Notice kind="error">{ state.error }</Notice> }
+			<p className="screen-reader-text" role="status">{ state.busy === 'search' ? __( 'Searching', 'mantrabrain-starter-sites' ) : found ? sprintf( /* translators: %d: number */ _n( '%d photo found', '%d photos found', found.total, 'mantrabrain-starter-sites' ), found.total ) : '' }</p>
+			{ found && state.busy !== 'search' && ( found.photos.length ? <>
+				<div className="mantrio-pick is-web" ref={ grid }>
+					{ found.photos.map( ( p ) => (
+						<figure key={ p.id }>
+							<button type="button" disabled={ !! state.busy } aria-busy={ state.busy === p.id } onClick={ () => take( p ) }>
+								<img src={ p.thumb } alt={ p.alt } loading="lazy" referrerPolicy="no-referrer" />
+								{ state.busy === p.id && <Spinner size={ 26 } /> }
+							</button>
+							<figcaption><a href={ p.page } target="_blank" rel="noreferrer" title={ __( 'Look at it in the directory', 'mantrabrain-starter-sites' ) }>{ p.by || 'WordPress.org' }</a><span>CC0</span></figcaption>
+						</figure>
+					) ) }
+				</div>
+				<div className="mantrio-pick__foot">
+					{ found.more && <Button busy={ state.busy === 'more' } disabled={ !! state.busy } onClick={ () => search( found.words, found.page + 1 ) }>{ __( 'More photos', 'mantrabrain-starter-sites' ) }</Button> }
+					<p className="mantrio-muted">{ __( 'The photo you choose is copied into your media library. Do not show people in such a photo as your team or your customers.', 'mantrabrain-starter-sites' ) }</p>
+				</div>
+			</> : <p>{ sprintf( /* translators: %s: words of a search */ __( 'Nothing for "%s". Try one English word for a thing, such as "bread" instead of "bakery owner". Faces are not in this directory; for your team and your work, photos of your own are best.', 'mantrabrain-starter-sites' ), found.words ) }</p> ) }
+		</>
+	);
+};
+
 export const PhotoPicker = ( { value, onPick, onClose } ) => {
 	const [ find, setFind ] = useState( '' );
+	const [ web, setWeb ] = useState( false );
 	const list = boot.photos.filter( ( p ) => ! find || ( p.name + ' ' + p.alt ).toLowerCase().includes( find.toLowerCase() ) );
 	return (
 		<Dialog title={ __( 'Change the photo', 'mantrabrain-starter-sites' ) } onClose={ onClose } wide>
@@ -434,12 +530,14 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 					onClose();
 					pickFromLibrary( onPick );
 				} }>{ __( 'Your own photo', 'mantrabrain-starter-sites' ) }</Button> }
-				<input type="search" value={ find } placeholder={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => setFind( e.target.value ) } />
+				{ ! web && <input type="search" value={ find } placeholder={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } aria-label={ __( 'Search these photos', 'mantrabrain-starter-sites' ) } onChange={ ( e ) => setFind( e.target.value ) } /> }
 				<Button icon="x" onClick={ () => {
 					onPick( '' );
 					onClose();
 				} }>{ __( 'No photo', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
+			{ boot.can.upload && <Choice hideLabel label={ __( 'Which photos', 'mantrabrain-starter-sites' ) } value={ web } onChange={ setWeb } options={ [ [ false, __( 'Included photos', 'mantrabrain-starter-sites' ) ], [ true, __( 'More free photos', 'mantrabrain-starter-sites' ) ] ] } /> }
+			{ web ? <WebPhotos first={ find.trim() } onPick={ onPick } onClose={ onClose } /> : <>
 			<div className="mantrio-pick">
 				{ list.map( ( p ) => (
 					<button type="button" key={ p.name } className={ value === p.name ? 'is-on' : '' } aria-pressed={ value === p.name } onClick={ () => {
@@ -451,6 +549,8 @@ export const PhotoPicker = ( { value, onPick, onClose } ) => {
 				) ) }
 			</div>
 			{ ! list.length && <p>{ __( 'No photo with this word. Your own photo is always better.', 'mantrabrain-starter-sites' ) }</p> }
+			{ ! list.length && boot.can.upload && <p><Button icon="search" onClick={ () => setWeb( true ) }>{ sprintf( /* translators: %s: words of a search */ __( 'Search more free photos for "%s"', 'mantrabrain-starter-sites' ), find.trim() ) }</Button></p> }
+			</> }
 		</Dialog>
 	);
 };

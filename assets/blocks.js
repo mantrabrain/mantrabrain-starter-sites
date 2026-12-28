@@ -453,6 +453,37 @@
 	}, function ( a, set ) {
 		return a.address.trim() ? null : el( Ask, { icon: 'map', title: __( 'Map', 'mantrabrain-starter-sites' ), about: __( 'Write the address as you would write it on a letter.', 'mantrabrain-starter-sites' ), label: __( 'Address', 'mantrabrain-starter-sites' ), onGive: set( 'address', mapLink ) } );
 	} );
+	/* A film that is loaded after a click. The photo in front is a normal image block. */
+	wp.blocks.registerBlockType( 'mantrio/video', {
+		edit: function ( props ) {
+			var a = props.attributes;
+			var set = function ( key ) {
+				return function ( value ) {
+					var part = {};
+					part[ key ] = value;
+					props.setAttributes( part );
+				};
+			};
+			var box = E.useBlockProps( { className: 'mantrio-video is-edited' } );
+			var photo = E.useInnerBlocksProps( {}, { allowedBlocks: [ 'core/image' ], template: [ [ 'core/image', {} ] ], renderAppender: false } );
+			var known = /^https?:\/\/(?:[a-z]+\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be|vimeo\.com)\//i.test( a.url );
+			return el( 'div', box,
+				el( E.InspectorControls, null, el( C.PanelBody, null,
+					text( __( 'Address of the video', 'mantrabrain-starter-sites' ), a.url, set( 'url' ), { type: 'url', help: __( 'From YouTube or Vimeo.', 'mantrabrain-starter-sites' ) } ),
+					text( __( 'Title on the video', 'mantrabrain-starter-sites' ), a.title, set( 'title' ) )
+				) ),
+				! a.url.trim() ? el( Ask, { icon: 'video', title: __( 'Video that loads after a click', 'mantrabrain-starter-sites' ), about: __( 'Paste the address of a film on YouTube or Vimeo.', 'mantrabrain-starter-sites' ), label: __( 'Address of the video', 'mantrabrain-starter-sites' ), onGive: set( 'url' ) } ) : el( 'div', { className: 'mantrio-video__front' },
+					el( 'p', { style: { margin: '0 0 10px' } }, '▶ ' + ( a.title || __( 'Play the video', 'mantrabrain-starter-sites' ) ) ),
+					el( 'div', photo ),
+					! known && el( C.Notice, { status: 'warning', isDismissible: false }, __( 'Only films from YouTube and Vimeo can wait for a click. Visitors see a link here. For others use the block "Embed" or "Video".', 'mantrabrain-starter-sites' ) )
+				)
+			);
+		},
+		save: function ( props ) {
+			var a = props.attributes;
+			return a.url ? el( Fragment, null, el( E.InnerBlocks.Content ), el( 'p', null, el( 'a', { href: a.url }, a.title || a.url ) ) ) : null;
+		},
+	} );
 	small( 'share', function () {
 		return null;
 	}, function ( a, set ) {
@@ -555,7 +586,7 @@
 
 	var RULE = /(?:^|\s)mantrio-(?:from-\d{8}|until-\d{8}|days-\d{1,7}|who-(?:in|out))(?=\s|$)/g;
 	/* Blocks that can be shown only at some times or to some people. */
-	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'mantrio/countdown', 'mantrio/map', 'mantrio/share', 'mantrio/contents', 'mantrio/way', 'mantrio/window', 'mantrio/form', 'mantrio/list' ];
+	var TIMED = [ 'core/group', 'core/cover', 'core/columns', 'core/heading', 'core/paragraph', 'core/image', 'core/buttons', 'core/media-text', 'core/query', 'core/gallery', 'core/video', 'core/embed', 'mantrio/countdown', 'mantrio/map', 'mantrio/video', 'mantrio/share', 'mantrio/contents', 'mantrio/way', 'mantrio/window', 'mantrio/form', 'mantrio/list' ];
 	var read = function ( name ) {
 		var when = {};
 		( String( name || '' ).match( RULE ) || [] ).forEach( function ( one ) {

@@ -1,5 +1,6 @@
 /* Show the website to others with a link, and read what they write about it. */
 import { useState, useEffect, useCallback } from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf, api, sectionBySlug, toPlain, titleOf } from './core.js';
 import { Button, Icon, Notice, Spinner, Select, Toggle, Dialog, Menu, toast, cx } from './ui.jsx';
 
@@ -24,7 +25,13 @@ export const useShare = ( id ) => {
 	return { share, act, open: ( share?.notes || [] ).filter( ( n ) => ! n.done ) };
 };
 
-export const ShareDialog = ( { share, act, save, onClose, notes } ) => {
+/* Somebody with the link has said that the website is fine. */
+export const Answer = ( { share, act } ) => share?.answer && <Notice kind={ share.answer.changed ? 'info' : 'success' } action={ <Button small icon="x" label={ __( 'Remove this answer', 'mantrabrain-starter-sites' ) } onClick={ () => act( { do: 'forget' } ) } /> }>
+	{ sprintf( /* translators: 1: name of a person, 2: date and time */ __( '%1$s said on %2$s: the website is fine like this.', 'mantrabrain-starter-sites' ), share.answer.name, share.answer.date ) }
+	{ share.answer.changed && ' ' + __( 'It has changed since then.', 'mantrabrain-starter-sites' ) }
+</Notice>;
+
+export const ShareDialog = ( { id, share, act, save, onClose, notes } ) => {
 	const [ busy, setBusy ] = useState( '' );
 	const run = async ( data ) => {
 		setBusy( data.do );
@@ -53,20 +60,22 @@ export const ShareDialog = ( { share, act, save, onClose, notes } ) => {
 		: <Button kind="primary" icon="link" busy={ busy === 'on' } onClick={ () => run( { do: 'on' } ) }>{ __( 'Make a link', 'mantrabrain-starter-sites' ) }</Button> ) }>
 		{ ! share && <Spinner /> }
 		{ share && ! share.on && <>
-			<p>{ __( 'With a link your customer, partner or team sees the website before it is live, on any device and without an account. They can leave notes right on the page, and you find them here.', 'mantrabrain-starter-sites' ) }</p>
+			<p>{ __( 'With a link your customer, partner or team sees the website before it is live, on any device and without an account. They can leave notes right on the page or say that it is fine, and you find it here.', 'mantrabrain-starter-sites' ) }</p>
 			{ days }
 			<p className="mantrio-muted">{ __( 'Whoever has the link can open it. Search engines are told to stay away. Nobody can change anything.', 'mantrabrain-starter-sites' ) }</p>
 		</> }
+		<Answer share={ share } act={ act } />
 		{ share?.on && <>
 			<div className="mantrio-copy"><input type="text" readOnly value={ share.url } aria-label={ __( 'Link', 'mantrabrain-starter-sites' ) } onFocus={ ( e ) => e.target.select() } /><Button icon="copy" onClick={ copy }>{ __( 'Copy', 'mantrabrain-starter-sites' ) }</Button></div>
 			<p className="mantrio-muted">{ sprintf( /* translators: %s: date */ __( 'It works until %s and always shows what is saved in the studio. Everybody with the link can read the notes.', 'mantrabrain-starter-sites' ), share.until ) }</p>
 			{ days }
-			<Toggle label={ __( 'Send me a mail when there are notes', 'mantrabrain-starter-sites' ) } help={ __( 'One an hour at most.', 'mantrabrain-starter-sites' ) } checked={ share.mail } onChange={ ( v ) => run( { do: 'mail', mail: v } ) } />
+			<Toggle label={ __( 'Send me a mail when there are notes or an answer', 'mantrabrain-starter-sites' ) } help={ __( 'For notes one an hour at most.', 'mantrabrain-starter-sites' ) } checked={ share.mail } onChange={ ( v ) => run( { do: 'mail', mail: v } ) } />
 			<div className="mantrio-row">
 				{ share.notes.length > 0 && <Button small icon="message-square" onClick={ notes }>{ sprintf( /* translators: %d: number */ __( 'Read the notes (%d)', 'mantrabrain-starter-sites' ), share.notes.length ) }</Button> }
 				<Button small icon="refresh-cw" busy={ busy === 'renew' } onClick={ async () => ( await run( { do: 'renew' } ) ) && toast( __( 'There is a new link. The one before no longer works.', 'mantrabrain-starter-sites' ) ) }>{ __( 'Make a new link', 'mantrabrain-starter-sites' ) }</Button>
 			</div>
 		</> }
+		{ share && applyFilters( 'mantrio.share', [] ).map( ( More, i ) => <More key={ i } site={ id } share={ share } /> ) }
 	</Dialog>;
 };
 

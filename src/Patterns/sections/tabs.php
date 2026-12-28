@@ -71,7 +71,9 @@ return array(
 			$tabs = array();
 
 			foreach ( $d['items'] as $item ) {
-				$words  = $t->title( $item['title'], 'm', 3 ) . $t->text( $item['text'], 'l' ) . $t->buttons( $item, false, '22px' );
+				// Tabs show the title above their text. Below each other the question that opens has said it already.
+				$title  = str_replace( array( '<!-- wp:heading {', 'class="wp-block-heading' ), array( '<!-- wp:heading {"className":"mantrio-tabname",', 'class="wp-block-heading mantrio-tabname' ), $t->title( $item['title'], 'm', 3 ) );
+				$words  = $title . $t->text( $item['text'], 'l' ) . $t->buttons( $item, false, '22px' );
 				$photo  = Blocks::image( $item['photo'], '4/3', $t->radius() );
 				$tabs[] = array( $item['title'], $photo ? Blocks::columns( array( $words, $photo ), array( 'vertical' => 'center' ) ) : $words );
 			}

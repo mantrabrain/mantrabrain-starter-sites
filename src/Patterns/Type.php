@@ -29,29 +29,76 @@ final class Type {
 	 * @return string
 	 */
 	public static function scale( $html, $styles, $design ) {
-		$titles = $styles['title_scale'] / 100 * ( isset( $design['titles'] ) ? $design['titles'] : 100 ) / 100;
+		$all    = $styles['title_scale'] / 100;
+		$titles = $all * ( isset( $design['titles'] ) ? $design['titles'] : 100 ) / 100;
+		$small  = array();
 		$texts  = $styles['text_scale'] / 100;
 
-		if ( 1.0 !== (float) $titles || 1.0 !== (float) $texts ) {
+		foreach ( array( 't', 'm' ) as $screen ) {
+			if ( isset( $design[ $screen ]['titles'] ) ) {
+				$small[ $screen ] = $all * $design[ $screen ]['titles'] / 100;
+			}
+		}
+
+		if ( $small || 1.0 !== (float) $titles || 1.0 !== (float) $texts ) {
 			$html = preg_replace_callback(
 				'/<!-- wp:([a-z\/-]+) [^\n]*?"fontSize":"([^"{]+)"[^\n]*-->(?:\n<[^>]+>)?/',
-				static function ( $m ) use ( $titles, $texts ) {
-					$factor = in_array( $m[1], array( 'heading', 'post-title' ), true ) ? $titles : $texts;
+				static function ( $m ) use ( $titles, $texts, $small ) {
+					$is_title = in_array( $m[1], array( 'heading', 'post-title' ), true );
+					$factor   = $is_title ? $titles : $texts;
+					$html     = $m[0];
 
 					// The size of buttons is a choice of its own.
-					if ( 'button' === $m[1] || 1.0 === (float) $factor ) {
-						return $m[0];
+					if ( 'button' !== $m[1] && 1.0 !== (float) $factor ) {
+						$new  = self::size( $m[2], $factor );
+						$html = str_replace( array( '"fontSize":"' . $m[2] . '"', 'font-size:' . $m[2] ), array( '"fontSize":"' . $new . '"', 'font-size:' . $new ), $html );
 					}
 
-					$new = self::size( $m[2], $factor );
-
-					return str_replace( array( '"fontSize":"' . $m[2] . '"', 'font-size:' . $m[2] ), array( '"fontSize":"' . $new . '"', 'font-size:' . $new ), $m[0] );
+					return $is_title && $small ? self::small( $html, $m[2], $small ) : $html;
 				},
 				$html
 			);
 		}
 
 		return str_replace( self::KEEP, '', $html );
+	}
+
+	/**
+	 * Other sizes for a title on a tablet and on a phone, as classes on the block and on its element.
+	 *
+	 * @param string  $html  The comment of the block and the tag after it.
+	 * @param string  $size  As the section has it.
+	 * @param float[] $small Screen => factor.
+	 * @return string
+	 */
+	private static function small( $html, $size, $small ) {
+		$classes = array();
+
+		foreach ( $small as $screen => $factor ) {
+			// What was chosen for this one title counts first. A size for the tablet is the one for the phone, too.
+			if ( preg_match( 't' === $screen ? '/mantrio-t-fs-/' : '/mantrio-[tm]-fs-/', $html ) ) {
+				continue;
+			}
+
+			$new = self::size( $size, $factor );
+
+			if ( preg_match( '/^(?:max\()?(\d+)px\)?$/', $new, $m ) ) {
+				$classes[] = "mantrio-$screen-fs-$m[1]";
+			} elseif ( preg_match( '/^clamp\((\d+)px,\s*([\d.]+)vw,\s*(\d+)px\)$/', $new, $m ) ) {
+				$classes[] = "mantrio-$screen-fs-$m[1]-" . (int) round( $m[2] * 100 ) . "-$m[3]";
+			}
+		}
+
+		if ( ! $classes ) {
+			return $html;
+		}
+
+		$classes = implode( ' ', $classes );
+		$html    = false === strpos( $html, '"className":"' )
+			? preg_replace( '/^(<!-- wp:[a-z\/-]+ \{)/', '$1"className":"' . $classes . '",', $html, 1 )
+			: preg_replace( '/"className":"([^"]*)"/', '"className":"$1 ' . $classes . '"', $html, 1 );
+
+		return preg_replace( '/(\n<[^>]*?\sclass="[^"]*)"/', '$1 ' . $classes . '"', $html, 1 );
 	}
 
 	/**

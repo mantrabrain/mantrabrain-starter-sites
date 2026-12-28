@@ -36,6 +36,15 @@ final class Styles {
 	);
 
 	/**
+	 * Tokens that are only there when somebody, or the making of the website, has chosen them. Without a word about them
+	 * everything looks as it did before they existed, which is what their first value means.
+	 */
+	const EXTRAS = array(
+		'rhythm' => array( 'even', 'steps' ),
+		'photos' => array( 'natural', 'warm', 'cool', 'mono' ),
+	);
+
+	/**
 	 * Hooks.
 	 */
 	public static function hooks() {
@@ -236,7 +245,7 @@ final class Styles {
 			$styles['space'] = $input['space'];
 		}
 
-		foreach ( self::CHOICES as $name => $values ) {
+		foreach ( self::CHOICES + self::EXTRAS as $name => $values ) {
 			if ( isset( $input[ $name ] ) && in_array( $input[ $name ], $values, true ) ) {
 				$styles[ $name ] = $input[ $name ];
 			}
@@ -399,7 +408,7 @@ final class Styles {
 			'normal'  => 'clamp(56px,8vw,104px)',
 			'airy'    => 'clamp(72px,10vw,136px)',
 		);
-		$vars  .= '--mantrio-radius:' . $styles['radius'] . 'px;--mantrio-button-radius:' . $styles['button_radius'] . 'px;--mantrio-width:' . $styles['width'] . 'px;--mantrio-space:' . $spaces[ $styles['space'] ] . ';';
+		$vars  .= '--mantrio-radius:' . $styles['radius'] . 'px;--mantrio-button-radius:' . $styles['button_radius'] . 'px;--mantrio-width:' . $styles['width'] . 'px;--mantrio-space:' . $spaces[ $styles['space'] ] . ';' . Rhythm::vars( $styles );
 		foreach ( array( 'font_body' => '--mantrio-font', 'font_heading' => '--mantrio-font-heading' ) as $name => $var ) {
 			$vars .= $fonts[ $styles[ $name ] ][2] ? $var . ':' . $fonts[ $styles[ $name ] ][2] . ';' : '';
 		}
@@ -410,6 +419,7 @@ final class Styles {
 		$css   .= ':root{' . $vars . '}';
 		$css   .= self::sections_css();
 		$css   .= $styles['motion'] ? self::motion_css() : '';
+		$css   .= self::photos_css( isset( $styles['photos'] ) ? $styles['photos'] : '' );
 		$body   = $fonts[ $styles['font_body'] ][2];
 		$head   = $fonts[ $styles['font_heading'] ][2];
 
@@ -470,6 +480,26 @@ final class Styles {
 	}
 
 	/**
+	 * One treatment for all photos, so that pictures of different places and cameras belong together. Only the browser does it:
+	 * the files stay as they are. Logos, products and films keep their colours.
+	 *
+	 * @param string $look
+	 * @return string Empty for photos as they are.
+	 */
+	private static function photos_css( $look ) {
+		// Sepia, seen from the other side of the circle of colours, is a cool blue.
+		$looks = array(
+			'warm' => 'sepia(.24) saturate(1.12) hue-rotate(-8deg)',
+			'cool' => 'hue-rotate(180deg) sepia(.34) hue-rotate(180deg) saturate(.95)',
+			'mono' => 'grayscale(1) contrast(1.06)',
+		);
+
+		return isset( $looks[ $look ] )
+			? ':is(.mantrio-section :is(.wp-block-image:not(.mantrio-logo *) img,.wp-block-cover__image-background,.wp-block-post-featured-image img,.wp-block-media-text__media img),.mantrio-content :is(.wp-block-image img,.wp-block-post-featured-image img),.mantrio-foot .mantrio-shot,.mantrio-promo img){filter:' . $looks[ $look ] . '}'
+			: '';
+	}
+
+	/**
 	 * Sections rise a little as they scroll into view. The browser does it alone, without a script; one that cannot shows
 	 * them as they are. The first section never moves, because it has to be there at once.
 	 *
@@ -496,7 +526,30 @@ final class Styles {
 			. '.mantrio-section .wp-block-column{padding-left:0;padding-right:0}'
 			. '.mantrio-section .wp-block-cover p{padding:0}'
 			. '.mantrio-section summary{cursor:pointer}'
-			. \Mantrio\News\Stories::css();
+			. \Mantrio\News\Stories::css()
+			. self::rtl_css();
+	}
+
+	/**
+	 * Where text runs from right to left. Blocks write "left" into the page, and WordPress puts a narrow box at that side with
+	 * margins that do not turn around, so its heading would stand near the middle. Native blocks keep what they have saved;
+	 * only these rules turn it. A page from left to right is not touched by any of them.
+	 *
+	 * @return string
+	 */
+	private static function rtl_css() {
+		$all = ':where(:not(.alignleft):not(.alignright):not(.alignfull))';
+
+		// In themes without a theme.json the box has one more element around its content.
+		return "[dir=rtl] .mantrio-section :is(.is-layout-constrained.is-content-justification-left,.is-content-justification-left>[class*=__inner-container].is-layout-constrained)>$all{margin-left:auto!important;margin-right:0!important}"
+			// The words of a part that was put to the right stand there already; its buttons and signs go with them.
+			. '[dir=rtl] .mantrio-section :is(.wp-block-buttons,.wp-block-social-links).is-content-justification-right{justify-content:right}'
+			. '[dir=rtl] .mantrio-section :is(ul,ol)[style*=padding-left]{padding-left:0!important;padding-right:20px!important}'
+			. '[dir=rtl] .mantrio-section .wp-block-column[style*="padding-left:clamp("]{padding-left:0!important;padding-right:clamp(0px,6vw - 48px,48px)!important}'
+			. '[dir=rtl] .mantrio-section .wp-block-column[style*="padding-right:clamp("]{padding-right:0!important;padding-left:clamp(0px,6vw - 48px,48px)!important}'
+			// Numbers and addresses are written from left to right in every language.
+			. '[dir=rtl] .mantrio-section a[href^="tel:"]{display:inline-block;direction:ltr}'
+			. '[dir=rtl] .mantrio-form input:is([type=tel],[type=email],[type=url],[type=number]){direction:ltr;text-align:right}';
 	}
 
 	/**
@@ -509,6 +562,15 @@ final class Styles {
 		// A picture does not know the colours of the page.
 		$now = apply_filters( 'mantrio_current_styles', is_array( \Mantrio\Core\Settings::loaded( self::OPTION ) ) ? self::get() : null );
 		$ink = isset( $now['colors']['ink'] ) ? $now['colors']['ink'] : '#10131a';
+
+		// The arrow in this colour, and the same rule for a slider that begins at the right.
+		$arrow = static function ( $path ) use ( $ink ) {
+			return 'url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' . $path . '"/></svg>' ) . '")';
+		};
+		$left  = $arrow( 'M19 12H5m7 7-7-7 7-7' );
+		$right = $arrow( 'M5 12h14m-7-7 7 7-7 7' );
+		$back  = esc_attr( _x( 'Back', 'slider', 'mantrabrain-starter-sites' ) );
+		$next  = esc_attr( _x( 'Further', 'slider', 'mantrabrain-starter-sites' ) );
 
 		return '.mantrio-section .mantrio-logo{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;text-align:center}'
 			. '.mantrio-section .mantrio-logo img{width:auto;height:auto;max-width:170px;max-height:56px;object-fit:contain}'
@@ -524,11 +586,14 @@ final class Styles {
 			. '@supports not selector(::scroll-button(right)){.mantrio-section .mantrio-slide.wp-block-group{grid-auto-columns:min(86%,335px)}.mantrio-section .mantrio-slide.is-wide.wp-block-group{grid-auto-columns:min(86%,500px)}.mantrio-section .mantrio-slide.is-one.wp-block-group{grid-auto-columns:94%}}'
 			. '@supports (anchor-name:--a) and selector(::scroll-button(right)){.mantrio-section .mantrio-slide{anchor-name:--mantrio-slide;anchor-scope:--mantrio-slide}'
 			. '.mantrio-section .mantrio-slide::scroll-button(*){position:absolute;position-anchor:--mantrio-slide;top:calc(anchor(center) - 11px);translate:0 -50%;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:var(--mantrio-base,#fff);color:var(--mantrio-ink,#10131a);box-shadow:0 0 0 1px #1018281f,0 8px 24px -8px #10182847;font:400 20px/1 system-ui,sans-serif;cursor:pointer}'
-			. '.mantrio-section .mantrio-slide::scroll-button(inline-start){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>' ) . '")/"' . esc_attr( _x( 'Back', 'slider', 'mantrabrain-starter-sites' ) ) . '";left:calc(anchor(left) - 12px)}'
-			. '.mantrio-section .mantrio-slide::scroll-button(inline-end){content:url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . $ink . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>' ) . '")/"' . esc_attr( _x( 'Further', 'slider', 'mantrabrain-starter-sites' ) ) . '";right:calc(anchor(right) - 12px)}'
+			. ".mantrio-section .mantrio-slide::scroll-button(inline-start){content:$left/\"$back\";left:calc(anchor(left) - 12px)}"
+			. ".mantrio-section .mantrio-slide::scroll-button(inline-end){content:$right/\"$next\";right:calc(anchor(right) - 12px)}"
+			. "[dir=rtl] .mantrio-section .mantrio-slide::scroll-button(inline-start){content:$right/\"$back\";left:auto;right:calc(anchor(right) - 12px)}"
+			. "[dir=rtl] .mantrio-section .mantrio-slide::scroll-button(inline-end){content:$left/\"$next\";right:auto;left:calc(anchor(left) - 12px)}"
 			. '.mantrio-section .mantrio-slide::scroll-button(*):disabled{opacity:0;pointer-events:none}'
 			. '.mantrio-section .mantrio-slide::scroll-button(*):focus-visible{outline:2px solid var(--mantrio-primary,#1f5eff);outline-offset:3px}}'
 			. '.mantrio-section .mantrio-time{position:relative}.mantrio-section .mantrio-time::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;background:var(--mantrio-primary,#1f5eff);border:3px solid var(--mantrio-base,#fff)}'
+			. '[dir=rtl] .mantrio-section .mantrio-time{padding-left:0!important;padding-right:30px!important;border-left:0!important;border-right:2px solid color-mix(in srgb,currentColor 20%,transparent)}[dir=rtl] .mantrio-section .mantrio-time::before{left:auto;right:-8px}'
 			. '.mantrio-section .mantrio-compare{overflow-x:auto;margin:0}.mantrio-section .mantrio-compare table{width:100%;border-collapse:collapse}'
 			. '.mantrio-section .mantrio-compare :is(th,td){padding:16px 14px;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:center;overflow-wrap:anywhere}'
 			. '.mantrio-section .mantrio-compare thead{border:0}.mantrio-section .mantrio-compare th{font-size:19px;font-weight:600}.mantrio-section .mantrio-compare td:first-child{text-align:start;font-weight:500}'

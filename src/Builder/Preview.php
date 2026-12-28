@@ -8,6 +8,7 @@
 namespace Mantrio\Builder;
 
 use Mantrio\Core\Access;
+use Mantrio\Core\Bidi;
 use Mantrio\Design\Classes;
 use Mantrio\Patterns\Library;
 use Mantrio\Themes\Registry;
@@ -149,11 +150,35 @@ final class Preview {
 		if ( self::$plain ) {
 			$html = $item ? self::section( self::$site, $item ) : '';
 
+			if ( 'header' === $which && Places::in_header( Menu::arranged( self::$site ) ) ) {
+				Places::close_menu();
+			}
+
 			// The launch keeps the places of what changes with each visit, and so does this.
 			return \Mantrio\News\Stories::fill( \Mantrio\Shop\Cart::fill( $html ) );
 		}
 
 		return $item ? self::section( self::$site, $item ) : self::gap( $which );
+	}
+
+	/**
+	 * The buttons at the bottom of phones, with their rules.
+	 *
+	 * @return string
+	 */
+	public static function bar() {
+		return self::buttons( self::$site );
+	}
+
+	/**
+	 * @param array $site
+	 * @return string
+	 */
+	private static function buttons( $site ) {
+		$html = Bar::html( isset( $site[ Bar::PART ] ) ? $site[ Bar::PART ] : null, array( 'facts' => Sites::facts( $site ), 'links' => self::links( $site ) ), ! self::$plain );
+		$html = '' === $html ? '' : '<style>' . Bar::css() . '</style>' . $html;
+
+		return self::$plain ? $html : '<div class="mantrio-slot" data-mantrio-section="' . Bar::PART . '" data-mantrio-hide="">' . $html . '</div>';
 	}
 
 	/**
@@ -238,6 +263,9 @@ final class Preview {
 		self::$page = $page;
 		self::$here = $page['id'];
 
+		// Words, direction and style sheets as after the launch.
+		Language::start( Language::of( $site, 'post' === $view || 'archive' === $view ? null : $page ) );
+
 		// The launch writes sample articles where there are none.
 		if ( self::$plain && ! \Mantrio\News\Stories::count() ) {
 			\Mantrio\News\Examples::start();
@@ -298,6 +326,10 @@ final class Preview {
 		add_filter( 'wp_get_nav_menu_object', array( __CLASS__, 'menu' ), 10, 2 );
 		add_filter( 'wp_get_nav_menu_items', array( __CLASS__, 'menu_items' ), 10, 2 );
 		add_filter( 'render_block_data', array( __CLASS__, 'navigation' ), 10, 2 );
+		if ( ! self::$plain ) {
+			// What is typed in the page goes back as it stands there.
+			remove_filter( 'render_block_core/paragraph', array( \Mantrio\Patterns\Glue::class, 'mail' ) );
+		}
 		add_filter( 'pre_option_show_on_front', array( __CLASS__, 'show_on_front' ) );
 		add_filter( 'pre_option_page_on_front', array( __CLASS__, 'page_on_front' ) );
 		add_filter( 'pre_option_page_for_posts', '__return_zero' );
@@ -573,6 +605,7 @@ final class Preview {
 	 * @return array[]
 	 */
 	private static function tree( $site ) {
+		$site  = Menu::arranged( $site );
 		$pages = array();
 
 		foreach ( $site['pages'] as $page ) {
@@ -611,7 +644,7 @@ final class Preview {
 	 */
 	public static function section( $site, $item, $mark = true ) {
 		$mark   = $mark && ! self::$plain;
-		$design = $item['design'];
+		$design = isset( $item['design'] ) ? $item['design'] : array();
 		$hidden = isset( $design['hide'] ) ? $design['hide'] : array();
 
 		// The studio shows everything, and says what visitors do not see.
@@ -632,6 +665,7 @@ final class Preview {
 				'links'  => self::links( $site ),
 				'styles' => $site['styles'],
 				'mark'   => $mark,
+				'here'   => self::$plain ? (string) self::$here : null,
 				'frame'  => Frame::context( $menu, Sites::facts( $site )['name'], $home ? self::to( $home['id'] ) : '' ),
 			)
 		);
@@ -641,10 +675,10 @@ final class Preview {
 
 		if ( self::$plain ) {
 			// Nothing around it, so that it looks exactly as after the launch. The note says which section follows.
-			return '<!--mantrio-part:' . esc_html( $item['id'] ) . '-->' . do_shortcode( do_blocks( $html ) ) . ( $css ? '<style>' . $css . '</style>' : '' );
+			return '<!--mantrio-part:' . esc_html( $item['id'] ) . '-->' . \Mantrio\Patterns\Glue::mail( Bidi::fix( do_shortcode( do_blocks( $html ) ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' );
 		}
 
-		return '<div class="mantrio-slot" data-mantrio-section="' . esc_attr( $item['id'] ) . '" data-mantrio-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Library::show_marks( do_shortcode( do_blocks( $html ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
+		return '<div class="mantrio-slot" data-mantrio-section="' . esc_attr( $item['id'] ) . '" data-mantrio-hide="' . esc_attr( implode( ' ', $hidden ) ) . '">' . Bidi::fix( Library::show_marks( do_shortcode( do_blocks( $html ) ) ) ) . ( $css ? '<style>' . $css . '</style>' : '' ) . '</div>';
 	}
 
 	/**
@@ -671,10 +705,32 @@ final class Preview {
 	 * @return array html by id, css.
 	 */
 	public static function parts( $site, $items, $here = '' ) {
+		$page = current( wp_list_filter( $site['pages'], array( 'id' => $here ) ) );
+
+		return Language::draw(
+			$site,
+			$page ? $page : null,
+			static function () use ( $site, $items, $here ) {
+				return self::draw( $site, $items, $here );
+			}
+		);
+	}
+
+	/**
+	 * @param array   $site
+	 * @param array[] $items
+	 * @param string  $here
+	 * @return array
+	 */
+	private static function draw( $site, $items, $here ) {
 		self::$here = $here;
 		$html       = array();
 
 		foreach ( $items as $item ) {
+			if ( Bar::PART === $item['id'] ) {
+				$html[ Bar::PART ] = self::buttons( $site );
+				continue;
+			}
 			if ( isset( $item['section'] ) ) {
 				\Mantrio\News\Stories::warm( array( __CLASS__, 'section' ), $site, $item, $here );
 			}

@@ -7,6 +7,7 @@
 
 namespace Mantrio\Forms;
 
+use Mantrio\Builder\Language;
 use Mantrio\Core\Settings;
 use Mantrio\Rest\Api;
 
@@ -21,6 +22,13 @@ final class Messages {
 	const SPAM = 'mantrio-spam';
 	const CRON = 'mantrio_messages';
 	const PAGE = 30;
+
+	/**
+	 * The message that was kept last in this request, 0 for spam.
+	 *
+	 * @var int
+	 */
+	public static $last = 0;
 
 	/**
 	 * Hooks.
@@ -69,7 +77,7 @@ final class Messages {
 	 * @return bool
 	 */
 	public static function may_read() {
-		return current_user_can( 'edit_others_pages' );
+		return \Mantrio\Core\Access::messages();
 	}
 
 	/*
@@ -87,6 +95,8 @@ final class Messages {
 	 * @return bool
 	 */
 	public static function take( $form, $values, $files, $post, $is_fast ) {
+		self::$last = 0;
+
 		$answers = array();
 		$who     = array( 'person' => '', 'mail' => '', 'tel' => '', 'short' => '', 'longtext' => '' );
 
@@ -100,11 +110,22 @@ final class Messages {
 			}
 		}
 
+		/**
+		 * Filters the answers of a message before it is kept.
+		 *
+		 * @param array[] $answers label, kind, value, file.
+		 * @param array   $form
+		 * @param array   $values
+		 */
+		$answers = (array) apply_filters( 'mantrio_message_answers', $answers, $form, $values );
+
 		$text = self::as_text( $answers );
 		$sum  = 'mantrio_same_' . md5( $post . $form['name'] . $text . wp_json_encode( wp_list_pluck( array_filter( $files ), 'size' ) ) );
 
 		// Pressed twice: it is here already.
 		if ( get_transient( $sum ) ) {
+			self::$last = max( 0, (int) get_transient( $sum ) );
+
 			return true;
 		}
 
@@ -148,6 +169,7 @@ final class Messages {
 						'_form'    => $form['name'],
 						'_answers' => $answers,
 						'_mantrio_unread'  => 1,
+						'_to'      => array_intersect_key( $form, array( 'name' => 1, 'mailto' => 1, 'subject' => 1 ) ),
 					),
 				)
 			)
@@ -159,7 +181,8 @@ final class Messages {
 			return false;
 		}
 
-		set_transient( $sum, 1, 10 * MINUTE_IN_SECONDS );
+		set_transient( $sum, $is_spam ? -1 : $id, 10 * MINUTE_IN_SECONDS );
+		self::$last = $is_spam ? 0 : $id;
 
 		if ( $is_spam ) {
 			return true;
@@ -257,6 +280,29 @@ final class Messages {
 	 * @param int     $post
 	 */
 	private static function mail( $id, $form, $answers, $name, $email, $post ) {
+		self::tell( $id, $form, $answers, $name, $email, $post );
+
+		if ( ! empty( $form['copy'] ) && $email ) {
+			// In the language of the page they wrote on.
+			Language::within(
+				Language::of_form( $post ),
+				static function () use ( $form, $answers, $email ) {
+					$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+					// Nobody can use the form to send links to other people.
+					$own = preg_replace( '~(?:https?://|www\.)\S+~i', __( '(link)', 'mantrabrain-starter-sites' ), self::as_text( $answers ) );
+					/* translators: %s: name of the site */
+					wp_mail( $email, sprintf( __( 'Your message to %s', 'mantrabrain-starter-sites' ), $site ), ( $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' ) ) . "\n\n" . __( 'This is what you sent us:', 'mantrabrain-starter-sites' ) . "\n\n" . $own . "\n\n--\n" . $site . "\n" . home_url( '/' ) );
+				}
+			);
+		}
+	}
+
+	/**
+	 * The mail to the owner.
+	 *
+	 * @return bool Whether the server has sent it.
+	 */
+	private static function tell( $id, $form, $answers, $name, $email, $post ) {
 		$site  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$text  = self::as_text( $answers );
 		$files = array_filter( array_column( $answers, 'file' ) );
@@ -272,15 +318,59 @@ final class Messages {
 				: sprintf( __( '[%1$s] Message from %2$s', 'mantrabrain-starter-sites' ), $site, $name )
 		);
 
+		/**
+		 * Filters the text of the mail about a message.
+		 *
+		 * @param string $body
+		 * @param int    $id
+		 * @param array  $form
+		 */
+		$body = (string) apply_filters( 'mantrio_message_mail', $body, $id, $form );
 		$sent = wp_mail( Form::receivers( $form ), $title, $body, $email ? array( 'Reply-To: ' . $email ) : array() );
 		update_post_meta( $id, '_mailed', $sent ? 'yes' : 'no' );
 
-		if ( ! empty( $form['copy'] ) && $email ) {
-			// Nobody can use the form to send links to other people.
-			$own = preg_replace( '~(?:https?://|www\.)\S+~i', __( '(link)', 'mantrabrain-starter-sites' ), $text );
-			/* translators: %s: name of the site */
-			wp_mail( $email, sprintf( __( 'Your message to %s', 'mantrabrain-starter-sites' ), $site ), ( $form['thanks'] ? $form['thanks'] : __( 'Thank you. Your message has arrived, and we will answer soon.', 'mantrabrain-starter-sites' ) ) . "\n\n" . __( 'This is what you sent us:', 'mantrabrain-starter-sites' ) . "\n\n" . $own . "\n\n--\n" . $site . "\n" . home_url( '/' ) );
-		}
+		return $sent;
+	}
+
+	/**
+	 * Send the mail about a message again.
+	 *
+	 * @param int $id
+	 * @return bool
+	 */
+	public static function again( $id ) {
+		$post    = get_post( $id );
+		$answers = get_post_meta( $id, '_answers', true );
+		$form    = get_post_meta( $id, '_to', true );
+
+		return self::tell(
+			$id,
+			( is_array( $form ) ? $form : array() ) + array( 'name' => (string) get_post_meta( $id, '_form', true ), 'mailto' => '', 'subject' => '' ),
+			is_array( $answers ) ? $answers : array( array( 'label' => __( 'Message', 'mantrabrain-starter-sites' ), 'kind' => 'longtext', 'value' => $post->post_content ) ),
+			self::name( $post ),
+			(string) get_post_meta( $id, '_email', true ),
+			(int) get_post_meta( $id, '_page', true )
+		);
+	}
+
+	/**
+	 * A mail to see whether the site can send any.
+	 *
+	 * @return string|\WP_Error Where it went.
+	 */
+	public static function test() {
+		$to  = current( Form::receivers( array() ) );
+		$why = '';
+		$see = static function ( $error ) use ( &$why ) {
+			$why = $error->get_error_message();
+		};
+
+		add_action( 'wp_mail_failed', $see );
+		/* translators: %s: name of the site */
+		$sent = wp_mail( $to, sprintf( __( '[%s] A test from Mantrio', 'mantrabrain-starter-sites' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ), __( 'This mail shows that messages from your forms can reach you. If it was in the spam folder, tell your mail program that it is none.', 'mantrabrain-starter-sites' ) . "\n\n" . home_url( '/' ) );
+		remove_action( 'wp_mail_failed', $see );
+
+		return $sent ? $to : new \WP_Error( 'mail', __( 'This site cannot send mail at the moment. Your host or a mail plugin can help.', 'mantrabrain-starter-sites' ) . ( $why ? ' (' . wp_strip_all_tags( $why ) . ')' : '' ), array( 'status' => 500 ) );
 	}
 
 	/*
@@ -418,7 +508,13 @@ final class Messages {
 			$args['meta_query'][] = '-' === $input['form'] ? array( 'relation' => 'OR', array( 'key' => '_form', 'compare' => 'NOT EXISTS' ), array( 'key' => '_form', 'value' => '' ) ) : array( 'key' => '_form', 'value' => sanitize_text_field( $input['form'] ) );
 		}
 
-		return array_merge( $args, $more );
+		/**
+		 * Filters the query for messages, so that an add-on can answer to its own choice in "Show".
+		 *
+		 * @param array  $args
+		 * @param string $state What is chosen in "Show".
+		 */
+		return array_merge( (array) apply_filters( 'mantrio_message_query', $args, is_string( $state ) ? $state : '' ), $more );
 	}
 
 	/**
@@ -440,21 +536,30 @@ final class Messages {
 	private static function row( $post ) {
 		$page = (int) get_post_meta( $post->ID, '_page', true );
 
-		return array(
-			'id'      => $post->ID,
-			'name'    => self::name( $post ),
-			'email'   => (string) get_post_meta( $post->ID, '_email', true ),
-			'phone'   => (string) get_post_meta( $post->ID, '_phone', true ),
-			'form'    => (string) get_post_meta( $post->ID, '_form', true ),
-			'time'    => (int) get_post_time( 'U', true, $post ),
-			'date'    => get_the_date( '', $post ) . ', ' . get_the_time( '', $post ),
-			'text'    => self::excerpt( $post ),
-			'unread'  => (bool) get_post_meta( $post->ID, '_mantrio_unread', true ),
-			'mailed'  => 'no' !== get_post_meta( $post->ID, '_mailed', true ),
-			'news'    => (string) get_post_meta( $post->ID, '_news', true ),
-			'hook'    => (string) get_post_meta( $post->ID, '_hook', true ),
-			'state'   => self::SPAM === $post->post_status ? 'spam' : ( 'trash' === $post->post_status ? 'trash' : '' ),
-			'page'    => $page && 'publish' === get_post_status( $page ) ? array( 'title' => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $page ) ) : null,
+		/**
+		 * Filters a message for the screen. notes are shown with it: kind (good, warn, bad, plain) and text.
+		 *
+		 * @param array $row
+		 */
+		return (array) apply_filters(
+			'mantrio_message_row',
+			array(
+				'id'      => $post->ID,
+				'notes'   => Reviews::notes( $post->ID ),
+				'name'    => self::name( $post ),
+				'email'   => (string) get_post_meta( $post->ID, '_email', true ),
+				'phone'   => (string) get_post_meta( $post->ID, '_phone', true ),
+				'form'    => (string) get_post_meta( $post->ID, '_form', true ),
+				'time'    => (int) get_post_time( 'U', true, $post ),
+				'date'    => get_the_date( '', $post ) . ', ' . get_the_time( '', $post ),
+				'text'    => self::excerpt( $post ),
+				'unread'  => (bool) get_post_meta( $post->ID, '_mantrio_unread', true ),
+				'mailed'  => 'no' !== get_post_meta( $post->ID, '_mailed', true ),
+				'news'    => (string) get_post_meta( $post->ID, '_news', true ),
+				'hook'    => (string) get_post_meta( $post->ID, '_hook', true ),
+				'state'   => self::SPAM === $post->post_status ? 'spam' : ( 'trash' === $post->post_status ? 'trash' : '' ),
+				'page'    => $page && 'publish' === get_post_status( $page ) ? array( 'title' => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ), 'url' => get_permalink( $page ) ) : null,
+			)
 		);
 	}
 
@@ -468,12 +573,13 @@ final class Messages {
 		$parts = array();
 
 		foreach ( self::answers( $post ) as $answer ) {
-			if ( ! in_array( $answer['kind'], array( 'person', 'mail', 'tel', 'consent' ), true ) && '' !== $answer['value'] ) {
+			if ( ! in_array( $answer['kind'], array( 'person', 'mail', 'tel', 'consent', 'publish' ), true ) && '' !== $answer['value'] ) {
 				$parts[] = $answer['value'];
 			}
 		}
 
-		return wp_trim_words( implode( ' · ', $parts ), 22, ' …' );
+		// WordPress takes "<3" for the start of a tag and drops the rest.
+		return wp_trim_words( str_replace( '<', '< ', implode( ' · ', $parts ) ), 22, ' …' );
 	}
 
 	/**
@@ -530,6 +636,14 @@ final class Messages {
 
 		return array(
 			'forms'  => $forms,
+			// Reviews that still stand on a website, although their message is deleted.
+			'gone'   => Reviews::gone(),
+			/**
+			 * Filters more choices for "Show" above the messages: value and name of each.
+			 *
+			 * @param array[] $shows
+			 */
+			'shows'  => array_values( (array) apply_filters( 'mantrio_message_shows', array() ) ),
 			'unread' => self::unread(),
 			'spam'   => isset( $counts->{self::SPAM} ) ? (int) $counts->{self::SPAM} : 0,
 			'trash'  => isset( $counts->trash ) ? (int) $counts->trash : 0,
@@ -550,11 +664,11 @@ final class Messages {
 
 		delete_post_meta( $post->ID, '_mantrio_unread' );
 
-		return rest_ensure_response( array( 'message' => array_merge( self::row( $post ), array( 'answers' => self::answers( $post ) ) ), 'unread' => self::unread() ) );
+		return rest_ensure_response( array( 'message' => array_merge( self::row( $post ), array( 'answers' => self::answers( $post ), 'review' => Reviews::for_screen( $post ) ) ), 'unread' => self::unread() ) );
 	}
 
 	/**
-	 * Something to do with messages: read, unread, trash, restore, spam, delete, or empty (spam or trash).
+	 * Something to do with messages: read, unread, mail (once more), trash, restore, spam, delete, or empty (spam or trash).
 	 */
 	public static function rest_do( $request ) {
 		$do  = sanitize_key( (string) $request['do'] );
@@ -584,6 +698,11 @@ final class Messages {
 				case 'spam':
 				case 'restore':
 					self::move( $id, $do );
+					break;
+				case 'mail':
+					if ( 'publish' === get_post_status( $id ) && ! self::again( $id ) ) {
+						return new \WP_Error( 'mail', __( 'The mail could not be sent. Your host or a mail plugin can help; the message is safe here.', 'mantrabrain-starter-sites' ), array( 'status' => 500 ) );
+					}
 					break;
 				case 'delete':
 					// Only what was put aside before.
@@ -725,6 +844,7 @@ final class Messages {
 		}
 
 		Form::tidy();
+		Reviews::tidy();
 	}
 
 	/**
@@ -767,7 +887,7 @@ final class Messages {
 				'<p>' . esc_html__( 'When you send us a form, we keep what you have written and the files you have added on this website, and get it by email, to answer you. We do not store your address on the network (IP).', 'mantrabrain-starter-sites' ) . ' '
 				. esc_html( self::services() )
 				/* translators: %d: number of days */
-				. esc_html( $days ? sprintf( __( 'After %d days it is deleted here by itself.', 'mantrabrain-starter-sites' ), $days ) : __( 'We delete it when it is no longer needed.', 'mantrabrain-starter-sites' ) ) . '</p>'
+				. esc_html( $days ? sprintf( _n( 'After %d day it is deleted here by itself.', 'After %d days it is deleted here by itself.', $days, 'mantrabrain-starter-sites' ), $days ) : __( 'We delete it when it is no longer needed.', 'mantrabrain-starter-sites' ) ) . '</p>'
 			);
 		}
 	}
@@ -802,6 +922,10 @@ final class Messages {
 			foreach ( self::answers( $post ) as $answer ) {
 				$rows[] = array( 'name' => $answer['label'], 'value' => nl2br( esc_html( $answer['value'] ) ) );
 			}
+			$told = Reviews::told( Reviews::everywhere( (string) get_post_meta( $post->ID, Reviews::KEY, true ) ) );
+			if ( $told ) {
+				$rows[] = array( 'name' => __( 'On the website', 'mantrabrain-starter-sites' ), 'value' => esc_html( $told ) );
+			}
 			$data[] = array( 'group_id' => 'mantrio-messages', 'group_label' => __( 'Messages from forms', 'mantrabrain-starter-sites' ), 'item_id' => 'message-' . $post->ID, 'data' => $rows );
 		}
 
@@ -811,10 +935,15 @@ final class Messages {
 	public static function erase( $email ) {
 		$list = self::of( $email );
 
+		$told = array();
+
 		foreach ( $list as $post ) {
+			$told[] = Reviews::told( Reviews::everywhere( (string) get_post_meta( $post->ID, Reviews::KEY, true ) ) );
 			wp_delete_post( $post->ID, true );
 		}
+		$told = array_values( array_unique( array_filter( $told ) ) );
 
-		return array( 'items_removed' => count( $list ), 'items_retained' => false, 'messages' => array(), 'done' => count( $list ) < 100 );
+		// A review that stands on a website is only gone with the next launch, and the owner has to do that.
+		return array( 'items_removed' => count( $list ), 'items_retained' => (bool) $told, 'messages' => $told, 'done' => count( $list ) < 100 );
 	}
 }

@@ -249,6 +249,8 @@ final class Values {
 	 * @return string
 	 */
 	public static function dial( $text ) {
+		// The spaces of a fact do not break, see Patterns\Glue.
+		$text = str_replace( array( "\xC2\xA0", "\xE2\x80\xAF" ), ' ', (string) $text );
 		$text = preg_replace( array( '/^(\s*(?:\+|00)[\d\s.-]*)\(0\)/', '/\s*(?:ext\.?|extension|x|#)\s*\d.*$/i' ), array( '$1', '' ), (string) $text );
 
 		return preg_replace( '/[^\d+]/', '', $text );
@@ -361,7 +363,7 @@ final class Values {
 	public static function currencies() {
 		return array(
 			'USD' => array( '$' ),
-			'EUR' => array( '€', in_array( substr( get_locale(), 0, 2 ), array( 'de', 'fr', 'es', 'it', 'pt', 'pl', 'cs', 'fi', 'el', 'sk', 'sl', 'hr' ), true ) ),
+			'EUR' => array( '€', in_array( strtok( \Mantrio\Builder\Language::spoken(), '-' ), array( 'de', 'fr', 'es', 'it', 'pt', 'pl', 'cs', 'fi', 'el', 'sk', 'sl', 'hr' ), true ) ),
 			'GBP' => array( '£' ),
 			'INR' => array( '₹' ),
 			'NPR' => array( 'Rs. ' ),

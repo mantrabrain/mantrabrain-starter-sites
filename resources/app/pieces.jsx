@@ -4,7 +4,7 @@ import { Dialog, Icon } from './ui.jsx';
 
 export const kindIcons = { title: 'heading', text: 'pilcrow', photo: 'image', button: 'mouse-pointer-click', list: 'list', number: 'hash', quote: 'quote', video: 'circle-play', sound: 'music', download: 'file-down', compare: 'square-split-horizontal', line: 'minus', space: 'move-vertical', shortcode: 'plug', form: 'inbox', icon: 'star', countdown: 'hourglass', map: 'map-pin', share: 'share-2', way: 'chevrons-right', window: 'app-window-mac', formwindow: 'app-window-mac', answer: 'circle-help', gallery: 'images', note: 'info', stars: 'sparkles', bar: 'chart-bar', table: 'table', social: 'share-2',
 	logo: 'store', nav: 'menu', links: 'link', search: 'search', cart: 'shopping-bag', account: 'user', phone: 'phone', email: 'mail', address: 'map-pin', hours: 'clock', language: 'languages', today: 'calendar-days',
-	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', coming: 'calendar-days', clock: 'clock', amount: 'hash', consent: 'square-check', file: 'upload' };
+	person: 'user', mail: 'mail', tel: 'phone', short: 'text-cursor-input', longtext: 'pilcrow', select: 'chevrons-up-down', radio: 'circle-dot', checks: 'list-checks', date: 'calendar', coming: 'calendar-days', clock: 'clock', amount: 'hash', consent: 'square-check', rating: 'sparkles', publish: 'square-check', file: 'upload', step: 'list-plus', slot: 'calendar', total: 'credit-card' };
 
 const starts = {
 	title: { text: 'A title' },
@@ -47,6 +47,8 @@ const starts = {
 	clock: { label: 'What time?' },
 	amount: { label: 'How many?' },
 	consent: { label: 'I agree that you use my details to answer me.', need: true },
+	rating: { label: 'How many stars do you give us?', need: true },
+	publish: { label: 'You may show my words, my stars, my name and the date on your website. I can take this back at any time.' },
 	file: { label: 'Your file' },
 };
 
@@ -75,8 +77,49 @@ export const withSpans = ( data, change = {} ) => {
 	return data.boxes.map( ( b, i ) => ( spans[ i ] ? { ...b, look: { ...( Array.isArray( b.look ) ? {} : b.look ), span: change[ i ] || spans[ i ] } } : b ) );
 };
 
+/* ---- What stays in view of a photo ----
+   "30 20 corner" beside the photo: percent from the left and from the top, and the photo it was chosen for. The server
+   reads it in the same way (Library::clean_point), so a point never counts for another photo. */
+export const pointOf = ( data, name ) => {
+	const [ x, y, photo ] = String( data?.[ name + '_at' ] || '' ).split( ' ' );
+	return photo && photo === String( data[ name ] ) ? [ Number( x ), Number( y ) ] : null;
+};
+
+/* A section that stands on its photo kept the point in its design before. */
+const standsOn = ( item, path ) => path === 'photo' && sectionBySlug[ item.section ]?.traits?.photo && item.design.bg?.kind === 'photo';
+export const pointIn = ( item, path ) => {
+	const keys = path.split( '.' );
+	const name = keys.pop();
+	return pointOf( keys.reduce( ( v, k ) => v?.[ k ], item.data ), name ) || ( standsOn( item, path ) ? [ item.design.bg.x ?? 50, item.design.bg.y ?? 50 ] : [ 50, 50 ] );
+};
+
+/* Both change the section they are given: another photo begins in the middle again. */
+export const putPoint = ( item, path, x = 50, y = 50 ) => {
+	const keys = path.split( '.' );
+	const name = keys.pop();
+	const box = keys.reduce( ( v, k ) => v[ k ], item.data );
+	const [ a, b ] = [ x, y ].map( ( v ) => Math.round( v / 5 ) * 5 );
+	if ( ( a === 50 && b === 50 ) || ! box[ name ] ) {
+		delete box[ name + '_at' ];
+	} else {
+		box[ name + '_at' ] = `${ a } ${ b } ${ box[ name ] }`;
+	}
+	if ( standsOn( item, path ) ) {
+		item.design.bg = { ...item.design.bg, x: 50, y: 50 };
+	}
+};
+export const putPhoto = ( item, path, photo ) => {
+	const keys = path.split( '.' );
+	const name = keys.pop();
+	const box = keys.reduce( ( v, k ) => v[ k ], item.data );
+	if ( box[ name ] !== photo ) {
+		box[ name ] = photo;
+		putPoint( item, path );
+	}
+};
+
 /* An empty entry of a list. */
-export const blank = ( fields ) => Object.fromEntries( Object.entries( fields ).map( ( [ k, f ] ) => [ k, f.type === 'items' ? [] : f.default ?? '' ] ) );
+export const blank = ( fields ) => Object.fromEntries( Object.entries( fields ).filter( ( [ , f ] ) => ! [ 'spot', 'review' ].includes( f.type ) ).map( ( [ k, f ] ) => [ k, f.type === 'items' ? [] : f.default ?? '' ] ) );
 export const newPiece = ( fields, kind ) => ( { ...blank( fields ), ...( [ 'form', 'formwindow' ].includes( kind ) ? ownStart( fields ) : {} ), ...( starts[ kind ] || {} ), kind } );
 
 /* The fields that stand behind a path such as boxes.0.pieces: null when it is no list. */
@@ -97,7 +140,7 @@ export const listAt = ( slug, path ) => {
 
 export const KindDialog = ( { field, without = [], onPick, onClose } ) => (
 	<Dialog title={ field?.starts ? __( 'What do you want to ask?', 'mantrabrain-starter-sites' ) : __( 'What should stand here?', 'mantrabrain-starter-sites' ) } onClose={ onClose }>
-		<div className="mantrio-parts">{ ( field?.zone ? field.fields.kind.choices.map( ( id ) => [ id, boot.kinds[ id ] ] ) : Object.entries( boot.kinds ) ).filter( ( [ id ] ) => ! without.includes( id ) && ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] } size={ 22 } />{ name }</button> ) }</div>
+		<div className="mantrio-parts">{ ( field?.zone ? field.fields.kind.choices.map( ( id ) => [ id, boot.kinds[ id ] ] ) : Object.entries( boot.kinds ) ).filter( ( [ id ] ) => ! without.includes( id ) && ( ! field || field.fields.kind.choices.includes( id ) ) && ( id !== 'shortcode' || boot.plugin_forms.length > 0 ) ).map( ( [ id, name ] ) => <button key={ id } type="button" onClick={ () => onPick( id ) }><Icon name={ kindIcons[ id ] || 'circle-help' } size={ 22 } />{ name }</button> ) }</div>
 	</Dialog>
 );
 

@@ -166,7 +166,14 @@ final class Types {
 	 */
 	public static function facts() {
 		$facts = get_option( self::FACTS );
+		$facts = is_array( $facts ) ? array_filter( $facts ) : array();
+		$more  = \Mantrio\Builder\Sites::default_facts();
 
-		return ( is_array( $facts ) ? array_filter( $facts ) : array() ) + \Mantrio\Builder\Sites::default_facts();
+		if ( isset( $facts['hours'] ) ) {
+			// The website has hours of its own.
+			unset( $more['opening'] );
+		}
+
+		return \Mantrio\Builder\Hours::told( $facts + $more );
 	}
 }

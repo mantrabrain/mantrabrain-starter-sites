@@ -198,19 +198,64 @@ Filters:
 | `mantrio_leave_theme` | `true`, name of the action, function: whether something the theme prints is left out on pages with their own header and footer |
 | `mantrio_area` | Kind of the page that is shown, which decides about its header and footer: `posts`, `archives`, `shop`, `checkout`, `trips`, `courses`, `entries`, `pages` or `lost` |
 | `mantrio_wide_page` | Whether a page (cart, checkout) gets the full width, and the post |
-
+| `mantrio_visitor_words` | Lists of words visitors read (text domain => files `.l10n.php`) for a page with a language of its own, and that language, such as `es`. For add-ons that show words of their own |
+| `mantrio_page_language` | Language of a page of Mantrio, such as `ar` or `pt-BR`, and the id of the page. Empty means that of WordPress |
 | `mantrio_form_limit` | Messages one browser may send in ten minutes |
 | `mantrio_form_file_size` | Largest size of a file in a form, in bytes |
 | `mantrio_form_is_spam` | Whether a message is spam, the values, the answers |
 | `mantrio_share_links` | Links to share an article, and its id |
 | `mantrio_has_seo_plugin` | Whether another plugin writes the data for search engines |
 | `mantrio_structured_data` | Data of an article for search engines |
+| `mantrio_sign_pass` | Whether a visitor sees the website although the sign "Opening soon" is on |
 | `mantrio_way` | Steps of the breadcrumbs, from the front page to the page that is shown |
+| `mantrio_agent_tools` | Tools of the apps that build in the studio, name => tool |
+| `mantrio_agent_instructions` | What such an app is told at the beginning |
+| `mantrio_agent_origins` | Hosts whose web pages may talk to the tools |
 | `mantrio_list_kinds` | Ready-made kinds of lists |
 | `mantrio_list_schema` | Data of an entry for search engines, the post, the list |
 
 Actions: `mantrio_loaded`, `mantrio_imported` after an import, with the site and the id of the entry in the
-history, and `mantrio_form_received` after a message, with its id and the values.
+history, `mantrio_form_received` after a message, with its id and the values, and `mantrio_agent_changed` after an app has
+changed a website (see [connect-ai.md](connect-ai.md)).
+
+### For add-ons
+
+A form can need something Mantrio itself does not do, such as a payment. Its block then has the attribute `needs`, and
+Mantrio keeps the form closed until an add-on says that it can. So a form never pretends to work after its add-on was
+switched off. Values of an add-on in a section start with `pro_`. Mantrio keeps them, also while the add-on is off.
+
+| Filter | Gets |
+| --- | --- |
+| `mantrio_access` | Whether somebody may do something in Mantrio, and what: it can take rights away, never give them |
+| `mantrio_form_ready` | `false`, what the form needs, the form: whether it can work now |
+| `mantrio_form_fields` | Fields of a section with a form, in the studio |
+| `mantrio_question_kinds` | Kinds of questions |
+| `mantrio_question_fields` | Fields of one question, in the studio |
+| `mantrio_question_saved` | A question on its way from the section to the block, and the row of the section |
+| `mantrio_question_clean` | A question on its way out of the block, and what stood there |
+| `mantrio_form_attributes` | Attributes of the block, the values of the section |
+| `mantrio_form_definition` | The form as the server knows it, the attributes of the block |
+| `mantrio_form_starts` | Ready forms |
+| `mantrio_form_question` | HTML of one question, the question, its place with value and error, the form |
+| `mantrio_form_html` | HTML of the whole form, the form, its id, what was sent |
+| `mantrio_form_asks` | Whether a question is asked, the question, the form, the answers |
+| `mantrio_form_answer` | An answer and its error, the question, the form, the other answers |
+| `mantrio_form_refuse` | A sentence that stops the message, the form, the answers, the post |
+| `mantrio_form_next` | Address the browser goes to after a message, its id, the form, the answers, the place |
+| `mantrio_message_answers` | Answers as they are kept, the form, the values |
+| `mantrio_message_mail` | Text of the mail about a message, its id, the form |
+| `mantrio_message_row` | A message for the screen. `notes` are shown as badges |
+| `mantrio_message_shows` | More choices for "Show" above the messages: `array( value, name )` |
+| `mantrio_message_query` | Query for the messages, the choice in "Show" |
+| `mantrio_share_site` | `null`, the link: a website for a link of the add-on. Check the secret in it yourself |
+| `mantrio_share_asks` | Questions for somebody who answers "Looks good" |
+| `mantrio_share_answer` | The answer, the website, what they filled in. A `WP_Error` refuses it |
+| `mantrio_share_look` | `name`, `logo`, `color` and `on` for the bar on a shared draft |
+| `mantrio_app_data` | Data for the screens |
+
+In the browser, with `wp.hooks.addFilter`, before the script `mantrio-app`: `mantrio.tabs`, `mantrio.screens`,
+`mantrio.settings` (a part of the settings), `mantrio.message` (below a message), `mantrio.share` (in "Show it to others"), `mantrio.section` (below the fields of a
+section) and `mantrio.field` (a field whose `ui` is a name of your own).
 
 ## Names of version 1
 

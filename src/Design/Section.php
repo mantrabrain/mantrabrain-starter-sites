@@ -73,7 +73,10 @@ final class Section {
 
 		foreach ( array( 't', 'm' ) as $screen ) {
 			if ( isset( $input[ $screen ] ) && is_array( $input[ $screen ] ) ) {
-				$own = self::numbers( $input[ $screen ], array( 'top', 'bottom', 'cols' ) );
+				$own = self::numbers( $input[ $screen ], array( 'top', 'bottom', 'cols', 'titles' ) );
+				if ( isset( $input[ $screen ]['align'] ) && in_array( $input[ $screen ]['align'], array( 'left', 'center' ), true ) ) {
+					$own['align'] = $input[ $screen ]['align'];
+				}
 				if ( 'm' === $screen && ! empty( $input[ $screen ]['flip'] ) ) {
 					$own['flip'] = true;
 				}
@@ -223,7 +226,8 @@ final class Section {
 			$classes[] = 'mantrio-edge-' . ( isset( $d['edge'] ) ? $d['edge'] : 64 );
 		}
 		foreach ( array( 't', 'm' ) as $screen ) {
-			foreach ( array( 'top' => 'pt', 'bottom' => 'pb', 'cols' => 'cols' ) as $name => $short ) {
+			// The size of titles depends on each title, so Type puts it on them.
+			foreach ( array( 'top' => 'pt', 'bottom' => 'pb', 'cols' => 'cols', 'align' => 'tx' ) as $name => $short ) {
 				if ( isset( $d[ $screen ][ $name ] ) ) {
 					$classes[] = "mantrio-$screen-$short-" . $d[ $screen ][ $name ];
 				}
@@ -342,8 +346,9 @@ final class Section {
 		$bg      = isset( $d['bg'] ) ? $d['bg'] : array();
 		$height  = isset( $d['height'] ) ? $d['height'] : ( isset( $attrs['minHeight'] ) ? $attrs['minHeight'] . 'px' : '1px' );
 		$veil    = $paint['veil'];
-		$x       = isset( $bg['x'] ) ? $bg['x'] : 50;
-		$y       = isset( $bg['y'] ) ? $bg['y'] : 50;
+		// What was chosen beside the photo itself counts first.
+		$x       = isset( $photo['at'] ) ? $photo['at'][0] : ( isset( $bg['x'] ) ? $bg['x'] : 50 );
+		$y       = isset( $photo['at'] ) ? $photo['at'][1] : ( isset( $bg['y'] ) ? $bg['y'] : 50 );
 		$classes = array();
 		$tag     = isset( $attrs['tagName'] ) ? $attrs['tagName'] : 'section';
 		$own     = array( 'url' => esc_url_raw( $photo['url'] ) );

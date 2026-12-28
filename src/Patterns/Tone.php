@@ -12,6 +12,7 @@ namespace Mantrio\Patterns;
 
 use Mantrio\Design\Palette;
 use Mantrio\Design\Part;
+use Mantrio\Design\Rhythm;
 use Mantrio\Design\Section;
 use Mantrio\Design\Styles;
 
@@ -158,7 +159,7 @@ final class Tone {
 	 */
 	private function tune( $attrs ) {
 		$look  = $this->part;
-		$class = self::part_classes( $look );
+		$class = $this->own_classes();
 
 		if ( isset( $look['size'] ) ) {
 			$size = $look['size'];
@@ -367,6 +368,17 @@ final class Tone {
 	}
 
 	/**
+	 * Classes of the part that is drawn. One with a place of its own keeps it where the section has another on small screens.
+	 *
+	 * @return string
+	 */
+	private function own_classes() {
+		$keeps = isset( $this->part['align'] ) && ( isset( $this->design['t']['align'] ) || isset( $this->design['m']['align'] ) );
+
+		return trim( self::part_classes( $this->part ) . ( $keeps ? ' mantrio-keeps' : '' ) );
+	}
+
+	/**
 	 * Classes for other values on tablets and phones.
 	 *
 	 * @param array $look
@@ -396,6 +408,10 @@ final class Tone {
 	 * @return string
 	 */
 	public function space() {
+		if ( ! empty( Blocks::$rules['steps']['space'] ) ) {
+			return Rhythm::space( Blocks::$rules['steps']['space'], $this->tokens );
+		}
+
 		$sizes = array(
 			'small'  => 'clamp(36px,5vw,64px)',
 			'normal' => 'var(--mantrio-space,clamp(56px,8vw,104px))',
@@ -441,7 +457,7 @@ final class Tone {
 			array(
 				'tagName'   => 'section',
 				'align'     => 'full',
-				'className' => 'mantrio-section',
+				'className' => 'mantrio-section' . Rhythm::classes( isset( Blocks::$rules['steps'] ) ? Blocks::$rules['steps'] : null, $this->design ),
 				'style'     => array(
 					'spacing' => array(
 						'padding' => array( 'top' => $space, 'bottom' => $space, 'left' => '24px', 'right' => '24px' ),
@@ -490,7 +506,7 @@ final class Tone {
 
 	/**
 	 * @param string $text
-	 * @param string $size   xl, l, m or s.
+	 * @param string $size   xl, l, m or s. "place" stands beside a wide photo, "name" is a person in a list.
 	 * @param int    $level
 	 * @param bool   $center
 	 * @param string $bottom Space below.
@@ -502,14 +518,23 @@ final class Tone {
 			'l'  => array( 'clamp(29px,3.6vw,44px)', '1.14', '16px' ),
 			'm'  => array( 'clamp(22px,2.4vw,28px)', '1.25', '12px' ),
 			's'  => array( '20px', '1.35', '8px' ),
+			'place' => array( 'clamp(36px,4vw,58px)', '1.07', '20px' ),
+			'name'  => array( 'clamp(25px,2.7vw,34px)', '1.18', '4px' ),
 		);
+
+		// The title of a section is loud or quiet, depending on what the section is for.
+		if ( 'l' === $size && 2 === $level && ! empty( Blocks::$rules['steps']['title'] ) ) {
+			$step          = Rhythm::title( Blocks::$rules['steps']['title'], (string) $text );
+			$sizes['l']  = $step ? $step : $sizes['l'];
+		}
+
 		list( $font, $line, $space ) = $sizes[ $size ];
 		$type                        = array( 'fontSize' => $font, 'fontWeight' => 'var(--mantrio-heading-weight,700)', 'lineHeight' => $line );
 
 		// Only the plain weights are known to the editor.
 		$type['fontWeight'] = (string) $this->tokens['heading_weight'];
 
-		if ( in_array( $size, array( 'xl', 'l' ), true ) ) {
+		if ( in_array( $size, array( 'xl', 'l', 'place', 'name' ), true ) ) {
 			$type['letterSpacing'] = '-0.02em';
 		}
 		if ( 100 !== $this->tokens['title_line'] ) {
@@ -592,7 +617,7 @@ final class Tone {
 		return Blocks::group(
 			$html,
 			array(
-				'style'  => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => 'clamp(32px,4vw,56px)' ) ) ),
+				'style'  => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => isset( Blocks::$rules['steps'] ) && 'quiet' === Blocks::$rules['steps']['title'] ? 'clamp(24px,2.8vw,38px)' : 'clamp(32px,4vw,56px)' ) ) ),
 				'layout' => $center ? array( 'type' => 'constrained', 'contentSize' => '720px' ) : array( 'type' => 'constrained', 'contentSize' => '720px', 'justifyContent' => 'left' ),
 			)
 		);
@@ -645,7 +670,7 @@ final class Tone {
 		$first  = isset( $d['button'] ) ? $draw( $d['button'], $d['button_url'], $full ) : '';
 		$second = isset( $d['button2'] ) ? $draw( $d['button2'], $d['button2_url'], $line ) : '';
 
-		return Blocks::buttons( $first . $second, $this->side( $center ), $top, trim( self::part_classes( $this->part ) . ( empty( $d['full'] ) ? '' : ' mantrio-fill' ) ) );
+		return Blocks::buttons( $first . $second, $this->side( $center ), $top, trim( $this->own_classes() . ( empty( $d['full'] ) ? '' : ' mantrio-fill' ) ) );
 	}
 
 	/**
@@ -728,6 +753,31 @@ final class Tone {
 			),
 			'left',
 			array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '18px' ) ) ) )
+		);
+	}
+
+	/**
+	 * A large thin number with a line that leads to the next step. Without the plugin the number stands alone.
+	 *
+	 * @param int $number
+	 * @return string
+	 */
+	public function step( $number ) {
+		return Blocks::group(
+			Blocks::paragraph(
+				(string) $number,
+				array(
+					'style' => array(
+						'spacing'    => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
+						'color'      => array( 'text' => $this->color['accent'] ),
+						'typography' => array( 'fontSize' => 'clamp(46px,5vw,68px)', 'fontWeight' => '300', 'lineHeight' => '1' ),
+					),
+				)
+			),
+			array(
+				'className' => 'mantrio-step',
+				'style'     => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '18px' ) ), 'color' => array( 'text' => $this->color['line'] ) ),
+			)
 		);
 	}
 

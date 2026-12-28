@@ -3,9 +3,11 @@ import { useState, useEffect } from '@wordpress/element';
 import { __, _n, sprintf, boot, api, update, useStore, go, previewUrl, ago, typeNames } from './core.js';
 import { Button, Icon, Badge, Empty, Confirm, Menu, Mini, Notice, Spinner, toast, Card, Toggle } from './ui.jsx';
 import { undoRecord } from './job.jsx';
+import { OpenFile, SaveFileDialog } from './carry.jsx';
 
 const SiteCard = ( { site, large } ) => {
 	const [ ask, setAsk ] = useState( false );
+	const [ file, setFile ] = useState( false );
 	const copy = async () => {
 		try {
 			update( await api( 'POST', `/sites/${ site.id }/copy` ) );
@@ -22,16 +24,18 @@ const SiteCard = ( { site, large } ) => {
 			<div className="mantrio-site__text">
 				<div>
 					<h3><a href={ '#/studio/' + site.id }>{ site.title }</a><Badge kind={ site.public ? 'good' : 'plain' }>{ site.public ? __( 'Launched', 'mantrabrain-starter-sites' ) : site.live ? __( 'Launched as drafts', 'mantrabrain-starter-sites' ) : __( 'Not launched', 'mantrabrain-starter-sites' ) }</Badge></h3>
-					<p>{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ __( '%1$d pages, changed %2$s', 'mantrabrain-starter-sites' ), site.pages, ago( site.updated ) ) }</p>
+					<p>{ sprintf( /* translators: 1: number of pages, 2: for example "2 hours ago" */ _n( '%1$d page, changed %2$s', '%1$d pages, changed %2$s', site.pages, 'mantrabrain-starter-sites' ), site.pages, ago( site.updated ) ) }</p>
 				</div>
 				{ large && <Button kind="primary" href={ '#/studio/' + site.id }>{ __( 'Open in the studio', 'mantrabrain-starter-sites' ) }</Button> }
 				<Menu label={ sprintf( __( 'More for %s', 'mantrabrain-starter-sites' ), site.title ) } items={ [
 					! large && { icon: 'pencil', label: __( 'Open in the studio', 'mantrabrain-starter-sites' ), href: '#/studio/' + site.id },
 					{ icon: 'eye', label: __( 'Preview in a new tab', 'mantrabrain-starter-sites' ), href: previewUrl( site.id ), blank: true },
 					{ icon: 'copy', label: __( 'Make a copy', 'mantrabrain-starter-sites' ), run: copy },
+					{ icon: 'file-down', label: __( 'Save as a file', 'mantrabrain-starter-sites' ), run: () => setFile( true ) },
 					{ icon: 'trash-2', label: __( 'Delete', 'mantrabrain-starter-sites' ), danger: true, run: () => setAsk( true ) },
 				] } />
 			</div>
+			{ file && <SaveFileDialog id={ site.id } title={ site.title } onClose={ () => setFile( false ) } /> }
 			{ ask && (
 				<Confirm title={ sprintf( __( 'Delete "%s"?', 'mantrabrain-starter-sites' ), site.title ) } yes={ __( 'Delete', 'mantrabrain-starter-sites' ) } danger onClose={ () => setAsk( false ) } onYes={ async () => {
 					update( await api( 'DELETE', '/sites/' + site.id ) );
@@ -52,7 +56,7 @@ export const Ways = () => {
 		[ 'file-input', __( 'Bring your own pages', 'mantrabrain-starter-sites' ), boot.builders.length ? sprintf( /* translators: %s: names of page builders */ __( 'You have pages made with %s. Take them into the studio and keep their addresses.', 'mantrabrain-starter-sites' ), boot.builders.join( ', ' ) ) : __( 'Take pages from Elementor, Divi, Bricks, Beaver Builder or the block editor into the studio, and keep their addresses.', 'mantrabrain-starter-sites' ), '#/new/pages' ],
 		boot.can.import && boot.theme.known && [ 'layout-grid', __( 'Import a theme demo', 'mantrabrain-starter-sites' ), sprintf( /* translators: %s: name of a theme */ __( 'Get the whole demo of %s, with all its content and settings.', 'mantrabrain-starter-sites' ), boot.theme.name ), '#/sites' ],
 	].filter( Boolean );
-	return (
+	return <>
 		<ul className="mantrio-ways">
 			{ ways.map( ( [ icon, title, text, href ] ) => (
 				<li key={ href }><a href={ href }>
@@ -62,7 +66,8 @@ export const Ways = () => {
 				</a></li>
 			) ) }
 		</ul>
-	);
+		<OpenFile strip />
+	</>;
 };
 
 /* A few designs of the plugin itself, to begin with at once. Nothing is asked from another server for them. */
@@ -88,14 +93,14 @@ const Why = () => (
 			[ 'file-input', __( 'You can move in, and out', 'mantrabrain-starter-sites' ), __( 'Pages from Elementor, Divi, Bricks or Beaver Builder come along with one click. Their addresses stay, and you can undo it.', 'mantrabrain-starter-sites' ) ],
 			[ 'layers', __( 'It stays yours', 'mantrabrain-starter-sites' ), __( 'Your pages are normal WordPress blocks. Without this plugin, their texts, photos, columns and colours stay; under Help you see what goes.', 'mantrabrain-starter-sites' ) ],
 			[ 'rocket', __( 'Light for visitors', 'mantrabrain-starter-sites' ), __( 'Sections, forms and lists load no script of this plugin, so pages open fast on a phone, too.', 'mantrabrain-starter-sites' ) ],
-			[ 'check', __( 'All of it is free', 'mantrabrain-starter-sites' ), __( 'Header and footer, forms, lists, announcements and own fonts. Mantrio has no paid version. Only some themes have one.', 'mantrabrain-starter-sites' ) ],
+			[ 'check', __( 'All of it is free', 'mantrabrain-starter-sites' ), __( 'Header and footer, forms, lists, announcements and own fonts. Nothing in this plugin is locked. Only some themes have a paid version.', 'mantrabrain-starter-sites' ) ],
 			[ 'shopping-bag', __( 'It sells with you', 'mantrabrain-starter-sites' ), __( 'Products from Ambikly, trips from Yatra and courses from Sikshya stand in your design, with their real prices.', 'mantrabrain-starter-sites' ) ],
 		].map( ( [ icon, title, text ] ) => <li key={ icon }><Icon name={ icon } size={ 20 } /><strong>{ title }</strong><span>{ text }</span></li> ) }</ul>
 	</Card>
 );
 
 export const Home = () => {
-	const { sites, history, ai, unread } = useStore();
+	const { sites, history, ai, unread, agent, asks } = useStore();
 	const [ last, ...others ] = sites;
 	const latest = history.find( ( i ) => i.status === 'done' );
 	return (
@@ -116,6 +121,7 @@ export const Home = () => {
 						<Card title={ __( 'Your site', 'mantrabrain-starter-sites' ) }><dl className="mantrio-facts">
 							<div><dt>{ __( 'Theme', 'mantrabrain-starter-sites' ) }</dt><dd>{ boot.theme.name }</dd></div>
 							<div><dt>{ __( 'AI', 'mantrabrain-starter-sites' ) }</dt><dd>{ ai.ready ? sprintf( /* translators: %d: number */ __( 'Ready, %d requests this month', 'mantrabrain-starter-sites' ), ai.usage.requests ) : boot.can.manage ? <a href="#/settings/ai">{ __( 'Set up a provider', 'mantrabrain-starter-sites' ) }</a> : __( 'Not set up', 'mantrabrain-starter-sites' ) }</dd></div>
+							{ boot.can.manage && <div><dt>{ __( 'Claude, ChatGPT', 'mantrabrain-starter-sites' ) }</dt><dd><a href="#/connect">{ asks > 0 ? sprintf( /* translators: %d: number */ _n( '%d proposal waits for your yes', '%d proposals wait for your yes', asks, 'mantrabrain-starter-sites' ), asks ) : agent ? __( 'May build here', 'mantrabrain-starter-sites' ) : __( 'Let them build here', 'mantrabrain-starter-sites' ) }</a></dd></div> }
 							{ unread > 0 && <div><dt>{ __( 'Messages', 'mantrabrain-starter-sites' ) }</dt><dd><a href="#/messages">{ sprintf( /* translators: %d: number */ __( '%d not read yet', 'mantrabrain-starter-sites' ), unread ) }</a></dd></div> }
 							{ latest && <div><dt>{ __( 'Last change', 'mantrabrain-starter-sites' ) }</dt><dd><a href="#/history" className="mantrio-under">{ latest.title }</a>, { ago( latest.started ) }</dd></div> }
 						</dl></Card>
@@ -138,7 +144,7 @@ export const Websites = () => {
 		<div className="mantrio-page">
 			<div className="mantrio-page__head">
 				<div><h1>{ __( 'My websites', 'mantrabrain-starter-sites' ) }</h1><p>{ __( 'Everything you work on in the studio. You can keep several versions and launch the one you like.', 'mantrabrain-starter-sites' ) }</p></div>
-				<Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'mantrabrain-starter-sites' ) }</Button>
+				<div className="mantrio-row"><OpenFile /><Button kind="primary" icon="plus" href="#/new">{ __( 'New website', 'mantrabrain-starter-sites' ) }</Button></div>
 			</div>
 			{ sites.length ? <div className="mantrio-sites">{ sites.map( ( s ) => <SiteCard key={ s.id } site={ s } /> ) }<a className="mantrio-sites__new" href="#/new"><Icon name="plus" size={ 22 } />{ __( 'New website', 'mantrabrain-starter-sites' ) }</a></div> : (
 				<Empty icon="globe" title={ __( 'No website yet', 'mantrabrain-starter-sites' ) } action={ <Button kind="primary" href="#/new">{ __( 'Make the first one', 'mantrabrain-starter-sites' ) }</Button> }>
@@ -310,6 +316,7 @@ export const Help = () => {
 		[ __( 'What exactly does Undo do?', 'mantrabrain-starter-sites' ), __( 'It shows you a list first: what goes, what becomes as it was before, and what stays. Pages, widgets, menus and settings you changed yourself after the launch stay. You can undo launches in any order.', 'mantrabrain-starter-sites' ) ],
 		[ __( 'Can I bring pages I made with another builder?', 'mantrabrain-starter-sites' ), __( 'Yes. Choose "Bring your own pages" under New website. The studio reads pages of Elementor, Beaver Builder, Divi, Bricks, WPBakery and the block editor and makes a draft of them. At the launch they can take the place of the old pages, at the same addresses. An undo brings the old ones back.', 'mantrabrain-starter-sites' ) ],
 		[ __( 'Can I still use the block editor?', 'mantrabrain-starter-sites' ), __( 'Yes. Every page is made of normal WordPress blocks. If you change a page there, the studio notices and does not overwrite it without asking.', 'mantrabrain-starter-sites' ) ],
+		[ __( 'Can I take a website to another site?', 'mantrabrain-starter-sites' ), __( 'Yes. Under My websites, open the menu of the website and choose "Save as a file". On the other site, install Mantrio and choose "Open a file" there. It becomes a new website in the studio.', 'mantrabrain-starter-sites' ) ],
 		[ __( 'What if I remove this plugin?', 'mantrabrain-starter-sites' ), __( 'Your pages stay, with their texts, photos, colours and layout. What the plugin draws at the moment of the visit goes: the header and footer of the studio, its menu, forms, live lists, icons and the announcement. The header, footer and page titles of your theme appear again. Launch without the header and footer of the studio if you plan to leave.', 'mantrabrain-starter-sites' ) ],
 		[ __( 'What does the AI know about me?', 'mantrabrain-starter-sites' ), __( 'Only what you write for it and the texts of the website you work on. They go to the provider chosen in the settings, and only when you press an AI button.', 'mantrabrain-starter-sites' ) ],
 	];

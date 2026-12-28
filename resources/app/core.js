@@ -22,6 +22,11 @@ export const store = {
 	settings: boot.settings || {},
 	theme: boot.admin_theme || 'light',
 	unread: boot.messages?.unread || 0,
+	// Apps may work in the studio.
+	agent: !! boot.agent,
+	asks: boot.asks || 0,
+	// "Opening soon": what visitors see in place of the website.
+	sign: boot.sign || { on: false, others: [] },
 };
 export const update = ( part ) => {
 	Object.assign( store, part );
@@ -65,8 +70,10 @@ export const api = async ( method, path, data, options = {} ) => {
 };
 
 export const refresh = async () => {
+	// Who switches the sign meanwhile is right, not the older answer.
+	const { sign } = store;
 	const data = await api( 'GET', '/boot' );
-	update( { sites: data.sites, history: data.history, job: data.job, ai: data.ai, settings: data.settings, lists: data.lists } );
+	update( { sites: data.sites, history: data.history, job: data.job, ai: data.ai, settings: data.settings, lists: data.lists, sign: store.sign === sign ? data.sign : store.sign } );
 };
 
 /* Address of a screen: #/websites, #/studio/abc. */

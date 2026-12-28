@@ -73,12 +73,7 @@ final class FontFiles {
 	 * @return string|\WP_Error Id of the font.
 	 */
 	public static function add( $file, $name, $weight ) {
-		$name = trim( preg_replace( '/[^\p{L}\p{N} _-]+/u', '', sanitize_text_field( $name ) ) );
-		$slug = sanitize_title( $name );
-		// A name in another script has no plain letters for a file name.
-		$id = 'own-' . ( preg_match( '/^[a-z0-9_-]+$/', $slug ) ? str_replace( '_', '-', $slug ) : ( '' === $slug ? '' : substr( md5( $slug ), 0, 10 ) ) );
-
-		if ( '' === $name || 'own-' === $id || strlen( $name ) > 60 ) {
+		if ( ! self::id( $name ) ) {
 			return new \WP_Error( 'no_name', __( 'Give the font a name.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( ! is_array( $file ) || ! empty( $file['error'] ) || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
@@ -89,6 +84,48 @@ final class FontFiles {
 
 		if ( null === $data ) {
 			return new \WP_Error( 'large', __( 'This file is larger than 1.5 MB. Visitors would wait for it on every page. Look for a smaller version of the font.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
+		}
+
+		return self::keep( $data, $name, $weight );
+	}
+
+	/**
+	 * Id of a font with this name.
+	 *
+	 * @param string $name
+	 * @return string Empty when it is no name.
+	 */
+	public static function id( $name ) {
+		$name = self::name( $name );
+		$slug = sanitize_title( $name );
+		// A name in another script has no plain letters for a file name.
+		$id = preg_match( '/^[a-z0-9_-]+$/', $slug ) ? str_replace( '_', '-', $slug ) : ( '' === $slug ? '' : substr( md5( $slug ), 0, 10 ) );
+
+		return '' === $id || strlen( $name ) > 60 ? '' : 'own-' . $id;
+	}
+
+	/**
+	 * @param string $name
+	 * @return string
+	 */
+	private static function name( $name ) {
+		return trim( (string) preg_replace( '/[^\p{L}\p{N} _-]+/u', '', sanitize_text_field( $name ) ) );
+	}
+
+	/**
+	 * Check a font and store it.
+	 *
+	 * @param string $data   What is in the file.
+	 * @param string $name   Name of the font.
+	 * @param string $weight all, or 100 to 900.
+	 * @return string|\WP_Error Id of the font.
+	 */
+	public static function keep( $data, $name, $weight ) {
+		$id   = self::id( $name );
+		$name = self::name( $name );
+
+		if ( ! $id ) {
+			return new \WP_Error( 'no_name', __( 'Give the font a name.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::is_woff2( $data ) ) {
 			return new \WP_Error( 'no_font', __( 'This is not a font in the WOFF2 format. Most font shops offer it as "Webfont".', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );

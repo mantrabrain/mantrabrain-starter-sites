@@ -3,7 +3,7 @@
 import { useState, useId, createContext, useContext, useRef, useEffect } from '@wordpress/element';
 import { __, _n, sprintf, boot, api, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Toggle, Choice, Dialog, Confirm, PhotoPicker, usePhoto, toast } from './ui.jsx';
-import { spansOf, withSpans } from './pieces.jsx';
+import { spansOf, withSpans, pointIn, putPoint } from './pieces.jsx';
 import { WhenFields } from './when.jsx';
 import { hexOf, veilOf, groundsOf, readable, readableAs } from './colors.js';
 
@@ -89,7 +89,7 @@ const ColorPick = ( { label, value, onChange, onBack, first } ) => {
 };
 
 /* The place of a photo that stays in view when it is cut: click it, or move it with the arrow keys. */
-const FocusPoint = ( { photo, x, y, onChange } ) => {
+export const FocusPoint = ( { photo, x, y, onChange } ) => {
 	const url = usePhoto( photo );
 	const box = useRef();
 	const at = ( e ) => {
@@ -123,7 +123,7 @@ const Tones = ( { value, onChange, label } ) => {
 	</fieldset>;
 };
 
-const Background = ( { design: d, set, traits, content } ) => {
+const Background = ( { design: d, set, traits, content, point, onPoint } ) => {
 	const { styles } = useContext( Screen );
 	const [ photo, setPhoto ] = useState( false );
 	// A section that stands on a photo of its content always has one.
@@ -150,15 +150,17 @@ const Background = ( { design: d, set, traits, content } ) => {
 		{ kind === 'photo' && <>
 			{ ! traits.photo && <div className="mantrio-field"><span className="mantrio-field__label">{ __( 'Photo', 'mantrabrain-starter-sites' ) }</span><button type="button" className="mantrio-photo" onClick={ () => setPhoto( true ) }>{ url ? <img src={ url } alt="" /> : <Icon name="image" size={ 22 } /> }<span>{ bg.photo ? __( 'Change photo', 'mantrabrain-starter-sites' ) : __( 'Add a photo', 'mantrabrain-starter-sites' ) }</span></button></div> }
 			<Amount label={ __( 'Strength of the colour', 'mantrabrain-starter-sites' ) } value={ bg.veil } standard={ veilOf( { ...d, bg: null } ) } min={ 0 } max={ 90 } step={ 10 } unit="%" onChange={ ( v ) => put( { veil: v === undefined ? undefined : Math.round( v / 10 ) * 10 }, 'veil' ) } />
-			<FocusPoint photo={ traits.photo ? content : bg.photo } x={ bg.x } y={ bg.y } onChange={ ( x, y ) => put( { x, y }, 'focus' ) } />
+			{ traits.photo ? <FocusPoint photo={ content } x={ point[ 0 ] } y={ point[ 1 ] } onChange={ onPoint } /> : <FocusPoint photo={ bg.photo } x={ bg.x } y={ bg.y } onChange={ ( x, y ) => put( { x, y }, 'focus' ) } /> }
 		</> }
 		{ low && <Notice kind="warning" action={ enough ? <Button small onClick={ () => put( { veil: enough } ) }>{ __( 'Fix it', 'mantrabrain-starter-sites' ) }</Button> : null }>{ kind === 'photo' ? __( 'Where the photo is light or dark, texts may be hard to read. Make the colour over it stronger.', 'mantrabrain-starter-sites' ) : __( 'No text colour can be read well on all of this. Choose two colours that are closer to each other.', 'mantrabrain-starter-sites' ) }</Notice> }
-		{ photo && <PhotoPicker value={ bg?.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { bg: { kind: 'photo', x: 50, y: 50, ...( bg?.kind === 'photo' ? bg : {} ), photo: v } } ) } /> }
+		{ photo && <PhotoPicker value={ bg?.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { bg: { kind: 'photo', ...( bg?.kind === 'photo' ? bg : {} ), ...( v === bg?.photo ? {} : { x: 50, y: 50 } ), photo: v } } ) } /> }
 	</>;
 };
 
 const spaces = { small: 64, normal: 104, large: 152 };
 const site = { compact: 72, normal: 104, airy: 136 };
+/* On a website with rhythm: little, normal and much, see src/Design/Rhythm.php. */
+const rooms = { compact: [ 44, 72, 112 ], normal: [ 56, 96, 144 ], airy: [ 72, 120, 176 ] };
 const pageWidths = { narrow: 760, wide: 1360 };
 
 /* A clear sign of which screen is changed, and the way back. */
@@ -215,7 +217,8 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 	const own = short[ device ];
 	const small = d[ own ] || {};
 	const setSmall = ( part, key ) => set( { [ own ]: lean( { ...small, ...part } ) }, key );
-	const base = d.space === 'normal' ? site[ styles.space ] : spaces[ d.space ];
+	const steps = styles.rhythm === 'steps';
+	const base = d.space !== 'normal' ? spaces[ d.space ] : steps ? rooms[ styles.space ][ [ 'small', 'normal', 'large' ].indexOf( section.room ) ] : site[ styles.space ];
 	const cols = d.cols || traits.grid || 0;
 	const onScreen = ( value, on ) => Math.round( Math.max( value <= 24 ? value : value * 0.55, value / 1280 * on ) );
 	const devices = [ [ 'desktop', __( 'Computer', 'mantrabrain-starter-sites' ) ], [ 'tablet', __( 'Tablet', 'mantrabrain-starter-sites' ) ], [ 'mobile', __( 'Phone', 'mantrabrain-starter-sites' ) ] ];
@@ -233,6 +236,8 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 			<ScreenSign>{ __( 'What you change here does not touch the other screens.', 'mantrabrain-starter-sites' ) }</ScreenSign>
 			{ show( device ) }
 			{ [ [ 'top', __( 'Space above', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Space below', 'mantrabrain-starter-sites' ) ] ].map( ( [ name, label ] ) => <Amount key={ name } label={ label } value={ small[ name ] } standard={ onScreen( d[ name ] ?? base, wide ) } min={ 0 } max={ 240 } onChange={ ( v ) => setSmall( { [ name ]: v }, name ) } /> ) }
+			<Pick label={ __( 'Texts stand', 'mantrabrain-starter-sites' ) } value={ small.align } onChange={ ( v ) => setSmall( { align: v } ) } options={ [ [ '', __( 'As on larger screens', 'mantrabrain-starter-sites' ) ], [ 'left', __( 'Left', 'mantrabrain-starter-sites' ) ], [ 'center', __( 'In the middle', 'mantrabrain-starter-sites' ) ] ] } />
+			<Amount label={ __( 'Size of titles', 'mantrabrain-starter-sites' ) } value={ small.titles } standard={ ( own === 'm' && d.t?.titles ) || d.titles || 100 } min={ 60 } max={ 170 } step={ 5 } unit="%" onChange={ ( v ) => setSmall( { titles: v }, 'titles' ) } />
 			{ traits.grid > 0 && <Pick label={ __( 'Boxes next to each other', 'mantrabrain-starter-sites' ) } value={ small.cols && String( small.cols ) } onChange={ ( v ) => setSmall( { cols: v && Number( v ) } ) } options={ [ [ '', __( 'As many as fit', 'mantrabrain-starter-sites' ) ], ...[ 1, 2, 3, 4 ].slice( 0, device === 'mobile' ? 2 : 4 ).map( ( n ) => [ String( n ), n ] ) ] } /> }
 			{ device === 'mobile' && traits.split > 0 && <Toggle label={ __( 'Second side first', 'mantrabrain-starter-sites' ) } help={ __( 'On a phone the two sides stand below each other. This turns their order round.', 'mantrabrain-starter-sites' ) } checked={ !! small.flip } onChange={ ( v ) => setSmall( { flip: v || undefined } ) } /> }
 			<p className="mantrio-muted">{ __( 'Background, width and all the rest are the same on every screen.', 'mantrabrain-starter-sites' ) }</p>
@@ -241,8 +246,12 @@ export const SectionDesign = ( { item, doc, edit, draw, rename } ) => {
 
 	const height = d.height && ( { '50vh': '50vh', '75vh': '75vh', '100vh': '100vh' }[ d.height ] || 'own' );
 	return <>
-		<Background design={ d } set={ set } traits={ traits } content={ item.data.photo } />
-		<Choice label={ __( 'Space above and below', 'mantrabrain-starter-sites' ) } value={ d.top !== undefined || d.bottom !== undefined ? '' : d.space } onChange={ ( v ) => set( { space: v, top: undefined, bottom: undefined } ) } options={ [ [ 'small', __( 'Little', 'mantrabrain-starter-sites' ) ], [ 'normal', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'large', __( 'Much', 'mantrabrain-starter-sites' ) ] ] } />
+		<Background design={ d } set={ set } traits={ traits } content={ item.data.photo } point={ pointIn( item, 'photo' ) } onPoint={ ( x, y ) => {
+			edit( item.id, ( s ) => putPoint( s, 'photo', x, y ), { sample: item.sample, key: item.id + 'photo-at' } );
+			clearTimeout( timer.current );
+			timer.current = setTimeout( () => draw( [ item.id ] ), 90 );
+		} } />
+		<Choice label={ __( 'Space above and below', 'mantrabrain-starter-sites' ) } value={ d.top !== undefined || d.bottom !== undefined ? '' : d.space } onChange={ ( v ) => set( { space: v, top: undefined, bottom: undefined } ) } options={ [ [ 'small', __( 'Little', 'mantrabrain-starter-sites' ) ], [ 'normal', steps ? __( 'Automatic', 'mantrabrain-starter-sites' ) : __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'large', __( 'Much', 'mantrabrain-starter-sites' ) ] ] } />
 		{ width }
 		{ show() }
 		<h3>{ __( 'Fine tuning', 'mantrabrain-starter-sites' ) }</h3>
@@ -327,7 +336,7 @@ const BoxDesign = ( { look, set, own, at, data, onBoxes } ) => {
 			<Choice label={ __( 'Where the content stands', 'mantrabrain-starter-sites' ) } value={ look.at || ( look.photo ? 'middle' : 'top' ) } onChange={ ( v ) => set( { at: v } ) } options={ [ [ 'top', __( 'Top', 'mantrabrain-starter-sites' ) ], [ 'middle', __( 'Middle', 'mantrabrain-starter-sites' ) ], [ 'bottom', __( 'Bottom', 'mantrabrain-starter-sites' ) ] ] } />
 			<Toggle label={ __( 'The whole box is a link', 'mantrabrain-starter-sites' ) } help={ __( 'It leads where its first button leads.', 'mantrabrain-starter-sites' ) } checked={ !! look.whole } onChange={ ( v ) => set( { whole: v || undefined } ) } />
 		</> }
-		{ photo && <PhotoPicker value={ look.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { photo: v, ground: look.ground || 'dark' } ) } /> }
+		{ photo && <PhotoPicker value={ look.photo } onClose={ () => setPhoto( false ) } onPick={ ( v ) => set( { photo: v, ground: look.ground || 'dark', ...( v === look.photo ? {} : { x: undefined, y: undefined } ) } ) } /> }
 	</>;
 };
 
@@ -413,7 +422,7 @@ export const PartDesign = ( { value, kind, box, path, onChange, onBoxes } ) => {
 
 /* ---- The whole website ---- */
 
-const standard = { title_scale: 100, title_line: 100, title_case: 'normal', title_space: 'normal', text_scale: 100, text_line: 1.65, button_style: 'solid', button_size: 'normal', card_style: 'line', link_style: 'line', gap: 'normal' };
+const standard = { title_scale: 100, title_line: 100, title_case: 'normal', title_space: 'normal', text_scale: 100, text_line: 1.65, button_style: 'solid', button_size: 'normal', card_style: 'line', link_style: 'line', gap: 'normal', photos: 'natural', rhythm: 'even' };
 const changed = ( s, names ) => names.filter( ( n ) => ( s[ n ] ?? standard[ n ] ) !== standard[ n ] ).length;
 const plain = ( s, name ) => ( ( s[ name ] ?? standard[ name ] ) === standard[ name ] ? undefined : s[ name ] );
 
@@ -523,6 +532,9 @@ export const LookMore = ( { styles: s, setStyles } ) => {
 				<Pick label={ __( 'Space between the letters', 'mantrabrain-starter-sites' ) } { ...pick( 'title_space' ) } options={ [ [ '', __( 'Normal', 'mantrabrain-starter-sites' ) ], [ 'tight', __( 'Tight', 'mantrabrain-starter-sites' ) ], [ 'wide', __( 'Wide', 'mantrabrain-starter-sites' ) ] ] } />
 				<Amount label={ __( 'Size of texts', 'mantrabrain-starter-sites' ) } { ...num( 'text_scale' ) } min={ 85 } max={ 135 } unit="%" />
 				<Amount label={ __( 'Line height of texts', 'mantrabrain-starter-sites' ) } { ...num( 'text_line' ) } min={ 1.2 } max={ 2.2 } step={ 0.05 } unit="" />
+			</Fold>
+			<Fold title={ __( 'Photos', 'mantrabrain-starter-sites' ) } count={ changed( s, [ 'photos' ] ) }>
+				<Pick label={ __( 'Colours of all photos', 'mantrabrain-starter-sites' ) } { ...pick( 'photos' ) } options={ [ [ '', __( 'As they are', 'mantrabrain-starter-sites' ) ], [ 'warm', __( 'Warm', 'mantrabrain-starter-sites' ) ], [ 'cool', __( 'Cool', 'mantrabrain-starter-sites' ) ], [ 'mono', __( 'Black and white', 'mantrabrain-starter-sites' ) ] ] } help={ __( 'So that photos of different places look like one series. Your files stay as they are.', 'mantrabrain-starter-sites' ) } />
 			</Fold>
 			<Fold title={ __( 'Buttons, boxes, links', 'mantrabrain-starter-sites' ) } count={ changed( s, [ 'button_style', 'button_size', 'card_style', 'gap', 'link_style' ] ) }>
 				<Pick label={ __( 'Buttons', 'mantrabrain-starter-sites' ) } { ...pick( 'button_style' ) } options={ [ [ '', __( 'Filled', 'mantrabrain-starter-sites' ) ], [ 'outline', __( 'Only a border', 'mantrabrain-starter-sites' ) ], [ 'underline', __( 'Only underlined', 'mantrabrain-starter-sites' ) ] ] } />

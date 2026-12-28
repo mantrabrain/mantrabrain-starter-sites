@@ -26,6 +26,11 @@ final class Questions {
 	const PICK = array( 'select', 'radio', 'checks' );
 
 	/**
+	 * Kinds of the add-on Mantrio Pro. They stay in the data while it is switched off, and are not shown.
+	 */
+	const KEEP = array( 'step', 'slot', 'total' );
+
+	/**
 	 * Names of the kinds. They share a list with the parts of the free layout, so no slug may be in both.
 	 *
 	 * @return string[]
@@ -45,6 +50,8 @@ final class Questions {
 			'clock'    => __( 'Time', 'mantrabrain-starter-sites' ),
 			'amount'   => __( 'Number', 'mantrabrain-starter-sites' ),
 			'consent'  => __( 'Yes, I agree', 'mantrabrain-starter-sites' ),
+			'rating'   => __( 'Stars, one to five', 'mantrabrain-starter-sites' ),
+			'publish'  => __( 'Yes, you may show it', 'mantrabrain-starter-sites' ),
 			'file'     => __( 'File', 'mantrabrain-starter-sites' ),
 		);
 
@@ -52,7 +59,13 @@ final class Questions {
 			unset( $kinds['file'] );
 		}
 
-		return $kinds;
+		/**
+		 * Filters the kinds of questions. Whoever adds one draws it with mantrio_form_question and checks it with
+		 * mantrio_form_answer.
+		 *
+		 * @param string[] $kinds slug => name.
+		 */
+		return (array) apply_filters( 'mantrio_question_kinds', $kinds );
 	}
 
 	/**
@@ -73,12 +86,12 @@ final class Questions {
 				'type'    => 'items',
 				'fields'  => array(
 					// "file" stays allowed where the server cannot keep files, so that no question is lost; it is just not shown.
-					'kind'    => array( 'type' => 'kind', 'choices' => array_values( array_unique( array_merge( $all, array( 'file' ) ) ) ), 'default' => 'short', 'change' => true, 'about' => 'person is the name of the sender, mail the email address, tel the phone number, short one line, longtext several lines, select one of many options, radio one of two to five options, checks any of the options, date any day such as a birthday, coming a day from today on such as a booking, clock a time of day, amount a number, consent a sentence people agree to with a tick' ),
-					'label'   => F::text() + array( 'name' => __( 'Question', 'mantrabrain-starter-sites' ), 'about' => 'One to six words. For consent: the whole sentence, beginning with I agree' ),
+					'kind'    => array( 'type' => 'kind', 'choices' => array_values( array_unique( array_merge( $all, array( 'file' ), self::KEEP ) ) ), 'default' => 'short', 'change' => true, 'about' => 'person is the name of the sender, mail the email address, tel the phone number, short one line, longtext several lines, select one of many options, radio one of two to five options, checks any of the options, date any day such as a birthday, coming a day from today on such as a booking, clock a time of day, amount a number, consent a sentence people agree to with a tick, rating one to five stars, publish the permission to show this review on the website, also with a tick' ),
+					'label'   => F::text() + array( 'name' => __( 'Question', 'mantrabrain-starter-sites' ), 'about' => 'One to six words. For consent and publish: the whole sentence, beginning with I agree or You may' ),
 					'options' => F::long() + array( 'for' => self::PICK, 'about' => 'Only for select, radio and checks: the answers to choose from, one in each line. Otherwise empty' ),
-					'hint'    => F::text() + array( 'for' => array_values( array_diff( $all, array( 'consent' ) ) ), 'about' => 'Usually empty. A short hint when the question needs one' ),
+					'hint'    => F::text() + array( 'for' => array_values( array_diff( $all, array( 'consent', 'publish' ) ) ), 'about' => 'Usually empty. A short hint when the question needs one' ),
 					'need'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'about' => 'Whether the answer is needed. Only for what the business cannot do without' ),
-					'half'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'for' => array_values( array_diff( $all, array( 'longtext', 'consent' ) ) ), 'about' => 'Two short questions that belong together stand next to each other' ),
+					'half'    => array( 'type' => 'toggle', 'default' => false, 'ai' => true, 'for' => array_values( array_diff( $all, array( 'longtext', 'consent', 'rating', 'publish' ) ) ), 'about' => 'Two short questions that belong together stand next to each other' ),
 				),
 				'default' => $start['fields'],
 				'max'     => self::MOST,
@@ -101,6 +114,20 @@ final class Questions {
 		if ( ! $has_email ) {
 			$fields['email'] = F::text( '{email}' ) + array( 'hidden' => true, 'ai' => false, 'old' => array( __CLASS__, 'own_email' ) );
 		}
+
+		/**
+		 * Filters the fields of one question.
+		 *
+		 * @param array[] $fields
+		 */
+		$fields['fields']['fields'] = (array) apply_filters( 'mantrio_question_fields', $fields['fields']['fields'] );
+
+		/**
+		 * Filters the fields of a form beside its questions.
+		 *
+		 * @param array[] $fields
+		 */
+		$fields = (array) apply_filters( 'mantrio_form_fields', $fields );
 
 		foreach ( $for ? $fields : array() as $name => $field ) {
 			$fields[ $name ]['for'] = $for;
@@ -174,6 +201,13 @@ final class Questions {
 				'button' => 'Send feedback',
 				'thanks' => 'Thank you for taking the time. We read every answer.',
 			),
+			'review'      => array(
+				'title'  => __( 'Ask for a review', 'mantrabrain-starter-sites' ),
+				'text'   => __( 'Stars, a few words and a name. Whoever allows it can stand on your website.', 'mantrabrain-starter-sites' ),
+				'fields' => array( self::q( 'rating', 'How many stars do you give us?', true, false, '', 'One star is poor, five stars are very good.' ), self::q( 'longtext', 'What was it like?' ), self::q( 'person', 'Your name', true, true, '', 'As others may read it, such as Anna K.' ), self::q( 'mail', 'Email', false, true, '', 'We never show it. With it we find your review again.' ), self::q( 'publish', 'You may show my words, my stars, my name and the date on your website. I can take this back at any time.', false ) ),
+				'button' => 'Send my review',
+				'thanks' => 'Thank you for taking the time. We read every review.',
+			),
 			'job'         => array(
 				'title'  => __( 'Job application', 'mantrabrain-starter-sites' ),
 				'text'   => __( 'With a CV as a file, kept private.', 'mantrabrain-starter-sites' ),
@@ -189,7 +223,12 @@ final class Questions {
 			}
 		}
 
-		return $starts;
+		/**
+		 * Filters the ready forms.
+		 *
+		 * @param array[] $starts slug => title, text, fields, button, thanks.
+		 */
+		return (array) apply_filters( 'mantrio_form_starts', $starts );
 	}
 
 	/**
@@ -225,13 +264,23 @@ final class Questions {
 
 		foreach ( $list as $row ) {
 			$out[] = array_filter(
-				array(
-					'kind'    => $row['kind'],
-					'label'   => Library::plain( $row['label'] ),
-					'options' => in_array( $row['kind'], self::PICK, true ) ? array_map( array( Library::class, 'plain' ), Library::lines( $row['options'] ) ) : array(),
-					'hint'    => Library::plain( $row['hint'] ),
-					'need'    => (bool) $row['need'],
-					'half'    => (bool) $row['half'],
+				/**
+				 * Filters a question of a section as the block keeps it.
+				 *
+				 * @param array $question
+				 * @param array $row      Data of the section, ready to print.
+				 */
+				(array) apply_filters(
+					'mantrio_question_saved',
+					array(
+						'kind'    => $row['kind'],
+						'label'   => Library::plain( $row['label'] ),
+						'options' => in_array( $row['kind'], self::PICK, true ) ? array_map( array( Library::class, 'plain' ), Library::lines( $row['options'] ) ) : array(),
+						'hint'    => Library::plain( $row['hint'] ),
+						'need'    => (bool) $row['need'],
+						'half'    => (bool) $row['half'],
+					),
+					$row
 				)
 			);
 		}
@@ -264,7 +313,7 @@ final class Questions {
 				}
 			}
 
-			$out[] = array(
+			$clean = array(
 				'key'     => isset( $row['key'] ) ? sanitize_key( $row['key'] ) : 'q' . $i,
 				'kind'    => $kind,
 				'label'   => isset( $row['label'] ) && is_scalar( $row['label'] ) && '' !== trim( $row['label'] ) ? mb_substr( Text::lines( $row['label'] ), 0, 500 ) : $kinds[ $kind ],
@@ -273,6 +322,14 @@ final class Questions {
 				'need'    => ! empty( $row['need'] ),
 				'half'    => ! empty( $row['half'] ),
 			);
+
+			/**
+			 * Filters a question of a block after it was checked. $row is what somebody may have typed.
+			 *
+			 * @param array $clean
+			 * @param array $row
+			 */
+			$out[] = (array) apply_filters( 'mantrio_question_clean', $clean, $row );
 		}
 
 		return $out;
@@ -302,10 +359,16 @@ final class Questions {
 		$value = is_string( $value ) ? $value : '';
 		$value = 'longtext' === $kind ? mb_substr( Text::lines( $value ), 0, 5000 ) : mb_substr( Text::line( $value ), 0, 200 );
 
-		if ( 'consent' === $kind ) {
+		if ( 'consent' === $kind || 'publish' === $kind ) {
 			$value = $value ? 'yes' : '';
 
 			return array( $value, $q['need'] && ! $value ? __( 'Please tick this box, or we cannot take your message.', 'mantrabrain-starter-sites' ) : '' );
+		}
+
+		if ( 'rating' === $kind ) {
+			$value = in_array( $value, array( '1', '2', '3', '4', '5' ), true ) ? $value : '';
+
+			return array( $value, $q['need'] && ! $value ? __( 'Choose one to five stars.', 'mantrabrain-starter-sites' ) : '' );
 		}
 
 		if ( '' === $value ) {
@@ -365,7 +428,12 @@ final class Questions {
 			return implode( ', ', array_filter( $value, 'is_scalar' ) );
 		}
 
-		if ( 'consent' === $kind ) {
+		if ( 'rating' === $kind ) {
+			/* translators: 1: number of stars, 2: most there can be */
+			return $value ? sprintf( __( '%1$d of %2$d stars', 'mantrabrain-starter-sites' ), $value, 5 ) : '';
+		}
+
+		if ( 'consent' === $kind || 'publish' === $kind ) {
 			return $value ? __( 'Yes', 'mantrabrain-starter-sites' ) : __( 'No', 'mantrabrain-starter-sites' );
 		}
 

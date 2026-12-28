@@ -1,12 +1,13 @@
 /* Three easy steps to a website: what, who, look. The preview shows the own site while people type. */
 import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, sprintf, boot, api, update, store, useStore, go, previewUrl, sectionBySlug, studioSections, factList } from './core.js';
+import { __, _n, sprintf, boot, api, update, store, useStore, go, previewUrl, sectionBySlug, studioSections, factList } from './core.js';
 import { Button, Icon, Notice, Text, Choice, Spinner, Mini, Toggle, cx, Logo } from './ui.jsx';
 import { useStarter } from './starter.jsx';
 import { Ways } from './screens.jsx';
 import { Kinds } from './kinds.jsx';
 import { FromPages } from './move.jsx';
 import { KitNeeds, needOf } from './partners.jsx';
+import { OpeningField, saidFacts } from './hours.jsx';
 
 /* An error stands where people look, even when the page is long. */
 const Failed = ( { children } ) => {
@@ -65,6 +66,7 @@ const LivePreview = ( { kit, facts, look } ) => {
 	const box = useRef();
 	const [ scale, setScale ] = useState( 0.5 );
 	const [ ready, setReady ] = useState( '' );
+	const said = saidFacts( { facts } );
 	const apply = () => {
 		const doc = frame.current?.contentDocument;
 		if ( ! doc || ! doc.body ) {
@@ -72,7 +74,7 @@ const LivePreview = ( { kit, facts, look } ) => {
 		}
 		doc.querySelectorAll( '[data-mantrio-fact]' ).forEach( ( el ) => {
 			const name = el.dataset.mantrioFact;
-			el.textContent = facts[ name ] || ( name === 'name' ? facts.name : '' ) || boot.fact_labels[ name ] || '';
+			el.textContent = said[ name ] || ( name === 'name' ? facts.name : '' ) || boot.fact_labels[ name ] || '';
 		} );
 		const name = facts.name || boot.fact_labels.name;
 		doc.querySelectorAll( '.site-title a, .site-title, .wp-block-site-title a, .logo-text a' ).forEach( ( el ) => {
@@ -134,10 +136,14 @@ export const FactFields = ( { facts, onChange, only } ) => {
 		phone: { label: __( 'Phone', 'mantrabrain-starter-sites' ), type: 'tel', autoComplete: 'tel' },
 		email: { label: __( 'Email for visitors', 'mantrabrain-starter-sites' ), type: 'email', autoComplete: 'email' },
 		address: { label: __( 'Address', 'mantrabrain-starter-sites' ), long: true, rows: 2 },
-		hours: { label: __( 'Opening hours', 'mantrabrain-starter-sites' ), long: true, rows: 2, placeholder: __( 'Monday to Friday, 9 to 17', 'mantrabrain-starter-sites' ) },
+		hours: { placeholder: __( 'Monday to Friday, 9 to 17', 'mantrabrain-starter-sites' ) },
 		shop: { label: __( 'Address of your shop page', 'mantrabrain-starter-sites' ), type: 'url', placeholder: 'https://' },
 	};
-	return ( only || Object.keys( fields ) ).map( ( name ) => <Text key={ name } { ...fields[ name ] } value={ facts[ name ] || '' } onChange={ set( name ) } /> );
+	const setOpening = ( opening ) => {
+		const { opening: was, ...next } = facts;
+		onChange( opening ? { ...next, opening } : next );
+	};
+	return ( only || Object.keys( fields ) ).map( ( name ) => name === 'hours' ? <OpeningField key="hours" text={ facts.hours } opening={ facts.opening } placeholder={ fields.hours.placeholder } onText={ set( 'hours' ) } onOpening={ setOpening } /> : <Text key={ name } { ...fields[ name ] } value={ facts[ name ] || '' } onChange={ set( name ) } /> );
 };
 
 /* Take over what stands on a website somebody already has, whatever it was made with. */
@@ -150,7 +156,10 @@ const BringOver = ( { facts, setFacts, onText } ) => {
 		try {
 			const found = await api( 'POST', '/read', { url } );
 			const taken = Object.entries( found.facts ).filter( ( [ , v ] ) => v );
-			setFacts( { ...facts, ...Object.fromEntries( taken ) }, found.socials );
+			const next = { ...facts, ...Object.fromEntries( taken ) };
+			// The hours of that website, and not those of the settings.
+			found.facts.hours && delete next.opening;
+			setFacts( next, found.socials );
 			onText && onText( found.text );
 			setState( { taken: taken.map( ( [ k ] ) => k ), pages: found.pages, socials: found.socials.length } );
 		} catch ( x ) {
@@ -402,7 +411,7 @@ const FromAi = () => {
 	const next = [
 		<Button key="0" kind="primary" icon="sparkles" busy={ state.busy } onClick={ () => ( missing ? setState( { error: missing } ) : makePlan() ) }>{ __( 'Make a plan', 'mantrabrain-starter-sites' ) }</Button>,
 		<Button key="1" kind="primary" iconEnd="arrow-right" disabled={ ! plan?.pages.length || plan.pages.some( ( p ) => ! p.sections.length || ! p.title.trim() ) } onClick={ () => setStep( 2 ) }>{ __( 'Next', 'mantrabrain-starter-sites' ) }</Button>,
-		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ __( 'Write %d pages', 'mantrabrain-starter-sites' ), plan.pages.length ) : '' }</Button>,
+		<Button key="2" kind="primary" icon="sparkles" onClick={ write }>{ plan ? sprintf( /* translators: %d: number of pages */ _n( 'Write %d page', 'Write %d pages', plan.pages.length, 'mantrabrain-starter-sites' ), plan.pages.length ) : '' }</Button>,
 		( state.error || state.paused ) && <Button key="3" kind="primary" icon="refresh-cw" onClick={ write }>{ state.paused ? __( 'Go on writing', 'mantrabrain-starter-sites' ) : __( 'Try again', 'mantrabrain-starter-sites' ) }</Button>,
 	][ step ];
 

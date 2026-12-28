@@ -6,7 +6,9 @@ import { Button, Choice, Dialog, Icon, Notice } from './ui.jsx';
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 const all = ( doc ) => doc.pages.flatMap( ( page ) => page.sections.filter( ( s ) => s.twin ).map( ( item ) => ( { page, item } ) ) );
 export const twinsOf = ( doc, item ) => ( item?.twin ? all( doc ).filter( ( t ) => t.item.twin === item.twin ) : [] );
-const shared = ( { data, own = [] } ) => Object.fromEntries( Object.entries( data ).filter( ( [ k ] ) => ! own.includes( k ) ) );
+// Whoever has a photo of its own also has its own point that stays in view.
+const ownOf = ( { own = [] } ) => own.flatMap( ( k ) => ( own.includes( k + '_at' ) ? [ k ] : [ k, k + '_at' ] ) );
+const shared = ( s ) => Object.fromEntries( Object.entries( s.data ).filter( ( [ k ] ) => ! ownOf( s ).includes( k ) ) );
 const design = ( { design: { anchor, ...rest } } ) => rest; // eslint-disable-line no-unused-vars -- The place has a name of its own on every page.
 const face = ( s ) => ( s ? [ s.section, shared( s ), design( s ), s.sample, s.own ] : null );
 
@@ -31,12 +33,13 @@ export const follow = ( old, next, first = '' ) => {
 		const from = changed.find( ( s ) => s.id === first ) || changed[ 0 ];
 		from && items.filter( ( s ) => s !== from ).forEach( ( s ) => {
 			const known = sectionBySlug[ from.section ]?.fields || {};
-			const keep = Object.fromEntries( ( s.own || [] ).filter( ( k ) => k in known && k in s.data ).map( ( k ) => [ k, s.data[ k ] ] ) );
-			// What only the changed page has for itself stays there.
-			( from.own || [] ).forEach( ( k ) => k in s.data && k in known && ( keep[ k ] = s.data[ k ] ) );
+			// What only the changed page has for itself stays there, too.
+			const own = [ ...ownOf( s ), ...ownOf( from ) ].filter( ( k ) => k in known );
+			const keep = Object.fromEntries( own.filter( ( k ) => k in s.data ).map( ( k ) => [ k, s.data[ k ] ] ) );
 			const was = face( s );
 			s.section = from.section;
 			s.data = { ...clone( from.data ), ...keep };
+			own.forEach( ( k ) => known[ k ].type === 'spot' && ! ( k in keep ) && delete s.data[ k ] );
 			s.design = { ...clone( design( from ) ), ...( s.design.anchor ? { anchor: s.design.anchor } : {} ) };
 			s.sample = from.sample;
 			! same( was, face( s ) ) && drawn.push( s.id );
@@ -94,12 +97,12 @@ export const TwinsDialog = ( { doc, item, page, change, onClose } ) => {
 	const more = pages.filter( ( id ) => ! there.includes( id ) );
 	const less = there.filter( ( id ) => ! pages.includes( id ) );
 	const flip = ( list, set, value ) => set( list.includes( value ) ? list.filter( ( x ) => x !== value ) : [ ...list, value ] );
-	const fields = Object.entries( sectionBySlug[ item.section ]?.fields || {} ).filter( ( [ , f ] ) => f.type !== 'kind' );
+	const fields = Object.entries( sectionBySlug[ item.section ]?.fields || {} ).filter( ( [ , f ] ) => ! [ 'kind', 'spot' ].includes( f.type ) );
 	const save = () => {
 		change( ( d ) => {
 			const mine = d.pages.flatMap( ( p ) => p.sections ).find( ( s ) => s.id === item.id );
 			mine.twin = mine.twin || uid();
-			mine.own = own;
+			mine.own = own.filter( ( k ) => sectionBySlug[ item.section ]?.fields?.[ k ]?.type !== 'spot' );
 			! own.length && delete mine.own;
 			d.pages.forEach( ( p ) => {
 				if ( more.includes( p.id ) ) {

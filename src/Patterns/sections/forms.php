@@ -34,12 +34,13 @@ return array(
 	'form-plain'  => array(
 		'title'       => __( 'Form below a title', 'mantrabrain-starter-sites' ),
 		'category'    => 'forms',
-		'description' => __( 'Any form with its own questions: a quote, feedback, an application. Answers arrive by mail and under Messages.', 'mantrabrain-starter-sites' ),
+		'description' => __( 'Any form with its own questions: a quote, a review, an application. Answers arrive by mail and under Messages.', 'mantrabrain-starter-sites' ),
 		'fields'      => array_merge( F::intro( '', 'Tell us what you need', '' ), Questions::fields( 'quote' ) ),
 		'presets'     => array(
 			'quote'    => $preset( 'quote', array( 'title' => 'Ask for a quote', 'text' => 'Tell us what you have in mind. You get a price without any obligation.' ) ),
 			'feedback' => $preset( 'feedback', array( 'title' => 'How was it?', 'text' => 'Your answer helps us to get better.' ) ),
 			'job'      => $preset( 'job', array( 'title' => 'Work with us', 'text' => 'A few words are enough. We are curious about you.' ) ),
+			'review'   => $preset( 'review', array( 'title' => 'How was it with us?', 'text' => 'A few honest words help others to decide.' ) ),
 			'contact'  => $preset( 'contact', array( 'title' => 'Write to us', 'text' => '' ) ),
 		),
 		'render'      => static function ( $d, $t ) use ( $card ) {

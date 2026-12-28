@@ -54,9 +54,9 @@
 				props.put( { options: value.split( '\n' ) } );
 			} } ),
 			picks.indexOf( q.kind ) > -1 && ! ( q.options || [] ).join( '' ).trim() && said( __( 'Without answers nobody can choose anything. Write at least two.', 'mantrabrain-starter-sites' ) ),
-			q.kind !== 'consent' && el( components.TextControl, mix( next, { label: __( 'Hint', 'mantrabrain-starter-sites' ), value: q.hint || '', onChange: put( 'hint' ) } ) ),
+			[ 'consent', 'publish' ].indexOf( q.kind ) < 0 && el( components.TextControl, mix( next, { label: __( 'Hint', 'mantrabrain-starter-sites' ), value: q.hint || '', onChange: put( 'hint' ) } ) ),
 			el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Required', 'mantrabrain-starter-sites' ), checked: !! q.need, onChange: put( 'need' ) } ),
-			[ 'longtext', 'consent' ].indexOf( q.kind ) < 0 && el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Half as wide', 'mantrabrain-starter-sites' ), checked: !! q.half, onChange: put( 'half' ) } ),
+			[ 'longtext', 'consent', 'rating', 'publish' ].indexOf( q.kind ) < 0 && el( components.ToggleControl, { __nextHasNoMarginBottom: true, label: __( 'Half as wide', 'mantrabrain-starter-sites' ), checked: !! q.half, onChange: put( 'half' ) } ),
 			el( components.Flex, { justify: 'flex-start' },
 				icon( 'arrow-up-alt2', __( 'Move up', 'mantrabrain-starter-sites' ), function () {
 					props.move( -1 );

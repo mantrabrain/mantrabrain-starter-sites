@@ -1,0 +1,22 @@
+/* The contact bar at the bottom of phones. Printed into the head of pages that have one. */
+.mantrio-reach{display:none}
+@media (max-width:600px){
+	/* Room at the end of the page, so that it covers nothing there, and for a field or a message the browser scrolls to. */
+	:root{--mantrio-reach:calc(60px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(var(--mantrio-reach) + 16px)}
+	body{padding-bottom:var(--mantrio-reach)!important}
+	.mantrio-reach{--g:var(--mantrio-base,#fff);--h:var(--mantrio-ink,#10131a);--l:var(--mantrio-line,#dfe3ea);position:fixed;z-index:80;inset:auto 0 0;box-sizing:border-box;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:var(--mantrio-reach);margin:0;padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px));border-top:1px solid var(--l);background:var(--g);color:var(--h);box-shadow:0 -4px 20px rgba(10,16,24,.08);font-family:var(--mantrio-font,inherit)}
+	.mantrio-reach.mantrio-reach a[href]{direction:inherit;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 4px;color:inherit;font-size:13px;font-weight:600;line-height:1.3;letter-spacing:0;text-decoration:none;text-transform:none;-webkit-tap-highlight-color:transparent}
+	.mantrio-reach a+a{border-inline-start:1px solid var(--l)}
+	.mantrio-reach a:active{background:color-mix(in srgb,var(--h) 8%,transparent)}
+	.mantrio-reach a:focus-visible{outline:2px solid var(--h);outline-offset:-4px;border-radius:8px}
+	.mantrio-reach svg{flex:none;display:block;width:22px;height:22px}
+	[dir=rtl] .mantrio-reach .is-arrow-right{transform:scaleX(-1)}
+	.mantrio-reach span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+	.mantrio-reach .is-missing{opacity:.5}
+	/* What else hangs at the bottom stands above it. */
+	.mantrio-announce.is-card{bottom:calc(var(--mantrio-reach) + 12px)!important;max-height:calc(100dvh - var(--mantrio-reach) - 24px)}
+	.woocommerce-store-notice{bottom:var(--mantrio-reach)!important}
+}
+/* While somebody writes, the keyboard needs the room. */
+body:has(:is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit]),textarea):focus) .mantrio-reach{display:none}
+@media print{.mantrio-reach{display:none!important}body{padding-bottom:0!important}}

@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "lucide-static": "^0.468.0"
+    "lucide-static": "^0.468.0",
+    "modern-screenshot": "^4.7.0"
   }
 }

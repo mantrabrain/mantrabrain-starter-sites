@@ -45,6 +45,8 @@ return array(
 					$value = '<a href="mailto:' . esc_attr( $email ) . '">' . $value . '</a>';
 				} elseif ( 'phone' === $way ) {
 					$value = '<a href="tel:' . esc_attr( \Mantrio\Lists\Values::dial( $plain( $value ) ) ) . '">' . $value . '</a>';
+				} elseif ( 'hours' === $way ) {
+					$value = \Mantrio\Patterns\Glue::days( $value );
 				}
 
 				$left .= Blocks::group( $t->text( esc_html( $names[ $way ] ), 's', false, '4px' ) . $t->text( $value, 'l', false, '0', 'heading' ), array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '22px' ) ) ) ) );

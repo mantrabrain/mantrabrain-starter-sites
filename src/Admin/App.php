@@ -58,6 +58,9 @@ final class App {
 		add_submenu_page( self::SLUG, 'Mantrio', __( 'Home', 'mantrabrain-starter-sites' ), 'edit_pages', self::SLUG, array( __CLASS__, 'screen' ), 0 );
 		add_submenu_page( self::SLUG, '', __( 'My websites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'websites' ), '', 1 );
 		add_submenu_page( self::SLUG, '', __( 'Starter sites', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'sites' ), '', 2 );
+		if ( Access::manage() ) {
+			add_submenu_page( self::SLUG, '', __( 'Connect your AI', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'connect' ), '', 9 );
+		}
 		add_submenu_page( self::SLUG, '', __( 'History', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'history' ), '', 10 );
 		if ( Access::manage() ) {
 			add_submenu_page( self::SLUG, '', __( 'Settings', 'mantrabrain-starter-sites' ), 'edit_pages', self::link( 'settings' ), '', 20 );
@@ -160,10 +163,22 @@ final class App {
 
 		wp_enqueue_media();
 		wp_enqueue_style( 'mantrio', plugins_url( 'assets/app.css', MANTRIO_FILE ), array(), self::version( 'assets/app.css' ) );
-		wp_enqueue_script( 'mantrio', plugins_url( 'assets/app.js', MANTRIO_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch' ), self::version( 'assets/app.js' ), true );
+
+		/**
+		 * The app is about to load. A script enqueued here runs before it, and can add screens and fields to it with
+		 * wp.hooks, see docs/theme-integration.md.
+		 */
+		do_action( 'mantrio_app' );
+
+		wp_enqueue_script( 'mantrio', plugins_url( 'assets/app.js', MANTRIO_FILE ), array( 'wp-element', 'wp-i18n', 'wp-api-fetch', 'wp-hooks' ), self::version( 'assets/app.js' ), true );
 		wp_set_script_translations( 'mantrio', 'mantrabrain-starter-sites', MANTRIO_DIR . 'languages' );
 
-		$data          = self::data();
+		/**
+		 * Filters the data the app starts with.
+		 *
+		 * @param array $data
+		 */
+		$data          = (array) apply_filters( 'mantrio_app_data', self::data() );
 		$data['route'] = $is_old ? 'sites' : '';
 		wp_add_inline_script( 'mantrio', 'window.mantrio=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	}
@@ -319,6 +334,8 @@ final class App {
 				'ai'     => Access::ai(),
 				'plugins' => current_user_can( 'install_plugins' ),
 				'upload' => current_user_can( 'upload_files' ),
+				'piece'  => \Mantrio\Carry\Open::piece(),
+				'reviews' => \Mantrio\Forms\Reviews::may(),
 				'css'    => Access::css(),
 				'fonts'  => current_user_can( 'upload_files' ) && current_user_can( 'edit_theme_options' ),
 			),
@@ -331,6 +348,7 @@ final class App {
 			),
 			'renamed'     => $news,
 			// Settings, Reading: search engines are asked to stay away from the whole site.
+			'privacy'     => '' !== get_privacy_policy_url(),
 			'unseen'      => ! get_option( 'blog_public' ),
 			'seo_plugin'  => \Mantrio\News\Article::has_seo(),
 			'urls'        => array(
@@ -357,6 +375,9 @@ final class App {
 			'job'         => Job::status(),
 			'facts'       => Sites::default_facts(),
 			'fact_labels' => Library::fact_labels(),
+			'languages'   => \Mantrio\Builder\Language::for_screen(),
+			'week'        => \Mantrio\Builder\Hours::for_screen(),
+			'bar_words'   => \Mantrio\Builder\Bar::words(),
 			'fact_names'  => array(
 				'name'    => __( 'Name', 'mantrabrain-starter-sites' ),
 				'phone'   => __( 'Phone', 'mantrabrain-starter-sites' ),
@@ -384,6 +405,9 @@ final class App {
 			'photos'      => Photos::for_screen(),
 			'roles'       => $roles,
 			'all_roles'   => $all,
+			'agent'       => \Mantrio\Agent\Agent::is_on(),
+			'asks'        => \Mantrio\Core\Access::manage() && \Mantrio\Agent\Agent::is_on() ? \Mantrio\Agent\Asks::count() : 0,
+			'sign'        => \Mantrio\Builder\Sign::for_screen(),
 			'visibility'  => version_compare( get_bloginfo( 'version' ), '7.0', '>=' ),
 		);
 	}

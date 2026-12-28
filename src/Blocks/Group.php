@@ -60,6 +60,7 @@ final class Group {
 		'form'      => 'mail',
 		'countdown' => 'timer',
 		'map'       => 'map-pin',
+		'video'     => 'circle-play',
 		'share'     => 'share-2',
 		'contents'  => 'table-of-contents',
 		'way'       => 'chevrons-right',
@@ -177,7 +178,7 @@ final class Group {
 		);
 
 		$photo = '<!-- wp:image -->' . "\n" . '<figure class="wp-block-image"><img alt=""/></figure>' . "\n" . '<!-- /wp:image -->' . "\n\n";
-		$film  = Blocks::group( '<!-- wp:embed {"providerNameSlug":"youtube","responsive":true} /-->' . "\n\n" . $t->title( $title, 's', 3 ) . $t->text( $text ) );
+		$film  = Blocks::group( Extra::markup( 'video', array() ) . $t->title( $title, 's', 3 ) . $t->text( $text ) );
 		$all  += array(
 			'download' => array( __( 'File to download', 'mantrabrain-starter-sites' ), __( 'Name, kind and size of a file, with a button.', 'mantrabrain-starter-sites' ), 'pdf attachment brochure form', $part( 'download', array( 'label' => __( 'Name of the file', 'mantrabrain-starter-sites' ), 'about' => 'PDF', 'file' => home_url( '/' ) ) ) ),
 			'compare'  => array( __( 'Before and after', 'mantrabrain-starter-sites' ), __( 'Two photos on top of each other, with a line to pull. In the editor they stand side by side.', 'mantrabrain-starter-sites' ), 'image comparison slider renovation', Blocks::row( Blocks::group( $photo . Blocks::paragraph( __( 'Before', 'mantrabrain-starter-sites' ) ) ) . Blocks::group( $photo . Blocks::paragraph( __( 'After', 'mantrabrain-starter-sites' ) ) ), 'left', array( 'nowrap' => true, 'vertical' => 'top', 'className' => 'mantrio-ba' ) ) ),

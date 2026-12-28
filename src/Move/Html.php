@@ -529,10 +529,11 @@ final class Html {
 		$src = 0 === strpos( $src, '//' ) ? 'https:' . $src : $src;
 
 		if ( preg_match( '#(?:youtube(?:-nocookie)?\.com/(?:embed/|watch\?(?:.*&)?v=|shorts/)|youtu\.be/)([\w-]{6,})#', $src, $m ) && 'videoseries' !== $m[1] ) {
-			return array( array( 'kind' => 'video', 'video' => 'https://www.youtube.com/watch?v=' . $m[1] ) );
+			// A page that moves keeps the player it had.
+			return array( array( 'kind' => 'video', 'video' => 'https://www.youtube.com/watch?v=' . $m[1], 'ondemand' => false ) );
 		}
 		if ( preg_match( '#vimeo\.com/(?:video/)?(\d+)#', $src, $m ) ) {
-			return array( array( 'kind' => 'video', 'video' => 'https://vimeo.com/' . $m[1] ) );
+			return array( array( 'kind' => 'video', 'video' => 'https://vimeo.com/' . $m[1], 'ondemand' => false ) );
 		}
 		if ( preg_match( '#google\.[a-z.]+/maps|maps\.google\.#', $src ) ) {
 			parse_str( (string) wp_parse_url( $src, PHP_URL_QUERY ), $query );

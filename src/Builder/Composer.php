@@ -84,7 +84,7 @@ final class Composer {
 	public static function content( $site, $page, $links ) {
 		$html = '';
 
-		foreach ( $page['sections'] as $item ) {
+		foreach ( \Mantrio\Forms\Reviews::clean( $page )['sections'] as $item ) {
 			$html .= Library::render(
 				$item['section'],
 				$item['data'],
@@ -93,6 +93,7 @@ final class Composer {
 					'facts'  => Sites::facts( $site ),
 					'links'  => $links,
 					'styles' => $site['styles'],
+					'here'   => (string) $page['id'],
 				)
 			);
 		}
@@ -138,6 +139,7 @@ final class Composer {
 	 */
 	public static function plan( $site ) {
 		$pages = array();
+		$moves = self::moves( $site );
 
 		foreach ( $site['pages'] as $page ) {
 			$there   = self::is_there( $page );
@@ -150,6 +152,8 @@ final class Composer {
 				'beside' => $there && ! $old && Takeover::old( $page ) && (int) $page['post_id'] !== (int) $page['from'] && 'publish' === get_post_status( $page['from'] ),
 				'edit'   => $there ? get_edit_post_link( $page['post_id'], 'raw' ) : '',
 				'url'    => $there ? get_permalink( $page['post_id'] ) : '',
+				// Its new address, and whether the old one will lead there.
+				'moves'  => $there && isset( $moves[ $page['post_id'] ] ) ? $moves[ $page['post_id'] ] : null,
 			);
 		}
 
@@ -170,6 +174,97 @@ final class Composer {
 			'menu_fixed'  => wp_is_block_theme() && self::has_fixed_navigation(),
 			'relaunch'    => 'live' === $site['status'],
 		);
+	}
+
+	/**
+	 * Public pages whose address the launch would change.
+	 *
+	 * @param array $site
+	 * @return array[] Id => address (without the site) and leads.
+	 */
+	private static function moves( $site ) {
+		$wished = array();
+		$taken  = array();
+		$moves  = array();
+
+		foreach ( $site['pages'] as $page ) {
+			if ( ! self::is_there( $page ) ) {
+				$taken[] = '0/' . $page['slug'];
+			} elseif ( '' !== $page['hash'] && current_user_can( 'edit_post', $page['post_id'] ) ) {
+				$wished[ $page['post_id'] ] = self::name_of( $page, get_post( $page['post_id'] ) );
+			}
+		}
+
+		$names = Addresses::names( $wished );
+
+		foreach ( $names as $id => $name ) {
+			$taken[] = get_post( $id )->post_parent . '/' . $name;
+		}
+
+		foreach ( $names as $id => $name ) {
+			$old = Addresses::of( $id );
+
+			if ( '' !== $old && ( 'page' !== get_option( 'show_on_front' ) || (int) get_option( 'page_on_front' ) !== $id ) ) {
+				$post         = get_post( $id );
+				$moves[ $id ] = array(
+					'address' => '/' . rawurldecode( ltrim( dirname( $old ) . '/', './' ) . $name ),
+					'leads'   => ! in_array( $post->post_parent . '/' . $post->post_name, $taken, true ),
+				);
+			}
+		}
+
+		return $moves;
+	}
+
+	/**
+	 * The name in the address of a page that is there already.
+	 *
+	 * @param array    $page
+	 * @param \WP_Post $post
+	 * @return string
+	 */
+	private static function name_of( $page, $post ) {
+		// A page in the place of an old one keeps its address. And two pages below different ones may share a name; the studio has
+		// given one of them a number.
+		return Takeover::is_next( $page ) || ( ! empty( $page['from'] ) && preg_match( '/^' . preg_quote( $post->post_name, '/' ) . '-\d+$/', $page['slug'] ) ) ? $post->post_name : $page['slug'];
+	}
+
+	/**
+	 * Give the pages their new addresses before anything links to them. All at once, so that two can swap their names.
+	 *
+	 * @param array    $site
+	 * @param array    $job
+	 * @param string[] $overwrite
+	 * @return \WP_Error|null
+	 */
+	private static function rename( $site, $job, $overwrite ) {
+		$wished = array();
+
+		foreach ( $site['pages'] as $page ) {
+			// The rest is as in make_pages(): new pages have their name, and what may not be touched stays.
+			if ( '' !== $page['hash'] && self::is_there( $page ) && user_can( $job['user'], 'edit_post', $page['post_id'] ) && ( ! self::is_changed( $page ) || in_array( $page['id'], $overwrite, true ) ) ) {
+				$wished[ $page['post_id'] ] = self::name_of( $page, get_post( $page['post_id'] ) );
+			}
+		}
+
+		$names = Addresses::names( $wished );
+
+		foreach ( $site['pages'] as $page ) {
+			if ( isset( $names[ $page['post_id'] ] ) && ! self::remember( $job['record'], get_post( $page['post_id'] ), $page['hash'] ) ) {
+				return self::no_copy();
+			}
+		}
+
+		return $names ? Addresses::rename( $names ) : null;
+	}
+
+	/**
+	 * Without a copy there is no way back, so the page is not touched.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function no_copy() {
+		return new \WP_Error( 'no_copy', __( 'The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host.', 'mantrabrain-starter-sites' ) );
 	}
 
 	/**
@@ -296,6 +391,12 @@ final class Composer {
 			}
 		}
 
+		$error = self::rename( $site, $job, $overwrite );
+
+		if ( $error ) {
+			return $error;
+		}
+
 		$front = ! empty( $args['front'] ) && user_can( $job['user'], 'manage_options' );
 		$links = self::links( $site, $front, 'publish' === $status );
 		Lists::look_ahead( $site, $links );
@@ -319,8 +420,7 @@ final class Composer {
 				$job['notes'][] = sprintf( __( '"%s" was changed in the block editor and stays as it is there.', 'mantrabrain-starter-sites' ), $page['title'] );
 			} else {
 				if ( ! $new && ! self::remember( $record, $post, $page['hash'], $take ? Takeover::marks( $post->ID ) : array() ) ) {
-					// Without a copy there is no way back, so the page is not touched.
-					return new \WP_Error( 'no_copy', __( 'The database of your site did not take the copy of a page, so the launch stopped before changing that page. The database may be full; ask your host.', 'mantrabrain-starter-sites' ) );
+					return self::no_copy();
 				}
 				if ( $take ) {
 					Takeover::begin( $post->ID );
@@ -337,14 +437,22 @@ final class Composer {
 					$job['notes'][] = sprintf( __( '"%s" stays private, as it was. You can make it public in the list of pages.', 'mantrabrain-starter-sites' ), $page['title'] );
 				}
 
-				$content = self::content( $site, $page, $links );
+				// The names of the days are written into the page, and the French have a narrow space before some signs. Without
+				// them, and without a language of its own, nothing here depends on a language.
+				$tag     = Language::of( $site, $page );
+				$content = Language::within(
+					'' === $tag && empty( $site['facts']['opening'] ) && false === strpos( ' ' . Language::drawn( $site, $page ) . ' ' . get_bloginfo( 'language' ), ' fr' ) ? '' : Language::drawn( $site, $page ),
+					static function () use ( $site, $page, $links ) {
+						return self::content( $site, $page, $links );
+					},
+					'' !== $tag
+				);
 				$done    = wp_update_post(
 					wp_slash(
 						array(
 							'ID'           => $post->ID,
 							'post_title'   => $page['title'],
-							// Two pages below different ones may share a name; the studio has given one of them a number.
-							'post_name'    => $take || ( ! empty( $page['from'] ) && preg_match( '/^' . preg_quote( $post->post_name, '/' ) . '-\d+$/', $page['slug'] ) ) ? $post->post_name : $page['slug'],
+							'post_name'    => self::name_of( $page, $post ),
 							'post_content' => $content,
 							// A page that is live already does not go back to a draft.
 							'post_status'   => $is_private && 'draft' !== $status ? 'private' : ( in_array( $post->post_status, array( 'publish', 'private' ), true ) ? $post->post_status : $status ),
@@ -358,7 +466,8 @@ final class Composer {
 					return $done;
 				}
 
-				self::seo( $post->ID, $page['seo'], $new );
+				// The language lives with the page like these, and goes back with them when the launch is undone.
+				self::seo( $post->ID, array( 'language' => Language::of( $site, $page ) ) + $page['seo'], $new );
 				$after = get_post( $post->ID );
 				if ( ! $new ) {
 					self::remember_after( $record, $after );
@@ -425,6 +534,7 @@ final class Composer {
 		// The announcement can stand on the whole site, so it is a matter of those who design it.
 		if ( $may_design ) {
 			Announce::save( $site, $everywhere );
+			Bar::save( $site, $everywhere );
 		}
 
 		// Only what the launch knows better. The rest may have been saved in the studio in the meantime.
@@ -516,14 +626,21 @@ final class Composer {
 	 *
 	 * @return string[]
 	 */
-	private static function seo_keys() {
-		$own = array( 'hide' => Canvas::SEO_HIDE, 'image' => Canvas::SEO_IMAGE );
+	public static function seo_keys() {
+		$own = array( 'hide' => Canvas::SEO_HIDE, 'image' => Canvas::SEO_IMAGE, 'language' => Language::META );
 
 		if ( defined( 'WPSEO_VERSION' ) ) {
 			return array( 'title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' ) + $own;
 		}
 		if ( defined( 'RANK_MATH_VERSION' ) ) {
 			return array( 'title' => 'rank_math_title', 'description' => 'rank_math_description' ) + $own;
+		}
+
+		if ( defined( 'SEOPRESS_VERSION' ) ) {
+			return array( 'title' => '_seopress_titles_title', 'description' => '_seopress_titles_desc' ) + $own;
+		}
+		if ( defined( 'THE_SEO_FRAMEWORK_VERSION' ) ) {
+			return array( 'title' => '_genesis_title', 'description' => '_genesis_description' ) + $own;
 		}
 
 		return array( 'title' => Canvas::SEO_TITLE, 'description' => Canvas::SEO_DESCRIPTION ) + $own;
@@ -546,7 +663,7 @@ final class Composer {
 	}
 
 	/**
-	 * Title and description for search engines, where the site keeps them.
+	 * Title and description for search engines, where the site keeps them, and the language of the page.
 	 *
 	 * @param int   $post_id
 	 * @param array $seo
@@ -746,6 +863,41 @@ final class Composer {
 	}
 
 	/**
+	 * Give pages the names from before a launch, all at once like the launch. The rest of them follows in undo().
+	 *
+	 * @param string $record
+	 * @param array  $before What the launch remembers.
+	 * @return int[] Pages the undo is about to remove. Until then they stand in nobody's way.
+	 */
+	private static function rename_back( $record, $before ) {
+		$names   = array();
+		$leaving = array();
+
+		foreach ( $before as $id => $was ) {
+			$post = get_post( $id );
+
+			if ( ! $post || $post->post_name === $was['post_name'] || self::later( $record, $id ) ) {
+				continue;
+			}
+
+			// A page somebody has written on stays with its address, and so does an address somebody has changed.
+			if ( ! isset( $was['after'] ) || ( md5( $post->post_content ) === $was['after']['post_content'] && md5( $post->post_name ) === $was['after']['post_name'] ) ) {
+				$names[ $id ] = $was['post_name'];
+			}
+		}
+
+		foreach ( Content::ids( "p.post_type = 'page'", 0, $record ) as $id ) {
+			if ( ! Content::is_changed( $id ) ) {
+				$leaving[] = $id;
+			}
+		}
+
+		Addresses::rename( $names, $leaving );
+
+		return $leaving;
+	}
+
+	/**
 	 * Take back what a launch changed on pages that were there before. What the owner has changed since stays.
 	 *
 	 * @param string $record
@@ -760,6 +912,7 @@ final class Composer {
 		$back   = 0;
 
 		self::pass_on( $record );
+		$leaving = self::rename_back( $record, $before );
 
 		foreach ( $before as $id => $was ) {
 			$post = get_post( $id );
@@ -781,7 +934,12 @@ final class Composer {
 				continue;
 			}
 
-			wp_update_post( wp_slash( array( 'ID' => $id ) + $fields ) );
+			Addresses::with_free(
+				$leaving,
+				static function () use ( $id, $fields ) {
+					wp_update_post( wp_slash( array( 'ID' => $id ) + $fields ) );
+				}
+			);
 			$back++;
 
 			foreach ( isset( $was['seo'], $was['seen'] ) ? array_intersect_assoc( $was['seen'], self::seo_of( $id ) ) : array() as $key => $same ) {
@@ -917,6 +1075,8 @@ final class Composer {
 	 */
 	private static function menu( $site, $links ) {
 		$pages = array();
+		$auto  = Menu::is_auto( $site ) && 'publish' === get_post_status( $site['pages'][0]['post_id'] );
+		$site  = Menu::arranged( $site );
 
 		foreach ( $site['pages'] as $page ) {
 			if ( $page['menu'] && $page['post_id'] && 'publish' === get_post_status( $page['post_id'] ) ) {
@@ -930,7 +1090,7 @@ final class Composer {
 			}
 		}
 
-		if ( ! $pages ) {
+		if ( ! $pages && ! $auto ) {
 			return __( 'No menu was made, because no page of it is published yet.', 'mantrabrain-starter-sites' );
 		}
 

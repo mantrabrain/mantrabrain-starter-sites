@@ -66,7 +66,7 @@ $link = static function ( $d ) {
 };
 
 $inside = static function ( $d, $t ) use ( $link, $plain ) {
-	return ( $d['photo'] ? '<img class="mantrio-announce__photo" src="' . esc_url( $d['photo']['url'] ) . '" alt="' . esc_attr( $d['photo']['alt'] ) . '" loading="lazy">' : '' )
+	return ( $d['photo'] ? '<img class="mantrio-announce__photo" src="' . esc_url( $d['photo']['url'] ) . '" alt="' . esc_attr( $d['photo']['alt'] ) . '"' . ( isset( $d['photo']['at'] ) ? ' style="object-position:' . $d['photo']['at'][0] . '% ' . $d['photo']['at'][1] . '%"' : '' ) . ' loading="lazy">' : '' )
 		. '<div class="mantrio-announce__in">'
 		. ( '' !== $d['title'] ? '<h2 id="mantrio-announce-title" tabindex="-1" autofocus>' . $d['title'] . '</h2>' : '' )
 		. ( '' !== $d['text'] ? '<p>' . $d['text'] . '</p>' : '' )

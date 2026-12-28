@@ -308,6 +308,10 @@ final class Assistant {
 			$text .= "- $name: " . ( '' !== $facts[ $name ] ? $facts[ $name ] : '(missing)' ) . "\n";
 		}
 
+		if ( ! empty( $facts['opening'] ) ) {
+			$text .= "The hours are kept day by day under Business. You cannot change them. Tell the owner to do it there.\n";
+		}
+
 		$text .= 'Colours: ' . wp_json_encode( $site['styles']['colors'] ) . "\n\nThe website:\n";
 
 		foreach ( $site['pages'] as $page ) {

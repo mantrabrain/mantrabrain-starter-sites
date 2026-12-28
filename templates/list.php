@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 // The content comes first, so that the styles of its blocks are known in the head of the page.
 ob_start();
 require __DIR__ . ( is_singular() ? '/list-entry.php' : '/list-archive.php' );
-$mantrio_main = ob_get_clean();
+$mantrio_main = Mantrio\Core\Bidi::fix( ob_get_clean() );
 
 if ( Frame::is_own() ) {
 	Frame::open( 'mantrio-one', 'mantrio-one' );

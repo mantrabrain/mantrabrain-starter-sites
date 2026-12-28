@@ -12,6 +12,7 @@
 namespace Mantrio\Builder;
 
 use Mantrio\Core\Text;
+use Mantrio\Design\Needs;
 use Mantrio\News\Stories;
 use Mantrio\Partners\Partners;
 use Mantrio\Patterns\Library;
@@ -25,6 +26,15 @@ defined( 'ABSPATH' ) || exit;
 final class Menu {
 
 	const KINDS = array( 'page', 'link', 'title', 'fill' );
+
+	/**
+	 * Sections people look for in a menu, by their category, the most wanted first.
+	 */
+	const WANTED = array( 'services', 'shop', 'trips', 'courses', 'lists', 'pricing', 'portfolio', 'programme', 'contact', 'forms', 'about', 'faq', 'team', 'testimonials', 'blog', 'posts', 'features', 'tabs', 'free' );
+
+	/** Entries of a menu that makes itself, and the letters of a name that fits into one. */
+	const FEW   = 5;
+	const SHORT = 26;
 
 	/**
 	 * Hooks. The names in a list that fills itself can change at any time.
@@ -165,6 +175,147 @@ final class Menu {
 	}
 
 	/*
+	 * One page only.
+	 */
+
+	/**
+	 * Whether the menu makes itself: the website has one page, which is in the menu, and nobody has arranged anything.
+	 *
+	 * @param array $site
+	 * @return bool
+	 */
+	public static function is_auto( $site ) {
+		return ! empty( $site['auto_menu'] ) && 'site' === $site['scope'] && 1 === count( $site['pages'] ) && ! empty( $site['pages'][0]['menu'] ) && empty( $site['menu'] );
+	}
+
+	/**
+	 * The sections such a menu leads to, in the order of the page: not the opening, not twice the same kind.
+	 *
+	 * @param array $site
+	 * @return array[] Place of the section on the page, and the section.
+	 */
+	public static function picks( $site ) {
+		$found = array();
+
+		foreach ( self::is_auto( $site ) ? $site['pages'][0]['sections'] : array() as $n => $item ) {
+			$section = Library::get( $item['section'] );
+			$kind    = $section ? $section['category'] : '';
+			$rank    = array_search( $kind, self::WANTED, true );
+
+			// Somebody who opens "Contact" does not look for the form elsewhere.
+			$rank = 'forms' === $kind ? array_search( 'contact', self::WANTED, true ) : $rank;
+
+			if ( ! $n || false === $rank || isset( $found[ $rank ] ) || ! empty( $item['design']['when'] ) || ( isset( $item['design']['hide'] ) && count( $item['design']['hide'] ) > 2 ) ) {
+				continue;
+			}
+
+			$needs = isset( $section['needs'] ) ? ( is_callable( $section['needs'] ) ? call_user_func( $section['needs'], $item['data'] ) : $section['needs'] ) : array();
+			if ( array_filter( (array) $needs, array( Needs::class, 'is_met' ) ) === (array) $needs ) {
+				$found[ $rank ] = array( $n, $item );
+			}
+		}
+
+		ksort( $found );
+		$found = array_slice( $found, 0, self::FEW );
+		usort(
+			$found,
+			static function ( $a, $b ) {
+				return $a[0] <=> $b[0];
+			}
+		);
+
+		// One entry alone is no menu.
+		return count( $found ) > 1 ? $found : array();
+	}
+
+	/**
+	 * The rows of such a menu.
+	 *
+	 * @param array $site
+	 * @return array[] Empty when the menu does not make itself.
+	 */
+	public static function suggest( $site ) {
+		$picks = self::picks( $site );
+
+		return $picks ? Language::draw(
+			$site,
+			null,
+			static function () use ( $site, $picks ) {
+				$rows = array();
+				$page = $site['pages'][0];
+
+				foreach ( $picks as $row ) {
+					list( , $item ) = $row;
+
+					$rows[] = array(
+						'id'    => substr( 's' . str_replace( '-', '', $item['id'] ), 0, 20 ),
+						'kind'  => 'link',
+						'level' => 0,
+						'label' => self::word( $item, Sites::facts( $site ) ),
+						'url'   => 'section:' . $item['id'] . '@' . $page['id'] . ( empty( $item['design']['anchor'] ) ? '' : '#' . $item['design']['anchor'] ),
+						'wide'  => false,
+						'photo' => '',
+						'promo' => '',
+					);
+				}
+
+				return $rows;
+			}
+		) : array();
+	}
+
+	/**
+	 * A website with the menu that makes itself in the place of its page. Others stay as they are.
+	 *
+	 * @param array $site
+	 * @return array
+	 */
+	public static function arranged( $site ) {
+		$rows = self::suggest( $site );
+
+		if ( $rows ) {
+			$site['menu']             = $rows;
+			$site['pages'][0]['menu'] = false;
+		}
+
+		return $site;
+	}
+
+	/**
+	 * A short name for a section: its title, the line above it, or what kind of section it is.
+	 *
+	 * @param array $item
+	 * @param array $facts
+	 * @return string
+	 */
+	private static function word( $item, $facts ) {
+		$say   = static function ( $text ) use ( $facts ) {
+			return trim( preg_replace( '/\s+/u', ' ', Library::plain( Library::facts( $text, $facts ) ) ), " .:!\t\n" );
+		};
+		$fits  = static function ( $text ) {
+			return mb_strlen( $text ) > 1 && mb_strlen( $text ) <= self::SHORT;
+		};
+		$title = $say( Places::title( $item ) );
+		$above = $say( isset( $item['data']['eyebrow'] ) && is_string( $item['data']['eyebrow'] ) ? $item['data']['eyebrow'] : '' );
+		$first = trim( (string) preg_split( '/[,:;.!?،؛。،—–|]/u', $title )[0] );
+
+		foreach ( array( $title, $above ) as $text ) {
+			if ( $fits( $text ) ) {
+				return $text;
+			}
+		}
+
+		// The word of the plugin, when it says something and speaks the language of the website.
+		$kind = Library::get( $item['section'] )['category'];
+		$kind = Library::categories()[ 'forms' === $kind ? 'contact' : $kind ][0];
+		if ( ! in_array( Library::get( $item['section'] )['category'], array( 'lists', 'posts', 'tabs', 'free' ), true ) && ( 0 === strpos( determine_locale(), 'en' ) || is_textdomain_loaded( 'mantrabrain-starter-sites' ) ) && Spoken::speaks() ) {
+			return $kind;
+		}
+
+		return $fits( $first ) ? $first : ( '' === $title ? $kind : trim( preg_replace( '/\s+\S*$/u', '', mb_substr( $title, 0, self::SHORT ) ) ) . '…' );
+	}
+
+	/*
 	 * Drawing.
 	 */
 
@@ -190,6 +341,8 @@ final class Menu {
 				$items = self::fill( $row['from'] );
 			} else {
 				$url = isset( $row['url'] ) ? Library::address( $row['url'], $context ) : '';
+				// A place whose page is gone or not public leads nowhere.
+				$url = '#' === $url && Places::read( $row['url'] ) ? '' : $url;
 				if ( '' !== $row['label'] ) {
 					$items[] = array( 'id' => '', 'title' => $row['label'], 'url' => $url, 'here' => false );
 				}

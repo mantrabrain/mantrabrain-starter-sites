@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mantrio</title>
+<style>
+:root{color-scheme:light dark;--ink:#1c1c1c;--ground:#fff;--soft:#f1f1ef;--line:#d8d8d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#f2f2f0;--ground:#1f1f1e;--soft:#2c2c2a;--line:#444440}}
+:root[data-theme=dark]{--ink:#f2f2f0;--ground:#1f1f1e;--soft:#2c2c2a;--line:#444440}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--ground)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:14px;margin:0;flex:1 1 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1 small{font-weight:400;opacity:.75}
+button{font:inherit;color:inherit;background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:34px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+main{background:var(--soft);height:520px;overflow:hidden scroll;position:relative}
+:root.full main{height:calc(100vh - 56px)}
+#page{margin:0 auto;overflow:hidden;background:#fff}
+iframe{border:0;transform-origin:0 0;display:block;background:#fff}
+p{padding:24px 16px;margin:0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h1 id="name">Mantrio</h1>
+<button type="button" id="phone" aria-pressed="false">Phone</button>
+<button type="button" id="computer" aria-pressed="true">Computer</button>
+<button type="button" id="open">Open the draft</button>
+</header>
+<main tabindex="0" aria-label="Draft of the page"><p id="say" role="status">The draft is coming…</p><div id="page" hidden></div></main>
+<script>
+(function(){
+var n=0,later=0,wait={},data=null,html='',size='computer',$=function(i){return document.getElementById(i)};
+function send(m){window.parent.postMessage(Object.assign({jsonrpc:'2.0'},m),'*')}
+function ask(method,params){return new Promise(function(ok,no){var id=++n;wait[id]=[ok,no];send({id:id,method:method,params:params||{}})})}
+function say(t){$('say').textContent=t;$('say').hidden=!t;$('page').hidden=!!t}
+function draw(){
+if(!html)return;
+var w=size==='phone'?390:1280,room=document.querySelector('main').clientWidth,k=Math.min(1,room/w),box=$('page'),f=document.createElement('iframe');
+f.title='Draft of the page';f.setAttribute('sandbox','allow-same-origin');f.style.width=w+'px';f.style.height='900px';f.style.transform='scale('+k+')';
+box.style.width=w*k+'px';box.textContent='';box.append(f);
+f.onload=function(){var d=f.contentDocument,h=2400;try{h=Math.min(12000,d.documentElement.scrollHeight);d.addEventListener('click',function(e){e.preventDefault()},true)}catch(x){}f.style.height=h+'px';box.style.height=h*k+'px'};
+f.srcdoc=html;
+$('phone').setAttribute('aria-pressed',size==='phone');$('computer').setAttribute('aria-pressed',size!=='phone');
+}
+function load(d){
+if(!d||!d.website)return;
+data=d;$('name').textContent=d.title+' ';var s=document.createElement('small');s.textContent=(d.name||'')+', '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('name').append(s);
+var all='';
+(function next(part){
+ask('tools/call',{name:'page_html',arguments:{website:d.website,page:d.page,part:part}}).then(function(r){
+var c=r&&r.structuredContent;
+if(!c||!c.html)return say(r&&r.content&&r.content[0]&&r.content[0].text||'The draft cannot be shown here. Open it with the button.');
+all+=c.html;if(part<c.parts)return next(part+1);
+html=all;say('');draw();
+},function(){say('The draft cannot be shown here. Open it with the button.')});
+})(1);
+}
+function look(c){if(!c)return;if(c.theme)document.documentElement.dataset.theme=c.theme;document.documentElement.classList.toggle('full',c.displayMode==='fullscreen')}
+window.addEventListener('message',function(e){
+var m=e.data;if(e.source!==window.parent||!m||m.jsonrpc!=='2.0')return;
+if(m.id!==undefined&&!m.method){var w=wait[m.id];delete wait[m.id];if(w)m.error?w[1](m.error):w[0](m.result);return}
+if(m.method==='ui/notifications/tool-result')load(m.params&&m.params.structuredContent);
+else if(m.method==='ui/notifications/host-context-changed'){look(m.params);draw()}
+else if(m.method==='ui/resource-teardown'||m.method==='ping')send({id:m.id,result:{}});
+});
+['phone','computer'].forEach(function(s){$(s).onclick=function(){size=s;draw()}});
+$('open').onclick=function(){if(data&&data.link)ask('ui/open-link',{url:data.link}).catch(function(){say('Your app does not open links from here. Ask it for the link.')})};
+if(window.innerWidth<520){size='phone'}
+window.addEventListener('resize',function(){clearTimeout(later);later=setTimeout(draw,150)});
+ask('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'Mantrio',version:'1.0.0'},clientInfo:{name:'Mantrio',version:'1.0.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}}).then(function(r){look(r&&r.hostContext);send({method:'ui/notifications/initialized',params:{}});send({method:'ui/notifications/size-changed',params:{width:document.documentElement.scrollWidth,height:580}})});
+})();
+</script>
+</body>
+</html>

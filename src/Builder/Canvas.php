@@ -9,6 +9,7 @@
 
 namespace Mantrio\Builder;
 
+use Mantrio\Core\Bidi;
 use Mantrio\Core\Settings;
 use Mantrio\Themes\Registry;
 
@@ -34,6 +35,7 @@ final class Canvas {
 		add_filter( 'template_include', array( __CLASS__, 'template' ), 90 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
+		add_filter( 'the_content', array( __CLASS__, 'in_order' ), 999 );
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ), 5 );
 		add_action( 'wp_head', array( Meta::class, 'head' ), 1 );
 		Meta::hooks();
@@ -46,6 +48,16 @@ final class Canvas {
 			}
 		);
 		add_filter( 'render_block_core/post-content', array( __CLASS__, 'in_a_list' ), 10, 3 );
+	}
+
+	/**
+	 * Hours, phone numbers and the like keep their order next to Arabic and Hebrew.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	public static function in_order( $html ) {
+		return ! is_feed() && self::is_canvas() ? Bidi::fix( $html ) : $html;
 	}
 
 	/**

@@ -16,6 +16,7 @@ const pageCss = `
 [data-mantrio-field]:hover{outline:2px solid rgba(31,163,119,.55);outline-offset:3px}
 [data-mantrio-field]:focus{outline:2px solid #1fa377;outline-offset:3px}
 [data-mantrio-missing],[data-mantrio-nowhere]{opacity:.72;border-bottom:1.5px dashed currentColor}
+[data-mantrio-fact=phone]{white-space:nowrap}
 .mantrio-slot a{cursor:default}
 .mantrio-slot .mantrio-whole .wp-block-button__link::after{content:none!important}
 .mantrio-slot .wp-block-column:empty{min-height:130px;border-radius:12px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 25%,transparent)}
@@ -416,7 +417,7 @@ export class Canvas {
 	}
 
 	rect( el ) {
-		el = el.dataset.mantrioSection === 'announce' ? el.querySelector( '.mantrio-announce' ) || el : el;
+		el = ( [ 'announce', 'bar' ].includes( el.dataset.mantrioSection ) && el.querySelector( '.mantrio-announce,.mantrio-reach' ) ) || el;
 		const r = el.getBoundingClientRect();
 		const h = this.host.getBoundingClientRect();
 		return { top: r.top - h.top, left: r.left - h.left, width: r.width, height: r.height };

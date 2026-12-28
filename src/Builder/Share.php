@@ -39,20 +39,22 @@ final class Share {
 	}
 
 	/**
-	 * The only route for people without an account. The secret of the link is the permission.
+	 * The only routes for people without an account. The secret of the link is the permission.
 	 */
 	public static function register() {
-		register_rest_route(
-			Api::SPACE,
-			'/note',
-			array(
-				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'take' ),
-				'permission_callback' => static function ( $request ) {
-					return self::site( $request['link'] ) ? true : self::gone();
-				},
-			)
-		);
+		foreach ( array( '/note' => 'take', '/answer' => 'answer' ) as $path => $method ) {
+			register_rest_route(
+				Api::SPACE,
+				$path,
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, $method ),
+					'permission_callback' => static function ( $request ) {
+						return self::site( $request['link'] ) ? true : self::gone();
+					},
+				)
+			);
+		}
 	}
 
 	/**
@@ -71,7 +73,7 @@ final class Share {
 	private static function data( $id ) {
 		$data = get_option( self::OPTION . $id );
 
-		return array_merge( array( 'key' => '', 'until' => 0, 'days' => 30, 'mail' => 0, 'notes' => array() ), is_array( $data ) ? $data : array() );
+		return array_merge( array( 'key' => '', 'until' => 0, 'days' => 30, 'mail' => 0, 'notes' => array(), 'answer' => null ), is_array( $data ) ? $data : array() );
 	}
 
 	/**
@@ -119,7 +121,15 @@ final class Share {
 	 * @return array
 	 */
 	public static function open( $link ) {
-		$site = self::site( $link );
+		/**
+		 * Filters the website a link shows: an add-on may have links of its own, for example to a version that was approved.
+		 * They show the pages, without the bar for notes.
+		 *
+		 * @param array|null $site
+		 * @param string     $link
+		 */
+		$other = apply_filters( 'mantrio_share_site', null, $link );
+		$site  = is_array( $other ) ? $other : self::site( $link );
 
 		if ( ! $site ) {
 			nocache_headers();
@@ -133,7 +143,9 @@ final class Share {
 			// The address holds the secret; other sites only learn the domain.
 			header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 		}
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 99 );
+		if ( ! is_array( $other ) ) {
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 99 );
+		}
 
 		return $site;
 	}
@@ -178,6 +190,16 @@ final class Share {
 					'name'  => Sites::facts( $site )['name'],
 					'pages' => $pages,
 					'here'  => Preview::page_id(),
+					'good'  => rest_url( Api::SPACE . '/answer' ),
+					'rev'   => (int) $site['rev'],
+					'said'  => self::said( $site ),
+					'asks'  => self::asks( $site ),
+					/**
+					 * Filters whose bar it is: name, logo (address of a picture), color and on, the colour of words on it.
+					 *
+					 * @param string[] $look
+					 */
+					'look'  => (object) apply_filters( 'mantrio_share_look', array() ),
 					'notes' => array_values(
 						array_map(
 							array( __CLASS__, 'public_note' ),
@@ -207,6 +229,11 @@ final class Share {
 						'failed'  => __( 'The note could not be sent. Try again in a moment.', 'mantrabrain-starter-sites' ),
 						'notes'   => __( 'Notes on this page', 'mantrabrain-starter-sites' ),
 						'seen'    => __( 'Everybody with this link can read the notes.', 'mantrabrain-starter-sites' ),
+						'good'    => __( 'Looks good', 'mantrabrain-starter-sites' ),
+						'yes'     => __( 'The website is fine like this', 'mantrabrain-starter-sites' ),
+						'about'   => __( 'You mean the whole website as you see it now, with all its pages. Whoever makes it gets your answer at once. If something should be different, leave a note instead.', 'mantrabrain-starter-sites' ),
+						'agree'   => __( 'Say that it is fine', 'mantrabrain-starter-sites' ),
+						'agreed'  => __( 'Thank you. Your answer has arrived.', 'mantrabrain-starter-sites' ),
 						'form'    => __( 'This is a draft. Forms work once the website is live.', 'mantrabrain-starter-sites' ),
 					),
 				),
@@ -222,6 +249,140 @@ final class Share {
 	 */
 	private static function public_note( $note ) {
 		return array_intersect_key( $note, array( 'id' => 1, 'page' => 1, 'section' => 1, 'name' => 1, 'text' => 1 ) );
+	}
+
+	/**
+	 * Who has said that the website is fine, if it still is what they have seen.
+	 *
+	 * @param array $site
+	 * @return string
+	 */
+	private static function said( $site ) {
+		$answer = self::data( $site['id'] )['answer'];
+
+		return $answer && $answer['rev'] === (int) $site['rev']
+			/* translators: 1: name of a person, 2: date */
+			? sprintf( __( '%1$s said on %2$s that the website is fine like this.', 'mantrabrain-starter-sites' ), $answer['name'], wp_date( get_option( 'date_format' ), $answer['time'] ) )
+			: '';
+	}
+
+	/**
+	 * What somebody is asked for beside the name.
+	 *
+	 * @param array $site
+	 * @return array[]
+	 */
+	private static function asks( $site ) {
+		/**
+		 * Filters what somebody is asked for when they say that a website is fine: rows of id, label, type (text, email or
+		 * check) and need. The answers come with mantrio_share_answer.
+		 *
+		 * @param array[] $asks
+		 * @param array   $site
+		 */
+		return array_values( (array) apply_filters( 'mantrio_share_asks', array(), $site ) );
+	}
+
+	/**
+	 * Not too much from one address on the network.
+	 *
+	 * @return true|\WP_Error
+	 */
+	private static function may_write() {
+		$who   = 'mantrio_note_' . substr( wp_hash( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ), 0, 20 );
+		$times = (int) get_transient( $who );
+
+		if ( $times >= 20 ) {
+			return new \WP_Error( 'share_many', __( 'These are many notes in a short time. Go on in a few minutes.', 'mantrabrain-starter-sites' ), array( 'status' => 429 ) );
+		}
+		set_transient( $who, $times + 1, 10 * MINUTE_IN_SECONDS );
+
+		return true;
+	}
+
+	/**
+	 * Somebody with the link says that the website is fine.
+	 *
+	 * @param \WP_REST_Request $request
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function answer( $request ) {
+		$site = self::site( $request['link'] );
+		$name = is_string( $request['name'] ) ? trim( mb_substr( Text::line( $request['name'] ), 0, 60 ) ) : '';
+
+		if ( ! $site ) {
+			return self::gone();
+		}
+		if ( '' === $name ) {
+			return new \WP_Error( 'share_name', __( 'Write your name first.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
+		}
+		// They mean what they have seen, and not what somebody has saved since.
+		if ( (int) $request['rev'] !== (int) $site['rev'] ) {
+			return new \WP_Error( 'share_changed', __( 'The website has changed since you opened it. Load the page again and take another look.', 'mantrabrain-starter-sites' ), array( 'status' => 409 ) );
+		}
+
+		$may = self::may_write();
+
+		if ( is_wp_error( $may ) ) {
+			return $may;
+		}
+
+		$more = array();
+		foreach ( self::asks( $site ) as $ask ) {
+			$value = isset( $request['more'][ $ask['id'] ] ) && is_scalar( $request['more'][ $ask['id'] ] ) ? trim( mb_substr( Text::line( (string) $request['more'][ $ask['id'] ] ), 0, 200 ) ) : '';
+
+			if ( ! empty( $ask['need'] ) && ( '' === $value || ( 'email' === $ask['type'] && ! is_email( $value ) ) ) ) {
+				/* translators: %s: what is asked for, for example Your email */
+				return new \WP_Error( 'share_ask', sprintf( __( 'Please look at this again: %s', 'mantrabrain-starter-sites' ), $ask['label'] ), array( 'status' => 400 ) );
+			}
+			$more[ $ask['id'] ] = $value;
+		}
+
+		$answer = array( 'name' => $name, 'time' => time(), 'rev' => (int) $site['rev'] );
+		$open   = count( wp_list_filter( self::data( $site['id'] )['notes'], array( 'done' => false ) ) );
+
+		/**
+		 * Filters the answer before it is kept. An error keeps it from being taken.
+		 *
+		 * @param array|\WP_Error $answer name, time, rev.
+		 * @param array           $site   The website as it was seen.
+		 * @param string[]        $more   What was asked for beside the name.
+		 */
+		$answer = apply_filters( 'mantrio_share_answer', $answer, $site, $more );
+
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		$data = self::change(
+			$site['id'],
+			static function ( $data ) use ( $answer ) {
+				$data['answer'] = $answer;
+
+				return $data;
+			}
+		);
+
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
+
+		$user = $data['mail'] ? get_userdata( (int) $data['mail'] ) : null;
+
+		if ( $user && user_can( $user, 'edit_pages' ) ) {
+			wp_mail(
+				$user->user_email,
+				/* translators: 1: name of a person, 2: name of a website */
+				sprintf( __( '%1$s says that "%2$s" is fine', 'mantrabrain-starter-sites' ), $name, $site['title'] ),
+				/* translators: 1: name of a person, 2: name of a website */
+				sprintf( __( '%1$s has looked at "%2$s" with your link and says that it is fine like this.', 'mantrabrain-starter-sites' ), $name, $site['title'] ) . "\n"
+				/* translators: %d: number */
+				. ( $open ? sprintf( _n( '%d note is still open.', '%d notes are still open.', $open, 'mantrabrain-starter-sites' ), $open ) . "\n" : '' )
+				. "\n--\n" . mantrio_url( 'studio/' . $site['id'] )
+			);
+		}
+
+		return rest_ensure_response( array( 'said' => self::said( $site ) ) );
 	}
 
 	/**
@@ -242,13 +403,11 @@ final class Share {
 			return new \WP_Error( 'share_empty', __( 'Write a few words first.', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 		}
 
-		$who   = 'mantrio_note_' . substr( wp_hash( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ), 0, 20 );
-		$times = (int) get_transient( $who );
+		$may = self::may_write();
 
-		if ( $times >= 20 ) {
-			return new \WP_Error( 'share_many', __( 'These are many notes in a short time. Go on in a few minutes.', 'mantrabrain-starter-sites' ), array( 'status' => 429 ) );
+		if ( is_wp_error( $may ) ) {
+			return $may;
 		}
-		set_transient( $who, $times + 1, 10 * MINUTE_IN_SECONDS );
 
 		$page = current( wp_list_filter( $site['pages'], array( 'id' => is_string( $request['page'] ) ? $request['page'] : '' ) ) );
 		$page = $page ? $page : $site['pages'][0];
@@ -314,13 +473,20 @@ final class Share {
 	public static function for_screen( $id ) {
 		$data = self::data( $id );
 		$on   = $data['key'] && $data['until'] > time();
+		$site = $data['answer'] ? Sites::get( $id ) : null;
 
 		return array(
 			'on'    => $on,
 			'url'   => $on ? self::address( $id . '.' . $data['key'] ) : '',
 			'until' => $on ? wp_date( get_option( 'date_format' ), $data['until'] ) : '',
+			'day'   => $on ? wp_date( 'Y-m-d', $data['until'] ) : '',
 			'days'  => $data['days'],
 			'mail'  => (bool) $data['mail'],
+			'answer' => $site ? array(
+				'name'    => $data['answer']['name'],
+				'date'    => wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $data['answer']['time'] ),
+				'changed' => $data['answer']['rev'] !== (int) $site['rev'],
+			) : null,
 			'notes' => array_map(
 				static function ( $note ) {
 					/* translators: %s: time such as "5 minutes" */
@@ -335,7 +501,7 @@ final class Share {
 	 * What the studio does with the link and the notes.
 	 *
 	 * @param string $id
-	 * @param array  $input do: on, renew, off, days, mail, done, open or remove.
+	 * @param array  $input do: on, renew, off, days, mail, done, open, remove or forget (the answer).
 	 * @return array
 	 */
 	public static function act( $id, $input ) {
@@ -374,6 +540,10 @@ final class Share {
 						foreach ( $data['notes'] as $i => $row ) {
 							$data['notes'][ $i ]['done'] = $row['id'] === $note ? 'done' === $do : $row['done'];
 						}
+						break;
+
+					case 'forget':
+						$data['answer'] = null;
 						break;
 
 					case 'remove':

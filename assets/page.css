@@ -50,7 +50,6 @@ body .is-layout-flex{display:flex}.is-layout-flex{flex-wrap:wrap;align-items:cen
 @media (max-width:600px){.mantrio-page{padding-inline:20px}}
 /* A phone number reads from left to right in every language. */
 [dir=rtl] a[href^="tel:"]{display:inline-block;direction:ltr}
-[dir=rtl] .mantrio-section :is(ul,ol)[style*=padding-left]{padding-left:0!important;padding-right:20px!important}
 /* Browsers print without backgrounds, and white words on nothing cannot be read. */
 @media print{.mantrio-section{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mantrio-section :is(img,.wp-block-buttons){break-inside:avoid}}
 /* Nothing to show for this visitor: the title alone would look broken. */

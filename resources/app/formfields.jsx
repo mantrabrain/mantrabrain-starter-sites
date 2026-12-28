@@ -1,7 +1,8 @@
 /* Fields for forms and announcements: which ones are shown, and the kinds of fields only they have. */
 import { useState } from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf, boot, sectionBySlug, clone } from './core.js';
-import { Dialog, Field, Icon, Select, Notice, Button, cx } from './ui.jsx';
+import { Dialog, Field, Icon, Select, Notice, Button, Text, cx } from './ui.jsx';
 
 const pickKinds = [ 'select', 'radio', 'checks' ];
 const meets = ( rule, data ) => ( Array.isArray( rule ) ? data[ rule[ 0 ] ] === rule[ 1 ] : !! data[ rule ] );
@@ -18,12 +19,20 @@ export const Group = ( { name, children } ) => {
 	</div>;
 };
 
+/* A field an add-on draws itself: "ui" says which one. */
+const ownField = ( field ) => ( field.ui ? applyFilters( 'mantrio.field', null, field.ui ) : null );
+
 /* A field of a kind only forms and announcements have; null for every other one. */
-export const OwnField = ( { field, label, value, doc, data, onChange, onMany } ) => {
+export const OwnField = ( { field, label, value, doc, data, onChange, onMany, list } ) => {
+	const Own = ownField( field );
+	if ( Own ) {
+		return <Own field={ field } label={ label } value={ value } doc={ doc } data={ data } list={ list } onChange={ onChange } onMany={ onMany } />;
+	}
 	if ( field.type === 'kind' ) {
 		return <>
 			<Select label={ __( 'Kind of answer', 'mantrabrain-starter-sites' ) } value={ value } options={ field.choices.filter( ( k ) => boot.kinds[ k ] || k === value ).map( ( k ) => [ k, boot.kinds[ k ] || k ] ) } onChange={ ( kind ) => onMany( { kind, ...( pickKinds.includes( kind ) && ! data.options ? { options: __( 'First answer<br>Second answer', 'mantrabrain-starter-sites' ) } : {} ) } ) } />
 			{ value === 'consent' && boot.messages && <p className="mantrio-muted">{ boot.messages.policy ? __( 'A link to your privacy page stands below it.', 'mantrabrain-starter-sites' ) : __( 'Choose your privacy page in WordPress under Settings, Privacy. Then a link to it stands below.', 'mantrabrain-starter-sites' ) }</p> }
+			{ value === 'publish' && <p className="mantrio-muted">{ __( 'Only a review with this box ticked can be shown on the website. Better do not require it, so that people are free to choose.', 'mantrabrain-starter-sites' ) }</p> }
 			{ value === 'file' && <p className="mantrio-muted">{ __( 'PDF, photos, Word, OpenDocument and text. Files are kept locked, only you can open them under Messages, and they are deleted with the message.', 'mantrabrain-starter-sites' ) }</p> }
 		</>;
 	}
@@ -38,6 +47,12 @@ export const OwnField = ( { field, label, value, doc, data, onChange, onMany } )
 	if ( field.type === 'day' ) {
 		return <Field label={ label } help={ field.help }>{ ( a ) => <input type="date" { ...a } value={ value || '' } onChange={ ( e ) => onChange( e.target.value, 'text' ) } /> }</Field>;
 	}
+	if ( field.type === 'review' ) {
+		return value ? <p className="mantrio-muted">{ __( 'A customer has sent this review with your form. You may shorten it, but do not change what it says.', 'mantrabrain-starter-sites' ) }</p> : null;
+	}
+	if ( field.type === 'address' && field.plain ) {
+		return <Text type="url" label={ label } value={ value || '' } placeholder="https://" help={ field.help } onChange={ ( v ) => onChange( v, 'text' ) } />;
+	}
 	if ( field.type === 'pages' ) {
 		const list = value || [];
 		return <fieldset className="mantrio-roles"><legend>{ label }</legend>
@@ -50,11 +65,11 @@ export const OwnField = ( { field, label, value, doc, data, onChange, onMany } )
 		return <Select label={ label } value={ now ? 'page:' + now.id : '' } onChange={ onChange } options={ [ [ '', __( 'The text of thanks', 'mantrabrain-starter-sites' ) ], ...doc.pages.map( ( p ) => [ 'page:' + p.id, sprintf( /* translators: %s: title of a page */ __( 'Page: %s', 'mantrabrain-starter-sites' ), p.title ) ] ) ] } />;
 	}
 	if ( field.type === 'choice' && field.list ) {
-		return <Select label={ label } value={ value } onChange={ onChange } options={ field.choices.map( ( c ) => [ c, boot.labels[ c ] || c ] ) } />;
+		return <Select label={ label } value={ value } onChange={ onChange } options={ field.choices.map( ( c ) => [ c, field.names?.[ c ] || boot.labels[ c ] || c ] ) } />;
 	}
 	return null;
 };
-export const isOwn = ( field ) => [ 'kind', 'amount', 'day', 'pages' ].includes( field.type ) || field.only === 'pages' || ( field.type === 'choice' && !! field.list );
+export const isOwn = ( field ) => !! ownField( field ) || [ 'kind', 'amount', 'day', 'pages', 'review' ].includes( field.type ) || !! field.plain || field.only === 'pages' || ( field.type === 'choice' && !! field.list );
 
 /* Ready forms. onPick gets everything a form consists of. */
 export const FormStarts = ( { onPick } ) => {

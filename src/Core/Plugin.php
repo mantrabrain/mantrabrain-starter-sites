@@ -51,14 +51,22 @@ final class Plugin {
 			'lists'    => \Mantrio\Lists\Lists::class,
 			'forms'    => \Mantrio\Forms\Form::class,
 			'messages' => \Mantrio\Forms\Messages::class,
+			'reviews'  => \Mantrio\Forms\Reviews::class,
 			'news'     => \Mantrio\Forms\Newsletter::class,
 			'hook'     => \Mantrio\Forms\Hook::class,
 			'canvas'   => \Mantrio\Builder\Canvas::class,
 			'frame'    => \Mantrio\Builder\Frame::class,
 			'menu'     => \Mantrio\Builder\Menu::class,
 			'announce' => \Mantrio\Builder\Announce::class,
+			'bar'      => \Mantrio\Builder\Bar::class,
+			'language' => \Mantrio\Builder\Language::class,
+			'spoken'   => \Mantrio\Builder\Spoken::class,
 			'preview'  => \Mantrio\Builder\Preview::class,
 			'share'    => \Mantrio\Builder\Share::class,
+			'save'     => \Mantrio\Carry\Save::class,
+			'room'     => \Mantrio\Carry\Room::class,
+			'address'  => \Mantrio\Builder\Addresses::class,
+			'sign'     => \Mantrio\Builder\Sign::class,
 			'design'   => \Mantrio\Design\Styles::class,
 			'when'     => \Mantrio\Design\When::class,
 			'needs'    => \Mantrio\Design\Needs::class,
@@ -72,6 +80,8 @@ final class Plugin {
 			'stories'  => \Mantrio\News\Stories::class,
 			'rest'     => \Mantrio\Rest\Api::class,
 			'tools'    => \Mantrio\Rest\Tools::class,
+			'files'    => \Mantrio\Rest\Files::class,
+			'agent'    => \Mantrio\Agent\Agent::class,
 		);
 
 		/**
@@ -110,6 +120,7 @@ final class Plugin {
 		wp_clear_scheduled_hook( \Mantrio\Import\Job::CRON );
 		wp_clear_scheduled_hook( \Mantrio\Forms\Messages::CRON );
 		wp_unschedule_hook( \Mantrio\Design\When::EVENT );
+		wp_unschedule_hook( \Mantrio\Carry\Room::EVENT );
 		wp_unschedule_hook( \Mantrio\Forms\Newsletter::RETRY );
 		wp_unschedule_hook( \Mantrio\Forms\Hook::RETRY );
 		wp_clear_scheduled_hook( \Mantrio\Lists\Index::CRON );

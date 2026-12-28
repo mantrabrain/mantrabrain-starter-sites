@@ -39,6 +39,7 @@ final class Settings {
 			'fact_email'        => array( 'email', '' ),
 			'fact_address'      => array( 'lines', '' ),
 			'fact_hours'        => array( 'lines', '' ),
+			'fact_opening'      => array( 'opening', null ),
 			// AI.
 			'ai_provider'       => array( 'key', '' ),
 			'ai_model'          => array( 'map', array() ),
@@ -337,6 +338,9 @@ final class Settings {
 				$roles = array_values( array_intersect( array_map( 'sanitize_key', (array) $value ), array_keys( wp_roles()->roles ) ) );
 				// The administrator cannot be locked out.
 				return array_values( array_unique( array_merge( array( 'administrator' ), $roles ) ) );
+
+			case 'opening':
+				return \Mantrio\Builder\Hours::clean( $value );
 
 			case 'lines':
 				return mb_substr( Text::lines( $value ), 0, 300 );

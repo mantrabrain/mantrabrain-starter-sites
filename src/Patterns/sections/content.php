@@ -31,6 +31,71 @@ $reasons = array(
 	array( 'Help afterwards', 'When something comes up later, you know whom to call.' ),
 );
 
+// The first letters of a name. "Dr" and "Prof" are no names.
+$letters = static function ( $name ) {
+	$plain = trim( preg_replace( '/\{\{.*?\}\}|[^\p{L}\p{M}\p{N}\s.-]+/u', '', wp_strip_all_tags( $name ) ) );
+	$words = array_values(
+		array_filter(
+			preg_split( '/[\s.]+/u', $plain ),
+			static function ( $word ) {
+				return '' !== trim( $word, '-' ) && ! preg_match( '/^(?:dr|dra|prof|professor|doctor|doktor|mr|mrs|ms|miss|mx|sir|herr|frau|hr|fr|mme|mlle|sr|sra|srta|dott|dipl|ing|med|dent|vet|jur|phd|msc|bsc|mba|rn|md|dds|د|أ|م)$/iu', $word );
+			}
+		)
+	);
+	$words = 1 < count( $words ) ? array( $words[0], end( $words ) ) : $words;
+
+	return implode(
+		'',
+		array_map(
+			static function ( $word ) {
+				return mb_strtoupper( mb_substr( ltrim( $word, '-' ), 0, 1 ) );
+			},
+			$words
+		)
+	);
+};
+
+// People on a website with rhythm: without photos a list with large names, else photos, and a quiet ground where one is missing.
+$people = static function ( $items, $t ) use ( $letters ) {
+	$photos = array_filter( array_column( $items, 'photo' ) );
+	$boxes  = array();
+	$rows   = '';
+	// Two wide photos would be too high as squares.
+	$ratio  = 4 < count( $items ) && count( $items ) % 3 ? '4/3' : '1/1';
+
+	foreach ( $items as $item ) {
+		if ( ! $photos ) {
+			$rows .= Blocks::columns(
+				array(
+					array( $t->title( $item['name'], 'name', 3, false, '2px' ) . $t->text( $item['role'], 'm', false, '0', 'accent' ), array( 'width' => '46%' ) ),
+					array( $t->text( $item['text'], 'l' ), array( 'width' => '54%' ) ),
+				),
+				array(
+					'className' => 'mantrio-near',
+					'style'     => array(
+						'spacing' => array( 'padding' => array( 'top' => '26px', 'bottom' => '26px' ), 'margin' => array( 'top' => '0', 'bottom' => '0' ) ),
+						'border'  => array( 'top' => array( 'color' => $t->color['line'], 'width' => '1px', 'style' => 'solid' ) ),
+					),
+				)
+			);
+			continue;
+		}
+
+		$mark  = $letters( $item['name'] );
+		$photo = $item['photo'] ? Blocks::image( $item['photo'], $ratio, $t->radius() ) : Blocks::group(
+			'' === $mark ? '' : Blocks::paragraph( $mark, array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '0', 'bottom' => '0' ) ), 'color' => array( 'text' => $t->color['text'] ), 'typography' => array( 'fontSize' => 'clamp(40px,4.4vw,56px)', 'fontWeight' => '300', 'lineHeight' => '1' ) ) ) ),
+			array(
+				'className' => 'mantrio-tile' . ( '4/3' === $ratio ? ' is-flat' : '' ),
+				'style'     => array( 'color' => array( 'background' => $t->color['card'] ), 'border' => array( 'radius' => $t->radius() ), 'dimensions' => array( 'minHeight' => '200px' ) ),
+			)
+		);
+
+		$boxes[] = $photo . Blocks::group( $t->title( $item['name'], 's', 3, false, '2px' ) . $t->text( $item['role'], 's', false, '10px', 'accent' ) . $t->text( $item['text'], 's' ), array( 'style' => array( 'spacing' => array( 'padding' => array( 'top' => '16px' ) ) ) ) );
+	}
+
+	return $photos ? Blocks::grid( $boxes, 4 === count( $boxes ) ? 4 : 3 ) : $rows;
+};
+
 return array(
 	'about-split'       => array(
 		'title'       => __( 'Story next to a photo', 'mantrabrain-starter-sites' ),
@@ -209,7 +274,7 @@ return array(
 		'render'      => static function ( $d, $t ) {
 			$steps = array();
 			foreach ( $d['items'] as $i => $item ) {
-				$steps[] = $t->badge( (string) ( $i + 1 ) ) . $t->title( $item['title'], 'm', 3 ) . $t->text( $item['text'] );
+				$steps[] = ( isset( Blocks::$rules['steps'] ) ? $t->step( $i + 1 ) : $t->badge( (string) ( $i + 1 ) ) ) . $t->title( $item['title'], 'm', 3 ) . $t->text( $item['text'] );
 			}
 
 			return $t->section( $t->intro( $d ) . Blocks::grid( $steps, 4 === count( $steps ) ? 4 : 3 ) );
@@ -273,10 +338,14 @@ return array(
 				),
 			)
 		),
-		'render'      => static function ( $d, $t ) {
+		'render'      => static function ( $d, $t ) use ( $people ) {
+			if ( isset( Blocks::$rules['steps'] ) ) {
+				return $t->section( $t->intro( $d ) . $people( $d['items'], $t ) );
+			}
+
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$plain   = trim( preg_replace( '/\{\{.*?\}\}/', '', wp_strip_all_tags( $item['name'] ) ) );
+				$plain   = trim( preg_replace( '/\{\{.*?\}\}|[^\p{L}\p{M}\p{N}\s]+/u', '', wp_strip_all_tags( $item['name'] ) ) );
 				$letters = implode(
 					'',
 					array_map(

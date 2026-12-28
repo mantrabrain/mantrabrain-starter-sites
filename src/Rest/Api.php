@@ -84,16 +84,19 @@ final class Api {
 			array( 'GET', '/sites/' . $id . '/share', 'share_get', 'build' ),
 			array( 'POST', '/sites/' . $id . '/share', 'share_act', 'build' ),
 			array( 'POST', '/render', 'render', 'build' ),
+			array( 'POST', '/menu', 'menu', 'build' ),
 			array( 'POST', '/styles', 'styles', 'build' ),
 			array( 'POST', '/convert', 'convert', 'build' ),
 			array( 'GET', '/patterns', 'patterns', 'build' ),
 			array( 'POST', '/blocks', 'blocks', 'build' ),
 			array( 'POST', '/settings', 'settings', 'manage' ),
 			array( 'POST', '/keys', 'keys', 'manage' ),
+			array( 'POST', '/language', 'language', 'manage' ),
 			array( 'GET', '/ai/models', 'ai_models', 'manage' ),
 			array( 'POST', '/forms/key', 'form_key', 'manage' ),
 			array( 'GET', '/forms/lists', 'form_lists', 'manage' ),
 			array( 'POST', '/forms/test', 'form_test', 'manage' ),
+			array( 'POST', '/forms/mail', 'form_mail', 'manage' ),
 			array( 'POST', '/read', 'read', 'build' ),
 			array( 'GET', '/move', 'move_pages', 'build' ),
 			array( 'POST', '/move', 'move', 'build' ),
@@ -459,8 +462,12 @@ final class Api {
 				return self::fail( Settings::not_stored() );
 			}
 		} else {
+			// The look may be that of the website visitors see, which can be an older one.
 			unset( $input['id'] );
-			$site = Sites::create( \Mantrio\News\Stories::dress( $input ) );
+			if ( isset( $input['styles'] ) && is_array( $input['styles'] ) ) {
+				unset( $input['styles']['rhythm'] );
+			}
+			$site = Sites::create( \Mantrio\News\Stories::dress( $input + array( 'auto_menu' => true ) ) );
 			if ( is_wp_error( $site ) ) {
 				return self::fail( $site );
 			}
@@ -555,7 +562,7 @@ final class Api {
 			Drafts::drop( $site['id'], self::window( $request ) );
 		}
 
-		return is_wp_error( $site ) ? self::fail( $site ) : self::answer( array( 'rev' => $site['rev'], 'updated' => $site['updated'] ) );
+		return is_wp_error( $site ) ? self::fail( $site ) : self::answer( array( 'rev' => $site['rev'], 'updated' => $site['updated'], 'withdrawn' => \Mantrio\Forms\Reviews::clean( (array) $input['site'] ) !== (array) $input['site'] ) );
 	}
 
 	public static function site_delete( $request ) {
@@ -671,6 +678,9 @@ final class Api {
 		if ( in_array( 'announce', $want, true ) ) {
 			$items[] = $site['announce'] ? $site['announce'] : array( 'id' => 'announce' );
 		}
+		if ( in_array( \Mantrio\Builder\Bar::PART, $want, true ) ) {
+			$items[] = array( 'id' => \Mantrio\Builder\Bar::PART );
+		}
 
 		add_filter( 'should_load_separate_core_block_assets', '__return_false' );
 
@@ -685,6 +695,13 @@ final class Api {
 	 */
 	private static function unsaved( $input ) {
 		return Sites::clean( isset( $input['site'] ) ? (array) $input['site'] : array(), array( 'id' => 'unsaved00' ) );
+	}
+
+	/**
+	 * The menu a website with one page gets by itself.
+	 */
+	public static function menu( $request ) {
+		return self::answer( array( 'rows' => \Mantrio\Builder\Menu::suggest( self::unsaved( (array) $request->get_json_params() ) ) ) );
 	}
 
 	public static function styles( $request ) {
@@ -786,6 +803,15 @@ final class Api {
 	}
 
 	/**
+	 * Installs a language of WordPress, so that visitors read its words.
+	 */
+	public static function language( $request ) {
+		$done = \Mantrio\Builder\Language::install( \Mantrio\Builder\Language::clean( $request['language'] ) );
+
+		return is_wp_error( $done ) ? self::fail( $done ) : self::answer( array( 'installed' => true ) );
+	}
+
+	/**
 	 * Sends a made up message to the address for other services.
 	 */
 	public static function form_test( $request ) {
@@ -793,6 +819,15 @@ final class Api {
 		$done = $url ? \Mantrio\Forms\Hook::test( $url ) : new \WP_Error( 'url', __( 'Enter a full address that starts with https://', 'mantrabrain-starter-sites' ), array( 'status' => 400 ) );
 
 		return is_wp_error( $done ) ? $done : self::answer( array( 'sent' => true ) );
+	}
+
+	/**
+	 * A mail to the address that gets the messages.
+	 */
+	public static function form_mail() {
+		$to = \Mantrio\Forms\Messages::test();
+
+		return is_wp_error( $to ) ? self::fail( $to ) : self::answer( array( 'to' => $to ) );
 	}
 
 	/**

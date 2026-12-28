@@ -4,7 +4,7 @@
  * and a window that a button opens.
  *
  * They need no script to say what they say, and nothing is loaded from others before a visitor asks for it. Without the
- * plugin the countdown shows its day and the map a link.
+ * plugin the countdown shows its day, the map a link and the video its photo with a link.
  *
  * @package Mantrio
  */
@@ -32,6 +32,7 @@ final class Extra {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_filter( 'render_block_core/group', array( __CLASS__, 'compare' ) );
 		add_filter( 'render_block_core/paragraph', array( __CLASS__, 'stars' ) );
+		add_filter( 'render_block_core/paragraph', array( \Mantrio\Patterns\Glue::class, 'mail' ) );
 	}
 
 	/**
@@ -56,6 +57,14 @@ final class Extra {
 				'icon'            => 'location-alt',
 				'example'         => array( 'attributes' => (object) array( 'address' => __( '12 Main Street, your town', 'mantrabrain-starter-sites' ), 'height' => 260 ) ),
 				'render_callback' => array( __CLASS__, 'map' ),
+			)
+		);
+		Group::block(
+			'video',
+			array(
+				'icon'            => 'video-alt3',
+				'example'         => array( 'attributes' => (object) array( 'url' => 'https://vimeo.com/1', 'title' => __( 'How we work', 'mantrabrain-starter-sites' ) ) ),
+				'render_callback' => array( __CLASS__, 'video' ),
 			)
 		);
 		Group::block(
@@ -283,6 +292,102 @@ final class Extra {
 			'<details style="--mantrio-high:' . $height . 'px"><summary><b>' . esc_html( $address ) . '</b><span class="is-shut">' . esc_html__( 'Show the map', 'mantrabrain-starter-sites' ) . '</span><span class="is-open">' . esc_html__( 'Hide the map', 'mantrabrain-starter-sites' ) . '</span><small>' . esc_html__( 'It is loaded from Google Maps.', 'mantrabrain-starter-sites' ) . '</small></summary><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="' . esc_attr( $title ) . '" src="' . esc_url( $src ) . '"></iframe></details>'
 			. '<p><a href="' . esc_url( self::map_url( $address ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get directions', 'mantrabrain-starter-sites' ) . '</a></p>',
 			array( 'class' => 'mantrio-map' )
+		);
+	}
+
+	/*
+	 * Video.
+	 */
+
+	/**
+	 * The player of YouTube or Vimeo for the address of a film, as people copy it from there.
+	 *
+	 * @param string $url
+	 * @return string[]|null Name of the service, address of the player that starts at once.
+	 */
+	public static function film( $url ) {
+		$url   = trim( (string) $url );
+		$host  = preg_replace( '/^(?:www|m|music)\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+		$path  = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+		$query = array();
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		$query = array_filter( $query, 'is_string' );
+		$parts = explode( '/', $path );
+
+		if ( in_array( $host, array( 'youtube.com', 'youtube-nocookie.com', 'youtu.be' ), true ) ) {
+			$id   = 'youtu.be' === $host ? $parts[0] : ( in_array( $parts[0], array( 'embed', 'shorts', 'live', 'v' ), true ) && isset( $parts[1] ) ? $parts[1] : ( isset( $query['v'] ) ? $query['v'] : '' ) );
+			$list = isset( $query['list'] ) && preg_match( '/^[\w-]+$/', $query['list'] ) ? $query['list'] : '';
+
+			if ( ! preg_match( '/^[\w-]{6,20}$/', $id ) || 'videoseries' === $id ) {
+				if ( ! $list ) {
+					return null;
+				}
+				$id = 'videoseries';
+			}
+
+			$when  = isset( $query['start'] ) ? $query['start'] : ( isset( $query['t'] ) ? $query['t'] : '' );
+			$start = preg_match( '/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/', $when, $m ) ? 3600 * (int) ( isset( $m[1] ) ? $m[1] : 0 ) + 60 * (int) ( isset( $m[2] ) ? $m[2] : 0 ) + (int) ( isset( $m[3] ) ? $m[3] : 0 ) : 0;
+
+			// The address without cookies until the film plays.
+			return array( 'YouTube', add_query_arg( array_filter( array( 'autoplay' => 1, 'rel' => '0', 'list' => $list, 'start' => $start ? $start : '' ), 'strlen' ), 'https://www.youtube-nocookie.com/embed/' . $id ) );
+		}
+
+		if ( in_array( $host, array( 'vimeo.com', 'player.vimeo.com' ), true ) && preg_match( '~^(?:video/|channels/[\w-]+/|groups/[\w-]+/videos/|(?:album|showcase)/\d+/video/)?(\d+)(?:/([0-9a-f]+))?$~', $path, $m ) ) {
+			$hash = isset( $m[2] ) ? $m[2] : ( isset( $query['h'] ) && preg_match( '/^[0-9a-f]+$/', $query['h'] ) ? $query['h'] : '' );
+
+			return array( 'Vimeo', add_query_arg( array_filter( array( 'autoplay' => 1, 'dnt' => 1, 'h' => $hash ) ), 'https://player.vimeo.com/video/' . $m[1] ) );
+		}
+
+		return null;
+	}
+
+	/**
+	 * A film behind a photo, or behind a plain dark ground.
+	 *
+	 * @param array  $a
+	 * @param string $content The photo as a block, and a link to the film for a page without the plugin.
+	 * @return string
+	 */
+	public static function video( $a, $content = '' ) {
+		$url   = isset( $a['url'] ) ? $a['url'] : '';
+		$title = isset( $a['title'] ) ? trim( wp_strip_all_tags( $a['title'] ) ) : '';
+		$film  = self::film( $url );
+		$photo = '';
+
+		if ( ! $url ) {
+			return '';
+		}
+
+		// Read as a browser reads it, and written anew: what an author has put into the picture must not become something else here.
+		$img = new \WP_HTML_Tag_Processor( $content );
+		$src = $img->next_tag( 'img' ) ? $img->get_attribute( 'src' ) : '';
+		if ( is_string( $src ) && '' !== $src ) {
+			// The title of the film says what it is; the photo only stands behind it.
+			$class = $img->get_attribute( 'class' );
+			$photo = '<img src="' . esc_url( $src ) . '" alt=""' . ( is_string( $class ) && '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>';
+		}
+
+		if ( ! $film && preg_match( '/\.(mp4|webm|ogv|mov|m4v)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
+			return self::wrap( '<video controls preload="none"' . ( $photo ? ' poster="' . esc_url( $src ) . '"' : '' ) . ( $title ? ' aria-label="' . esc_attr( $title ) . '"' : '' ) . ' src="' . esc_url( $url ) . '"></video>', array( 'class' => 'mantrio-video' ) );
+		}
+		if ( ! $film || is_feed() ) {
+			return $content;
+		}
+
+		$point = preg_match( '/\bmantrio-at-\d+-\d+\b/', $content, $m ) && $photo ? ' ' . $m[0] : '';
+
+		/* translators: %s: title of a film */
+		$name = $title ? sprintf( __( 'Video: %s', 'mantrabrain-starter-sites' ), $title ) : __( 'Video', 'mantrabrain-starter-sites' );
+		/* translators: %s: YouTube or Vimeo */
+		$from = sprintf( __( 'It is loaded from %s.', 'mantrabrain-starter-sites' ), $film[0] );
+
+		// A closed box loads no lazy frame. So no address of a visitor goes to the service before the click, and no script is needed.
+		return self::wrap(
+			'<details><summary class="' . ( $photo ? 'has-photo' : 'is-plain' ) . $point . '">' . $photo
+			. '<span class="mantrio-video__play">' . \Mantrio\Design\Classes::svg( 'play', 26, 'currentColor' ) . '</span>'
+			. '<b>' . ( $title ? '<span class="mantrio-video__do">' . esc_html__( 'Play the video:', 'mantrabrain-starter-sites' ) . ' </span>' . esc_html( $title ) : esc_html__( 'Play the video', 'mantrabrain-starter-sites' ) ) . '</b><small>' . esc_html( $from ) . '</small></summary>'
+			. '<iframe loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="' . esc_attr( $name ) . '" src="' . esc_url( $film[1] ) . '"></iframe></details>',
+			array( 'class' => 'mantrio-video' )
 		);
 	}
 
@@ -630,9 +735,10 @@ final class Extra {
 	 *
 	 * @param string $name
 	 * @param array  $attrs
+	 * @param string $inner Blocks inside of it.
 	 * @return string
 	 */
-	public static function markup( $name, $attrs ) {
+	public static function markup( $name, $attrs, $inner = '' ) {
 		$attrs = array_filter( $attrs );
 		$html  = '';
 
@@ -640,6 +746,8 @@ final class Extra {
 			$html = '<p>' . esc_html( $attrs['note'] ) . '</p>';
 		} elseif ( 'map' === $name && ! empty( $attrs['link'] ) ) {
 			$html = '<p><a href="' . esc_url( $attrs['link'] ) . '">' . esc_html( $attrs['address'] ) . '</a></p>';
+		} elseif ( 'video' === $name && ! empty( $attrs['url'] ) ) {
+			$html = ( $inner ? trim( $inner ) . "\n\n" : '' ) . '<p><a href="' . esc_url( $attrs['url'] ) . '">' . esc_html( empty( $attrs['title'] ) ? $attrs['url'] : $attrs['title'] ) . '</a></p>';
 		}
 
 		return '<!-- wp:mantrio/' . $name . ' ' . ( $attrs ? serialize_block_attributes( $attrs ) . ' ' : '' ) . ( $html ? "-->\n$html\n<!-- /wp:mantrio/$name -->\n\n" : "/-->\n\n" );

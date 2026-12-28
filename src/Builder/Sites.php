@@ -96,7 +96,7 @@ final class Sites {
 			'address' => (string) Settings::get( 'fact_address' ),
 			'hours'   => (string) Settings::get( 'fact_hours' ),
 			'shop'    => self::shop(),
-		);
+		) + ( Settings::get( 'fact_opening' ) ? array( 'opening' => Settings::get( 'fact_opening' ) ) : array() );
 	}
 
 	/**
@@ -139,7 +139,10 @@ final class Sites {
 			}
 		}
 
-		return $facts;
+		// Only once somebody has set the hours day by day. The free text stays beside it, for the way back.
+		$opening = Hours::clean( is_array( $input ) && isset( $input['opening'] ) ? $input['opening'] : null );
+
+		return $facts + ( $opening ? array( 'opening' => $opening ) : array() );
 	}
 
 	/**
@@ -160,7 +163,7 @@ final class Sites {
 			$facts['shop'] = self::shop();
 		}
 
-		return $facts;
+		return Hours::told( $facts );
 	}
 
 	/**
@@ -223,6 +226,17 @@ final class Sites {
 			'user'    => isset( $old['user'] ) ? $old['user'] : get_current_user_id(),
 		);
 
+		// Only when it is not that of WordPress.
+		$language = Language::clean( isset( $input['language'] ) ? $input['language'] : '' );
+		$site    += $language ? array( 'language' => $language ) : array();
+
+		// The buttons at the bottom of phones, once somebody has asked for them.
+		$bar   = Bar::clean( isset( $input[ Bar::PART ] ) ? $input[ Bar::PART ] : null );
+		$site += $bar ? array( Bar::PART => $bar ) : array();
+
+		// With one page only, the menu leads to its sections by itself. Websites from before do not have this.
+		$site += ! empty( $input['auto_menu'] ) && 'site' === $site['scope'] ? array( 'auto_menu' => true ) : array();
+
 		if ( '' === $site['title'] ) {
 			$site['title'] = $site['facts']['name'] ? $site['facts']['name'] : __( 'My website', 'mantrabrain-starter-sites' );
 		}
@@ -275,6 +289,8 @@ final class Sites {
 			) + Parts::choice( $row, $site['parts'] );
 			$home   = $home || $page['home'];
 			$known  = array();
+			$own    = Language::clean( isset( $row['language'] ) ? $row['language'] : '' );
+			$page  += $own ? array( 'language' => $own ) : array();
 
 			foreach ( array_slice( isset( $row['sections'] ) && is_array( $row['sections'] ) ? $row['sections'] : array(), 0, self::MOST_SECTIONS ) as $item ) {
 				$slug    = isset( $item['section'] ) ? sanitize_key( $item['section'] ) : '';
@@ -301,6 +317,18 @@ final class Sites {
 				if ( ! empty( $item['twin'] ) && is_string( $item['twin'] ) && preg_match( '/^[a-z0-9]{1,40}$/', $item['twin'] ) ) {
 					$new['twin'] = $item['twin'];
 					$own         = array_values( array_intersect( array_keys( $section['fields'] ), isset( $item['own'] ) && is_array( $item['own'] ) ? array_filter( $item['own'], 'is_string' ) : array() ) );
+
+					// A photo of its own has its own point that stays in view, too.
+					$own = array_values(
+						array_filter(
+							array_keys( $section['fields'] ),
+							static function ( $name ) use ( $own, $section ) {
+								$field = $section['fields'][ $name ];
+
+								return in_array( 'spot' === $field['type'] ? $field['of'] : $name, $own, true );
+							}
+						)
+					);
 
 					if ( $own ) {
 						$new['own'] = $own;
@@ -334,7 +362,8 @@ final class Sites {
 			$site['header']['data']['button_url'] = 'mailto:{email}';
 		}
 
-		return $site;
+		// An older copy, from an open window or a file, may still hold what a customer has taken back.
+		return Places::settle( \Mantrio\Forms\Reviews::clean( $site ), $old );
 	}
 
 	/**
@@ -366,7 +395,15 @@ final class Sites {
 			return $many;
 		}
 
+		// New websites have a rhythm, see Design\Rhythm. Whoever stores a copy of an older one says that it has none.
+		$input['styles'] = ( isset( $input['styles'] ) && is_array( $input['styles'] ) ? $input['styles'] : array() ) + array( 'rhythm' => 'steps' );
+
 		$site = self::keep_css( self::clean( $input ), array() );
+
+		// Whoever brings a header along has chosen its words.
+		if ( empty( $input['header'] ) ) {
+			$site = Language::greet( $site );
+		}
 
 		if ( ! self::write( $site ) ) {
 			return Settings::not_stored();
@@ -572,6 +609,7 @@ final class Sites {
 					Versions::forget( $id );
 					Drafts::forget( $id );
 					Share::forget( $id );
+					\Mantrio\Agent\Journal::forget( $id );
 				}
 			}
 		);
@@ -583,7 +621,8 @@ final class Sites {
 	 */
 	public static function duplicate( $site ) {
 		/* translators: %s: name of a website */
-		$site['title'] = sprintf( __( '%s (copy)', 'mantrabrain-starter-sites' ), $site['title'] );
+		$site['title']   = sprintf( __( '%s (copy)', 'mantrabrain-starter-sites' ), $site['title'] );
+		$site['styles'] += array( 'rhythm' => 'even' );
 
 		return self::create( $site );
 	}
@@ -614,10 +653,11 @@ final class Sites {
 				'type'   => $kit['type'],
 				'source' => $kit['id'],
 				'facts'  => $facts,
-				'styles' => $styles ? $styles : $kit['styles'],
+				'styles' => array( 'rhythm' => 'steps' ) + (array) ( $styles ? $styles : $kit['styles'] ),
 				'frame'  => isset( $kit['frame'] ) ? $kit['frame'] : 'own',
 				'header' => isset( $kit['header'] ) ? $kit['header'] : null,
 				'footer' => isset( $kit['footer'] ) ? $kit['footer'] : null,
+				'auto_menu' => true,
 				'pages'  => array_map(
 					static function ( $page ) {
 						foreach ( $page['sections'] as $i => $item ) {
@@ -654,7 +694,8 @@ final class Sites {
 		foreach ( $site['pages'] as $page ) {
 			foreach ( $page['sections'] as $item ) {
 				if ( 0 === strpos( $item['section'], 'contact' ) && ( ! $contact || ! $page['home'] ) ) {
-					$contact = 'page:' . $page['id'];
+					// On the front page itself a link to the page would lead nowhere.
+					$contact = $page['home'] && 'site' === $site['scope'] ? 'section:' . $item['id'] . '@' . $page['id'] : 'page:' . $page['id'];
 				}
 			}
 		}
@@ -668,6 +709,6 @@ final class Sites {
 			}
 		);
 
-		return $site;
+		return Places::settle( $site );
 	}
 }

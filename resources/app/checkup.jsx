@@ -5,6 +5,8 @@ import { Button, Dialog, Icon, Notice, Spinner, Text, toast } from './ui.jsx';
 import { isShown } from './formfields.jsx';
 import { weakColors } from './colors.js';
 import { allFrames, placeOfPart } from './parts.jsx';
+import { saidFacts } from './hours.jsx';
+import { placeIn } from './library.jsx';
 
 const MOST = { title: 60, text: 160 };
 
@@ -58,7 +60,7 @@ const useAlts = ( ids ) => {
 
 /* A few sentences of the page itself, as long as search results show them. */
 const describe = ( doc, page ) => {
-	const facts = { ...doc.facts, name: doc.facts.name || doc.title };
+	const facts = saidFacts( doc );
 	let text = '';
 	page.sections.filter( ( s ) => ! s.sample ).forEach( ( s ) => {
 		const own = toPlain( s.data.text || '' ).replace( /\{([a-z]+)\}/g, ( m, k ) => facts[ k ] || '' ).replace( /\s+/g, ' ' ).trim();
@@ -76,7 +78,19 @@ const describe = ( doc, page ) => {
 
 const names = ( list ) => list.map( ( p ) => p.title ).join( ', ' );
 
-export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
+/* Languages of the website and its pages in which visitors would read some words in English. */
+const unheard = ( doc ) => {
+	const { rows, by } = boot.languages;
+	const tags = by ? [] : [ doc.language, ...doc.pages.map( ( p ) => p.language ) ].filter( Boolean );
+	return [ ...new Set( tags ) ].map( ( tag ) => {
+		const row = rows.find( ( r ) => r[ 0 ] === tag ) || rows.find( ( r ) => r[ 0 ] === tag.split( '-' )[ 0 ] ) || [ tag, tag, false, false ];
+		return { tag, name: row[ 1 ], installed: row[ 2 ], heard: row[ 3 ] };
+	} ).filter( ( x ) => ! x.heard );
+};
+
+export const useTips = ( doc, { change, openPage, facts, look, photos, reload } ) => {
+	const [ , again ] = useState( 0 );
+
 	const found = useMemo( () => {
 		const used = new Set();
 		const linked = new Set();
@@ -85,7 +99,7 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 				used.add( value );
 			}
 			const to = field.type === 'url' && /^page:([^#]+)/.exec( value || '' );
-			const target = to && doc.pages.find( ( p ) => p.id === to[ 1 ] || p.slug === to[ 1 ] );
+			const target = to ? doc.pages.find( ( p ) => p.id === to[ 1 ] || p.slug === to[ 1 ] ) : field.type === 'url' && placeIn( doc, value )?.page;
 			target && target !== page && linked.add( target.id );
 		} );
 		/* Whoever hears only the links of a page cannot tell two with one name apart. */
@@ -114,6 +128,7 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 			lost: doc.scope === 'site' ? doc.pages.filter( ( p ) => ! p.home && ! p.menu && ! linked.has( p.id ) ) : [],
 			// The list above already asks for a phone number that stands somewhere.
 			mute: ! /\{(phone|email)\}/.test( JSON.stringify( doc.pages ) ) && ! doc.facts.phone && ! doc.facts.email && ! doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'forms' || s.section === 'contact-form' ) ),
+			asks: doc.pages.some( ( p ) => p.sections.some( ( s ) => sectionBySlug[ s.section ]?.category === 'forms' || s.section === 'contact-form' ) ),
 			weak: weakColors( doc.styles.colors ).length > 0,
 		};
 	}, [ doc ] );
@@ -128,7 +143,22 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 			} );
 			return __( 'Search engines may show the front page.', 'mantrabrain-starter-sites' );
 		} ] },
+		...unheard( doc ).map( ( { tag, name, installed } ) => ( { key: 'w' + tag, about: 'access', icon: 'languages', text: installed
+			? sprintf( /* translators: %s: name of a language */ __( 'Mantrio does not speak %s yet. Visitors read some small words in English, such as "Closed" and "(optional)".', 'mantrabrain-starter-sites' ), name )
+			: sprintf( /* translators: %s: name of a language */ __( 'Your WordPress does not have %s yet. Visitors read some small words in English, such as the names of the days. To change that, choose the language once in Settings > General and save, then go back to your own.', 'mantrabrain-starter-sites' ), name ), run: installed ? facts : () => window.open( boot.urls.admin + 'options-general.php', '_blank' ), act: ! installed && boot.languages.may && [ __( 'Install the language', 'mantrabrain-starter-sites' ), async () => {
+			await api( 'POST', '/language', { language: tag } );
+			const row = boot.languages.rows.find( ( r ) => r[ 0 ] === tag );
+			if ( row ) {
+				row[ 2 ] = true;
+			} else {
+				boot.languages.rows.push( [ tag, name, true, false ] );
+			}
+			again( ( n ) => n + 1 );
+			reload();
+			return __( 'The language is installed. The one of your WordPress stays as it is.', 'mantrabrain-starter-sites' );
+		} ] } ) ),
 		found.mute && { key: 'mute', about: 'access', icon: 'phone', text: __( 'Nobody can reach you: give a phone number or an email, or add a form', 'mantrabrain-starter-sites' ), run: facts },
+		found.asks && ! boot.privacy && { key: 'privacy', about: 'access', icon: 'shield-check', text: __( 'Your form asks for personal data. Say in a privacy page what happens with it: Settings, Privacy.', 'mantrabrain-starter-sites' ), run: () => window.open( boot.urls.reading.replace( 'options-reading.php', 'options-privacy.php' ), '_blank' ) },
 		found.weak && { key: 'weak', about: 'access', icon: 'palette', text: __( 'Some words are hard to read in these colours', 'mantrabrain-starter-sites' ), run: look },
 		bare.length > 0 && { key: 'alt', about: 'access', icon: 'image', text: sprintf( /* translators: %d: number */ _n( 'Describe %d photo for people who cannot see it, and for search engines', 'Describe %d photos for people who cannot see them, and for search engines', bare.length, 'mantrabrain-starter-sites' ), bare.length ), run: () => photos( bare ) },
 		...found.alike.map( ( { page, text } ) => ( { key: 'a' + page.id, about: 'access', icon: 'link', text: sprintf( /* translators: 1: text of links, 2: title of a page */ __( 'Several links are called "%1$s" on "%2$s" but lead to different places. Say where each one goes.', 'mantrabrain-starter-sites' ), text, page.title ), run: () => openPage( page.id ) } ) ),
@@ -150,11 +180,26 @@ export const useTips = ( doc, { change, openPage, facts, look, photos } ) => {
 	].filter( Boolean );
 };
 
+/* Something that takes a moment and cannot be undone here. */
+const Act = ( { act: [ label, run ] } ) => {
+	const [ busy, setBusy ] = useState( false );
+	return <Button small icon="download" busy={ busy } onClick={ async () => {
+		setBusy( true );
+		try {
+			toast( await run() );
+		} catch ( e ) {
+			toast( e.message, { kind: 'error' } );
+		}
+		setBusy( false );
+	} }>{ label }</Button>;
+};
+
 const Topic = ( { title, icon, rows, undo, done } ) => <section>
 	<h4><Icon name={ icon } size={ 17 } /><span>{ title }</span>{ rows.length ? <b>{ rows.length }</b> : <Icon name="circle-check" size={ 17 } /> }</h4>
 	{ rows.length > 0 && <ul className="mantrio-left">{ rows.map( ( r ) => <li key={ r.key }>
 		<button type="button" onClick={ r.run }><Icon name={ r.icon } size={ 16 } /><span>{ r.text }</span><Icon name="chevron-right" size={ 15 } /></button>
 		{ r.fix && <Button small icon="wand-sparkles" onClick={ () => toast( r.fix[ 1 ](), { about: 'step', action: { label: __( 'Undo', 'mantrabrain-starter-sites' ), run: undo } } ) }>{ r.fix[ 0 ] }</Button> }
+		{ r.act && <Act act={ r.act } /> }
 	</li> ) }</ul> }
 	<details><summary>{ __( 'What Mantrio does by itself', 'mantrabrain-starter-sites' ) }</summary><ul>{ done.map( ( text ) => <li key={ text }><Icon name="check" size={ 15 } /><span>{ text }</span></li> ) }</ul></details>
 </section>;

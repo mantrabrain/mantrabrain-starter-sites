@@ -1,94 +1,83 @@
-=== Mantrio – Website Builder, Page Builder & Templates ===
+=== Mantrio – AI Website Builder, Page Builder & Templates ===
 Contributors: MantraBrain, gangadharkashyap
 Tags: website builder, page builder, templates, header footer builder, starter sites
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Build your whole website in one studio. Start from a ready template or your own ideas, and launch when it is ready. Any theme, all free.
+Build your whole website in one studio. Start from a ready template or your own ideas, and launch when it is ready. Works with any theme.
 
 == Description ==
 
-**Mantrio takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, writes normal WordPress blocks, and has no paid version that keeps the good parts back.
+**Mantrio takes you from an empty WordPress to a finished website.** Choose a complete design or import a theme demo, click a text and type, and launch when you like what you see. It works with any theme, and writes normal WordPress blocks. Everything in this plugin is free and stays free.
 
 See it in 73 seconds:
 
 https://www.youtube.com/watch?v=hD9RzIz-gEM
 
-It was called MantraBrain Starter Sites before version 2.0. The demo import is still here, and better.
-
 = In short =
 
 * **21 complete websites** with 76 pages, for any theme
 * **A visual studio**: click on the page, type, launch
-* **Demo import with a live preview**: see the demo, press one button, compare it with your site
+* **Demo import** with a live preview
+* **Claude, ChatGPT and other AI apps can build here**, in the draft, when you connect them. You launch
 * **Undo** for every step, every import and every launch
 * **Header, footer, menus, forms, lists, news and announcements** included
 * **Shops, trips and courses** with Ambikly, WooCommerce, Yatra and Sikshya
-* **AI if you want it**, with your own key of the provider you choose. Everything else works without it
-* **Free**, all of it
 
 = Why Mantrio =
 
 * **You are never stuck in it.** Your pages are normal WordPress blocks, without shortcodes. Take the plugin away, and the texts, photos, columns and colours are still there.
 * **Your visitors load almost no script of it.** None for sections, forms, lists, sliders, tabs or questions that open. Only a countdown, a before and after of two photos and an announcement bring a few lines.
-* **It is complete.** Other builders often sell headers, forms, windows and lists as an extra. Here they are in the free plugin.
-* **Nothing goes live by accident.** You work on a draft. Before a launch you see what changes, and an undo shows beforehand what goes and what stays.
+* **Nothing goes live by accident.** You work on a draft, and before a launch you see what changes.
 * **You can move in.** Bring pages made with other builders. They keep their addresses, and the old pages stay until you launch.
-
-= What people build with it =
-
-Websites for businesses, restaurants, practices, trades, schools, clubs, portfolios, shops, tour operators, academies, newspapers, blogs, homes, jobs, directories, events and guest houses are ready. Sample texts are in English and marked, so that you know what to replace.
 
 = Four ways to start =
 
-* **Choose a website** and put your name on it.
-* **Import a theme demo.** Open it, look at it live on a computer, a tablet and a phone, and import it with one button. Your own content stays, and it asks before an older demo goes. At the end you compare the demo with your site. For the MantraBrain themes Agency Ecommerce, MagazineNP, Magazineplus, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some need the Pro version of their theme; they say so.
+* **Choose a website** and put your name on it: for businesses, restaurants, practices, trades, schools, clubs, shops, tours, newspapers, homes, jobs, events and more. Sample texts are in English and marked.
+* **Import a theme demo.** Look at it live on a computer, a tablet and a phone, and import it with one button. Your own content stays. For the MantraBrain themes Agency Ecommerce, MagazineNP, Magazineplus, Pragyan, Resa, Mantranews and November Zero, and for every theme that brings starter sites. Some need the Pro version of their theme; they say so.
 * **Bring your own pages** from Elementor, Beaver Builder, Bricks, Divi, WPBakery or the block editor. What could not come along is named.
 * **Describe your business.** The AI plans the pages and writes the texts, in your language. You need a key of an AI provider for this.
 
 = The studio =
 
-* Click a text and type. Move, copy and hide sections. Try colours and fonts and see the result at once.
-* A new page begins with the sections it needs: services, prices, questions, contact and more.
-* Draw your own layout: boxes beside and below each other, with titles, photos, galleries, icons, buttons, tables, videos, a map, windows and more, in any order.
-* See the page as on a computer, a tablet and a phone, or on two of them side by side.
-* Header and footer of your own: choose one of ten, or arrange rows and columns yourself, and say what phones show. Another one for a single page, the shop or the checkout. Menus in up to three levels, or a wide area with columns and a photo.
+* Click a text and type. Move, copy and hide sections. Try colours and fonts.
+* Draw your own layout: boxes beside and below each other, with titles, photos, icons, tables, videos, a map and more.
+* See the page as on a computer, a tablet and a phone.
+* Search thousands of free photos from the WordPress Photo Directory.
+* Opening hours with holidays, and a contact bar for phones: call, WhatsApp, directions.
+* Header and footer of your own: choose one of ten, or arrange rows and columns yourself, and say what phones show. Menus in up to three levels, or a wide area with columns and a photo.
 * Colours, spaces, photos behind the text and movement for one section, also for phones only.
-* Use one section on several pages, or show it only on some days, to people with a certain role, or to who comes by the link in your newsletter.
-* Find a word on all pages and replace it. Go back to earlier versions.
+* Use one section on several pages, or show it only on some days, or to people with a certain role.
+* Find a word on all pages and replace it. Go back to earlier versions. Save the website as one file and open it on another site.
 * Send your client a link to the draft. They need no account and leave notes, which you tick off in the studio.
 * Before you launch, a check-up lists what is missing: sample texts, contact details, descriptions, links that lead nowhere, colours that are hard to read. Many things are put right with one click.
 
 = Blocks for the block editor =
 
-The block editor has a group "Mantrio". Nine blocks are our own:
+Nine blocks are our own:
 
-* **Form**: contact, booking, sign-up or your own questions, files included.
-* **List of entries**: homes, jobs, events or places, with filters for visitors.
-* **Countdown**: until a sale, an event or an opening begins or ends.
+* **Form**: contact, booking, sign-up or your own questions.
+* **List of entries**: homes, jobs, events or places, with filters.
+* **Countdown** until a sale, an event or an opening.
 * **Map**: loaded when a visitor opens it, not before.
+* **Video that loads after a click**: YouTube or Vimeo.
 * **Share buttons**: plain links, nobody is followed.
-* **Table of contents**: links to the headings of a long page.
+* **Table of contents** for a long page.
 * **Breadcrumbs**: the way to the page.
-* **Popup window**: opened by a button, with whatever you put into it.
-* **From another plugin**: a form or a list of another plugin, chosen by its name.
+* **Popup window**: opened by a button.
+* **From another plugin**: a form or a list of another plugin.
 
-23 more are ready made from the blocks of WordPress, so they can still be edited without Mantrio:
-
-* **Layout**: section, opening, three cards, tabs, slider, steps, table with lines.
-* **Trust**: review, stars, person, large number, progress bar, before and after.
-* **Selling and help**: price, next step, note, questions and answers, file to download.
-* **Icons, media and more**: more than 1,500 icons, icon with a text, three videos, page of links, entries of any kind.
+23 more are made from the blocks of WordPress, so they can still be edited without Mantrio: tabs, slider, steps, cards, reviews, prices, questions, progress bar, before and after, more than 1,500 icons and others.
 
 Titles, texts, buttons and photos can show dynamic data, such as a phone number, a date or a custom field.
 
 = Forms and messages =
 
-* Bookings, quotes, applications, sign-ups, with your own questions, choices, dates and files. A booking takes no day that is over. They work without scripts.
+* Bookings, quotes, applications, sign-ups, with your own questions, choices, dates and files. A booking takes no day that is over.
 * Every message arrives by mail and in WordPress, where you can search, export and answer it.
 * Add who signs up to MailPoet, Mailchimp, Brevo or MailerLite, or send each message on with a webhook.
 * Spam stays out without puzzles. If you need more, switch on Akismet or Cloudflare Turnstile.
@@ -103,25 +92,32 @@ Titles, texts, buttons and photos can show dynamic data, such as a phone number,
 
 * Title, description, share picture, structured data and canonical address for each page. With Yoast SEO, Rank Math, SEOPress, All in One SEO or The SEO Framework, that plugin writes them.
 * Menus, tabs, forms and windows work with the keyboard. Forms say what is missing next to the question and aloud. Movement stops for people who have switched it off.
-* Languages that are written from right to left work in the studio and on the pages. With Polylang, your menus follow the language of the page.
+* Languages that are written from right to left work in the studio and on the pages.
 
 = With a shop, trips or courses =
 
-The other plugin keeps the prices, bookings and orders. The studio shows them in your design.
-
-* **Products** with [Ambikly](https://wordpress.org/plugins/ambikly/) or WooCommerce: new and popular products, one product, categories, search, a cart in the header.
-* **Trips** with [Yatra](https://wordpress.org/plugins/yatra/): new trips, offers, destinations, activities and a search in the opening.
-* **Courses** with [Sikshya](https://wordpress.org/plugins/sikshya/): new and free courses, subjects, search and a sign-up form.
-
-Their Pro versions bring more sections. Mantrio works without any of them.
+Show products of [Ambikly](https://wordpress.org/plugins/ambikly/) or WooCommerce, trips of [Yatra](https://wordpress.org/plugins/yatra/) and courses of [Sikshya](https://wordpress.org/plugins/sikshya/) in your design, with search and categories. The other plugin keeps the prices, bookings and orders. Mantrio works without any of them.
 
 = The AI is optional =
 
-Without a key, everything else works. The AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything. You choose the provider and pay them directly, with a monthly limit if you like.
+With your own key, the AI writes texts, suggests colours, makes sections and carries out wishes such as "make the opening shorter". It never publishes anything. You choose the provider and pay them directly, with a monthly limit if you like.
+
+= Let Claude or ChatGPT build =
+
+Connect your AI app under Mantrio, Connect your AI, and tell it what you want. It builds with the sections of Mantrio in the studio, on the plan you have there.
+
+* It builds in the draft only. It cannot launch, publish or delete a website, and it does not read messages, single orders or users.
+* It sees what it builds: while Mantrio is open in your browser, it looks at each page on a phone and on a computer, and repairs what does not fit.
+* It proposes changes to what is live, such as an old phone number, a price in your shop or a title for search engines. Nothing changes before your yes.
+* Each change to a website is listed, and you can take back any one of them, also later and in any order.
+* It asks for what it does not know, and marks gaps.
+* Claude and ChatGPT need a public site with https. Claude Code, Cursor and similar programs also work with a site on your computer.
+
+It is off until an administrator switches it on.
 
 = For developers =
 
-Themes and plugins can add starter sites, sections and AI providers. The documentation and the source of the scripts are on [GitHub](https://github.com/mantrabrain/mantrabrain-starter-sites). The source is also in the folder `resources` of this plugin; `npm install` and `npm run build` make the files in `assets`.
+Themes and plugins can add starter sites, sections and AI providers. The documentation and the source of the scripts are on [GitHub](https://github.com/mantrabrain/mantrabrain-starter-sites). The source is also in the folder `resources`; `npm install` and `npm run build` make the files in `assets`.
 
 == Installation ==
 
@@ -161,6 +157,10 @@ Most of what a business, a school, a shop or a club needs: complete websites, se
 
 No. All websites and sections can be used and changed by hand.
 
+= How do I connect Claude or ChatGPT? =
+
+Open Mantrio, Connect your AI, and switch it on. The screen shows the address and the steps for your app. You sign in on your own site and press Allow; you give no password to the app. There you also see which apps are connected, and end a connection with one click. If it does not work, "Check it" says what stands in the way, often a security plugin or a firewall.
+
 = What does it cost? =
 
 The plugin is free. If you use the AI, your provider charges you for it.
@@ -198,7 +198,7 @@ The sections stay, with their texts, photos and colours, and you can edit them a
 * Icons, the plain lines of tables, and what moves under the mouse. Tabs become questions that open below each other.
 * Rules about when a section is shown. Without the plugin everybody sees it.
 * Dynamic data: a word keeps what it said when you wrote it, and a whole text or picture that is filled in stays empty.
-* A countdown leaves its day, a map a link, and a before and after two photos beside each other. What stood in a window stands below its button. Links to share, the contents of the page, the way to it and forms of other plugins are gone.
+* A countdown leaves its day, a map a link, a video that waits for a click its photo and a link, and a before and after two photos beside each other. What stood in a window stands below its button. Links to share, the contents of the page, the way to it and forms of other plugins are gone.
 * Forms: a link to your email address stands in their place.
 * Sections with products, trips or courses need the plugin these come from, not this one.
 * Lists: a link stands in their place, and the pages of the entries do not open. The entries stay in the database. For a developer, each list has a few lines of code that keep the entries and their pages without the plugin.
@@ -288,18 +288,21 @@ Fonts, all under the SIL Open Font License 1.1: Inter, DM Sans, Plus Jakarta San
 
 Icons: [Lucide](https://lucide.dev), ISC License.
 
+The picture of a draft for a connected AI app is drawn with [modern-screenshot](https://github.com/qq15725/modern-screenshot), MIT License. It runs in the browser of the owner only.
+
 == Screenshots ==
 
 1. The studio: click a text on the page and type.
-2. Start with a whole website. 21 complete designs work with any theme.
-3. See a theme demo live and import it with one button, beside it what will happen.
-4. Change colours and fonts of the whole website at once.
-5. Ready sections for everything, from the opening to the form.
-6. Or put together your own layout from boxes.
-7. Computer and phone side by side while you type.
-8. The check-up: what is missing, what search engines need, and what makes the site usable for everybody.
-9. See how a page looks when somebody shares it.
-10. Products of Ambikly or WooCommerce in the design of your website.
+2. Connect your AI: say what you want in an app such as Claude or ChatGPT. It prepares drafts, and you can take back each change.
+3. Start with a whole website. 21 complete designs work with any theme.
+4. See a theme demo live and import it with one button, beside it what will happen.
+5. Change colours and fonts of the whole website at once.
+6. Ready sections for everything, from the opening to the form.
+7. Or put together your own layout from boxes.
+8. Computer and phone side by side while you type.
+9. The check-up: what is missing, what search engines need, and what makes the site usable for everybody.
+10. See how a page looks when somebody shares it.
+11. Products of Ambikly or WooCommerce in the design of your website.
 
 == External services ==
 
@@ -314,6 +317,12 @@ When you open a demo, your browser shows it live from the server of the theme's 
 * GitHub: [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), [privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 * MantraBrain: [website](https://mantrabrain.com/)
 
+= Free photos =
+
+Only when somebody who may add photos opens "More free photos" and searches, or an AI app you have connected does so. Then your site sends the words to the WordPress Photo Directory (wordpress.org/photos), and your browser loads the small pictures of the results from pd.w.org, without the address of your website. For an app your site fetches these small pictures and hands them to the app. The photo you choose is fetched from there once, with the name of who took it, and copied into your media library; your visitors load it from your own site. Nothing else is sent. All photos are CC0.
+
+* WordPress.org: [licence of the photos](https://wordpress.org/photos/license/), [guidelines of the directory](https://wordpress.org/photos/guidelines/), [privacy](https://wordpress.org/about/privacy/)
+
 = AI providers =
 
 Only when you enter a key, choose a provider and use the AI. Then your description of the website, the texts of the section or page you work on, names and facts you entered (such as phone and address) and your wish are sent to the provider you chose, together with your key. If you let the plugin read your present website, what it found there is sent as well.
@@ -324,6 +333,10 @@ Only when you enter a key, choose a provider and use the AI. Then your descripti
 * A service of your own choice, at the address you enter in the settings.
 
 * The AI you have connected in WordPress itself (Settings, Connectors). The terms of that provider apply.
+
+= AI apps you connect =
+
+Only when an administrator switches on "Connect your AI" and allows an app. The app then fetches from your site what it needs for its work: the names, texts, facts (such as phone and address) and photos in the studio and the media library, pictures of the pages in the studio, texts and search titles of your pages, articles and products, with WooCommerce also prices, stock and sums of sales (no customers), notes of guests on a draft, how many messages are unread, and the versions of WordPress, PHP and your theme. They go to the company behind the app, such as Anthropic for Claude or OpenAI for ChatGPT, under the terms you have with them. When an app introduces itself with an address, your site fetches its name from there, and when it adds a photo, your site fetches it from the address the app names.
 
 = Newsletter services for forms =
 
@@ -353,11 +366,11 @@ If you enter the address of your present website, your server reads up to five o
 
 = Plugins and themes =
 
-When you choose to install a plugin or a theme that a starter site needs, WordPress fetches it from WordPress.org: [privacy](https://wordpress.org/about/privacy/).
+When you choose to install a plugin or theme that a starter site needs, or a language, WordPress fetches it from WordPress.org: [privacy](https://wordpress.org/about/privacy/).
 
 = Videos and sound =
 
-When you add the address of a video or a sound from another service to a page, such as YouTube, Vimeo, Dailymotion, Spotify or SoundCloud, WordPress shows it with the player of that service, and the browser of your visitors connects to it. Your server asks the service for the player once. Films and sounds from your own media library need no other service.
+When you add the address of a video or a sound from another service to a page, such as YouTube, Vimeo, Dailymotion, Spotify or SoundCloud, WordPress shows it with the player of that service, and the browser of your visitors connects to it. Your server asks the service for the player once. New videos from YouTube and Vimeo wait for a click: before it, neither your server nor the browser of a visitor asks these services for anything. After it, the browser connects to www.youtube-nocookie.com or player.vimeo.com. (With scripts switched off, some browsers load the player at once.) Films and sounds from your own media library need no other service.
 
 * YouTube: [terms](https://www.youtube.com/t/terms), [privacy](https://policies.google.com/privacy)
 * Vimeo: [terms](https://vimeo.com/terms), [privacy](https://vimeo.com/privacy)
@@ -371,9 +384,39 @@ A map shows the address you entered. It is loaded from Google Maps (maps.google.
 
 = Links =
 
-A page or an article can have links for sharing (Facebook, X, LinkedIn, WhatsApp, Telegram, Pinterest, Reddit, email), and the page of an entry with an address has a link to the map of OpenStreetMap. These are plain links. Nothing is loaded or sent before a visitor clicks one.
+A page or an article can have links for sharing (Facebook, X, LinkedIn, WhatsApp, Telegram, Pinterest, Reddit, email), and the page of an entry with an address has a link to the map of OpenStreetMap. The contact bar on phones can link to WhatsApp (wa.me) and to directions in Google Maps. These are plain links. Nothing is loaded or sent before a visitor clicks one.
 
 == Changelog ==
+
+= 2.1.0 =
+* New: Connect your AI. Claude, ChatGPT, Claude Code, Cursor and other apps can build in the studio. They work in the draft only, each change can be taken back, and you see it in the studio while it happens. It is off until you switch it on.
+* New: choose what an app may do. It can only read, or leave single pages alone, and you can write down what it should always keep to.
+* New: see what was changed in the studio, before and after, and take it back.
+* New: "Looks good". Whoever you show a draft can say that it is fine, and you get a mail.
+* New: search thousands of free photos while you choose one. They come from the WordPress Photo Directory, those that show your word best come first, and the one you take is copied into your media library.
+* New: a connected app can look at your pages on a phone and on a computer, and repair what does not fit.
+* New: a connected app can propose changes to what is live: words in articles, pages and products, titles and descriptions for search engines, descriptions of photos. They wait for your yes.
+* New: with WooCommerce, a connected app can propose prices, sales and stock for your yes, write drafts of products and tell you how the shop goes. It sees sums only, no customers.
+* New: a check whether something on your site or your computer blocks an app that wants to connect.
+* New: send the mail about a message again, and send yourself a test mail.
+* New: choose the language of a website or of a single page. Right-to-left languages are laid out properly.
+* New: days, dates and the small words of forms and sections follow that language, for Arabic, Dutch, French, German, Italian, Portuguese and Spanish.
+* New: an "Opening soon" sign in the look of your website, until you open. You find it in the settings and in the launch window.
+* New: when a launch changes the address of a page, the old address leads to the new one.
+* New: buttons and the menu can lead to a section of a page. A website with one page gets a menu of its sections by itself.
+* New: choose what stays in view when a photo is cut, for every photo.
+* New: websites you make from now on have a calmer rhythm: large where it counts, quiet where people look something up. Older ones stay as they are and can switch it on.
+* New: an opening with a photo to the edge of the screen and a card with today's hours, your address and your phone.
+* New: one look for all photos of a website: natural, warm, cool or black and white.
+* New: another size for titles and another place for texts on tablets and phones.
+* New: videos from YouTube and Vimeo load only after a click, behind a photo of your own. Those you have stay as they are.
+* New: opening hours day by day, with holidays, as a table on your pages and readable for search engines. Hours you wrote as text stay.
+* New: a contact bar on phones with up to three buttons: call, WhatsApp, directions, email or a link. It is off until you switch it on.
+* New: ask customers for a review with a ready form, and put their words on your website exactly as they wrote them, if they allow it.
+* New: save a website of the studio as one file, with its photos, and open it on another site that has Mantrio.
+* Improved: on phones, the bar on a shared draft shows its buttons in full.
+* Improved: phone numbers and times no longer break into two lines, and long words in the footer stay in their column.
+* Fixed: sections with a list, such as cards or questions, that the AI had written were always marked as sample text.
 
 = 2.0.2 =
 * Fixed: words in angle brackets, such as "Which table? <inside>", were lost in questions of forms, titles of entries and names. They stay now.
@@ -496,6 +539,9 @@ A page or an article can have links for sharing (Facebook, X, LinkedIn, WhatsApp
 * Initial Release
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Let Claude or ChatGPT build in the studio, if you like. New: free photo search, opening hours, a contact bar, reviews, an "Opening soon" sign. Your pages stay as they are.
 
 = 2.0.2 =
 Small repairs for forms, entries and two blocks. Your pages stay as they are.

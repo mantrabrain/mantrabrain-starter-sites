@@ -1,18 +1,23 @@
 /* Settings. Each part is saved on its own button, and tells what is wrong next to the field. */
 import { useState, useEffect } from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf, boot, api, update, useStore, go } from './core.js';
+import { SignSettings } from './sign.jsx';
 import { Button, Notice, Text, Select, Toggle, Choice, Field, Badge, toast, Confirm, Icon, Card } from './ui.jsx';
+import { OpeningField } from './hours.jsx';
 
-const tabs = [
+/* Add-ons put their settings here, too: [ id, name, icon, '', Component ]. The component gets the id. */
+const tabs = applyFilters( 'mantrio.settings', [
 	[ 'general', __( 'General', 'mantrabrain-starter-sites' ), 'sliders-horizontal', __( 'How the studio looks and what a launch does.', 'mantrabrain-starter-sites' ) ],
 	[ 'business', __( 'Your business', 'mantrabrain-starter-sites' ), 'store', __( 'New websites in the studio start with this, and so do phone, address and hours as dynamic data in blocks. A website you launch brings its own.', 'mantrabrain-starter-sites' ) ],
+	[ 'sign', __( 'Opening soon', 'mantrabrain-starter-sites' ), 'eye-off', '', SignSettings ],
 	[ 'forms', __( 'Forms', 'mantrabrain-starter-sites' ), 'mail', __( 'Where messages go, your newsletter, and protection against spam.', 'mantrabrain-starter-sites' ) ],
 	[ 'ai', __( 'AI', 'mantrabrain-starter-sites' ), 'sparkles', __( 'You bring your own AI service and pay it directly. Mantrio adds no cost and sends nothing until you press an AI button.', 'mantrabrain-starter-sites' ) ],
 	[ 'theme', __( 'Theme and editor', 'mantrabrain-starter-sites' ), 'palette', boot.theme.known ? sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s is known to Mantrio. Its demos are under Starter sites.', 'mantrabrain-starter-sites' ), boot.theme.name ) : sprintf( /* translators: %s: name of a theme */ __( 'Your theme %s has no demos of its own here. The studio and all designs for every theme work with it.', 'mantrabrain-starter-sites' ), boot.theme.name ) ],
 	[ 'import', __( 'Import', 'mantrabrain-starter-sites' ), 'download', __( 'How the demo of a theme comes to your site.', 'mantrabrain-starter-sites' ) ],
 	[ 'people', __( 'Permissions', 'mantrabrain-starter-sites' ), 'users', __( 'Imports, undo and these settings always need an administrator.', 'mantrabrain-starter-sites' ) ],
 	[ 'advanced', __( 'History and advanced', 'mantrabrain-starter-sites' ), 'settings', __( 'What is kept, and help for finding a fault.', 'mantrabrain-starter-sites' ) ],
-];
+] );
 
 /* What is not saved yet waits here while another screen is open. */
 let left = null;
@@ -20,7 +25,7 @@ const tabOf = ( name ) => ( /^(form|news|turnstile)_/.test( name ) ? 'forms' : /
 
 export const Settings = ( { args } ) => {
 	const tab = tabs.some( ( t ) => t[ 0 ] === args[ 0 ] ) ? args[ 0 ] : 'general';
-	const [ , name, , about ] = tabs.find( ( t ) => t[ 0 ] === tab );
+	const [ , name, , about, Own ] = tabs.find( ( t ) => t[ 0 ] === tab );
 	const { settings } = useStore();
 	const [ draft, setDraft ] = useState( left || settings );
 	const [ errors, setErrors ] = useState( {} );
@@ -71,7 +76,7 @@ export const Settings = ( { args } ) => {
 			<div className="mantrio-page__head"><h1>{ __( 'Settings', 'mantrabrain-starter-sites' ) }</h1></div>
 			<div className="mantrio-settings">
 				<nav aria-label={ __( 'Settings', 'mantrabrain-starter-sites' ) }>{ tabs.map( ( [ id, title, icon ] ) => <a key={ id } href={ '#/settings/' + id } aria-current={ tab === id ? 'page' : undefined }><Icon name={ icon } size={ 17 } />{ title }</a> ) }</nav>
-				<form onSubmit={ ( e ) => {
+				{ Own ? <Own tab={ tab } /> : <form onSubmit={ ( e ) => {
 					e.preventDefault();
 					save();
 				} }><Card title={ name } help={ about } className="is-rows">
@@ -87,13 +92,14 @@ export const Settings = ( { args } ) => {
 					{ tab === 'forms' && <>
 						<Text type="email" label={ __( 'Send messages from forms to', 'mantrabrain-starter-sites' ) } help={ __( 'Empty means the address of the administrator. Every message is also kept under Messages.', 'mantrabrain-starter-sites' ) } error={ errors.form_email } value={ draft.form_email } onChange={ set( 'form_email' ) } />
 						{ number( 'form_days', __( 'Days to keep messages', 'mantrabrain-starter-sites' ), __( '0 keeps them until you delete them. Privacy laws ask you to keep personal data only as long as you need it.', 'mantrabrain-starter-sites' ) ) }
+						<MailTest />
 						<FormSettings draft={ draft } set={ set } toggle={ toggle } errors={ errors } />
 					</> }
 					{ tab === 'business' && <>
 						<Text label={ __( 'Phone', 'mantrabrain-starter-sites' ) } value={ draft.fact_phone } onChange={ set( 'fact_phone' ) } />
 						<Text type="email" label={ __( 'Email', 'mantrabrain-starter-sites' ) } help={ __( 'Visitors see it.', 'mantrabrain-starter-sites' ) } error={ errors.fact_email } value={ draft.fact_email } onChange={ set( 'fact_email' ) } />
 						<Text long rows={ 3 } label={ __( 'Address', 'mantrabrain-starter-sites' ) } value={ draft.fact_address } onChange={ set( 'fact_address' ) } />
-						<Text long rows={ 3 } label={ __( 'Opening hours', 'mantrabrain-starter-sites' ) } value={ draft.fact_hours } onChange={ set( 'fact_hours' ) } />
+						<OpeningField text={ draft.fact_hours } opening={ draft.fact_opening } onText={ set( 'fact_hours' ) } onOpening={ set( 'fact_opening' ) } />
 					</> }
 					{ tab === 'ai' && <AiSettings draft={ draft } set={ set } errors={ errors } save={ save } saved={ settings } /> }
 					{ tab === 'theme' && <>
@@ -123,7 +129,7 @@ export const Settings = ( { args } ) => {
 						setErrors( {} );
 						update( { theme: settings.admin_theme } );
 					} }>{ __( 'Discard', 'mantrabrain-starter-sites' ) }</Button> }<Button kind="primary" type="submit" busy={ busy } disabled={ ! changed }>{ __( 'Save', 'mantrabrain-starter-sites' ) }</Button></div>
-				</Card></form>
+				</Card></form> }
 			</div>
 		</div>
 	);
@@ -185,6 +191,23 @@ const HookSettings = ( { value, onChange, error } ) => {
 		} } />
 		{ value && <p><Button icon="refresh-cw" busy={ state.busy } onClick={ test }>{ __( 'Send a test message', 'mantrabrain-starter-sites' ) }</Button></p> }
 		{ state.good && <Notice kind="success">{ __( 'It has arrived.', 'mantrabrain-starter-sites' ) }</Notice> }
+		{ state.error && <Notice kind="error">{ state.error }</Notice> }
+	</>;
+};
+
+/* Whether mail leaves the site at all: the question behind most messages that seem lost. */
+const MailTest = () => {
+	const [ state, setState ] = useState( {} );
+	return <>
+		<p><Button icon="mail" busy={ state.busy } onClick={ async () => {
+			setState( { busy: true } );
+			try {
+				setState( { to: ( await api( 'POST', '/forms/mail' ) ).to } );
+			} catch ( e ) {
+				setState( { error: e.message } );
+			}
+		} }>{ __( 'Send a test mail', 'mantrabrain-starter-sites' ) }</Button></p>
+		{ state.to && <Notice kind="success">{ sprintf( /* translators: %s: email address */ __( 'The server has sent a mail to %s. Look whether it is there, also in the spam folder. If not, a mail plugin (SMTP) helps.', 'mantrabrain-starter-sites' ), state.to ) }</Notice> }
 		{ state.error && <Notice kind="error">{ state.error }</Notice> }
 	</>;
 };

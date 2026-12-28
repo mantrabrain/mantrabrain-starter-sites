@@ -7,10 +7,11 @@
 
 use Mantrio\Patterns\Blocks;
 use Mantrio\Patterns\Fields as F;
+use Mantrio\Patterns\Review;
 
 defined( 'ABSPATH' ) || exit;
 
-$quote_fields = array( 'text' => F::long(), 'name' => F::text(), 'role' => F::text(), 'face' => F::photo() );
+$quote_fields = F::quote();
 $quotes       = array(
 	array( 'Replace this with the words of a real customer. Two or three sentences are enough.', 'Name of the customer', 'Company or place' ),
 	array( 'The best reviews say what was better afterwards, not only that everything was fine.', 'Name of the customer', 'Company or place' ),
@@ -55,14 +56,14 @@ return array(
 		'category'    => 'testimonials',
 		'description' => __( 'Three customers next to each other.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'soft',
-		'fields'      => array_merge( F::intro( 'Reviews', 'What our customers say', '' ), array( 'items' => F::items( $quote_fields, $quotes, 9 ) ) ),
+		'fields'      => array_merge( F::intro( 'Reviews', 'What our customers say', '' ), array( 'items' => F::items( $quote_fields, $quotes, 9 ) ), F::google() ),
 		'render'      => static function ( $d, $t ) {
 			$cards = array();
 			foreach ( $d['items'] as $item ) {
-				$cards[] = $t->card( $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) ), '30px' );
+				$cards[] = $t->card( Review::stars( $item, $t ) . $t->text( $item['text'], 'm', false, '22px', 'heading' ) . $t->person( $item['face'], $t->title( $item['name'], 's', 3, false, '0' ) . $t->text( $item['role'], 's' ) . Review::date( $item, $t ) ), '30px', array(), Review::mark( $item ) );
 			}
 
-			return $t->section( $t->intro( $d ) . Blocks::grid( $cards, 2 === count( $cards ) || 4 === count( $cards ) ? 2 : 3 ) );
+			return $t->section( $t->intro( $d ) . Blocks::grid( $cards, 2 === count( $cards ) || 4 === count( $cards ) ? 2 : 3 ) . Review::google( $d, $t ) );
 		},
 	),
 	'testimonials-large' => array(
@@ -70,17 +71,19 @@ return array(
 		'category'    => 'testimonials',
 		'description' => __( 'A single strong sentence of a customer.', 'mantrabrain-starter-sites' ),
 		'tone'        => 'dark',
-		'fields'      => array( 'items' => F::items( $quote_fields, array_slice( $quotes, 0, 1 ), 3 ) ),
+		'fields'      => array( 'items' => F::items( $quote_fields, array_slice( $quotes, 0, 1 ), 3 ) ) + F::google(),
 		'render'      => static function ( $d, $t ) {
 			$html = '';
-			foreach ( $d['items'] as $item ) {
+			foreach ( $d['items'] as $at => $item ) {
+				// Quotes from before stars were there stay as they were launched.
+				$gap   = $at && ( ! empty( $item['stars'] ) || ! empty( $item['date'] ) ) ? array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => '56px' ) ) ) ) : array();
 				$html .= Blocks::group(
-					$t->title( $item['text'], 'l', 2, true, '26px' ) . $t->person( $item['face'], $t->text( $item['name'], 'm', ! $item['face'], '0', 'heading' ) . $t->text( $item['role'], 's', ! $item['face'] ), true ),
-					array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '860px' ) )
+					Review::stars( $item, $t, true ) . $t->title( $item['text'], 'l', 2, true, '26px' ) . $t->person( $item['face'], $t->text( $item['name'], 'm', ! $item['face'], '0', 'heading' ) . $t->text( $item['role'], 's', ! $item['face'] ) . Review::date( $item, $t, ! $item['face'] ), true ),
+					Review::mark( $item ) + $gap + array( 'layout' => array( 'type' => 'constrained', 'contentSize' => '860px' ) )
 				);
 			}
 
-			return $t->section( $html );
+			return $t->section( $html . Review::google( $d, $t, true ) );
 		},
 	),
 	'numbers'            => array(

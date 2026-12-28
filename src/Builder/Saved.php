@@ -65,7 +65,7 @@ final class Saved {
 					);
 				}
 
-				$new = array_slice( $new, 0, max( 0, self::MOST - count( $list ) ) );
+				$new = array_slice( \Mantrio\Forms\Reviews::clean( $new ), 0, max( 0, self::MOST - count( $list ) ) );
 
 				if ( $new ) {
 					update_option( self::OPTION, array_merge( $new, $list ), false );

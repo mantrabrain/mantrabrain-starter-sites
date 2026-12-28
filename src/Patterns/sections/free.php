@@ -48,6 +48,18 @@ $part  = array(
 	'buttonlook' => array( 'type' => 'choice', 'choices' => array( 'strong', 'quiet' ), 'default' => 'strong', 'for' => array( 'button' ) ),
 	'full'       => array( 'type' => 'toggle', 'default' => false, 'for' => array( 'button' ) ),
 	'video'      => array( 'type' => 'address', 'default' => '', 'for' => array( 'video' ) ),
+	'ondemand'   => array(
+		'type'    => 'toggle',
+		'default' => true,
+		'for'     => array( 'video' ),
+		'help'    => __( 'For YouTube and Vimeo: nothing is sent there before a visitor starts the video, and the page opens faster.', 'mantrabrain-starter-sites' ),
+		// Videos from before this choice keep their player. A part that was saved once has a look, a new one has none.
+		'old'     => static function ( $d ) {
+			return ! isset( $d['look'] );
+		},
+	),
+	'filmname'   => F::text() + array( 'for' => array( 'video' ), 'if' => 'ondemand' ),
+	'still'      => F::photo() + array( 'for' => array( 'video' ), 'if' => 'ondemand' ),
 	'form'       => array( 'type' => 'shortcode', 'default' => '', 'for' => array( 'shortcode' ) ),
 	'size'       => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large', 'huge' ), 'default' => 'normal', 'for' => array( 'title', 'text', 'space' ) ),
 	'look'       => array( 'type' => 'look', 'default' => array() ),
@@ -142,7 +154,13 @@ $draw = static function ( $p, $t, $center, $is_last, $is_first_title ) {
 			return $is_last ? $html : $html . Blocks::space( 20 );
 
 		case 'video':
-			$html = Library::is_marked() ? $t->card( $wait( 'play' ) . $t->text( esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'mantrabrain-starter-sites' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'] );
+			if ( $p['ondemand'] && Extra::film( $p['video'] ) ) {
+				$name = trim( Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['filmname'] ) ) );
+				$html = Extra::markup( 'video', array( 'url' => $p['video'], 'title' => $name ), Blocks::image( $p['still'], '16/9', $t->radius() ) );
+
+				return $narrow( Blocks::group( $html ) ) . ( $gap ? Blocks::space( $gap ) : '' );
+			}
+			$html = Library::is_marked() ? $t->card( $wait( 'play' ) . $t->text( esc_html( $p['video'] ? $p['video'] : __( 'Paste the address of a video in the panel.', 'mantrabrain-starter-sites' ) ), 's', true ), '20px', array( 'spacing' => array( 'padding' => array( 'top' => 'clamp(60px,13vw,170px)', 'bottom' => 'clamp(60px,13vw,170px)' ) ) ) ) : Blocks::video( $p['video'], $p['ondemand'] ? $p['still'] : null );
 
 			return $html ? $narrow( $html ) . ( $gap ? Blocks::space( $gap ) : '' ) : '';
 
@@ -558,7 +576,7 @@ return array(
 					$html .= Blocks::columns( $columns, $attrs + ( $n ? array( 'style' => array( 'spacing' => array( 'margin' => array( 'top' => 'var(--mantrio-gap,2em)' ) ) ) ) : array() ) );
 				}
 			} else {
-				$html = Blocks::grid( $boxes, (int) substr( $d['columns'], 3 ), $attrs );
+				$html = Blocks::grid( $boxes, (int) substr( $d['columns'], 3 ), $attrs + array( 'as_set' => true ) );
 			}
 
 			return $t->section( $t->intro( $d, $center ) . $html );

@@ -68,6 +68,9 @@ if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
 
 $mantrio_main = ob_get_clean();
 
+// Cart, checkout and pages of other plugins have scripts that know their own elements.
+$mantrio_main = is_singular( 'post' ) || is_home() || is_archive() && ! ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) ? Mantrio\Core\Bidi::fix( $mantrio_main ) : $mantrio_main;
+
 Frame::open();
 echo $mantrio_main; // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped above.
 Frame::close();

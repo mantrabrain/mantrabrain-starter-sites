@@ -1,12 +1,14 @@
 <?php
 /**
- * Requests of the tools in the studio: kept sections, earlier versions, own fonts.
+ * Requests of the tools in the studio: kept sections, earlier versions, own fonts, free photos.
  *
  * @package Mantrio
  */
 
 namespace Mantrio\Rest;
 
+use Mantrio\Builder\Photos;
+use Mantrio\Builder\PhotoSearch;
 use Mantrio\Builder\Saved;
 use Mantrio\Builder\Sites;
 use Mantrio\Builder\Versions;
@@ -38,6 +40,9 @@ final class Tools {
 		$fonts = static function () {
 			return Access::build() && current_user_can( 'upload_files' ) && current_user_can( 'edit_theme_options' );
 		};
+		$photo = static function () {
+			return Access::build() && current_user_can( 'upload_files' );
+		};
 
 		foreach ( array(
 			array( 'GET', '/saved', 'saved', $build ),
@@ -51,6 +56,8 @@ final class Tools {
 			array( 'DELETE', $site . $one, 'version_remove', $build ),
 			array( 'POST', '/fonts', 'font_add', $fonts ),
 			array( 'DELETE', '/fonts' . $one, 'font_remove', $fonts ),
+			array( 'GET', '/photos', 'photo_search', $photo ),
+			array( 'POST', '/photos', 'photo_take', $photo ),
 		) as $route ) {
 			register_rest_route(
 				Api::SPACE,
@@ -187,5 +194,22 @@ final class Tools {
 		FontFiles::remove( $request['item'] );
 
 		return rest_ensure_response( array( 'fonts' => self::font_list() ) );
+	}
+
+	/*
+	 * Free photos of the web.
+	 */
+
+	public static function photo_search( $request ) {
+		return rest_ensure_response( PhotoSearch::search( self::word( $request['words'] ), (int) self::word( $request['page'] ) ) );
+	}
+
+	/**
+	 * Copy one into the media library.
+	 */
+	public static function photo_take( $request ) {
+		$id = PhotoSearch::take( self::word( $request['photo'] ) );
+
+		return is_wp_error( $id ) ? $id : rest_ensure_response( Photos::get( $id ) );
 	}
 }

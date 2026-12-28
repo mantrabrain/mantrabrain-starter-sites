@@ -10,6 +10,7 @@
 
 namespace Mantrio\Builder;
 
+use Mantrio\Core\Bidi;
 use Mantrio\Core\Settings;
 use Mantrio\Partners\Partners;
 use Mantrio\Shop\Cart;
@@ -246,16 +247,21 @@ final class Frame {
 			$html[ 'part-' . $part['key'] ] = Library::render( $part['section'], $part['data'], $part['design'], $context );
 		}
 
+		if ( Places::in_header( $frame ) ) {
+			$html['places'] = true;
+		}
+
 		return $html;
 	}
 
 	/**
-	 * Language of this visit. Some plugins for languages give each one its own home address.
+	 * Language of this visit. Some plugins for languages give each one its own home address, and two languages that are not
+	 * installed have the same locale.
 	 *
 	 * @return string
 	 */
 	public static function language() {
-		return get_locale() . ' ' . md5( home_url( '/' ) );
+		return get_locale() . ( Language::is_own() ? ' ' . Language::spoken() : '' ) . ' ' . md5( home_url( '/' ) );
 	}
 
 	/**
@@ -330,7 +336,7 @@ final class Frame {
 		$all    = get_option( self::OPTION );
 		$styles = get_option( \Mantrio\Design\Styles::OPTION );
 
-		return ( is_array( $all ) && ( ! empty( $all['everywhere'] ) || array_filter( array_column( isset( $all['notices'] ) ? $all['notices'] : array(), 'everywhere' ) ) ) ) || ( is_array( $styles ) && ! empty( $styles['whole_site'] ) );
+		return ( is_array( $all ) && ( ! empty( $all['everywhere'] ) || array_filter( array_column( ( isset( $all['notices'] ) ? $all['notices'] : array() ) + ( isset( $all['bars'] ) ? $all['bars'] : array() ), 'everywhere' ) ) ) ) || ( is_array( $styles ) && ! empty( $styles['whole_site'] ) );
 	}
 
 	/**
@@ -350,6 +356,9 @@ final class Frame {
 
 				foreach ( isset( $all['notices'] ) ? $all['notices'] : array() as $id => $row ) {
 					$all['notices'][ $id ]['everywhere'] = false;
+				}
+				foreach ( isset( $all['bars'] ) ? $all['bars'] : array() as $id => $row ) {
+					$all['bars'][ $id ]['everywhere'] = false;
 				}
 
 				return $all;
@@ -373,7 +382,8 @@ final class Frame {
 	 * @return array
 	 */
 	private static function put( $all, $site, $everywhere ) {
-		$now = isset( $all['sites'][ $site['id'] ] ) ? $all['sites'][ $site['id'] ] : null;
+		$now  = isset( $all['sites'][ $site['id'] ] ) ? $all['sites'][ $site['id'] ] : null;
+		$site = Menu::arranged( $site );
 
 		if ( 'own' === $site['frame'] ) {
 			$all['sites'][ $site['id'] ] = array(
@@ -394,9 +404,13 @@ final class Frame {
 				),
 			);
 
+			// Articles and the shop within this header and footer speak its language, too.
+			$all['sites'][ $site['id'] ] += empty( $site['language'] ) ? array() : array( 'language' => $site['language'] );
+
 			if ( null === $everywhere && $all['everywhere'] === $site['id'] && $now ) {
 				// The header and the footer of the whole site are no matter for somebody who only writes pages.
-				$all['sites'][ $site['id'] ] = array_merge( $all['sites'][ $site['id'] ], array_intersect_key( $now, array_flip( array( 'header', 'footer', 'facts', 'styles', 'menu', 'parts', 'areas' ) ) ) );
+				unset( $all['sites'][ $site['id'] ]['language'] );
+				$all['sites'][ $site['id'] ] = array_merge( $all['sites'][ $site['id'] ], array_intersect_key( $now, array_flip( array( 'header', 'footer', 'facts', 'styles', 'menu', 'parts', 'areas', 'language' ) ) ) );
 			}
 		} elseif ( null !== $everywhere || $all['everywhere'] !== $site['id'] ) {
 			unset( $all['sites'][ $site['id'] ] );
@@ -411,7 +425,7 @@ final class Frame {
 		// Websites whose pages were all deleted. Every visit loads this option.
 		foreach ( array_diff( array_keys( $all['sites'] ), array( $site['id'], $all['everywhere'] ) ) as $id ) {
 			if ( ! array_filter( array_filter( array_column( $all['sites'][ $id ]['pages'], 'post_id' ) ), 'get_post' ) ) {
-				unset( $all['sites'][ $id ], $all['notices'][ $id ] );
+				unset( $all['sites'][ $id ], $all['notices'][ $id ], $all['bars'][ $id ] );
 			}
 		}
 
@@ -551,6 +565,10 @@ final class Frame {
 		$name = $key && isset( $all['sites'][ $id ]['html'][ $locale ][ 'part-' . $key ] ) ? 'part-' . $key : $which;
 		$html = isset( $all['sites'][ $id ]['html'][ $locale ][ $name ] ) ? $all['sites'][ $id ]['html'][ $locale ][ $name ] : '';
 
+		if ( 'header' === $which && ! empty( $all['sites'][ $id ]['html'][ $locale ]['places'] ) ) {
+			Places::close_menu();
+		}
+
 		$here = is_category() ? 'topic-' . get_queried_object_id() : $here;
 		$html = $here ? str_replace( 'data-mantrio-nav="' . $here . '"', 'aria-current="page"', $html ) : $html;
 		$link = $here ? get_permalink( $here ) : ( function_exists( 'is_shop' ) && is_shop() ? wc_get_page_permalink( 'shop' ) : '' );
@@ -565,7 +583,7 @@ final class Frame {
 		$html = \Mantrio\Blocks\Data::fill( \Mantrio\News\Stories::fill( Cart::fill( $html ) ) );
 
 		// A form in the footer is a block.
-		return false === strpos( $html, '<!-- wp:' ) ? $html : do_blocks( $html );
+		return \Mantrio\Patterns\Glue::mail( Bidi::fix( false === strpos( $html, '<!-- wp:' ) ? $html : do_blocks( $html ) ) );
 	}
 
 	/**

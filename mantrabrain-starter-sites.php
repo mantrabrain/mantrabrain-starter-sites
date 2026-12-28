@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Mantrio – Website Builder, Page Builder & Templates
+ * Plugin Name: Mantrio – AI Website Builder, Page Builder & Templates
  * Plugin URI: https://wordpress.org/plugins/mantrabrain-starter-sites/
- * Description: Build your whole website in one studio, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks, all free.
- * Version: 2.0.2
+ * Description: Build your whole website in one studio, or import a theme demo that looks like the demo. Undo every launch and import. Any theme, normal blocks.
+ * Version: 2.1.0
  * Author: MantraBrain
  * Author URI: https://mantrabrain.com
  * License: GPLv3 or later
@@ -25,7 +25,7 @@ if ( defined( 'MANTRIO_VERSION' ) ) {
 	return;
 }
 
-define( 'MANTRIO_VERSION', '2.0.2' );
+define( 'MANTRIO_VERSION', '2.1.0' );
 define( 'MANTRIO_FILE', __FILE__ );
 define( 'MANTRIO_DIR', __DIR__ . '/' );
 define( 'MANTRIO_MIN_PHP', '7.4' );

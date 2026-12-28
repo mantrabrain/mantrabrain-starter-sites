@@ -2,7 +2,7 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf, boot, api, uid, update, useStore, sectionBySlug } from './core.js';
 import { Button, Icon, Notice, Text, Select, Toggle, toast, PhotoPicker, usePhoto } from './ui.jsx';
-import { menuRows, withoutRow } from './menu.jsx';
+import { menuRows, withoutRow, isAuto } from './menu.jsx';
 import { MoreToSell, saleNotes } from './partners.jsx';
 
 const NewProduct = ( { shop, onDone, onClose } ) => {
@@ -87,13 +87,18 @@ export const ShopPanel = ( { doc, change, save, add, redraw } ) => {
 		<h3>{ __( 'Show it on this page', 'mantrabrain-starter-sites' ) }</h3>
 		<div className="mantrio-show">{ ways.map( ( s ) => <button key={ s } type="button" onClick={ () => add( s ) }><Icon name="plus" size={ 15 } />{ sectionBySlug[ s ].title }</button> ) }</div>
 		{ doc.frame === 'own' && links && <Toggle label={ __( 'Shop in the menu', 'mantrabrain-starter-sites' ) } checked={ inMenu } onChange={ ( on ) => change( ( d ) => {
+			// A menu that makes itself goes on doing so, and the shop stands beside it.
+			if ( on && isAuto( d ) ) {
+				d.header.data.links = [ ...d.header.data.links, { label: __( 'Shop', 'mantrabrain-starter-sites' ), url: '{shop}' } ];
+				return;
+			}
 			// An entry of the menu stands in every header, and can be moved like the others.
 			if ( on ) {
 				d.menu = [ ...rows, { id: uid(), kind: 'link', level: 0, label: __( 'Shop', 'mantrabrain-starter-sites' ), url: '{shop}' } ];
 				return;
 			}
 			d.header.data.links = d.header.data.links.filter( ( l ) => l.url !== '{shop}' );
-			d.menu = withoutRow( rows, ( r ) => r.url === '{shop}' );
+			d.menu = isAuto( d ) ? d.menu : withoutRow( rows, ( r ) => r.url === '{shop}' );
 		}, { draw: [ 'header' ] } ) } /> }
 		<MoreToSell save={ save } />
 	</>;

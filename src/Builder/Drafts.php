@@ -95,6 +95,37 @@ final class Drafts {
 	}
 
 	/**
+	 * Change what everybody has not saved yet, after the same was changed in the website itself.
+	 *
+	 * @param string   $id
+	 * @param callable $change Gets a document and gives it back.
+	 * @param int      $from   Drafts that began with this revision of the website
+	 * @param int      $to     go on with this one.
+	 */
+	public static function rewrite( $id, $change, $from, $to ) {
+		Settings::alone(
+			array( self::OPTION . $id ),
+			static function () use ( $id, $change, $from, $to ) {
+				$old = get_option( self::OPTION . $id );
+				$all = is_array( $old ) ? $old : array();
+
+				foreach ( $all as $user => $mine ) {
+					foreach ( is_array( $mine ) ? $mine : array() as $win => $draft ) {
+						if ( is_array( $draft ) && ! empty( $draft['site']['pages'] ) ) {
+							$all[ $user ][ $win ]['site'] = $change( $draft['site'] );
+							$all[ $user ][ $win ]['rev']  = (int) $draft['rev'] === (int) $from ? (int) $to : $draft['rev'];
+						}
+					}
+				}
+
+				if ( $all && $all !== $old ) {
+					Settings::put( self::OPTION . $id, $all );
+				}
+			}
+		);
+	}
+
+	/**
 	 * Those of everybody, when the website goes.
 	 *
 	 * @param string $id

@@ -164,6 +164,10 @@ $header = static function ( $layout ) use ( $link, $logo, $menu, $way, $plain, $
 		$info = '';
 
 		if ( 'contact' === $layout ) {
+			// One thin line: what stands on several lines of the hours is written behind each other. The studio keeps the lines,
+			// because people type in them there.
+			$d['hours'] = Library::is_marked() ? $d['hours'] : implode( ' · ', array_filter( array_map( 'trim', explode( '<br>', $d['hours'] ) ), 'strlen' ) );
+
 			$info = $way( $d, 'phone' ) . $way( $d, 'email' ) . $way( $d, 'hours' );
 			$info = $info ? '<div class="mantrio-info"><div>' . $info . '</div></div>' : '';
 		}
@@ -197,7 +201,7 @@ $toggle = static function ( $on ) {
 
 $top = array(
 	'name'       => F::text( '{name}' ),
-	'logo'       => F::photo(),
+	'logo'       => F::whole(),
 	'logosize'   => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal' ),
 	'button'     => F::text( 'Contact' ),
 	'button_url' => F::url( 'page:contact' ),
@@ -213,7 +217,7 @@ $top = array(
 
 $bottom = array(
 	'name'    => F::text( '{name}' ),
-	'logo'    => F::photo(),
+	'logo'    => F::whole(),
 	'links'   => F::items( array( 'label' => F::text(), 'url' => F::url() ), array(), 8 ),
 	'socials' => F::items( array( 'url' => F::url() ), array(), 8 ),
 	'line'    => F::text( '{name}' ),
@@ -519,6 +523,7 @@ $own_footer = static function ( $d, $c, $t ) use ( $part, $menu ) {
 				$one = '<div class="mantrio-ask">' . Form::of_section( $p, $t->name, Library::plain( preg_replace( '/\{\{.*?\}\}/', '', $p['email'] ) ) ) . '</div>';
 			} else {
 				$one = $part( $p, $d, $c );
+				$one = 'hours' === $p['kind'] ? \Mantrio\Patterns\Glue::days( $one ) : $one;
 				$one = 'links' === $p['kind'] && $p['inline'] ? str_replace( 'class="mantrio-links"', 'class="mantrio-links is-inline"', $one ) : $one;
 			}
 
@@ -542,7 +547,7 @@ $below  = $bits(
 	array(
 		'size'   => array( 'type' => 'choice', 'choices' => array( 'normal', 'small', 'large' ), 'default' => 'normal', 'for' => array( 'title' ) ),
 		'inline' => $toggle( false ) + array( 'for' => array( 'nav', 'links' ), 'name' => __( 'Beside each other', 'mantrabrain-starter-sites' ) ),
-		'photo'  => F::photo() + array( 'for' => array( 'photo' ) ),
+		'photo'  => F::whole() + array( 'for' => array( 'photo' ) ),
 	) + \Mantrio\Forms\Questions::fields( 'newsletter', array( 'form' ) )
 );
 $places_of = array(
@@ -644,7 +649,7 @@ return array(
 				foreach ( array( array( 'phone', 'email' ), array( 'address', 'hours' ) ) as $names ) {
 					$column = '';
 					foreach ( $names as $name ) {
-						$value   = $way( $d, $name );
+						$value   = \Mantrio\Patterns\Glue::days( $way( $d, $name ) );
 						$column .= $value ? '<p>' . $value . '</p>' : '';
 					}
 					$html .= $column ? '<address>' . $column . '</address>' : '';

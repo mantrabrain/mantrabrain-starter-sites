@@ -15,7 +15,8 @@ defined( 'ABSPATH' ) || exit;
 final class Blocks {
 
 	/**
-	 * How the section that is drawn right now arranges its boxes: gap, cols, split, swap. Empty for the standard.
+	 * How the section that is drawn right now arranges its boxes: gap, cols, split, swap. Empty for the standard. "steps" are
+	 * the room and the title of a section on a website with rhythm, see Design\Rhythm; there no row of boxes has a hole.
 	 *
 	 * @var array
 	 */
@@ -321,7 +322,8 @@ final class Blocks {
 				$css .= ( $css ? ';' : '' ) . 'flex-basis:' . $own['width'];
 			}
 
-			$classes = array_merge( array( 'wp-block-column', $vertical ? "is-vertically-aligned-$vertical" : '' ), self::common( $own ), $classes );
+			$at      = isset( $own['verticalAlignment'] ) ? $own['verticalAlignment'] : '';
+			$classes = array_merge( array( 'wp-block-column', $at ? "is-vertically-aligned-$at" : '' ), self::common( $own ), $classes );
 			$inner  .= self::block( 'column', $own, '<div' . self::html_attrs( $classes, $css ) . '>' . trim( $content ) . '</div>' );
 		}
 
@@ -395,7 +397,7 @@ final class Blocks {
 	 *
 	 * @param string[] $items
 	 * @param int      $per_row
-	 * @param array    $attrs For each row.
+	 * @param array    $attrs For each row. "as_set" keeps the number somebody has chosen for each row.
 	 * @return string
 	 */
 	public static function grid( $items, $per_row, $attrs = array() ) {
@@ -409,8 +411,16 @@ final class Blocks {
 			$attrs['style']['spacing']['blockGap'] = array( 'top' => self::$rules['gap'] . 'px', 'left' => self::$rules['gap'] . 'px' );
 		}
 
-		$html = '';
-		$rows = array_chunk( array_values( $items ), $per_row );
+		$html   = '';
+		$rows   = array_chunk( array_values( $items ), $per_row );
+		$is_set = ! empty( $attrs['as_set'] );
+		unset( $attrs['as_set'] );
+
+		if ( isset( self::$rules['steps'] ) && ! $is_set ) {
+			$rows = self::full_rows( array_values( $items ), $per_row );
+			// Each of them is full.
+			$per_row = 1;
+		}
 
 		foreach ( $rows as $i => $row ) {
 			while ( count( $row ) < $per_row && count( $rows ) > 1 ) {
@@ -427,6 +437,42 @@ final class Blocks {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Rows without a hole: seven boxes for rows of three become three, two and two. Photos have their wide row first.
+	 *
+	 * @param string[] $items
+	 * @param int      $per_row
+	 * @return array[]
+	 */
+	private static function full_rows( $items, $per_row ) {
+		if ( ! $items ) {
+			return array();
+		}
+
+		$count = count( $items );
+		$many  = max( 1, (int) ceil( $count / max( 1, $per_row ) ) );
+
+		// Rows of two with one left over: three stand together.
+		if ( 2 === $per_row && $count > 1 && $count % 2 ) {
+			$many--;
+		}
+
+		$sizes = array();
+		for ( $i = 0; $i < $many; $i++ ) {
+			$sizes[] = (int) floor( $count / $many ) + ( $i < $count % $many ? 1 : 0 );
+		}
+		if ( 0 === strpos( ltrim( $items[0] ), '<!-- wp:image' ) ) {
+			$sizes = array_reverse( $sizes );
+		}
+
+		$rows = array();
+		foreach ( $sizes as $size ) {
+			$rows[] = array_splice( $items, 0, $size );
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -690,6 +736,11 @@ final class Blocks {
 			$attrs['lightbox'] = array( 'enabled' => true );
 		}
 
+		$at = self::at( $photo );
+
+		if ( $at ) {
+			$attrs['className'] = $at;
+		}
 		if ( $radius ) {
 			$attrs['style'] = array( 'border' => array( 'radius' => $radius ) );
 			$css[]          = "border-radius:$radius";
@@ -702,8 +753,18 @@ final class Blocks {
 		return self::block(
 			'image',
 			$attrs,
-			'<figure class="wp-block-image size-' . $size . ( $radius ? ' has-custom-border' : '' ) . '"><img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( ! empty( $photo['id'] ) ? ' class="wp-image-' . (int) $photo['id'] . '"' : '' ) . ( $css ? ' style="' . esc_attr( implode( ';', $css ) ) . '"' : '' ) . '/></figure>'
+			'<figure class="wp-block-image size-' . $size . ( $radius ? ' has-custom-border' : '' ) . ( $at ? ' ' . $at : '' ) . '"><img src="' . esc_url( $photo['url'] ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( ! empty( $photo['id'] ) ? ' class="wp-image-' . (int) $photo['id'] . '"' : '' ) . ( $css ? ' style="' . esc_attr( implode( ';', $css ) ) . '"' : '' ) . '/></figure>'
 		);
+	}
+
+	/**
+	 * The class for the point of a photo that stays in view. Classes writes its rule.
+	 *
+	 * @param array $photo
+	 * @return string Empty for the middle.
+	 */
+	private static function at( $photo ) {
+		return empty( $photo['at'] ) ? '' : 'mantrio-at-' . implode( '-', $photo['at'] );
 	}
 
 	/**
@@ -714,22 +775,25 @@ final class Blocks {
 	 */
 	public static function face( $photo ) {
 		$id    = empty( $photo['id'] ) ? 0 : (int) $photo['id'];
-		$small = $id ? wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
+		$at    = self::at( $photo );
+		// The smallest copy is cut to a square around the middle already.
+		$size  = $at ? 'medium' : 'thumbnail';
+		$small = $id ? wp_get_attachment_image_url( $id, $size ) : '';
 		// The studio finds the photo by what stands behind its address.
 		$url   = $small ? $small . strstr( $photo['url'], '#' ) : $photo['url'];
 		$css   = 'border-radius:999px;aspect-ratio:1;object-fit:cover;width:52px';
 
 		return self::block(
 			'image',
-			array_filter( array( 'id' => $id ) ) + array(
+			array_filter( array( 'id' => $id, 'className' => $at ) ) + array(
 				'width'           => '52px',
 				'aspectRatio'     => '1',
 				'scale'           => 'cover',
-				'sizeSlug'        => 'thumbnail',
+				'sizeSlug'        => $size,
 				'linkDestination' => 'none',
 				'style'           => array( 'border' => array( 'radius' => '999px' ) ),
 			),
-			'<figure class="wp-block-image size-thumbnail is-resized has-custom-border"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( $id ? ' class="wp-image-' . $id . '"' : '' ) . ' style="' . $css . '"/></figure>'
+			'<figure class="wp-block-image size-' . $size . ' is-resized has-custom-border' . ( $at ? ' ' . $at : '' ) . '"><img src="' . esc_url( $url ) . '" alt="' . esc_attr( $photo['alt'] ) . '"' . ( $id ? ' class="wp-image-' . $id . '"' : '' ) . ' style="' . $css . '"/></figure>'
 		);
 	}
 
@@ -826,9 +890,13 @@ final class Blocks {
 		$own['dimRatio']           = $attrs['dim'];
 		$own['customOverlayColor'] = $attrs['overlay'];
 		$own['isUserOverlayColor'] = true;
-		$own['minHeight']          = $attrs['height'];
-		$own['isDark']             = true;
-		$style                     = array();
+		$focus                     = empty( $photo['at'] ) ? '' : $photo['at'][0] . '% ' . $photo['at'][1] . '%';
+		if ( $focus ) {
+			$own['focalPoint'] = array( 'x' => $photo['at'][0] / 100, 'y' => $photo['at'][1] / 100 );
+		}
+		$own['minHeight'] = $attrs['height'];
+		$own['isDark']    = true;
+		$style            = array();
 
 		if ( isset( $attrs['align'] ) ) {
 			$own['align'] = $attrs['align'];
@@ -862,7 +930,7 @@ final class Blocks {
 		return self::block(
 			'cover',
 			$own,
-			'<div' . self::html_attrs( $classes, $css ) . '><img class="wp-block-cover__image-background' . ( ! empty( $photo['id'] ) ? ' wp-image-' . (int) $photo['id'] : '' ) . '" alt="" src="' . esc_url( $photo['url'] ) . '" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-' . $attrs['dim'] . ' has-background-dim" style="background-color:' . esc_attr( $attrs['overlay'] ) . '"></span><div class="wp-block-cover__inner-container">' . trim( $inner ) . '</div></div>'
+			'<div' . self::html_attrs( $classes, $css ) . '><img class="wp-block-cover__image-background' . ( ! empty( $photo['id'] ) ? ' wp-image-' . (int) $photo['id'] : '' ) . '" alt="" src="' . esc_url( $photo['url'] ) . '"' . ( $focus ? ' style="object-position:' . $focus . '"' : '' ) . ' data-object-fit="cover"' . ( $focus ? ' data-object-position="' . $focus . '"' : '' ) . '/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-' . $attrs['dim'] . ' has-background-dim" style="background-color:' . esc_attr( $attrs['overlay'] ) . '"></span><div class="wp-block-cover__inner-container">' . trim( $inner ) . '</div></div>'
 		);
 	}
 
@@ -947,10 +1015,11 @@ final class Blocks {
 	/**
 	 * A video: a file, or a page of YouTube, Vimeo and the like, which WordPress turns into a player.
 	 *
-	 * @param string $url
+	 * @param string     $url
+	 * @param array|null $still Photo in front of a file.
 	 * @return string
 	 */
-	public static function video( $url ) {
+	public static function video( $url, $still = null ) {
 		if ( ! $url ) {
 			return '';
 		}
@@ -958,7 +1027,7 @@ final class Blocks {
 			return self::sound( $url );
 		}
 		if ( preg_match( '/\.(mp4|webm|ogv|mov|m4v)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
-			return self::block( 'video', array(), '<figure class="wp-block-video"><video controls src="' . esc_url( $url ) . '"></video></figure>' );
+			return self::block( 'video', array(), '<figure class="wp-block-video"><video controls' . ( empty( $still['url'] ) ? '' : ' poster="' . esc_url( $still['url'] ) . '"' ) . ' src="' . esc_url( $url ) . '"></video></figure>' );
 		}
 
 		$host  = preg_replace( '/^(www|m|open|player)\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );

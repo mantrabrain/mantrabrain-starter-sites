@@ -17,6 +17,7 @@ use Mantrio\Partners\Partners;
 use Mantrio\Core\Settings;
 use Mantrio\Design\Classes;
 use Mantrio\Design\Part;
+use Mantrio\Design\Rhythm;
 use Mantrio\Design\Section;
 use Mantrio\Design\Needs;
 use Mantrio\Design\Styles;
@@ -63,6 +64,7 @@ final class Library {
 			return false;
 		}
 
+		$args['fields']       = self::with_points( $args['fields'] );
 		self::$added[ $slug ] = $args;
 
 		return true;
@@ -119,6 +121,9 @@ final class Library {
 			foreach ( glob( __DIR__ . '/sections/*.php' ) as $file ) {
 				$own = array_merge( $own, require $file );
 			}
+			foreach ( $own as $slug => $section ) {
+				$own[ $slug ]['fields'] = self::with_points( $section['fields'] );
+			}
 		}
 
 		$all = array_merge( $own, self::$added );
@@ -145,6 +150,56 @@ final class Library {
 	/*
 	 * Data.
 	 */
+
+	/**
+	 * Every photo that is cut gets a companion: the point of it that stays in view. It stands right behind the photo, also in
+	 * the entries of a list, so it goes wherever the photo goes. A photo that is always shown whole says so with "whole".
+	 *
+	 * @param array $fields
+	 * @return array
+	 */
+	private static function with_points( $fields ) {
+		$new = array();
+
+		foreach ( $fields as $name => $field ) {
+			if ( 'items' === $field['type'] ) {
+				$field['fields'] = self::with_points( $field['fields'] );
+			}
+
+			$new[ $name ] = $field;
+
+			if ( 'photo' === $field['type'] && empty( $field['whole'] ) && ! isset( $fields[ $name . '_at' ] ) ) {
+				$new[ $name . '_at' ] = array(
+					'type'    => 'spot',
+					'of'      => $name,
+					'default' => '',
+					'label'   => __( 'What stays in view of the photo', 'mantrabrain-starter-sites' ),
+					'about'   => 'The point of this photo that stays in view where the photo is cut, such as a face: percent from the left and from the top, like "30 20". Leave it out for the middle. It is forgotten when the photo changes',
+				) + array_intersect_key( $field, array( 'for' => 1, 'group' => 1 ) );
+			}
+		}
+
+		return $new;
+	}
+
+	/**
+	 * A point of a photo, checked. The photo it was chosen for stands behind it, so that it never counts for another one,
+	 * whoever has changed the photo.
+	 *
+	 * @param mixed      $value Two numbers from 0 to 100, and the photo if it is known.
+	 * @param int|string $photo The photo now.
+	 * @return string For example "30 20 corner"; empty for the middle.
+	 */
+	public static function clean_point( $value, $photo ) {
+		if ( ! $photo || ! is_string( $value ) || ! preg_match( '/^\s*(\d{1,3})%?[\s,]+(\d{1,3})%?(?:\s+(\S+))?\s*$/', $value, $m ) || ( isset( $m[3] ) && (string) $photo !== $m[3] ) ) {
+			return '';
+		}
+
+		$x = 5 * (int) round( min( 100, (int) $m[1] ) / 5 );
+		$y = 5 * (int) round( min( 100, (int) $m[2] ) / 5 );
+
+		return 50 === $x && 50 === $y ? '' : "$x $y $photo";
+	}
 
 	/**
 	 * Design of a section, checked.
@@ -211,6 +266,21 @@ final class Library {
 				case 'photo':
 					$value          = is_array( $value ) && isset( $value['id'] ) ? $value['id'] : $value;
 					$clean[ $name ] = is_numeric( $value ) ? absint( $value ) : ( is_string( $value ) && isset( Photos::all()[ $value ] ) ? $value : '' );
+					break;
+
+				case 'review':
+					// The key of a message, only where an entry came from one.
+					if ( is_string( $value ) && preg_match( '/^[a-z0-9]{16}$/', $value ) ) {
+						$clean[ $name ] = $value;
+					}
+					break;
+
+				case 'spot':
+					// Only what somebody has chosen is kept, so that nothing else changes in a document.
+					$value = self::clean_point( $value, isset( $clean[ $field['of'] ] ) ? $clean[ $field['of'] ] : '' );
+					if ( '' !== $value ) {
+						$clean[ $name ] = $value;
+					}
 					break;
 
 				case 'url':
@@ -299,7 +369,14 @@ final class Library {
 
 				default:
 					$value          = is_scalar( $value ) ? Blocks::text( (string) $value ) : '';
-					$clean[ $name ] = Blocks::cut( $value, 'long' === $field['type'] ? 2000 : 300 );
+					$clean[ $name ] = Blocks::cut( $value, isset( $field['most'] ) ? $field['most'] : ( 'long' === $field['type'] ? 2000 : 300 ) );
+			}
+		}
+
+		// What the add-on Mantrio Pro keeps here is not lost while it is switched off.
+		foreach ( $data as $name => $value ) {
+			if ( is_string( $name ) && ! isset( $fields[ $name ] ) && preg_match( '/^pro_[a-z]{1,20}$/', $name ) && is_scalar( $value ) ) {
+				$clean[ $name ] = is_string( $value ) ? Blocks::cut( Blocks::text( $value ), 2000 ) : $value;
 			}
 		}
 
@@ -307,7 +384,7 @@ final class Library {
 	}
 
 	/**
-	 * A link: an address, or page:… for a page of the same site.
+	 * A link: an address, or page:… for a page of the same site, or section:… for a place on one.
 	 *
 	 * @param mixed $url
 	 * @return string
@@ -315,7 +392,7 @@ final class Library {
 	public static function clean_url( $url ) {
 		$url = is_string( $url ) ? trim( $url ) : '';
 
-		if ( preg_match( '/^page:[a-z0-9-]+(#[a-z0-9-]+)?$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) ) {
+		if ( preg_match( '/^page:[a-z0-9-]+(#[a-z0-9-]+)?$/', $url ) || preg_match( '/^\{[a-z_]+\}$/', $url ) || preg_match( '/^(mailto|tel):\{[a-z_]+\}$/', $url ) || \Mantrio\Builder\Places::read( $url ) ) {
 			return $url;
 		}
 
@@ -416,7 +493,20 @@ final class Library {
 		$tone   = ( new Tone( $design, $styles ) )->paint( ! empty( $section['cover'] ) );
 
 		Blocks::$rules = isset( $section['frame'] ) ? array() : self::rules( $design, $styles );
+		$steps         = Rhythm::of( $slug, $section, $design, $styles );
+
+		if ( $steps ) {
+			Blocks::$rules['steps'] = $steps;
+		}
+
 		$data = self::prepare( self::clean_data( $data, $section['fields'] ), $section['fields'], $context );
+
+		if ( ! empty( $section['opening'] ) ) {
+			// The hours of the facts: day by day, or as the text that was typed there.
+			$facts            = isset( $context['facts'] ) ? $context['facts'] : array();
+			$data['opening']  = ! empty( $facts['opening'] ) ? $facts['opening'] : null;
+			$data['any_time'] = self::facts( '{hours}', $facts );
+		}
 
 		foreach ( self::$marked ? $needs : array() as $word ) {
 			// Nobody but the studio sees the note.
@@ -579,13 +669,18 @@ final class Library {
 		$facts = isset( $context['facts'] ) ? $context['facts'] : array();
 
 		foreach ( $fields as $name => $field ) {
+			// It stands in the photo already.
+			if ( 'spot' === $field['type'] || 'review' === $field['type'] ) {
+				continue;
+			}
+
 			$value = $data[ $name ];
 			$here  = $path . $name;
 
 			switch ( $field['type'] ) {
 				case 'items':
 					foreach ( $value as $i => $item ) {
-						$value[ $i ] = self::prepare( $item, $field['fields'], $context, $here . '.' . $i . '.' );
+						$value[ $i ] = self::prepare( Review::still( $item ), $field['fields'], $context, $here . '.' . $i . '.' );
 					}
 					break;
 
@@ -593,6 +688,9 @@ final class Library {
 					$value = Photos::get( $value );
 					if ( $value && self::$marked ) {
 						$value['url'] .= '#mantrio:' . $here;
+					}
+					if ( $value && ! empty( $data[ $name . '_at' ] ) ) {
+						$value['at'] = array_map( 'intval', array_slice( explode( ' ', $data[ $name . '_at' ] ), 0, 2 ) );
 					}
 					break;
 
@@ -649,11 +747,12 @@ final class Library {
 	 */
 	public static function facts( $text, $facts, $is_url = false ) {
 		$missing = false;
+		$facts   = false !== strpos( $text, '{hours}' ) ? \Mantrio\Builder\Hours::told( $facts ) : $facts;
 		$text    = preg_replace_callback(
 			'/\{([a-z_]+)\}/',
 			static function ( $m ) use ( $facts, $is_url, &$missing ) {
 				$name = $m[1];
-				$fact = isset( $facts[ $name ] ) ? (string) $facts[ $name ] : ( $is_url ? Partners::address( $name ) : '' );
+				$fact = isset( $facts[ $name ] ) && is_scalar( $facts[ $name ] ) ? (string) $facts[ $name ] : ( $is_url ? Partners::address( $name ) : '' );
 
 				if ( $is_url ) {
 					$missing = $missing || '' === $fact;
@@ -669,7 +768,8 @@ final class Library {
 				}
 
 				if ( '' === $fact ) {
-					$examples = self::fact_labels();
+					// They are for whoever works in the studio, and the studio knows them in that language.
+					$examples = \Mantrio\Builder\Language::without( array( __CLASS__, 'fact_labels' ) );
 
 					if ( ! self::$marked || ! isset( $examples[ $name ] ) ) {
 						$missing = true;
@@ -680,7 +780,17 @@ final class Library {
 					return '{{bm:' . $name . '}}' . esc_html( $examples[ $name ] ) . '{{/bf}}';
 				}
 
-				$fact = str_replace( "\n", '<br>', esc_html( str_replace( "\r", '', $fact ) ) );
+				$is_auto = self::$marked && 'hours' === $name && ! empty( $facts['opening'] );
+				// What people type into in the studio stays letter by letter as it is.
+				$fact    = self::$marked && ! $is_auto ? $fact : Glue::fact( $name, $fact );
+				// Days one behind the other. The dot never begins a line, and where there is little room each day gets its own: Glue::days().
+				$fact    = 'hours' === $name && ! empty( $facts['opening'] ) ? str_replace( ' · ', Glue::DOT, $fact ) : $fact;
+				$fact    = str_replace( "\n", '<br>', esc_html( str_replace( "\r", '', $fact ) ) );
+
+				if ( $is_auto ) {
+					// Made from the days, so nobody can type in it.
+					return '{{ba:hours}}' . $fact . '{{/bf}}';
+				}
 
 				return self::$marked ? '{{bf:' . $name . '}}' . $fact . '{{/bf}}' : $fact;
 			},
@@ -747,6 +857,9 @@ final class Library {
 
 			return isset( $context['links'][ $name ] ) ? $context['links'][ $name ] . ( $place ? '#' . $place : '' ) : '#';
 		}
+		if ( 0 === strpos( $url, 'section:' ) ) {
+			return \Mantrio\Builder\Places::address( $url, $context );
+		}
 
 		return $url;
 	}
@@ -758,7 +871,7 @@ final class Library {
 	 * @return string
 	 */
 	public static function plain( $text ) {
-		return trim( html_entity_decode( wp_strip_all_tags( str_replace( '<br>', "\n", (string) $text ) ), ENT_QUOTES, 'UTF-8' ) );
+		return trim( str_replace( array( Glue::NARROW, Glue::JOINER ), array( ' ', '' ), html_entity_decode( wp_strip_all_tags( str_replace( '<br>', "\n", (string) $text ) ), ENT_QUOTES, 'UTF-8' ) ) );
 	}
 
 	/**
@@ -809,6 +922,7 @@ final class Library {
 				'fields'      => $section['fields'],
 				'tone'        => isset( $section['tone'] ) ? $section['tone'] : 'light',
 				'traits'      => (object) self::traits( $slug, $section ),
+				'room'        => Rhythm::steps( $slug, $section )[0],
 				'example'     => $presets ? $presets[0]['data'] : self::example( $section ),
 				'presets'     => $presets,
 				'by_hand'     => ! empty( $section['by_hand'] ),
